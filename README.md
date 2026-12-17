@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.11.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.11.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.12.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.12.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -50,7 +50,8 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
   Everyone is back at dawn. If the whole team is down at once, the run ends.
 - **A new run** - a fresh island 2048 blocks away, empty pockets, new starter kit.
 - **Shards** - the permanent currency. Earned for every night survived, kept across runs *and* worlds.
-  Spend them in `/nb menu` (or at a Relic Shrine) on permanent upgrades and on unlocking a better starting weapon.
+  Spend them on permanent upgrades at the star stands on **Star Isle**, and on unlocking a better starting weapon in
+  `/nb menu`. See [Star Isle](#star-isle-permanent-upgrades).
 
 Guns use TaCZ's reserve-ammo counter instead of ammo items, so there is no ammo crafting: refill at the bench.
 
@@ -92,11 +93,38 @@ made by `tools/make_machines.py`.
 |---|---|
 | Orchard Isle (1) | **Vigor** (+4 hearts), **Swift** (move faster) |
 | Mason's Rock (2) | **Ironskin** (take less damage), **Second Wind** (get back up by yourself, hold up to two) |
-| Smithy Crag (4) | **Amplifier** (weapon upgrades: 3 levels, +50% damage each, full refill), **Deadeye** (more damage) |
-| Brewer's Perch (6) | **Scavenger** (more emeralds from kills) |
+| Smithy Crag (4) | **Amplifier** (weapon upgrades: 3 levels, +50% damage each, full refill), **Deadeye** (more damage), **Stockpile** workshop |
+| Brewer's Perch (6) | **Scavenger** (more emeralds from kills), **Ember Forge** workshop |
+| Gilded Isle (9) | **Tempest Coil** workshop |
 
 Perk prices and effects are as before (`perks` in `settings.json`); upgrade prices are `weaponTierCosts`.
 Until the Amplifier arrives, weapons cannot be upgraded (`benchUpgrades: true` lets the Arsenal Bench upgrade too).
+
+### Gun workshops
+
+![The Tempest Coil, the Ember Forge and the Stockpile](docs/workshops.png)
+
+Each fits one weapon with one extra, once, for emeralds (it stays on that weapon for the run). Click the weapon in
+the workshop's menu.
+
+| Workshop | Price | What it does to the weapon |
+|---|---|---|
+| **Stockpile** | 30 | 50% more spare ammo (and a full refill now) |
+| **Ember Forge** | 50 | monsters it hits burn for 3 seconds, 2 damage a second. Only the monster burns: nothing catches fire, so a burning zombie cannot set you alight |
+| **Tempest Coil** | 60 | every hit arcs to the nearest other monster within 5 blocks for half the damage |
+
+They work on the beam weapons too. Prices and strengths: `stockpileCost`, `stockpileMult`, `emberCost`,
+`emberSeconds`, `emberDamage`, `tempestCost`, `tempestFraction`, `tempestRange` in `settings.json`.
+
+### Star Isle (permanent upgrades)
+
+![Star Isle and its star stands](docs/star_isle.png)
+
+At the start of every run Star Isle drifts in 11 blocks from the block: seven star stands, one for each permanent
+upgrade (Fortune, Vitality, Second Wind, Head Start, Provisions, Armorer, Lucky). Right-click a stand to buy its next
+level with stars (shards). Prices and levels are as before (`metaUpgrades` in `settings.json`). `/nb menu` still shows
+your levels, and still has the starting weapon, Ready for Nightfall, stats and the host's pages; it only sells
+upgrades when there are no sky islands, or with `menuUpgrades: true`.
 
 **The Mystery Box** turns up on the first island. 15 emeralds a go (`mysteryCrateCost`) for a random weapon; the lid
 opens, and a moment later the box moves to another island, or back home (somewhere built beside the block). If nobody

@@ -46,6 +46,15 @@ public final class ModContent {
     public static final RegistryObject<Block> PERK_SCAVENGER = machine("perk_scavenger", "scavenger", MapColor.COLOR_GREEN, 7);
     public static final RegistryObject<Block> PERK_SECOND_WIND = machine("perk_second_wind", "second_wind", MapColor.COLOR_LIGHT_BLUE, 7);
     public static final RegistryObject<Block> AMPLIFIER = machine("amplifier", null, MapColor.COLOR_PURPLE, 10);
+    /** Star stands, one per permanent upgrade (settings.json metaUpgrades), and the three gun workshops. */
+    static {
+        for (String id : new String[]{"fortune", "vitality", "second_wind", "head_start", "provisions", "armorer", "lucky"}) {
+            machine("relic_" + id, "relic:" + id, MapColor.STONE, 6);
+        }
+        machine("upgrade_stockpile", "workshop:stockpile", MapColor.COLOR_BROWN, 3);
+        machine("upgrade_ember", "workshop:ember", MapColor.COLOR_ORANGE, 11);
+        machine("upgrade_tempest", "workshop:tempest", MapColor.COLOR_CYAN, 12);
+    }
     public static final RegistryObject<Block> MYSTERY_BOX = BLOCKS.register("mystery_box", () -> new Machines.BoxBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noLootTable().noOcclusion()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
@@ -100,6 +109,10 @@ public final class ModContent {
             for (RegistryObject<Block> b : java.util.List.of(PERK_VIGOR, PERK_IRONSKIN, PERK_DEADEYE, PERK_SWIFT, PERK_SCAVENGER,
                     PERK_SECOND_WIND, AMPLIFIER, MYSTERY_BOX)) e.accept(b.get());
             for (RegistryObject<Block> b : BOARDS) e.accept(b.get());
+            for (RegistryObject<Block> b : BLOCKS.getEntries()) {
+                String p = b.getId().getPath();
+                if (p.startsWith("relic_") && !p.equals("relic_shrine") || p.startsWith("upgrade_")) e.accept(b.get());
+            }
         }
         if (e.getTabKey() == CreativeModeTabs.COMBAT) {
             e.accept(SPARKCASTER);

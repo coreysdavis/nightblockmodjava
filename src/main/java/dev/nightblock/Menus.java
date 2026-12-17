@@ -73,29 +73,36 @@ public final class Menus {
                         max ? "Fully upgraded" : "Next level: " + cost + " shards",
                         max ? null : (pr.shards >= cost ? "Click to buy" : "Not enough shards"));
                 icon.setCount(Math.max(1, Math.min(64, lvl)));
-                page.set(slot, icon, pl -> {
-                    Profile q = Profiles.get(pl);
-                    int cur = q.level(id);
-                    int c = def.cost(cur);
-                    if (cur >= def.maxLevel || q.shards < c) {
-                        Gui.click(pl, false);
-                        return;
-                    }
-                    q.shards -= c;
-                    q.upgrades.put(id, cur + 1);
-                    Profiles.save(pl.getUUID());
-                    GameState gs = GameState.get(pl.server);
-                    RunPlayer rp = gs.players.get(pl.getUUID());
-                    if (rp != null && id.equals("second_wind")) rp.selfRevives++;
-                    Game.applyAttributes(pl, gs);
-                    gs.setDirty();
-                    Gui.click(pl, true);
-                });
+                if (Machines.relicStands(GameState.get(p.server))) {
+                    // Bought at the star stands on Star Isle; the menu only shows where you are.
+                    Gui.decorate(icon, def.name + "  " + lvl + "/" + def.maxLevel, def.desc, max ? "Fully upgraded" : "Next level: " + cost + " shards",
+                            "Buy it at its star stand on Star Isle.");
+                    page.set(slot, icon, null);
+                } else page.set(slot, icon, pl -> Gui.click(pl, buyMeta(pl, id)));
                 slot++;
                 if (slot % 9 == 8) slot += 2;
             }
             page.set(31, Gui.icon(Items.ARROW, "Back"), Menus::main);
         });
+    }
+
+    /** Buys the next level of a permanent upgrade for shards (the star stands, or /nb menu). */
+    static boolean buyMeta(ServerPlayer pl, String id) {
+        UpgradeDef def = NbConfig.settings.metaUpgrades.get(id);
+        if (def == null) return false;
+        Profile q = Profiles.get(pl);
+        int cur = q.level(id);
+        int c = def.cost(cur);
+        if (cur >= def.maxLevel || q.shards < c) return false;
+        q.shards -= c;
+        q.upgrades.put(id, cur + 1);
+        Profiles.save(pl.getUUID());
+        GameState gs = GameState.get(pl.server);
+        RunPlayer rp = gs.players.get(pl.getUUID());
+        if (rp != null && id.equals("second_wind")) rp.selfRevives++;
+        Game.applyAttributes(pl, gs);
+        gs.setDirty();
+        return true;
     }
 
     // ---------------------------------------------------------------- starting weapon

@@ -1,0 +1,1 @@
+{ "variants": { "facing=north": { "model": "nightblock:block/relic_armorer" }, "facing=east": { "model": "nightblock:block/relic_armorer", "y": 90 }, "facing=south": { "model": "nightblock:block/relic_armorer", "y": 180 }, "facing=west": { "model": "nightblock:block/relic_armorer", "y": 270 } } }

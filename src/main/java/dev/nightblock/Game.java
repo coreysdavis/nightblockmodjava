@@ -126,6 +126,7 @@ public final class Game {
         long gt = level.getGameTime();
         OneBlock.tick(level, gs);
         Machines.tick(level, gs);
+        GunMods.tick(level);
         if (gs.isVoid && NbConfig.settings.floatDrops) floatDrops(level, gs);
         if (gs.isVoid && NbConfig.settings.rescueAnimals && gt % 10 == 0) rescueAnimals(level, gs);
         if (all.isEmpty()) return;
@@ -184,6 +185,7 @@ public final class Game {
         long t = level.getDayTime();
         if (t % 24000L < morning()) level.setDayTime(t - t % 24000L + morning());
         gs.setDirty();
+        Islands.afterNight(level, gs); // Star Isle (night-0 islands) drifts in now
         Nightblock.LOG.info("Nightblock run {} begins at {}", gs.run + 1, o);
     }
 

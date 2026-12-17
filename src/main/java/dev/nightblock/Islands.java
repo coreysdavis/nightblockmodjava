@@ -42,8 +42,12 @@ final class Islands {
             return;
         }
         Machines.catchUp(level, gs);
+        // Night-0 islands (Star Isle) are always there, on top of the one island a night.
         for (IslandDef d : NbConfig.islands) {
-            if (d == null || d.name == null || d.afterNight > gs.round || has(gs, d.name)) continue;
+            if (d != null && d.name != null && d.afterNight <= 0 && !has(gs, d.name)) spawn(level, gs, d);
+        }
+        for (IslandDef d : NbConfig.islands) {
+            if (d == null || d.name == null || d.afterNight <= 0 || d.afterNight > gs.round || has(gs, d.name)) continue;
             spawn(level, gs, d);
             return;
         }
@@ -136,14 +140,8 @@ final class Islands {
         }
         // The stall: the counter, two posts and an awning.
         BlockPos s = c.above();
-        level.setBlock(s, ModContent.MARKET_STALL.get().defaultBlockState(), 3);
-        Block post = Blocks.OAK_FENCE, awning = block(d.awningBlock, Blocks.RED_WOOL);
-        for (int side : new int[]{-1, 1}) {
-            level.setBlock(s.offset(side, 0, 0), post.defaultBlockState(), 3);
-            level.setBlock(s.offset(side, 1, 0), post.defaultBlockState(), 3);
-        }
-        for (int dx = -1; dx <= 1; dx++) level.setBlock(s.offset(dx, 2, 0), awning.defaultBlockState(), 3);
-        level.setBlock(s.offset(0, 1, 0), Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true), 3);
+        if (d.stall) buildStall(level, s, d);
+        else level.setBlock(c, Blocks.GLOWSTONE.defaultBlockState(), 2); // a light at the centre instead
 
         if (d.chestLoot != null && !d.chestLoot.isEmpty()) {
             BlockPos chest = c.offset(0, 1, 2);
@@ -183,6 +181,17 @@ final class Islands {
             label.addTag(LABEL_TAG);
             level.addFreshEntity(label);
         }
+    }
+
+    private static void buildStall(ServerLevel level, BlockPos s, IslandDef d) {
+        level.setBlock(s, ModContent.MARKET_STALL.get().defaultBlockState(), 3);
+        Block post = Blocks.OAK_FENCE, awning = block(d.awningBlock, Blocks.RED_WOOL);
+        for (int side : new int[]{-1, 1}) {
+            level.setBlock(s.offset(side, 0, 0), post.defaultBlockState(), 3);
+            level.setBlock(s.offset(side, 1, 0), post.defaultBlockState(), 3);
+        }
+        for (int dx = -1; dx <= 1; dx++) level.setBlock(s.offset(dx, 2, 0), awning.defaultBlockState(), 3);
+        level.setBlock(s.offset(0, 1, 0), Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true), 3);
     }
 
     private static Block block(String id, Block def) {

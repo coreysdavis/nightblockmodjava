@@ -48,7 +48,7 @@ final class Machines {
     private Machines() {}
 
     /** Where machines go on an island, relative to its centre (one above the top). The stall is at (0, 0). */
-    private static final int[][] SLOTS = {{2, -2}, {2, 2}, {-2, 2}, {0, -2}, {-3, 0}};
+    private static final int[][] SLOTS = {{2, -2}, {2, 2}, {-2, 2}, {0, -2}, {-3, 0}, {-2, -2}, {0, 3}, {3, 0}, {-3, -3}, {3, 3}};
     private static final int[] BOX_SLOT = {2, 0}; // in the open: not under the tree at (-2, -2)
 
     // ------------------------------------------------------------------ blocks
@@ -56,7 +56,10 @@ final class Machines {
     private static final VoxelShape TALL_PART = Block.box(1, 0, 1, 15, 16, 15);
     private static final VoxelShape BOX_SHAPE = Block.box(1, 0, 1, 15, 11, 15);
 
-    /** A perk machine (perk = the perk id) or the Amplifier (perk = null). */
+    /**
+     * What a machine does, by its kind: a perk id (perk machine), null (the Amplifier), "relic:<upgrade id>" (a star
+     * stand, permanent upgrades for shards) or "workshop:<mod>" (a gun workshop, see GunMods).
+     */
     public static class MachineBlock extends HorizontalDirectionalBlock {
         final String perk;
 
@@ -103,6 +106,8 @@ final class Machines {
         public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             if (!level.isClientSide && player instanceof ServerPlayer sp) {
                 if (perk == null) amplifier(sp);
+                else if (perk.startsWith("relic:")) GunMods.relic(sp, perk.substring(6));
+                else if (perk.startsWith("workshop:")) GunMods.workshop(sp, perk.substring(9));
                 else perkMachine(sp, perk);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -226,6 +231,17 @@ final class Machines {
         });
     }
 
+    /** Are permanent upgrades bought at the star stands (and not in /nb menu)? */
+    static boolean relicStands(GameState gs) {
+        NbConfig.Settings s = NbConfig.settings;
+        if (s.menuUpgrades || !gs.isVoid || !s.skyIslands) return false;
+        for (IslandDef d : NbConfig.islands) {
+            if (d == null || d.machines == null) continue;
+            for (String m : d.machines) if (m != null && m.startsWith("nightblock:relic_")) return true;
+        }
+        return false;
+    }
+
     /** Can the Arsenal Bench still upgrade? Only when told to, or when no Amplifier can ever arrive. */
     static boolean benchUpgrades(GameState gs) {
         NbConfig.Settings s = NbConfig.settings;
@@ -273,7 +289,8 @@ final class Machines {
     /** Machines for a night whose island could not come (not a void world, or islands off, or "items" mode). */
     static void deliverWithoutIsland(ServerLevel level, GameState gs) {
         for (IslandDef d : NbConfig.islands) {
-            if (d != null && d.afterNight == gs.round && d.machines != null && !d.machines.isEmpty()) dropAtHome(level, gs, d.machines);
+            // Night 0 (the star stands): /nb menu sells those upgrades in worlds without islands.
+            if (d != null && d.afterNight > 0 && d.afterNight == gs.round && d.machines != null && !d.machines.isEmpty()) dropAtHome(level, gs, d.machines);
         }
         placeBoxIfNone(level, gs);
     }

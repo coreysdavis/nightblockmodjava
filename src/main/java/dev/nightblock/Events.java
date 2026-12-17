@@ -100,7 +100,10 @@ public class Events {
             float m = Game.damageDealtMult(attacker, target);
             amount = m < 0 ? target.getMaxHealth() * 20F : amount * m;
         }
-        if (target instanceof Mob mob && mob.getPersistentData().getBoolean(Game.WAVE)) amount = Specials.onHurt(mob, e.getSource(), amount);
+        if (target instanceof Mob mob && mob.getPersistentData().getBoolean(Game.WAVE)) {
+            amount = Specials.onHurt(mob, e.getSource(), amount);
+            if (e.getSource().getEntity() instanceof ServerPlayer attacker) GunMods.onHit(attacker, mob, amount);
+        }
         e.setAmount(amount);
     }
 

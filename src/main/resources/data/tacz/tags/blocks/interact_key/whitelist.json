@@ -21,6 +21,16 @@
     "nightblock:gun_board_rifle",
     "nightblock:gun_board_sniper",
     "nightblock:gun_board_heavy",
-    "nightblock:gun_board_launcher"
+    "nightblock:gun_board_launcher",
+    "nightblock:relic_fortune",
+    "nightblock:relic_vitality",
+    "nightblock:relic_second_wind",
+    "nightblock:relic_head_start",
+    "nightblock:relic_provisions",
+    "nightblock:relic_armorer",
+    "nightblock:relic_lucky",
+    "nightblock:upgrade_stockpile",
+    "nightblock:upgrade_ember",
+    "nightblock:upgrade_tempest"
   ]
 }

@@ -1,0 +1,1 @@
+{ "variants": { "facing=north": { "model": "nightblock:block/relic_head_start" }, "facing=east": { "model": "nightblock:block/relic_head_start", "y": 90 }, "facing=south": { "model": "nightblock:block/relic_head_start", "y": 180 }, "facing=west": { "model": "nightblock:block/relic_head_start", "y": 270 } } }

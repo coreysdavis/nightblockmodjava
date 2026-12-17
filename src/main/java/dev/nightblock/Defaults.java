@@ -242,7 +242,16 @@ final class Defaults {
     /** One island after each of these nights, further out each time: something to build towards. */
     static List<NbConfig.IslandDef> islands() {
         List<NbConfig.IslandDef> l = new ArrayList<>();
-        NbConfig.IslandDef d = island("Orchard Isle", "Seeds, saplings and food for the farm.", 1, 14, 1, 3,
+        // Star Isle drifts in at the start of every run, close by: the star stands, where shards buy permanent upgrades.
+        NbConfig.IslandDef d = island("Star Isle", "Spend your stars (shards) on upgrades that last forever.", 0, 11, 0, 4,
+                "minecraft:calcite", "minecraft:smooth_basalt", "minecraft:yellow_wool", "");
+        d.stall = false;
+        for (String id : new String[]{"fortune", "vitality", "second_wind", "head_start", "provisions", "armorer", "lucky"}) {
+            d.machines.add("nightblock:relic_" + id);
+        }
+        l.add(d);
+
+        d = island("Orchard Isle", "Seeds, saplings and food for the farm.", 1, 14, 1, 3,
                 "minecraft:grass_block", "minecraft:dirt", "minecraft:lime_wool", "minecraft:oak");
         d.shop.add(sale("Oak Saplings", "Two saplings.", "minecraft:oak_sapling", 2, 3, 1));
         d.shop.add(sale("Wheat Seeds", "Eight seeds.", "minecraft:wheat_seeds", 8, 2, 1));
@@ -294,6 +303,7 @@ final class Defaults {
         d.guns.add("ak47");
         d.machines.add("nightblock:amplifier");
         d.machines.add("nightblock:perk_deadeye");
+        d.machines.add("nightblock:upgrade_stockpile");
         l.add(d);
 
         d = island("Brewer's Perch", "Potions: healing, strength, speed.", 6, 26, 4, 3,
@@ -308,6 +318,7 @@ final class Defaults {
         d.guns.add("m4a1");
         d.guns.add("vector");
         d.machines.add("nightblock:perk_scavenger");
+        d.machines.add("nightblock:upgrade_ember");
         l.add(d);
 
         d = island("Gilded Isle", "Gold, diamonds and things that save your life.", 9, 30, 2, 4,
@@ -323,12 +334,13 @@ final class Defaults {
         d.guns.add("awp");
         d.guns.add("p90");
         d.guns.add("m249");
+        d.machines.add("nightblock:upgrade_tempest");
         l.add(d);
         return l;
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 6;
+    static final int CONFIG_VERSION = 7;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 4;

@@ -1,0 +1,1 @@
+{ "variants": { "facing=north": { "model": "nightblock:block/upgrade_tempest" }, "facing=east": { "model": "nightblock:block/upgrade_tempest", "y": 90 }, "facing=south": { "model": "nightblock:block/upgrade_tempest", "y": 180 }, "facing=west": { "model": "nightblock:block/upgrade_tempest", "y": 270 } } }

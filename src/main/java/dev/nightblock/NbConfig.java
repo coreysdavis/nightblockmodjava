@@ -47,6 +47,8 @@ public final class NbConfig {
         public String fillBlock = "minecraft:dirt";
         public String coreBlock = "minecraft:stone";
         public String awningBlock = "minecraft:red_wool";
+        /** Build a market stall (false for islands that only hold machines). */
+        public boolean stall = true;
         /** A configured feature id grown on the island, e.g. minecraft:oak. Empty for none. */
         public String tree = "";
         /** The stall's goods, bought with emeralds. Same fields as shop.json. */
@@ -100,6 +102,17 @@ public final class NbConfig {
         public boolean benchUpgrades = false;
         /** Let the Arsenal Bench sell guns too. Off: guns are bought off the gun boards on the islands (islands.json "guns"). */
         public boolean benchSellsGuns = false;
+        /** Sell permanent upgrades in /nb menu too. Off: only at the star stands on Star Isle (worlds with sky islands). */
+        public boolean menuUpgrades = false;
+        /** Gun workshops: emerald prices (once per gun) and what they do. */
+        public int stockpileCost = 30;
+        public double stockpileMult = 1.5;
+        public int emberCost = 50;
+        public int emberSeconds = 3;
+        public float emberDamage = 2.0F;
+        public int tempestCost = 60;
+        public double tempestFraction = 0.5;
+        public double tempestRange = 5.0;
         /** The Mystery Box: wanders between islands; costs mysteryCrateCost a go. */
         public boolean mysteryBox = true;
         /** Supply balloons with special weapons for shards: first after this night (0 = never), then every N nights. */
@@ -454,6 +467,21 @@ public final class NbConfig {
                 }
             }
             if (added) write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
+            if (settings.configVersion < 7) {
+                // 0.12.0: Star Isle (the star stands) and the gun workshops.
+                List<IslandDef> defs = Defaults.islands();
+                boolean hasStar = false;
+                for (IslandDef u : islands) if (u != null && defs.get(0).name.equals(u.name)) hasStar = true;
+                if (!hasStar) islands.add(0, defs.get(0));
+                for (IslandDef d : defs) {
+                    for (IslandDef u : islands) {
+                        if (u == null || !d.name.equals(u.name)) continue;
+                        if (u.machines == null) u.machines = new ArrayList<>();
+                        for (String m : d.machines) if (m.startsWith("nightblock:upgrade_") && !u.machines.contains(m)) u.machines.add(m);
+                    }
+                }
+                write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
+            }
             if (settings.configVersion < 6) {
                 // 0.11.0: guns are bought off boards on the islands; weapons get a board kind and a price.
                 for (WeaponDef d : Defaults.weapons()) {

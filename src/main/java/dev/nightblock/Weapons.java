@@ -85,8 +85,9 @@ public final class Weapons {
         if (def == null || def.reserveAmmo <= 0) return false;
         CompoundTag tag = stack.getOrCreateTag();
         if (tag.getBoolean(TAG_FALLBACK)) return true;
-        if (def.ammoTag != null && !def.ammoTag.isEmpty()) tag.putInt(def.ammoTag, def.reserveAmmo);
-        if (def.maxAmmoTag != null && !def.maxAmmoTag.isEmpty()) tag.putInt(def.maxAmmoTag, def.reserveAmmo);
+        int reserve = GunMods.reserve(stack, def);
+        if (def.ammoTag != null && !def.ammoTag.isEmpty()) tag.putInt(def.ammoTag, reserve);
+        if (def.maxAmmoTag != null && !def.maxAmmoTag.isEmpty()) tag.putInt(def.maxAmmoTag, reserve);
         return true;
     }
 

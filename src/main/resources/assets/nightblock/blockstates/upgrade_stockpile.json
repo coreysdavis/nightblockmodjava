@@ -1,0 +1,1 @@
+{ "variants": { "facing=north": { "model": "nightblock:block/upgrade_stockpile" }, "facing=east": { "model": "nightblock:block/upgrade_stockpile", "y": 90 }, "facing=south": { "model": "nightblock:block/upgrade_stockpile", "y": 180 }, "facing=west": { "model": "nightblock:block/upgrade_stockpile", "y": 270 } } }

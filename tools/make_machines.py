@@ -541,6 +541,264 @@ def gunboard(name, title, seed, art):
     return m.save()
 
 
+# ---------------------------------------------------------------- relic stands: one per permanent (shard) upgrade
+STAR = ["...#...", "...#...", "#######", ".#####.", "..###..", ".##.##.", ".#...#."]
+STONE = (62, 64, 76)
+GOLD = (240, 204, 84)
+IRON = (196, 200, 208)
+
+
+def gem(m, p, c):
+    for f in SHADE:
+        r = p.rect(f)
+        for y in range(r[3]):
+            for x in range(r[2]):
+                t = ((x + y) % 5) / 5.0
+                m.put(r, x, y, mul(mix(mul(c, 0.72), mix(c, (255, 255, 255), 0.5), t), SHADE[f]))
+        if r[2] >= 3 and r[3] >= 3:
+            m.frame(r, 0, 0, r[2], r[3], mul(c, 0.6 * SHADE[f]))
+
+
+def top_fortune(m, accent, glow):
+    for x, y, z, w, h, d in ((6, 15, 6, 4, 11, 4), (10, 15, 8, 3, 6, 3), (3, 15, 8, 3, 5, 3), (7, 15, 10, 3, 4, 3), (8, 15, 3, 3, 7, 3)):
+        gem(m, m.part("crystal", x, y, z, w, h, d), (60, 210, 110))
+
+
+def top_vitality(m, accent, glow):
+    m.skin(m.part("stand", 7, 15, 7, 2, 1, 2), mul(GOLD, 0.6))
+    apple = m.part("apple", 5, 16, 5, 6, 6, 6)
+    m.skin(apple, (244, 190, 56), 6)
+    for f in ("north", "east", "west", "south"):
+        r = apple.rect(f)
+        m.box(r, 1, 1, 2, 2, mul((255, 240, 170), SHADE[f]), 3)
+        m.put(r, 0, 0, mul(GOLD, 0.6)); m.put(r, 5, 0, mul(GOLD, 0.6)); m.put(r, 0, 5, mul(GOLD, 0.5)); m.put(r, 5, 5, mul(GOLD, 0.5))
+    m.skin(m.part("stem", 7, 22, 7, 2, 2, 2), (96, 64, 40))
+    m.skin(m.part("leaf", 9, 23, 7, 3, 1, 2), (80, 180, 70))
+
+
+def top_second_wind(m, accent, glow):
+    body = m.part("figure", 6, 15, 6, 4, 8, 4)
+    m.skin(body, (236, 226, 196))
+    m.box(body.rect("north"), 1, 2, 2, 3, GOLD, 3)
+    head = m.part("head", 5, 23, 5, 6, 5, 6)
+    m.skin(head, GOLD)
+    f = head.rect("north")
+    m.put(f, 1, 2, DARK); m.put(f, 4, 2, DARK); m.box(f, 2, 3, 2, 1, mul(GOLD, 0.6), 0)
+    for x in (1, 10):
+        wing = m.part("wing", x, 18, 7, 5, 7, 2)
+        m.skin(wing, (246, 246, 240))
+        for face in ("north", "south"):
+            r = wing.rect(face)
+            for y in range(1, 6, 2):
+                m.box(r, 0, y, 5, 1, mul((200, 206, 220), SHADE[face]), 2)
+
+
+def top_head_start(m, accent, glow):
+    block = m.part("gift", 4, 15, 4, 8, 8, 8)
+    gem(m, block, (56, 200, 104))
+    for f in ("north", "east", "west", "south"):
+        m.box(block.rect(f), 3, 0, 2, 8, mul(GOLD, SHADE[f]), 4)
+    up = block.rect("up")
+    m.box(up, 3, 0, 2, 8, GOLD, 4); m.box(up, 0, 3, 8, 2, GOLD, 4)
+    m.skin(m.part("bow", 5, 23, 6, 6, 2, 4), GOLD)
+    m.skin(m.part("knot", 7, 24, 7, 2, 2, 2), mul(GOLD, 0.75))
+
+
+def top_provisions(m, accent, glow):
+    basket = m.part("basket", 3, 15, 4, 10, 5, 8)
+    wick = (150, 104, 58)
+    for f in SHADE:
+        r = basket.rect(f)
+        for y in range(r[3]):
+            for x in range(r[2]):
+                m.put(r, x, y, mul(wick, SHADE[f] * (1.12 if (x + y) % 2 else 0.82)))
+    m.box(basket.rect("up"), 1, 1, 8, 6, (60, 40, 26), 3)
+    loaf = m.part("loaf", 4, 20, 5, 8, 3, 4)
+    m.skin(loaf, (206, 146, 74), 6)
+    for x in (1, 3, 5):
+        m.box(loaf.rect("up"), x, 1, 1, 2, (240, 210, 150), 2)
+    torch = m.part("torch", 11, 20, 9, 2, 7, 2)
+    m.skin(torch, (104, 72, 44))
+    for f in ("north", "east", "west", "south", "up"):
+        r = torch.rect(f)
+        m.box(r, 0, 0, 2, 2, (255, 214, 90), 8)
+        m.put(r, 0, 0, (255, 250, 220))
+
+
+def top_armorer(m, accent, glow):
+    m.skin(m.part("post", 7, 15, 7, 2, 4, 2), (104, 72, 44))
+    torso = m.part("plate", 4, 19, 6, 8, 8, 4)
+    m.skin(torso, IRON, 6)
+    for face in ("north", "south"):
+        r = torso.rect(face)
+        m.box(r, 3, 0, 2, 2, mul(DARK, 1.4), 0)                 # neck
+        m.box(r, 1, 6, 6, 1, mul(accent, 0.7 * SHADE[face]), 3)
+        m.box(r, 3, 2, 2, 4, mul(IRON, 1.15 * SHADE[face]), 3)
+    for x in (2, 12):
+        m.skin(m.part("shoulder", x, 24, 6, 2, 3, 4), mul(IRON, 0.85), 6)
+    helm = m.part("helm", 5, 27, 5, 6, 5, 6)
+    m.skin(helm, IRON, 6)
+    f = helm.rect("north")
+    m.box(f, 1, 2, 4, 1, DARK, 0); m.box(f, 2, 3, 2, 2, DARK, 0)
+
+
+def top_lucky(m, accent, glow):
+    m.skin(m.part("stem", 7, 15, 7, 2, 5, 2), (50, 120, 50))
+    leaf = (86, 190, 70)
+    for x, y in ((3, 20), (8, 20), (3, 25), (8, 25)):
+        p = m.part("leaf", x, y, 7, 5, 5, 2)
+        m.skin(p, leaf, 6)
+        for face in ("north", "south"):
+            r = p.rect(face)
+            m.box(r, 1, 1, 3, 3, mul((140, 232, 110), SHADE[face]), 4)
+            m.put(r, 2, 2, mul((220, 255, 200), SHADE[face]))
+    m.skin(m.part("heart", 7, 24, 6, 2, 2, 4), GOLD)
+
+
+def relic(name, title, seed, accent, glow, topper):
+    m = Machine(name, title, seed, light=6)
+    base = m.part("base", 1, 0, 1, 14, 3, 14)
+    m.skin(base, mul(STONE, 0.8), 7)
+    col = m.part("column", 3, 3, 3, 10, 10, 10)
+    m.skin(col, STONE, 7)
+    for face in ("north", "east", "west", "south"):
+        r = col.rect(face)
+        m.frame(r, 0, 0, 10, 10, mul(accent, 0.85 * SHADE[face]))
+        m.stamp(r, 1, 1, [" " + row for row in STAR], emblem_pal(mul(GOLD, SHADE[face])))
+        m.box(r, 2, 8, 6, 1, mul(glow, SHADE[face]), 6)
+    cap = m.part("cap", 2, 13, 2, 12, 2, 12)
+    m.skin(cap, accent)
+    m.box(cap.rect("up"), 2, 2, 8, 8, mul(STONE, 0.7), 5)
+    topper(m, accent, glow)
+    return m.save()
+
+
+# ---------------------------------------------------------------- gun workshops: one per kind of gun upgrade
+def planks(m, r, c, shade, every=3):
+    for y in range(r[3]):
+        for x in range(r[2]):
+            k = 0.62 if y % every == every - 1 else 1.0
+            n = m.rng.randint(-5, 5)
+            m.put(r, x, y, tuple(v * k * shade + n for v in c))
+
+
+def bricks(m, r, c, shade):
+    for y in range(r[3]):
+        for x in range(r[2]):
+            mortar = y % 3 == 2 or (x + (3 if (y // 3) % 2 else 0)) % 6 == 5
+            n = m.rng.randint(-6, 6)
+            m.put(r, x, y, tuple(v * (0.58 if mortar else 1.0) * shade + n for v in c))
+
+
+def bullets(m, r, x, y, n, c):
+    for i in range(n):
+        m.box(r, x + 3 * i, y + 1, 2, 4, c, 3)
+        m.put(r, x + 3 * i, y, mul(c, 0.8)); m.put(r, x + 3 * i + 1, y, mul(c, 0.8))
+
+
+def stockpile(name, title, seed):
+    m = Machine(name, title, seed, light=3)
+    olive, cream, brass = (92, 106, 62), (224, 216, 180), (216, 172, 70)
+    crate = m.part("crate", 1, 0, 2, 14, 10, 12)
+    for f in SHADE:
+        planks(m, crate.rect(f), olive, SHADE[f])
+        m.rivets(crate.rect(f), mul(DARK, 1.2), 0)
+    bullets(m, crate.rect("north"), 3, 2, 3, cream)
+    top = m.part("crate_top", 3, 10, 3, 10, 8, 10)
+    for f in SHADE:
+        planks(m, top.rect(f), mul(olive, 1.14), SHADE[f])
+    bullets(m, top.rect("north"), 2, 1, 2, cream)
+    m.box(top.rect("up"), 1, 1, 8, 8, (30, 34, 26), 3)
+    for x, z in ((4, 4), (7, 4), (10, 4), (5, 8), (9, 8)):
+        shell = m.part("shell", x, 18, z, 2, 6, 2)
+        m.skin(shell, brass, 5)
+        for f in ("north", "east", "west", "south", "up"):
+            m.box(shell.rect(f), 0, 0, 2, 2, mul((150, 152, 162), SHADE[f]), 4)
+        for f in ("north", "east", "west", "south"):
+            m.box(shell.rect(f), 0, 5, 2, 1, mul(brass, 0.6 * SHADE[f]), 2)
+    belt = m.part("belt", 0, 6, 5, 1, 9, 6)
+    m.skin(belt, DARK)
+    for y in range(1, 8, 2):
+        m.box(belt.rect("west"), 1, y, 4, 1, brass, 4)
+    m.skin(m.part("lamp", 13, 10, 5, 2, 2, 2), (150, 255, 170))
+    return m.save()
+
+
+def ember(name, title, seed):
+    m = Machine(name, title, seed, light=11)
+    brick, iron = (128, 66, 52), (60, 60, 70)
+    body = m.part("furnace", 1, 0, 2, 14, 12, 12)
+    for f in SHADE:
+        bricks(m, body.rect(f), brick, SHADE[f])
+    f = body.rect("north")
+    for y in range(7):                                        # the fire mouth
+        for x in range(8):
+            c = mix((255, 244, 170), (236, 84, 30), 1 - y / 6.0)
+            if m.rng.random() < 0.15:
+                c = (255, 255, 230)
+            m.put(f, 3 + x, 3 + y, c)
+    m.frame(f, 2, 2, 10, 9, iron)
+    for x in (5, 8):
+        m.box(f, x, 3, 1, 7, iron, 2)
+    hood = m.part("hood", 0, 12, 1, 16, 3, 14)
+    m.skin(hood, iron, 6)
+    chimney = m.part("chimney", 9, 15, 8, 5, 13, 5)
+    for face in SHADE:
+        bricks(m, chimney.rect(face), mul(brick, 0.85), SHADE[face])
+    rim = m.part("rim", 8, 28, 7, 7, 2, 7)
+    m.skin(rim, iron)
+    m.box(rim.rect("up"), 1, 1, 5, 5, (255, 150, 50), 16)
+    m.skin(m.part("anvil_foot", 3, 15, 4, 4, 2, 4), mul(iron, 0.8))
+    m.skin(m.part("anvil", 1, 17, 3, 8, 3, 5), mul(iron, 1.5), 6)
+    blade = m.part("blade", 2, 20, 5, 6, 1, 1)
+    for face in SHADE:
+        r = blade.rect(face)
+        for x in range(r[2]):
+            for y in range(r[3]):
+                m.put(r, x, y, mix((255, 240, 160), (240, 96, 40), x / max(1, r[2] - 1)))
+    return m.save()
+
+
+def tempest(name, title, seed):
+    m = Machine(name, title, seed, light=12)
+    metal, copper, glow = (50, 54, 70), (196, 114, 62), (120, 232, 255)
+    base = m.part("base", 2, 0, 2, 12, 5, 12)
+    m.skin(base, metal, 6)
+    for f in ("north", "east", "west", "south"):
+        r = base.rect(f)
+        m.box(r, 2, 2, r[2] - 4, 1, mul(glow, SHADE[f]), 8)
+        m.rivets(r, mul(metal, 1.7))
+    coil = m.part("coil", 6, 5, 6, 4, 19, 4)
+    for f in SHADE:
+        r = coil.rect(f)
+        for y in range(r[3]):
+            for x in range(r[2]):
+                m.put(r, x, y, mul(copper, SHADE[f] * (1.18 if y % 2 else 0.74)))
+    for x, y, w in ((3, 9, 10), (4, 15, 8), (5, 20, 6)):
+        ring = m.part("ring", x, y, x, w, 2, w)
+        m.skin(ring, STEEL, 6)
+        for f in ("north", "east", "west", "south"):
+            r = ring.rect(f)
+            for i in range(1, r[2] - 1, 2):
+                m.put(r, i, 0, mul(glow, SHADE[f]))
+    orb = m.part("orb", 5, 24, 5, 6, 6, 6)
+    for f in SHADE:
+        r = orb.rect(f)
+        for y in range(r[3]):
+            for x in range(r[2]):
+                c = mix(glow, (255, 255, 255), m.rng.random())
+                if m.rng.random() < 0.1:
+                    c = (255, 240, 120)
+                m.put(r, x, y, c)
+        m.frame(r, 0, 0, r[2], r[3], mul(glow, 0.7))
+    for x, z in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        rod = m.part("rod", x, 5, z, 1, 12, 1)
+        m.skin(rod, STEEL)
+        for f in ("north", "east", "west", "south", "up"):
+            m.put(rod.rect(f), 0, 0, glow)
+    return m.save()
+
+
 def build():
     out = [
         cabinet("perk_vigor", "Vigor", 11, (184, 46, 54), (238, 222, 204), (255, 128, 138), HEART,
@@ -558,6 +816,18 @@ def build():
     ] + [gunboard("gun_board_" + k, "Gun board: " + k, 30 + i, art) for i, (k, art) in enumerate(GUNS.items())]
     for art in GUNS.values():
         assert all(len(row) == 14 for row in art) and len(art) == 8, art
+    out += [
+        relic("relic_fortune", "Fortune", 41, (60, 190, 110), (150, 255, 190), top_fortune),
+        relic("relic_vitality", "Vitality", 42, (220, 70, 80), (255, 150, 160), top_vitality),
+        relic("relic_second_wind", "Second Wind (permanent)", 43, (236, 200, 90), (255, 246, 190), top_second_wind),
+        relic("relic_head_start", "Head Start", 44, (70, 150, 220), (160, 214, 255), top_head_start),
+        relic("relic_provisions", "Provisions", 45, (200, 140, 70), (255, 214, 130), top_provisions),
+        relic("relic_armorer", "Armorer", 46, (150, 160, 176), (214, 226, 244), top_armorer),
+        relic("relic_lucky", "Lucky", 47, (120, 200, 70), (200, 255, 150), top_lucky),
+        stockpile("upgrade_stockpile", "Stockpile (bigger ammo reserve)", 51),
+        ember("upgrade_ember", "Ember Forge (shots set monsters alight)", 52),
+        tempest("upgrade_tempest", "Tempest Coil (shots arc to a second monster)", 53),
+    ]
     os.makedirs(PREVIEW, exist_ok=True)
     with open(os.path.join(PREVIEW, "preview.json"), "w", encoding="utf-8") as f:
         json.dump(out, f)

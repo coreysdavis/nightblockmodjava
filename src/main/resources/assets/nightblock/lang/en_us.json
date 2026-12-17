@@ -45,5 +45,15 @@
   "block.nightblock.gun_board_rifle": "Rifle Board",
   "block.nightblock.gun_board_sniper": "Sniper Board",
   "block.nightblock.gun_board_heavy": "Heavy Gun Board",
-  "block.nightblock.gun_board_launcher": "Launcher Board"
+  "block.nightblock.gun_board_launcher": "Launcher Board",
+  "block.nightblock.relic_fortune": "Fortune Star Stand",
+  "block.nightblock.relic_vitality": "Vitality Star Stand",
+  "block.nightblock.relic_second_wind": "Second Wind Star Stand",
+  "block.nightblock.relic_head_start": "Head Start Star Stand",
+  "block.nightblock.relic_provisions": "Provisions Star Stand",
+  "block.nightblock.relic_armorer": "Armorer Star Stand",
+  "block.nightblock.relic_lucky": "Lucky Star Stand",
+  "block.nightblock.upgrade_stockpile": "Stockpile",
+  "block.nightblock.upgrade_ember": "Ember Forge",
+  "block.nightblock.upgrade_tempest": "Tempest Coil"
 }
