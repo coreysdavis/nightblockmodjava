@@ -262,6 +262,8 @@ public final class ClientDriver {
             case "use" -> {
                 if (mc.hitResult instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK) {
                     log("  use -> " + mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND, bhr));
+                } else if (mc.hitResult instanceof EntityHitResult ehr) {
+                    log("  use entity -> " + mc.gameMode.interact(p, ehr.getEntity(), InteractionHand.MAIN_HAND));
                 } else log("  not looking at a block");
             }
             case "state" -> state(mc);

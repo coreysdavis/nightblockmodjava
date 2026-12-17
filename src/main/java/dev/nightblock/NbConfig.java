@@ -86,6 +86,10 @@ public final class NbConfig {
         public boolean friendlyFire = false;
         /** Items dropped over the void hang at the height of the one block instead of falling. */
         public boolean floatDrops = true;
+        /** Supply balloons with special weapons for shards: first after this night (0 = never), then every N nights. */
+        public int balloonFirstNight = 2;
+        public int balloonEvery = 1;
+        public int balloonOffers = 3;
         /** Sky islands with market stalls drift in after some nights (islands.json). */
         public boolean skyIslands = true;
         /** Right-click with a block while aiming past an edge places it against the side of the block you stand on. */
@@ -333,6 +337,8 @@ public final class NbConfig {
         public int buyMinNight = 1;
         /** Shard price to unlock as a permanent starting weapon. 0 = not unlockable. */
         public int shardCost = 0;
+        /** Shard price when a supply balloon brings it. 0 = balloons never carry it. */
+        public int balloonShards = 0;
     }
 
     // ---------------------------------------------------------------- loading
@@ -415,6 +421,16 @@ public final class NbConfig {
                 }
             }
             if (added) write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
+            if (settings.configVersion < 3) {
+                // 0.9.0: the beam weapons are new, and some guns got a balloon price.
+                for (WeaponDef d : Defaults.weapons()) {
+                    WeaponDef have = null;
+                    for (WeaponDef w : weapons) if (w != null && d.id.equals(w.id)) have = w;
+                    if (have == null) weapons.add(d);
+                    else if (have.balloonShards == 0) have.balloonShards = d.balloonShards;
+                }
+                write("weapons.json", new TypeToken<List<WeaponDef>>() {}.getType(), weapons);
+            }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
         }

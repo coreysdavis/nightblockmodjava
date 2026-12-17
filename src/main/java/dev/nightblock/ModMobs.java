@@ -91,6 +91,9 @@ public final class ModMobs {
             () -> EntityType.Builder.<Leaper>of(Leaper::new, MobCategory.MONSTER).sized(1.4F, 0.9F).clientTrackingRange(8).build("nightblock:leaper"));
     public static final RegistryObject<EntityType<Sentry>> SENTRY = ENTITIES.register("sentry",
             () -> EntityType.Builder.<Sentry>of(Sentry::new, MobCategory.MISC).sized(0.7F, 1.2F).clientTrackingRange(10).build("nightblock:sentry"));
+    public static final RegistryObject<EntityType<Balloons.SkyBalloon>> SKY_BALLOON = ENTITIES.register("sky_balloon",
+            () -> EntityType.Builder.<Balloons.SkyBalloon>of(Balloons.SkyBalloon::new, MobCategory.MISC).sized(1.2F, 1.2F)
+                    .clientTrackingRange(10).updateInterval(20).fireImmune().build("nightblock:sky_balloon"));
     public static final RegistryObject<Item> SENTRY_KIT = ModContent.ITEMS.register("sentry_kit", () -> new SentryKit(new Item.Properties().stacksTo(4)));
 
     static {

@@ -84,7 +84,33 @@ final class Defaults {
         l.add(gun("m249", "M249", "m249", "AUTO", 75, 450, 4, 4, 0, 1, 120, "minecraft:crossbow"));
         l.add(gun("minigun", "Minigun", "minigun", "AUTO", 0, 800, 4, 2, 0, 1, 200, "minecraft:crossbow"));
         l.add(gun("rpg7", "RPG-7", "rpg7", "SEMI", 1, 12, 4, 2, 0, 1, 0, "minecraft:crossbow"));
+        // Nightblock's own beam weapons: only supply balloons bring them.
+        l.add(beam("sparkcaster", "Sparkcaster", 60, 8));
+        l.add(beam("frostbloom", "Frostbloom", 40, 6));
+        // Rare guns balloons can also carry, for shards.
+        for (WeaponDef w : l) {
+            switch (w.id) {
+                case "aa12" -> w.balloonShards = 10;
+                case "awp" -> w.balloonShards = 12;
+                case "m249" -> w.balloonShards = 14;
+                case "rpg7" -> w.balloonShards = 16;
+                case "minigun" -> w.balloonShards = 20;
+                default -> { }
+            }
+        }
         return l;
+    }
+
+    private static WeaponDef beam(String id, String name, int charges, int shards) {
+        WeaponDef w = new WeaponDef();
+        w.id = id;
+        w.name = name;
+        w.item = "nightblock:" + id;
+        w.nbt = "";
+        w.tier = 3;
+        w.reserveAmmo = charges;
+        w.balloonShards = shards;
+        return w;
     }
 
     private static WeaponDef gun(String id, String name, String gunId, String mode, int mag, int reserve, int tier,
@@ -261,7 +287,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 2;
+    static final int CONFIG_VERSION = 3;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 4;

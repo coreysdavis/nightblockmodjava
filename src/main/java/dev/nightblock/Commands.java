@@ -205,6 +205,12 @@ final class Commands {
                     Game.gameOver(level, gs, new ArrayList<>(c.getSource().getServer().getPlayerList().getPlayers()));
                     return say(c, "Started a new run.");
                 }))
+                .then(literal("balloon").requires(s -> s.hasPermission(2)).executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    if (!gs.initialized) return say(c, "No run yet.");
+                    return say(c, Balloons.send(level, gs) ? "A supply balloon is on its way down." : "No weapon in weapons.json has a balloonShards price.");
+                }))
                 .then(literal("island").requires(s -> s.hasPermission(2)).executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);

@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.8.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.8.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.9.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.9.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -57,6 +57,28 @@ Guns use TaCZ's reserve-ammo counter instead of ammo items, so there is no ammo 
 **Opening things with a gun in your hand:** in TaCZ, right-click with a gun aims, it does not use blocks.
 Look at a station or chest and press TaCZ's interact key (**O** by default; the game shows `[O] to interact`),
 or switch to a non-gun slot and right-click as usual. `/nb menu` always works.
+
+## Supply balloons
+
+![A supply balloon hanging beside the block](docs/balloon.png)
+
+From night 2 on, after every night a striped balloon floats down beside the block with a crate. Right-click the crate
+(from the block, it is in reach) to see what it brought: three special weapons, paid for in **shards**, the currency you
+keep between runs. What you buy lasts the run. Each player can buy each offer once. When night falls it floats away.
+
+Every balloon carries at least one of Nightblock's own beam weapons (TaCZ has no energy weapons, so these are made for
+this mod, with their own look):
+
+| Weapon | Shards | What it does |
+|---|---|---|
+| **Sparkcaster** (blue and yellow blaster) | 8 | a zap beam: 8 damage to up to three monsters in a line, 60 charges |
+| **Frostbloom** (ice-flower wand) | 6 | 5 damage to one monster, and everything within 3 blocks of it is slowed to a crawl for 4 s, 40 charges |
+| AA-12, AWP, M249, RPG-7, Minigun | 10 - 20 | rare TaCZ guns (only when TaCZ is installed) |
+
+Beams only hurt monsters: never players, pets, farm animals, golems or Sentry Guns. Their charges show as a bar under the
+item and refill at the Arsenal Bench like ammo; the bench's upgrade levels make them stronger like guns.
+Settings: `balloonFirstNight` (0 = no balloons), `balloonEvery`, `balloonOffers`; prices are `balloonShards` in
+`weapons.json` (0 = balloons never carry it). `/nb balloon` sends one now.
 
 ## Sky islands
 
@@ -249,6 +271,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb powerup <type>` | op | trigger a pickup |
 | `/nb newrun` | op | end the run and start a fresh island |
 | `/nb island` | op | bring in the next sky island now |
+| `/nb balloon` | op | send a supply balloon now |
 | `/nb reload` | op | re-read the config files |
 
 ## Tuning it

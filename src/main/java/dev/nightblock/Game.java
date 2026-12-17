@@ -658,6 +658,7 @@ public final class Game {
         gs.nightCleared = false;
         alive = 0;
         ready.clear();
+        Balloons.leaveAll(level);
         for (RunPlayer rp : gs.players.values()) rp.assistRevivesUsed = 0;
         for (ServerPlayer p : all) {
             title(p, Component.literal("NIGHT " + n).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
@@ -697,6 +698,7 @@ public final class Game {
         }
         removeMarkers(level, null);
         Islands.afterNight(level, gs);
+        Balloons.afterNight(level, gs);
         if (s.skipToDawnOnClear) {
             long t = level.getDayTime();
             long dayTime = t % 24000L;
@@ -712,6 +714,7 @@ public final class Game {
         for (Mob m : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Mob.class),
                 x -> x.getType() == ModMobs.SENTRY.get() || x.getTags().contains(GUARD_TAG))) m.discard();
         removeMarkers(level, null);
+        Balloons.clear(level);
         for (ServerPlayer p : all) {
             Profile pr = Profiles.get(p);
             pr.runs++;

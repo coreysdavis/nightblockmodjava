@@ -37,6 +37,10 @@ public final class ModContent {
     public static final RegistryObject<Block> MARKET_STALL = registerStation("market_stall", Station.MARKET_STALL,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).lightLevel(s -> 6).noLootTable());
 
+    /** The beam weapons supply balloons bring (see RayGun). */
+    public static final RegistryObject<Item> SPARKCASTER = ITEMS.register("sparkcaster", () -> new RayGun(RayGun.Kind.SPARK, new Item.Properties()));
+    public static final RegistryObject<Item> FROSTBLOOM = ITEMS.register("frostbloom", () -> new RayGun(RayGun.Kind.FROST, new Item.Properties()));
+
     private static RegistryObject<Block> station(String name, Station kind, MapColor color, int light) {
         return registerStation(name, kind, BlockBehaviour.Properties.of().mapColor(color).strength(2.5F, 1200.0F).sound(SoundType.METAL).lightLevel(s -> light));
     }
@@ -54,6 +58,10 @@ public final class ModContent {
             e.accept(PERK_SHRINE);
             e.accept(RELIC_SHRINE);
             e.accept(MARKET_STALL);
+        }
+        if (e.getTabKey() == CreativeModeTabs.COMBAT) {
+            e.accept(SPARKCASTER);
+            e.accept(FROSTBLOOM);
         }
     }
 

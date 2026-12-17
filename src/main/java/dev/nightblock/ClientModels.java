@@ -50,6 +50,7 @@ public final class ClientModels {
     static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
         for (String z : ZOMBIES) e.registerLayerDefinition(layer(z), () -> body(z));
         e.registerLayerDefinition(layer("sentry"), ClientModels::sentry);
+        e.registerLayerDefinition(layer("sky_balloon"), ClientModels::balloon);
     }
 
     static void renderers(EntityRenderersEvent.RegisterRenderers e) {
@@ -62,6 +63,7 @@ public final class ClientModels {
         zombie(e, ModMobs.JUGGERNAUT, "juggernaut", 2.0F, 2.0F);
         zombie(e, ModMobs.REAPER_KING, "reaper_king", 1.45F, 1.5F);
         e.registerEntityRenderer(ModMobs.SENTRY.get(), SentryRenderer::new);
+        e.registerEntityRenderer(ModMobs.SKY_BALLOON.get(), BalloonRenderer::new);
         e.registerEntityRenderer(ModMobs.NIGHT_HOUND.get(), HoundRenderer::new);
         e.registerEntityRenderer(ModMobs.LEAPER.get(), LeaperRenderer::new);
     }
@@ -131,6 +133,75 @@ public final class ClientModels {
     }
 
     /** The Sentry Gun: a base plate, a post, and a head with a barrel that turns to aim. */
+    /**
+     * Supply balloon (texture 128x192, painted by tools/make_balloon.py). Model space: y grows downwards and y=24 is the
+     * entity's feet, as for mobs. Crate at the bottom, four ropes, a round striped balloon about three blocks up.
+     */
+    private static LayerDefinition balloon() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("crate", CubeListBuilder.create().texOffs(0, 166).addBox(-7.0F, 12.0F, -7.0F, 14.0F, 12.0F, 14.0F), PartPose.ZERO);
+        CubeListBuilder ropes = CubeListBuilder.create().texOffs(116, 120)
+                .addBox(-6.5F, -30.0F, -6.5F, 1.0F, 42.0F, 1.0F).addBox(5.5F, -30.0F, -6.5F, 1.0F, 42.0F, 1.0F)
+                .addBox(-6.5F, -30.0F, 5.5F, 1.0F, 42.0F, 1.0F).addBox(5.5F, -30.0F, 5.5F, 1.0F, 42.0F, 1.0F);
+        root.addOrReplaceChild("ropes", ropes, PartPose.ZERO);
+        root.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(72, 144).addBox(-4.0F, -34.0F, -4.0F, 8.0F, 4.0F, 8.0F), PartPose.ZERO);
+        root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-12.0F, -66.0F, -12.0F, 24.0F, 32.0F, 24.0F), PartPose.ZERO);
+        root.addOrReplaceChild("wide_x", CubeListBuilder.create().texOffs(0, 56).addBox(-14.0F, -60.0F, -10.0F, 28.0F, 20.0F, 20.0F), PartPose.ZERO);
+        root.addOrReplaceChild("wide_z", CubeListBuilder.create().texOffs(0, 96).addBox(-10.0F, -60.0F, -14.0F, 20.0F, 20.0F, 28.0F), PartPose.ZERO);
+        root.addOrReplaceChild("cap", CubeListBuilder.create().texOffs(0, 144).addBox(-9.0F, -70.0F, -9.0F, 18.0F, 4.0F, 18.0F), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 128, 192);
+    }
+
+    private static final class BalloonModel extends net.minecraft.client.model.HierarchicalModel<Balloons.SkyBalloon> {
+        private final ModelPart root;
+
+        BalloonModel(ModelPart root) {
+            this.root = root;
+        }
+
+        @Override
+        public ModelPart root() {
+            return root;
+        }
+
+        @Override
+        public void setupAnim(Balloons.SkyBalloon b, float a, float c, float age, float yaw, float pitch) {
+        }
+    }
+
+    private static final class BalloonRenderer extends net.minecraft.client.renderer.entity.EntityRenderer<Balloons.SkyBalloon> {
+        private static final ResourceLocation TEXTURE = skin("sky_balloon");
+        private final BalloonModel model;
+
+        BalloonRenderer(EntityRendererProvider.Context ctx) {
+            super(ctx);
+            this.model = new BalloonModel(ctx.bakeLayer(layer("sky_balloon")));
+            this.shadowRadius = 0.5F;
+        }
+
+        @Override
+        public void render(Balloons.SkyBalloon b, float yaw, float partial, PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
+            pose.pushPose();
+            float t = b.tickCount + partial;
+            // A gentle bob and sway, drawn only: the entity itself stays put.
+            pose.translate(0.0, Math.sin(t * 0.05) * 0.12, 0.0);
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F - b.getYRot() + (float) Math.sin(t * 0.03) * 6.0F));
+            pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees((float) Math.sin(t * 0.04) * 2.0F));
+            pose.scale(-1.0F, -1.0F, 1.0F);
+            pose.translate(0.0, -1.501, 0.0);
+            model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light,
+                    net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            pose.popPose();
+            super.render(b, yaw, partial, pose, buffers, light);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Balloons.SkyBalloon b) {
+            return TEXTURE;
+        }
+    }
+
     private static LayerDefinition sentry() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
