@@ -61,6 +61,8 @@ public final class NbConfig {
         public boolean friendlyFire = false;
         /** Items dropped over the void hang at the height of the one block instead of falling. */
         public boolean floatDrops = true;
+        /** Right-click with a block while aiming past an edge places it against the side of the block you stand on. */
+        public boolean reachAroundPlacement = true;
         /** Animals and helpers that walk off the island are put back on it. */
         public boolean rescueAnimals = true;
         /** Internal: which built-in phases/shop these config files have been brought up to. */
