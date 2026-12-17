@@ -197,6 +197,20 @@ final class GunBoards {
         level.sendParticles(ParticleTypes.WHITE_ASH, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 25, 0.4, 0.3, 0.4, 0.02);
     }
 
+    /** What using the board would do (the action-bar hint). */
+    static String hint(GameState gs, ServerPlayer p, BlockPos pos) {
+        String id = gs.boards.get(pos);
+        WeaponDef def = id == null ? null : weapon(id);
+        if (def == null) return "An empty board";
+        for (ItemStack st : p.getInventory().items) {
+            WeaponDef w = Weapons.of(st);
+            if (w != null && w.id.equals(def.id)) {
+                return full(st, def) ? "Your " + def.name + " is full" : "Refill your " + def.name + ": " + refillCost(def) + " emeralds, press O";
+            }
+        }
+        return "Buy the " + def.name + ": " + def.buyCost + " emeralds, press O (or right-click with empty hands)";
+    }
+
     private static boolean full(ItemStack st, WeaponDef def) {
         if (st.getTag() == null || !st.getTag().contains(def.maxAmmoTag)) return false;
         return st.getTag().getInt(def.ammoTag) >= st.getTag().getInt(def.maxAmmoTag);

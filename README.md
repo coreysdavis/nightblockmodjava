@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.12.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.12.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.13.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.13.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -86,8 +86,13 @@ Settings: `balloonFirstNight` (0 = no balloons), `balloonEvery`, `balloonOffers`
 ![The machines: Vigor, Ironskin, Deadeye, Swift, Scavenger, Second Wind, the Amplifier and the Mystery Box, shut and open](docs/machines.png)
 
 Perks and weapon upgrades are bought at machines that arrive with the sky islands, so they are something to build
-towards. Right-click a machine (either half) to use it. Machines cannot be mined. Models and textures are original,
-made by `tools/make_machines.py`.
+towards. Machines cannot be mined. Models and textures are original, made by `tools/make_machines.py`.
+
+**How to use them:** look at a machine and the bar above your hotbar says what it does and what it costs, before you
+pay anything. Empty-handed, right-click it. **Holding a TaCZ gun, press O** (TaCZ's "interact" key): with a gun in
+hand, right-click aims instead. The gun stations (the Amplifier, the workshops, the gun boards and the Mystery Box)
+work on the gun in your hand: walk up holding it, press O, and if you have the emeralds it happens at once. No menus.
+If something is missing (no gun in hand, not enough emeralds, already at the top level) chat says so.
 
 | Island (after night) | Machines |
 |---|---|
@@ -104,8 +109,8 @@ Until the Amplifier arrives, weapons cannot be upgraded (`benchUpgrades: true` l
 
 ![The Tempest Coil, the Ember Forge and the Stockpile](docs/workshops.png)
 
-Each fits one weapon with one extra, once, for emeralds (it stays on that weapon for the run). Click the weapon in
-the workshop's menu.
+Each fits the gun in your hand with one extra, once, for emeralds (it stays on that gun for the run). Hold the gun,
+press O on the workshop.
 
 | Workshop | Price | What it does to the weapon |
 |---|---|---|
@@ -126,9 +131,14 @@ level with stars (shards). Prices and levels are as before (`metaUpgrades` in `s
 your levels, and still has the starting weapon, Ready for Nightfall, stats and the host's pages; it only sells
 upgrades when there are no sky islands, or with `menuUpgrades: true`.
 
-**The Mystery Box** turns up on the first island. 15 emeralds a go (`mysteryCrateCost`) for a random weapon; the lid
-opens, and a moment later the box moves to another island, or back home (somewhere built beside the block). If nobody
-uses it all day, it moves at dusk anyway. Chat says where it went. With nowhere else to go it stays put.
+**The Mystery Box** turns up on the first island. 15 emeralds a go (`mysteryCrateCost`): the lid opens and guns
+scroll above it, slowing down until it stops on yours. Press O on the box again to take it: it swaps with the gun in
+your hand (empty-handed, it goes into your pockets). Only the player who paid can take it, and if they do not within
+20 seconds (`boxTakeSeconds`) the box keeps it. Then the lid closes, and the box may move on (35%, `boxMoveChance`) to
+another island or back home (somewhere built beside the block). If nobody uses it all day, it moves at dusk. Chat
+says where it went. With nowhere else to go it stays put.
+
+![The Mystery Box has stopped on an SKS](docs/box_roll.png)
 
 Choices (in `settings.json` and `islands.json`):
 - `machinePlacement`: `"islands"` (default) builds the machines on the island that brings them. `"items"` drops them
@@ -142,7 +152,7 @@ Choices (in `settings.json` and `islands.json`):
 ![A gun board on Orchard Isle: "M1911 10 emeralds"](docs/gun_board.png)
 
 Guns are bought "off the wall": chalk boards on the islands' rims, each showing the outline of its kind of gun, with
-the gun's name and price floating above. Right-click a board to buy that gun. Right-click it again while you carry
+the gun's name and price floating above. Press O on a board (right-click with empty hands) to buy that gun. Use it again while you carry
 it to refill its ammo (4 emeralds per weapon tier, `ammoRefillCost`). Everyone starts each run with their starting
 weapon, so nobody needs a board before the first island arrives.
 

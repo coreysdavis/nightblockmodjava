@@ -206,29 +206,88 @@ final class Machines {
         });
     }
 
-    private static void amplifier(ServerPlayer player) {
-        Gui.open(player, "Amplifier", 3, (page, p) -> {
-            NbConfig.Settings s = NbConfig.settings;
-            page.set(4, Gui.icon(Items.EMERALD, Game.emeralds(p) + " emeralds", "Click a weapon to make it stronger.",
-                    "+" + (int) Math.round(s.tierDamageBonus * 100) + "% damage per level, and a full refill."), null);
-            int slot = 9;
-            for (int i = 0; i < p.getInventory().getContainerSize() && slot < 18; i++) {
-                ItemStack st = p.getInventory().getItem(i);
-                NbConfig.WeaponDef def = Weapons.of(st);
-                if (def == null) continue;
-                int tier = Weapons.tier(st);
-                final int inv = i;
-                page.set(slot++, Gui.decorate(st.copy(), def.name, "Upgrade level " + tier,
-                        tier >= s.weaponTierCosts.length ? "Fully upgraded." : "Click to upgrade: " + s.weaponTierCosts[tier] + " emeralds"),
-                        pl -> {
-                            boolean ok = Menus.upgrade(pl, inv);
-                            if (ok && pl.level() instanceof ServerLevel sl) {
-                                sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, pl.getX(), pl.getY() + 1, pl.getZ(), 20, 0.4, 0.5, 0.4, 0.2);
-                            } else Gui.click(pl, false);
-                        });
+    /** The Amplifier: hold a gun and use the machine; it goes up one level at once if you can pay. */
+    private static void amplifier(ServerPlayer p) {
+        NbConfig.Settings s = NbConfig.settings;
+        ItemStack held = p.getMainHandItem();
+        NbConfig.WeaponDef def = Weapons.of(held);
+        if (def == null) {
+            refuse(p, "Hold the gun you want to amplify and press O (interact) on the Amplifier.");
+            return;
+        }
+        int tier = Weapons.tier(held);
+        if (tier >= s.weaponTierCosts.length) {
+            refuse(p, "Your " + def.name + " is already at the top level (" + tier + ").");
+            return;
+        }
+        int cost = s.weaponTierCosts[tier];
+        if (!Menus.upgrade(p, p.getInventory().selected)) {
+            refuse(p, "Amplifying the " + def.name + " costs " + cost + " emeralds. You have " + Game.emeralds(p) + ".");
+            return;
+        }
+        Game.tell(p, def.name + " is now level " + (tier + 1) + ": +" + Math.round(s.tierDamageBonus * 100 * (tier + 1)) + "% damage, and full of ammo.",
+                ChatFormatting.LIGHT_PURPLE);
+        if (p.level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.5, 0.4, 0.2);
+            sl.playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.4F);
+        }
+    }
+
+    /** A refusal: said in chat, with the "no" sound. */
+    static void refuse(ServerPlayer p, String why) {
+        Game.tell(p, why, ChatFormatting.RED);
+        p.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.MASTER, 0.6F, 1.0F);
+    }
+
+    // ------------------------------------------------------------------ what you see when you look at a machine
+
+    /**
+     * Every few ticks: a player looking at a machine, board, workshop, stand or the box sees in the action bar what
+     * using it will do and what it costs (for the gun in their hand where that matters), before paying anything.
+     */
+    static void hints(ServerLevel level, GameState gs) {
+        if (level.getGameTime() % 5 != 0) return;
+        for (ServerPlayer p : level.players()) {
+            if (p.isSpectator() || p.containerMenu != p.inventoryMenu) continue;
+            if (!(p.pick(p.isCreative() ? 5.0 : 4.5, 1.0F, false) instanceof BlockHitResult hit)) continue;
+            BlockPos pos = hit.getBlockPos();
+            BlockState st = level.getBlockState(pos);
+            if (st.getBlock() instanceof TopBlock) {
+                pos = pos.below();
+                st = level.getBlockState(pos);
             }
-            if (slot == 9) page.set(13, Gui.icon(Items.BARRIER, "No weapons", "You are not carrying a weapon."), null);
-        });
+            String text = hint(level, gs, p, pos, st);
+            if (text != null) p.displayClientMessage(net.minecraft.network.chat.Component.literal(text).withStyle(ChatFormatting.YELLOW), true);
+        }
+    }
+
+    private static String hint(ServerLevel level, GameState gs, ServerPlayer p, BlockPos pos, BlockState st) {
+        NbConfig.Settings s = NbConfig.settings;
+        ItemStack held = p.getMainHandItem();
+        NbConfig.WeaponDef def = Weapons.of(held);
+        String have = "  (you have " + Game.emeralds(p) + ")";
+        if (st.getBlock() instanceof MachineBlock m) {
+            String k = m.perk;
+            if (k == null) {
+                if (def == null) return "Amplifier: hold a gun and press O (interact) to make it stronger";
+                int tier = Weapons.tier(held);
+                if (tier >= s.weaponTierCosts.length) return def.name + " is at the top level";
+                return "Amplifier: " + def.name + " level " + tier + " -> " + (tier + 1) + " for " + s.weaponTierCosts[tier] + " emeralds: press O" + have;
+            }
+            if (k.startsWith("workshop:")) return GunMods.hint(k.substring(9), held, def) + (def != null ? have : "");
+            if (k.startsWith("relic:")) {
+                NbConfig.UpgradeDef u = s.metaUpgrades.get(k.substring(6));
+                if (u == null) return null;
+                int lvl = Profiles.get(p).level(k.substring(6));
+                return u.name + " " + lvl + "/" + u.maxLevel + (lvl >= u.maxLevel ? ": fully upgraded"
+                        : ": next level " + u.cost(lvl) + " stars  (you have " + Profiles.get(p).shards + ")");
+            }
+            PerkDef perk = s.perks.get(k);
+            return perk == null ? null : perk.name + ": " + perk.desc + ", " + perk.cost + " emeralds" + have;
+        }
+        if (st.getBlock() instanceof BoxBlock) return boxHint(p);
+        if (st.getBlock() instanceof GunBoards.BoardBlock) return GunBoards.hint(gs, p, pos) + have;
+        return null;
     }
 
     /** Are permanent upgrades bought at the star stands (and not in /nb menu)? */
@@ -405,34 +464,165 @@ final class Machines {
         return spots.isEmpty() ? null : spots.get(Game.RNG.nextInt(spots.size()));
     }
 
+    /** A roll in progress or waiting to be taken. Not saved: a restart mid-roll just closes the box. */
+    private static final class Roll {
+        java.util.UUID player;
+        String playerName;
+        NbConfig.WeaponDef pick;
+        List<NbConfig.WeaponDef> pool;
+        ItemEntity shown;
+        long nextChange;
+        int changes;
+        long readyAt;   // 0 while still scrolling
+        long expireAt;
+    }
+
+    private static Roll roll;
+    static final String BOX_ITEM = "nightblock_box_item";
+    /** Scroll steps before it stops; the gap between steps grows, so it slows down. */
+    private static final int STEPS = 22;
+
     private static void useBox(ServerLevel level, ServerPlayer p, BlockPos pos, BlockState state) {
         GameState gs = GameState.get(level);
+        NbConfig.Settings s = NbConfig.settings;
+        if (roll != null && state.getValue(BoxBlock.OPEN)) {
+            if (roll.readyAt == 0) {
+                Game.tell(p, "Wait for it to stop...", ChatFormatting.GRAY);
+            } else if (!roll.player.equals(p.getUUID())) {
+                Game.tell(p, "That is " + roll.playerName + "'s roll.", ChatFormatting.GRAY);
+            } else {
+                take(level, gs, p);
+            }
+            return;
+        }
         if (state.getValue(BoxBlock.OPEN)) {
             Game.tell(p, "Wait for the lid to close.", ChatFormatting.GRAY);
             return;
         }
-        if (!Menus.mysteryRoll(p, pos, "box")) return;
+        List<NbConfig.WeaponDef> pool = Menus.mysteryPool();
+        NbConfig.WeaponDef pick = Menus.mysteryPick(p);
+        if (pick == null) {
+            refuse(p, "The box is empty. (No crate weapons are configured.)");
+            return;
+        }
+        if (!Game.pay(p, s.mysteryCrateCost)) {
+            refuse(p, "The Mystery Box costs " + s.mysteryCrateCost + " emeralds. You have " + Game.emeralds(p) + ".");
+            return;
+        }
         level.setBlock(pos, state.setValue(BoxBlock.OPEN, true), 3);
         if (gs.box == null || !gs.box.equals(pos)) gs.box = pos; // a box placed by hand is the box now
         gs.boxUsed = true;
-        gs.boxCloseAt = level.getGameTime() + 50;
         gs.setDirty();
+        Roll r = new Roll();
+        r.player = p.getUUID();
+        r.playerName = p.getGameProfile().getName();
+        r.pick = pick;
+        r.pool = pool;
+        r.nextChange = level.getGameTime();
+        ItemEntity it = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, Weapons.create(pool.get(0)));
+        it.setNoGravity(true);
+        it.setDeltaMovement(0, 0, 0);
+        it.setPickUpDelay(Short.MAX_VALUE);
+        it.setUnlimitedLifetime();
+        it.setInvulnerable(true);
+        it.addTag(BOX_ITEM);
+        level.addFreshEntity(it);
+        r.shown = it;
+        roll = r;
+        level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.8F, 0.8F);
+        level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.8F, 1.0F);
     }
 
-    /** Every tick: close the lid after a roll, then the box wanders off. */
-    static void tick(ServerLevel level, GameState gs) {
-        if (gs.boxCloseAt <= 0 || level.getGameTime() < gs.boxCloseAt) return;
-        gs.boxCloseAt = 0;
-        gs.setDirty();
+    /** The roller takes the weapon: it swaps with the gun in their hand (or goes into their pockets). */
+    private static void take(ServerLevel level, GameState gs, ServerPlayer p) {
+        Roll r = roll;
+        ItemStack got = Weapons.create(r.pick);
+        ItemStack held = p.getMainHandItem();
+        if (Weapons.of(held) != null) {
+            p.getInventory().setItem(p.getInventory().selected, got);
+            Game.tell(p, "You swapped your " + Weapons.of(held).name + " for the " + r.pick.name + ".", tierColor(r.pick));
+        } else {
+            net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(p, got);
+            Game.tell(p, "You took the " + r.pick.name + ".", tierColor(r.pick));
+        }
+        level.playSound(null, gs.box, SoundEvents.ARMOR_EQUIP_NETHERITE, SoundSource.BLOCKS, 0.9F, 1.0F);
+        finish(level, gs);
+    }
+
+    private static ChatFormatting tierColor(NbConfig.WeaponDef d) {
+        return d.tier >= 4 ? ChatFormatting.GOLD : d.tier == 3 ? ChatFormatting.LIGHT_PURPLE : d.tier == 2 ? ChatFormatting.AQUA : ChatFormatting.WHITE;
+    }
+
+    /** The roll is over: the lid closes and the box may move on. */
+    private static void finish(ServerLevel level, GameState gs) {
+        if (roll != null && roll.shown != null) roll.shown.discard();
+        roll = null;
         if (boxHere(level, gs)) {
             level.setBlock(gs.box, level.getBlockState(gs.box).setValue(BoxBlock.OPEN, false), 3);
-            move(level, gs);
+            level.playSound(null, gs.box, SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 0.8F, 0.8F);
+            if (Game.RNG.nextDouble() < NbConfig.settings.boxMoveChance) move(level, gs);
         }
+    }
+
+    /** Every tick: scroll the guns above an open box, stop on the result, and take it back if nobody does. */
+    static void tick(ServerLevel level, GameState gs) {
+        long now = level.getGameTime();
+        Roll r = roll;
+        if (r == null) {
+            if (now % 20 == 0) {
+                // After a restart mid-roll: close the lid and clear the floating gun.
+                if (boxHere(level, gs) && level.getBlockState(gs.box).getValue(BoxBlock.OPEN)) {
+                    level.setBlock(gs.box, level.getBlockState(gs.box).setValue(BoxBlock.OPEN, false), 3);
+                }
+                if (gs.box != null) {
+                    for (ItemEntity it : level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(gs.box).inflate(2),
+                            i -> i.getTags().contains(BOX_ITEM))) it.discard();
+                }
+            }
+            return;
+        }
+        if (!boxHere(level, gs) || r.shown == null || !r.shown.isAlive()) {
+            finish(level, gs);
+            return;
+        }
+        r.shown.setDeltaMovement(0, 0, 0);
+        if (r.readyAt == 0 && now >= r.nextChange) {
+            r.changes++;
+            if (r.changes >= STEPS) {
+                r.shown.setItem(Weapons.create(r.pick));
+                r.readyAt = now;
+                r.expireAt = now + 20L * NbConfig.settings.boxTakeSeconds;
+                level.playSound(null, gs.box, r.pick.tier >= 3 ? SoundEvents.PLAYER_LEVELUP : SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.9F, 1.0F);
+                level.sendParticles(ParticleTypes.ENCHANT, gs.box.getX() + 0.5, gs.box.getY() + 1.2, gs.box.getZ() + 0.5, 30, 0.3, 0.4, 0.3, 0.5);
+                ServerPlayer p = level.getServer().getPlayerList().getPlayer(r.player);
+                if (p != null) Game.tell(p, "The box stopped on: " + r.pick.name + ". Press O (interact) on the box to take it: it swaps with the gun in your hand.", tierColor(r.pick));
+            } else {
+                NbConfig.WeaponDef d = r.pool.get(Game.RNG.nextInt(r.pool.size()));
+                r.shown.setItem(Weapons.create(d));
+                r.nextChange = now + 2 + r.changes / 4;
+                level.playSound(null, gs.box, SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.BLOCKS, 0.4F, 1.6F);
+            }
+        }
+        if (r.readyAt > 0 && now >= r.expireAt) {
+            ServerPlayer p = level.getServer().getPlayerList().getPlayer(r.player);
+            if (p != null) Game.tell(p, "Too slow: the box kept the " + r.pick.name + ".", ChatFormatting.GRAY);
+            finish(level, gs);
+        }
+    }
+
+    private static String boxHint(ServerPlayer p) {
+        NbConfig.Settings s = NbConfig.settings;
+        Roll r = roll;
+        if (r == null) return "Mystery Box: a random weapon for " + s.mysteryCrateCost + " emeralds, press O  (you have " + Game.emeralds(p) + ")";
+        if (r.readyAt == 0) return "Rolling...";
+        if (!r.player.equals(p.getUUID())) return r.playerName + "'s roll: " + r.pick.name;
+        NbConfig.WeaponDef held = Weapons.of(p.getMainHandItem());
+        return "Take the " + r.pick.name + (held != null ? " (swaps with your " + held.name + "): press O" : ": use the box");
     }
 
     /** At dusk: a box nobody used all day moves on. */
     static void dusk(ServerLevel level, GameState gs) {
-        if (boxHere(level, gs) && !gs.boxUsed && gs.boxCloseAt <= 0) move(level, gs);
+        if (boxHere(level, gs) && !gs.boxUsed && roll == null) move(level, gs);
         gs.boxUsed = false;
         gs.setDirty();
     }
@@ -456,6 +646,8 @@ final class Machines {
 
     /** A new run: the old run's box goes. */
     static void clear(ServerLevel level, GameState gs) {
+        if (roll != null && roll.shown != null) roll.shown.discard();
+        roll = null;
         if (boxHere(level, gs)) level.setBlock(gs.box, Blocks.AIR.defaultBlockState(), 3);
         gs.box = null;
         gs.boxUsed = false;

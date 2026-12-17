@@ -127,6 +127,7 @@ public final class Game {
         OneBlock.tick(level, gs);
         Machines.tick(level, gs);
         GunMods.tick(level);
+        Machines.hints(level, gs);
         if (gs.isVoid && NbConfig.settings.floatDrops) floatDrops(level, gs);
         if (gs.isVoid && NbConfig.settings.rescueAnimals && gt % 10 == 0) rescueAnimals(level, gs);
         if (all.isEmpty()) return;

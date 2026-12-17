@@ -638,6 +638,28 @@ public final class Menus {
     }
 
     /** One roll of the crate or the box: pays, gives a weapon. False if nothing happened. */
+    /** The weapons a roll can give (crateWeight > 0 and available). */
+    static List<WeaponDef> mysteryPool() {
+        List<WeaponDef> pool = new ArrayList<>();
+        for (WeaponDef def : NbConfig.weapons) if (def.crateWeight > 0 && Weapons.available(def)) pool.add(def);
+        return pool;
+    }
+
+    /** One weighted pick (Lucky makes better weapons likelier), or null if nothing can be rolled. */
+    static WeaponDef mysteryPick(ServerPlayer p) {
+        int luck = Profiles.get(p).level("lucky");
+        List<WeaponDef> pool = mysteryPool();
+        if (pool.isEmpty()) return null;
+        double total = 0;
+        for (WeaponDef d : pool) total += d.crateWeight * (1.0 + 0.2 * luck * Math.max(0, d.tier - 1));
+        double r = Game.RNG.nextDouble() * total;
+        for (WeaponDef d : pool) {
+            r -= d.crateWeight * (1.0 + 0.2 * luck * Math.max(0, d.tier - 1));
+            if (r <= 0) return d;
+        }
+        return pool.get(pool.size() - 1);
+    }
+
     static boolean mysteryRoll(ServerPlayer p, BlockPos pos, String what) {
         Settings s = NbConfig.settings;
         int luck = Profiles.get(p).level("lucky");

@@ -74,31 +74,33 @@ final class GunMods {
 
     // ------------------------------------------------------------------ workshop menu
 
-    static void workshop(ServerPlayer player, String mod) {
-        Gui.open(player, name(mod), 3, (page, p) -> {
-            page.set(4, Gui.icon(Items.EMERALD, Game.emeralds(p) + " emeralds", desc(mod), "Click a weapon to fit it: " + cost(mod) + " emeralds.",
-                    "Each weapon needs it only once."), null);
-            int slot = 9;
-            for (int i = 0; i < p.getInventory().getContainerSize() && slot < 18; i++) {
-                ItemStack st = p.getInventory().getItem(i);
-                WeaponDef def = Weapons.of(st);
-                if (def == null) continue;
-                boolean done = has(st, mod);
-                final int inv = i;
-                page.set(slot++, Gui.decorate(st.copy(), def.name, done ? "Already fitted." : "Click to fit: " + cost(mod) + " emeralds"), pl -> {
-                    ItemStack s2 = pl.getInventory().getItem(inv);
-                    if (Weapons.of(s2) == null || has(s2, mod) || !Game.pay(pl, cost(mod))) {
-                        Gui.click(pl, false);
-                        return;
-                    }
-                    s2.getOrCreateTag().putBoolean(tag(mod), true);
-                    if (mod.equals(STOCKPILE)) Weapons.refill(s2);
-                    pl.playNotifySound(SoundEvents.SMITHING_TABLE_USE, SoundSource.MASTER, 0.8F, 1.0F);
-                    Game.tell(pl, name(mod) + " fitted to your " + Weapons.of(s2).name + ".", ChatFormatting.GREEN);
-                });
-            }
-            if (slot == 9) page.set(13, Gui.icon(Items.BARRIER, "No weapons", "You are not carrying a weapon."), null);
-        });
+    /** A workshop: hold a gun and use it; it is fitted at once if you can pay. */
+    static void workshop(ServerPlayer p, String mod) {
+        ItemStack held = p.getMainHandItem();
+        WeaponDef def = Weapons.of(held);
+        if (def == null) {
+            Machines.refuse(p, "Hold the gun you want to fit and press O (interact) on the " + name(mod) + ".");
+            return;
+        }
+        if (has(held, mod)) {
+            Machines.refuse(p, "Your " + def.name + " already has " + name(mod) + ".");
+            return;
+        }
+        if (!Game.pay(p, cost(mod))) {
+            Machines.refuse(p, name(mod) + " costs " + cost(mod) + " emeralds. You have " + Game.emeralds(p) + ".");
+            return;
+        }
+        held.getOrCreateTag().putBoolean(tag(mod), true);
+        if (mod.equals(STOCKPILE)) Weapons.refill(held);
+        p.playNotifySound(SoundEvents.SMITHING_TABLE_USE, SoundSource.MASTER, 0.8F, 1.0F);
+        Game.tell(p, name(mod) + " fitted to your " + def.name + ". " + desc(mod), ChatFormatting.GREEN);
+    }
+
+    /** What the workshop would do to the gun in hand (the action-bar hint). */
+    static String hint(String mod, ItemStack held, WeaponDef def) {
+        if (def == null) return name(mod) + ": hold a gun and press O (interact). " + desc(mod);
+        if (has(held, mod)) return "Your " + def.name + " already has " + name(mod);
+        return name(mod) + " for your " + def.name + ": " + cost(mod) + " emeralds, press O. " + desc(mod);
     }
 
     // ------------------------------------------------------------------ relic stands

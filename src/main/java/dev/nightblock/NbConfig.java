@@ -115,6 +115,10 @@ public final class NbConfig {
         public double tempestRange = 5.0;
         /** The Mystery Box: wanders between islands; costs mysteryCrateCost a go. */
         public boolean mysteryBox = true;
+        /** Seconds the rolled weapon waits above the box for its roller; then the box keeps it. */
+        public int boxTakeSeconds = 20;
+        /** Chance the box moves somewhere else after each roll (it always may move at dusk if unused). */
+        public double boxMoveChance = 0.35;
         /** Supply balloons with special weapons for shards: first after this night (0 = never), then every N nights. */
         public int balloonFirstNight = 2;
         public int balloonEvery = 1;
