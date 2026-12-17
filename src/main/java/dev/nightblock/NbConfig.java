@@ -172,6 +172,8 @@ public final class NbConfig {
         public boolean steppingStones = true;
         /** Right-click with a block while aiming past an edge places it against the side of the block you stand on. */
         public boolean reachAroundPlacement = true;
+        /** Show an outline where such a block will go. Read on each player's own computer. */
+        public boolean reachAroundPreview = true;
         /** Animals and helpers that walk off the island are put back on it. */
         public boolean rescueAnimals = true;
         /** Internal: which built-in phases/shop these config files have been brought up to. */
