@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.13.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.13.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.14.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.14.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -89,7 +89,7 @@ Perks and weapon upgrades are bought at machines that arrive with the sky island
 towards. Machines cannot be mined. Models and textures are original, made by `tools/make_machines.py`.
 
 **How to use them:** look at a machine and the bar above your hotbar says what it does and what it costs, before you
-pay anything. Empty-handed, right-click it. **Holding a TaCZ gun, press O** (TaCZ's "interact" key): with a gun in
+pay anything. A gun's Amplifier level shows in its name ("Glock 17 Lv 2": green, then purple, then gold). Empty-handed, right-click it. **Holding a TaCZ gun, press O** (TaCZ's "interact" key): with a gun in
 hand, right-click aims instead. The gun stations (the Amplifier, the workshops, the gun boards and the Mystery Box)
 work on the gun in your hand: walk up holding it, press O, and if you have the emeralds it happens at once. No menus.
 If something is missing (no gun in hand, not enough emeralds, already at the top level) chat says so.
@@ -134,7 +134,20 @@ upgrades when there are no sky islands, or with `menuUpgrades: true`.
 **The Mystery Box** turns up on the first island. 15 emeralds a go (`mysteryCrateCost`): the lid opens and guns
 scroll above it, slowing down until it stops on yours. Press O on the box again to take it: it swaps with the gun in
 your hand (empty-handed, it goes into your pockets). Only the player who paid can take it, and if they do not within
-20 seconds (`boxTakeSeconds`) the box keeps it. Then the lid closes, and the box may move on (35%, `boxMoveChance`) to
+20 seconds (`boxTakeSeconds`) the box keeps it.
+
+The box is a trade-up on average. It rolls against the gun in your hand: 60% a better weapon (a higher tier), 30% one
+of the same tier, 10% a worse one (`boxUpChance`, `boxSameChance`, `boxDownChance`), and never the same gun back. With
+a top-tier gun nothing is better, so that 60% goes to the same tier. A gun's Amplifier level comes with it in the swap
+(`boxKeepsLevel`); workshop extras stay on the old gun. Over 100,000 rolls each (`/nb debug boxodds` in a dev build):
+
+| Gun in hand | Average tier back | Better | Same tier | Worse |
+|---|---|---|---|---|
+| none | 2.5 | 100% | | |
+| tier 1 (Glock 17) | 2.1 | 66% | 33% | |
+| tier 2 (MP5, SKS…) | 2.6 | 60% | 30% | 10% |
+| tier 3 (AK-47, P90…) | 3.5 | 60% | 30% | 10% |
+| tier 4 (AWP, M249…) | 3.8 | | 90% | 10% | Then the lid closes, and the box may move on (35%, `boxMoveChance`) to
 another island or back home (somewhere built beside the block). If nobody uses it all day, it moves at dusk. Chat
 says where it went. With nowhere else to go it stays put.
 

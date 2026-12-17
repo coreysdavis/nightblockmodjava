@@ -626,6 +626,7 @@ public final class Menus {
         int t = Weapons.tier(st);
         if (Weapons.of(st) == null || t >= s.weaponTierCosts.length || !Game.pay(pl, s.weaponTierCosts[t])) return false;
         st.getOrCreateTag().putInt(Weapons.TAG_TIER, t + 1);
+        Weapons.name(st);
         Weapons.refill(st);
         pl.playNotifySound(SoundEvents.ANVIL_USE, SoundSource.MASTER, 0.6F, 1.2F);
         return true;
@@ -645,19 +646,73 @@ public final class Menus {
         return pool;
     }
 
-    /** One weighted pick (Lucky makes better weapons likelier), or null if nothing can be rolled. */
+    /** One weighted pick for a player, against the gun in their hand, or null if nothing can be rolled. */
     static WeaponDef mysteryPick(ServerPlayer p) {
-        int luck = Profiles.get(p).level("lucky");
-        List<WeaponDef> pool = mysteryPool();
-        if (pool.isEmpty()) return null;
-        double total = 0;
-        for (WeaponDef d : pool) total += d.crateWeight * (1.0 + 0.2 * luck * Math.max(0, d.tier - 1));
-        double r = Game.RNG.nextDouble() * total;
-        for (WeaponDef d : pool) {
-            r -= d.crateWeight * (1.0 + 0.2 * luck * Math.max(0, d.tier - 1));
-            if (r <= 0) return d;
+        return mysteryPick(Profiles.get(p).level("lucky"), Weapons.of(p.getMainHandItem()), Game.RNG, mysteryPool());
+    }
+
+    /**
+     * The box against the gun being traded in: first a band is chosen, better (a higher tier) boxUpChance, the same tier
+     * boxSameChance, worse boxDownChance; with nothing better, that share goes to the same tier, and an empty band's
+     * share is spread over the rest. Then a weapon in the band by its crateWeight (Lucky tilts towards the best). The
+     * same gun never comes back. So over many rolls the box trends to a trade-up. Empty-handed, everything is better.
+     */
+    static WeaponDef mysteryPick(int luck, WeaponDef held, java.util.Random rng, List<WeaponDef> pool) {
+        Settings s = NbConfig.settings;
+        double[] w = new double[pool.size()];
+        int[] band = new int[pool.size()];
+        double[] sum = new double[3];
+        for (int i = 0; i < pool.size(); i++) {
+            WeaponDef d = pool.get(i);
+            if (held != null && d.id.equals(held.id)) continue;
+            w[i] = d.crateWeight * (1.0 + 0.2 * luck * Math.max(0, d.tier - 1));
+            int ht = held == null ? 0 : held.tier;
+            band[i] = d.tier > ht ? 0 : d.tier == ht ? 1 : 2;
+            sum[band[i]] += w[i];
         }
-        return pool.get(pool.size() - 1);
+        double[] chance = {s.boxUpChance, s.boxSameChance, s.boxDownChance};
+        if (sum[0] <= 0) {
+            chance[1] += chance[0];
+            chance[0] = 0;
+        }
+        double total = 0;
+        for (int b = 0; b < 3; b++) if (sum[b] > 0) total += chance[b];
+        if (total <= 0) return null;
+        double r = rng.nextDouble() * total;
+        WeaponDef last = null;
+        for (int i = 0; i < pool.size(); i++) {
+            if (w[i] <= 0) continue;
+            double p = chance[band[i]] * w[i] / sum[band[i]];
+            if (p <= 0) continue;
+            last = pool.get(i);
+            r -= p;
+            if (r <= 0) return last;
+        }
+        return last;
+    }
+
+    /** Large-sample odds per traded-in gun, for /nb debug boxodds. */
+    static List<String> mysteryOdds(int samples) {
+        List<String> out = new ArrayList<>();
+        java.util.Random rng = new java.util.Random(1);
+        List<WeaponDef> pool = mysteryPool();
+        List<WeaponDef> held = new ArrayList<>();
+        held.add(null);
+        for (WeaponDef d : NbConfig.weapons) if (Weapons.available(d)) held.add(d);
+        for (WeaponDef h : held) {
+            int up = 0, same = 0, down = 0;
+            double tierSum = 0;
+            for (int i = 0; i < samples; i++) {
+                WeaponDef d = mysteryPick(0, h, rng, pool);
+                if (d == null) continue;
+                tierSum += d.tier;
+                int ht = h == null ? 0 : h.tier;
+                if (d.tier > ht) up++; else if (d.tier == ht) same++; else down++;
+            }
+            out.add(String.format("%-12s tier %d -> avg %.2f  up %d%%  same %d%%  down %d%%", h == null ? "(empty hand)" : h.id,
+                    h == null ? 0 : h.tier, tierSum / samples, 100 * up / samples, 100 * same / samples, 100 * down / samples));
+        }
+        return out;
     }
 
     static boolean mysteryRoll(ServerPlayer p, BlockPos pos, String what) {

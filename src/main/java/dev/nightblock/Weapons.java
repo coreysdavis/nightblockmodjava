@@ -62,6 +62,21 @@ public final class Weapons {
         return !create(def).isEmpty();
     }
 
+    /** Shows the Amplifier level in the gun's name: "Glock 17 Lv 2", coloured by level. Level 0 keeps the plain name. */
+    public static void name(ItemStack st) {
+        WeaponDef def = of(st);
+        if (def == null) return;
+        int lvl = tier(st);
+        boolean fallback = st.hasTag() && st.getTag().getBoolean(TAG_FALLBACK);
+        if (lvl <= 0) {
+            if (fallback) st.setHoverName(Component.literal(def.name).withStyle(s -> s.withItalic(false).withColor(ChatFormatting.AQUA)));
+            else st.resetHoverName();
+            return;
+        }
+        ChatFormatting c = lvl >= 3 ? ChatFormatting.GOLD : lvl == 2 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GREEN;
+        st.setHoverName(Component.literal(def.name + " Lv " + lvl).withStyle(s -> s.withItalic(false).withColor(c)));
+    }
+
     public static ItemStack create(WeaponDef def) {
         if (def == null) return ItemStack.EMPTY;
         ItemStack st = build(def.item, def.nbt, 1);

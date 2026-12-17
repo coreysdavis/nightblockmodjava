@@ -538,9 +538,17 @@ final class Machines {
         Roll r = roll;
         ItemStack got = Weapons.create(r.pick);
         ItemStack held = p.getMainHandItem();
+        if (Weapons.of(held) != null && NbConfig.settings.boxKeepsLevel && Weapons.tier(held) > 0) {
+            // The Amplifier levels you paid for come with you, so a trade is not a step down.
+            got.getOrCreateTag().putInt(Weapons.TAG_TIER, Weapons.tier(held));
+            Weapons.name(got);
+            Weapons.refill(got);
+        }
         if (Weapons.of(held) != null) {
             p.getInventory().setItem(p.getInventory().selected, got);
-            Game.tell(p, "You swapped your " + Weapons.of(held).name + " for the " + r.pick.name + ".", tierColor(r.pick));
+            int lvl = Weapons.tier(got);
+            Game.tell(p, "You swapped your " + Weapons.of(held).name + " for the " + r.pick.name
+                    + (lvl > 0 ? ". It keeps your level " + lvl + "." : "."), tierColor(r.pick));
         } else {
             net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(p, got);
             Game.tell(p, "You took the " + r.pick.name + ".", tierColor(r.pick));

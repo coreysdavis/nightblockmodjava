@@ -291,6 +291,10 @@ final class Commands {
                     return say(c, "slot " + slot + " now: " + st.getHoverName().getString() + " "
                             + (st.hasTag() ? String.valueOf(st.getTag().getCompound("display").get("Lore")) : ""));
                 }))))
+                .then(literal("boxodds").executes(c -> {
+                    for (String line : Menus.mysteryOdds(100000)) say(c, line);
+                    return 1;
+                }))
                 .then(literal("state").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);
