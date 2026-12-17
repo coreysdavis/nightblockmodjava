@@ -169,6 +169,9 @@ public final class ClientDriver {
                 log("  no widget matching " + arg);
             }
             case "load" -> mc.tell(() -> mc.createWorldOpenFlows().loadLevel(new TitleScreen(), arg));
+            case "join" -> mc.tell(() -> net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new TitleScreen(), mc,
+                    net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(arg),
+                    new net.minecraft.client.multiplayer.ServerData("test", arg, false), false));
             case "pause" -> mc.tell(() -> mc.pauseGame(false));
             case "closescreen" -> mc.tell(() -> {
                 if (p != null && p.containerMenu != p.inventoryMenu) p.closeContainer();

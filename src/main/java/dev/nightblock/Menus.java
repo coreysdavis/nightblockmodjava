@@ -246,7 +246,7 @@ public final class Menus {
 
             int carried = 0;
             for (ItemStack st : p.getInventory().items) if (Weapons.isWeapon(st)) carried++;
-            int back = 5 * Math.max(1, def.tier);
+            int back = NbConfig.settings.weaponSellPerTier * Math.max(1, def.tier);
             if (carried <= 1) {
                 page.set(15, Gui.icon(Items.BARRIER, "Sell " + def.name, "This is your only weapon."), null);
             } else {
@@ -258,7 +258,7 @@ public final class Menus {
                         return;
                     }
                     st.shrink(1);
-                    net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(pl, new ItemStack(Items.EMERALD, 5 * Math.max(1, d.tier)));
+                    net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(pl, new ItemStack(Items.EMERALD, NbConfig.settings.weaponSellPerTier * Math.max(1, d.tier)));
                     Gui.click(pl, true);
                     arsenal(pl);
                 });

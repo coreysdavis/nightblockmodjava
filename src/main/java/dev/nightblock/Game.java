@@ -53,6 +53,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.items.ItemHandlerHelper;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -123,8 +124,9 @@ public final class Game {
             beginRun(level, gs);
         }
         long gt = level.getGameTime();
-        if (gt % 2 == 0) OneBlock.tick(level, gs);
+        OneBlock.tick(level, gs);
         if (gs.isVoid && NbConfig.settings.floatDrops) floatDrops(level, gs);
+        if (gs.isVoid && NbConfig.settings.rescueAnimals && gt % 10 == 0) rescueAnimals(level, gs);
         if (all.isEmpty()) return;
 
         for (ServerPlayer p : all) {
@@ -169,12 +171,13 @@ public final class Game {
         ready.clear();
         reviveProgress.clear();
 
-        // A bedrock foot keeps sand and gravel from dropping straight into the void.
-        if (isVoid) level.setBlockAndUpdate(o.below(), Blocks.BEDROCK.defaultBlockState());
+        // No bedrock foot: the block refills the moment it is broken (OneBlock), so nobody drops into the hole.
         level.setBlockAndUpdate(o, Blocks.GRASS_BLOCK.defaultBlockState());
         gs.placed = 1;
         level.setDefaultSpawnPos(o.above(), 0.0F);
         level.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(0, level.getServer());
+        long t = level.getDayTime();
+        if (t % 24000L < morning()) level.setDayTime(t - t % 24000L + morning());
         gs.setDirty();
         Nightblock.LOG.info("Nightblock run {} begins at {}", gs.run + 1, o);
     }
@@ -339,6 +342,50 @@ public final class Game {
             if (p.getHealth() < p.getMaxHealth()) p.heal(1.0F);
         }
         if (base >= s.assistNoHungerLevel && p.getFoodData().getFoodLevel() < 18) p.getFoodData().setFoodLevel(18);
+    }
+
+    /** Where the day starts after a night (and on a new run): later than vanilla dawn, for a shorter day. */
+    static long morning() {
+        Settings s = NbConfig.settings;
+        return Math.max(0, Math.min(s.nightStartTime - 1200, s.dayStartTime));
+    }
+
+    /** Somewhere for an animal from the block to stand: a built block next to the island's block, never the block itself, or null. */
+    static BlockPos animalSpot(ServerLevel level, BlockPos o) {
+        List<BlockPos> spots = new ArrayList<>();
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dz = -5; dz <= 5; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                for (int dy = -2; dy <= 3; dy++) {
+                    m.set(o.getX() + dx, o.getY() + dy, o.getZ() + dz);
+                    if (level.getBlockState(m).getCollisionShape(level, m).isEmpty() || !level.getFluidState(m).isEmpty()) continue;
+                    BlockPos up = m.above();
+                    if (!level.getBlockState(up).getCollisionShape(level, up).isEmpty() || !level.getBlockState(up.above()).getCollisionShape(level, up.above()).isEmpty()) continue;
+                    spots.add(up);
+                }
+            }
+        }
+        // Nothing built beside the block yet: no animal (it would only stand where everyone mines).
+        return spots.isEmpty() ? null : spots.get(RNG.nextInt(spots.size()));
+    }
+
+    /** Animals (and helpers) that walk off the island are put back on it instead of dying in the void. */
+    private static void rescueAnimals(ServerLevel level, GameState gs) {
+        BlockPos o = gs.origin;
+        AABB area = new AABB(o.getX() - 160, level.getMinBuildHeight() - 80, o.getZ() - 160, o.getX() + 160, o.getY() - 6, o.getZ() + 160);
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, area, x -> x.isAlive() && !x.getPersistentData().getBoolean(WAVE)
+                && (x instanceof net.minecraft.world.entity.animal.Animal || x instanceof net.minecraft.world.entity.animal.AbstractGolem))) {
+            if (mob instanceof FlyingMob || mob.isNoGravity()) continue;
+            if (level.getHeight(Heightmap.Types.MOTION_BLOCKING, mob.getBlockX(), mob.getBlockZ()) > level.getMinBuildHeight()) continue;
+            BlockPos to = animalSpot(level, o);
+            if (to == null) to = islandTop(level, gs);
+            mob.stopRiding();
+            mob.teleportTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
+            mob.setDeltaMovement(Vec3.ZERO);
+            mob.resetFallDistance();
+            mob.getNavigation().stop();
+        }
     }
 
     /** Anything dropped over the void stops at the height of the one block instead of being lost. */
@@ -651,7 +698,7 @@ public final class Game {
         if (s.skipToDawnOnClear) {
             long t = level.getDayTime();
             long dayTime = t % 24000L;
-            if (dayTime >= s.nightStartTime) level.setDayTime(t - dayTime + 24000L);
+            if (dayTime >= s.nightStartTime) level.setDayTime(t - dayTime + 24000L + morning());
         }
         gs.setDirty();
     }
@@ -676,7 +723,7 @@ public final class Game {
         gs.run++;
         beginRun(level, gs);
         long t = level.getDayTime();
-        level.setDayTime(t - (t % 24000L) + 24000L);
+        level.setDayTime(t - (t % 24000L) + 24000L + morning());
         // join() runs for everyone on the next tick: fresh island, fresh kit.
     }
 
@@ -924,6 +971,12 @@ public final class Game {
                 if (!level.hasChunk(x >> 4, z >> 4)) continue;
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 if (y <= level.getMinBuildHeight() || Math.abs(y - ay) > 12) continue;
+                // The island's block is where everyone mines: monsters arrive anywhere else if they can.
+                boolean home = x == gs.origin.getX() && z == gs.origin.getZ();
+                if (home) {
+                    if (farthest == null) farthest = new BlockPos(x, y, z);
+                    continue;
+                }
                 m.set(x, y - 1, z);
                 if (level.getBlockState(m).getCollisionShape(level, m).isEmpty() || !level.getFluidState(m).isEmpty()) continue;
                 double nearest = Double.MAX_VALUE;

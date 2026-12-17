@@ -61,9 +61,15 @@ public final class NbConfig {
         public boolean friendlyFire = false;
         /** Items dropped over the void hang at the height of the one block instead of falling. */
         public boolean floatDrops = true;
+        /** Animals and helpers that walk off the island are put back on it. */
+        public boolean rescueAnimals = true;
+        /** Internal: which built-in phases/shop these config files have been brought up to. */
+        public int configVersion = 0;
 
         // --- nights
         public int nightStartTime = 13000;
+        /** Time of day the morning starts at after a night (vanilla dawn is 0). 4000 makes the day about 7.5 minutes. */
+        public int dayStartTime = 4000;
         public boolean freezeNightUntilCleared = true;
         public boolean skipToDawnOnClear = true;
         public int baseMobs = 6;
@@ -158,6 +164,10 @@ public final class NbConfig {
         /** When true every standing player is paid for every kill, so nobody is starved of emeralds. */
         public boolean sharedRewards = true;
         public int mysteryCrateCost = 15;
+        /** Emeralds paid for selling a weapon at the bench, per weapon tier. */
+        public int weaponSellPerTier = 3;
+        /** At most this many weapons in one of the block's loot chests. */
+        public int maxWeaponsPerChest = 1;
         public int ammoRefillCost = 4;
         public int[] weaponTierCosts = {25, 50, 90};
         public double tierDamageBonus = 0.5;
@@ -310,6 +320,7 @@ public final class NbConfig {
         }
         settings = read("settings.json", Settings.class, new Settings());
         write("settings.json", Settings.class, settings); // keeps newly added options visible
+        boolean phasesExisted = Files.exists(dir().resolve("phases.json"));
         phases = read("phases.json", new TypeToken<List<Phase>>() {}.getType(), Defaults.phases());
         mobs = read("mobs.json", new TypeToken<List<MobEntry>>() {}.getType(), Defaults.mobs());
         weapons = read("weapons.json", new TypeToken<List<WeaponDef>>() {}.getType(), Defaults.weapons());
@@ -348,6 +359,33 @@ public final class NbConfig {
             mobs = current;
             settings.mobsVersion = Defaults.MOBS_VERSION;
             write("mobs.json", new TypeToken<List<MobEntry>>() {}.getType(), mobs);
+            write("settings.json", Settings.class, settings);
+        }
+        if (settings.configVersion < Defaults.CONFIG_VERSION) {
+            if (settings.configVersion < 2 && phasesExisted) {
+                // 0.6.0 reworked the phases (building blocks in every phase, slower phases, fewer guns).
+                // The old file is kept next to it in case it had been edited by hand.
+                try {
+                    Files.copy(dir().resolve("phases.json"), dir().resolve("phases-before-0.6.json"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                } catch (Exception e) {
+                    Nightblock.LOG.warn("Could not back up phases.json", e);
+                }
+                phases = Defaults.phases();
+                write("phases.json", new TypeToken<List<Phase>>() {}.getType(), phases);
+                Nightblock.LOG.info("Nightblock: phases.json updated to the 0.6.0 defaults (old file saved as phases-before-0.6.json)");
+            }
+            // New things for sale are added; entries already there are left alone.
+            boolean added = false;
+            for (ShopEntry d : Defaults.shop()) {
+                boolean have = false;
+                for (ShopEntry e : shop) if (e != null && d.name.equals(e.name)) have = true;
+                if (!have) {
+                    shop.add(d);
+                    added = true;
+                }
+            }
+            if (added) write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
+            settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
         }
         if (settings.metaUpgrades == null) settings.metaUpgrades = Defaults.metaUpgrades();

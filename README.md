@@ -7,7 +7,7 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.5.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+2. Put `nightblock-0.6.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
    Everyone who joins needs both. TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
@@ -18,18 +18,25 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
 
 ## How a run goes
 
-- **Day** - mine the block. It moves through phases (Overgrowth, Quarry, Depths, Armory, Inferno, Endless Night).
-  Each phase opens with a chest holding the next station.
+- **Day** - about 7.5 minutes (the morning starts at mid-morning, `dayStartTime` in `settings.json`; 0 is a full vanilla day).
+  Mine the block. It moves through phases (Overgrowth, Quarry, Depths, Armory, Inferno, Endless Night).
+  Each phase opens with a chest holding the next station. Every phase still gives dirt and logs now and then, and the
+  bench sells dirt, cobblestone and planks, so you never run out of building blocks.
+  Break the block you are standing on and the next one is there at once: you stay on top, there is no bedrock under it.
+  Loot chests hold at most one weapon (`maxWeaponsPerChest`).
+- **Animals** - sometimes come out of the block. They appear on a block you have built next to it (never on the block itself,
+  so they are not in the way), and one that walks off the edge is put back on the island (`rescueAnimals`).
   Anything dropped over the void stops and hangs at the height of the one block, so nothing is lost off the edge:
   walk (or build) out to it.
-- **Night** - starts at dusk, or early when everyone uses a bed or types `/nb ready`.
+- **Night** - starts at dusk, or early when everyone uses a bed or types `/nb ready`. Monsters arrive anywhere on the island
+  except the block itself.
   The night does not end until the wave is dead, then the sun comes straight up. Every 5th night has a boss (see below).
 - **Special monsters** - a few at a time among the ordinary ones, more of them on later nights. See below.
 - **Pack nights** - night 3, 7, 11, ... nothing but Night Hounds arriving on lightning strikes.
   Survive it and everyone's weapons are refilled.
 - **Emeralds** - paid for kills (to everyone standing, by default). Spend them at:
   - **Arsenal Bench** - the top row shows the weapons you carry: click one to upgrade it (3 levels, +50% damage each),
-    refill it or sell it. Below that, Refill All Ammo and the guns for sale. The iron bars on the right open
+    refill it or sell it (3 emeralds per weapon tier, `weaponSellPerTier`). Below that, Refill All Ammo and the guns for sale. The iron bars on the right open
     **Defences**: Sentry Guns, guards, barricades and traps for the late nights.
   - **Mystery Crate** - 15 emeralds for a random weapon.
   - **Perk Shrine** - Vigor, Ironskin, Deadeye, Swift, Scavenger, Second Wind. Perks last for the run.
@@ -111,6 +118,7 @@ Later hordes are bigger than one gun can clear, so the Arsenal Bench has a **Def
 | **Sentry Gun** | 70 | 4 | Nightblock's own turret. Use the kit on a block; it shoots the nearest night monster it can see within 14 blocks, twice a second. It only ever targets night monsters, your team cannot damage it, its kills pay like yours, and it hits harder every night (4 damage, +0.5 per night). Sneak + right-click packs it up again. Up to 3 at once. |
 | **Iron Guard** | 60 | 5 | an iron golem that fights beside you |
 | **Snow Sentry** | 12 | 2 | a snow golem: pelts monsters with snowballs, a cheap distraction |
+| Dirt, Cobblestone, Oak Planks | 2 - 3 | 1 | 16 dirt, 32 cobblestone, 32 planks, for building |
 | Barricade, Cobwebs, Shield, Golden Apple | 5 - 12 | 1 | eight fences, four webs, a shield, an apple |
 | Spike Traps, Barbed Wire, Slime Traps | 8 - 10 | 2 | only shown when **Simply Traps** is installed |
 | Basic Turret | 60 | 4 | only shown when **TACZ Turrets** is installed |
@@ -191,7 +199,9 @@ Some of these mods have monsters that are a lot for a five-year-old. To choose t
 Everything you change there is written to `mobs.json` straight away. Nightblock already stops monsters spawning on their
 own and decides what comes each night, so you do not need a separate spawn-control mod for that.
 
-If you had an older Nightblock: your `mobs.json` is kept. New monsters are added to it once, the built-in specials and
+If you had an older Nightblock: 0.6.0 replaces `phases.json` with the new phases once (the old file is kept as
+`phases-before-0.6.json`), adds the building blocks to `shop.json`, and removes the bedrock under the block of an existing
+world. Your `mobs.json` is kept. New monsters are added to it once, the built-in specials and
 bosses are switched over to their own models, and monsters from installed mods are added the first time the world starts.
 
 ## Commands

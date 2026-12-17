@@ -11,10 +11,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -28,7 +32,27 @@ final class OneBlock {
 
     static void tick(ServerLevel level, GameState gs) {
         if (!level.isLoaded(gs.origin)) return;
-        if (level.getBlockState(gs.origin).isAir()) placeNext(level, gs);
+        if (gs.isVoid && level.getBlockState(gs.origin.below()).is(Blocks.BEDROCK)) {
+            // Up to 0.5.0 a bedrock foot sat under the block. The block now refills at once instead.
+            level.setBlockAndUpdate(gs.origin.below(), Blocks.AIR.defaultBlockState());
+        }
+        if (level.getBlockState(gs.origin).isAir()) {
+            placeNext(level, gs);
+            liftOut(level, gs.origin);
+        }
+    }
+
+    /** Anyone (or anything) that dropped into the hole is put back on top of the new block. */
+    private static void liftOut(ServerLevel level, BlockPos o) {
+        AABB cell = new AABB(o);
+        for (Entity e : level.getEntities((Entity) null, cell, e -> !e.isSpectator() && !(e instanceof ItemEntity))) {
+            double top = o.getY() + 1.0;
+            if (e.getY() >= top) continue;
+            if (e instanceof ServerPlayer sp) sp.connection.teleport(e.getX(), top, e.getZ(), e.getYRot(), e.getXRot());
+            else e.setPos(e.getX(), top, e.getZ());
+            e.setDeltaMovement(e.getDeltaMovement().x, 0, e.getDeltaMovement().z);
+            e.resetFallDistance();
+        }
     }
 
     static Phase phaseFor(long placed) {
@@ -53,17 +77,32 @@ final class OneBlock {
         } else if (ph.chestLoot != null && !ph.chestLoot.isEmpty() && Game.RNG.nextDouble() < ph.chestChance * (1 + 0.15 * luck)) {
             List<ItemStack> items = new ArrayList<>();
             int rolls = 3 + Game.RNG.nextInt(3);
-            for (int i = 0; i < rolls; i++) items.add(stack(pickLoot(ph.chestLoot)));
+            int guns = 0;
+            for (int i = 0; i < rolls; i++) {
+                Loot l = pickLoot(ph.chestLoot);
+                // Weapons are capped per chest so a solo player is not buried in guns.
+                for (int retry = 0; retry < 6 && isWeapon(l) && guns >= NbConfig.settings.maxWeaponsPerChest; retry++) l = pickLoot(ph.chestLoot);
+                if (isWeapon(l)) {
+                    if (guns >= NbConfig.settings.maxWeaponsPerChest) continue;
+                    guns++;
+                }
+                items.add(stack(l));
+            }
             placeChest(level, o, items);
         } else {
             Block b = pickBlock(ph.blocks);
+            // Sand and gravel would drop straight into the void now that nothing sits under the block.
+            boolean unsupported = level.getBlockState(o.below()).getCollisionShape(level, o.below()).isEmpty();
+            for (int i = 0; i < 8 && unsupported && b instanceof FallingBlock; i++) b = pickBlock(ph.blocks);
+            if (unsupported && b instanceof FallingBlock) b = Blocks.STONE;
             level.setBlockAndUpdate(o, b.defaultBlockState());
         }
-        if (ph.mobs != null && !ph.mobs.isEmpty() && Game.RNG.nextDouble() < ph.mobChance && level.getBlockState(o.above()).isAir()) {
+        if (ph.mobs != null && !ph.mobs.isEmpty() && Game.RNG.nextDouble() < ph.mobChance) {
             Weighted w = pickWeighted(ph.mobs);
             ResourceLocation rl = w == null ? null : ResourceLocation.tryParse(w.id);
-            if (rl != null && ForgeRegistries.ENTITY_TYPES.containsKey(rl)) {
-                ForgeRegistries.ENTITY_TYPES.getValue(rl).spawn(level, o.above(), MobSpawnType.EVENT);
+            BlockPos at = Game.animalSpot(level, o);
+            if (rl != null && at != null && ForgeRegistries.ENTITY_TYPES.containsKey(rl)) {
+                ForgeRegistries.ENTITY_TYPES.getValue(rl).spawn(level, at, MobSpawnType.EVENT);
             }
         }
         gs.placed++;
@@ -83,6 +122,10 @@ final class OneBlock {
             if (st.isEmpty() || n >= slots.size()) continue;
             chest.setItem(slots.get(n++), st);
         }
+    }
+
+    private static boolean isWeapon(Loot l) {
+        return l != null && l.weapon != null && !l.weapon.isEmpty();
     }
 
     static ItemStack stack(Loot l) {
