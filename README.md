@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.7.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (0.7.0 will not join a 0.6.0 world and back). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.8.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.8.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -57,6 +57,27 @@ Guns use TaCZ's reserve-ammo counter instead of ammo items, so there is no ammo 
 **Opening things with a gun in your hand:** in TaCZ, right-click with a gun aims, it does not use blocks.
 Look at a station or chest and press TaCZ's interact key (**O** by default; the game shows `[O] to interact`),
 or switch to a non-gun slot and right-click as usual. `/nb menu` always works.
+
+## Sky islands
+
+![Orchard Isle, seen from the home block on day 2](docs/islands.png)
+
+After some nights a small island drifts in, further out each time, with its name floating over it. Each has a
+**Market Stall** that sells things the bench does not, for emeralds, and a chest for whoever gets there first. Getting
+there means building out to it (reach-around placement and the bench's dirt help). The stall cannot be mined or moved.
+
+| Island | After night | Distance | The stall sells |
+|---|---|---|---|
+| **Orchard Isle** (with a tree) | 1 | 14 | saplings, seeds, bone meal, water bucket, sugar cane, carrots, food |
+| **Mason's Rock** | 2 | 18 | stone bricks, glass, lanterns, ladders, scaffolding, stairs, wool |
+| **Smithy Crag** | 4 | 22 | iron armour, shield, iron pickaxe and axe |
+| **Brewer's Perch** (with an azalea) | 6 | 26 | healing splash, regeneration, strength, swiftness, fire resistance |
+| **Gilded Isle** | 9 | 30 | golden apples, an enchanted golden apple, a totem, diamonds, bottles o' enchanting |
+
+At most one island arrives per night; chat says where ("14 blocks to the east"). Monsters do not appear on an island
+nobody is standing on, so a night never ends with a monster stuck out of reach. A new run starts with no islands.
+Everything is in `islands.json`: name, night, distance, height, size, blocks, tree, what the stall sells (same fields as
+`shop.json`) and the chest. `"skyIslands": false` in `settings.json` turns them off; `/nb island` brings the next one in now.
 
 ## Assist (the hidden handicap)
 
@@ -227,6 +248,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb spawn <name or entity id>` | op | spawn one roster monster now |
 | `/nb powerup <type>` | op | trigger a pickup |
 | `/nb newrun` | op | end the run and start a fresh island |
+| `/nb island` | op | bring in the next sky island now |
 | `/nb reload` | op | re-read the config files |
 
 ## Tuning it
@@ -240,6 +262,7 @@ Everything is JSON in `config/nightblock/`, created on first start. Edit, then `
   `"ability"` for one or more of `bomber`, `wailer`, `armored`, `caller`, `bile`, `pounce`, `slam` (comma-separated). A negative `weight` means switched off.
   Entries whose mod is not installed are skipped.
 - `shop.json` - the Defences page: items from any mod, or helpers to summon.
+- `islands.json` - the sky islands and what their stalls sell.
 - `imported.json` - which monsters of other mods have been offered to the roster already (delete it to offer them all again).
 - `weapons.json` - every weapon: item id + NBT, crate weight, bench price, shard price for the starting-weapon unlock.
 - `phases.json` - what the block turns into, chest loot, the station handed out at each phase.

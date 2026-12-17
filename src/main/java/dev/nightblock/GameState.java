@@ -47,6 +47,16 @@ public class GameState extends SavedData {
     public long doubleUntil, instaUntil, lastPowerup;
     public final Map<UUID, RunPlayer> players = new HashMap<>();
 
+    /** A sky island this run has (see Islands). */
+    public static class Island {
+        public String name = "";
+        public BlockPos center = BlockPos.ZERO;
+        public int radius = 3;
+        public BlockPos stall = BlockPos.ZERO;
+    }
+
+    public final java.util.List<Island> islands = new java.util.ArrayList<>();
+
     public static GameState get(ServerLevel overworld) {
         return overworld.getDataStorage().computeIfAbsent(GameState::load, GameState::new, "nightblock");
     }
@@ -77,6 +87,16 @@ public class GameState extends SavedData {
         g.doubleUntil = t.getLong("doubleUntil");
         g.instaUntil = t.getLong("instaUntil");
         g.lastPowerup = t.getLong("lastPowerup");
+        ListTag isl = t.getList("islands", Tag.TAG_COMPOUND);
+        for (int i = 0; i < isl.size(); i++) {
+            CompoundTag it = isl.getCompound(i);
+            Island x = new Island();
+            x.name = it.getString("name");
+            x.center = BlockPos.of(it.getLong("center"));
+            x.radius = it.getInt("radius");
+            x.stall = BlockPos.of(it.getLong("stall"));
+            g.islands.add(x);
+        }
         ListTag list = t.getList("players", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag pt = list.getCompound(i);
@@ -113,6 +133,16 @@ public class GameState extends SavedData {
         t.putLong("doubleUntil", doubleUntil);
         t.putLong("instaUntil", instaUntil);
         t.putLong("lastPowerup", lastPowerup);
+        ListTag isl = new ListTag();
+        for (Island x : islands) {
+            CompoundTag it = new CompoundTag();
+            it.putString("name", x.name);
+            it.putLong("center", x.center.asLong());
+            it.putInt("radius", x.radius);
+            it.putLong("stall", x.stall.asLong());
+            isl.add(it);
+        }
+        t.put("islands", isl);
         ListTag list = new ListTag();
         for (Map.Entry<UUID, RunPlayer> e : players.entrySet()) {
             RunPlayer rp = e.getValue();

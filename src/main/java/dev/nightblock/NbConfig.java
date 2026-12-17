@@ -28,6 +28,31 @@ public final class NbConfig {
     public static List<MobEntry> mobs = new ArrayList<>();
     public static List<WeaponDef> weapons = new ArrayList<>();
     public static List<ShopEntry> shop = new ArrayList<>();
+    public static List<IslandDef> islands = new ArrayList<>();
+
+    /** A sky island (islands.json): drifts in after a night, with a market stall and a one-time chest. */
+    public static class IslandDef {
+        public String name = "";
+        /** Said in chat when it arrives. */
+        public String desc = "";
+        /** Arrives once this many nights have been survived (one island per night at most, in list order). */
+        public int afterNight = 1;
+        /** Blocks from the home block to the island's centre. */
+        public int distance = 16;
+        /** Height of its top above the home block. */
+        public int height = 1;
+        public int radius = 3;
+        public String topBlock = "minecraft:grass_block";
+        public String fillBlock = "minecraft:dirt";
+        public String coreBlock = "minecraft:stone";
+        public String awningBlock = "minecraft:red_wool";
+        /** A configured feature id grown on the island, e.g. minecraft:oak. Empty for none. */
+        public String tree = "";
+        /** The stall's goods, bought with emeralds. Same fields as shop.json. */
+        public List<ShopEntry> shop = new ArrayList<>();
+        /** A chest waiting on the island for whoever gets there. */
+        public List<Loot> chestLoot = new ArrayList<>();
+    }
     /** Entity ids from other mods that the roster has already been offered (so removed ones stay removed). */
     public static java.util.Set<String> imported = new java.util.LinkedHashSet<>();
 
@@ -61,6 +86,8 @@ public final class NbConfig {
         public boolean friendlyFire = false;
         /** Items dropped over the void hang at the height of the one block instead of falling. */
         public boolean floatDrops = true;
+        /** Sky islands with market stalls drift in after some nights (islands.json). */
+        public boolean skyIslands = true;
         /** Right-click with a block while aiming past an edge places it against the side of the block you stand on. */
         public boolean reachAroundPlacement = true;
         /** Animals and helpers that walk off the island are put back on it. */
@@ -327,6 +354,7 @@ public final class NbConfig {
         mobs = read("mobs.json", new TypeToken<List<MobEntry>>() {}.getType(), Defaults.mobs());
         weapons = read("weapons.json", new TypeToken<List<WeaponDef>>() {}.getType(), Defaults.weapons());
         shop = read("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), Defaults.shop());
+        islands = read("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), Defaults.islands());
         imported = read("imported.json", new TypeToken<java.util.LinkedHashSet<String>>() {}.getType(), new java.util.LinkedHashSet<String>());
         if (settings.mobsVersion < Defaults.MOBS_VERSION) {
             // An older mobs.json: add the built-in mobs it does not have yet, without touching the ones it has.

@@ -390,42 +390,59 @@ public final class Menus {
                 if (stock.isEmpty()) continue;
                 boolean open = night >= e.minNight;
                 ItemStack icon = Gui.decorate(stock.copy(), e.name, e.desc, open ? "Cost: " + e.cost + " emeralds" : "Available from night " + e.minNight);
-                page.set(slot++, icon, pl -> {
-                    GameState g = GameState.get(pl.server);
-                    boolean helper = e.summon != null && !e.summon.isEmpty();
-                    ServerLevel level = pl.serverLevel();
-                    if (g.round + 1 < e.minNight) {
-                        Gui.click(pl, false);
-                        return;
-                    }
-                    if (helper && level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(net.minecraft.world.entity.Mob.class),
-                            x -> x.isAlive() && x.getTags().contains("nightblock_guard")).size() >= NbConfig.settings.maxGuards) {
-                        pl.displayClientMessage(Component.literal("You already have " + NbConfig.settings.maxGuards + " helpers.").withStyle(net.minecraft.ChatFormatting.RED), true);
-                        Gui.click(pl, false);
-                        return;
-                    }
-                    if (!Game.pay(pl, e.cost)) {
-                        Gui.click(pl, false);
-                        return;
-                    }
-                    if (helper) {
-                        net.minecraft.world.entity.Entity ent = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.tryParse(e.summon)).create(level);
-                        if (ent != null) {
-                            ent.moveTo(pl.getX(), pl.getY(), pl.getZ(), pl.getYRot(), 0);
-                            ent.addTag("nightblock_guard");
-                            ent.setCustomName(Component.literal(e.name).withStyle(net.minecraft.ChatFormatting.AQUA));
-                            if (ent instanceof net.minecraft.world.entity.animal.IronGolem golem) golem.setPlayerCreated(true);
-                            if (ent instanceof net.minecraft.world.entity.Mob mob) mob.setPersistenceRequired();
-                            level.addFreshEntity(ent);
-                        }
-                    } else {
-                        net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(pl, shopIcon(e));
-                    }
-                    Gui.click(pl, true);
-                });
+                page.set(slot++, icon, pl -> buy(pl, e));
             }
             page.set(31, Gui.icon(Items.ARROW, "Back"), Menus::arsenal);
         });
+    }
+
+    /** A sky island's market stall. */
+    public static void islandShop(ServerPlayer player, NbConfig.IslandDef d) {
+        Gui.open(player, d.name, 4, (page, p) -> {
+            page.set(4, Gui.icon(Items.EMERALD, Game.emeralds(p) + " emeralds", d.desc), null);
+            int slot = 9;
+            for (NbConfig.ShopEntry e : d.shop) {
+                if (e == null || slot >= 27) continue;
+                ItemStack stock = shopIcon(e);
+                if (stock.isEmpty()) continue;
+                page.set(slot++, Gui.decorate(stock.copy(), e.name, e.desc, "Cost: " + e.cost + " emeralds"), pl -> buy(pl, e));
+            }
+        });
+    }
+
+    /** One purchase from the Defences page or an island stall: an item, or a helper that appears next to you. */
+    private static void buy(ServerPlayer pl, NbConfig.ShopEntry e) {
+        GameState g = GameState.get(pl.server);
+        boolean helper = e.summon != null && !e.summon.isEmpty();
+        ServerLevel level = pl.serverLevel();
+        if (g.round + 1 < e.minNight) {
+            Gui.click(pl, false);
+            return;
+        }
+        if (helper && level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(net.minecraft.world.entity.Mob.class),
+                x -> x.isAlive() && x.getTags().contains("nightblock_guard")).size() >= NbConfig.settings.maxGuards) {
+            pl.displayClientMessage(Component.literal("You already have " + NbConfig.settings.maxGuards + " helpers.").withStyle(net.minecraft.ChatFormatting.RED), true);
+            Gui.click(pl, false);
+            return;
+        }
+        if (!Game.pay(pl, e.cost)) {
+            Gui.click(pl, false);
+            return;
+        }
+        if (helper) {
+            net.minecraft.world.entity.Entity ent = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.tryParse(e.summon)).create(level);
+            if (ent != null) {
+                ent.moveTo(pl.getX(), pl.getY(), pl.getZ(), pl.getYRot(), 0);
+                ent.addTag("nightblock_guard");
+                ent.setCustomName(Component.literal(e.name).withStyle(net.minecraft.ChatFormatting.AQUA));
+                if (ent instanceof net.minecraft.world.entity.animal.IronGolem golem) golem.setPlayerCreated(true);
+                if (ent instanceof net.minecraft.world.entity.Mob mob) mob.setPersistenceRequired();
+                level.addFreshEntity(ent);
+            }
+        } else {
+            net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(pl, shopIcon(e));
+        }
+        Gui.click(pl, true);
     }
 
     public static void roster(ServerPlayer player, int pageIndex) {

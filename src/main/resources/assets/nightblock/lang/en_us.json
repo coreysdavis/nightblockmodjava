@@ -25,5 +25,6 @@
   "entity.nightblock.reaper_king": "Reaper King",
   "item.nightblock.reaper_king_spawn_egg": "Reaper King Spawn Egg",
   "entity.nightblock.sentry": "Sentry Gun",
-  "item.nightblock.sentry_kit": "Sentry Gun"
+  "item.nightblock.sentry_kit": "Sentry Gun",
+  "block.nightblock.market_stall": "Market Stall"
 }

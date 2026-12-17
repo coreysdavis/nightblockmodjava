@@ -205,6 +205,12 @@ final class Commands {
                     Game.gameOver(level, gs, new ArrayList<>(c.getSource().getServer().getPlayerList().getPlayers()));
                     return say(c, "Started a new run.");
                 }))
+                .then(literal("island").requires(s -> s.hasPermission(2)).executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    if (!gs.initialized || !gs.isVoid) return say(c, "No void island run yet.");
+                    return say(c, Islands.spawnNext(level, gs) ? "An island drifts in." : "Every island in islands.json is already here.");
+                }))
                 .then(literal("reload").requires(s -> s.hasPermission(2)).executes(c -> {
                     NbConfig.load();
                     return say(c, "Nightblock config reloaded.");
@@ -263,6 +269,8 @@ final class Commands {
                     StringBuilder sb = new StringBuilder("run=" + gs.run + " origin=" + gs.origin.toShortString() + " nights=" + gs.round
                             + " active=" + gs.roundActive + " toSpawn=" + gs.toSpawn + " boss=" + gs.bossToSpawn + " alive=" + Game.waveMobs(level).size()
                             + " placed=" + gs.placed + " dayTime=" + (level.getDayTime() % 24000L) + " block=" + level.getBlockState(gs.origin).getBlock());
+                    for (GameState.Island i : gs.islands) sb.append(" | island ").append(i.name).append(" at ").append(i.center.toShortString())
+                            .append(" stall=").append(level.getBlockState(i.stall).getBlock());
                     for (ServerPlayer p : c.getSource().getServer().getPlayerList().getPlayers()) {
                         GameState.RunPlayer rp = gs.players.get(p.getUUID());
                         ItemStack held = p.getMainHandItem();

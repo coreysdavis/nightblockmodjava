@@ -20,23 +20,29 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
-/** The four station blocks. They reuse vanilla textures. */
+/** The station blocks. They reuse vanilla textures. */
 public final class ModContent {
     private ModContent() {}
 
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Nightblock.MODID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, Nightblock.MODID);
 
-    public enum Station { MYSTERY_CRATE, ARSENAL_BENCH, PERK_SHRINE, RELIC_SHRINE }
+    public enum Station { MYSTERY_CRATE, ARSENAL_BENCH, PERK_SHRINE, RELIC_SHRINE, MARKET_STALL }
 
     public static final RegistryObject<Block> MYSTERY_CRATE = station("mystery_crate", Station.MYSTERY_CRATE, MapColor.COLOR_PURPLE, 9);
     public static final RegistryObject<Block> ARSENAL_BENCH = station("arsenal_bench", Station.ARSENAL_BENCH, MapColor.METAL, 0);
     public static final RegistryObject<Block> PERK_SHRINE = station("perk_shrine", Station.PERK_SHRINE, MapColor.COLOR_MAGENTA, 9);
     public static final RegistryObject<Block> RELIC_SHRINE = station("relic_shrine", Station.RELIC_SHRINE, MapColor.DEEPSLATE, 6);
+    /** Only sky islands place these, and they cannot be mined: the stall stays on its island. */
+    public static final RegistryObject<Block> MARKET_STALL = registerStation("market_stall", Station.MARKET_STALL,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).lightLevel(s -> 6).noLootTable());
 
     private static RegistryObject<Block> station(String name, Station kind, MapColor color, int light) {
-        RegistryObject<Block> block = BLOCKS.register(name, () -> new StationBlock(kind,
-                BlockBehaviour.Properties.of().mapColor(color).strength(2.5F, 1200.0F).sound(SoundType.METAL).lightLevel(s -> light)));
+        return registerStation(name, kind, BlockBehaviour.Properties.of().mapColor(color).strength(2.5F, 1200.0F).sound(SoundType.METAL).lightLevel(s -> light));
+    }
+
+    private static RegistryObject<Block> registerStation(String name, Station kind, BlockBehaviour.Properties props) {
+        RegistryObject<Block> block = BLOCKS.register(name, () -> new StationBlock(kind, props));
         ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
         return block;
     }
@@ -47,6 +53,7 @@ public final class ModContent {
             e.accept(ARSENAL_BENCH);
             e.accept(PERK_SHRINE);
             e.accept(RELIC_SHRINE);
+            e.accept(MARKET_STALL);
         }
     }
 
@@ -67,6 +74,7 @@ public final class ModContent {
                     case ARSENAL_BENCH -> Menus.arsenal(sp);
                     case PERK_SHRINE -> Menus.perks(sp);
                     case RELIC_SHRINE -> Menus.main(sp);
+                    case MARKET_STALL -> Islands.openStall(sp, pos);
                 }
             }
             return InteractionResult.sidedSuccess(level.isClientSide);

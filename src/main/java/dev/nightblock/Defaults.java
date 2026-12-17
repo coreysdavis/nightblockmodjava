@@ -166,6 +166,100 @@ final class Defaults {
         return l;
     }
 
+    // ---------------------------------------------------------------- sky islands
+
+    private static NbConfig.IslandDef island(String name, String desc, int afterNight, int distance, int height, int radius,
+                                             String top, String fill, String awning, String tree) {
+        NbConfig.IslandDef d = new NbConfig.IslandDef();
+        d.name = name;
+        d.desc = desc;
+        d.afterNight = afterNight;
+        d.distance = distance;
+        d.height = height;
+        d.radius = radius;
+        d.topBlock = top;
+        d.fillBlock = fill;
+        d.awningBlock = awning;
+        d.tree = tree;
+        return d;
+    }
+
+    private static NbConfig.ShopEntry potion(String name, String desc, String item, String potion, int cost) {
+        NbConfig.ShopEntry e = sale(name, desc, item, 1, cost, 1);
+        e.nbt = "{Potion:\"" + potion + "\"}";
+        return e;
+    }
+
+    /** One island after each of these nights, further out each time: something to build towards. */
+    static List<NbConfig.IslandDef> islands() {
+        List<NbConfig.IslandDef> l = new ArrayList<>();
+        NbConfig.IslandDef d = island("Orchard Isle", "Seeds, saplings and food for the farm.", 1, 14, 1, 3,
+                "minecraft:grass_block", "minecraft:dirt", "minecraft:lime_wool", "minecraft:oak");
+        d.shop.add(sale("Oak Saplings", "Two saplings.", "minecraft:oak_sapling", 2, 3, 1));
+        d.shop.add(sale("Wheat Seeds", "Eight seeds.", "minecraft:wheat_seeds", 8, 2, 1));
+        d.shop.add(sale("Bone Meal", "Eight bone meal, to grow things fast.", "minecraft:bone_meal", 8, 3, 1));
+        d.shop.add(sale("Water Bucket", "For a farm (or a waterfall).", "minecraft:water_bucket", 1, 6, 1));
+        d.shop.add(sale("Sugar Cane", "Four canes.", "minecraft:sugar_cane", 4, 4, 1));
+        d.shop.add(sale("Carrots", "Four carrots to plant.", "minecraft:carrot", 4, 3, 1));
+        d.shop.add(sale("Baked Potatoes", "Six, ready to eat.", "minecraft:baked_potato", 6, 3, 1));
+        d.chestLoot.add(loot("minecraft:emerald", 6, 10, 1));
+        d.chestLoot.add(loot("minecraft:apple", 3, 5, 1));
+        d.chestLoot.add(loot("minecraft:pumpkin_seeds", 2, 4, 1));
+        l.add(d);
+
+        d = island("Mason's Rock", "Building blocks: bricks, glass, lights and ladders.", 2, 18, 3, 3,
+                "minecraft:stone_bricks", "minecraft:cobblestone", "minecraft:orange_wool", "");
+        d.shop.add(sale("Stone Bricks", "Thirty-two bricks.", "minecraft:stone_bricks", 32, 4, 1));
+        d.shop.add(sale("Glass", "Sixteen panes of glass block.", "minecraft:glass", 16, 4, 1));
+        d.shop.add(sale("Lanterns", "Four lanterns.", "minecraft:lantern", 4, 4, 1));
+        d.shop.add(sale("Ladders", "Sixteen ladders.", "minecraft:ladder", 16, 3, 1));
+        d.shop.add(sale("Scaffolding", "Sixteen scaffolding.", "minecraft:scaffolding", 16, 5, 1));
+        d.shop.add(sale("Oak Stairs", "Sixteen stairs.", "minecraft:oak_stairs", 16, 3, 1));
+        d.shop.add(sale("White Wool", "Sixteen wool, to dye.", "minecraft:white_wool", 16, 4, 1));
+        d.chestLoot.add(loot("minecraft:emerald", 8, 12, 1));
+        d.chestLoot.add(loot("minecraft:torch", 16, 16, 1));
+        d.chestLoot.add(loot("minecraft:bricks", 16, 24, 1));
+        l.add(d);
+
+        d = island("Smithy Crag", "Armour and tools.", 4, 22, 0, 3,
+                "minecraft:andesite", "minecraft:stone", "minecraft:gray_wool", "");
+        d.coreBlock = "minecraft:deepslate";
+        d.shop.add(sale("Iron Helmet", "", "minecraft:iron_helmet", 1, 12, 1));
+        d.shop.add(sale("Iron Chestplate", "", "minecraft:iron_chestplate", 1, 20, 1));
+        d.shop.add(sale("Iron Leggings", "", "minecraft:iron_leggings", 1, 16, 1));
+        d.shop.add(sale("Iron Boots", "", "minecraft:iron_boots", 1, 10, 1));
+        d.shop.add(sale("Shield", "Hold right-click to block.", "minecraft:shield", 1, 8, 1));
+        d.shop.add(sale("Iron Pickaxe", "", "minecraft:iron_pickaxe", 1, 10, 1));
+        d.shop.add(sale("Iron Axe", "", "minecraft:iron_axe", 1, 8, 1));
+        d.chestLoot.add(loot("minecraft:emerald", 10, 16, 1));
+        d.chestLoot.add(loot("minecraft:iron_ingot", 6, 10, 1));
+        l.add(d);
+
+        d = island("Brewer's Perch", "Potions: healing, strength, speed.", 6, 26, 4, 3,
+                "minecraft:moss_block", "minecraft:dirt", "minecraft:purple_wool", "minecraft:azalea_tree");
+        d.shop.add(potion("Healing Splash", "Throw it at your feet, or at a friend.", "minecraft:splash_potion", "minecraft:strong_healing", 10));
+        d.shop.add(potion("Regeneration", "", "minecraft:potion", "minecraft:long_regeneration", 12));
+        d.shop.add(potion("Strength", "Hit harder for 8 minutes.", "minecraft:potion", "minecraft:long_strength", 14));
+        d.shop.add(potion("Swiftness", "", "minecraft:potion", "minecraft:long_swiftness", 8));
+        d.shop.add(potion("Fire Resistance", "", "minecraft:potion", "minecraft:long_fire_resistance", 8));
+        d.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
+        d.chestLoot.add(loot("minecraft:glistering_melon_slice", 2, 4, 1));
+        l.add(d);
+
+        d = island("Gilded Isle", "Gold, diamonds and things that save your life.", 9, 30, 2, 4,
+                "minecraft:gold_block", "minecraft:sandstone", "minecraft:yellow_wool", "");
+        d.coreBlock = "minecraft:smooth_sandstone";
+        d.shop.add(sale("Golden Apples", "Two.", "minecraft:golden_apple", 2, 20, 1));
+        d.shop.add(sale("Enchanted Golden Apple", "", "minecraft:enchanted_golden_apple", 1, 60, 1));
+        d.shop.add(sale("Totem of Undying", "Saves you once.", "minecraft:totem_of_undying", 1, 80, 1));
+        d.shop.add(sale("Diamonds", "Three.", "minecraft:diamond", 3, 30, 1));
+        d.shop.add(sale("Bottles o' Enchanting", "Sixteen.", "minecraft:experience_bottle", 16, 15, 1));
+        d.chestLoot.add(loot("minecraft:emerald", 20, 30, 1));
+        d.chestLoot.add(loot("minecraft:gold_ingot", 8, 12, 1));
+        l.add(d);
+        return l;
+    }
+
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
     static final int CONFIG_VERSION = 2;
 

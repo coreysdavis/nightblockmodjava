@@ -168,6 +168,7 @@ public final class Game {
         gs.instaUntil = 0;
         gs.lastPowerup = 0;
         gs.players.clear();
+        gs.islands.clear();
         ready.clear();
         reviveProgress.clear();
 
@@ -695,6 +696,7 @@ public final class Game {
             sound(p, s.nightClearSound, 0.8F, 1.0F);
         }
         removeMarkers(level, null);
+        Islands.afterNight(level, gs);
         if (s.skipToDawnOnClear) {
             long t = level.getDayTime();
             long dayTime = t % 24000L;
@@ -973,6 +975,7 @@ public final class Game {
                 if (y <= level.getMinBuildHeight() || Math.abs(y - ay) > 12) continue;
                 // The island's block is where everyone mines: monsters arrive anywhere else if they can.
                 boolean home = x == gs.origin.getX() && z == gs.origin.getZ();
+                if (Islands.idle(gs, x, z, targets)) continue;
                 if (home) {
                     if (farthest == null) farthest = new BlockPos(x, y, z);
                     continue;
