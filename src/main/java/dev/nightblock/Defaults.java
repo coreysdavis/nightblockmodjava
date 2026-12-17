@@ -243,7 +243,7 @@ final class Defaults {
     static List<NbConfig.IslandDef> islands() {
         List<NbConfig.IslandDef> l = new ArrayList<>();
         // Star Isle drifts in at the start of every run, close by: the star stands, where shards buy permanent upgrades.
-        NbConfig.IslandDef d = island("Star Isle", "Spend your stars (shards) on upgrades that last forever.", 0, 11, 0, 4,
+        NbConfig.IslandDef d = island("Star Isle", "Spend your stars on upgrades that last forever.", 0, 11, 0, 4,
                 "minecraft:calcite", "minecraft:smooth_basalt", "minecraft:yellow_wool", "");
         d.stall = false;
         for (String id : new String[]{"fortune", "vitality", "second_wind", "head_start", "provisions", "armorer", "lucky"}) {

@@ -187,23 +187,31 @@ final class Machines {
 
     // ------------------------------------------------------------------ menus
 
-    private static void perkMachine(ServerPlayer player, String id) {
+    /** A perk machine: use it and, if you can pay, you have the perk at once. No menu. */
+    private static void perkMachine(ServerPlayer p, String id) {
         PerkDef def = NbConfig.settings.perks.get(id);
         if (def == null) {
-            Game.tell(player, "This machine is switched off. (No perk \"" + id + "\" in settings.json.)", ChatFormatting.GRAY);
+            Game.tell(p, "This machine is switched off. (No perk \"" + id + "\" in settings.json.)", ChatFormatting.GRAY);
             return;
         }
-        Gui.open(player, def.name, 3, (page, p) -> {
-            GameState gs = GameState.get(p.server);
-            GameState.RunPlayer rp = gs.players.get(p.getUUID());
-            boolean consumable = id.equals("second_wind");
-            boolean owned = rp != null && (consumable ? rp.selfRevives >= 2 : rp.perks.contains(id));
-            page.set(4, Gui.icon(Items.EMERALD, Game.emeralds(p) + " emeralds", "Perks last until the run ends."), null);
-            page.set(13, Gui.icon(def.icon, def.name, def.desc,
-                    consumable && rp != null ? "You have: " + rp.selfRevives : null,
-                    owned ? (consumable ? "You can hold two at most." : "You have it.") : "Click to buy: " + def.cost + " emeralds"),
-                    pl -> Gui.click(pl, Menus.buyPerk(pl, id)));
-        });
+        GameState gs = GameState.get(p.server);
+        GameState.RunPlayer rp = gs.players.get(p.getUUID());
+        if (rp == null) {
+            refuse(p, "Join the run first.");
+            return;
+        }
+        boolean consumable = id.equals("second_wind");
+        if (consumable ? rp.selfRevives >= 2 : rp.perks.contains(id)) {
+            refuse(p, consumable ? "You already hold two Second Winds, the most you can." : "You already have " + def.name + ".");
+            return;
+        }
+        if (!Menus.buyPerk(p, id)) {
+            refuse(p, def.name + " costs " + def.cost + " emeralds. You have " + Game.emeralds(p) + ".");
+            return;
+        }
+        if (p.level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY() + 1, p.getZ(), 15, 0.4, 0.5, 0.4, 0.1);
+        }
     }
 
     /** The Amplifier: hold a gun and use the machine; it goes up one level at once if you can pay. */
@@ -231,6 +239,16 @@ final class Machines {
             sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.5, 0.4, 0.2);
             sl.playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.4F);
         }
+    }
+
+    /** Where a machine comes from, for hints: "on Smithy Crag, which arrives after night 4". */
+    static String whereIs(String machine) {
+        for (IslandDef d : NbConfig.islands) {
+            if (d.machines != null && d.machines.contains(machine)) {
+                return "on " + d.name + (d.afterNight > 0 ? ", which arrives after night " + d.afterNight + "." : ".");
+            }
+        }
+        return "a machine on one of the sky islands.";
     }
 
     /** A refusal: said in chat, with the "no" sound. */
@@ -283,7 +301,12 @@ final class Machines {
                         : ": next level " + u.cost(lvl) + " stars  (you have " + Profiles.get(p).shards + ")");
             }
             PerkDef perk = s.perks.get(k);
-            return perk == null ? null : perk.name + ": " + perk.desc + ", " + perk.cost + " emeralds" + have;
+            if (perk == null) return null;
+            GameState.RunPlayer rp = gs.players.get(p.getUUID());
+            if (rp != null && (k.equals("second_wind") ? rp.selfRevives >= 2 : rp.perks.contains(k))) {
+                return k.equals("second_wind") ? "Second Wind: you hold two, the most you can" : "You have " + perk.name + ": " + perk.desc;
+            }
+            return perk.name + ": " + perk.desc + ", " + perk.cost + " emeralds" + have;
         }
         if (st.getBlock() instanceof BoxBlock) return boxHint(p);
         if (st.getBlock() instanceof GunBoards.BoardBlock) return GunBoards.hint(gs, p, pos) + have;

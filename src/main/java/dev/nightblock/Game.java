@@ -701,7 +701,7 @@ public final class Game {
                 }
             }
             title(p, Component.literal("NIGHT " + gs.round + " SURVIVED").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
-                    Component.literal("+" + shards + " shards" + (ammo ? "  -  Full Ammo!" : "")).withStyle(ChatFormatting.LIGHT_PURPLE));
+                    Component.literal("+" + shards + (shards == 1 ? " star" : " stars") + (ammo ? "  -  Full Ammo!" : "")).withStyle(ChatFormatting.LIGHT_PURPLE));
             sound(p, s.nightClearSound, 0.8F, 1.0F);
         }
         removeMarkers(level, null);
@@ -731,7 +731,8 @@ public final class Game {
             title(p, Component.literal("GAME OVER").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
                     Component.literal("You survived " + nights + (nights == 1 ? " night" : " nights")).withStyle(ChatFormatting.GRAY));
             sound(p, s.gameOverSound, 0.6F, 0.8F);
-            tell(p, "Run over: " + nights + " nights survived. You have " + pr.shards + " shards to spend in /nb menu. A new island awaits.", ChatFormatting.GOLD);
+            tell(p, "Run over: " + nights + " nights survived. You have " + pr.shards + " stars to spend"
+                    + (Machines.relicStands(gs) ? " on Star Isle." : " in /nb menu.") + " A new island awaits.", ChatFormatting.GOLD);
         }
         gs.run++;
         beginRun(level, gs);

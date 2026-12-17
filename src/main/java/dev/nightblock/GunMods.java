@@ -105,22 +105,30 @@ final class GunMods {
 
     // ------------------------------------------------------------------ relic stands
 
-    static void relic(ServerPlayer player, String id) {
+    /** A star stand: use it and, if you have the stars, its upgrade goes up one level at once. No menu. */
+    static void relic(ServerPlayer p, String id) {
         UpgradeDef def = NbConfig.settings.metaUpgrades.get(id);
         if (def == null) {
-            Game.tell(player, "This stand is empty. (No upgrade \"" + id + "\" in settings.json.)", ChatFormatting.GRAY);
+            Game.tell(p, "This stand is empty. (No upgrade \"" + id + "\" in settings.json.)", ChatFormatting.GRAY);
             return;
         }
-        Gui.open(player, def.name, 3, (page, p) -> {
-            Profiles.Profile pr = Profiles.get(p);
-            int lvl = pr.level(id);
-            boolean max = lvl >= def.maxLevel;
-            page.set(4, Gui.icon(Items.NETHER_STAR, pr.shards + " stars", "Stars (shards) come from surviving nights.", "What you buy here is kept forever."), null);
-            ItemStack icon = Gui.icon(def.icon, def.name + "  " + lvl + "/" + def.maxLevel, def.desc,
-                    max ? "Fully upgraded" : "Click to buy the next level: " + def.cost(lvl) + " stars");
-            icon.setCount(Math.max(1, Math.min(64, lvl)));
-            page.set(13, icon, pl -> Gui.click(pl, Menus.buyMeta(pl, id)));
-        });
+        Profiles.Profile pr = Profiles.get(p);
+        int lvl = pr.level(id);
+        if (lvl >= def.maxLevel) {
+            Machines.refuse(p, def.name + " is fully upgraded (" + lvl + "/" + def.maxLevel + ").");
+            return;
+        }
+        int cost = def.cost(lvl);
+        if (!Menus.buyMeta(p, id)) {
+            Machines.refuse(p, def.name + " level " + (lvl + 1) + " costs " + cost + " stars. You have " + pr.shards + ".");
+            return;
+        }
+        p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.MASTER, 0.7F, 1.3F);
+        Game.tell(p, def.name + " is now " + (lvl + 1) + "/" + def.maxLevel + ": " + def.desc + ". Kept forever. " + Profiles.get(p).shards + (Profiles.get(p).shards == 1 ? " star left." : " stars left."),
+                ChatFormatting.LIGHT_PURPLE);
+        if (p.level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 20, 0.4, 0.5, 0.4, 0.05);
+        }
     }
 
     // ------------------------------------------------------------------ effects

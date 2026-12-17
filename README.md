@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.14.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.14.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.15.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.15.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -90,7 +90,8 @@ towards. Machines cannot be mined. Models and textures are original, made by `to
 
 **How to use them:** look at a machine and the bar above your hotbar says what it does and what it costs, before you
 pay anything. A gun's Amplifier level shows in its name ("Glock 17 Lv 2": green, then purple, then gold). Empty-handed, right-click it. **Holding a TaCZ gun, press O** (TaCZ's "interact" key): with a gun in
-hand, right-click aims instead. The gun stations (the Amplifier, the workshops, the gun boards and the Mystery Box)
+hand, right-click aims instead. Nothing opens a menu: a perk machine gives you its perk, a star stand its next level,
+at once if you can pay. The gun stations (the Amplifier, the workshops, the gun boards and the Mystery Box)
 work on the gun in your hand: walk up holding it, press O, and if you have the emeralds it happens at once. No menus.
 If something is missing (no gun in hand, not enough emeralds, already at the top level) chat says so.
 

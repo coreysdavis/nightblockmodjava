@@ -112,7 +112,7 @@ public final class Balloons {
     static void open(ServerPlayer player, SkyBalloon b) {
         Gui.open(player, "Supply Balloon", 3, (page, p) -> {
             Profile pr = Profiles.get(p);
-            page.set(4, Gui.icon(Items.NETHER_STAR, pr.shards + " shards", "Paid in shards, the currency you keep.",
+            page.set(4, Gui.icon(Items.NETHER_STAR, pr.shards + " stars", "Paid in stars, the currency you keep.",
                     "What you buy here is yours for this run."), null);
             int[] slots = {11, 13, 15, 12, 14};
             int i = 0;
@@ -122,8 +122,8 @@ public final class Balloons {
                 ItemStack icon = Weapons.create(w);
                 if (icon.isEmpty()) continue;
                 boolean bought = b.bought.contains(p.getUUID() + "|" + id);
-                page.set(slots[i++], Gui.decorate(icon, w.name, bought ? "You have bought this one." : "Cost: " + w.balloonShards + " shards",
-                        bought ? null : pr.shards >= w.balloonShards ? "Click to buy." : "Not enough shards yet."), pl -> {
+                page.set(slots[i++], Gui.decorate(icon, w.name, bought ? "You have bought this one." : "Cost: " + w.balloonShards + " stars",
+                        bought ? null : pr.shards >= w.balloonShards ? "Click to buy." : "Not enough stars yet."), pl -> {
                     Profile prof = Profiles.get(pl);
                     String key = pl.getUUID() + "|" + id;
                     if (!b.isAlive() || b.leaving() || b.bought.contains(key) || prof.shards < w.balloonShards) {

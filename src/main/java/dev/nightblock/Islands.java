@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -98,7 +99,12 @@ final class Islands {
         isl.stall = c.above();
         gs.islands.add(isl);
         gs.setDirty();
-        List<String> machines = Machines.furnish(level, gs, isl, d);
+        List<String> machines = new ArrayList<>(Machines.furnish(level, gs, isl, d));
+        int stands = (int) machines.stream().filter(n -> n.endsWith("Star Stand")).count();
+        if (stands > 1) {
+            machines.removeIf(n -> n.endsWith("Star Stand"));
+            machines.add(0, stands + " star stands");
+        }
         List<String> guns = GunBoards.build(level, gs, isl, d);
 
         int dx = c.getX() - o.getX(), dz = c.getZ() - o.getZ();

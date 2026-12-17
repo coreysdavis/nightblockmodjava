@@ -56,7 +56,7 @@ final class Commands {
                     Profile pr = Profiles.get(p);
                     GameState gs = GameState.get(p.server);
                     return say(c, "Run " + (gs.run + 1) + ", nights survived: " + gs.round + ", blocks mined: " + Math.max(0, gs.placed - 1)
-                            + " | shards: " + pr.shards + ", best run: " + pr.bestNight + " nights, kills: " + pr.totalKills);
+                            + " | stars: " + pr.shards + ", best run: " + pr.bestNight + " nights, kills: " + pr.totalKills);
                 }))
                 .then(literal("assist").requires(Commands::manager)
                         .executes(c -> {
@@ -82,7 +82,7 @@ final class Commands {
                                     Profile pr = Profiles.get(t);
                                     pr.shards = Math.max(0, pr.shards + IntegerArgumentType.getInteger(c, "amount"));
                                     Profiles.save(t.getUUID());
-                                    return say(c, t.getGameProfile().getName() + " now has " + pr.shards + " shards");
+                                    return say(c, t.getGameProfile().getName() + " now has " + pr.shards + " stars");
                                 }))))
                 .then(literal("give").requires(s -> s.hasPermission(2))
                         .then(argument("weapon", StringArgumentType.word())

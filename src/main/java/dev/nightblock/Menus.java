@@ -39,10 +39,10 @@ public final class Menus {
     public static void main(ServerPlayer player) {
         Gui.open(player, "Nightblock", 3, (page, p) -> {
             Profile pr = Profiles.get(p);
-            page.set(4, Gui.icon(Items.AMETHYST_SHARD, pr.shards + " shards",
-                    "Earned by surviving nights.", "Shards are kept forever, across runs and worlds."), null);
-            page.set(10, Gui.icon(Items.NETHER_STAR, "Permanent Upgrades", "Spend shards on upgrades that last forever."), Menus::meta);
-            page.set(12, Gui.icon(Items.CROSSBOW, "Starting Weapon", "Unlock weapons with shards and pick", "which one you start each run with."), Menus::loadout);
+            page.set(4, Gui.icon(Items.NETHER_STAR, pr.shards + " stars",
+                    "Earned by surviving nights.", "Stars are kept forever, across runs and worlds."), null);
+            page.set(10, Gui.icon(Items.NETHER_STAR, "Permanent Upgrades", "Spend stars on upgrades that last forever."), Menus::meta);
+            page.set(12, Gui.icon(Items.CROSSBOW, "Starting Weapon", "Unlock weapons with stars and pick", "which one you start each run with."), Menus::loadout);
             page.set(14, Gui.icon(Items.CLOCK, "Ready for Nightfall", "Skip the rest of the day.", "Everyone has to agree."), pl -> {
                 pl.closeContainer();
                 Game.voteReady(pl);
@@ -60,7 +60,7 @@ public final class Menus {
     public static void meta(ServerPlayer player) {
         Gui.open(player, "Permanent Upgrades", 4, (page, p) -> {
             Profile pr = Profiles.get(p);
-            page.set(4, Gui.icon(Items.AMETHYST_SHARD, pr.shards + " shards"), null);
+            page.set(4, Gui.icon(Items.NETHER_STAR, pr.shards + " stars"), null);
             int slot = 10;
             for (Map.Entry<String, UpgradeDef> e : NbConfig.settings.metaUpgrades.entrySet()) {
                 String id = e.getKey();
@@ -70,12 +70,12 @@ public final class Menus {
                 boolean max = lvl >= def.maxLevel;
                 int cost = def.cost(lvl);
                 ItemStack icon = Gui.icon(def.icon, def.name + "  " + lvl + "/" + def.maxLevel, def.desc,
-                        max ? "Fully upgraded" : "Next level: " + cost + " shards",
-                        max ? null : (pr.shards >= cost ? "Click to buy" : "Not enough shards"));
+                        max ? "Fully upgraded" : "Next level: " + cost + " stars",
+                        max ? null : (pr.shards >= cost ? "Click to buy" : "Not enough stars"));
                 icon.setCount(Math.max(1, Math.min(64, lvl)));
                 if (Machines.relicStands(GameState.get(p.server))) {
                     // Bought at the star stands on Star Isle; the menu only shows where you are.
-                    Gui.decorate(icon, def.name + "  " + lvl + "/" + def.maxLevel, def.desc, max ? "Fully upgraded" : "Next level: " + cost + " shards",
+                    Gui.decorate(icon, def.name + "  " + lvl + "/" + def.maxLevel, def.desc, max ? "Fully upgraded" : "Next level: " + cost + " stars",
                             "Buy it at its star stand on Star Isle.");
                     page.set(slot, icon, null);
                 } else page.set(slot, icon, pl -> Gui.click(pl, buyMeta(pl, id)));
@@ -110,7 +110,7 @@ public final class Menus {
     public static void loadout(ServerPlayer player) {
         Gui.open(player, "Starting Weapon", 4, (page, p) -> {
             Profile pr = Profiles.get(p);
-            page.set(4, Gui.icon(Items.AMETHYST_SHARD, pr.shards + " shards"), null);
+            page.set(4, Gui.icon(Items.NETHER_STAR, pr.shards + " stars"), null);
             int slot = 9;
             for (WeaponDef def : NbConfig.weapons) {
                 if (def.shardCost <= 0 || slot >= 27) continue;
@@ -119,7 +119,7 @@ public final class Menus {
                 boolean owned = pr.unlockedWeapons.contains(def.id);
                 boolean selected = owned && def.id.equals(pr.loadout);
                 ItemStack icon = Gui.decorate(base, def.name,
-                        selected ? "Your starting weapon" : owned ? "Unlocked - click to start with this" : "Unlock: " + def.shardCost + " shards",
+                        selected ? "Your starting weapon" : owned ? "Unlocked - click to start with this" : "Unlock: " + def.shardCost + " stars",
                         selected ? "Click to go back to the default" : null);
                 page.set(slot++, icon, pl -> {
                     Profile q = Profiles.get(pl);
@@ -222,7 +222,7 @@ public final class Menus {
             page.set(4, Gui.decorate(held.copy(), def.name, "Upgrade level " + tier, Game.emeralds(p) + " emeralds"), null);
 
             if (!Machines.benchUpgrades(GameState.get(p.server))) {
-                page.set(11, Gui.icon(Items.ANVIL, "Upgrades", "Upgrades are done at the Amplifier,", "a machine on one of the sky islands."), null);
+                page.set(11, Gui.icon(Items.ANVIL, "Upgrades", "Upgrades are done at the Amplifier,", Machines.whereIs("amplifier")), null);
             } else if (tier >= s.weaponTierCosts.length) {
                 page.set(11, Gui.icon(Items.ANVIL, "Upgrade " + def.name, "Fully upgraded."), null);
             } else {
