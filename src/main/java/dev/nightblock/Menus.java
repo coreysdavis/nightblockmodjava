@@ -178,8 +178,11 @@ public final class Menus {
 
             slot = 36;
             int night = gs.round + 1;
+            boolean sells = GunBoards.benchSellsGuns(gs);
+            if (!sells) page.set(40, Gui.icon(Items.PAINTING, "Guns are sold off the wall", "Look for the chalk boards on the sky islands.",
+                    "Right-click a board to buy its gun,", "and again later to refill its ammo."), null);
             for (WeaponDef def : NbConfig.weapons) {
-                if (def.buyCost <= 0 || slot >= 54) continue;
+                if (!sells || def.buyCost <= 0 || slot >= 54) continue;
                 ItemStack base = Weapons.create(def);
                 if (base.isEmpty()) continue;
                 boolean open = night >= def.buyMinNight;

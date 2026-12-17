@@ -1,0 +1,358 @@
+{
+ "credit": "Nightblock - made with devtools/machines/make_machines.py",
+ "ambientocclusion": false,
+ "textures": {
+  "t": "nightblock:block/gun_board_pistol",
+  "particle": "nightblock:block/gun_board_pistol"
+ },
+ "elements": [
+  {
+   "name": "post",
+   "from": [
+    1,
+    0,
+    7
+   ],
+   "to": [
+    3,
+    4,
+    9
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0.25,
+      0.0,
+      0.5,
+      0.25
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      0.25,
+      0.25,
+      0.5,
+      0.75
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      0.5,
+      0.25,
+      0.75,
+      0.75
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      0.0,
+      0.25,
+      0.25,
+      0.75
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      0.75,
+      0.25,
+      1.0,
+      0.75
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      0.5,
+      0.0,
+      0.75,
+      0.25
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "post",
+   "from": [
+    13,
+    0,
+    7
+   ],
+   "to": [
+    15,
+    4,
+    9
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      1.25,
+      0.0,
+      1.5,
+      0.25
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      1.25,
+      0.25,
+      1.5,
+      0.75
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      1.5,
+      0.25,
+      1.75,
+      0.75
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      1.0,
+      0.25,
+      1.25,
+      0.75
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      1.75,
+      0.25,
+      2.0,
+      0.75
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      1.5,
+      0.0,
+      1.75,
+      0.25
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "board",
+   "from": [
+    0,
+    4,
+    7
+   ],
+   "to": [
+    16,
+    15,
+    9
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      2.25,
+      0.0,
+      4.25,
+      0.25
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      2.25,
+      0.25,
+      4.25,
+      1.625
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      4.25,
+      0.25,
+      4.5,
+      1.625
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      2.0,
+      0.25,
+      2.25,
+      1.625
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      4.5,
+      0.25,
+      6.5,
+      1.625
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      4.25,
+      0.0,
+      6.25,
+      0.25
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "ledge",
+   "from": [
+    2,
+    4,
+    6
+   ],
+   "to": [
+    14,
+    5,
+    7
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      6.625,
+      0.0,
+      8.125,
+      0.125
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      6.625,
+      0.125,
+      8.125,
+      0.25
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      8.125,
+      0.125,
+      8.25,
+      0.25
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      6.5,
+      0.125,
+      6.625,
+      0.25
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      8.25,
+      0.125,
+      9.75,
+      0.25
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      8.125,
+      0.0,
+      9.625,
+      0.125
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ],
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    135,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  }
+ }
+}

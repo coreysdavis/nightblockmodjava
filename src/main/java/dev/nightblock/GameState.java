@@ -57,7 +57,12 @@ public class GameState extends SavedData {
         public BlockPos stall = BlockPos.ZERO;
         /** Its machines have been built (false for islands from before 0.10.0: they get them next morning). */
         public boolean machines;
+        /** Its gun boards have been built (false for islands from before 0.11.0). */
+        public boolean guns;
     }
+
+    /** Gun boards of this run: where each stands, and the id of the gun it sells. */
+    public final java.util.Map<BlockPos, String> boards = new java.util.HashMap<>();
 
     /** Where the Mystery Box stands (null: nowhere yet), whether anyone used it today, when its lid closes. */
     public BlockPos box;
@@ -100,6 +105,8 @@ public class GameState extends SavedData {
         g.box = t.contains("box") ? BlockPos.of(t.getLong("box")) : null;
         g.boxUsed = t.getBoolean("boxUsed");
         g.boxCloseAt = t.getLong("boxCloseAt");
+        ListTag bl = t.getList("boards", Tag.TAG_COMPOUND);
+        for (int i = 0; i < bl.size(); i++) g.boards.put(BlockPos.of(bl.getCompound(i).getLong("pos")), bl.getCompound(i).getString("gun"));
         ListTag isl = t.getList("islands", Tag.TAG_COMPOUND);
         for (int i = 0; i < isl.size(); i++) {
             CompoundTag it = isl.getCompound(i);
@@ -109,6 +116,7 @@ public class GameState extends SavedData {
             x.radius = it.getInt("radius");
             x.stall = BlockPos.of(it.getLong("stall"));
             x.machines = it.getBoolean("machines");
+            x.guns = it.getBoolean("guns");
             g.islands.add(x);
         }
         ListTag list = t.getList("players", Tag.TAG_COMPOUND);
@@ -151,6 +159,14 @@ public class GameState extends SavedData {
         if (box != null) t.putLong("box", box.asLong());
         t.putBoolean("boxUsed", boxUsed);
         t.putLong("boxCloseAt", boxCloseAt);
+        ListTag bl = new ListTag();
+        for (Map.Entry<BlockPos, String> e : boards.entrySet()) {
+            CompoundTag bt = new CompoundTag();
+            bt.putLong("pos", e.getKey().asLong());
+            bt.putString("gun", e.getValue());
+            bl.add(bt);
+        }
+        t.put("boards", bl);
         ListTag isl = new ListTag();
         for (Island x : islands) {
             CompoundTag it = new CompoundTag();
@@ -159,6 +175,7 @@ public class GameState extends SavedData {
             it.putInt("radius", x.radius);
             it.putLong("stall", x.stall.asLong());
             it.putBoolean("machines", x.machines);
+            it.putBoolean("guns", x.guns);
             isl.add(it);
         }
         t.put("islands", isl);

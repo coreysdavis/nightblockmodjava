@@ -50,6 +50,17 @@ public final class ModContent {
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noLootTable().noOcclusion()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
                     .lightLevel(s -> s.getValue(Machines.BoxBlock.OPEN) ? 12 : 4)));
+    /** Gun boards, in GunBoards.KINDS order: pistol, smg, shotgun, rifle, sniper, heavy, launcher. */
+    public static final java.util.List<RegistryObject<Block>> BOARDS = new java.util.ArrayList<>();
+    static {
+        for (String kind : GunBoards.KINDS) {
+            RegistryObject<Block> b = BLOCKS.register("gun_board_" + kind, () -> new GunBoards.BoardBlock(kind,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noLootTable().noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+            ITEMS.register("gun_board_" + kind, () -> new BlockItem(b.get(), new Item.Properties()));
+            BOARDS.add(b);
+        }
+    }
     static {
         ITEMS.register("mystery_box", () -> new BlockItem(MYSTERY_BOX.get(), new Item.Properties()));
     }
@@ -88,6 +99,7 @@ public final class ModContent {
             e.accept(MARKET_STALL);
             for (RegistryObject<Block> b : java.util.List.of(PERK_VIGOR, PERK_IRONSKIN, PERK_DEADEYE, PERK_SWIFT, PERK_SCAVENGER,
                     PERK_SECOND_WIND, AMPLIFIER, MYSTERY_BOX)) e.accept(b.get());
+            for (RegistryObject<Block> b : BOARDS) e.accept(b.get());
         }
         if (e.getTabKey() == CreativeModeTabs.COMBAT) {
             e.accept(SPARKCASTER);

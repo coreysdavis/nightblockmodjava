@@ -14,6 +14,13 @@
     "nightblock:perk_second_wind",
     "nightblock:amplifier",
     "nightblock:mystery_box",
-    "nightblock:machine_top"
+    "nightblock:machine_top",
+    "nightblock:gun_board_pistol",
+    "nightblock:gun_board_smg",
+    "nightblock:gun_board_shotgun",
+    "nightblock:gun_board_rifle",
+    "nightblock:gun_board_sniper",
+    "nightblock:gun_board_heavy",
+    "nightblock:gun_board_launcher"
   ]
 }

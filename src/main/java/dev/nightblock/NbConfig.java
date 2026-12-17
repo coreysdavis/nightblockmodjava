@@ -51,6 +51,8 @@ public final class NbConfig {
         public String tree = "";
         /** The stall's goods, bought with emeralds. Same fields as shop.json. */
         public List<ShopEntry> shop = new ArrayList<>();
+        /** Guns sold off the wall here, one board each: weapon ids from weapons.json (price: its buyCost). */
+        public List<String> guns = new ArrayList<>();
         /** Machines built on the island, as block ids, e.g. nightblock:perk_vigor or nightblock:amplifier. */
         public List<String> machines = new ArrayList<>();
         /** A chest waiting on the island for whoever gets there. */
@@ -96,6 +98,8 @@ public final class NbConfig {
         public String machinePlacement = "islands";
         /** Let the Arsenal Bench upgrade weapons too. Off: only the Amplifier upgrades (if any island brings one). */
         public boolean benchUpgrades = false;
+        /** Let the Arsenal Bench sell guns too. Off: guns are bought off the gun boards on the islands (islands.json "guns"). */
+        public boolean benchSellsGuns = false;
         /** The Mystery Box: wanders between islands; costs mysteryCrateCost a go. */
         public boolean mysteryBox = true;
         /** Supply balloons with special weapons for shards: first after this night (0 = never), then every N nights. */
@@ -366,6 +370,8 @@ public final class NbConfig {
         public int shardCost = 0;
         /** Shard price when a supply balloon brings it. 0 = balloons never carry it. */
         public int balloonShards = 0;
+        /** Which gun board shows it: pistol, smg, shotgun, rifle, sniper, heavy or launcher. */
+        public String board = "";
     }
 
     // ---------------------------------------------------------------- loading
@@ -448,6 +454,23 @@ public final class NbConfig {
                 }
             }
             if (added) write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
+            if (settings.configVersion < 6) {
+                // 0.11.0: guns are bought off boards on the islands; weapons get a board kind and a price.
+                for (WeaponDef d : Defaults.weapons()) {
+                    for (WeaponDef u : weapons) {
+                        if (u == null || !d.id.equals(u.id)) continue;
+                        if (u.board == null || u.board.isEmpty()) u.board = d.board;
+                        if (u.buyCost == 0) u.buyCost = d.buyCost;
+                    }
+                }
+                write("weapons.json", new TypeToken<List<WeaponDef>>() {}.getType(), weapons);
+                for (IslandDef d : Defaults.islands()) {
+                    for (IslandDef u : islands) {
+                        if (u != null && d.name.equals(u.name) && (u.guns == null || u.guns.isEmpty())) u.guns = d.guns;
+                    }
+                }
+                write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
+            }
             if (settings.configVersion < 5) {
                 // 0.10.0: perks, upgrades and the mystery roll moved to machines that come with the islands.
                 for (IslandDef d : Defaults.islands()) {

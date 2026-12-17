@@ -95,12 +95,14 @@ final class Islands {
         gs.islands.add(isl);
         gs.setDirty();
         List<String> machines = Machines.furnish(level, gs, isl, d);
+        List<String> guns = GunBoards.build(level, gs, isl, d);
 
         int dx = c.getX() - o.getX(), dz = c.getZ() - o.getZ();
         int octant = Math.floorMod((int) Math.round(Math.atan2(dz, dx) / (Math.PI / 4)), 8);
         int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
         Game.broadcast(level, d.name + " has drifted in, " + dist + " blocks to the " + COMPASS[octant] + ". " + d.desc
-                + (machines.isEmpty() ? "" : " Machines: " + String.join(", ", machines) + "."), ChatFormatting.AQUA);
+                + (machines.isEmpty() ? "" : " Machines: " + String.join(", ", machines) + ".")
+                + (guns.isEmpty() ? "" : " Guns on the wall: " + String.join(", ", guns) + "."), ChatFormatting.AQUA);
         Machines.placeBoxIfNone(level, gs);
         level.playSound(null, c, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 2.0F, 0.7F);
         level.sendParticles(ParticleTypes.CLOUD, c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 80, r, 1.5, r, 0.02);

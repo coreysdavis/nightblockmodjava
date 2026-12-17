@@ -323,10 +323,15 @@ final class Machines {
     /** Old islands from before 0.10.0 get their machines the first morning after the update. */
     static void catchUp(ServerLevel level, GameState gs) {
         for (GameState.Island isl : gs.islands) {
-            if (isl.machines) continue;
             IslandDef d = Islands.def(isl.name);
-            if (d != null) furnish(level, gs, isl, d);
-            else isl.machines = true;
+            if (!isl.machines) {
+                if (d != null) furnish(level, gs, isl, d);
+                else isl.machines = true;
+            }
+            if (!isl.guns) {
+                if (d != null) GunBoards.build(level, gs, isl, d);
+                else isl.guns = true;
+            }
         }
         if (!gs.islands.isEmpty()) placeBoxIfNone(level, gs); // with islands, the box waits for the first one
     }

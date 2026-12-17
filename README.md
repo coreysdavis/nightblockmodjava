@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.10.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.10.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.11.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.11.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -39,8 +39,9 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
 - **Pack nights** - night 3, 7, 11, ... nothing but Night Hounds arriving on lightning strikes.
   Survive it and everyone's weapons are refilled.
 - **Emeralds** - paid for kills (to everyone standing, by default). Spend them at:
-  - **Arsenal Bench** - the top row shows the weapons you carry: click one to refill it or sell it (3 emeralds per weapon tier, `weaponSellPerTier`). Below that, Refill All Ammo and the guns for sale. The iron bars on the right open
-    **Defences**: Sentry Guns, guards, barricades and traps for the late nights.
+  - **Arsenal Bench** - the weapons you carry: refill or sell them (3 emeralds per weapon tier, `weaponSellPerTier`),
+    and Refill All Ammo. The iron bars on the right open **Defences**: Sentry Guns, guards, barricades and traps.
+  - **Gun boards** on the sky islands: buy a gun off the wall, refill it there later. See [Gun boards](#gun-boards).
   - **Machines** on the sky islands: one vending machine per perk, the **Amplifier** for weapon upgrades, and the
     wandering **Mystery Box**. See [Machines](#machines).
 - **Pickups** - night mobs sometimes drop Full Ammo, Double Emeralds, One-Shot, Shockwave or Medic.
@@ -108,8 +109,30 @@ Choices (in `settings.json` and `islands.json`):
 - Which island brings which machine: `machines` in `islands.json` (block ids such as `nightblock:perk_vigor`).
 - `mysteryBox: false` turns the box off.
 
+### Gun boards
+
+![A gun board on Orchard Isle: "M1911 10 emeralds"](docs/gun_board.png)
+
+Guns are bought "off the wall": chalk boards on the islands' rims, each showing the outline of its kind of gun, with
+the gun's name and price floating above. Right-click a board to buy that gun. Right-click it again while you carry
+it to refill its ammo (4 emeralds per weapon tier, `ammoRefillCost`). Everyone starts each run with their starting
+weapon, so nobody needs a board before the first island arrives.
+
+| Island (after night) | Guns on the wall |
+|---|---|
+| Orchard Isle (1) | M1911 (10), Uzi (20) |
+| Mason's Rock (2) | M870 Shotgun (35), SKS (30) |
+| Smithy Crag (4) | MP5 (30), AK-47 (70) |
+| Brewer's Perch (6) | M4A1 (70), Vector .45 (60) |
+| Gilded Isle (9) | AWP (90), P90 (80), M249 (120) |
+
+Which guns: `guns` in `islands.json` (weapon ids). Prices: `buyCost` in `weapons.json`; the board's outline: `board`
+(pistol, smg, shotgun, rifle, sniper, heavy, launcher). The Arsenal Bench no longer sells guns
+(`benchSellsGuns: true` brings that back; worlds without sky islands keep it). The rarest guns (Minigun, RPG-7, AA-12)
+stay in balloons, chests and the Mystery Box.
+
 Older worlds: the Perk Shrine and Mystery Crate still work where they stand, but new runs no longer find them in the
-phase chests. Islands that arrived before 0.10.0 get their machines the next morning.
+phase chests. Islands that arrived before 0.10.0 / 0.11.0 get their machines / gun boards the next morning.
 
 ## Sky islands
 

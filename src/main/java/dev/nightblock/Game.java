@@ -171,6 +171,7 @@ public final class Game {
         gs.lastPowerup = 0;
         gs.players.clear();
         gs.islands.clear();
+        gs.boards.clear();
         ready.clear();
         reviveProgress.clear();
 

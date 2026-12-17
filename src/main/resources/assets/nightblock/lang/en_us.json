@@ -38,5 +38,12 @@
   "block.nightblock.perk_second_wind": "Second Wind Machine",
   "block.nightblock.amplifier": "Amplifier",
   "block.nightblock.mystery_box": "Mystery Box",
-  "block.nightblock.machine_top": "Machine"
+  "block.nightblock.machine_top": "Machine",
+  "block.nightblock.gun_board_pistol": "Pistol Board",
+  "block.nightblock.gun_board_smg": "SMG Board",
+  "block.nightblock.gun_board_shotgun": "Shotgun Board",
+  "block.nightblock.gun_board_rifle": "Rifle Board",
+  "block.nightblock.gun_board_sniper": "Sniper Board",
+  "block.nightblock.gun_board_heavy": "Heavy Gun Board",
+  "block.nightblock.gun_board_launcher": "Launcher Board"
 }

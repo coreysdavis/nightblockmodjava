@@ -87,6 +87,29 @@ final class Defaults {
         // Nightblock's own beam weapons: only supply balloons bring them.
         l.add(beam("sparkcaster", "Sparkcaster", 60, 8));
         l.add(beam("frostbloom", "Frostbloom", 40, 6));
+        // Which chalk outline each gun's board shows, and the wall price of guns the bench never sold.
+        for (WeaponDef w : l) {
+            w.board = switch (w.id) {
+                case "glock", "m1911", "deagle" -> "pistol";
+                case "mp5", "uzi", "vector", "p90" -> "smg";
+                case "m870", "aa12" -> "shotgun";
+                case "awp" -> "sniper";
+                case "m249", "minigun" -> "heavy";
+                case "rpg7" -> "launcher";
+                case "sparkcaster", "frostbloom" -> "";
+                default -> "rifle";
+            };
+            switch (w.id) {
+                case "m1911" -> w.buyCost = 10;
+                case "uzi" -> w.buyCost = 20;
+                case "sks" -> w.buyCost = 30;
+                case "vector" -> w.buyCost = 60;
+                case "p90" -> w.buyCost = 80;
+                case "awp" -> w.buyCost = 90;
+                case "m249" -> w.buyCost = 120;
+                default -> { }
+            }
+        }
         // Rare guns balloons can also carry, for shards.
         for (WeaponDef w : l) {
             switch (w.id) {
@@ -231,6 +254,8 @@ final class Defaults {
         d.chestLoot.add(loot("minecraft:emerald", 6, 10, 1));
         d.chestLoot.add(loot("minecraft:apple", 3, 5, 1));
         d.chestLoot.add(loot("minecraft:pumpkin_seeds", 2, 4, 1));
+        d.guns.add("m1911");
+        d.guns.add("uzi");
         d.machines.add("nightblock:perk_vigor");
         d.machines.add("nightblock:perk_swift");
         l.add(d);
@@ -247,6 +272,8 @@ final class Defaults {
         d.chestLoot.add(loot("minecraft:emerald", 8, 12, 1));
         d.chestLoot.add(loot("minecraft:torch", 16, 16, 1));
         d.chestLoot.add(loot("minecraft:bricks", 16, 24, 1));
+        d.guns.add("m870");
+        d.guns.add("sks");
         d.machines.add("nightblock:perk_ironskin");
         d.machines.add("nightblock:perk_second_wind");
         l.add(d);
@@ -263,6 +290,8 @@ final class Defaults {
         d.shop.add(sale("Iron Axe", "", "minecraft:iron_axe", 1, 8, 1));
         d.chestLoot.add(loot("minecraft:emerald", 10, 16, 1));
         d.chestLoot.add(loot("minecraft:iron_ingot", 6, 10, 1));
+        d.guns.add("mp5");
+        d.guns.add("ak47");
         d.machines.add("nightblock:amplifier");
         d.machines.add("nightblock:perk_deadeye");
         l.add(d);
@@ -276,6 +305,8 @@ final class Defaults {
         d.shop.add(potion("Fire Resistance", "", "minecraft:potion", "minecraft:long_fire_resistance", 8));
         d.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
         d.chestLoot.add(loot("minecraft:glistering_melon_slice", 2, 4, 1));
+        d.guns.add("m4a1");
+        d.guns.add("vector");
         d.machines.add("nightblock:perk_scavenger");
         l.add(d);
 
@@ -289,12 +320,15 @@ final class Defaults {
         d.shop.add(sale("Bottles o' Enchanting", "Sixteen.", "minecraft:experience_bottle", 16, 15, 1));
         d.chestLoot.add(loot("minecraft:emerald", 20, 30, 1));
         d.chestLoot.add(loot("minecraft:gold_ingot", 8, 12, 1));
+        d.guns.add("awp");
+        d.guns.add("p90");
+        d.guns.add("m249");
         l.add(d);
         return l;
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 5;
+    static final int CONFIG_VERSION = 6;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 4;

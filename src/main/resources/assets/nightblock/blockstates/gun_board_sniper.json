@@ -1,0 +1,1 @@
+{ "variants": { "facing=north": { "model": "nightblock:block/gun_board_sniper" }, "facing=east": { "model": "nightblock:block/gun_board_sniper", "y": 90 }, "facing=south": { "model": "nightblock:block/gun_board_sniper", "y": 180 }, "facing=west": { "model": "nightblock:block/gun_board_sniper", "y": 270 } } }
