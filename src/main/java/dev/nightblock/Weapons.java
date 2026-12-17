@@ -1,0 +1,109 @@
+package dev.nightblock;
+
+import dev.nightblock.NbConfig.WeaponDef;
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraftforge.registries.ForgeRegistries;
+
+/**
+ * Weapons are plain item stacks built from an item id plus NBT, so this mod never has to compile against a gun mod.
+ * TaCZ guns are given a "dummy ammo" reserve: they reload from a counter on the gun instead of from ammo items,
+ * which is what lets the arsenal bench and the Max Ammo drop refill them.
+ */
+public final class Weapons {
+    private Weapons() {}
+
+    public static final String TAG_ID = "NbWeapon";
+    public static final String TAG_TIER = "NbTier";
+    public static final String TAG_FALLBACK = "NbFallback";
+
+    public static WeaponDef byId(String id) {
+        if (id == null || id.isEmpty()) return null;
+        for (WeaponDef w : NbConfig.weapons) if (id.equals(w.id)) return w;
+        return null;
+    }
+
+    public static WeaponDef of(ItemStack stack) {
+        if (stack.isEmpty() || !stack.hasTag()) return null;
+        return byId(stack.getTag().getString(TAG_ID));
+    }
+
+    public static boolean isWeapon(ItemStack stack) {
+        return of(stack) != null;
+    }
+
+    public static int tier(ItemStack stack) {
+        return stack.hasTag() ? stack.getTag().getInt(TAG_TIER) : 0;
+    }
+
+    public static ItemStack build(String item, String nbt, int count) {
+        if (item == null || item.isEmpty()) return ItemStack.EMPTY;
+        ResourceLocation rl = ResourceLocation.tryParse(item);
+        if (rl == null || !ForgeRegistries.ITEMS.containsKey(rl)) return ItemStack.EMPTY;
+        ItemStack st = new ItemStack(ForgeRegistries.ITEMS.getValue(rl), Math.max(1, count));
+        if (nbt != null && !nbt.isEmpty()) {
+            try {
+                st.setTag(TagParser.parseTag(nbt));
+            } catch (Exception e) {
+                Nightblock.LOG.warn("Bad NBT for {}: {}", item, nbt);
+            }
+        }
+        return st;
+    }
+
+    public static boolean available(WeaponDef def) {
+        return !create(def).isEmpty();
+    }
+
+    public static ItemStack create(WeaponDef def) {
+        if (def == null) return ItemStack.EMPTY;
+        ItemStack st = build(def.item, def.nbt, 1);
+        boolean fallback = false;
+        if (st.isEmpty()) {
+            st = build(def.fallbackItem, def.fallbackNbt, 1);
+            fallback = true;
+            if (st.isEmpty()) return ItemStack.EMPTY;
+            st.setHoverName(Component.literal(def.name).withStyle(s -> s.withItalic(false).withColor(ChatFormatting.AQUA)));
+        }
+        CompoundTag tag = st.getOrCreateTag();
+        tag.putString(TAG_ID, def.id);
+        if (fallback) tag.putBoolean(TAG_FALLBACK, true);
+        refill(st);
+        return st;
+    }
+
+    /** Tops the reserve back up. Returns true when the stack is a weapon with a reserve. */
+    public static boolean refill(ItemStack stack) {
+        WeaponDef def = of(stack);
+        if (def == null || def.reserveAmmo <= 0) return false;
+        CompoundTag tag = stack.getOrCreateTag();
+        if (tag.getBoolean(TAG_FALLBACK)) return true;
+        if (def.ammoTag != null && !def.ammoTag.isEmpty()) tag.putInt(def.ammoTag, def.reserveAmmo);
+        if (def.maxAmmoTag != null && !def.maxAmmoTag.isEmpty()) tag.putInt(def.maxAmmoTag, def.reserveAmmo);
+        return true;
+    }
+
+    public static void give(ServerPlayer p, WeaponDef def) {
+        ItemStack st = create(def);
+        if (st.isEmpty()) return;
+        boolean fallback = st.getTag().getBoolean(TAG_FALLBACK);
+        ItemHandlerHelper.giveItemToPlayer(p, st);
+        if (fallback && !p.getInventory().contains(new ItemStack(Items.ARROW))) {
+            ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.ARROW, 1));
+        }
+    }
+
+    public static int refillAll(ServerPlayer p) {
+        int n = 0;
+        for (ItemStack st : p.getInventory().items) if (refill(st)) n++;
+        for (ItemStack st : p.getInventory().offhand) if (refill(st)) n++;
+        return n;
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "nightblock:mystery_crate",
+    "nightblock:arsenal_bench",
+    "nightblock:perk_shrine",
+    "nightblock:relic_shrine"
+  ]
+}

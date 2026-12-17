@@ -1,0 +1,127 @@
+package dev.nightblock;
+
+import dev.nightblock.NbConfig.Loot;
+import dev.nightblock.NbConfig.Phase;
+import dev.nightblock.NbConfig.Weighted;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** The block at the island's origin: whenever it is gone, the next one appears. */
+final class OneBlock {
+    private OneBlock() {}
+
+    static void tick(ServerLevel level, GameState gs) {
+        if (!level.isLoaded(gs.origin)) return;
+        if (level.getBlockState(gs.origin).isAir()) placeNext(level, gs);
+    }
+
+    static Phase phaseFor(long placed) {
+        Phase r = NbConfig.phases.get(0);
+        for (Phase p : NbConfig.phases) if (p.start <= placed) r = p;
+        return r;
+    }
+
+    private static void placeNext(ServerLevel level, GameState gs) {
+        long idx = gs.placed;
+        Phase ph = phaseFor(idx);
+        BlockPos o = gs.origin;
+        int luck = 0;
+        for (ServerPlayer p : level.players()) luck = Math.max(luck, Profiles.get(p).level("lucky"));
+
+        boolean milestone = idx == Math.max(ph.start, 1) && ph.milestoneLoot != null && !ph.milestoneLoot.isEmpty();
+        if (milestone) {
+            List<ItemStack> items = new ArrayList<>();
+            for (Loot l : ph.milestoneLoot) items.add(stack(l));
+            placeChest(level, o, items);
+            if (ph.start > 0) Game.broadcast(level, "The block shifts... " + ph.name + " begins.", ChatFormatting.LIGHT_PURPLE);
+        } else if (ph.chestLoot != null && !ph.chestLoot.isEmpty() && Game.RNG.nextDouble() < ph.chestChance * (1 + 0.15 * luck)) {
+            List<ItemStack> items = new ArrayList<>();
+            int rolls = 3 + Game.RNG.nextInt(3);
+            for (int i = 0; i < rolls; i++) items.add(stack(pickLoot(ph.chestLoot)));
+            placeChest(level, o, items);
+        } else {
+            Block b = pickBlock(ph.blocks);
+            level.setBlockAndUpdate(o, b.defaultBlockState());
+        }
+        if (ph.mobs != null && !ph.mobs.isEmpty() && Game.RNG.nextDouble() < ph.mobChance && level.getBlockState(o.above()).isAir()) {
+            Weighted w = pickWeighted(ph.mobs);
+            ResourceLocation rl = w == null ? null : ResourceLocation.tryParse(w.id);
+            if (rl != null && ForgeRegistries.ENTITY_TYPES.containsKey(rl)) {
+                ForgeRegistries.ENTITY_TYPES.getValue(rl).spawn(level, o.above(), MobSpawnType.EVENT);
+            }
+        }
+        gs.placed++;
+        gs.setDirty();
+        level.sendParticles(ParticleTypes.END_ROD, o.getX() + 0.5, o.getY() + 1.1, o.getZ() + 0.5, 3, 0.25, 0.1, 0.25, 0.01);
+        if (milestone) level.playSound(null, o, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.7F, 1.0F);
+    }
+
+    private static void placeChest(ServerLevel level, BlockPos pos, List<ItemStack> items) {
+        level.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
+        if (!(level.getBlockEntity(pos) instanceof ChestBlockEntity chest)) return;
+        List<Integer> slots = new ArrayList<>();
+        for (int i = 0; i < chest.getContainerSize(); i++) slots.add(i);
+        Collections.shuffle(slots, Game.RNG);
+        int n = 0;
+        for (ItemStack st : items) {
+            if (st.isEmpty() || n >= slots.size()) continue;
+            chest.setItem(slots.get(n++), st);
+        }
+    }
+
+    static ItemStack stack(Loot l) {
+        if (l == null) return ItemStack.EMPTY;
+        if (l.weapon != null && !l.weapon.isEmpty()) return Weapons.create(Weapons.byId(l.weapon));
+        int n = l.min + (l.max > l.min ? Game.RNG.nextInt(l.max - l.min + 1) : 0);
+        return Weapons.build(l.item, l.nbt, n);
+    }
+
+    private static Loot pickLoot(List<Loot> list) {
+        int total = 0;
+        for (Loot l : list) total += Math.max(0, l.weight);
+        if (total <= 0) return list.get(0);
+        int r = Game.RNG.nextInt(total);
+        for (Loot l : list) {
+            r -= Math.max(0, l.weight);
+            if (r < 0) return l;
+        }
+        return list.get(0);
+    }
+
+    private static Weighted pickWeighted(List<Weighted> list) {
+        int total = 0;
+        for (Weighted w : list) total += Math.max(0, w.weight);
+        if (total <= 0) return null;
+        int r = Game.RNG.nextInt(total);
+        for (Weighted w : list) {
+            r -= Math.max(0, w.weight);
+            if (r < 0) return w;
+        }
+        return null;
+    }
+
+    private static Block pickBlock(List<Weighted> list) {
+        for (int attempt = 0; attempt < 8 && list != null && !list.isEmpty(); attempt++) {
+            Weighted w = pickWeighted(list);
+            ResourceLocation rl = w == null ? null : ResourceLocation.tryParse(w.id);
+            if (rl != null && ForgeRegistries.BLOCKS.containsKey(rl)) return ForgeRegistries.BLOCKS.getValue(rl);
+        }
+        return Blocks.STONE;
+    }
+}

@@ -1,0 +1,1021 @@
+package dev.nightblock;
+
+import dev.nightblock.GameState.RunPlayer;
+import dev.nightblock.NbConfig.MobEntry;
+import dev.nightblock.NbConfig.Settings;
+import dev.nightblock.NbConfig.WeaponDef;
+import dev.nightblock.Profiles.Profile;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.FlyingMob;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+
+/** The run loop: island setup, nights, spawning, downs and revives, rewards, the hidden assist. */
+public final class Game {
+    private Game() {}
+
+    public static final String WAVE = "NbWave";
+    public static final String BOSS = "NbBoss";
+    public static final String SPECIAL = "NbSpecial";
+    public static final String EMERALDS = "NbEmeralds";
+    public static final String STUCK = "NbStuck";
+    public static final String DOWNED = "NbDowned";
+    public static final String FLOATING = "NbFloat";
+    public static final String MARKER_TAG = "nightblock_marker";
+    public static final String WAVE_TAG = "nightblock_wave";
+    public static final int MAX_ASSIST = 8;
+
+    private static final UUID HEALTH_MOD = UUID.fromString("7b1f6a52-3a0e-4f5b-9d51-0f6f3c2a9a01");
+    private static final UUID SPEED_MOD = UUID.fromString("7b1f6a52-3a0e-4f5b-9d51-0f6f3c2a9a02");
+    static final Random RNG = new Random();
+
+    private static ServerBossEvent bar;
+    private static final Map<UUID, Integer> reviveProgress = new HashMap<>();
+    private static final Map<UUID, Long> invulnUntil = new HashMap<>();
+    private static final Set<UUID> ready = new HashSet<>();
+    private static final Set<UUID> reviveKeys = new HashSet<>();
+    private static final Set<UUID> nearDowned = new HashSet<>();
+    private static final Map<UUID, Double> assistNow = new HashMap<>();
+    private static final Map<UUID, Integer> regenClock = new HashMap<>();
+    private static int alive;
+    static boolean purging;
+
+    public static void reset() {
+        if (bar != null) bar.removeAllPlayers();
+        bar = null;
+        reviveProgress.clear();
+        invulnUntil.clear();
+        ready.clear();
+        reviveKeys.clear();
+        nearDowned.clear();
+        assistNow.clear();
+        regenClock.clear();
+        alive = 0;
+    }
+
+    // ================================================================ main tick
+
+    public static void tick(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        GameState gs = GameState.get(level);
+        List<ServerPlayer> all = new ArrayList<>(server.getPlayerList().getPlayers());
+        if (!gs.initialized) {
+            if (all.isEmpty()) return;
+            gs.baseX = level.getSharedSpawnPos().getX();
+            gs.baseZ = level.getSharedSpawnPos().getZ();
+            beginRun(level, gs);
+        }
+        long gt = level.getGameTime();
+        if (gt % 2 == 0) OneBlock.tick(level, gs);
+        if (gs.isVoid && NbConfig.settings.floatDrops) floatDrops(level, gs);
+        if (all.isEmpty()) return;
+
+        for (ServerPlayer p : all) {
+            if (!gs.players.containsKey(p.getUUID())) join(p, level, gs);
+        }
+        if (gt % 5 == 0) {
+            for (ServerPlayer p : all) {
+                voidCheck(p, level, gs);
+                assistTick(p, level, gs, all);
+            }
+            reviveTick(level, gs, all);
+        }
+        nightTick(level, gs, all, gt);
+        if (gt % 10 == 0) updateBar(level, gs, all);
+    }
+
+    // ================================================================ runs
+
+    static void beginRun(ServerLevel level, GameState gs) {
+        Settings s = NbConfig.settings;
+        int x = gs.baseX + gs.run * s.runSpacing;
+        int z = gs.baseZ;
+        level.getChunk(x >> 4, z >> 4);
+        int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+        boolean isVoid = surface <= level.getMinBuildHeight();
+        int y = isVoid ? Math.max(level.getMinBuildHeight() + 2, Math.min(level.getMaxBuildHeight() - 8, s.originY)) : surface;
+        BlockPos o = new BlockPos(x, y, z);
+
+        gs.origin = o;
+        gs.isVoid = isVoid;
+        gs.initialized = true;
+        gs.round = 0;
+        gs.roundActive = false;
+        gs.nightCleared = false;
+        gs.toSpawn = 0;
+        gs.bossToSpawn = 0;
+        gs.roundTotal = 0;
+        gs.doubleUntil = 0;
+        gs.instaUntil = 0;
+        gs.lastPowerup = 0;
+        gs.players.clear();
+        ready.clear();
+        reviveProgress.clear();
+
+        // A bedrock foot keeps sand and gravel from dropping straight into the void.
+        if (isVoid) level.setBlockAndUpdate(o.below(), Blocks.BEDROCK.defaultBlockState());
+        level.setBlockAndUpdate(o, Blocks.GRASS_BLOCK.defaultBlockState());
+        gs.placed = 1;
+        level.setDefaultSpawnPos(o.above(), 0.0F);
+        level.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(0, level.getServer());
+        gs.setDirty();
+        Nightblock.LOG.info("Nightblock run {} begins at {}", gs.run + 1, o);
+    }
+
+    static void join(ServerPlayer p, ServerLevel level, GameState gs) {
+        Settings s = NbConfig.settings;
+        RunPlayer rp = new RunPlayer();
+        gs.players.put(p.getUUID(), rp);
+        Profile pr = Profiles.get(p);
+        if (p.getPersistentData().getBoolean(DOWNED)) {
+            p.getPersistentData().remove(DOWNED);
+            p.setGameMode(GameType.SURVIVAL);
+        }
+        if (gs.run > 0 && s.clearInventoryOnNewRun && !p.isCreative()) {
+            p.getInventory().clearContent();
+            p.setExperienceLevels(0);
+            p.setExperiencePoints(0);
+        }
+        rp.selfRevives = pr.level("second_wind");
+        applyAttributes(p, gs);
+        toIsland(p, level, gs);
+        p.setHealth(p.getMaxHealth());
+        p.getFoodData().setFoodLevel(20);
+        p.removeAllEffects();
+        giveKit(p, pr);
+        gs.setDirty();
+        tell(p, "Mine the block, build out, and get ready. They come at night.", ChatFormatting.GRAY);
+        tell(p, "Type /nb menu for upgrades and your starting weapon.", ChatFormatting.DARK_GRAY);
+    }
+
+    private static final Item[][] ARMOR = {
+            {Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS},
+            {Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS},
+            {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS}};
+    private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
+    private static void giveKit(ServerPlayer p, Profile pr) {
+        WeaponDef w = Weapons.byId(pr.loadout);
+        if (w == null || !pr.unlockedWeapons.contains(w.id) || !Weapons.available(w)) w = Weapons.byId(NbConfig.settings.starterWeapon);
+        if (w != null) Weapons.give(p, w);
+        int prov = pr.level("provisions");
+        if (prov > 0) {
+            ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.BREAD, 4 * prov));
+            ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.TORCH, 8 * prov));
+        }
+        int head = pr.level("head_start");
+        if (head > 0) ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.EMERALD, Math.min(64, 10 * head)));
+        int armor = Math.min(ARMOR.length, pr.level("armorer"));
+        if (armor > 0) {
+            for (int i = 0; i < 4; i++) {
+                if (p.getItemBySlot(ARMOR_SLOTS[i]).isEmpty()) p.setItemSlot(ARMOR_SLOTS[i], new ItemStack(ARMOR[armor - 1][i]));
+            }
+        }
+    }
+
+    static void applyAttributes(ServerPlayer p, GameState gs) {
+        RunPlayer rp = gs.players.get(p.getUUID());
+        Profile pr = Profiles.get(p);
+        double hp = 2.0 * pr.level("vitality") + (rp != null && rp.perks.contains("vigor") ? 8 : 0);
+        setMod(p, Attributes.MAX_HEALTH, HEALTH_MOD, hp, AttributeModifier.Operation.ADDITION);
+        setMod(p, Attributes.MOVEMENT_SPEED, SPEED_MOD, rp != null && rp.perks.contains("swift") ? 0.15 : 0, AttributeModifier.Operation.MULTIPLY_TOTAL);
+        if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
+    }
+
+    private static void setMod(ServerPlayer p, Attribute a, UUID id, double amount, AttributeModifier.Operation op) {
+        AttributeInstance inst = p.getAttribute(a);
+        if (inst == null) return;
+        inst.removeModifier(id);
+        if (amount != 0) inst.addTransientModifier(new AttributeModifier(id, "nightblock", amount, op));
+    }
+
+    static BlockPos islandTop(ServerLevel level, GameState gs) {
+        BlockPos.MutableBlockPos m = gs.origin.above().mutable();
+        while (m.getY() < level.getMaxBuildHeight() - 2
+                && !(level.getBlockState(m).getCollisionShape(level, m).isEmpty()
+                && level.getBlockState(m.above()).getCollisionShape(level, m.above()).isEmpty())) {
+            m.move(0, 1, 0);
+        }
+        return m.immutable();
+    }
+
+    static void toIsland(ServerPlayer p, ServerLevel level, GameState gs) {
+        BlockPos top = islandTop(level, gs);
+        p.stopRiding();
+        p.teleportTo(level, top.getX() + 0.5, top.getY(), top.getZ() + 0.5, p.getYRot(), p.getXRot());
+        p.setDeltaMovement(Vec3.ZERO);
+        p.resetFallDistance();
+    }
+
+    // ================================================================ falling off, assist, revives
+
+    private static void voidCheck(ServerPlayer p, ServerLevel level, GameState gs) {
+        Settings s = NbConfig.settings;
+        if (p.isSpectator() || p.isCreative() || p.level() != level) return;
+        if (p.getY() >= gs.origin.getY() - s.voidDepth) return;
+        boolean emptyColumn = level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ()) <= level.getMinBuildHeight();
+        if (!emptyColumn && p.getY() > level.getMinBuildHeight() - 4) return;
+        int assist = Profiles.get(p).assist;
+        if (s.voidRescueForEveryone || (assist > 0 && assist >= s.assistVoidRescueLevel)) {
+            toIsland(p, level, gs);
+            tell(p, "You scramble back onto the island.", ChatFormatting.GRAY);
+        } else {
+            down(p, gs);
+        }
+    }
+
+    /**
+     * The assist level actually in force right now. The host's slider sets the base; this drifts around it
+     * depending on how the player is doing, and eases there slowly so nothing ever visibly switches on or off.
+     */
+    static double assist(ServerPlayer p) {
+        int base = Profiles.get(p).assist;
+        if (base <= 0) return 0;
+        if (!NbConfig.settings.assistDynamic) return base;
+        Double now = assistNow.get(p.getUUID());
+        return now == null ? base : now;
+    }
+
+    private static double assistFactor(ServerPlayer p, ServerLevel level, GameState gs, List<ServerPlayer> all) {
+        Settings s = NbConfig.settings;
+        float health = Math.max(0F, Math.min(1F, p.getHealth() / Math.max(1F, p.getMaxHealth())));
+        double f = s.assistLowHealthMult + (s.assistFullHealthMult - s.assistLowHealthMult) * health;
+        if (!gs.roundActive) {
+            f *= s.assistDaytimeMult;
+        } else {
+            int total = 0, up = 0;
+            for (ServerPlayer o : all) {
+                if (o.isCreative()) continue;
+                total++;
+                RunPlayer orp = gs.players.get(o.getUUID());
+                if (orp == null || !orp.downed) up++;
+            }
+            if (total > 1 && up == 1) f *= s.assistLastStandingMult;
+            else if (total > 1) f *= 1.0 + s.assistPerTeammateDown * (total - up);
+            if (p.level() == level) {
+                int close = level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(6.0), m -> m.getPersistentData().getBoolean(WAVE)).size();
+                if (close > 3) f *= 1.0 + Math.min(s.assistSwarmMaxBonus, s.assistSwarmBonusPerMob * (close - 3));
+            }
+        }
+        RunPlayer rp = gs.players.get(p.getUUID());
+        if (rp != null && rp.lastDown > 0 && level.getGameTime() - rp.lastDown < s.assistRecentDownTicks) f *= s.assistRecentDownMult;
+        return Math.max(s.assistMinFactor, Math.min(s.assistMaxFactor, f));
+    }
+
+    private static void assistTick(ServerPlayer p, ServerLevel level, GameState gs, List<ServerPlayer> all) {
+        Settings s = NbConfig.settings;
+        int base = Profiles.get(p).assist;
+        RunPlayer rp = gs.players.get(p.getUUID());
+        if (base <= 0 || p.isSpectator() || !p.isAlive() || (rp != null && rp.downed)) {
+            assistNow.remove(p.getUUID());
+            return;
+        }
+        double target = s.assistDynamic ? base * assistFactor(p, level, gs, all) : base;
+        double cur = assistNow.getOrDefault(p.getUUID(), (double) base);
+        cur += (target - cur) * Math.max(0.01, Math.min(1.0, s.assistEaseRate));
+        assistNow.put(p.getUUID(), cur);
+
+        int interval = (int) Math.max(10, s.assistRegenBaseTicks - s.assistRegenTicksPerLevel * cur);
+        int clock = regenClock.merge(p.getUUID(), 5, Integer::sum);
+        if (clock >= interval) {
+            regenClock.put(p.getUUID(), 0);
+            if (p.getHealth() < p.getMaxHealth()) p.heal(1.0F);
+        }
+        if (base >= s.assistNoHungerLevel && p.getFoodData().getFoodLevel() < 18) p.getFoodData().setFoodLevel(18);
+    }
+
+    /** Anything dropped over the void stops at the height of the one block instead of being lost. */
+    private static void floatDrops(ServerLevel level, GameState gs) {
+        double catchY = gs.origin.getY() + 0.6;
+        // Anything below the island's surface with nothing under it is already lost, so catch it right away.
+        double lostY = gs.origin.getY() + 1.0;
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (ItemEntity it : level.getEntities(EntityTypeTest.forClass(ItemEntity.class),
+                i -> i.isAlive() && (i.getPersistentData().getBoolean(FLOATING) || (!i.isNoGravity() && i.getY() < lostY)))) {
+            if (it.getPersistentData().getBoolean(FLOATING)) {
+                // Floating items have no ground friction, so give them drag or a small nudge sends them gliding away.
+                Vec3 v = it.getDeltaMovement();
+                if (v.lengthSqr() > 1.0E-6) it.setDeltaMovement(v.x * 0.4, 0, v.z * 0.4);
+                continue;
+            }
+            boolean ground = false;
+            m.set(it.getBlockX(), it.getBlockY(), it.getBlockZ());
+            for (int i = 0; i < 32 && m.getY() >= level.getMinBuildHeight(); i++) {
+                if (!level.getBlockState(m).getCollisionShape(level, m).isEmpty() || !level.getFluidState(m).isEmpty()) {
+                    ground = true;
+                    break;
+                }
+                m.move(0, -1, 0);
+            }
+            if (ground) continue;
+            it.setNoGravity(true);
+            it.getPersistentData().putBoolean(FLOATING, true);
+            it.setDeltaMovement(Vec3.ZERO);
+            m.set(it.getBlockX(), gs.origin.getY(), it.getBlockZ());
+            if (it.getY() > catchY - 6 && level.getBlockState(m).getCollisionShape(level, m).isEmpty()) {
+                it.setPos(it.getX(), catchY, it.getZ());
+            }
+            it.hasImpulse = true;
+        }
+    }
+
+    static void setReviveKey(ServerPlayer p, boolean held) {
+        if (held) reviveKeys.add(p.getUUID());
+        else reviveKeys.remove(p.getUUID());
+    }
+
+    private static void reviveTick(ServerLevel level, GameState gs, List<ServerPlayer> all) {
+        Settings s = NbConfig.settings;
+        Set<UUID> nearNow = new HashSet<>();
+        for (ServerPlayer d : all) {
+            RunPlayer rp = gs.players.get(d.getUUID());
+            if (rp == null || !rp.downed) continue;
+            Vec3 spot = Vec3.atBottomCenterOf(rp.downPos);
+            ServerPlayer helper = null;
+            for (ServerPlayer h : all) {
+                RunPlayer hr = gs.players.get(h.getUUID());
+                if (h == d || h.isSpectator() || h.level() != level || (hr != null && hr.downed)) continue;
+                if (h.position().distanceToSqr(spot) >= 9.0) continue;
+                nearNow.add(h.getUUID());
+                boolean holding = reviveKeys.contains(h.getUUID()) || (s.reviveBySneaking && h.isShiftKeyDown());
+                if (holding && helper == null) helper = h;
+            }
+            if (helper == null) {
+                reviveProgress.remove(d.getUUID());
+                continue;
+            }
+            int prog = reviveProgress.merge(d.getUUID(), 5, Integer::sum);
+            int pct = Math.min(100, prog * 100 / Math.max(1, s.reviveTicks));
+            helper.displayClientMessage(Component.literal("Reviving " + d.getGameProfile().getName() + "... " + pct + "%").withStyle(ChatFormatting.YELLOW), true);
+            d.displayClientMessage(Component.literal(helper.getGameProfile().getName() + " is reviving you... " + pct + "%").withStyle(ChatFormatting.YELLOW), true);
+            if (prog >= s.reviveTicks) {
+                revive(d, gs, true);
+                broadcast(level, d.getGameProfile().getName() + " is back up!", ChatFormatting.GREEN);
+            }
+        }
+        // Tell each client when it starts or stops standing at a downed teammate, so it knows when E means "revive".
+        for (ServerPlayer h : all) {
+            boolean near = nearNow.contains(h.getUUID());
+            if (near != nearDowned.contains(h.getUUID())) {
+                if (near) nearDowned.add(h.getUUID());
+                else {
+                    nearDowned.remove(h.getUUID());
+                    reviveKeys.remove(h.getUUID());
+                }
+                Net.sendNear(h, near);
+            }
+        }
+    }
+
+    /** Called when a player would have died. Returns true when the death was absorbed. */
+    static boolean handleDeath(ServerPlayer p) {
+        GameState gs = GameState.get(p.server);
+        if (!gs.initialized || !gs.players.containsKey(p.getUUID())) return false;
+        p.setHealth(p.getMaxHealth());
+        p.clearFire();
+        p.resetFallDistance();
+        invuln(p, 60);
+        down(p, gs);
+        return true;
+    }
+
+    static void down(ServerPlayer p, GameState gs) {
+        Settings s = NbConfig.settings;
+        MinecraftServer server = p.server;
+        ServerLevel level = server.overworld();
+        RunPlayer rp = gs.player(p.getUUID());
+        if (rp.downed) return;
+        rp.lastDown = level.getGameTime();
+        int assist = Profiles.get(p).assist;
+        boolean free = assist > 0 && assist >= s.assistFreeReviveLevel && rp.assistRevivesUsed < (assist >= MAX_ASSIST ? 2 : 1);
+
+        if (!gs.roundActive || free || rp.selfRevives > 0) {
+            if (gs.roundActive) {
+                if (free) rp.assistRevivesUsed++;
+                else rp.selfRevives--;
+            }
+            invuln(p, 80);
+            p.setHealth(p.getMaxHealth());
+            server.tell(new TickTask(server.getTickCount() + 1, () -> {
+                toIsland(p, level, gs);
+                p.clearFire();
+            }));
+            tell(p, "You got back up!", ChatFormatting.GREEN);
+            gs.setDirty();
+            return;
+        }
+
+        rp.downed = true;
+        boolean lost = p.level() != level || p.getY() < gs.origin.getY() - 8;
+        rp.downPos = lost ? islandTop(level, gs) : p.blockPosition();
+        if (s.losePerksOnDown) {
+            rp.perks.clear();
+            applyAttributes(p, gs);
+        }
+        p.getPersistentData().putBoolean(DOWNED, true);
+        p.setGameMode(GameType.SPECTATOR);
+        spawnMarker(level, rp.downPos, p);
+        broadcast(level, p.getGameProfile().getName() + " is down! Stand at their marker and hold E to revive them.", ChatFormatting.RED);
+        gs.setDirty();
+    }
+
+    static void revive(ServerPlayer p, GameState gs, boolean atMarker) {
+        ServerLevel level = p.server.overworld();
+        RunPlayer rp = gs.player(p.getUUID());
+        rp.downed = false;
+        reviveProgress.remove(p.getUUID());
+        p.getPersistentData().remove(DOWNED);
+        p.setGameMode(GameType.SURVIVAL);
+        if (atMarker) {
+            p.teleportTo(level, rp.downPos.getX() + 0.5, rp.downPos.getY(), rp.downPos.getZ() + 0.5, p.getYRot(), p.getXRot());
+        } else {
+            toIsland(p, level, gs);
+        }
+        p.resetFallDistance();
+        p.setHealth(Math.max(6.0F, p.getMaxHealth() / 2.0F));
+        invuln(p, 60);
+        removeMarkers(level, p.getUUID());
+        applyAttributes(p, gs);
+        gs.setDirty();
+    }
+
+    private static void spawnMarker(ServerLevel level, BlockPos pos, ServerPlayer owner) {
+        ArmorStand st = EntityType.ARMOR_STAND.create(level);
+        if (st == null) return;
+        CompoundTag tag = new CompoundTag();
+        tag.putBoolean("Marker", true);
+        tag.putBoolean("Invisible", true);
+        tag.putBoolean("NoBasePlate", true);
+        st.readAdditionalSaveData(tag);
+        st.moveTo(pos.getX() + 0.5, pos.getY() + 0.2, pos.getZ() + 0.5, 0, 0);
+        st.setNoGravity(true);
+        st.setInvulnerable(true);
+        st.setGlowingTag(true);
+        st.setCustomName(Component.literal("+ " + owner.getGameProfile().getName() + " - hold E to revive").withStyle(ChatFormatting.YELLOW));
+        st.setCustomNameVisible(true);
+        st.addTag(MARKER_TAG);
+        st.getPersistentData().putUUID("NbOwner", owner.getUUID());
+        level.addFreshEntity(st);
+    }
+
+    static void removeMarkers(ServerLevel level, UUID owner) {
+        for (ArmorStand a : level.getEntities(EntityTypeTest.forClass(ArmorStand.class), e -> e.getTags().contains(MARKER_TAG))) {
+            CompoundTag d = a.getPersistentData();
+            if (owner == null || (d.hasUUID("NbOwner") && owner.equals(d.getUUID("NbOwner")))) a.discard();
+        }
+    }
+
+    static void invuln(ServerPlayer p, int ticks) {
+        invulnUntil.put(p.getUUID(), p.server.overworld().getGameTime() + ticks);
+    }
+
+    static boolean isInvulnerable(ServerPlayer p) {
+        Long until = invulnUntil.get(p.getUUID());
+        return until != null && until > p.server.overworld().getGameTime();
+    }
+
+    // ================================================================ nights
+
+    private static void nightTick(ServerLevel level, GameState gs, List<ServerPlayer> all, long gt) {
+        Settings s = NbConfig.settings;
+        long t = level.getDayTime();
+        long dayTime = t % 24000L;
+        boolean night = dayTime >= s.nightStartTime && dayTime < 23000;
+
+        if (!gs.roundActive) {
+            if (gs.nightCleared && !night) {
+                gs.nightCleared = false;
+                gs.setDirty();
+            }
+            if (night && !gs.nightCleared) startRound(level, gs, all);
+            else if (!ready.isEmpty() && gt % 20 == 0) checkReady(level, gs, all);
+            return;
+        }
+
+        if (s.freezeNightUntilCleared && (dayTime >= 22000 || dayTime < s.nightStartTime)) {
+            level.setDayTime(t - dayTime + 18000);
+        }
+        List<ServerPlayer> targets = targets(level, gs);
+        if (gt % 10 == 0) {
+            List<? extends Mob> wave = waveMobs(level);
+            alive = wave.size();
+            boolean anyUp = false;
+            for (ServerPlayer p : all) {
+                RunPlayer rp = gs.players.get(p.getUUID());
+                if (rp == null || !rp.downed) anyUp = true;
+            }
+            if (!anyUp) {
+                gameOver(level, gs, all);
+                return;
+            }
+            if (gt % 40 == 0) tend(level, gs, wave, targets);
+            if (gs.toSpawn <= 0 && gs.bossToSpawn <= 0 && alive == 0) {
+                completeRound(level, gs, all);
+                return;
+            }
+        }
+        if (gt % Math.max(1, s.spawnIntervalTicks) == 0 && !targets.isEmpty() && (gs.toSpawn > 0 || gs.bossToSpawn > 0)) {
+            int cap = Math.min(s.maxAliveCap, s.maxAliveBase + s.maxAlivePerRound * (gs.round + 1) + s.maxAlivePerPlayer * targets.size());
+            if (alive < cap) {
+                boolean boss = gs.bossToSpawn > 0 && gs.toSpawn <= gs.roundTotal / 2;
+                if (spawnOne(level, gs, targets, boss)) alive++;
+                if (boss) gs.bossToSpawn--;
+                else gs.toSpawn--;
+                gs.setDirty();
+            }
+        }
+    }
+
+    static void startRound(ServerLevel level, GameState gs, List<ServerPlayer> all) {
+        Settings s = NbConfig.settings;
+        int n = gs.round + 1;
+        int pc = Math.max(1, all.size());
+        int count = (int) Math.round((s.baseMobs + s.mobsPerRound * (n - 1)) * (1 + s.extraPlayerMult * (pc - 1)));
+        gs.toSpawn = Math.max(1, count);
+        gs.bossToSpawn = (s.bossEvery > 0 && n % s.bossEvery == 0) ? 1 + n / (s.bossEvery * 3) : 0;
+        gs.roundTotal = gs.toSpawn + gs.bossToSpawn;
+        gs.roundActive = true;
+        gs.nightCleared = false;
+        alive = 0;
+        ready.clear();
+        for (RunPlayer rp : gs.players.values()) rp.assistRevivesUsed = 0;
+        for (ServerPlayer p : all) {
+            title(p, Component.literal("NIGHT " + n).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
+                    Component.literal(gs.bossToSpawn > 0 ? "Something big is coming..." : "They are coming.").withStyle(ChatFormatting.GRAY));
+            sound(p, s.nightStartSound, 0.8F, 0.8F);
+        }
+        gs.setDirty();
+    }
+
+    static void completeRound(ServerLevel level, GameState gs, List<ServerPlayer> all) {
+        Settings s = NbConfig.settings;
+        boolean wasBoss = s.bossEvery > 0 && (gs.round + 1) % s.bossEvery == 0;
+        gs.round++;
+        gs.roundActive = false;
+        gs.nightCleared = true;
+        gs.toSpawn = 0;
+        gs.bossToSpawn = 0;
+        int shards = s.shardsPerNight + (s.shardsNightDivisor > 0 ? gs.round / s.shardsNightDivisor : 0) + (wasBoss ? s.shardsBossBonus : 0);
+        for (ServerPlayer p : all) {
+            RunPlayer rp = gs.players.get(p.getUUID());
+            if (rp != null && rp.downed) revive(p, gs, false);
+            Profile pr = Profiles.get(p);
+            pr.shards += shards;
+            pr.bestNight = Math.max(pr.bestNight, gs.round);
+            Profiles.save(p.getUUID());
+            title(p, Component.literal("NIGHT " + gs.round + " SURVIVED").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+                    Component.literal("+" + shards + " shards").withStyle(ChatFormatting.LIGHT_PURPLE));
+            sound(p, s.nightClearSound, 0.8F, 1.0F);
+        }
+        removeMarkers(level, null);
+        if (s.skipToDawnOnClear) {
+            long t = level.getDayTime();
+            long dayTime = t % 24000L;
+            if (dayTime >= s.nightStartTime) level.setDayTime(t - dayTime + 24000L);
+        }
+        gs.setDirty();
+    }
+
+    static void gameOver(ServerLevel level, GameState gs, List<ServerPlayer> all) {
+        Settings s = NbConfig.settings;
+        int nights = gs.round;
+        for (Mob m : waveMobs(level)) m.discard();
+        removeMarkers(level, null);
+        for (ServerPlayer p : all) {
+            Profile pr = Profiles.get(p);
+            pr.runs++;
+            pr.bestNight = Math.max(pr.bestNight, nights);
+            Profiles.save(p.getUUID());
+            title(p, Component.literal("GAME OVER").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
+                    Component.literal("You survived " + nights + (nights == 1 ? " night" : " nights")).withStyle(ChatFormatting.GRAY));
+            sound(p, s.gameOverSound, 0.6F, 0.8F);
+            tell(p, "Run over: " + nights + " nights survived. You have " + pr.shards + " shards to spend in /nb menu. A new island awaits.", ChatFormatting.GOLD);
+        }
+        gs.run++;
+        beginRun(level, gs);
+        long t = level.getDayTime();
+        level.setDayTime(t - (t % 24000L) + 24000L);
+        // join() runs for everyone on the next tick: fresh island, fresh kit.
+    }
+
+    public static void voteReady(ServerPlayer p) {
+        ServerLevel level = p.server.overworld();
+        GameState gs = GameState.get(level);
+        long dayTime = level.getDayTime() % 24000L;
+        if (gs.roundActive) {
+            tell(p, "The night is already here.", ChatFormatting.RED);
+            return;
+        }
+        if (dayTime >= NbConfig.settings.nightStartTime && dayTime < 23000) {
+            tell(p, "Rest. Dawn is coming.", ChatFormatting.GRAY);
+            return;
+        }
+        if (ready.add(p.getUUID())) {
+            broadcast(level, p.getGameProfile().getName() + " is ready for nightfall. (Use a bed or /nb ready)", ChatFormatting.YELLOW);
+        }
+        checkReady(level, gs, new ArrayList<>(p.server.getPlayerList().getPlayers()));
+    }
+
+    private static void checkReady(ServerLevel level, GameState gs, List<ServerPlayer> all) {
+        if (gs.roundActive) return;
+        boolean any = false;
+        for (ServerPlayer p : all) {
+            if (p.isSpectator()) continue;
+            any = true;
+            if (!ready.contains(p.getUUID())) return;
+        }
+        if (!any) return;
+        ready.clear();
+        long t = level.getDayTime();
+        level.setDayTime(t - (t % 24000L) + NbConfig.settings.nightStartTime);
+    }
+
+    // ================================================================ mobs
+
+    static List<? extends Mob> waveMobs(ServerLevel level) {
+        return level.getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && m.getPersistentData().getBoolean(WAVE));
+    }
+
+    static List<ServerPlayer> targets(ServerLevel level, GameState gs) {
+        List<ServerPlayer> out = new ArrayList<>();
+        for (ServerPlayer p : level.players()) if (validTarget(p, gs)) out.add(p);
+        return out;
+    }
+
+    private static boolean validTarget(ServerPlayer p, GameState gs) {
+        if (!p.isAlive() || p.isSpectator() || p.isCreative()) return false;
+        RunPlayer rp = gs.players.get(p.getUUID());
+        return rp == null || !rp.downed;
+    }
+
+    private static ServerPlayer pickTarget(Vec3 from, List<ServerPlayer> targets) {
+        if (targets.isEmpty()) return null;
+        double bias = NbConfig.settings.assistTargetBiasPerLevel;
+        double total = 0;
+        double[] w = new double[targets.size()];
+        for (int i = 0; i < w.length; i++) {
+            ServerPlayer p = targets.get(i);
+            double dist = Math.sqrt(p.position().distanceToSqr(from));
+            w[i] = (1.0 / (1.0 + assist(p) * bias)) / (1.0 + dist / 12.0);
+            total += w[i];
+        }
+        double r = RNG.nextDouble() * total;
+        for (int i = 0; i < w.length; i++) {
+            r -= w[i];
+            if (r <= 0) return targets.get(i);
+        }
+        return targets.get(targets.size() - 1);
+    }
+
+    private static void tend(ServerLevel level, GameState gs, List<? extends Mob> wave, List<ServerPlayer> targets) {
+        Settings s = NbConfig.settings;
+        boolean lastFew = gs.toSpawn <= 0 && gs.bossToSpawn <= 0 && wave.size() <= 3;
+        for (Mob m : wave) {
+            CompoundTag data = m.getPersistentData();
+            boolean emptyColumn = level.getHeight(Heightmap.Types.MOTION_BLOCKING, m.getBlockX(), m.getBlockZ()) <= level.getMinBuildHeight();
+            if (m.getY() < level.getMinBuildHeight() - 8 || (emptyColumn && m.getY() < gs.origin.getY() - s.voidDepth)) {
+                if (m.getKillCredit() instanceof ServerPlayer) {
+                    m.hurt(level.damageSources().fellOutOfWorld(), Float.MAX_VALUE);
+                } else {
+                    // Walked off on its own: it comes back, like a zombie respawning out of bounds.
+                    m.discard();
+                    if (data.getBoolean(BOSS)) gs.bossToSpawn++;
+                    else gs.toSpawn++;
+                    gs.setDirty();
+                }
+                continue;
+            }
+            LivingEntity tgt = m.getTarget();
+            if (!(tgt instanceof ServerPlayer sp) || !validTarget(sp, gs)) {
+                tgt = pickTarget(m.position(), targets);
+                m.setTarget(tgt);
+            }
+            if (tgt != null && !(m instanceof FlyingMob)) {
+                boolean far = m.distanceToSqr(tgt) > 36.0;
+                boolean shooting = m instanceof RangedAttackMob && m.hasLineOfSight(tgt);
+                int stuck = far && !shooting && m.getNavigation().isDone() ? data.getInt(STUCK) + 1 : 0;
+                if (stuck >= 5 && tgt instanceof ServerPlayer anchor) {
+                    BlockPos np = findSpawn(level, gs, targets, anchor);
+                    m.teleportTo(np.getX() + 0.5, np.getY(), np.getZ() + 0.5);
+                    level.sendParticles(ParticleTypes.SOUL, np.getX() + 0.5, np.getY() + 1.0, np.getZ() + 0.5, 10, 0.3, 0.5, 0.3, 0.02);
+                    stuck = 0;
+                }
+                data.putInt(STUCK, stuck);
+            }
+            if (lastFew) m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false));
+        }
+    }
+
+    private static MobEntry chooseEntry(int night, boolean boss, int specialsAlive) {
+        int maxSpecials = 1 + night / 4;
+        List<MobEntry> pool = new ArrayList<>();
+        int total = 0;
+        for (MobEntry e : NbConfig.mobs) {
+            if (e == null || e.boss != boss || e.weight <= 0 || night < e.minRound || (e.maxRound > 0 && night > e.maxRound)) continue;
+            if (e.special && specialsAlive >= maxSpecials) continue;
+            ResourceLocation rl = ResourceLocation.tryParse(e.entity == null ? "" : e.entity);
+            if (rl == null || !ForgeRegistries.ENTITY_TYPES.containsKey(rl)) continue;
+            pool.add(e);
+            total += e.weight;
+        }
+        if (pool.isEmpty()) return null;
+        int r = RNG.nextInt(total);
+        for (MobEntry e : pool) {
+            r -= e.weight;
+            if (r < 0) return e;
+        }
+        return pool.get(0);
+    }
+
+    private static boolean spawnOne(ServerLevel level, GameState gs, List<ServerPlayer> targets, boolean boss) {
+        Settings s = NbConfig.settings;
+        int night = gs.round + 1;
+        int specials = 0;
+        for (Mob m : waveMobs(level)) if (m.getPersistentData().getBoolean(SPECIAL)) specials++;
+        MobEntry e = chooseEntry(night, boss, specials);
+        if (e == null) return false;
+        EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.tryParse(e.entity));
+        if (type == null) return false;
+        Entity ent = type.create(level);
+        if (!(ent instanceof Mob mob)) {
+            if (ent != null) ent.discard();
+            return false;
+        }
+        ServerPlayer anchor = targets.get(RNG.nextInt(targets.size()));
+        BlockPos pos = findSpawn(level, gs, targets, anchor);
+        mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, RNG.nextFloat() * 360F, 0);
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null, null);
+        mob.setBaby(e.baby);
+        if (e.nbt != null && !e.nbt.isEmpty()) {
+            try {
+                CompoundTag full = mob.saveWithoutId(new CompoundTag());
+                full.merge(TagParser.parseTag(e.nbt));
+                mob.load(full);
+            } catch (Exception ex) {
+                Nightblock.LOG.warn("Bad mob NBT for {}: {}", e.entity, e.nbt);
+            }
+        }
+        int pc = Math.max(1, targets.size());
+        scale(mob, Attributes.MAX_HEALTH, e.healthMult * (1 + s.healthPerRound * (night - 1)) * (boss ? 1 + 0.5 * (pc - 1) : 1));
+        scale(mob, Attributes.ATTACK_DAMAGE, e.damageMult * (1 + s.damagePerRound * (night - 1)));
+        scale(mob, Attributes.MOVEMENT_SPEED, e.speedMult);
+        AttributeInstance follow = mob.getAttribute(Attributes.FOLLOW_RANGE);
+        if (follow != null) follow.setBaseValue(Math.max(follow.getBaseValue(), 64.0));
+        mob.setHealth(mob.getMaxHealth());
+        mob.setPersistenceRequired();
+        mob.setCanPickUpLoot(false);
+        for (EquipmentSlot slot : EquipmentSlot.values()) mob.setDropChance(slot, 0.0F);
+
+        CompoundTag data = mob.getPersistentData();
+        data.putBoolean(WAVE, true);
+        data.putBoolean(BOSS, boss);
+        data.putBoolean(SPECIAL, e.special);
+        data.putInt(EMERALDS, e.emeralds);
+        mob.addTag(WAVE_TAG);
+        if (e.name != null && !e.name.isEmpty()) {
+            mob.setCustomName(Component.literal(e.name).withStyle(boss ? ChatFormatting.DARK_RED : e.special ? ChatFormatting.GOLD : ChatFormatting.WHITE));
+            mob.setCustomNameVisible(boss);
+        }
+        level.addFreshEntityWithPassengers(mob);
+        mob.setTarget(pickTarget(mob.position(), targets));
+        level.sendParticles(ParticleTypes.SOUL, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, boss ? 60 : 12, 0.3, 0.6, 0.3, 0.02);
+        if (boss) broadcast(level, e.name == null || e.name.isEmpty() ? "A boss has arrived!" : e.name + " has arrived!", ChatFormatting.DARK_RED);
+        return true;
+    }
+
+    private static void scale(Mob mob, Attribute a, double mult) {
+        AttributeInstance inst = mob.getAttribute(a);
+        if (inst != null && mult > 0 && mult != 1.0) inst.setBaseValue(inst.getBaseValue() * mult);
+    }
+
+    /** Picks a standable top surface near the anchor player, preferring spots away from everyone. */
+    static BlockPos findSpawn(ServerLevel level, GameState gs, List<ServerPlayer> targets, ServerPlayer anchor) {
+        Settings s = NbConfig.settings;
+        int r = Math.max(4, s.spawnRadius);
+        int ax = anchor.getBlockX(), ay = anchor.getBlockY(), az = anchor.getBlockZ();
+        double minSq = (double) s.minSpawnDistance * s.minSpawnDistance;
+        List<BlockPos> good = new ArrayList<>();
+        BlockPos farthest = null;
+        double farthestSq = -1;
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                int x = ax + dx, z = az + dz;
+                if (!level.hasChunk(x >> 4, z >> 4)) continue;
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                if (y <= level.getMinBuildHeight() || Math.abs(y - ay) > 12) continue;
+                m.set(x, y - 1, z);
+                if (level.getBlockState(m).getCollisionShape(level, m).isEmpty() || !level.getFluidState(m).isEmpty()) continue;
+                double nearest = Double.MAX_VALUE;
+                for (ServerPlayer p : targets) nearest = Math.min(nearest, p.distanceToSqr(x + 0.5, y, z + 0.5));
+                BlockPos pos = new BlockPos(x, y, z);
+                if (nearest >= minSq) good.add(pos);
+                if (nearest > farthestSq) {
+                    farthestSq = nearest;
+                    farthest = pos;
+                }
+            }
+        }
+        if (!good.isEmpty()) return good.get(RNG.nextInt(good.size()));
+        if (farthest != null) return farthest;
+        return anchor.blockPosition();
+    }
+
+    // ================================================================ rewards and damage
+
+    static void onWaveMobDeath(Mob mob, DamageSource src) {
+        if (!(mob.level() instanceof ServerLevel level)) return;
+        GameState gs = GameState.get(level.getServer());
+        if (purging) return;
+        ServerPlayer killer = src.getEntity() instanceof ServerPlayer sp ? sp
+                : mob.getKillCredit() instanceof ServerPlayer sp2 ? sp2 : null;
+        if (killer == null) return;
+        int base = mob.getPersistentData().getInt(EMERALDS);
+        RunPlayer krp = gs.players.get(killer.getUUID());
+        if (krp != null) krp.kills++;
+        Profiles.get(killer).totalKills++;
+        if (NbConfig.settings.sharedRewards) {
+            for (ServerPlayer p : targets(level, gs)) reward(p, gs, base);
+        } else {
+            reward(killer, gs, base);
+        }
+        Powerups.maybeDrop(level, gs, mob.position());
+        gs.setDirty();
+    }
+
+    static void reward(ServerPlayer p, GameState gs, double base) {
+        Settings s = NbConfig.settings;
+        RunPlayer rp = gs.players.get(p.getUUID());
+        if (rp == null || base <= 0) return;
+        double mult = s.emeraldMult * (1 + 0.10 * Profiles.get(p).level("fortune"));
+        if (rp.perks.contains("scavenger")) mult *= 1.5;
+        if (p.server.overworld().getGameTime() < gs.doubleUntil) mult *= 2;
+        rp.emeraldCarry += base * mult;
+        int whole = (int) rp.emeraldCarry;
+        if (whole > 0) {
+            rp.emeraldCarry -= whole;
+            ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.EMERALD, whole));
+        }
+    }
+
+    static float damageTakenMult(ServerPlayer p) {
+        Settings s = NbConfig.settings;
+        float m = (float) Math.max(0.15, 1.0 - s.assistDamageTakenPerLevel * assist(p));
+        RunPlayer rp = GameState.get(p.server).players.get(p.getUUID());
+        if (rp != null && rp.perks.contains("ironskin")) m *= 0.8F;
+        return m;
+    }
+
+    /** Multiplier for damage a player deals; a negative value means "kill outright". */
+    static float damageDealtMult(ServerPlayer a, LivingEntity target) {
+        Settings s = NbConfig.settings;
+        GameState gs = GameState.get(a.server);
+        CompoundTag data = target.getPersistentData();
+        if (data.getBoolean(WAVE) && !data.getBoolean(BOSS) && a.server.overworld().getGameTime() < gs.instaUntil) return -1F;
+        float m = (float) (1.0 + s.assistDamageDealtPerLevel * assist(a));
+        m *= (float) (1.0 + s.tierDamageBonus * Weapons.tier(a.getMainHandItem()));
+        RunPlayer rp = gs.players.get(a.getUUID());
+        if (rp != null && rp.perks.contains("deadeye")) m *= 1.25F;
+        return m;
+    }
+
+    static int emeralds(ServerPlayer p) {
+        int n = 0;
+        Inventory inv = p.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack st = inv.getItem(i);
+            if (st.is(Items.EMERALD)) n += st.getCount();
+        }
+        return n;
+    }
+
+    static boolean pay(ServerPlayer p, int cost) {
+        if (cost <= 0 || p.isCreative()) return true;
+        if (emeralds(p) < cost) return false;
+        p.getInventory().clearOrCountMatchingItems(st -> st.is(Items.EMERALD), cost, p.inventoryMenu.getCraftSlots());
+        return true;
+    }
+
+    // ================================================================ presentation
+
+    private static void updateBar(ServerLevel level, GameState gs, List<ServerPlayer> all) {
+        if (bar == null) bar = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
+        for (ServerPlayer p : all) bar.addPlayer(p);
+        for (ServerPlayer p : new ArrayList<>(bar.getPlayers())) if (!all.contains(p)) bar.removePlayer(p);
+        long gt = level.getGameTime();
+        if (gs.roundActive) {
+            int left = Math.max(0, gs.toSpawn) + Math.max(0, gs.bossToSpawn) + alive;
+            String extra = gt < gs.instaUntil ? "  [One-Shot]" : gt < gs.doubleUntil ? "  [Double Emeralds]" : "";
+            bar.setName(Component.literal("Night " + (gs.round + 1) + "  -  " + left + " left" + extra).withStyle(ChatFormatting.RED));
+            bar.setColor(BossEvent.BossBarColor.RED);
+            bar.setProgress(gs.roundTotal <= 0 ? 0 : Math.max(0F, Math.min(1F, left / (float) gs.roundTotal)));
+        } else {
+            long dayTime = level.getDayTime() % 24000L;
+            int nightStart = NbConfig.settings.nightStartTime;
+            if (dayTime < nightStart) {
+                long secs = (nightStart - dayTime) / 20;
+                bar.setName(Component.literal("Day " + (gs.round + 1) + "  -  nightfall in " + (secs / 60) + ":" + String.format("%02d", secs % 60)).withStyle(ChatFormatting.YELLOW));
+                bar.setColor(BossEvent.BossBarColor.YELLOW);
+                bar.setProgress(Math.max(0F, Math.min(1F, 1F - dayTime / (float) nightStart)));
+            } else {
+                bar.setName(Component.literal("Night survived  -  dawn is coming").withStyle(ChatFormatting.GREEN));
+                bar.setColor(BossEvent.BossBarColor.GREEN);
+                bar.setProgress(1F);
+            }
+        }
+    }
+
+    static void onLogout(ServerPlayer p) {
+        if (bar != null) bar.removePlayer(p);
+        ready.remove(p.getUUID());
+        reviveProgress.remove(p.getUUID());
+        reviveKeys.remove(p.getUUID());
+        nearDowned.remove(p.getUUID());
+        assistNow.remove(p.getUUID());
+        regenClock.remove(p.getUUID());
+        Profiles.save(p.getUUID());
+    }
+
+    static void onLogin(ServerPlayer p) {
+        GameState gs = GameState.get(p.server);
+        RunPlayer rp = gs.players.get(p.getUUID());
+        if (rp == null) return;
+        applyAttributes(p, gs);
+        if (rp.downed && !gs.roundActive) revive(p, gs, false);
+    }
+
+    static void title(ServerPlayer p, Component title, Component subtitle) {
+        p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
+        p.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
+        p.connection.send(new ClientboundSetTitleTextPacket(title));
+    }
+
+    static void sound(ServerPlayer p, String id, float volume, float pitch) {
+        ResourceLocation rl = ResourceLocation.tryParse(id == null ? "" : id);
+        if (rl == null || id.isEmpty()) return;
+        SoundEvent se = ForgeRegistries.SOUND_EVENTS.getValue(rl);
+        // Unregistered ids still play if a resource pack defines them, which is how custom music gets in.
+        if (se == null) se = SoundEvent.createVariableRangeEvent(rl);
+        p.playNotifySound(se, SoundSource.MASTER, volume, pitch);
+    }
+
+    static void tell(ServerPlayer p, String msg, ChatFormatting color) {
+        p.sendSystemMessage(Component.literal(msg).withStyle(color));
+    }
+
+    static void broadcast(ServerLevel level, String msg, ChatFormatting color) {
+        level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(msg).withStyle(color), false);
+    }
+}

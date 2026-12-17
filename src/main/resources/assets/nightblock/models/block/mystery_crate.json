@@ -1,0 +1,1 @@
+{ "parent": "minecraft:block/cube_column", "textures": { "end": "minecraft:block/barrel_top_open", "side": "minecraft:block/gilded_blackstone" } }

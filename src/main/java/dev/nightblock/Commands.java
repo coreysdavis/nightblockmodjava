@@ -1,0 +1,208 @@
+package dev.nightblock;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.nightblock.NbConfig.WeaponDef;
+import dev.nightblock.Profiles.Profile;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
+
+final class Commands {
+    private Commands() {}
+
+    private static boolean manager(CommandSourceStack src) {
+        if (src.hasPermission(2)) return true;
+        return src.getEntity() instanceof ServerPlayer sp && src.getServer().isSingleplayerOwner(sp.getGameProfile());
+    }
+
+    private static int say(CommandContext<CommandSourceStack> c, String msg) {
+        c.getSource().sendSuccess(() -> Component.literal(msg), false);
+        return 1;
+    }
+
+    static void register(CommandDispatcher<CommandSourceStack> d) {
+        if (DebugBot.enabled()) registerDebug(d);
+
+        d.register(literal("nb")
+                .executes(c -> {
+                    Menus.main(c.getSource().getPlayerOrException());
+                    return 1;
+                })
+                .then(literal("menu").executes(c -> {
+                    Menus.main(c.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(literal("ready").executes(c -> {
+                    Game.voteReady(c.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(literal("stats").executes(c -> {
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    Profile pr = Profiles.get(p);
+                    GameState gs = GameState.get(p.server);
+                    return say(c, "Run " + (gs.run + 1) + ", nights survived: " + gs.round + ", blocks mined: " + Math.max(0, gs.placed - 1)
+                            + " | shards: " + pr.shards + ", best run: " + pr.bestNight + " nights, kills: " + pr.totalKills);
+                }))
+                .then(literal("assist").requires(Commands::manager)
+                        .executes(c -> {
+                            Menus.assistList(c.getSource().getPlayerOrException());
+                            return 1;
+                        })
+                        .then(argument("player", EntityArgument.player())
+                                .executes(c -> {
+                                    ServerPlayer t = EntityArgument.getPlayer(c, "player");
+                                    return say(c, t.getGameProfile().getName() + " assist level: " + Profiles.get(t).assist);
+                                })
+                                .then(argument("level", IntegerArgumentType.integer(0, Game.MAX_ASSIST)).executes(c -> {
+                                    ServerPlayer t = EntityArgument.getPlayer(c, "player");
+                                    int lvl = IntegerArgumentType.getInteger(c, "level");
+                                    Profiles.get(t).assist = lvl;
+                                    Profiles.save(t.getUUID());
+                                    return say(c, t.getGameProfile().getName() + " assist level set to " + lvl);
+                                }))))
+                .then(literal("shards").requires(s -> s.hasPermission(2))
+                        .then(argument("player", EntityArgument.player())
+                                .then(argument("amount", IntegerArgumentType.integer()).executes(c -> {
+                                    ServerPlayer t = EntityArgument.getPlayer(c, "player");
+                                    Profile pr = Profiles.get(t);
+                                    pr.shards = Math.max(0, pr.shards + IntegerArgumentType.getInteger(c, "amount"));
+                                    Profiles.save(t.getUUID());
+                                    return say(c, t.getGameProfile().getName() + " now has " + pr.shards + " shards");
+                                }))))
+                .then(literal("give").requires(s -> s.hasPermission(2))
+                        .then(argument("weapon", StringArgumentType.word())
+                                .suggests((c, b) -> {
+                                    for (WeaponDef w : NbConfig.weapons) b.suggest(w.id);
+                                    return b.buildFuture();
+                                })
+                                .executes(c -> giveWeapon(c, c.getSource().getPlayerOrException()))
+                                .then(argument("player", EntityArgument.player())
+                                        .executes(c -> giveWeapon(c, EntityArgument.getPlayer(c, "player"))))))
+                .then(literal("powerup").requires(s -> s.hasPermission(2))
+                        .then(argument("type", StringArgumentType.word())
+                                .suggests((c, b) -> {
+                                    for (Powerups.Type t : Powerups.Type.values()) b.suggest(t.name().toLowerCase());
+                                    return b.buildFuture();
+                                })
+                                .executes(c -> {
+                                    Powerups.Type t = Powerups.Type.byName(StringArgumentType.getString(c, "type"));
+                                    if (t == null) return 0;
+                                    Powerups.activate(c.getSource().getServer().overworld(), t);
+                                    return 1;
+                                })))
+                .then(literal("night").requires(s -> s.hasPermission(2))
+                        .then(literal("start").executes(c -> {
+                            ServerLevel level = c.getSource().getServer().overworld();
+                            GameState gs = GameState.get(level);
+                            if (gs.roundActive) return say(c, "A night is already running.");
+                            long t = level.getDayTime();
+                            level.setDayTime(t - (t % 24000L) + NbConfig.settings.nightStartTime);
+                            return say(c, "Night falls.");
+                        }))
+                        .then(literal("clear").executes(c -> {
+                            ServerLevel level = c.getSource().getServer().overworld();
+                            GameState gs = GameState.get(level);
+                            gs.toSpawn = 0;
+                            gs.bossToSpawn = 0;
+                            for (Mob m : Game.waveMobs(level)) m.discard();
+                            gs.setDirty();
+                            return say(c, "Night cleared.");
+                        }))
+                        .then(literal("set").then(argument("survived", IntegerArgumentType.integer(0, 999)).executes(c -> {
+                            GameState gs = GameState.get(c.getSource().getServer());
+                            gs.round = IntegerArgumentType.getInteger(c, "survived");
+                            gs.setDirty();
+                            return say(c, "Nights survived set to " + gs.round + ". The next night is " + (gs.round + 1) + ".");
+                        }))))
+                .then(literal("newrun").requires(s -> s.hasPermission(2)).executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    if (!gs.initialized) return say(c, "No run yet.");
+                    Game.gameOver(level, gs, new ArrayList<>(c.getSource().getServer().getPlayerList().getPlayers()));
+                    return say(c, "Started a new run.");
+                }))
+                .then(literal("reload").requires(s -> s.hasPermission(2)).executes(c -> {
+                    NbConfig.load();
+                    return say(c, "Nightblock config reloaded.");
+                })));
+    }
+
+    private static int giveWeapon(CommandContext<CommandSourceStack> c, ServerPlayer target) throws CommandSyntaxException {
+        WeaponDef def = Weapons.byId(StringArgumentType.getString(c, "weapon"));
+        if (def == null || !Weapons.available(def)) return say(c, "Unknown or unavailable weapon.");
+        Weapons.give(target, def);
+        return say(c, "Gave " + def.name + " to " + target.getGameProfile().getName());
+    }
+
+    /** Test helpers. Registered only when the JVM runs with -Dnightblock.debug=true. */
+    private static void registerDebug(CommandDispatcher<CommandSourceStack> d) {
+        d.register(literal("nb").then(literal("debug").requires(s -> s.hasPermission(4))
+                .then(literal("bot").then(argument("name", StringArgumentType.word()).executes(c -> {
+                    ServerPlayer bot = DebugBot.spawn(c.getSource().getServer(), StringArgumentType.getString(c, "name"));
+                    return say(c, "Spawned " + bot.getGameProfile().getName());
+                })))
+                .then(literal("hold").then(argument("player", EntityArgument.player()).then(argument("on", IntegerArgumentType.integer(0, 1)).executes(c -> {
+                    Game.setReviveKey(EntityArgument.getPlayer(c, "player"), IntegerArgumentType.getInteger(c, "on") == 1);
+                    return 1;
+                }))))
+                .then(literal("open").then(argument("player", EntityArgument.player()).then(argument("menu", StringArgumentType.word()).executes(c -> {
+                    ServerPlayer p = EntityArgument.getPlayer(c, "player");
+                    switch (StringArgumentType.getString(c, "menu")) {
+                        case "meta" -> Menus.meta(p);
+                        case "loadout" -> Menus.loadout(p);
+                        case "arsenal" -> Menus.arsenal(p);
+                        case "perks" -> Menus.perks(p);
+                        case "assist" -> Menus.assistList(p);
+                        case "crate" -> Menus.mysteryCrate(p, p.blockPosition());
+                        default -> Menus.main(p);
+                    }
+                    StringBuilder sb = new StringBuilder(p.containerMenu.getClass().getSimpleName() + ":");
+                    for (int i = 0; i < p.containerMenu.slots.size() - 36; i++) {
+                        ItemStack st = p.containerMenu.getSlot(i).getItem();
+                        if (!st.isEmpty()) sb.append(" [").append(i).append("] ").append(st.getHoverName().getString());
+                    }
+                    return say(c, sb.toString());
+                }))))
+                .then(literal("click").then(argument("player", EntityArgument.player()).then(argument("slot", IntegerArgumentType.integer(0)).executes(c -> {
+                    ServerPlayer p = EntityArgument.getPlayer(c, "player");
+                    int slot = IntegerArgumentType.getInteger(c, "slot");
+                    p.containerMenu.clicked(slot, 0, ClickType.PICKUP, p);
+                    ItemStack st = slot < p.containerMenu.slots.size() ? p.containerMenu.getSlot(slot).getItem() : ItemStack.EMPTY;
+                    return say(c, "slot " + slot + " now: " + st.getHoverName().getString() + " "
+                            + (st.hasTag() ? String.valueOf(st.getTag().getCompound("display").get("Lore")) : ""));
+                }))))
+                .then(literal("state").executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    StringBuilder sb = new StringBuilder("run=" + gs.run + " origin=" + gs.origin.toShortString() + " nights=" + gs.round
+                            + " active=" + gs.roundActive + " toSpawn=" + gs.toSpawn + " boss=" + gs.bossToSpawn + " alive=" + Game.waveMobs(level).size()
+                            + " placed=" + gs.placed + " dayTime=" + (level.getDayTime() % 24000L) + " block=" + level.getBlockState(gs.origin).getBlock());
+                    for (ServerPlayer p : c.getSource().getServer().getPlayerList().getPlayers()) {
+                        GameState.RunPlayer rp = gs.players.get(p.getUUID());
+                        ItemStack held = p.getMainHandItem();
+                        sb.append(" | ").append(p.getGameProfile().getName()).append(" pos=").append(p.blockPosition().toShortString())
+                                .append(" hp=").append(p.getHealth()).append("/").append(p.getMaxHealth())
+                                .append(" mode=").append(p.gameMode.getGameModeForPlayer().getName())
+                                .append(" assist=").append(Profiles.get(p).assist).append("~").append(String.format("%.2f", Game.assist(p)))
+                                .append(" emeralds=").append(Game.emeralds(p)).append(" shards=").append(Profiles.get(p).shards)
+                                .append(rp == null ? " (not joined)" : " downed=" + rp.downed + " revives=" + rp.selfRevives + " perks=" + rp.perks)
+                                .append(" held=").append(held).append(held.hasTag() ? held.getTag().toString() : "");
+                    }
+                    return say(c, sb.toString());
+                }))));
+    }
+}

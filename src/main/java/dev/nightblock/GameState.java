@@ -1,0 +1,136 @@
+package dev.nightblock;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.saveddata.SavedData;
+
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/** Per-world state of the current run. Saved with the overworld. */
+public class GameState extends SavedData {
+
+    public static class RunPlayer {
+        public Set<String> perks = new LinkedHashSet<>();
+        public int selfRevives;
+        public int assistRevivesUsed;
+        public int kills;
+        public double emeraldCarry;
+        public boolean downed;
+        public BlockPos downPos = BlockPos.ZERO;
+        public long lastDown;
+    }
+
+    public boolean initialized;
+    /** True when the island hangs over nothing; only then do drops float. */
+    public boolean isVoid;
+    public int run;
+    public int baseX, baseZ;
+    public BlockPos origin = new BlockPos(0, 64, 0);
+    /** Nights survived this run. */
+    public int round;
+    public boolean roundActive;
+    public boolean nightCleared;
+    public int toSpawn;
+    public int bossToSpawn;
+    public int roundTotal;
+    /** Blocks the one block has produced so far this run. */
+    public long placed;
+    public long doubleUntil, instaUntil, lastPowerup;
+    public final Map<UUID, RunPlayer> players = new HashMap<>();
+
+    public static GameState get(ServerLevel overworld) {
+        return overworld.getDataStorage().computeIfAbsent(GameState::load, GameState::new, "nightblock");
+    }
+
+    public static GameState get(MinecraftServer server) {
+        return get(server.overworld());
+    }
+
+    public RunPlayer player(UUID id) {
+        return players.computeIfAbsent(id, k -> new RunPlayer());
+    }
+
+    public static GameState load(CompoundTag t) {
+        GameState g = new GameState();
+        g.initialized = t.getBoolean("init");
+        g.isVoid = t.getBoolean("void");
+        g.run = t.getInt("run");
+        g.baseX = t.getInt("baseX");
+        g.baseZ = t.getInt("baseZ");
+        g.origin = BlockPos.of(t.getLong("origin"));
+        g.round = t.getInt("round");
+        g.roundActive = t.getBoolean("active");
+        g.nightCleared = t.getBoolean("cleared");
+        g.toSpawn = t.getInt("toSpawn");
+        g.bossToSpawn = t.getInt("bossToSpawn");
+        g.roundTotal = t.getInt("roundTotal");
+        g.placed = t.getLong("placed");
+        g.doubleUntil = t.getLong("doubleUntil");
+        g.instaUntil = t.getLong("instaUntil");
+        g.lastPowerup = t.getLong("lastPowerup");
+        ListTag list = t.getList("players", Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag pt = list.getCompound(i);
+            RunPlayer rp = new RunPlayer();
+            ListTag perks = pt.getList("perks", Tag.TAG_STRING);
+            for (int j = 0; j < perks.size(); j++) rp.perks.add(perks.getString(j));
+            rp.selfRevives = pt.getInt("selfRevives");
+            rp.assistRevivesUsed = pt.getInt("assistRevives");
+            rp.kills = pt.getInt("kills");
+            rp.emeraldCarry = pt.getDouble("carry");
+            rp.downed = pt.getBoolean("downed");
+            rp.downPos = BlockPos.of(pt.getLong("downPos"));
+            rp.lastDown = pt.getLong("lastDown");
+            g.players.put(pt.getUUID("id"), rp);
+        }
+        return g;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag t) {
+        t.putBoolean("init", initialized);
+        t.putBoolean("void", isVoid);
+        t.putInt("run", run);
+        t.putInt("baseX", baseX);
+        t.putInt("baseZ", baseZ);
+        t.putLong("origin", origin.asLong());
+        t.putInt("round", round);
+        t.putBoolean("active", roundActive);
+        t.putBoolean("cleared", nightCleared);
+        t.putInt("toSpawn", toSpawn);
+        t.putInt("bossToSpawn", bossToSpawn);
+        t.putInt("roundTotal", roundTotal);
+        t.putLong("placed", placed);
+        t.putLong("doubleUntil", doubleUntil);
+        t.putLong("instaUntil", instaUntil);
+        t.putLong("lastPowerup", lastPowerup);
+        ListTag list = new ListTag();
+        for (Map.Entry<UUID, RunPlayer> e : players.entrySet()) {
+            RunPlayer rp = e.getValue();
+            CompoundTag pt = new CompoundTag();
+            pt.putUUID("id", e.getKey());
+            ListTag perks = new ListTag();
+            for (String s : rp.perks) perks.add(StringTag.valueOf(s));
+            pt.put("perks", perks);
+            pt.putInt("selfRevives", rp.selfRevives);
+            pt.putInt("assistRevives", rp.assistRevivesUsed);
+            pt.putInt("kills", rp.kills);
+            pt.putDouble("carry", rp.emeraldCarry);
+            pt.putBoolean("downed", rp.downed);
+            pt.putLong("downPos", rp.downPos.asLong());
+            pt.putLong("lastDown", rp.lastDown);
+            list.add(pt);
+        }
+        t.put("players", list);
+        return t;
+    }
+}

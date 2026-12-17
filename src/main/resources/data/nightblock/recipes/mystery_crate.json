@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["GEG", "ECE", "GEG"],
+  "key": {
+    "G": { "item": "minecraft:gold_ingot" },
+    "E": { "item": "minecraft:emerald" },
+    "C": { "item": "minecraft:chest" }
+  },
+  "result": { "item": "nightblock:mystery_crate" }
+}

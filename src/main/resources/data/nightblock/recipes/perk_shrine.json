@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["GBG", "EDE", "SSS"],
+  "key": {
+    "G": { "item": "minecraft:gold_ingot" },
+    "B": { "item": "minecraft:glass_bottle" },
+    "E": { "item": "minecraft:emerald" },
+    "D": { "item": "minecraft:diamond" },
+    "S": { "item": "minecraft:cobbled_deepslate" }
+  },
+  "result": { "item": "nightblock:perk_shrine" }
+}

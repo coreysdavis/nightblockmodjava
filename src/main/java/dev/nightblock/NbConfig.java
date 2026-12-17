@@ -1,0 +1,257 @@
+package dev.nightblock;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
+import net.minecraftforge.fml.loading.FMLPaths;
+
+import java.io.Reader;
+import java.io.Writer;
+import java.lang.reflect.Type;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+
+/**
+ * Everything tunable lives in plain JSON under config/nightblock/.
+ * Files are written with defaults the first time the server starts; edit them and run /nb reload.
+ */
+public final class NbConfig {
+    private NbConfig() {}
+
+    static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+
+    public static Settings settings = new Settings();
+    public static List<Phase> phases = new ArrayList<>();
+    public static List<MobEntry> mobs = new ArrayList<>();
+    public static List<WeaponDef> weapons = new ArrayList<>();
+
+    // ---------------------------------------------------------------- data classes
+
+    public static class Settings {
+        // --- island / runs
+        public int originY = 64;
+        /** Each new run starts on a fresh island this many blocks further along +X. */
+        public int runSpacing = 2048;
+        public boolean clearInventoryOnNewRun = true;
+        public String starterWeapon = "glock";
+        /** How far below the island a player may fall before it counts as falling off. */
+        public int voidDepth = 24;
+        public boolean voidRescueForEveryone = false;
+        public boolean explosionsBreakBlocks = false;
+        public boolean blockNaturalMonsterSpawns = true;
+        public boolean friendlyFire = false;
+        /** Items dropped over the void hang at the height of the one block instead of falling. */
+        public boolean floatDrops = true;
+
+        // --- nights
+        public int nightStartTime = 13000;
+        public boolean freezeNightUntilCleared = true;
+        public boolean skipToDawnOnClear = true;
+        public int baseMobs = 6;
+        public double mobsPerRound = 2.5;
+        /** Extra mobs per additional player, as a fraction of the solo count. */
+        public double extraPlayerMult = 0.6;
+        public int maxAliveBase = 4;
+        public int maxAlivePerRound = 2;
+        public int maxAlivePerPlayer = 2;
+        public int maxAliveCap = 28;
+        public double healthPerRound = 0.10;
+        public double damagePerRound = 0.03;
+        public int spawnIntervalTicks = 30;
+        public int spawnRadius = 24;
+        public int minSpawnDistance = 7;
+        public int bossEvery = 5;
+        public boolean waveMobsDropLoot = false;
+        public String nightStartSound = "minecraft:event.raid.horn";
+        public String nightClearSound = "minecraft:ui.toast.challenge_complete";
+        public String gameOverSound = "minecraft:entity.wither.death";
+
+        // --- economy (emeralds are the in-run currency, shards the permanent one)
+        public double emeraldMult = 1.0;
+        /** When true every standing player is paid for every kill, so nobody is starved of emeralds. */
+        public boolean sharedRewards = true;
+        public int mysteryCrateCost = 15;
+        public int ammoRefillCost = 4;
+        public int[] weaponTierCosts = {25, 50, 90};
+        public double tierDamageBonus = 0.5;
+        public double powerupChance = 0.04;
+        public int powerupCooldownTicks = 400;
+        public int powerupDurationTicks = 600;
+        public int shardsPerNight = 1;
+        /** Extra shards: one more for every N nights survived so far. */
+        public int shardsNightDivisor = 3;
+        public int shardsBossBonus = 3;
+
+        // --- downs and revives
+        public int reviveTicks = 60;
+        /** Revive is hold-E (the inventory key). Turn this on to also allow sneaking at the marker. */
+        public boolean reviveBySneaking = false;
+        public boolean losePerksOnDown = false;
+
+        // --- assist (hidden handicap), level 0..8
+        public double assistDamageTakenPerLevel = 0.08;
+        public double assistDamageDealtPerLevel = 0.10;
+        public int assistRegenBaseTicks = 110;
+        public int assistRegenTicksPerLevel = 12;
+        public int assistVoidRescueLevel = 1;
+        public int assistNoHungerLevel = 3;
+        public int assistFreeReviveLevel = 5;
+        public double assistTargetBiasPerLevel = 0.35;
+        /** The assist drifts around the slider value by itself. Everything below shapes that drift. */
+        public boolean assistDynamic = true;
+        public double assistFullHealthMult = 0.6;
+        public double assistLowHealthMult = 1.5;
+        public double assistDaytimeMult = 0.5;
+        public double assistLastStandingMult = 1.5;
+        public double assistPerTeammateDown = 0.15;
+        public double assistSwarmBonusPerMob = 0.08;
+        public double assistSwarmMaxBonus = 0.4;
+        public double assistRecentDownMult = 1.25;
+        public int assistRecentDownTicks = 2400;
+        public double assistMinFactor = 0.4;
+        public double assistMaxFactor = 2.0;
+        /** How fast the assist moves toward its new value, per quarter second. Low = imperceptible. */
+        public double assistEaseRate = 0.06;
+
+        public LinkedHashMap<String, UpgradeDef> metaUpgrades = Defaults.metaUpgrades();
+        public LinkedHashMap<String, PerkDef> perks = Defaults.perks();
+    }
+
+    public static class UpgradeDef {
+        public String name = "";
+        public String icon = "minecraft:nether_star";
+        public String desc = "";
+        public int maxLevel = 1;
+        public int baseCost = 5;
+        public double costGrowth = 1.6;
+
+        public int cost(int currentLevel) {
+            return (int) Math.max(1, Math.round(baseCost * Math.pow(costGrowth, currentLevel)));
+        }
+    }
+
+    public static class PerkDef {
+        public String name = "";
+        public String icon = "minecraft:potion";
+        public String desc = "";
+        public int cost = 30;
+    }
+
+    public static class Weighted {
+        public String id = "";
+        public int weight = 10;
+    }
+
+    public static class Loot {
+        public String item = "";
+        /** Id from weapons.json; used instead of item when set. */
+        public String weapon = "";
+        public String nbt = "";
+        public int min = 1;
+        public int max = 1;
+        public int weight = 10;
+    }
+
+    public static class Phase {
+        public String name = "";
+        /** Number of blocks mined before this phase begins. */
+        public int start = 0;
+        public double chestChance = 0.04;
+        public double mobChance = 0.03;
+        public List<Weighted> blocks = new ArrayList<>();
+        public List<Weighted> mobs = new ArrayList<>();
+        public List<Loot> chestLoot = new ArrayList<>();
+        /** Guaranteed chest when the phase begins. */
+        public List<Loot> milestoneLoot = new ArrayList<>();
+    }
+
+    public static class MobEntry {
+        /** Any registered entity id, vanilla or modded. Entries whose mod is missing are skipped. */
+        public String entity = "minecraft:zombie";
+        public String name = "";
+        public int weight = 10;
+        public int minRound = 1;
+        public int maxRound = 0;
+        public double healthMult = 1.0;
+        public double damageMult = 1.0;
+        public double speedMult = 1.0;
+        public int emeralds = 1;
+        /** Specials are capped per night, Left 4 Dead style. */
+        public boolean special = false;
+        public boolean boss = false;
+        public boolean baby = false;
+        public String nbt = "";
+    }
+
+    public static class WeaponDef {
+        public String id = "";
+        public String name = "";
+        public String item = "";
+        public String nbt = "";
+        /** Used when the main item is not installed (for example TaCZ is missing). */
+        public String fallbackItem = "";
+        public String fallbackNbt = "";
+        public int tier = 1;
+        /** Reserve ammo written to the gun's ammo tag on purchase and refill. 0 = no ammo handling. */
+        public int reserveAmmo = 0;
+        public String ammoTag = "DummyAmmo";
+        public String maxAmmoTag = "MaxDummyAmmo";
+        /** Weight in the mystery crate. 0 = never rolls. */
+        public int crateWeight = 0;
+        /** Emerald price at the arsenal bench. 0 = not sold. */
+        public int buyCost = 0;
+        public int buyMinNight = 1;
+        /** Shard price to unlock as a permanent starting weapon. 0 = not unlockable. */
+        public int shardCost = 0;
+    }
+
+    // ---------------------------------------------------------------- loading
+
+    public static Path dir() {
+        return FMLPaths.CONFIGDIR.get().resolve("nightblock");
+    }
+
+    public static void load() {
+        try {
+            Files.createDirectories(dir());
+        } catch (Exception e) {
+            Nightblock.LOG.error("Could not create config folder", e);
+        }
+        settings = read("settings.json", Settings.class, new Settings());
+        write("settings.json", Settings.class, settings); // keeps newly added options visible
+        phases = read("phases.json", new TypeToken<List<Phase>>() {}.getType(), Defaults.phases());
+        mobs = read("mobs.json", new TypeToken<List<MobEntry>>() {}.getType(), Defaults.mobs());
+        weapons = read("weapons.json", new TypeToken<List<WeaponDef>>() {}.getType(), Defaults.weapons());
+        if (settings.metaUpgrades == null) settings.metaUpgrades = Defaults.metaUpgrades();
+        if (settings.perks == null) settings.perks = Defaults.perks();
+        if (phases.isEmpty()) phases = Defaults.phases();
+        phases.sort((a, b) -> Integer.compare(a.start, b.start));
+        Nightblock.LOG.info("Nightblock config loaded: {} phases, {} mobs, {} weapons", phases.size(), mobs.size(), weapons.size());
+    }
+
+    private static <T> T read(String file, Type type, T def) {
+        Path p = dir().resolve(file);
+        if (Files.exists(p)) {
+            try (Reader r = Files.newBufferedReader(p)) {
+                T v = GSON.fromJson(r, type);
+                if (v != null) return v;
+            } catch (Exception e) {
+                Nightblock.LOG.error("Could not read {} - using built-in defaults", file, e);
+            }
+            return def;
+        }
+        write(file, type, def);
+        return def;
+    }
+
+    private static void write(String file, Type type, Object value) {
+        try (Writer w = Files.newBufferedWriter(dir().resolve(file))) {
+            GSON.toJson(value, type, w);
+        } catch (Exception e) {
+            Nightblock.LOG.error("Could not write {}", file, e);
+        }
+    }
+}

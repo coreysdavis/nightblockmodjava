@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["SES", "SLS", "SSS"],
+  "key": {
+    "S": { "tag": "minecraft:stone_crafting_materials" },
+    "E": { "item": "minecraft:emerald" },
+    "L": { "item": "minecraft:lapis_lazuli" }
+  },
+  "result": { "item": "nightblock:relic_shrine" }
+}

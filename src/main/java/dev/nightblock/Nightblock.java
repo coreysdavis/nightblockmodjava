@@ -1,0 +1,34 @@
+package dev.nightblock;
+
+import com.mojang.logging.LogUtils;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.slf4j.Logger;
+
+@Mod(Nightblock.MODID)
+public class Nightblock {
+    public static final String MODID = "nightblock";
+    public static final Logger LOG = LogUtils.getLogger();
+
+    public Nightblock() {
+        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModContent.BLOCKS.register(bus);
+        ModContent.ITEMS.register(bus);
+        bus.addListener(ModContent::creativeTab);
+        MinecraftForge.EVENT_BUS.register(new Events());
+        Net.register();
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            ClientHooks.init();
+            if (DebugBot.enabled()) {
+                // Dev-only test driver; the class is not in the released jar.
+                try {
+                    Class.forName("dev.nightblock.devtest.ClientDriver").getMethod("init").invoke(null);
+                } catch (ReflectiveOperationException ignored) {}
+            }
+        }
+    }
+}

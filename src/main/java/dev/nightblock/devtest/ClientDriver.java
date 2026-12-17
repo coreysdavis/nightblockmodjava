@@ -1,0 +1,334 @@
+package dev.nightblock.devtest;
+
+import dev.nightblock.ClientHooks;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.tabs.TabNavigationBar;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.commands.CommandSource;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec2;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.fml.loading.FMLPaths;
+import org.lwjgl.glfw.GLFW;
+
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * Development-only remote control for the test client: reads commands from nbdrive/in.txt, writes results to
+ * nbdrive/out.log. Only started with -Dnightblock.debug=true and left out of the released jar.
+ */
+public final class ClientDriver {
+    private ClientDriver() {}
+
+    private static final Path DIR = FMLPaths.GAMEDIR.get().resolve("nbdrive");
+    private static final Deque<String> queue = new ArrayDeque<>();
+    private static int wait;
+    private static int breakTicks;
+
+    public static void init() {
+        try {
+            Files.createDirectories(DIR);
+        } catch (IOException ignored) {}
+        MinecraftForge.EVENT_BUS.addListener(ClientDriver::tick);
+        log("driver loaded");
+    }
+
+    private static synchronized void log(String s) {
+        try {
+            Files.writeString(DIR.resolve("out.log"), s + "\n", StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (IOException ignored) {}
+    }
+
+    private static void tick(TickEvent.ClientTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (breakTicks > 0 && mc.player != null && mc.gameMode != null) {
+            breakTicks--;
+            if (mc.hitResult instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK) {
+                mc.gameMode.continueDestroyBlock(bhr.getBlockPos(), bhr.getDirection());
+                mc.player.swing(InteractionHand.MAIN_HAND);
+            }
+        }
+        if (wait > 0) {
+            wait--;
+            return;
+        }
+        if (queue.isEmpty()) {
+            Path in = DIR.resolve("in.txt");
+            if (Files.exists(in)) {
+                try {
+                    queue.addAll(Files.readAllLines(in, StandardCharsets.UTF_8));
+                    Files.delete(in);
+                } catch (IOException ignored) {}
+            }
+        }
+        String line = queue.poll();
+        if (line == null || line.isBlank()) return;
+        try {
+            run(mc, line.trim());
+        } catch (Throwable t) {
+            log("! " + line + " -> " + t);
+        }
+    }
+
+    private static void run(Minecraft mc, String line) throws Exception {
+        String[] a = line.split(" ", 2);
+        String arg = a.length > 1 ? a[1] : "";
+        LocalPlayer p = mc.player;
+        if (!a[0].equals("done") && !a[0].equals("wait")) log("> " + line);
+        switch (a[0]) {
+            case "wait" -> wait = Integer.parseInt(arg);
+            case "done" -> log("DONE " + arg);
+            case "quit" -> mc.tell(mc::stop);
+            case "create" -> mc.tell(() -> CreateWorldScreen.openFresh(mc, new TitleScreen()));
+            case "worldtype" -> {
+                if (!(mc.screen instanceof CreateWorldScreen cws)) {
+                    log("  not on the create world screen");
+                    return;
+                }
+                WorldCreationUiState st = cws.getUiState();
+                WorldCreationUiState.WorldTypeEntry pick = null;
+                for (WorldCreationUiState.WorldTypeEntry en : st.getNormalPresetList()) {
+                    String key = en.preset() == null ? "custom" : en.preset().unwrapKey().map(k -> k.location().toString()).orElse("?");
+                    log("  world type: \"" + en.describePreset().getString() + "\" (" + key + ")");
+                    if (key.contains(arg)) pick = en;
+                }
+                if (pick != null) {
+                    st.setWorldType(pick);
+                    st.setName("nbtest");
+                    st.setAllowCheats(true);
+                    log("  selected " + pick.describePreset().getString());
+                }
+            }
+            case "tab" -> {
+                for (Field f : CreateWorldScreen.class.getDeclaredFields()) {
+                    if (f.getType() == TabNavigationBar.class) {
+                        f.setAccessible(true);
+                        ((TabNavigationBar) f.get(mc.screen)).selectTab(Integer.parseInt(arg), false);
+                    }
+                }
+            }
+            case "widgets" -> {
+                if (mc.screen == null) return;
+                for (GuiEventListener c : mc.screen.children()) {
+                    if (c instanceof AbstractWidget w) log("  [" + w.getClass().getSimpleName() + "] \"" + w.getMessage().getString() + "\" active=" + w.active);
+                }
+            }
+            case "press" -> {
+                Screen s = mc.screen;
+                if (s == null) return;
+                for (GuiEventListener c : s.children()) {
+                    if (c instanceof AbstractWidget w && w.getMessage().getString().toLowerCase(Locale.ROOT).contains(arg.toLowerCase(Locale.ROOT))) {
+                        log("  pressing \"" + w.getMessage().getString() + "\"");
+                        mc.tell(() -> {
+                            if (w instanceof Button b) b.onPress();
+                            else w.onClick(w.getX() + 2, w.getY() + 2);
+                        });
+                        return;
+                    }
+                }
+                log("  no widget matching " + arg);
+            }
+            case "load" -> mc.tell(() -> mc.createWorldOpenFlows().loadLevel(new TitleScreen(), arg));
+            case "pause" -> mc.tell(() -> mc.pauseGame(false));
+            case "closescreen" -> mc.tell(() -> {
+                if (p != null && p.containerMenu != p.inventoryMenu) p.closeContainer();
+                else mc.setScreen(null);
+            });
+            case "shot" -> Screenshot.grab(mc.gameDirectory, arg + ".png", mc.getMainRenderTarget(), c -> log("  " + c.getString()));
+            case "server" -> {
+                IntegratedServer s = mc.getSingleplayerServer();
+                if (s == null) {
+                    log("  no integrated server");
+                    return;
+                }
+                s.execute(() -> {
+                    CommandSource out = new CommandSource() {
+                        @Override public void sendSystemMessage(Component c) { log("  " + c.getString()); }
+                        @Override public boolean acceptsSuccess() { return true; }
+                        @Override public boolean acceptsFailure() { return true; }
+                        @Override public boolean shouldInformAdmins() { return false; }
+                    };
+                    CommandSourceStack src = new CommandSourceStack(out, Vec3.ZERO, Vec2.ZERO, s.overworld(), 4, "Driver", Component.literal("Driver"), s, null);
+                    s.getCommands().performPrefixedCommand(src, arg);
+                });
+                wait = 3;
+            }
+            case "cmd" -> p.connection.sendCommand(arg);
+            case "look" -> {
+                String[] v = arg.split(" ");
+                p.setYRot(Float.parseFloat(v[0]));
+                p.setXRot(Float.parseFloat(v[1]));
+                p.yRotO = p.getYRot();
+                p.xRotO = p.getXRot();
+                p.setYHeadRot(p.getYRot());
+            }
+            case "slot" -> p.getInventory().selected = Integer.parseInt(arg);
+            case "key" -> {
+                String[] v = arg.split(" ");
+                for (KeyMapping km : mc.options.keyMappings) {
+                    if (km.getName().equals(v[0])) {
+                        boolean down = v[1].equals("1");
+                        km.setDown(down);
+                        if (down) KeyMapping.click(km.getKey());
+                    }
+                }
+            }
+            // The inventory key, delivered through the game's own keyboard callback as GLFW would deliver it.
+            case "invkey" -> {
+                int key = mc.options.keyInventory.getKey().getValue();
+                int action = arg.equals("1") ? GLFW.GLFW_PRESS : GLFW.GLFW_RELEASE;
+                mc.tell(() -> mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), key, GLFW.glfwGetKeyScancode(key), action, 0));
+            }
+            // Any key, delivered through the game's own keyboard callback: rawkey <glfw key code> <1|0>
+            case "rawkey" -> {
+                String[] v = arg.split(" ");
+                int key = Integer.parseInt(v[0]);
+                int action = v[1].equals("1") ? GLFW.GLFW_PRESS : GLFW.GLFW_RELEASE;
+                mc.tell(() -> mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), key, GLFW.glfwGetKeyScancode(key), action, 0));
+            }
+            case "mouse" -> {
+                String[] v = arg.split(" ");
+                Method m = MouseHandler.class.getDeclaredMethod("onPress", long.class, int.class, int.class, int.class);
+                m.setAccessible(true);
+                mc.tell(() -> {
+                    try {
+                        m.invoke(mc.mouseHandler, mc.getWindow().getWindow(), Integer.parseInt(v[0]), Integer.parseInt(v[1]), 0);
+                    } catch (ReflectiveOperationException ex) {
+                        log("! mouse " + ex);
+                    }
+                });
+            }
+            case "grab" -> mc.mouseHandler.grabMouse();
+            case "focus" -> GLFW.glfwFocusWindow(mc.getWindow().getWindow());
+            case "tacz" -> {
+                Class<?> op = Class.forName("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");
+                Object o = op.getMethod("fromLocalPlayer", LocalPlayer.class).invoke(null, p);
+                switch (arg) {
+                    case "shoot" -> log("  shoot -> " + op.getMethod("shoot").invoke(o));
+                    case "reload" -> op.getMethod("reload").invoke(o);
+                    case "aim1" -> op.getMethod("aim", boolean.class).invoke(o, true);
+                    case "aim0" -> op.getMethod("aim", boolean.class).invoke(o, false);
+                    default -> log("  ?");
+                }
+            }
+            case "click" -> {
+                String[] v = arg.split(" ");
+                mc.gameMode.handleInventoryMouseClick(p.containerMenu.containerId, Integer.parseInt(v[0]), v.length > 1 ? Integer.parseInt(v[1]) : 0, ClickType.PICKUP, p);
+            }
+            case "break" -> breakTicks = Integer.parseInt(arg);
+            case "use" -> {
+                if (mc.hitResult instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK) {
+                    log("  use -> " + mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND, bhr));
+                } else log("  not looking at a block");
+            }
+            case "state" -> state(mc);
+            default -> log("  unknown command");
+        }
+    }
+
+    private static String item(ItemStack s) {
+        if (s.isEmpty()) return "empty";
+        return BuiltInRegistries.ITEM.getKey(s.getItem()) + " x" + s.getCount() + " \"" + s.getHoverName().getString() + "\"";
+    }
+
+    private static void state(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        Screen s = mc.screen;
+        log("  screen=" + (s == null ? "none" : s.getClass().getSimpleName() + " \"" + s.getTitle().getString() + "\"")
+                + " windowActive=" + mc.isWindowActive() + " mouseGrabbed=" + mc.mouseHandler.isMouseGrabbed()
+                + " size=" + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight() + " " + ClientHooks.debugState());
+        if (p == null || mc.level == null) return;
+        log(String.format(Locale.ROOT, "  player pos=%.2f,%.2f,%.2f rot=%.0f,%.0f hp=%.1f/%.1f food=%d mode=%s slot=%d dayTime=%d",
+                p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot(), p.getHealth(), p.getMaxHealth(), p.getFoodData().getFoodLevel(),
+                mc.gameMode.getPlayerMode().getName(), p.getInventory().selected, mc.level.getDayTime() % 24000));
+        ItemStack held = p.getMainHandItem();
+        log("  held=" + item(held) + (held.hasTag() ? " " + held.getTag() : ""));
+        StringBuilder inv = new StringBuilder("  inventory:");
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack st = p.getInventory().getItem(i);
+            if (!st.isEmpty()) inv.append(" [").append(i).append("] ").append(item(st));
+        }
+        log(inv.toString());
+        log("  emeralds=" + p.getInventory().countItem(Items.EMERALD));
+        try {
+            Field f = Gui.class.getDeclaredField("overlayMessageString");
+            f.setAccessible(true);
+            Field t = Gui.class.getDeclaredField("overlayMessageTime");
+            t.setAccessible(true);
+            Component c = (Component) f.get(mc.gui);
+            log("  actionbar=" + (c == null || t.getInt(mc.gui) <= 0 ? "none" : "\"" + c.getString() + "\""));
+        } catch (ReflectiveOperationException ex) {
+            log("  actionbar=? " + ex);
+        }
+        HitResult hr = mc.hitResult;
+        if (hr instanceof BlockHitResult b && hr.getType() == HitResult.Type.BLOCK) {
+            log("  crosshair=block " + b.getBlockPos().toShortString() + " " + BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(b.getBlockPos()).getBlock()));
+        } else if (hr instanceof EntityHitResult eh) {
+            log("  crosshair=entity " + eh.getEntity().getName().getString());
+        } else log("  crosshair=nothing");
+        Map<String, Integer> near = new TreeMap<>();
+        StringBuilder items = new StringBuilder();
+        for (Entity en : mc.level.entitiesForRendering()) {
+            if (en == p || en.distanceToSqr(p) > 40 * 40) continue;
+            if (en instanceof ItemEntity ie) {
+                items.append(String.format(Locale.ROOT, " %s@%.1f,%.2f,%.1f", ie.getItem().getHoverName().getString(), ie.getX(), ie.getY(), ie.getZ()));
+            } else {
+                String n = en.getName().getString() + (en instanceof LivingEntity le ? String.format(Locale.ROOT, "(hp %.0f)", le.getHealth()) : "");
+                near.merge(n, 1, Integer::sum);
+            }
+        }
+        log("  entities=" + near);
+        log("  itemsOnGround=" + items);
+        AbstractContainerMenu menu = p.containerMenu;
+        if (menu != p.inventoryMenu) {
+            StringBuilder sb = new StringBuilder("  menu:");
+            int top = menu.slots.size() - 36;
+            for (int i = 0; i < top; i++) {
+                Slot sl = menu.slots.get(i);
+                if (sl.hasItem() && !sl.getItem().getHoverName().getString().isBlank()) sb.append(" [").append(i).append("] ").append(sl.getItem().getHoverName().getString());
+            }
+            log(sb.toString());
+            log("  cursor=" + item(menu.getCarried()));
+        }
+    }
+}
