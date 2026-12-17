@@ -59,6 +59,13 @@ public class GameState extends SavedData {
         public boolean machines;
         /** Its gun boards have been built (false for islands from before 0.11.0). */
         public boolean guns;
+        /** How far its ground reaches from the centre (0 for islands from before 0.16.0: their radius). */
+        public int reach;
+        /** A nest island: 0 no, 1 asleep, 2 awake (its monsters are out), 3 cleared. */
+        public int nest;
+        public transient long nestAt;
+        /** The top blocks of its stepping stones. */
+        public final java.util.List<Long> stones = new java.util.ArrayList<>();
     }
 
     /** Gun boards of this run: where each stands, and the id of the gun it sells. */
@@ -117,6 +124,9 @@ public class GameState extends SavedData {
             x.stall = BlockPos.of(it.getLong("stall"));
             x.machines = it.getBoolean("machines");
             x.guns = it.getBoolean("guns");
+            x.reach = it.getInt("reach");
+            x.nest = it.getInt("nest");
+            for (long stone : it.getLongArray("stones")) x.stones.add(stone);
             g.islands.add(x);
         }
         ListTag list = t.getList("players", Tag.TAG_COMPOUND);
@@ -176,6 +186,9 @@ public class GameState extends SavedData {
             it.putLong("stall", x.stall.asLong());
             it.putBoolean("machines", x.machines);
             it.putBoolean("guns", x.guns);
+            it.putInt("reach", x.reach);
+            it.putInt("nest", x.nest);
+            it.putLongArray("stones", x.stones);
             isl.add(it);
         }
         t.put("islands", isl);

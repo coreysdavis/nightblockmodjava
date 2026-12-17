@@ -243,12 +243,7 @@ final class Machines {
 
     /** Where a machine comes from, for hints: "on Smithy Crag, which arrives after night 4". */
     static String whereIs(String machine) {
-        for (IslandDef d : NbConfig.islands) {
-            if (d.machines != null && d.machines.contains(machine)) {
-                return "on " + d.name + (d.afterNight > 0 ? ", which arrives after night " + d.afterNight + "." : ".");
-            }
-        }
-        return "a machine on one of the sky islands.";
+        return Islands.whereIs(machine);
     }
 
     /** A refusal: said in chat, with the "no" sound. */
@@ -370,9 +365,9 @@ final class Machines {
 
     /** Machines for a night whose island could not come (not a void world, or islands off, or "items" mode). */
     static void deliverWithoutIsland(ServerLevel level, GameState gs) {
-        for (IslandDef d : NbConfig.islands) {
-            // Night 0 (the star stands): /nb menu sells those upgrades in worlds without islands.
-            if (d != null && d.afterNight > 0 && d.afterNight == gs.round && d.machines != null && !d.machines.isEmpty()) dropAtHome(level, gs, d.machines);
+        // Night-0 islands (the star stands) are left out: /nb menu sells those upgrades in worlds without islands.
+        for (IslandDef d : Islands.arriving(level, gs)) {
+            if (d.machines != null && !d.machines.isEmpty()) dropAtHome(level, gs, d.machines);
         }
         placeBoxIfNone(level, gs);
     }
@@ -422,7 +417,7 @@ final class Machines {
     /** Old islands from before 0.10.0 get their machines the first morning after the update. */
     static void catchUp(ServerLevel level, GameState gs) {
         for (GameState.Island isl : gs.islands) {
-            IslandDef d = Islands.def(isl.name);
+            IslandDef d = Islands.dressed(level, gs, isl.name);
             if (!isl.machines) {
                 if (d != null) furnish(level, gs, isl, d);
                 else isl.machines = true;
@@ -462,6 +457,7 @@ final class Machines {
         List<Place> l = new ArrayList<>();
         if (gs.isVoid) {
             for (GameState.Island isl : gs.islands) {
+                if (isl.nest == 1 || isl.nest == 2) continue; // not onto a nest that has not been cleared
                 BlockPos at = isl.center.offset(BOX_SLOT[0], 1, BOX_SLOT[1]);
                 if ((gs.box != null && gs.box.equals(at)) || free(level, at, 1)) l.add(new Place(at, isl.name, false));
             }

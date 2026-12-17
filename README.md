@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.15.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.15.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.16.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.16.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -95,13 +95,14 @@ at once if you can pay. The gun stations (the Amplifier, the workshops, the gun 
 work on the gun in your hand: walk up holding it, press O, and if you have the emeralds it happens at once. No menus.
 If something is missing (no gun in hand, not enough emeralds, already at the top level) chat says so.
 
-| Island (after night) | Machines |
-|---|---|
-| Orchard Isle (1) | **Vigor** (+4 hearts), **Swift** (move faster) |
-| Mason's Rock (2) | **Ironskin** (take less damage), **Second Wind** (get back up by yourself, hold up to two) |
-| Smithy Crag (4) | **Amplifier** (weapon upgrades: 3 levels, +50% damage each, full refill), **Deadeye** (more damage), **Stockpile** workshop |
-| Brewer's Perch (6) | **Scavenger** (more emeralds from kills), **Ember Forge** workshop |
-| Gilded Isle (9) | **Tempest Coil** workshop |
+The machines: **Vigor** (+4 hearts), **Swift** (move faster), **Ironskin** (take less damage), **Second Wind** (get
+back up by yourself, hold up to two), **Deadeye** (more damage), **Scavenger** (more emeralds from kills), the
+**Amplifier** (weapon upgrades: 3 levels, +50% damage each, full refill) and the three
+[gun workshops](#gun-workshops) (**Stockpile**, **Ember Forge**, **Tempest Coil**).
+
+Which island has which machine changes from run to run: they are dealt out over the run's shop islands, perk machines
+on the early ones, the workshops on the later ones, the Amplifier on the second or third. Every machine turns up
+somewhere each run. Chat says what an island brought when it arrives, and `/nb islands` (op) lists the whole run.
 
 Perk prices and effects are as before (`perks` in `settings.json`); upgrade prices are `weaponTierCosts`.
 Until the Amplifier arrives, weapons cannot be upgraded (`benchUpgrades: true` lets the Arsenal Bench upgrade too).
@@ -126,7 +127,7 @@ They work on the beam weapons too. Prices and strengths: `stockpileCost`, `stock
 
 ![Star Isle and its star stands](docs/star_isle.png)
 
-At the start of every run Star Isle drifts in 11 blocks from the block: seven star stands, one for each permanent
+At the start of every run Star Isle drifts in about 13 blocks from the block: seven star stands, one for each permanent
 upgrade (Fortune, Vitality, Second Wind, Head Start, Provisions, Armorer, Lucky). Right-click a stand to buy its next
 level with stars (shards). Prices and levels are as before (`metaUpgrades` in `settings.json`). `/nb menu` still shows
 your levels, and still has the starting weapon, Ready for Nightfall, stats and the host's pages; it only sells
@@ -158,7 +159,8 @@ Choices (in `settings.json` and `islands.json`):
 - `machinePlacement`: `"islands"` (default) builds the machines on the island that brings them. `"items"` drops them
   on the home block instead, for players to place where they like (placed machines cannot be picked up again).
   Worlds without sky islands always get them as items, after the same nights.
-- Which island brings which machine: `machines` in `islands.json` (block ids such as `nightblock:perk_vigor`).
+- Which machines exist and how many each island gets: `machines` in `islands.json` (block ids such as
+  `nightblock:perk_vigor`). With `shuffleIslands: false` each island brings exactly the ones its entry lists.
 - `mysteryBox: false` turns the box off.
 
 ### Gun boards
@@ -170,15 +172,13 @@ the gun's name and price floating above. Press O on a board (right-click with em
 it to refill its ammo (4 emeralds per weapon tier, `ammoRefillCost`). Everyone starts each run with their starting
 weapon, so nobody needs a board before the first island arrives.
 
-| Island (after night) | Guns on the wall |
-|---|---|
-| Orchard Isle (1) | M1911 (10), Uzi (20) |
-| Mason's Rock (2) | M870 Shotgun (35), SKS (30) |
-| Smithy Crag (4) | MP5 (30), AK-47 (70) |
-| Brewer's Perch (6) | M4A1 (70), Vector .45 (60) |
-| Gilded Isle (9) | AWP (90), P90 (80), M249 (120) |
+Each shop island has two boards (Gilded Isle three). Which guns hang on them changes from run to run, but cheap guns
+always come first and the dear ones last: the first island has a pistol-class gun and something light (M1911 10,
+Uzi 20, MP5 30), the middle ones the M870 (35), SKS (30), Vector (60) or AK-47 (70), the last ones the M4A1 (70),
+P90 (80), AWP (90) or M249 (120). Not every gun is on a wall in every run.
 
-Which guns: `guns` in `islands.json` (weapon ids). Prices: `buyCost` in `weapons.json`; the board's outline: `board`
+Which guns can turn up: every weapon id in any island's `guns` in `islands.json` (the number an island lists is the
+number of boards it gets; `shuffleIslands: false` gives each island exactly its own list). Prices: `buyCost` in `weapons.json`; the board's outline: `board`
 (pistol, smg, shotgun, rifle, sniper, heavy, launcher). The Arsenal Bench no longer sells guns
 (`benchSellsGuns: true` brings that back; worlds without sky islands keep it). The rarest guns (Minigun, RPG-7, AA-12)
 stay in balloons, chests and the Mystery Box.
@@ -190,22 +190,66 @@ phase chests. Islands that arrived before 0.10.0 / 0.11.0 get their machines / g
 
 ![Orchard Isle, seen from the home block on day 2](docs/islands.png)
 
-After some nights a small island drifts in, further out each time, with its name floating over it. Each has a
-**Market Stall** that sells things the bench does not, for emeralds, and a chest for whoever gets there first. Getting
-there means building out to it (reach-around placement and the bench's dirt help). The stall cannot be mined or moved.
+After some nights an island drifts in, further out each time, with its name floating over it. Getting there means
+building out to it (reach-around placement and the bench's dirt help); the far ones have a few stepping stones on the
+way to aim a bridge at.
 
-| Island | After night | Distance | The stall sells |
-|---|---|---|---|
-| **Orchard Isle** (with a tree) | 1 | 14 | saplings, seeds, bone meal, water bucket, sugar cane, carrots, food |
-| **Mason's Rock** | 2 | 18 | stone bricks, glass, lanterns, ladders, scaffolding, stairs, wool |
-| **Smithy Crag** | 4 | 22 | iron armour, shield, iron pickaxe and axe |
-| **Brewer's Perch** (with an azalea) | 6 | 26 | healing splash, regeneration, strength, swiftness, fire resistance |
-| **Gilded Isle** | 9 | 30 | golden apples, an enchanted golden apple, a totem, diamonds, bottles o' enchanting |
+![Painter's Isle, with Smithy Crag, Crystal Garden and Brewer's Perch behind it](docs/island_variety.png)
 
-At most one island arrives per night; chat says where ("14 blocks to the east"). Monsters do not appear on an island
-nobody is standing on, so a night never ends with a monster stuck out of reach. A new run starts with no islands.
-Everything is in `islands.json`: name, night, distance, height, size, blocks, tree, what the stall sells (same fields as
-`shop.json`) and the chest. `"skyIslands": false` in `settings.json` turns them off; `/nb island` brings the next one in now.
+**No two runs get the same islands.** There are thirteen designs and a run gets six of them (four shops and two that
+are something else), in a different order, with different guns and machines on them (see [Machines](#machines) and
+[Gun boards](#gun-boards)). They arrive after nights 1, 2, 3, 5, 7 and 9; the first one always sells guns. Each has its
+own outline (rugged, long, crescent, two lobes, terraces), its own ground and its own decoration, and the outline is
+different every time. Star Isle is always there from the start.
+
+Shop islands have a **Market Stall** that sells things the bench does not, for emeralds, and a chest for whoever gets
+there first. The stall cannot be mined or moved.
+
+| Shop island | Tends to come | The stall sells |
+|---|---|---|
+| **Orchard Isle** (an oak, flowers) | early | saplings, seeds, bone meal, water bucket, sugar cane, carrots, baked potatoes |
+| **Baker's Bluff** (hay, pumpkins, a cake) | early | bread, cookies, pumpkin pie, cake, steak, honey, milk, berries |
+| **Mason's Rock** (terraces, ruins) | early | stone bricks, glass, lanterns, ladders, scaffolding, stairs, wool |
+| **Fletcher's Roost** (a spruce, archery targets) | early | bow, crossbow, arrows, spectral arrows, spyglass, fishing rod, leads |
+| **Painter's Isle** (carpets, colours) | middle | dyes, white terracotta, paintings, flower pots, candles |
+| **Smithy Crag** | middle | iron armour, shield, iron pickaxe and axe |
+| **Brewer's Perch** (an azalea, a pond) | late | healing splash, regeneration, strength, swiftness, fire resistance |
+| **Gilded Isle** | late | golden apples, an enchanted golden apple, a totem, diamonds, bottles o' enchanting |
+
+| Other island | What it is |
+|---|---|
+| **Meadow Isle** | a wide pasture with cows, sheep, chickens and a pig, and a chest with leads, shears and a bucket |
+| **Lost Islet** | a speck of rock high up with a rich chest |
+| **Miner's Tooth** | a crag full of ore (coal and iron mostly, a little of everything else), with a pickaxe in the chest |
+| **Crystal Garden** | amethyst crystals to look at and to take |
+| **The Hollow** | a monsters' nest. It sleeps until someone sets foot on it; then its monsters come out (three husks and a Brute, one more husk for every three nights survived), also by day. Clear them all and a treasure chest appears. The Mystery Box never moves onto a nest that has not been cleared. |
+
+![Crystal Garden](docs/island_crystal.png)
+
+At most one island arrives per night; chat says where ("14 blocks to the east") and what it brought. Monsters do not
+appear on an island or stepping stone nobody is standing on, so a night never ends with a monster stuck out of reach.
+A new run starts with only Star Isle.
+
+Settings (`settings.json`):
+- `islandPicks`: how many designs of each pool come in a run (default `"shop": 4, "feature": 2`).
+- `islandNights`: the nights after which they arrive (default `1, 2, 3, 5, 7, 9`).
+- `shuffleIslands`: deal guns and machines afresh each run (default on).
+- `islandFirstDistance` / `islandDistanceStep`: how far out the first one is and how much further each next one (14 / 4).
+- `steppingStones`: the small rocks on the way (default on).
+- `skyIslands: false` turns islands off.
+
+Designs (`islands.json`): name, pool, blocks, size (`radius`: the solid middle; the outline grows a few blocks past
+it), `shape` (`round`, `rugged`, `long`, `crescent`, `twin`, `tiered`, `random`), `decor` (keywords: flowers, bushes,
+pond, lanterns, soul_lanterns, ruins, crystals, hay, pumpkins, barrels, cake, cobwebs, bones, torches, targets,
+carpets, paint, roots, dripstone), tree, `ores`, `animals`, `guards` (makes it a nest), what the stall sells (same
+fields as `shop.json`) and the chest. An entry with an empty `pool` always comes, after its own `afterNight`, at its
+own `distance`, with exactly what it lists (that is how Star Isle works); for pool islands `afterNight` only says
+which tend to come early. Add a design of your own and it joins the draw.
+
+Updating from 0.15 or older: `islands.json` is replaced by the new designs once; the old file is kept as
+`islands-before-0.16.json`. Islands already standing in a world stay as they are.
+
+`/nb island` brings the next island in now; `/nb islands` lists this run's islands and what is on them (both op).
 
 ## Assist (the hidden handicap)
 
@@ -377,6 +421,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb powerup <type>` | op | trigger a pickup |
 | `/nb newrun` | op | end the run and start a fresh island |
 | `/nb island` | op | bring in the next sky island now |
+| `/nb islands` | op | list this run's islands, their nights, guns and machines |
 | `/nb balloon` | op | send a supply balloon now |
 | `/nb box` | op | move the Mystery Box now, if nobody used it today (the dusk rule); says where it is |
 | `/nb reload` | op | re-read the config files |

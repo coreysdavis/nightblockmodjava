@@ -126,6 +126,7 @@ public final class Game {
         long gt = level.getGameTime();
         OneBlock.tick(level, gs);
         Machines.tick(level, gs);
+        Islands.tick(level, gs);
         GunMods.tick(level);
         Machines.hints(level, gs);
         if (gs.isVoid && NbConfig.settings.floatDrops) floatDrops(level, gs);
@@ -720,7 +721,7 @@ public final class Game {
         int nights = gs.round;
         for (Mob m : waveMobs(level)) m.discard();
         for (Mob m : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Mob.class),
-                x -> x.getType() == ModMobs.SENTRY.get() || x.getTags().contains(GUARD_TAG))) m.discard();
+                x -> x.getType() == ModMobs.SENTRY.get() || x.getTags().contains(GUARD_TAG) || x.getTags().contains(Islands.NEST_TAG))) m.discard();
         removeMarkers(level, null);
         Balloons.clear(level);
         for (ServerPlayer p : all) {

@@ -1,0 +1,374 @@
+package dev.nightblock;
+
+import dev.nightblock.NbConfig.IslandDef;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.PointedDripstoneBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DripstoneThickness;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * What an island is made of and what stands on it besides the stall and the machines: its ground (from an
+ * IslandShape), ores in the rock, decoration by keyword (islands.json "decor"), animals, and the stepping stones
+ * on the way to it.
+ */
+final class IslandDecor {
+    private IslandDecor() {}
+
+    /** Every word islands.json "decor" understands. */
+    static final String[] WORDS = {"flowers", "bushes", "pond", "lanterns", "soul_lanterns", "ruins", "crystals", "hay", "pumpkins",
+            "barrels", "cake", "cobwebs", "bones", "torches", "targets", "carpets", "paint", "roots", "dripstone"};
+
+    private static final Block[] FLOWERS = {Blocks.POPPY, Blocks.DANDELION, Blocks.CORNFLOWER, Blocks.OXEYE_DAISY, Blocks.ALLIUM,
+            Blocks.AZURE_BLUET, Blocks.PINK_TULIP, Blocks.ORANGE_TULIP, Blocks.LILY_OF_THE_VALLEY};
+    private static final Block[] POTTED = {Blocks.POTTED_POPPY, Blocks.POTTED_DANDELION, Blocks.POTTED_CORNFLOWER, Blocks.POTTED_OXEYE_DAISY,
+            Blocks.POTTED_ALLIUM, Blocks.POTTED_AZURE_BLUET, Blocks.POTTED_PINK_TULIP, Blocks.POTTED_ORANGE_TULIP, Blocks.POTTED_LILY_OF_THE_VALLEY};
+    private static final Block[] RUIN = {Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE};
+    private static final Block[] CARPETS = {Blocks.RED_CARPET, Blocks.YELLOW_CARPET, Blocks.LIGHT_BLUE_CARPET, Blocks.PINK_CARPET,
+            Blocks.LIME_CARPET, Blocks.ORANGE_CARPET, Blocks.PURPLE_CARPET, Blocks.WHITE_CARPET};
+    private static final Block[] PAINT = {Blocks.RED_CONCRETE, Blocks.YELLOW_CONCRETE, Blocks.LIGHT_BLUE_CONCRETE, Blocks.PINK_CONCRETE,
+            Blocks.LIME_CONCRETE, Blocks.ORANGE_CONCRETE, Blocks.MAGENTA_CONCRETE};
+
+    static Block block(String id, Block def) {
+        ResourceLocation rl = id == null ? null : ResourceLocation.tryParse(id);
+        return rl != null && ForgeRegistries.BLOCKS.containsKey(rl) ? ForgeRegistries.BLOCKS.getValue(rl) : def;
+    }
+
+    // ------------------------------------------------------------------ ground
+
+    /** Builds the island's body: the top block, a layer or two of fill, rock underneath, ores scattered in the rock. */
+    static void ground(ServerLevel level, BlockPos c, IslandShape sh, IslandDef d, Random rng) {
+        Block top = block(d.topBlock, Blocks.GRASS_BLOCK), fill = block(d.fillBlock, Blocks.DIRT), core = block(d.coreBlock, Blocks.STONE);
+        List<Block> ores = new ArrayList<>();
+        if (d.ores != null) for (String id : d.ores) {
+            Block b = block(id, null);
+            if (b != null && b != Blocks.AIR) ores.add(b);
+        }
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int dx = -sh.ext; dx <= sh.ext; dx++) {
+            for (int dz = -sh.ext; dz <= sh.ext; dz++) {
+                if (!sh.has(dx, dz)) continue;
+                int lift = sh.top(dx, dz), depth = sh.depth(dx, dz) + lift;
+                for (int layer = 0; layer < depth; layer++) {
+                    Block b = layer == 0 ? top : layer <= 1 + lift ? fill : core;
+                    if (!ores.isEmpty() && rng.nextInt(100) < (layer == 0 ? 10 : 18)) b = ores.get(rng.nextInt(ores.size()));
+                    m.set(c.getX() + dx, c.getY() + lift - layer, c.getZ() + dz);
+                    level.setBlock(m, b.defaultBlockState(), 2);
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ decoration
+
+    /** Places where something can stand: solid ground, two blocks of air above. Lobes first, then the core's rim. */
+    static List<BlockPos> standable(ServerLevel level, BlockPos c, IslandShape sh, Random rng) {
+        List<BlockPos> lobes = new ArrayList<>(), rim = new ArrayList<>();
+        for (int dx = -sh.ext; dx <= sh.ext; dx++) {
+            for (int dz = -sh.ext; dz <= sh.ext; dz++) {
+                if (!sh.has(dx, dz)) continue;
+                // Kept clear: the stall and its posts, the chest in front of it, and the spot the Mystery Box uses.
+                if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) continue;
+                if ((dx == 0 && dz == 2) || (dx == 2 && dz == 0)) continue;
+                BlockPos at = c.offset(dx, sh.top(dx, dz) + 1, dz);
+                if (!level.getBlockState(at).isAir() || !level.getBlockState(at.above()).isAir()) continue;
+                if (level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty()) continue;
+                (sh.core(dx, dz) ? rim : lobes).add(at);
+            }
+        }
+        Collections.shuffle(lobes, rng);
+        Collections.shuffle(rim, rng);
+        lobes.addAll(rim);
+        return lobes;
+    }
+
+    static void decorate(ServerLevel level, BlockPos c, IslandShape sh, IslandDef d, Random rng) {
+        if (d.decor == null || d.decor.isEmpty()) return;
+        List<BlockPos> spots = standable(level, c, sh, rng);
+        int area = sh.columns();
+        for (String word : d.decor) {
+            if (word == null) continue;
+            switch (word.trim().toLowerCase(java.util.Locale.ROOT)) {
+                case "flowers" -> {
+                    for (int i = 0, n = Math.max(3, area / 7); i < n; i++) {
+                        BlockPos at = take(spots);
+                        if (at == null) break;
+                        int k = rng.nextInt(FLOWERS.length);
+                        boolean soil = level.getBlockState(at.below()).is(BlockTags.DIRT);
+                        put(level, at, (soil ? FLOWERS[k] : POTTED[k]).defaultBlockState());
+                    }
+                }
+                case "bushes" -> {
+                    Block[] kinds = {Blocks.FLOWERING_AZALEA_LEAVES, Blocks.AZALEA_LEAVES, Blocks.OAK_LEAVES};
+                    for (int i = 0, n = 1 + area / 14; i < n; i++) {
+                        BlockPos at = take(spots);
+                        if (at == null) break;
+                        put(level, at, kinds[rng.nextInt(kinds.length)].defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
+                    }
+                }
+                case "pond" -> pond(level, c, sh, spots, rng);
+                case "lanterns", "soul_lanterns" -> {
+                    boolean soul = word.startsWith("soul");
+                    for (int i = 0, n = 2 + rng.nextInt(2); i < n; i++) {
+                        BlockPos at = take(spots);
+                        if (at == null) break;
+                        put(level, at, (soul ? Blocks.NETHER_BRICK_FENCE : Blocks.OAK_FENCE).defaultBlockState());
+                        put(level, at.above(), (soul ? Blocks.SOUL_LANTERN : Blocks.LANTERN).defaultBlockState().setValue(LanternBlock.HANGING, false));
+                    }
+                }
+                case "ruins" -> {
+                    for (int i = 0, n = 2 + rng.nextInt(3); i < n; i++) {
+                        BlockPos at = take(spots);
+                        if (at == null) break;
+                        int h = 1 + rng.nextInt(3);
+                        for (int y = 0; y < h; y++) {
+                            if (!level.getBlockState(at.above(y)).isAir()) break;
+                            put(level, at.above(y), RUIN[rng.nextInt(RUIN.length)].defaultBlockState());
+                        }
+                        if (rng.nextBoolean() && level.getBlockState(at.above(h)).isAir()) put(level, at.above(h), Blocks.STONE_BRICK_SLAB.defaultBlockState());
+                    }
+                }
+                case "crystals" -> {
+                    Block[] buds = {Blocks.AMETHYST_CLUSTER, Blocks.AMETHYST_CLUSTER, Blocks.LARGE_AMETHYST_BUD, Blocks.MEDIUM_AMETHYST_BUD};
+                    for (int i = 0, n = 3 + area / 9; i < n; i++) {
+                        BlockPos at = take(spots);
+                        if (at == null) break;
+                        int h = rng.nextInt(3);                       // 0: a cluster on the ground; 1-2: on a pillar
+                        for (int y = 0; y < h; y++) put(level, at.above(y), (rng.nextInt(4) == 0 ? Blocks.BUDDING_AMETHYST : Blocks.AMETHYST_BLOCK).defaultBlockState());
+                        if (level.getBlockState(at.above(h)).isAir()) put(level, at.above(h), buds[rng.nextInt(buds.length)].defaultBlockState());
+                    }
+                }
+                case "hay" -> stack(level, spots, rng, 2 + rng.nextInt(2), Blocks.HAY_BLOCK.defaultBlockState(), true);
+                case "pumpkins" -> {
+                    for (int i = 0, n = 2 + rng.nextInt(3); i < n; i++) {
+                        BlockPos at = take(spots);
+                        if (at == null) break;
+                        put(level, at, (rng.nextInt(3) == 0 ? Blocks.MELON : Blocks.PUMPKIN).defaultBlockState());
+                    }
+                }
+                case "barrels" -> {
+                    Block[] props = {Blocks.BARREL, Blocks.BARREL, Blocks.COMPOSTER, Blocks.CAULDRON};
+                    for (int i = 0, n = 2 + rng.nextInt(2); i < n; i++) {
+                        BlockPos at = take(spots);
+                        if (at == null) break;
+                        BlockState st = props[rng.nextInt(props.length)].defaultBlockState();
+                        if (st.hasProperty(net.minecraft.world.level.block.BarrelBlock.FACING)) st = st.setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.UP);
+                        put(level, at, st);
+                    }
+                }
+                case "cake" -> {
+                    BlockPos at = take(spots);
+                    if (at != null) {
+                        put(level, at, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.UP));
+                        put(level, at.above(), Blocks.CAKE.defaultBlockState());
+                    }
+                }
+                case "cobwebs" -> {
+                    for (int i = 0, n = 3 + area / 40; i < n; i++) {
+                        BlockPos at = take(spots);
+                        if (at == null) break;
+                        put(level, at, Blocks.COBWEB.defaultBlockState());
+                    }
+                }
+                case "bones" -> {
+                    Direction.Axis[] axes = Direction.Axis.values();
+                    for (int i = 0, n = 3 + area / 25 + rng.nextInt(3); i < n; i++) {
+                        BlockPos at = take(spots);
+                        if (at == null) break;
+                        put(level, at, Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axes[rng.nextInt(axes.length)]));
+                    }
+                }
+                case "torches" -> {
+                    for (int i = 0, n = 2 + rng.nextInt(2); i < n; i++) {
+                        BlockPos at = take(spots);
+                        if (at == null) break;
+                        put(level, at, Blocks.TORCH.defaultBlockState());
+                    }
+                }
+                case "targets" -> {
+                    for (int i = 0, n = 1 + rng.nextInt(2); i < n; i++) {
+                        BlockPos at = take(spots);
+                        if (at == null) break;
+                        put(level, at, Blocks.HAY_BLOCK.defaultBlockState());
+                        put(level, at.above(), Blocks.TARGET.defaultBlockState());
+                    }
+                }
+                case "carpets" -> {
+                    for (int i = 0, n = 4 + area / 12; i < n; i++) {
+                        BlockPos at = take(spots);
+                        if (at == null) break;
+                        put(level, at, CARPETS[rng.nextInt(CARPETS.length)].defaultBlockState());
+                    }
+                }
+                case "paint" -> {
+                    for (int i = 0, n = 3 + rng.nextInt(2); i < n; i++) {
+                        BlockPos at = take(spots);
+                        if (at == null) break;
+                        put(level, at, PAINT[rng.nextInt(PAINT.length)].defaultBlockState());
+                    }
+                }
+                case "roots", "dripstone" -> underside(level, c, sh, rng, word.equals("dripstone"));
+                default -> Nightblock.LOG.warn("Nightblock: islands.json decor \"{}\" on {} is not a word I know", word, d.name);
+            }
+        }
+    }
+
+    private static BlockPos take(List<BlockPos> spots) {
+        return spots.isEmpty() ? null : spots.remove(0);
+    }
+
+    private static void put(ServerLevel level, BlockPos at, BlockState st) {
+        level.setBlock(at, st, 2);
+    }
+
+    private static void stack(ServerLevel level, List<BlockPos> spots, Random rng, int n, BlockState st, boolean pile) {
+        for (int i = 0; i < n; i++) {
+            BlockPos at = take(spots);
+            if (at == null) return;
+            put(level, at, st);
+            if (pile && rng.nextInt(3) == 0) put(level, at.above(), st);
+        }
+    }
+
+    /** A small pool sunk into the ground where it is thick enough and walled in on all four sides. */
+    private static void pond(ServerLevel level, BlockPos c, IslandShape sh, List<BlockPos> spots, Random rng) {
+        BlockPos first = null;
+        for (BlockPos at : spots) {
+            if (holdsWater(level, c, sh, at.getX() - c.getX(), at.getZ() - c.getZ())) {
+                first = at;
+                break;
+            }
+        }
+        if (first == null) return;
+        List<BlockPos> water = new ArrayList<>();
+        water.add(first);
+        int want = 1 + rng.nextInt(3);
+        for (Direction dir : new Direction[]{Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.NORTH}) {
+            if (water.size() >= want) break;
+            BlockPos next = first.relative(dir);
+            if (spots.contains(next) && holdsWater(level, c, sh, next.getX() - c.getX(), next.getZ() - c.getZ())) water.add(next);
+        }
+        for (BlockPos at : water) {
+            spots.remove(at);
+            level.setBlock(at.below(), Blocks.WATER.defaultBlockState(), 2);
+        }
+        if (rng.nextBoolean()) level.setBlock(water.get(rng.nextInt(water.size())), Blocks.LILY_PAD.defaultBlockState(), 2);
+        // The cells around a pond stay free of decoration that would be pushed into it.
+    }
+
+    private static boolean holdsWater(ServerLevel level, BlockPos c, IslandShape sh, int dx, int dz) {
+        if (!sh.has(dx, dz) || sh.depth(dx, dz) + sh.top(dx, dz) < 2) return false;
+        int lift = sh.top(dx, dz);
+        for (int[] n : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            if (!sh.has(dx + n[0], dz + n[1]) || sh.top(dx + n[0], dz + n[1]) < lift) return false;
+        }
+        return true;
+    }
+
+    /** Things hanging under the island: roots under earth, dripstone under rock. */
+    private static void underside(ServerLevel level, BlockPos c, IslandShape sh, Random rng, boolean stone) {
+        for (int dx = -sh.ext; dx <= sh.ext; dx++) {
+            for (int dz = -sh.ext; dz <= sh.ext; dz++) {
+                if (!sh.has(dx, dz) || rng.nextInt(100) >= (stone ? 22 : 28)) continue;
+                BlockPos under = c.offset(dx, -sh.depth(dx, dz), dz);
+                if (!level.getBlockState(under).isAir() || level.getBlockState(under.above()).isAir()) continue;
+                if (!stone) {
+                    put(level, under, Blocks.HANGING_ROOTS.defaultBlockState());
+                    continue;
+                }
+                BlockState tip = Blocks.POINTED_DRIPSTONE.defaultBlockState().setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.DOWN);
+                if (rng.nextInt(3) == 0 && level.getBlockState(under.below()).isAir()) {
+                    level.setBlock(under, tip.setValue(PointedDripstoneBlock.THICKNESS, DripstoneThickness.FRUSTUM), 18);
+                    level.setBlock(under.below(), tip.setValue(PointedDripstoneBlock.THICKNESS, DripstoneThickness.TIP), 18);
+                } else {
+                    level.setBlock(under, tip.setValue(PointedDripstoneBlock.THICKNESS, DripstoneThickness.TIP), 18);
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ stepping stones
+
+    /** A few small rocks between home and the island: somewhere to aim a bridge at. Returns the top block of each. */
+    static List<BlockPos> stones(ServerLevel level, BlockPos home, BlockPos c, int reach, IslandDef d, Random rng) {
+        List<BlockPos> out = new ArrayList<>();
+        double dx = c.getX() - home.getX(), dz = c.getZ() - home.getZ();
+        double len = Math.sqrt(dx * dx + dz * dz);
+        // The stretch to bridge: from a little off the home block to a little short of the island's edge.
+        double from = 5, to = len - reach - 2;
+        if (to - from < 2) return out;
+        Block top = block(d.topBlock, Blocks.GRASS_BLOCK), core = block(d.coreBlock, Blocks.STONE);
+        if (top.defaultBlockState().is(BlockTags.BEACON_BASE_BLOCKS)) top = block(d.fillBlock, Blocks.STONE); // no gold lying about
+        int count = to - from > 14 ? 3 : to - from > 6 ? 2 : 1;
+        for (int i = 0; i < count; i++) {
+            double t = (from + (to - from) * (i + 0.5) / count + (rng.nextDouble() - 0.5) * 1.5) / len;
+            double side = (rng.nextDouble() - 0.5) * 5;
+            int x = home.getX() + (int) Math.round(dx * t - dz / len * side), z = home.getZ() + (int) Math.round(dz * t + dx / len * side);
+            int y = home.getY() + (int) Math.round((c.getY() - home.getY()) * t) - rng.nextInt(2);
+            BlockPos at = new BlockPos(x, y, z);
+            if (Math.sqrt(at.distSqr(home)) < 4 || !empty(level, at)) continue;
+            level.setBlock(at, top.defaultBlockState(), 2);
+            level.setBlock(at.below(), core.defaultBlockState(), 2);
+            out.add(at);
+            Direction dir = Direction.Plane.HORIZONTAL.getRandomDirection(net.minecraft.util.RandomSource.create(rng.nextLong()));
+            if (rng.nextInt(3) != 0) {
+                level.setBlock(at.relative(dir), top.defaultBlockState(), 2);
+                out.add(at.relative(dir));
+            }
+            if (rng.nextInt(3) == 0) {
+                level.setBlock(at.relative(dir.getClockWise()), top.defaultBlockState(), 2);
+                out.add(at.relative(dir.getClockWise()));
+            }
+        }
+        return out;
+    }
+
+    private static boolean empty(ServerLevel level, BlockPos at) {
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-2, -2, -2), at.offset(2, 3, 2))) if (!level.getBlockState(p).isAir()) return false;
+        return true;
+    }
+
+    // ------------------------------------------------------------------ animals and other creatures
+
+    /** Puts creatures on the island (they stay: no despawning). Returns the ones that appeared. */
+    static List<Mob> creatures(ServerLevel level, BlockPos c, IslandShape sh, List<String> ids, Random rng) {
+        List<Mob> out = new ArrayList<>();
+        if (ids == null || ids.isEmpty()) return out;
+        List<BlockPos> spots = standable(level, c, sh, rng);
+        if (spots.isEmpty()) return out;
+        int i = 0;
+        for (String id : ids) {
+            ResourceLocation rl = ResourceLocation.tryParse(id == null ? "" : id);
+            EntityType<?> type = rl != null && ForgeRegistries.ENTITY_TYPES.containsKey(rl) ? ForgeRegistries.ENTITY_TYPES.getValue(rl) : null;
+            Entity e = type == null ? null : type.create(level);
+            if (!(e instanceof Mob mob)) {
+                if (e != null) e.discard();
+                continue;
+            }
+            BlockPos at = spots.get(i++ % spots.size());
+            mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, rng.nextFloat() * 360F, 0);
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), net.minecraft.world.entity.MobSpawnType.EVENT, null, null);
+            mob.setPersistenceRequired();
+            level.addFreshEntity(mob);
+            out.add(mob);
+        }
+        return out;
+    }
+}

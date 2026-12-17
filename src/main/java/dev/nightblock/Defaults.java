@@ -240,19 +240,44 @@ final class Defaults {
     }
 
     /** One island after each of these nights, further out each time: something to build towards. */
+    static LinkedHashMap<String, Integer> islandPicks() {
+        LinkedHashMap<String, Integer> m = new LinkedHashMap<>();
+        m.put("shop", 4);
+        m.put("feature", 2);
+        return m;
+    }
+
+    static List<Integer> islandNights() {
+        return new ArrayList<>(List.of(1, 2, 3, 5, 7, 9));
+    }
+
+    /** Sets what makes a design one of several: its pool, its outline and its decoration. */
+    private static NbConfig.IslandDef look(NbConfig.IslandDef d, String pool, String shape, String... decor) {
+        d.pool = pool;
+        d.shape = shape;
+        d.decor.addAll(List.of(decor));
+        return d;
+    }
+
+    /**
+     * Thirteen designs besides Star Isle; a run gets six of them (settings "islandPicks": four shops, two others).
+     * For pool islands "afterNight" is only a hint of how early they tend to come, and the guns and machines listed
+     * are dealt out afresh each run: together the shop designs must name every machine and every gun for sale.
+     */
     static List<NbConfig.IslandDef> islands() {
         List<NbConfig.IslandDef> l = new ArrayList<>();
-        // Star Isle drifts in at the start of every run, close by: the star stands, where shards buy permanent upgrades.
-        NbConfig.IslandDef d = island("Star Isle", "Spend your stars on upgrades that last forever.", 0, 11, 0, 4,
-                "minecraft:calcite", "minecraft:smooth_basalt", "minecraft:yellow_wool", "");
+        // Star Isle drifts in at the start of every run, close by: the star stands, where stars buy permanent upgrades.
+        NbConfig.IslandDef d = look(island("Star Isle", "Spend your stars on upgrades that last forever.", 0, 11, 0, 4,
+                "minecraft:calcite", "minecraft:smooth_basalt", "minecraft:yellow_wool", ""), "", "rugged", "crystals", "lanterns");
         d.stall = false;
         for (String id : new String[]{"fortune", "vitality", "second_wind", "head_start", "provisions", "armorer", "lucky"}) {
             d.machines.add("nightblock:relic_" + id);
         }
         l.add(d);
 
-        d = island("Orchard Isle", "Seeds, saplings and food for the farm.", 1, 14, 1, 3,
-                "minecraft:grass_block", "minecraft:dirt", "minecraft:lime_wool", "minecraft:oak");
+        // ------------------------------------------------------------ shops (four a run)
+        d = look(island("Orchard Isle", "Seeds, saplings and food for the farm.", 1, 14, 1, 3,
+                "minecraft:grass_block", "minecraft:dirt", "minecraft:lime_wool", "minecraft:oak"), "shop", "rugged", "flowers", "bushes", "roots");
         d.shop.add(sale("Oak Saplings", "Two saplings.", "minecraft:oak_sapling", 2, 3, 1));
         d.shop.add(sale("Wheat Seeds", "Eight seeds.", "minecraft:wheat_seeds", 8, 2, 1));
         d.shop.add(sale("Bone Meal", "Eight bone meal, to grow things fast.", "minecraft:bone_meal", 8, 3, 1));
@@ -269,8 +294,27 @@ final class Defaults {
         d.machines.add("nightblock:perk_swift");
         l.add(d);
 
-        d = island("Mason's Rock", "Building blocks: bricks, glass, lights and ladders.", 2, 18, 3, 3,
-                "minecraft:stone_bricks", "minecraft:cobblestone", "minecraft:orange_wool", "");
+        d = look(island("Baker's Bluff", "Bread, pies and cake, fresh from the oven.", 1, 14, 0, 3,
+                "minecraft:grass_block", "minecraft:dirt", "minecraft:pink_wool", ""), "shop", "twin", "cake", "hay", "pumpkins", "flowers");
+        d.shop.add(sale("Bread", "Six loaves.", "minecraft:bread", 6, 2, 1));
+        d.shop.add(sale("Cookies", "Twelve cookies.", "minecraft:cookie", 12, 3, 1));
+        d.shop.add(sale("Pumpkin Pie", "Four pies.", "minecraft:pumpkin_pie", 4, 4, 1));
+        d.shop.add(sale("Cake", "Put it down and share it.", "minecraft:cake", 1, 5, 1));
+        d.shop.add(sale("Steak", "Four, cooked.", "minecraft:cooked_beef", 4, 5, 1));
+        d.shop.add(sale("Honey Bottles", "Two. Honey cures poison.", "minecraft:honey_bottle", 2, 4, 1));
+        d.shop.add(sale("Milk", "Washes off every potion effect, good and bad.", "minecraft:milk_bucket", 1, 4, 1));
+        d.shop.add(sale("Sweet Berries", "Eight, to eat or to plant.", "minecraft:sweet_berries", 8, 2, 1));
+        d.chestLoot.add(loot("minecraft:emerald", 6, 10, 1));
+        d.chestLoot.add(loot("minecraft:cookie", 8, 12, 1));
+        d.chestLoot.add(loot("minecraft:wheat", 6, 10, 1));
+        d.guns.add("m1911");
+        d.guns.add("mp5");
+        d.machines.add("nightblock:perk_vigor");
+        d.machines.add("nightblock:perk_scavenger");
+        l.add(d);
+
+        d = look(island("Mason's Rock", "Building blocks: bricks, glass, lights and ladders.", 2, 18, 3, 3,
+                "minecraft:stone_bricks", "minecraft:cobblestone", "minecraft:orange_wool", ""), "shop", "tiered", "ruins", "lanterns", "dripstone");
         d.shop.add(sale("Stone Bricks", "Thirty-two bricks.", "minecraft:stone_bricks", 32, 4, 1));
         d.shop.add(sale("Glass", "Sixteen panes of glass block.", "minecraft:glass", 16, 4, 1));
         d.shop.add(sale("Lanterns", "Four lanterns.", "minecraft:lantern", 4, 4, 1));
@@ -287,8 +331,47 @@ final class Defaults {
         d.machines.add("nightblock:perk_second_wind");
         l.add(d);
 
-        d = island("Smithy Crag", "Armour and tools.", 4, 22, 0, 3,
-                "minecraft:andesite", "minecraft:stone", "minecraft:gray_wool", "");
+        d = look(island("Fletcher's Roost", "Bows, arrows and a spyglass.", 2, 18, 2, 3,
+                "minecraft:podzol", "minecraft:dirt", "minecraft:brown_wool", "minecraft:spruce"), "shop", "crescent", "targets", "hay", "bushes");
+        d.shop.add(sale("Bow", "", "minecraft:bow", 1, 8, 1));
+        d.shop.add(sale("Arrows", "Sixteen arrows.", "minecraft:arrow", 16, 4, 1));
+        d.shop.add(sale("Crossbow", "", "minecraft:crossbow", 1, 12, 1));
+        d.shop.add(sale("Spectral Arrows", "Eight. What they hit glows through walls.", "minecraft:spectral_arrow", 8, 6, 1));
+        d.shop.add(sale("Spyglass", "Look at the far islands.", "minecraft:spyglass", 1, 6, 1));
+        d.shop.add(sale("Fishing Rod", "", "minecraft:fishing_rod", 1, 5, 1));
+        d.shop.add(sale("Leads", "Two, to walk animals home.", "minecraft:lead", 2, 4, 1));
+        d.chestLoot.add(loot("minecraft:emerald", 8, 12, 1));
+        d.chestLoot.add(loot("minecraft:arrow", 16, 24, 1));
+        d.chestLoot.add(loot("minecraft:feather", 4, 8, 1));
+        d.guns.add("uzi");
+        d.guns.add("sks");
+        d.machines.add("nightblock:perk_deadeye");
+        d.machines.add("nightblock:perk_swift");
+        l.add(d);
+
+        d = look(island("Painter's Isle", "Dyes, colours and pictures for the house.", 3, 22, 1, 4,
+                "minecraft:grass_block", "minecraft:dirt", "minecraft:magenta_wool", ""), "shop", "long", "carpets", "paint", "flowers", "bushes", "lanterns");
+        d.shop.add(sale("Red Dye", "Eight.", "minecraft:red_dye", 8, 2, 1));
+        d.shop.add(sale("Yellow Dye", "Eight.", "minecraft:yellow_dye", 8, 2, 1));
+        d.shop.add(sale("Blue Dye", "Eight.", "minecraft:blue_dye", 8, 2, 1));
+        d.shop.add(sale("Pink Dye", "Eight.", "minecraft:pink_dye", 8, 2, 1));
+        d.shop.add(sale("White Dye", "Eight.", "minecraft:white_dye", 8, 2, 1));
+        d.shop.add(sale("White Terracotta", "Sixteen blocks, ready to dye.", "minecraft:white_terracotta", 16, 3, 1));
+        d.shop.add(sale("Paintings", "Four.", "minecraft:painting", 4, 3, 1));
+        d.shop.add(sale("Flower Pots", "Four.", "minecraft:flower_pot", 4, 2, 1));
+        d.shop.add(sale("Candles", "Four.", "minecraft:candle", 4, 3, 1));
+        d.chestLoot.add(loot("minecraft:emerald", 8, 12, 1));
+        d.chestLoot.add(loot("minecraft:orange_dye", 4, 8, 1));
+        d.chestLoot.add(loot("minecraft:lime_dye", 4, 8, 1));
+        d.chestLoot.add(loot("minecraft:painting", 2, 2, 1));
+        d.guns.add("m870");
+        d.guns.add("vector");
+        d.machines.add("nightblock:perk_ironskin");
+        d.machines.add("nightblock:upgrade_ember");
+        l.add(d);
+
+        d = look(island("Smithy Crag", "Armour and tools.", 4, 22, 0, 3,
+                "minecraft:andesite", "minecraft:stone", "minecraft:gray_wool", ""), "shop", "crescent", "barrels", "lanterns", "dripstone");
         d.coreBlock = "minecraft:deepslate";
         d.shop.add(sale("Iron Helmet", "", "minecraft:iron_helmet", 1, 12, 1));
         d.shop.add(sale("Iron Chestplate", "", "minecraft:iron_chestplate", 1, 20, 1));
@@ -306,8 +389,8 @@ final class Defaults {
         d.machines.add("nightblock:upgrade_stockpile");
         l.add(d);
 
-        d = island("Brewer's Perch", "Potions: healing, strength, speed.", 6, 26, 4, 3,
-                "minecraft:moss_block", "minecraft:dirt", "minecraft:purple_wool", "minecraft:azalea_tree");
+        d = look(island("Brewer's Perch", "Potions: healing, strength, speed.", 5, 26, 4, 3,
+                "minecraft:moss_block", "minecraft:dirt", "minecraft:purple_wool", "minecraft:azalea_tree"), "shop", "twin", "flowers", "pond", "roots");
         d.shop.add(potion("Healing Splash", "Throw it at your feet, or at a friend.", "minecraft:splash_potion", "minecraft:strong_healing", 10));
         d.shop.add(potion("Regeneration", "", "minecraft:potion", "minecraft:long_regeneration", 12));
         d.shop.add(potion("Strength", "Hit harder for 8 minutes.", "minecraft:potion", "minecraft:long_strength", 14));
@@ -321,8 +404,8 @@ final class Defaults {
         d.machines.add("nightblock:upgrade_ember");
         l.add(d);
 
-        d = island("Gilded Isle", "Gold, diamonds and things that save your life.", 9, 30, 2, 4,
-                "minecraft:gold_block", "minecraft:sandstone", "minecraft:yellow_wool", "");
+        d = look(island("Gilded Isle", "Gold, diamonds and things that save your life.", 7, 30, 2, 4,
+                "minecraft:gold_block", "minecraft:sandstone", "minecraft:yellow_wool", ""), "shop", "long", "lanterns", "torches");
         d.coreBlock = "minecraft:smooth_sandstone";
         d.shop.add(sale("Golden Apples", "Two.", "minecraft:golden_apple", 2, 20, 1));
         d.shop.add(sale("Enchanted Golden Apple", "", "minecraft:enchanted_golden_apple", 1, 60, 1));
@@ -336,11 +419,63 @@ final class Defaults {
         d.guns.add("m249");
         d.machines.add("nightblock:upgrade_tempest");
         l.add(d);
+
+        // ------------------------------------------------------------ islands that are not shops (two a run)
+        d = look(island("Meadow Isle", "A wide meadow. Whatever walks off it turns up at home.", 2, 18, -1, 5,
+                "minecraft:grass_block", "minecraft:dirt", "minecraft:white_wool", "minecraft:oak"), "feature", "long", "flowers", "hay", "pond", "bushes", "roots");
+        d.stall = false;
+        for (String id : new String[]{"cow", "cow", "sheep", "sheep", "chicken", "chicken", "pig"}) d.animals.add("minecraft:" + id);
+        d.chestLoot.add(loot("minecraft:wheat", 12, 16, 1));
+        d.chestLoot.add(loot("minecraft:lead", 2, 2, 1));
+        d.chestLoot.add(loot("minecraft:shears", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:bucket", 1, 1, 1));
+        l.add(d);
+
+        d = look(island("Lost Islet", "A speck of rock, high up, with a chest on it.", 3, 22, 6, 2,
+                "minecraft:moss_block", "minecraft:dirt", "minecraft:white_wool", ""), "feature", "round", "lanterns", "roots");
+        d.stall = false;
+        d.chestLoot.add(loot("minecraft:emerald", 25, 35, 1));
+        d.chestLoot.add(loot("minecraft:diamond", 2, 3, 1));
+        d.chestLoot.add(loot("minecraft:golden_apple", 1, 2, 1));
+        d.chestLoot.add(loot("minecraft:ender_pearl", 2, 2, 1));
+        l.add(d);
+
+        d = look(island("Miner's Tooth", "A crag full of ore. Bring a pickaxe.", 3, 22, -2, 4,
+                "minecraft:stone", "minecraft:stone", "minecraft:white_wool", ""), "feature", "rugged", "torches", "barrels", "ruins", "dripstone");
+        d.stall = false;
+        d.coreBlock = "minecraft:deepslate";
+        for (String id : new String[]{"coal_ore", "coal_ore", "coal_ore", "coal_ore", "iron_ore", "iron_ore", "iron_ore", "copper_ore", "copper_ore",
+                "gold_ore", "lapis_ore", "redstone_ore", "emerald_ore", "diamond_ore"}) d.ores.add("minecraft:" + id);
+        d.chestLoot.add(loot("minecraft:iron_pickaxe", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:torch", 16, 16, 1));
+        d.chestLoot.add(loot("minecraft:coal", 8, 12, 1));
+        l.add(d);
+
+        d = look(island("Crystal Garden", "Purple crystals that chime when you walk on them.", 4, 26, 3, 3,
+                "minecraft:calcite", "minecraft:smooth_basalt", "minecraft:white_wool", ""), "feature", "tiered", "crystals", "crystals", "lanterns");
+        d.stall = false;
+        d.coreBlock = "minecraft:amethyst_block";
+        d.chestLoot.add(loot("minecraft:amethyst_shard", 8, 12, 1));
+        d.chestLoot.add(loot("minecraft:emerald", 10, 15, 1));
+        d.chestLoot.add(loot("minecraft:spyglass", 1, 1, 1));
+        l.add(d);
+
+        d = look(island("The Hollow", "A dark rock where monsters sleep through the day. Clear it out for its treasure.", 5, 26, -3, 4,
+                "minecraft:soul_soil", "minecraft:blackstone", "minecraft:white_wool", ""), "feature", "crescent", "cobwebs", "bones", "soul_lanterns", "dripstone");
+        d.stall = false;
+        d.coreBlock = "minecraft:basalt";
+        for (String id : new String[]{"minecraft:husk", "minecraft:husk", "minecraft:husk", "nightblock:brute"}) d.guards.add(id);
+        d.guardExtraNights = 3;
+        d.chestLoot.add(loot("minecraft:emerald", 30, 45, 1));
+        d.chestLoot.add(loot("minecraft:diamond", 2, 3, 1));
+        d.chestLoot.add(loot("minecraft:golden_apple", 2, 2, 1));
+        d.chestLoot.add(loot("minecraft:experience_bottle", 8, 8, 1));
+        l.add(d);
         return l;
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 7;
+    static final int CONFIG_VERSION = 8;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 4;

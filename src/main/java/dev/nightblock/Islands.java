@@ -14,54 +14,120 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
- * Sky islands: after some nights a small island drifts in at a distance, further out each time, with a market stall
- * (things the bench does not sell) and a one-time chest. Reaching it means building out to it.
- * The list is islands.json; which islands this run already has is in GameState.
+ * Sky islands: after some nights an island drifts in at a distance, further out each time. Most have a market stall
+ * (things the bench does not sell), gun boards and machines; some are something else: a pasture, an ore outcrop, a
+ * treasure islet, a monsters' nest. Reaching one means building out to it.
+ * islands.json holds the designs; IslandPlan decides which of them a run gets and what stands on them; IslandShape
+ * and IslandDecor make each one look different. Which islands this run already has is in GameState.
  */
 final class Islands {
     private Islands() {}
 
     static final String LABEL_TAG = "nightblock_island";
+    /** On the monsters guarding a nest island; their island's name is in their data under NEST_OF. */
+    static final String NEST_TAG = "nightblock_nest";
+    private static final String NEST_OF = "NbNest";
+    private static final int NEST_ASLEEP = 1, NEST_AWAKE = 2, NEST_CLEARED = 3;
     private static final String[] COMPASS = {"east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"};
 
-    /** After a night is survived: the next island whose night has come drifts in (one per night at most). */
+    static IslandPlan plan(ServerLevel level, GameState gs) {
+        return IslandPlan.of(level.getSeed(), gs.run);
+    }
+
+    /** After a night is survived: the islands whose night has come drift in (one from the run's plan per night at most). */
     static void afterNight(ServerLevel level, GameState gs) {
         if (!NbConfig.settings.skyIslands || !gs.isVoid) {
             Machines.deliverWithoutIsland(level, gs);
             return;
         }
         Machines.catchUp(level, gs);
-        // Night-0 islands (Star Isle) are always there, on top of the one island a night.
+        // Designs without a pool: night-0 ones (Star Isle) are always there, the others come one a night, in list order.
         for (IslandDef d : NbConfig.islands) {
-            if (d != null && d.name != null && d.afterNight <= 0 && !has(gs, d.name)) spawn(level, gs, d);
+            if (d != null && d.name != null && !IslandPlan.pooled(d) && d.afterNight <= 0 && !has(gs, d.name)) spawn(level, gs, d, -1);
         }
         for (IslandDef d : NbConfig.islands) {
-            if (d == null || d.name == null || d.afterNight <= 0 || d.afterNight > gs.round || has(gs, d.name)) continue;
-            spawn(level, gs, d);
-            return;
+            if (d == null || d.name == null || IslandPlan.pooled(d) || d.afterNight <= 0 || d.afterNight > gs.round || has(gs, d.name)) continue;
+            spawn(level, gs, d, -1);
+            break;
+        }
+        IslandPlan plan = plan(level, gs);
+        for (int i = 0; i < plan.order.size(); i++) {
+            IslandDef d = plan.order.get(i);
+            if (has(gs, d.name)) continue;
+            if (plan.night(i) <= gs.round) spawn(level, gs, plan.dressed(d), i);
+            break;
         }
     }
 
     /** For /nb island: brings in the next island now, whatever the night. */
     static boolean spawnNext(ServerLevel level, GameState gs) {
         for (IslandDef d : NbConfig.islands) {
-            if (d == null || d.name == null || has(gs, d.name)) continue;
-            spawn(level, gs, d);
+            if (d == null || d.name == null || IslandPlan.pooled(d) || has(gs, d.name)) continue;
+            spawn(level, gs, d, -1);
+            return true;
+        }
+        IslandPlan plan = plan(level, gs);
+        for (int i = 0; i < plan.order.size(); i++) {
+            IslandDef d = plan.order.get(i);
+            if (has(gs, d.name)) continue;
+            spawn(level, gs, plan.dressed(d), i);
             return true;
         }
         return false;
+    }
+
+    /** The islands whose night is exactly this one, as this run has them (for worlds where they cannot be built). */
+    static List<IslandDef> arriving(ServerLevel level, GameState gs) {
+        List<IslandDef> out = new ArrayList<>();
+        for (IslandDef d : NbConfig.islands) {
+            if (d != null && d.name != null && !IslandPlan.pooled(d) && d.afterNight > 0 && d.afterNight == gs.round) out.add(d);
+        }
+        IslandPlan plan = plan(level, gs);
+        for (int i = 0; i < plan.order.size(); i++) if (plan.night(i) == gs.round) out.add(plan.dressed(plan.order.get(i)));
+        return out;
+    }
+
+    /** For /nb islands: what this run's plan holds, one line per island. */
+    static List<String> describe(ServerLevel level, GameState gs) {
+        List<String> out = new ArrayList<>();
+        IslandPlan plan = plan(level, gs);
+        for (IslandDef d : NbConfig.islands) {
+            if (d != null && d.name != null && !IslandPlan.pooled(d)) out.add(line(gs, d, d.afterNight, d));
+        }
+        for (int i = 0; i < plan.order.size(); i++) out.add(line(gs, plan.order.get(i), plan.night(i), plan.dressed(plan.order.get(i))));
+        int designs = 0;
+        for (IslandDef d : NbConfig.islands) if (IslandPlan.pooled(d)) designs++;
+        out.add(plan.order.size() + " of " + designs + " pooled designs come this run"
+                + (NbConfig.settings.shuffleIslands ? "; guns and machines are dealt afresh each run." : "; each brings what islands.json lists."));
+        return out;
+    }
+
+    private static String line(GameState gs, IslandDef d, int night, IslandDef dressed) {
+        List<String> bits = new ArrayList<>();
+        if (dressed.guns != null && !dressed.guns.isEmpty()) bits.add("guns " + String.join(", ", dressed.guns));
+        if (dressed.machines != null && !dressed.machines.isEmpty()) {
+            List<String> m = new ArrayList<>();
+            for (String id : dressed.machines) m.add(id.replace("nightblock:", ""));
+            bits.add("machines " + String.join(", ", m));
+        }
+        if (d.animals != null && !d.animals.isEmpty()) bits.add(d.animals.size() + " animals");
+        if (d.guards != null && !d.guards.isEmpty()) bits.add("a nest");
+        if (d.ores != null && !d.ores.isEmpty()) bits.add("ores");
+        return (has(gs, d.name) ? "[here] " : "[night " + night + "] ") + d.name + (bits.isEmpty() ? "" : ": " + String.join("; ", bits));
     }
 
     private static boolean has(GameState gs, String name) {
@@ -74,28 +140,59 @@ final class Islands {
         return null;
     }
 
-    private static void spawn(ServerLevel level, GameState gs, IslandDef d) {
+    /** The design as this run has it (its guns and machines are this run's), or null. */
+    static IslandDef dressed(ServerLevel level, GameState gs, String name) {
+        IslandDef d = def(name);
+        return d == null ? null : plan(level, gs).dressed(d);
+    }
+
+    /** Where a machine is this run, for hints: "on Smithy Crag, which arrives after night 3." */
+    static String whereIs(String machine) {
+        for (IslandDef d : NbConfig.islands) {
+            if (d == null || IslandPlan.pooled(d) || d.machines == null) continue;
+            for (String m : d.machines) if (m != null && m.endsWith(machine)) return "on " + d.name + (d.afterNight > 0 ? ", which arrives after night " + d.afterNight + "." : ".");
+        }
+        IslandPlan plan = IslandPlan.current();
+        for (int i = 0; plan != null && i < plan.order.size(); i++) {
+            for (String m : plan.machines(plan.order.get(i))) {
+                if (m != null && m.endsWith(machine)) return "on " + plan.order.get(i).name + ", which arrives after night " + plan.night(i) + ".";
+            }
+        }
+        return "a machine on one of the sky islands.";
+    }
+
+    /** index: the island's place in the run's plan (it sets the distance), or -1 for a design without a pool. */
+    private static void spawn(ServerLevel level, GameState gs, IslandDef d, int index) {
+        NbConfig.Settings s = NbConfig.settings;
         BlockPos o = gs.origin;
+        Random rng = new Random(level.getSeed() * 31 + gs.run * 1_000_003L + d.name.hashCode());
         int r = Math.max(2, Math.min(6, d.radius));
+        IslandShape sh = IslandShape.make(d.shape, r, rng);
+        int reach = reach(sh);
         int k = gs.islands.size();
         // Spread around the home island: each island at the golden angle from the one before.
         double angle = Math.toRadians(gs.run * 53 + k * 137.5);
+        int want = index < 0 ? d.distance : s.islandFirstDistance + index * s.islandDistanceStep + rng.nextInt(3);
+        int height = index < 0 ? d.height : d.height + rng.nextInt(3) - 1;
         BlockPos c = null;
         for (int tries = 0; tries < 8 && c == null; tries++) {
-            int dist = Math.max(8, d.distance) + tries * 5;
-            BlockPos at = new BlockPos(o.getX() + (int) Math.round(Math.cos(angle) * dist), o.getY() + d.height,
+            int dist = Math.max(reach + 6, want) + tries * 5;
+            BlockPos at = new BlockPos(o.getX() + (int) Math.round(Math.cos(angle) * dist), o.getY() + height,
                     o.getZ() + (int) Math.round(Math.sin(angle) * dist));
-            if (clear(level, at, r)) c = at;
+            if (clear(level, at, reach, r)) c = at;
         }
         if (c == null) {
             Nightblock.LOG.warn("Nightblock: no room for sky island {}", d.name);
             return;
         }
-        build(level, c, r, d);
+        boolean nest = d.guards != null && !d.guards.isEmpty();
+        build(level, c, sh, d, rng, !nest);
         GameState.Island isl = new GameState.Island();
         isl.name = d.name;
         isl.center = c;
         isl.radius = r;
+        isl.reach = reach;
+        isl.nest = nest ? NEST_ASLEEP : 0;
         isl.stall = c.above();
         gs.islands.add(isl);
         gs.setDirty();
@@ -106,60 +203,52 @@ final class Islands {
             machines.add(0, stands + " star stands");
         }
         List<String> guns = GunBoards.build(level, gs, isl, d);
+        // Decoration goes on last, into whatever room the stall, the machines and the boards left.
+        IslandDecor.decorate(level, c, sh, d, rng);
+        int animals = IslandDecor.creatures(level, c, sh, d.animals, rng).size();
+        if (s.steppingStones) for (BlockPos stone : IslandDecor.stones(level, o, c, reach, d, rng)) isl.stones.add(stone.asLong());
 
         int dx = c.getX() - o.getX(), dz = c.getZ() - o.getZ();
         int octant = Math.floorMod((int) Math.round(Math.atan2(dz, dx) / (Math.PI / 4)), 8);
         int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
         Game.broadcast(level, d.name + " has drifted in, " + dist + " blocks to the " + COMPASS[octant] + ". " + d.desc
                 + (machines.isEmpty() ? "" : " Machines: " + String.join(", ", machines) + ".")
-                + (guns.isEmpty() ? "" : " Guns on the wall: " + String.join(", ", guns) + "."), ChatFormatting.AQUA);
+                + (guns.isEmpty() ? "" : " Guns on the wall: " + String.join(", ", guns) + ".")
+                + (animals > 0 ? " Animals live there." : "")
+                + (nest ? " Something is asleep on it." : ""), ChatFormatting.AQUA);
         Machines.placeBoxIfNone(level, gs);
         level.playSound(null, c, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 2.0F, 0.7F);
         level.sendParticles(ParticleTypes.CLOUD, c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 80, r, 1.5, r, 0.02);
     }
 
-    private static boolean clear(ServerLevel level, BlockPos c, int r) {
+    /** How far the island's ground reaches from its centre, in blocks. */
+    private static int reach(IslandShape sh) {
+        double far = sh.r;
+        for (int dx = -sh.ext; dx <= sh.ext; dx++)
+            for (int dz = -sh.ext; dz <= sh.ext; dz++)
+                if (sh.has(dx, dz)) far = Math.max(far, Math.sqrt(dx * dx + dz * dz));
+        return (int) Math.ceil(far);
+    }
+
+    private static boolean clear(ServerLevel level, BlockPos c, int reach, int r) {
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int dx = -r - 2; dx <= r + 2; dx++)
-            for (int dz = -r - 2; dz <= r + 2; dz++)
-                for (int dy = -r - 1; dy <= 6; dy++) {
+        for (int dx = -reach - 2; dx <= reach + 2; dx++)
+            for (int dz = -reach - 2; dz <= reach + 2; dz++)
+                for (int dy = -r - 5; dy <= 6; dy++) {
                     m.set(c.getX() + dx, c.getY() + dy, c.getZ() + dz);
                     if (!level.getBlockState(m).isAir()) return false;
                 }
         return true;
     }
 
-    private static void build(ServerLevel level, BlockPos c, int r, IslandDef d) {
-        Block top = block(d.topBlock, Blocks.GRASS_BLOCK), fill = block(d.fillBlock, Blocks.DIRT), core = block(d.coreBlock, Blocks.STONE);
-        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        // An upside-down cone: a round top, narrowing underneath.
-        for (int layer = 0; layer <= r; layer++) {
-            double rad = r + 0.5 - layer * 1.1;
-            if (rad < 0.5) rad = 0.5;
-            Block b = layer == 0 ? top : layer == 1 ? fill : core;
-            for (int dx = -r; dx <= r; dx++)
-                for (int dz = -r; dz <= r; dz++) {
-                    if (dx * dx + dz * dz > rad * rad) continue;
-                    m.set(c.getX() + dx, c.getY() - layer, c.getZ() + dz);
-                    level.setBlock(m, b.defaultBlockState(), 2);
-                }
-        }
+    private static void build(ServerLevel level, BlockPos c, IslandShape sh, IslandDef d, Random rng, boolean chest) {
+        IslandDecor.ground(level, c, sh, d, rng);
         // The stall: the counter, two posts and an awning.
         BlockPos s = c.above();
         if (d.stall) buildStall(level, s, d);
         else level.setBlock(c, Blocks.GLOWSTONE.defaultBlockState(), 2); // a light at the centre instead
 
-        if (d.chestLoot != null && !d.chestLoot.isEmpty()) {
-            BlockPos chest = c.offset(0, 1, 2);
-            level.setBlock(chest, Blocks.CHEST.defaultBlockState(), 3);
-            if (level.getBlockEntity(chest) instanceof ChestBlockEntity cb) {
-                int slot = 0;
-                for (Loot l : d.chestLoot) {
-                    ItemStack st = OneBlock.stack(l);
-                    if (!st.isEmpty() && slot < cb.getContainerSize()) cb.setItem(slot++ * 2, st);
-                }
-            }
-        }
+        if (chest) chest(level, c.offset(0, 1, 2), d);
         if (d.tree != null && !d.tree.isEmpty()) {
             ResourceLocation id = ResourceLocation.tryParse(d.tree);
             BlockPos at = c.offset(-2, 1, -2); // clear of the stall: a tree needs free space around its trunk
@@ -189,20 +278,27 @@ final class Islands {
         }
     }
 
+    private static void chest(ServerLevel level, BlockPos at, IslandDef d) {
+        if (d.chestLoot == null || d.chestLoot.isEmpty()) return;
+        level.setBlock(at, Blocks.CHEST.defaultBlockState(), 3);
+        if (level.getBlockEntity(at) instanceof ChestBlockEntity cb) {
+            int slot = 0;
+            for (Loot l : d.chestLoot) {
+                ItemStack st = OneBlock.stack(l);
+                if (!st.isEmpty() && slot * 2 < cb.getContainerSize()) cb.setItem(slot++ * 2, st);
+            }
+        }
+    }
+
     private static void buildStall(ServerLevel level, BlockPos s, IslandDef d) {
         level.setBlock(s, ModContent.MARKET_STALL.get().defaultBlockState(), 3);
-        Block post = Blocks.OAK_FENCE, awning = block(d.awningBlock, Blocks.RED_WOOL);
+        Block post = Blocks.OAK_FENCE, awning = IslandDecor.block(d.awningBlock, Blocks.RED_WOOL);
         for (int side : new int[]{-1, 1}) {
             level.setBlock(s.offset(side, 0, 0), post.defaultBlockState(), 3);
             level.setBlock(s.offset(side, 1, 0), post.defaultBlockState(), 3);
         }
         for (int dx = -1; dx <= 1; dx++) level.setBlock(s.offset(dx, 2, 0), awning.defaultBlockState(), 3);
         level.setBlock(s.offset(0, 1, 0), Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true), 3);
-    }
-
-    private static Block block(String id, Block def) {
-        ResourceLocation rl = id == null ? null : ResourceLocation.tryParse(id);
-        return rl != null && ForgeRegistries.BLOCKS.containsKey(rl) ? ForgeRegistries.BLOCKS.getValue(rl) : def;
     }
 
     /** A market stall was used: open its island's shop. */
@@ -219,17 +315,165 @@ final class Islands {
         Game.tell(p, "Nobody is minding this stall.", ChatFormatting.GRAY);
     }
 
+    // ------------------------------------------------------------------ nests
+
+    /** Twice a second: a nest wakes when someone sets foot on its island, and pays out when its monsters are gone. */
+    static void tick(ServerLevel level, GameState gs) {
+        if (level.getGameTime() % 10 != 0) return;
+        for (GameState.Island i : gs.islands) {
+            if (i.nest == NEST_ASLEEP) {
+                int reach = Math.max(i.radius, i.reach);
+                for (ServerPlayer p : level.players()) {
+                    if (!p.isAlive() || p.isSpectator()) continue;
+                    double dx = p.getX() - (i.center.getX() + 0.5), dz = p.getZ() - (i.center.getZ() + 0.5);
+                    if (dx * dx + dz * dz <= (reach + 0.5) * (reach + 0.5) && Math.abs(p.getY() - i.center.getY()) < 6) {
+                        wake(level, gs, i);
+                        break;
+                    }
+                }
+            } else if (i.nest == NEST_AWAKE) {
+                // Only judged while the island is loaded, or monsters in an unloaded chunk would count as gone.
+                if (level.getGameTime() < i.nestAt + 40 || !level.isPositionEntityTicking(i.center)) continue;
+                List<? extends Mob> left = level.getEntities(EntityTypeTest.forClass(Mob.class),
+                        m -> m.isAlive() && m.getTags().contains(NEST_TAG) && i.name.equals(m.getPersistentData().getString(NEST_OF)));
+                if (left.isEmpty()) cleared(level, gs, i);
+            }
+        }
+    }
+
+    private static void wake(ServerLevel level, GameState gs, GameState.Island i) {
+        IslandDef d = def(i.name);
+        List<String> ids = new ArrayList<>();
+        if (d != null && d.guards != null) {
+            ids.addAll(d.guards);
+            if (d.guardExtraNights > 0 && !d.guards.isEmpty()) for (int n = gs.round / d.guardExtraNights; n > 0; n--) ids.add(d.guards.get(0));
+        }
+        int n = 0;
+        List<BlockPos> spots = groundSpots(level, i);
+        Random rng = new Random(level.getGameTime());
+        java.util.Collections.shuffle(spots, rng);
+        for (String id : ids) {
+            ResourceLocation rl = ResourceLocation.tryParse(id == null ? "" : id);
+            EntityType<?> type = rl != null && net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.containsKey(rl)
+                    ? net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(rl) : null;
+            net.minecraft.world.entity.Entity e = type == null ? null : type.create(level);
+            if (!(e instanceof Mob mob)) {
+                if (e != null) e.discard();
+                continue;
+            }
+            BlockPos at = spots.isEmpty() ? i.center.above(2) : spots.get(n % spots.size());
+            mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, rng.nextFloat() * 360F, 0);
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), net.minecraft.world.entity.MobSpawnType.EVENT, null, null);
+            mob.setPersistenceRequired();
+            mob.addTag(NEST_TAG);
+            mob.getPersistentData().putString(NEST_OF, i.name);
+            level.addFreshEntity(mob);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, 12, 0.3, 0.6, 0.3, 0.01);
+            n++;
+        }
+        i.nest = NEST_AWAKE;
+        i.nestAt = level.getGameTime();
+        gs.setDirty();
+        if (n == 0) {
+            cleared(level, gs, i);
+            return;
+        }
+        Game.broadcast(level, i.name + " wakes up! Clear out its " + n + " monsters and its treasure is yours.", ChatFormatting.RED);
+        level.playSound(null, i.center, SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 2.5F, 0.6F);
+    }
+
+    private static void cleared(ServerLevel level, GameState gs, GameState.Island i) {
+        i.nest = NEST_CLEARED;
+        gs.setDirty();
+        IslandDef d = def(i.name);
+        BlockPos at = i.center.offset(0, 1, 2);
+        if (!level.getBlockState(at).canBeReplaced() || level.getBlockState(at.below()).isAir()) {
+            List<BlockPos> spots = groundSpots(level, i);
+            if (!spots.isEmpty()) at = spots.get(0);
+        }
+        if (d != null) chest(level, at, d);
+        Game.broadcast(level, i.name + " is quiet. Its treasure chest is waiting there.", ChatFormatting.GREEN);
+        level.playSound(null, i.center, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 2.0F, 1.0F);
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, 40, 1.5, 1.0, 1.5, 0.02);
+    }
+
+    /** Free standing room on an island as it is now: solid ground with two blocks of air above, nearest the middle first. */
+    private static List<BlockPos> groundSpots(ServerLevel level, GameState.Island i) {
+        List<BlockPos> out = new ArrayList<>();
+        int reach = Math.max(i.radius, i.reach);
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int dx = -reach; dx <= reach; dx++) {
+            for (int dz = -reach; dz <= reach; dz++) {
+                if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) continue;
+                for (int dy = 3; dy >= 0; dy--) {
+                    m.set(i.center.getX() + dx, i.center.getY() + dy, i.center.getZ() + dz);
+                    if (level.getBlockState(m).getCollisionShape(level, m).isEmpty()) continue;
+                    if (level.getBlockState(m.above()).isAir() && level.getBlockState(m.above(2)).isAir()
+                            && level.getBlockState(m).isCollisionShapeFullBlock(level, m)) out.add(m.above().immutable());
+                    break;
+                }
+            }
+        }
+        out.sort(java.util.Comparator.comparingDouble(p -> p.distSqr(i.center)));
+        return out;
+    }
+
+    /** For /nb debug isle: the island seen from above (one letter per column's highest block) and what it is made of. */
+    static List<String> map(ServerLevel level, GameState.Island i) {
+        List<String> out = new ArrayList<>();
+        int reach = Math.max(i.radius, i.reach) + 1;
+        java.util.TreeMap<String, Integer> count = new java.util.TreeMap<>();
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        int columns = 0;
+        for (int dz = -reach; dz <= reach; dz++) {
+            StringBuilder row = new StringBuilder();
+            for (int dx = -reach; dx <= reach; dx++) {
+                char ch = ' ';
+                boolean ground = false;
+                for (int dy = 9; dy >= -reach - 8; dy--) {
+                    m.set(i.center.getX() + dx, i.center.getY() + dy, i.center.getZ() + dz);
+                    net.minecraft.world.level.block.state.BlockState st = level.getBlockState(m);
+                    if (st.isAir()) continue;
+                    String id = String.valueOf(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(st.getBlock()));
+                    count.merge(id, 1, Integer::sum);
+                    if (ch != ' ') continue;
+                    int lift = dy;
+                    boolean own = id.startsWith("nightblock:");
+                    ch = own ? '#' : id.contains("leaves") || id.contains("log") ? 'T' : id.contains("chest") ? 'C' : id.contains("water") ? '~'
+                            : st.isCollisionShapeFullBlock(level, m) ? (lift <= 0 ? '.' : lift == 1 ? '1' : lift == 2 ? '2' : '^') : '*';
+                    ground = true;
+                }
+                if (ground) columns++;
+                row.append(ch);
+            }
+            out.add(row.toString());
+        }
+        out.add(0, i.name + " at " + i.center.toShortString() + ": radius " + i.radius + ", reach " + i.reach + ", " + columns + " columns, "
+                + i.stones.size() + " stepping stones, nest " + i.nest);
+        out.add(count.toString());
+        return out;
+    }
+
     /**
-     * True when (x, z) is on an island nobody is standing on: wave monsters do not appear there, since they could
-     * not reach anyone and the night would never end.
+     * True when (x, z) is on an island, or on one of its stepping stones, that nobody is standing on: wave monsters
+     * do not appear there, since they could not reach anyone and the night would never end.
      */
     static boolean idle(GameState gs, int x, int z, List<ServerPlayer> targets) {
         for (GameState.Island i : gs.islands) {
+            for (long packed : i.stones) {
+                if (BlockPos.getX(packed) != x || BlockPos.getZ(packed) != z) continue;
+                for (ServerPlayer p : targets) {
+                    double px = p.getX() - (x + 0.5), pz = p.getZ() - (z + 0.5);
+                    if (px * px + pz * pz <= 9) return false;
+                }
+                return true;
+            }
+            int reach = Math.max(i.radius, i.reach);
             int dx = x - i.center.getX(), dz = z - i.center.getZ();
-            if (dx * dx + dz * dz > (i.radius + 1) * (i.radius + 1)) continue;
+            if (dx * dx + dz * dz > (reach + 1) * (reach + 1)) continue;
             for (ServerPlayer p : targets) {
                 double px = p.getX() - (i.center.getX() + 0.5), pz = p.getZ() - (i.center.getZ() + 0.5);
-                if (px * px + pz * pz <= (i.radius + 3) * (i.radius + 3)) return false;
+                if (px * px + pz * pz <= (reach + 3) * (reach + 3)) return false;
             }
             return true;
         }

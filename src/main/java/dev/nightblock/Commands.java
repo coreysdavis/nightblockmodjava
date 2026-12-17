@@ -218,6 +218,12 @@ final class Commands {
                     if (!gs.initialized) return say(c, "No run yet.");
                     return say(c, Balloons.send(level, gs) ? "A supply balloon is on its way down." : "No weapon in weapons.json has a balloonShards price.");
                 }))
+                .then(literal("islands").requires(s -> s.hasPermission(2)).executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    if (!gs.initialized) return say(c, "No run yet.");
+                    return say(c, "This run's islands:\n" + String.join("\n", Islands.describe(level, gs)));
+                }))
                 .then(literal("island").requires(s -> s.hasPermission(2)).executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);
@@ -291,6 +297,11 @@ final class Commands {
                     return say(c, "slot " + slot + " now: " + st.getHoverName().getString() + " "
                             + (st.hasTag() ? String.valueOf(st.getTag().getCompound("display").get("Lore")) : ""));
                 }))))
+                .then(literal("isle").executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    for (GameState.Island i : GameState.get(level).islands) Nightblock.LOG.info("ISLE {}", String.join("\n", Islands.map(level, i)));
+                    return say(c, "Island maps are in the log.");
+                }))
                 .then(literal("boxodds").executes(c -> {
                     for (String line : Menus.mysteryOdds(100000)) say(c, line);
                     return 1;

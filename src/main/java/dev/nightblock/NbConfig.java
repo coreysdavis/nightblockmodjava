@@ -57,8 +57,36 @@ public final class NbConfig {
         public List<String> guns = new ArrayList<>();
         /** Machines built on the island, as block ids, e.g. nightblock:perk_vigor or nightblock:amplifier. */
         public List<String> machines = new ArrayList<>();
-        /** A chest waiting on the island for whoever gets there. */
+        /** A chest waiting on the island for whoever gets there (on a nest: it appears when the nest is cleared). */
         public List<Loot> chestLoot = new ArrayList<>();
+        /**
+         * Empty: the island always comes, after "afterNight", with exactly what is listed here. Otherwise the name of a
+         * pool: each run draws some designs from every pool (settings.json "islandPicks"), they arrive on the nights in
+         * "islandNights" (their "afterNight" only says which tend to come early), and with "shuffleIslands" their guns
+         * and machines are dealt out afresh: how many "guns" and "machines" an entry lists is how many it gets.
+         */
+        public String pool = "";
+        /** The outline: round, rugged, long, crescent, twin, tiered, or random. The core "radius" is always solid ground. */
+        public String shape = "rugged";
+        /**
+         * Decoration, by keyword: flowers, bushes, pond, lanterns, soul_lanterns, ruins, crystals, hay, pumpkins, barrels,
+         * cake, cobwebs, bones, torches, targets, carpets, paint (on top); roots, dripstone (hanging underneath).
+         */
+        public List<String> decor = new ArrayList<>();
+        /** Block ids scattered through the island's rock, e.g. minecraft:iron_ore. List one twice to make it twice as common. */
+        public List<String> ores = new ArrayList<>();
+        /** Entity ids that live on the island from the start, e.g. minecraft:cow. */
+        public List<String> animals = new ArrayList<>();
+        /**
+         * Makes the island a nest: these monsters appear when someone first sets foot on it, and the chest appears when
+         * they are all gone. One more of the first kind for every "guardExtraNights" nights survived (0: never more).
+         */
+        public List<String> guards = new ArrayList<>();
+        public int guardExtraNights = 3;
+    }
+
+    static IslandDef copy(IslandDef d) {
+        return GSON.fromJson(GSON.toJson(d), IslandDef.class);
     }
     /** Entity ids from other mods that the roster has already been offered (so removed ones stay removed). */
     public static java.util.Set<String> imported = new java.util.LinkedHashSet<>();
@@ -131,6 +159,17 @@ public final class NbConfig {
         public int balloonOffers = 3;
         /** Sky islands with market stalls drift in after some nights (islands.json). */
         public boolean skyIslands = true;
+        /** How many island designs of each pool (islands.json "pool") come in one run. A pool not named here comes whole. */
+        public LinkedHashMap<String, Integer> islandPicks = Defaults.islandPicks();
+        /** The nights after which the run's pool islands arrive, first to last (then every second night). */
+        public List<Integer> islandNights = Defaults.islandNights();
+        /** Deal the gun boards and machines out afresh each run (cheap guns still come first). Off: as islands.json lists them. */
+        public boolean shuffleIslands = true;
+        /** Pool islands: how far the first one is from the home block, and how much further each next one is. */
+        public int islandFirstDistance = 14;
+        public int islandDistanceStep = 4;
+        /** A few small rocks on the way to each island. */
+        public boolean steppingStones = true;
         /** Right-click with a block while aiming past an edge places it against the side of the block you stand on. */
         public boolean reachAroundPlacement = true;
         /** Animals and helpers that walk off the island are put back on it. */
@@ -416,6 +455,7 @@ public final class NbConfig {
         mobs = read("mobs.json", new TypeToken<List<MobEntry>>() {}.getType(), Defaults.mobs());
         weapons = read("weapons.json", new TypeToken<List<WeaponDef>>() {}.getType(), Defaults.weapons());
         shop = read("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), Defaults.shop());
+        boolean islandsExisted = Files.exists(dir().resolve("islands.json"));
         islands = read("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), Defaults.islands());
         imported = read("imported.json", new TypeToken<java.util.LinkedHashSet<String>>() {}.getType(), new java.util.LinkedHashSet<String>());
         if (settings.mobsVersion < Defaults.MOBS_VERSION) {
@@ -549,9 +589,23 @@ public final class NbConfig {
                 }
                 write("weapons.json", new TypeToken<List<WeaponDef>>() {}.getType(), weapons);
             }
+            if (settings.configVersion < 8 && islandsExisted) {
+                // 0.16.0: more island designs than a run shows, shapes, decoration, islands that are not shops.
+                // The old file is kept next to it in case it had been edited by hand.
+                try {
+                    Files.copy(dir().resolve("islands.json"), dir().resolve("islands-before-0.16.json"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                } catch (Exception e) {
+                    Nightblock.LOG.warn("Could not back up islands.json", e);
+                }
+                islands = Defaults.islands();
+                write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
+                Nightblock.LOG.info("Nightblock: islands.json updated to the 0.16.0 defaults (old file saved as islands-before-0.16.json)");
+            }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
         }
+        if (settings.islandPicks == null) settings.islandPicks = Defaults.islandPicks();
+        if (settings.islandNights == null) settings.islandNights = Defaults.islandNights();
         if (settings.metaUpgrades == null) settings.metaUpgrades = Defaults.metaUpgrades();
         if (settings.perks == null) settings.perks = Defaults.perks();
         if (phases.isEmpty()) phases = Defaults.phases();
