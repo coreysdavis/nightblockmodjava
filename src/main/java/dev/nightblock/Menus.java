@@ -10,6 +10,7 @@ import dev.nightblock.Profiles.Profile;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -173,6 +174,8 @@ public final class Menus {
                 });
             }
 
+            page.set(26, Gui.icon(Items.IRON_BARS, "Defences", "Sentry guns, guards, barricades and traps", "for when the horde gets too big to shoot."), Menus::defences);
+
             slot = 36;
             int night = gs.round + 1;
             for (WeaponDef def : NbConfig.weapons) {
@@ -265,7 +268,7 @@ public final class Menus {
 
     // ---------------------------------------------------------------- monster roster (host only)
 
-    private static final String[] ABILITIES = {"", "bomber", "wailer", "armored", "caller", "bile", "pounce"};
+    private static final String[] ABILITIES = {"", "bomber", "wailer", "armored", "caller", "bile", "pounce", "slam"};
     private static final int[] WEIGHTS = {1, 3, 5, 10, 20, 40, 60};
     private static final double[] HEALTHS = {0.05, 0.1, 0.25, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 8.0};
     private static final double[] DAMAGES = {0.5, 1.0, 1.5, 2.0, 3.0};
@@ -301,6 +304,7 @@ public final class Menus {
             case "caller" -> "Caller - raises minions until it dies";
             case "bile" -> "Bile - leaves a poison cloud when it dies";
             case "pounce" -> "Pounce - leaps at you from far away";
+            case "slam" -> "Slam - smashes the ground around it";
             default -> a;
         };
     }
@@ -336,18 +340,92 @@ public final class Menus {
     }
 
     /** Adds a wave entry for an entity type with careful defaults. Returns null when the id is not a known entity. */
-    public static MobEntry addMob(ResourceLocation id) {
+    public static MobEntry addMob(ServerLevel level, ResourceLocation id) {
         if (id == null || !ForgeRegistries.ENTITY_TYPES.containsKey(id)) return null;
-        MobEntry e = new MobEntry();
-        e.entity = id.toString();
-        e.name = ForgeRegistries.ENTITY_TYPES.getValue(id).getDescription().getString();
-        e.weight = 5;
-        e.minRound = 3;
-        e.special = true;
-        e.emeralds = 3;
+        MobEntry e = Balance.planFor(level, id);
+        if (e == null) {
+            // Not something the balancer would pick (passive, a prop...). Asked for by hand, so add it carefully anyway.
+            e = new MobEntry();
+            e.entity = id.toString();
+            e.name = ForgeRegistries.ENTITY_TYPES.getValue(id).getDescription().getString();
+            e.weight = 3;
+            e.minRound = 3;
+            e.special = true;
+            e.emeralds = 3;
+        }
         NbConfig.mobs.add(e);
         NbConfig.saveMobs();
+        if (NbConfig.imported.add(id.toString())) NbConfig.saveImported();
         return e;
+    }
+
+    // ---------------------------------------------------------------- defences
+
+    private static ItemStack shopIcon(NbConfig.ShopEntry e) {
+        ResourceLocation item = ResourceLocation.tryParse(e.summon == null || e.summon.isEmpty() ? e.item : e.icon);
+        if (e.summon != null && !e.summon.isEmpty()) {
+            ResourceLocation ent = ResourceLocation.tryParse(e.summon);
+            if (ent == null || !ForgeRegistries.ENTITY_TYPES.containsKey(ent)) return ItemStack.EMPTY;
+            return new ItemStack(item != null && ForgeRegistries.ITEMS.containsKey(item) ? ForgeRegistries.ITEMS.getValue(item) : Items.IRON_BLOCK);
+        }
+        if (item == null || !ForgeRegistries.ITEMS.containsKey(item)) return ItemStack.EMPTY;
+        ItemStack st = new ItemStack(ForgeRegistries.ITEMS.getValue(item), Math.max(1, e.count));
+        if (e.nbt != null && !e.nbt.isEmpty()) {
+            try {
+                st.setTag(net.minecraft.nbt.TagParser.parseTag(e.nbt));
+            } catch (Exception ignored) { }
+        }
+        return st;
+    }
+
+    public static void defences(ServerPlayer player) {
+        Gui.open(player, "Defences", 4, (page, p) -> {
+            GameState gs = GameState.get(p.server);
+            int night = gs.round + 1;
+            page.set(4, Gui.icon(Items.EMERALD, Game.emeralds(p) + " emeralds", "Things that fight, block or slow the horde for you."), null);
+            int slot = 9;
+            for (NbConfig.ShopEntry e : NbConfig.shop) {
+                if (e == null || slot >= 27) continue;
+                ItemStack stock = shopIcon(e);
+                if (stock.isEmpty()) continue;
+                boolean open = night >= e.minNight;
+                ItemStack icon = Gui.decorate(stock.copy(), e.name, e.desc, open ? "Cost: " + e.cost + " emeralds" : "Available from night " + e.minNight);
+                page.set(slot++, icon, pl -> {
+                    GameState g = GameState.get(pl.server);
+                    boolean helper = e.summon != null && !e.summon.isEmpty();
+                    ServerLevel level = pl.serverLevel();
+                    if (g.round + 1 < e.minNight) {
+                        Gui.click(pl, false);
+                        return;
+                    }
+                    if (helper && level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(net.minecraft.world.entity.Mob.class),
+                            x -> x.isAlive() && x.getTags().contains("nightblock_guard")).size() >= NbConfig.settings.maxGuards) {
+                        pl.displayClientMessage(Component.literal("You already have " + NbConfig.settings.maxGuards + " helpers.").withStyle(net.minecraft.ChatFormatting.RED), true);
+                        Gui.click(pl, false);
+                        return;
+                    }
+                    if (!Game.pay(pl, e.cost)) {
+                        Gui.click(pl, false);
+                        return;
+                    }
+                    if (helper) {
+                        net.minecraft.world.entity.Entity ent = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.tryParse(e.summon)).create(level);
+                        if (ent != null) {
+                            ent.moveTo(pl.getX(), pl.getY(), pl.getZ(), pl.getYRot(), 0);
+                            ent.addTag("nightblock_guard");
+                            ent.setCustomName(Component.literal(e.name).withStyle(net.minecraft.ChatFormatting.AQUA));
+                            if (ent instanceof net.minecraft.world.entity.animal.IronGolem golem) golem.setPlayerCreated(true);
+                            if (ent instanceof net.minecraft.world.entity.Mob mob) mob.setPersistenceRequired();
+                            level.addFreshEntity(ent);
+                        }
+                    } else {
+                        net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(pl, shopIcon(e));
+                    }
+                    Gui.click(pl, true);
+                });
+            }
+            page.set(31, Gui.icon(Items.ARROW, "Back"), Menus::arsenal);
+        });
     }
 
     public static void roster(ServerPlayer player, int pageIndex) {
@@ -376,12 +454,19 @@ public final class Menus {
                     ItemStack icon = Gui.decorate(mobIcon(id.toString()), nm + "  (not used)", id.toString(),
                             id.getNamespace().equals("minecraft") ? "Vanilla monster" : "From the mod \"" + id.getNamespace() + "\"", "Click to add it to the night waves");
                     page.set(slot, icon, pl -> {
-                        MobEntry e = addMob(id);
+                        MobEntry e = addMob(pl.serverLevel(), id);
                         if (e == null) Gui.click(pl, false);
                         else rosterEntry(pl, e, pg);
                     });
                 }
             }
+            page.set(47, Gui.icon(Items.HOPPER, "Add every monster from other mods", "Each one is placed by its own health, damage and speed:",
+                    "weak ones early as common monsters, strong ones later", "as specials, the biggest as bosses.", "Ones you removed before are not added again."), pl -> {
+                java.util.Map<String, Integer> added = Balance.importMod(pl.serverLevel(), "all");
+                pl.displayClientMessage(Component.literal(added.isEmpty() ? "Nothing new to add." : "Added: " + added), false);
+                Gui.click(pl, !added.isEmpty());
+                roster(pl, pg);
+            });
             if (pg > 0) page.set(45, Gui.icon(Items.ARROW, "Previous page"), pl -> roster(pl, pg - 1));
             page.set(49, Gui.icon(Items.BOOK, "Page " + (pg + 1) + " of " + pages, "First: the monsters in your list.", "After them: monsters you could add,", "other mods first.", "Click to go back."), Menus::main);
             if (pg < pages - 1) page.set(53, Gui.icon(Items.ARROW, "Next page"), pl -> roster(pl, pg + 1));

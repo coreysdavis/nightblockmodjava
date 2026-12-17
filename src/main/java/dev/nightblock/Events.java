@@ -37,6 +37,11 @@ public class Events {
     }
 
     @SubscribeEvent
+    public void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent e) {
+        Balance.autoImport(e.getServer());
+    }
+
+    @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent e) {
         Profiles.saveAll();
         Game.reset();

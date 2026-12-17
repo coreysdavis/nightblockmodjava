@@ -110,6 +110,24 @@ final class Commands {
                             Menus.roster(c.getSource().getPlayerOrException(), 0);
                             return 1;
                         })
+                        .then(literal("import")
+                                .executes(c -> {
+                                    java.util.Map<String, Integer> added = Balance.importMod(c.getSource().getServer().overworld(), "all");
+                                    c.getSource().sendSuccess(() -> Component.literal(added.isEmpty() ? "Nothing new to add." : "Added: " + added), true);
+                                    return added.size();
+                                })
+                                .then(argument("mod", StringArgumentType.word()).executes(c -> {
+                                    java.util.Map<String, Integer> added = Balance.importMod(c.getSource().getServer().overworld(), StringArgumentType.getString(c, "mod"));
+                                    c.getSource().sendSuccess(() -> Component.literal(added.isEmpty() ? "Nothing new to add." : "Added: " + added), true);
+                                    return added.size();
+                                })))
+                        .then(literal("plan").then(argument("mod", StringArgumentType.word()).executes(c -> {
+                            String mod = StringArgumentType.getString(c, "mod");
+                            java.util.List<String> lines = Balance.report(c.getSource().getServer().overworld(), mod);
+                            for (String line : lines) c.getSource().sendSuccess(() -> Component.literal(line), false);
+                            c.getSource().sendSuccess(() -> Component.literal(lines.size() + " lines, also saved as config/nightblock/plan-" + mod + ".txt"), false);
+                            return 1;
+                        })))
                         .then(literal("list")
                                 .executes(c -> {
                                     java.util.Map<String, Integer> count = new java.util.TreeMap<>();
@@ -128,17 +146,17 @@ final class Commands {
                         .then(literal("add").then(argument("entity", net.minecraft.commands.arguments.ResourceLocationArgument.id())
                                 .suggests(net.minecraft.commands.synchronization.SuggestionProviders.SUMMONABLE_ENTITIES)
                                 .executes(c -> {
-                                    NbConfig.MobEntry m = Menus.addMob(net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "entity"));
+                                    NbConfig.MobEntry m = Menus.addMob(c.getSource().getServer().overworld(), net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "entity"));
                                     if (m == null) {
                                         c.getSource().sendFailure(Component.literal("No such entity."));
                                         return 0;
                                     }
-                                    c.getSource().sendSuccess(() -> Component.literal("Added " + m.name + " as a special from night " + m.minRound
+                                    c.getSource().sendSuccess(() -> Component.literal("Added " + m.name + " as a " + (m.boss ? "boss" : m.special ? "special" : "common monster") + " from night " + m.minRound
                                             + ". Tune it in /nb mobs."), true);
                                     return 1;
                                 }))))
                 .then(literal("spawn").requires(s -> s.hasPermission(2))
-                        .then(argument("mob", StringArgumentType.word())
+                        .then(argument("mob", StringArgumentType.greedyString())
                                 .suggests((c, b) -> {
                                     for (NbConfig.MobEntry m : NbConfig.mobs) {
                                         if (m != null && m.name != null && !m.name.isEmpty()) b.suggest(m.name.replace(" ", "_").toLowerCase());
@@ -220,6 +238,7 @@ final class Commands {
                         case "perks" -> Menus.perks(p);
                         case "assist" -> Menus.assistList(p);
                         case "roster" -> Menus.roster(p, 0);
+                        case "defences" -> Menus.defences(p);
                         case "crate" -> Menus.mysteryCrate(p, p.blockPosition());
                         default -> Menus.main(p);
                     }

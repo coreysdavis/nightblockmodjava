@@ -27,6 +27,22 @@ public final class NbConfig {
     public static List<Phase> phases = new ArrayList<>();
     public static List<MobEntry> mobs = new ArrayList<>();
     public static List<WeaponDef> weapons = new ArrayList<>();
+    public static List<ShopEntry> shop = new ArrayList<>();
+    /** Entity ids from other mods that the roster has already been offered (so removed ones stay removed). */
+    public static java.util.Set<String> imported = new java.util.LinkedHashSet<>();
+
+    /** One thing for sale on the bench's Defences page: an item, or (with "summon") a helper that appears next to you. */
+    public static class ShopEntry {
+        public String name = "";
+        public String desc = "";
+        public String icon = "";
+        public String item = "";
+        public String nbt = "";
+        public int count = 1;
+        public int cost = 10;
+        public int minNight = 1;
+        public String summon = "";
+    }
 
     // ---------------------------------------------------------------- data classes
 
@@ -92,6 +108,46 @@ public final class NbConfig {
         public double pounceMaxRange = 12.0;
         /** Internal: which built-in mob list this mobs.json has been brought up to. */
         public int mobsVersion = 0;
+        public int slamIntervalTicks = 140;
+        public int slamWindupTicks = 25;
+        public double slamRadius = 4.5;
+        public double slamDamage = 6.0;
+        public double slamKnockback = 1.1;
+        /** How often a spawn is a special rather than a common monster (when one is allowed). */
+        public double specialShare = 0.20;
+        public double specialSharePerNight = 0.01;
+        public double specialShareMax = 0.40;
+        /** Monsters from other mods are added to the roster by themselves, placed by their own numbers (see below). */
+        public boolean autoAddModMonsters = true;
+        /** Never added automatically: entity ids, or "modid:*" for a whole mod. */
+        public List<String> importSkip = Defaults.importSkip();
+        /** A player's damage per second on night n is taken as planFirepowerBase + planFirepowerPerNight * (n - 1). */
+        public double planFirepowerBase = 14.0;
+        public double planFirepowerPerNight = 6.0;
+        /** Seconds of shooting a monster may take on the night it first appears, by role. */
+        public double planCommonSeconds = 2.0;
+        public double planSpecialSeconds = 5.0;
+        public double planBossSeconds = 15.0;
+        public int planCommonMaxNight = 6;
+        public int planSpecialMaxNight = 16;
+        public int planBossMaxNight = 15;
+        /** The hardest hit allowed on that first night, by role (a player has 20 health). */
+        public double planCommonMaxHit = 5.0;
+        public double planSpecialMaxHit = 7.0;
+        public double planBossMaxHit = 9.0;
+        public double planMaxSpeed = 0.34;
+        /** How much of a monster's armour counts (bullets partly ignore armour). */
+        public double planArmorWeight = 0.6;
+        /** With other mods' monsters on the roster: how often a spawn is one of theirs rather than a built-in one. */
+        public double modMonsterShare = 0.5;
+        /** Defences (the bench's Defences page; the list itself is shop.json). */
+        public int maxGuards = 3;
+        public int maxSentries = 3;
+        public double sentryDamage = 4.0;
+        /** Sentry Guns hit harder each night, so they stay useful against late hordes. */
+        public double sentryDamagePerNight = 0.5;
+        public int sentryIntervalTicks = 10;
+        public double sentryRange = 14.0;
         public boolean waveMobsDropLoot = false;
         public String nightStartSound = "minecraft:event.raid.horn";
         public String nightClearSound = "minecraft:ui.toast.challenge_complete";
@@ -257,6 +313,8 @@ public final class NbConfig {
         phases = read("phases.json", new TypeToken<List<Phase>>() {}.getType(), Defaults.phases());
         mobs = read("mobs.json", new TypeToken<List<MobEntry>>() {}.getType(), Defaults.mobs());
         weapons = read("weapons.json", new TypeToken<List<WeaponDef>>() {}.getType(), Defaults.weapons());
+        shop = read("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), Defaults.shop());
+        imported = read("imported.json", new TypeToken<java.util.LinkedHashSet<String>>() {}.getType(), new java.util.LinkedHashSet<String>());
         if (settings.mobsVersion < Defaults.MOBS_VERSION) {
             // An older mobs.json: add the built-in mobs it does not have yet, without touching the ones it has.
             List<MobEntry> current = new java.util.ArrayList<>(mobs);
@@ -278,6 +336,13 @@ public final class NbConfig {
                 if (d.entity.startsWith("nightblock:") && same.entity != null && same.entity.startsWith("minecraft:")) {
                     same.entity = d.entity;
                     same.nbt = d.nbt;
+                    if (d.boss) {
+                        // The bosses' numbers were multipliers on a ravager and a wither skeleton; their own entities carry them now.
+                        same.healthMult = d.healthMult;
+                        same.damageMult = d.damageMult;
+                        same.speedMult = d.speedMult;
+                        same.ability = d.ability;
+                    }
                 }
             }
             mobs = current;
@@ -293,6 +358,10 @@ public final class NbConfig {
     }
 
     /** Writes the current mob list back to mobs.json (used by the in-game roster). */
+    public static void saveImported() {
+        write("imported.json", new TypeToken<java.util.LinkedHashSet<String>>() {}.getType(), imported);
+    }
+
     public static void saveMobs() {
         write("mobs.json", new TypeToken<List<MobEntry>>() {}.getType(), mobs);
     }

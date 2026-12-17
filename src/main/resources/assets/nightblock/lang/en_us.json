@@ -19,5 +19,11 @@
   "entity.nightblock.night_hound": "Night Hound",
   "item.nightblock.night_hound_spawn_egg": "Night Hound Spawn Egg",
   "entity.nightblock.leaper": "Leaper",
-  "item.nightblock.leaper_spawn_egg": "Leaper Spawn Egg"
+  "item.nightblock.leaper_spawn_egg": "Leaper Spawn Egg",
+  "entity.nightblock.juggernaut": "Juggernaut",
+  "item.nightblock.juggernaut_spawn_egg": "Juggernaut Spawn Egg",
+  "entity.nightblock.reaper_king": "Reaper King",
+  "item.nightblock.reaper_king_spawn_egg": "Reaper King Spawn Egg",
+  "entity.nightblock.sentry": "Sentry Gun",
+  "item.nightblock.sentry_kit": "Sentry Gun"
 }

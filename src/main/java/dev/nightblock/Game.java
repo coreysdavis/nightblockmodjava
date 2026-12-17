@@ -32,6 +32,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.FlyingMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -94,6 +95,7 @@ public final class Game {
     private static final Map<UUID, Integer> regenClock = new HashMap<>();
     private static int alive;
     static boolean purging;
+    static final String GUARD_TAG = "nightblock_guard";
 
     public static void reset() {
         if (bar != null) bar.removeAllPlayers();
@@ -658,6 +660,8 @@ public final class Game {
         Settings s = NbConfig.settings;
         int nights = gs.round;
         for (Mob m : waveMobs(level)) m.discard();
+        for (Mob m : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Mob.class),
+                x -> x.getType() == ModMobs.SENTRY.get() || x.getTags().contains(GUARD_TAG))) m.discard();
         removeMarkers(level, null);
         for (ServerPlayer p : all) {
             Profile pr = Profiles.get(p);
@@ -787,18 +791,29 @@ public final class Game {
     private static MobEntry chooseEntry(int night, boolean boss, int specialsAlive) {
         int maxSpecials = 1 + night / 4;
         boolean pack = !boss && isPackNight(night);
-        List<MobEntry> pool = new ArrayList<>();
-        int total = 0;
+        List<MobEntry> commons = new ArrayList<>();
+        List<MobEntry> specials = new ArrayList<>();
         for (MobEntry e : NbConfig.mobs) {
             if (e == null || e.boss != boss || e.weight <= 0 || night < e.minRound || (e.maxRound > 0 && night > e.maxRound)) continue;
             if (e.pack != pack) continue;
             if (e.special && specialsAlive >= maxSpecials) continue;
             ResourceLocation rl = ResourceLocation.tryParse(e.entity == null ? "" : e.entity);
             if (rl == null || !ForgeRegistries.ENTITY_TYPES.containsKey(rl)) continue;
-            pool.add(e);
-            total += e.weight;
+            (e.special && !boss ? specials : commons).add(e);
         }
+        // First decide "special or common", then pick within that group, so a long roster of specials
+        // (other mods can add hundreds) does not push the ordinary monsters out of the night.
+        Settings s = NbConfig.settings;
+        double share = Math.min(s.specialShareMax, s.specialShare + s.specialSharePerNight * (night - 1));
+        List<MobEntry> pool = commons.isEmpty() ? specials : specials.isEmpty() ? commons : RNG.nextDouble() < share ? specials : commons;
         if (pool.isEmpty()) return null;
+        // Same idea for monsters from other mods: they get a fixed share of the spawns, however many of them there are.
+        List<MobEntry> own = new ArrayList<>();
+        List<MobEntry> guests = new ArrayList<>();
+        for (MobEntry e : pool) (e.entity.startsWith("minecraft:") || e.entity.startsWith("nightblock:") ? own : guests).add(e);
+        if (!own.isEmpty() && !guests.isEmpty()) pool = RNG.nextDouble() < s.modMonsterShare ? guests : own;
+        int total = 0;
+        for (MobEntry e : pool) total += e.weight;
         int r = RNG.nextInt(total);
         for (MobEntry e : pool) {
             r -= e.weight;
@@ -818,7 +833,7 @@ public final class Game {
     /** The mob entry with this name, for /nb spawn. */
     static MobEntry entryByName(String name) {
         for (MobEntry e : NbConfig.mobs) {
-            if (e != null && e.name != null && e.name.replace(" ", "_").equalsIgnoreCase(name)) return e;
+            if (e != null && e.name != null && (e.name.replace(" ", "_").equalsIgnoreCase(name.replace(" ", "_")) || name.equalsIgnoreCase(e.entity))) return e;
         }
         return null;
     }
@@ -934,7 +949,16 @@ public final class Game {
         if (purging) return;
         ServerPlayer killer = src.getEntity() instanceof ServerPlayer sp ? sp
                 : mob.getKillCredit() instanceof ServerPlayer sp2 ? sp2 : null;
-        if (killer == null) return;
+        if (killer == null) {
+            // A helper got it (a bought golem, another mod's turret...): nobody's kill, but the team is still paid.
+            if (src.getEntity() != null && !(src.getEntity() instanceof Player) && !src.getEntity().getPersistentData().getBoolean(WAVE)) {
+                List<ServerPlayer> team = targets(level, gs);
+                double share = NbConfig.settings.sharedRewards || team.isEmpty() ? 1.0 : 1.0 / team.size();
+                for (ServerPlayer p : team) reward(p, gs, mob.getPersistentData().getInt(EMERALDS) * share);
+                gs.setDirty();
+            }
+            return;
+        }
         int base = mob.getPersistentData().getInt(EMERALDS);
         RunPlayer krp = gs.players.get(killer.getUUID());
         if (krp != null) krp.kills++;

@@ -108,8 +108,63 @@ final class Defaults {
 
     // ---------------------------------------------------------------- night mobs
 
+    /** Monsters from other mods that do not work as wave monsters (found by trying them). */
+    static List<String> importSkip() {
+        List<String> l = new ArrayList<>();
+        // Box of Horrors 0.0.11.1 and Cryptozoologicraft 1.4.0: these vanish, stand still, are props or decoys,
+        // or shrug off a player's damage - any of which would leave a night that cannot be finished.
+        java.util.Collections.addAll(l, "boh:cartoon_hand", "boh:figure", "boh:flowers", "boh:freddy_krueger");
+        java.util.Collections.addAll(l, "boh:ghost_bon", "boh:ghostface_decoy", "boh:herobrine", "boh:michael_myers");
+        java.util.Collections.addAll(l, "boh:npc_000", "boh:pestilence_horse", "boh:pumpkin_player", "boh:rabbid");
+        java.util.Collections.addAll(l, "boh:sadako", "boh:scissorman", "boh:slender_man", "boh:souichi");
+        java.util.Collections.addAll(l, "boh:specimen_9_boss", "boh:squidward", "boh:stiltwalker", "boh:tails");
+        java.util.Collections.addAll(l, "boh:taken_hands", "boh:taken_pillar", "boh:the_thing_dog", "boh:the_thing_villager");
+        java.util.Collections.addAll(l, "boh:torment_pyramid", "boh:unicorn", "boh:unown_1", "boh:unown_10");
+        java.util.Collections.addAll(l, "boh:unown_11", "boh:unown_12", "boh:unown_13", "boh:unown_14");
+        java.util.Collections.addAll(l, "boh:unown_15", "boh:unown_2", "boh:unown_3", "boh:unown_4");
+        java.util.Collections.addAll(l, "boh:unown_5", "boh:unown_6", "boh:unown_7", "boh:unown_8");
+        java.util.Collections.addAll(l, "boh:unown_9", "boh:werewolf_dummy", "boh:whiteface_friendly", "boh:xenomorph");
+        java.util.Collections.addAll(l, "cryptozoologicraft:dover_demon", "cryptozoologicraft:reptoid_disguise");
+        return l;
+    }
+
+    private static NbConfig.ShopEntry sale(String name, String desc, String item, int count, int cost, int night) {
+        NbConfig.ShopEntry e = new NbConfig.ShopEntry();
+        e.name = name;
+        e.desc = desc;
+        e.item = item;
+        e.count = count;
+        e.cost = cost;
+        e.minNight = night;
+        return e;
+    }
+
+    private static NbConfig.ShopEntry helper(String name, String desc, String entity, String icon, int cost, int night) {
+        NbConfig.ShopEntry e = sale(name, desc, "", 1, cost, night);
+        e.summon = entity;
+        e.icon = icon;
+        return e;
+    }
+
+    /** The bench's Defences page. Entries whose mod is not installed are simply not shown. */
+    static List<NbConfig.ShopEntry> shop() {
+        List<NbConfig.ShopEntry> l = new ArrayList<>();
+        l.add(sale("Sentry Gun", "Put it on a block. It shoots the nearest monster.", "nightblock:sentry_kit", 1, 70, 4));
+        l.add(helper("Iron Guard", "A golem that fights beside you.", "minecraft:iron_golem", "minecraft:iron_block", 60, 5));
+        l.add(helper("Snow Sentry", "Pelts monsters with snowballs and draws them off you.", "minecraft:snow_golem", "minecraft:carved_pumpkin", 12, 2));
+        l.add(sale("Basic Turret", "TACZ Turrets: place it, then load a gun and ammo.", "tacz_turrets:basic_turret", 1, 60, 4));
+        l.add(sale("Barricade", "Eight fences. Monsters cannot jump them.", "minecraft:oak_fence", 8, 5, 1));
+        l.add(sale("Cobwebs", "Four webs to slow a rush.", "minecraft:cobweb", 4, 6, 1));
+        l.add(sale("Shield", "Hold right-click to block.", "minecraft:shield", 1, 10, 1));
+        l.add(sale("Golden Apple", "For when it goes wrong.", "minecraft:golden_apple", 1, 12, 1));
+        l.add(sale("Spike Traps", "Two floor traps (Simply Traps).", "simply_traps:spike_trap", 2, 10, 2));
+        l.add(sale("Barbed Wire", "Two coils (Simply Traps).", "simply_traps:circular_barbed_wire_iron", 2, 8, 2));
+        l.add(sale("Slime Traps", "Two sticky traps (Simply Traps).", "simply_traps:slime_trap", 2, 8, 2));
+        return l;
+    }
+
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
-    static final int MOBS_VERSION = 3;
+    static final int MOBS_VERSION = 4;
 
     static List<MobEntry> mobs() {
         List<MobEntry> l = new ArrayList<>();
@@ -145,8 +200,13 @@ final class Defaults {
         MobEntry hound = mob("nightblock:night_hound", "Night Hound", 10, 1, 1.5, 0.75, 1.25, 1, false, false);
         hound.pack = true;
         l.add(hound);
-        l.add(mob("minecraft:ravager", "Juggernaut", 10, 5, 1.0, 0.7, 1.0, 25, false, true));
-        l.add(mob("minecraft:wither_skeleton", "Reaper King", 6, 10, 7.0, 1.2, 1.1, 40, false, true));
+        MobEntry jugg = mob("nightblock:juggernaut", "Juggernaut", 10, 5, 1.0, 1.0, 1.0, 25, false, true);
+        jugg.ability = "armored,slam";
+        l.add(jugg);
+        MobEntry king = mob("nightblock:reaper_king", "Reaper King", 6, 10, 1.0, 1.0, 1.0, 40, false, true);
+        king.ability = "caller";
+        king.nbt = "{HandItems:[{id:\"minecraft:netherite_hoe\",Count:1b},{}]}";
+        l.add(king);
         return l;
     }
 

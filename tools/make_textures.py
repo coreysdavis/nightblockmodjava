@@ -460,6 +460,209 @@ def leaper():
     eyes("leaper", 64, 32, spots)
 
 
-for fn in (bomber, rotgut, wailer, brute, gravecaller, risen, hound, leaper):
+# ---------------------------------------------------------------- Juggernaut (boss)
+def juggernaut():
+    skin, pants = (70, 74, 82), (38, 36, 40)
+    iron, soot, rivet = (88, 90, 98), (34, 32, 36), (52, 54, 60)
+    fire, hot, core = (255, 122, 30), (255, 200, 80), (255, 240, 170)
+    t = humanoid(101, skin, skin, pants, sleeve_rows=0, bare_feet=False)
+    spots = [(x, y, hot) for x, y in face(t, skin, (20, 18, 20), fire, (24, 18, 18), (200, 196, 180))]
+    for f in BODY.sides() + ARM.sides():
+        t.speckle(f, soot, 9)
+        t.speckle(f, dark(skin, 0.7), 6)
+    bf = BODY.front()
+    t.stamp(bf, ["........",
+                 "........",
+                 "........",
+                 "........",
+                 "........",
+                 "........",
+                 "........",
+                 "........",
+                 ".s....s.",
+                 "..s..s..",
+                 "bbbbbbbb",
+                 "........"], {"s": dark(skin, 0.6), "b": (26, 22, 22)})
+    for f in ARM.sides():                                      # glowing cracks down the arms
+        for y in (5, 6, 7):
+            t.dot(f, 1 + (y % 2), y, fire)
+            spots.append((f[0] + 1 + (y % 2), f[1] + y, fire))
+        t.fill((f[0], f[1] + 9, f[2], 3), iron, 8)             # iron fists
+    for f in LEG.sides():
+        t.fill((f[0], f[1] + 8, f[2], 4), soot, 6)             # boots
+    furnace = Box(0, 32, 8, 7, 3)
+    t.box(furnace, iron, 8)
+    ff = furnace.front()
+    t.stamp(ff, ["r......r",
+                 ".bbbbbb.",
+                 ".bfhfhb.",
+                 ".bhchcb.",
+                 ".bfhfhb.",
+                 ".bbbbbb.",
+                 "r......r"], {"r": rivet, "b": soot, "f": fire, "h": hot, "c": core})
+    for y in range(2, 5):
+        for x in range(2, 6):
+            spots.append((ff[0] + x, ff[1] + y, hot if (x + y) % 2 else fire))
+    helm = Box(24, 32, 8, 8, 8)
+    t.box(helm, iron, 8)
+    for f in helm.faces():
+        t.speckle(f, soot, 8)
+    hf = helm.front()
+    t.stamp(hf, ["r..rr..r",
+                 "........",
+                 "........",
+                 ".  ..  .",
+                 "........",
+                 ".|.||.|.",
+                 ".|.||.|.",
+                 "r......r"], {"r": rivet, "|": soot})
+    for u in (0, 22):
+        sh = Box(u, 48, 5, 5, 6)
+        t.box(sh, iron, 8)
+        for f in sh.faces():
+            t.speckle(f, soot, 5)
+        t.dot(sh.top(), 2, 1, rivet); t.dot(sh.top(), 2, 4, rivet)
+    stack = Box(44, 48, 2, 7, 2)
+    t.box(stack, soot, 6)
+    t.fill(stack.top(), fire, 20)
+    for f in stack.sides():
+        t.fill((f[0], f[1], f[2], 1), hot, 16)
+        spots += [(f[0] + x, f[1], fire) for x in range(f[2])]
+    top = stack.top()
+    spots += [(top[0] + x, top[1] + y, hot) for x in range(2) for y in range(2)]
+    t.save("juggernaut")
+    eyes("juggernaut", 64, 64, spots)
+
+
+# ---------------------------------------------------------------- Reaper King (boss)
+def reaper_king():
+    bone, robe, trim, gold = (206, 204, 196), (22, 22, 30), (150, 80, 235), (226, 186, 60)
+    glow = (190, 110, 255)
+    t = humanoid(111, bone, (40, 38, 44), (30, 28, 34), sleeve_rows=0, bare_feet=True)
+    f = HEAD.front()
+    t.stamp(f, ["........",
+                "........",
+                ".dd..dd.",
+                ".de..ed.",
+                "...dd...",
+                "........",
+                "dbdbdbdb",
+                ".d.d.d.d"], {"d": (16, 14, 20), "b": bone, "e": glow})
+    spots = [(f[0] + 2, f[1] + 3, glow), (f[0] + 5, f[1] + 3, glow)]
+    for s in HEAD.sides()[0:1] + HEAD.sides()[2:]:
+        t.speckle(s, dark(bone, 0.75), 8)
+    bf = BODY.front()
+    t.stamp(bf, ["bbbbbbbb",
+                 "...bb...",
+                 "bbbbbbbb",
+                 "...bb...",
+                 "bbbbbbbb",
+                 "...bb...",
+                 ".bbbbbb.",
+                 "...bb...",
+                 "...bb...",
+                 "..bbbb..",
+                 ".bbbbbb.",
+                 "........"], {"b": bone})
+    for s in ARM.sides() + LEG.sides():
+        t.bands((s[0], s[1], s[2], 12), (36, 34, 40), 3, offset=1)
+    crown = Box(0, 32, 8, 3, 8)
+    t.box(crown, gold, 10)
+    for s in crown.sides():
+        for x in range(s[2]):
+            if x % 2 == 1:
+                t.clear(s[0] + x, s[1])                       # points
+        t.dot(s, s[2] // 2, 2, trim)
+        spots.append((s[0] + s[2] // 2, s[1] + 2, glow))
+    ct = crown.top()
+    for y in range(1, 7):
+        for x in range(1, 7):
+            t.clear(ct[0] + x, ct[1] + y)                     # open crown
+    cb = crown.bottom()
+    for y in range(8):
+        for x in range(8):
+            t.clear(cb[0] + x, cb[1] + y)
+    body = Box(32, 32, 8, 12, 4)
+    t.box(body, robe, 6)
+    rf = body.front()
+    t.stamp(rf, ["tt    tt",
+                 ".t    t.",
+                 ".t    t.",
+                 ".t    t.",
+                 ".tt  tt.",
+                 "..t  t..",
+                 "..t  t..",
+                 "..tttt..",
+                 "gggggggg",
+                 "...tt...",
+                 "...tt...",
+                 "...tt..."], {"t": trim, "g": gold})
+    for u in (0, 16):
+        sk = Box(u, 48, 4, 10, 4)
+        t.box(sk, robe, 6)
+        for s in sk.sides():
+            t.fill((s[0], s[1] + 8, s[2], 1), trim, 6)
+            for x in range(s[2]):
+                if t.rng.random() < 0.5:
+                    t.clear(s[0] + x, s[1] + 9)
+    for u in (32, 48):
+        sl = Box(u, 48, 4, 9, 4)
+        t.box(sl, robe, 6)
+        for s in sl.sides():
+            t.fill((s[0], s[1], s[2], 1), gold, 8)
+            t.fill((s[0], s[1] + 8, s[2], 1), trim, 6)
+    t.save("reaper_king")
+    eyes("reaper_king", 64, 64, spots)
+
+
+# ---------------------------------------------------------------- Sentry Gun
+def sentry():
+    steel, darks, stripe, lens = (120, 128, 138), (52, 56, 64), (232, 190, 48), (90, 230, 255)
+    t = Tex(64, 32, 121)
+    base, post, head, barrel, ammo = Box(0, 0, 10, 2, 10), Box(0, 12, 3, 10, 3), Box(12, 12, 6, 5, 8), Box(40, 0, 2, 2, 6), Box(40, 8, 2, 4, 4)
+    t.box(base, darks, 6)
+    t.bands(base.top(), stripe, 4)
+    t.box(post, steel, 8)
+    t.box(head, steel, 8)
+    for s in head.sides():
+        t.fill((s[0], s[1] + 4, s[2], 1), stripe, 8)
+    hf = head.front()
+    t.stamp(hf, ["......",
+                 ".dddd.",
+                 ".dlld.",
+                 ".dddd.",
+                 "ssssss"], {"d": darks, "l": lens, "s": stripe})
+    spots = [(hf[0] + 2, hf[1] + 2, lens), (hf[0] + 3, hf[1] + 2, lens)]
+    t.box(barrel, darks, 5)
+    t.box(ammo, (74, 92, 60), 8)
+    t.save("sentry")
+    eyes("sentry", 64, 32, spots)
+    # the kit's inventory icon
+    global OUT
+    keep = OUT
+    OUT = os.path.join(os.path.dirname(OUT), "item")
+    os.makedirs(OUT, exist_ok=True)
+    i = Tex(16, 16, 131)
+    i.stamp((0, 0, 16, 16), ["                ",
+                             "                ",
+                             "     sssss      ",
+                             " dddsllssss     ",
+                             " dddsllssss gg  ",
+                             "    yyyyyyy gg  ",
+                             "      ss        ",
+                             "      ss        ",
+                             "      ss        ",
+                             "      ss        ",
+                             "     dssd       ",
+                             "    dd  dd      ",
+                             "   dd    dd     ",
+                             "  dd      dd    ",
+                             "                ",
+                             "                "], {"s": steel, "d": darks, "l": lens, "y": stripe, "g": (74, 92, 60)})
+    i.save("sentry_kit")
+    OUT = keep
+
+
+for fn in (bomber, rotgut, wailer, brute, gravecaller, risen, hound, leaper, juggernaut, reaper_king, sentry):
     fn()
 print("textures written to", OUT)

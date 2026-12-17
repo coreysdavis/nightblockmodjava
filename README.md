@@ -7,7 +7,7 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.4.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+2. Put `nightblock-0.5.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
    Everyone who joins needs both. TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
@@ -23,13 +23,14 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
   Anything dropped over the void stops and hangs at the height of the one block, so nothing is lost off the edge:
   walk (or build) out to it.
 - **Night** - starts at dusk, or early when everyone uses a bed or types `/nb ready`.
-  The night does not end until the wave is dead, then the sun comes straight up. Every 5th night has a boss.
+  The night does not end until the wave is dead, then the sun comes straight up. Every 5th night has a boss (see below).
 - **Special monsters** - a few at a time among the ordinary ones, more of them on later nights. See below.
 - **Pack nights** - night 3, 7, 11, ... nothing but Night Hounds arriving on lightning strikes.
   Survive it and everyone's weapons are refilled.
 - **Emeralds** - paid for kills (to everyone standing, by default). Spend them at:
   - **Arsenal Bench** - the top row shows the weapons you carry: click one to upgrade it (3 levels, +50% damage each),
-    refill it or sell it. Below that, Refill All Ammo and the guns for sale.
+    refill it or sell it. Below that, Refill All Ammo and the guns for sale. The iron bars on the right open
+    **Defences**: Sentry Guns, guards, barricades and traps for the late nights.
   - **Mystery Crate** - 15 emeralds for a random weapon.
   - **Perk Shrine** - Vigor, Ironskin, Deadeye, Swift, Scavenger, Second Wind. Perks last for the run.
 - **Pickups** - night mobs sometimes drop Full Ammo, Double Emeralds, One-Shot, Shockwave or Medic.
@@ -85,46 +86,113 @@ Explosions never break blocks. All the numbers (fuse time, blast size, scream ra
 pack nights come, ...) are in `settings.json`; `"packNightFirst": 0` turns pack nights off and `"specialHints": false`
 turns the tips off.
 
+### Bosses
+
+![Sentry Gun, Brute, Reaper King and Juggernaut](docs/bosses.png)
+
+Both bosses have their own model, skin and entity (`nightblock:juggernaut`, `nightblock:reaper_king`).
+
+| Boss | From night | What it does | What to do |
+|---|---|---|---|
+| **Juggernaut** (iron giant, twice your height, a furnace burning in its chest) | 5 | 100 health behind armour plates that break off; when you are close it glows, winds up for a second and slams the ground: 6 damage and a throw to everyone within 4.5 blocks | back off when it glows, shoot the plates off |
+| **Reaper King** (crowned skeleton in a black robe, with a scythe) | 10 | 140 health, its scythe withers you, and it keeps raising Risen | kill it and its Risen drop with it |
+
+`slam` is an ability like the others, so the roster can give it to any monster, and abilities can be combined with a comma
+(the Juggernaut is `"armored,slam"`).
+
+## Late nights: Defences
+
+![The Defences page](docs/defences.png)
+
+Later hordes are bigger than one gun can clear, so the Arsenal Bench has a **Defences** page:
+
+| For sale | Emeralds | From night | What it is |
+|---|---|---|---|
+| **Sentry Gun** | 70 | 4 | Nightblock's own turret. Use the kit on a block; it shoots the nearest night monster it can see within 14 blocks, twice a second. It only ever targets night monsters, your team cannot damage it, its kills pay like yours, and it hits harder every night (4 damage, +0.5 per night). Sneak + right-click packs it up again. Up to 3 at once. |
+| **Iron Guard** | 60 | 5 | an iron golem that fights beside you |
+| **Snow Sentry** | 12 | 2 | a snow golem: pelts monsters with snowballs, a cheap distraction |
+| Barricade, Cobwebs, Shield, Golden Apple | 5 - 12 | 1 | eight fences, four webs, a shield, an apple |
+| Spike Traps, Barbed Wire, Slime Traps | 8 - 10 | 2 | only shown when **Simply Traps** is installed |
+| Basic Turret | 60 | 4 | only shown when **TACZ Turrets** is installed |
+
+![A placed Sentry Gun shooting a zombie](docs/sentry.png)
+
+Up to 3 helpers (golems) at a time. Anything a helper or another mod's turret kills still pays the team. Helpers and
+Sentry Guns are cleared away when a run ends. The page is `shop.json`: any item id from any mod can be sold there
+(`item`, `count`, `cost`, `minNight`), or a helper to summon (`summon`: an entity id). Entries whose mod is missing are hidden.
+
+About the turret and trap mods:
+
+- **Simply Traps 1.9** (Modrinth) - loads next to Nightblock, and its traps can be bought. What the traps do to a wave was not measured.
+- **TACZ Turrets 4.7.0** (Modrinth) - needs TaCZ 1.2.0 or newer, so it does not load with TaCZ 1.1.6-hotfix. Not tried.
+- **K-Turrets, Open Modular Turrets, Silence's Turrets, TONI's Base Defense** are CurseForge-only and were not tried.
+  SecurityCraft was not tried either. Any of them can be sold through `shop.json`.
+
+Two things already keep big nights playable: at most 28 monsters are alive at once (`maxAliveCap`), and only a few specials.
+
 ### Monsters from other mods
 
-Install any Forge 1.20.1 monster mod next to Nightblock, then open **`/nb menu` > Monster Roster** (host and operators only;
-`/nb mobs` opens it directly).
+Install any Forge 1.20.1 monster mod next to Nightblock and its monsters join the nights by themselves. Each one is
+placed by its own numbers, so that it turns up when players can afford to deal with it:
+
+- Nightblock reads its health, armour, attack damage and speed, and whether it flies or shoots.
+- It works out how many seconds one player needs to shoot it dead on a given night. A player's damage per second is taken as
+  `14 + 6 x (night - 1)`: the starting pistol on night 1, an SMG around night 3 (about 26), a rifle around night 6 (44),
+  an upgraded rifle around night 10 (68). That is roughly what the emeralds from the nights before pay for.
+- Dead within 2 seconds by night 6 at the latest: a **common** monster, from the first night that is true.
+  Within 5 seconds: a **special** (only a few alive at once), not before night 3. Anything tougher: a **boss**, on the first
+  boss night where 15 seconds is enough, by night 15 at the latest with its health scaled down to fit.
+- Its hit is capped so it takes at least four hits (common), three (special) or two and a half (boss) to down a player,
+  and its speed is capped at a fast zombie's.
+- Emeralds per kill follow how long it takes to kill.
+
+However many monsters a mod adds, they share a fixed part of the night: half of the spawns are Nightblock's own monsters
+(`modMonsterShare`), and specials are picked separately from common monsters (`specialShare`), so 150 new entries do not
+push the ordinary zombies out or turn every spawn into a special.
+
+`/nb mobs plan <mod>` prints (and saves to `config/nightblock/plan-<mod>.txt`) what every monster of a mod would get and
+why. `/nb mobs import [mod]` adds them by hand if you turned the automatic part off (`"autoAddModMonsters": false`).
+A monster you remove from the roster is not added again.
+
+Everything can still be changed per monster in **`/nb menu` > Monster Roster** (host and operators only; `/nb mobs` opens it):
 
 ![The roster menu](docs/roster.png)
 
-The roster lists the monsters that come at night, followed by every monster that could be added - other mods' first.
-Click one that is "not used" to add it (it starts as a special, from night 3, so it cannot flood a night), then set:
-
 - on / off
-- role: common, special (only a few alive at once), boss, or pack night
+- role: common, special, boss, or pack night
 - ability: any of the tricks above can be given to any monster
 - first night, how common, health, damage, speed, emeralds per kill
 - **Try it now** - spawns one next to you
 
-`/nb mobs list` shows how many monsters each installed mod offers, and `/nb mobs list <mod>` their ids.
-
 ![Monsters from other mods in a wave](docs/mod-monsters.png)
 
-Tried with Nightblock 0.4.0 on Forge 47.4.0 (all loaded together, each monster added through the roster, spawned as a wave
-mob, seen chasing the player, killed, emeralds paid):
+Tried with Nightblock 0.5.0 on Forge 47.4.0, all of these loaded together. Every monster that was added was then spawned
+as a wave monster next to a test player and checked: is it there, does it stay, does it come for the player, does a
+player's hit kill it, are emeralds paid.
 
-| Mod | What was tried | Notes |
+| Mod | Added | Notes |
 |---|---|---|
-| Undead Nights 3.0.0 | Horde, Elite and Demolition Zombie | its own horde nights were not tried alongside Nightblock's |
-| Mutants and Zombies 2.1.0 (needs Advanced Wall Climber API) | Mutant Brute, Spitter, Crawler, Blister Zombie, Split Head Zombie | |
-| Cryptozoologicraft 1.4.0 | Mothman, Wendigo, Sasquatch, Goatman | 42 creatures in all |
-| Trevor's Cryptids 1.1.0 | Bonesworth, Good Boy | |
-| The Box of Horrors 0.0.11.1 (needs GeckoLib, playerAnimator, KuroLib) | Siren Head, Cartoon Cat, The Rake, Smile Dog, Xenomorph, Werewolf, Demogorgon, Jeff the Killer | 154 entities. Slender Man and Herobrine remove themselves a moment after spawning, so they do not work as wave monsters. Cartoon Cat has 1000 health: turn its health down in the roster. With this mod installed, Minecraft shows an "experimental settings" warning when you create a world. |
-| Zombie Awareness 1.13.1 (needs CoroUtil) and TACZ-Sound Attracts Zombies | loads without errors | what they change was not measured |
+| The Box of Horrors 0.0.11.1 (needs GeckoLib, playerAnimator, KuroLib) | 88 of 154 entities | the balancer leaves out 22 by their numbers (12 cannot move, 10 are not hostile or have no health to speak of). 44 more failed the check and are on the skip list |
+| Cryptozoologicraft 1.4.0 | 25 of 42 | the rest are animals, water creatures, or failed the check (2) |
+| Mutants and Zombies 2.1.0 (needs Advanced Wall Climber API) | 8 | |
+| Trevor's Cryptids 1.1.0 | 8 | |
+| Undead Nights 3.0.0 | 3 | its own horde nights were not tried alongside Nightblock's |
+| Zombie Awareness 1.13.1 (needs CoroUtil) and TACZ-Sound Attracts Zombies | - | load without errors; what they change was not measured |
 
-Some of these mods have monsters that are a lot for a five-year-old. Nothing from another mod joins a night until you add it
-in the roster, one monster at a time.
+The skip list (`importSkip` in `settings.json`) holds the 46 that vanish right after spawning, stand still, are props or
+decoys, or took no damage from the test player's hit - for example Slender Man, Herobrine, Michael Myers, Freddy Krueger,
+the Unown and the Xenomorph. A monster like that would leave a night that never ends. You can still add any of them by
+hand in the roster. The check is one short trial per monster, not a played night: a monster that passed can still turn out
+awkward, and the roster's on/off switch is one click.
+
+Some of these mods have monsters that are a lot for a five-year-old. To choose them one by one instead, set
+`"autoAddModMonsters": false` and add the ones you want in the roster.
 
 Everything you change there is written to `mobs.json` straight away. Nightblock already stops monsters spawning on their
 own and decides what comes each night, so you do not need a separate spawn-control mod for that.
 
-If you had an older Nightblock: your `mobs.json` is kept. New monsters are added to it once, and the built-in specials are
-switched over to their new models.
+If you had an older Nightblock: your `mobs.json` is kept. New monsters are added to it once, the built-in specials and
+bosses are switched over to their own models, and monsters from installed mods are added the first time the world starts.
 
 ## Commands
 
@@ -140,7 +208,9 @@ switched over to their new models.
 | `/nb mobs` | op | the Monster Roster menu |
 | `/nb mobs add <entity id>` | op | add a monster to the roster by id |
 | `/nb mobs list [mod]` | op | monsters you could add, by mod |
-| `/nb spawn <monster>` | op | spawn one roster monster now |
+| `/nb mobs plan <mod>` | op | where the balancer would put each monster of a mod, and why |
+| `/nb mobs import [mod]` | op | add every suitable monster of a mod (or of all mods) |
+| `/nb spawn <name or entity id>` | op | spawn one roster monster now |
 | `/nb powerup <type>` | op | trigger a pickup |
 | `/nb newrun` | op | end the run and start a fresh island |
 | `/nb reload` | op | re-read the config files |
@@ -149,11 +219,14 @@ switched over to their new models.
 
 Everything is JSON in `config/nightblock/`, created on first start. Edit, then `/nb reload`.
 
-- `settings.json` - wave size and scaling, prices, shard rates, assist strength, perk and upgrade costs, sounds.
+- `settings.json` - wave size and scaling, prices, shard rates, assist strength, perk and upgrade costs, sounds,
+  the balancer's numbers (`plan...`), the Sentry Gun's numbers (`sentry...`).
 - `mobs.json` - the night roster (the Monster Roster menu edits this file for you). Any entity id works, including mobs
   from other mods: `"special": true` for a capped special, `"boss": true` for boss nights, `"pack": true` for pack nights,
-  `"ability"` for one of `bomber`, `wailer`, `armored`, `caller`, `bile`, `pounce`. A negative `weight` means switched off.
+  `"ability"` for one or more of `bomber`, `wailer`, `armored`, `caller`, `bile`, `pounce`, `slam` (comma-separated). A negative `weight` means switched off.
   Entries whose mod is not installed are skipped.
+- `shop.json` - the Defences page: items from any mod, or helpers to summon.
+- `imported.json` - which monsters of other mods have been offered to the roster already (delete it to offer them all again).
 - `weapons.json` - every weapon: item id + NBT, crate weight, bench price, shard price for the starting-weapon unlock.
 - `phases.json` - what the block turns into, chest loot, the station handed out at each phase.
 
