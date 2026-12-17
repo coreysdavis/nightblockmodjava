@@ -51,6 +51,8 @@ public final class NbConfig {
         public String tree = "";
         /** The stall's goods, bought with emeralds. Same fields as shop.json. */
         public List<ShopEntry> shop = new ArrayList<>();
+        /** Machines built on the island, as block ids, e.g. nightblock:perk_vigor or nightblock:amplifier. */
+        public List<String> machines = new ArrayList<>();
         /** A chest waiting on the island for whoever gets there. */
         public List<Loot> chestLoot = new ArrayList<>();
     }
@@ -87,6 +89,15 @@ public final class NbConfig {
         public boolean friendlyFire = false;
         /** Items dropped over the void hang at the height of the one block instead of falling. */
         public boolean floatDrops = true;
+        /**
+         * Where perk machines and the Amplifier come from: "islands" (built on the sky island that brings them) or
+         * "items" (dropped on the home block for players to place). Worlds without islands always get items.
+         */
+        public String machinePlacement = "islands";
+        /** Let the Arsenal Bench upgrade weapons too. Off: only the Amplifier upgrades (if any island brings one). */
+        public boolean benchUpgrades = false;
+        /** The Mystery Box: wanders between islands; costs mysteryCrateCost a go. */
+        public boolean mysteryBox = true;
         /** Supply balloons with special weapons for shards: first after this night (0 = never), then every N nights. */
         public int balloonFirstNight = 2;
         public int balloonEvery = 1;
@@ -437,6 +448,21 @@ public final class NbConfig {
                 }
             }
             if (added) write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
+            if (settings.configVersion < 5) {
+                // 0.10.0: perks, upgrades and the mystery roll moved to machines that come with the islands.
+                for (IslandDef d : Defaults.islands()) {
+                    for (IslandDef u : islands) {
+                        if (u != null && d.name.equals(u.name) && (u.machines == null || u.machines.isEmpty())) u.machines = d.machines;
+                    }
+                }
+                write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
+                for (Phase u : phases) {
+                    if (u != null && u.milestoneLoot != null) {
+                        u.milestoneLoot.removeIf(l -> l != null && ("nightblock:perk_shrine".equals(l.item) || "nightblock:mystery_crate".equals(l.item)));
+                    }
+                }
+                write("phases.json", new TypeToken<List<Phase>>() {}.getType(), phases);
+            }
             if (settings.configVersion < 4) {
                 // 0.9.1: phases wait for nights, and late chests give fewer emeralds. Only untouched values change.
                 Map<String, int[]> older = Map.of("Armory|c", new int[]{5, 12}, "Inferno|c", new int[]{8, 16},

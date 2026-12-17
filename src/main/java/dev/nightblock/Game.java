@@ -125,6 +125,7 @@ public final class Game {
         }
         long gt = level.getGameTime();
         OneBlock.tick(level, gs);
+        Machines.tick(level, gs);
         if (gs.isVoid && NbConfig.settings.floatDrops) floatDrops(level, gs);
         if (gs.isVoid && NbConfig.settings.rescueAnimals && gt % 10 == 0) rescueAnimals(level, gs);
         if (all.isEmpty()) return;
@@ -155,6 +156,7 @@ public final class Game {
         int y = isVoid ? Math.max(level.getMinBuildHeight() + 2, Math.min(level.getMaxBuildHeight() - 8, s.originY)) : surface;
         BlockPos o = new BlockPos(x, y, z);
 
+        Machines.clear(level, gs);
         gs.origin = o;
         gs.isVoid = isVoid;
         gs.initialized = true;
@@ -660,6 +662,7 @@ public final class Game {
         alive = 0;
         ready.clear();
         Balloons.leaveAll(level);
+        Machines.dusk(level, gs);
         for (RunPlayer rp : gs.players.values()) rp.assistRevivesUsed = 0;
         for (ServerPlayer p : all) {
             title(p, Component.literal("NIGHT " + n).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),

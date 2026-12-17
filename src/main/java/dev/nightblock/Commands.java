@@ -205,6 +205,13 @@ final class Commands {
                     Game.gameOver(level, gs, new ArrayList<>(c.getSource().getServer().getPlayerList().getPlayers()));
                     return say(c, "Started a new run.");
                 }))
+                .then(literal("box").requires(s -> s.hasPermission(2)).executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    if (!gs.initialized) return say(c, "No run yet.");
+                    Machines.dusk(level, gs);
+                    return say(c, gs.box == null ? "The Mystery Box has nowhere to stand yet." : "Mystery Box at " + gs.box.toShortString());
+                }))
                 .then(literal("balloon").requires(s -> s.hasPermission(2)).executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);

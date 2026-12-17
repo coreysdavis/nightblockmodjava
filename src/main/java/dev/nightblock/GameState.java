@@ -55,7 +55,14 @@ public class GameState extends SavedData {
         public BlockPos center = BlockPos.ZERO;
         public int radius = 3;
         public BlockPos stall = BlockPos.ZERO;
+        /** Its machines have been built (false for islands from before 0.10.0: they get them next morning). */
+        public boolean machines;
     }
+
+    /** Where the Mystery Box stands (null: nowhere yet), whether anyone used it today, when its lid closes. */
+    public BlockPos box;
+    public boolean boxUsed;
+    public long boxCloseAt;
 
     public final java.util.List<Island> islands = new java.util.ArrayList<>();
 
@@ -90,6 +97,9 @@ public class GameState extends SavedData {
         g.doubleUntil = t.getLong("doubleUntil");
         g.instaUntil = t.getLong("instaUntil");
         g.lastPowerup = t.getLong("lastPowerup");
+        g.box = t.contains("box") ? BlockPos.of(t.getLong("box")) : null;
+        g.boxUsed = t.getBoolean("boxUsed");
+        g.boxCloseAt = t.getLong("boxCloseAt");
         ListTag isl = t.getList("islands", Tag.TAG_COMPOUND);
         for (int i = 0; i < isl.size(); i++) {
             CompoundTag it = isl.getCompound(i);
@@ -98,6 +108,7 @@ public class GameState extends SavedData {
             x.center = BlockPos.of(it.getLong("center"));
             x.radius = it.getInt("radius");
             x.stall = BlockPos.of(it.getLong("stall"));
+            x.machines = it.getBoolean("machines");
             g.islands.add(x);
         }
         ListTag list = t.getList("players", Tag.TAG_COMPOUND);
@@ -137,6 +148,9 @@ public class GameState extends SavedData {
         t.putLong("doubleUntil", doubleUntil);
         t.putLong("instaUntil", instaUntil);
         t.putLong("lastPowerup", lastPowerup);
+        if (box != null) t.putLong("box", box.asLong());
+        t.putBoolean("boxUsed", boxUsed);
+        t.putLong("boxCloseAt", boxCloseAt);
         ListTag isl = new ListTag();
         for (Island x : islands) {
             CompoundTag it = new CompoundTag();
@@ -144,6 +158,7 @@ public class GameState extends SavedData {
             it.putLong("center", x.center.asLong());
             it.putInt("radius", x.radius);
             it.putLong("stall", x.stall.asLong());
+            it.putBoolean("machines", x.machines);
             isl.add(it);
         }
         t.put("islands", isl);

@@ -29,5 +29,14 @@
   "block.nightblock.market_stall": "Market Stall",
   "item.nightblock.sparkcaster": "Sparkcaster",
   "item.nightblock.frostbloom": "Frostbloom",
-  "entity.nightblock.sky_balloon": "Supply Balloon"
+  "entity.nightblock.sky_balloon": "Supply Balloon",
+  "block.nightblock.perk_vigor": "Vigor Machine",
+  "block.nightblock.perk_ironskin": "Ironskin Machine",
+  "block.nightblock.perk_deadeye": "Deadeye Machine",
+  "block.nightblock.perk_swift": "Swift Machine",
+  "block.nightblock.perk_scavenger": "Scavenger Machine",
+  "block.nightblock.perk_second_wind": "Second Wind Machine",
+  "block.nightblock.amplifier": "Amplifier",
+  "block.nightblock.mystery_box": "Mystery Box",
+  "block.nightblock.machine_top": "Machine"
 }

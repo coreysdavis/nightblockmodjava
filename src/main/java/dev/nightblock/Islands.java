@@ -37,7 +37,11 @@ final class Islands {
 
     /** After a night is survived: the next island whose night has come drifts in (one per night at most). */
     static void afterNight(ServerLevel level, GameState gs) {
-        if (!NbConfig.settings.skyIslands || !gs.isVoid) return;
+        if (!NbConfig.settings.skyIslands || !gs.isVoid) {
+            Machines.deliverWithoutIsland(level, gs);
+            return;
+        }
+        Machines.catchUp(level, gs);
         for (IslandDef d : NbConfig.islands) {
             if (d == null || d.name == null || d.afterNight > gs.round || has(gs, d.name)) continue;
             spawn(level, gs, d);
@@ -90,11 +94,14 @@ final class Islands {
         isl.stall = c.above();
         gs.islands.add(isl);
         gs.setDirty();
+        List<String> machines = Machines.furnish(level, gs, isl, d);
 
         int dx = c.getX() - o.getX(), dz = c.getZ() - o.getZ();
         int octant = Math.floorMod((int) Math.round(Math.atan2(dz, dx) / (Math.PI / 4)), 8);
         int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
-        Game.broadcast(level, d.name + " has drifted in, " + dist + " blocks to the " + COMPASS[octant] + ". " + d.desc, ChatFormatting.AQUA);
+        Game.broadcast(level, d.name + " has drifted in, " + dist + " blocks to the " + COMPASS[octant] + ". " + d.desc
+                + (machines.isEmpty() ? "" : " Machines: " + String.join(", ", machines) + "."), ChatFormatting.AQUA);
+        Machines.placeBoxIfNone(level, gs);
         level.playSound(null, c, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 2.0F, 0.7F);
         level.sendParticles(ParticleTypes.CLOUD, c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 80, r, 1.5, r, 0.02);
     }

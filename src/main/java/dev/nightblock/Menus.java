@@ -211,21 +211,15 @@ public final class Menus {
             int tier = Weapons.tier(held);
             page.set(4, Gui.decorate(held.copy(), def.name, "Upgrade level " + tier, Game.emeralds(p) + " emeralds"), null);
 
-            if (tier >= s.weaponTierCosts.length) {
+            if (!Machines.benchUpgrades(GameState.get(p.server))) {
+                page.set(11, Gui.icon(Items.ANVIL, "Upgrades", "Upgrades are done at the Amplifier,", "a machine on one of the sky islands."), null);
+            } else if (tier >= s.weaponTierCosts.length) {
                 page.set(11, Gui.icon(Items.ANVIL, "Upgrade " + def.name, "Fully upgraded."), null);
             } else {
                 page.set(11, Gui.icon(Items.ANVIL, "Upgrade " + def.name, "Level " + tier + " -> " + (tier + 1),
                         "+" + (int) Math.round(s.tierDamageBonus * 100) + "% damage per level", "Also refills its ammo.",
                         "Cost: " + s.weaponTierCosts[tier] + " emeralds"), pl -> {
-                    ItemStack st = pl.getInventory().getItem(inv);
-                    int t = Weapons.tier(st);
-                    if (Weapons.of(st) == null || t >= s.weaponTierCosts.length || !Game.pay(pl, s.weaponTierCosts[t])) {
-                        Gui.click(pl, false);
-                        return;
-                    }
-                    st.getOrCreateTag().putInt(Weapons.TAG_TIER, t + 1);
-                    Weapons.refill(st);
-                    pl.playNotifySound(SoundEvents.ANVIL_USE, SoundSource.MASTER, 0.6F, 1.2F);
+                    if (!upgrade(pl, inv)) Gui.click(pl, false);
                 });
             }
 
@@ -591,27 +585,50 @@ public final class Menus {
                         consumable && rp != null ? "You have: " + rp.selfRevives : null,
                         owned && !consumable ? "Owned" : "Cost: " + def.cost + " emeralds");
                 page.set(slot++, icon, pl -> {
-                    GameState g = GameState.get(pl.server);
-                    RunPlayer r = g.players.get(pl.getUUID());
-                    if (r == null) return;
-                    boolean has = consumable ? r.selfRevives >= 2 : r.perks.contains(id);
-                    if (has || !Game.pay(pl, def.cost)) {
-                        Gui.click(pl, false);
-                        return;
-                    }
-                    if (consumable) r.selfRevives++;
-                    else r.perks.add(id);
-                    Game.applyAttributes(pl, g);
-                    g.setDirty();
-                    pl.playNotifySound(SoundEvents.GENERIC_DRINK, SoundSource.MASTER, 0.8F, 1.0F);
+                    if (!buyPerk(pl, id)) Gui.click(pl, false);
                 });
             }
         });
     }
 
+    /** Buys a perk for emeralds (the Perk Shrine and the perk machines). */
+    static boolean buyPerk(ServerPlayer pl, String id) {
+        PerkDef def = NbConfig.settings.perks.get(id);
+        GameState g = GameState.get(pl.server);
+        RunPlayer r = g.players.get(pl.getUUID());
+        if (def == null || r == null) return false;
+        boolean consumable = id.equals("second_wind");
+        boolean has = consumable ? r.selfRevives >= 2 : r.perks.contains(id);
+        if (has || !Game.pay(pl, def.cost)) return false;
+        if (consumable) r.selfRevives++;
+        else r.perks.add(id);
+        Game.applyAttributes(pl, g);
+        g.setDirty();
+        pl.playNotifySound(SoundEvents.GENERIC_DRINK, SoundSource.MASTER, 0.8F, 1.0F);
+        Game.tell(pl, def.name + ": " + def.desc, ChatFormatting.GREEN);
+        return true;
+    }
+
+    /** Upgrades the weapon in an inventory slot by one level (the Amplifier, or the bench when allowed). */
+    static boolean upgrade(ServerPlayer pl, int inv) {
+        Settings s = NbConfig.settings;
+        ItemStack st = pl.getInventory().getItem(inv);
+        int t = Weapons.tier(st);
+        if (Weapons.of(st) == null || t >= s.weaponTierCosts.length || !Game.pay(pl, s.weaponTierCosts[t])) return false;
+        st.getOrCreateTag().putInt(Weapons.TAG_TIER, t + 1);
+        Weapons.refill(st);
+        pl.playNotifySound(SoundEvents.ANVIL_USE, SoundSource.MASTER, 0.6F, 1.2F);
+        return true;
+    }
+
     // ---------------------------------------------------------------- mystery crate (emeralds)
 
     public static void mysteryCrate(ServerPlayer p, BlockPos pos) {
+        mysteryRoll(p, pos, "crate");
+    }
+
+    /** One roll of the crate or the box: pays, gives a weapon. False if nothing happened. */
+    static boolean mysteryRoll(ServerPlayer p, BlockPos pos, String what) {
         Settings s = NbConfig.settings;
         int luck = Profiles.get(p).level("lucky");
         List<WeaponDef> pool = new ArrayList<>();
@@ -625,13 +642,13 @@ public final class Menus {
             total += w;
         }
         if (pool.isEmpty()) {
-            Game.tell(p, "The crate is empty. (No crate weapons are configured.)", ChatFormatting.RED);
-            return;
+            Game.tell(p, "The " + what + " is empty. (No crate weapons are configured.)", ChatFormatting.RED);
+            return false;
         }
         if (!Game.pay(p, s.mysteryCrateCost)) {
-            Game.tell(p, "The crate wants " + s.mysteryCrateCost + " emeralds.", ChatFormatting.RED);
+            Game.tell(p, "The " + what + " wants " + s.mysteryCrateCost + " emeralds.", ChatFormatting.RED);
             Gui.click(p, false);
-            return;
+            return false;
         }
         double r = Game.RNG.nextDouble() * total;
         WeaponDef pick = pool.get(pool.size() - 1);
@@ -644,12 +661,13 @@ public final class Menus {
         }
         Weapons.give(p, pick);
         ChatFormatting color = pick.tier >= 4 ? ChatFormatting.GOLD : pick.tier == 3 ? ChatFormatting.LIGHT_PURPLE : pick.tier == 2 ? ChatFormatting.AQUA : ChatFormatting.WHITE;
-        Game.tell(p, "The crate gives you: " + pick.name, color);
+        Game.tell(p, "The " + what + " gives you: " + pick.name, color);
         if (p.level() instanceof ServerLevel level) {
             level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.8F, 0.8F);
             level.playSound(null, pos, pick.tier >= 3 ? SoundEvents.PLAYER_LEVELUP : SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.8F, 1.0F);
             level.sendParticles(ParticleTypes.ENCHANT, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 30, 0.3, 0.4, 0.3, 0.5);
         }
+        return true;
     }
 
     // ---------------------------------------------------------------- assist (hidden handicap)

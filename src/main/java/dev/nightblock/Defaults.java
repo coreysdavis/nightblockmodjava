@@ -231,6 +231,8 @@ final class Defaults {
         d.chestLoot.add(loot("minecraft:emerald", 6, 10, 1));
         d.chestLoot.add(loot("minecraft:apple", 3, 5, 1));
         d.chestLoot.add(loot("minecraft:pumpkin_seeds", 2, 4, 1));
+        d.machines.add("nightblock:perk_vigor");
+        d.machines.add("nightblock:perk_swift");
         l.add(d);
 
         d = island("Mason's Rock", "Building blocks: bricks, glass, lights and ladders.", 2, 18, 3, 3,
@@ -245,6 +247,8 @@ final class Defaults {
         d.chestLoot.add(loot("minecraft:emerald", 8, 12, 1));
         d.chestLoot.add(loot("minecraft:torch", 16, 16, 1));
         d.chestLoot.add(loot("minecraft:bricks", 16, 24, 1));
+        d.machines.add("nightblock:perk_ironskin");
+        d.machines.add("nightblock:perk_second_wind");
         l.add(d);
 
         d = island("Smithy Crag", "Armour and tools.", 4, 22, 0, 3,
@@ -259,6 +263,8 @@ final class Defaults {
         d.shop.add(sale("Iron Axe", "", "minecraft:iron_axe", 1, 8, 1));
         d.chestLoot.add(loot("minecraft:emerald", 10, 16, 1));
         d.chestLoot.add(loot("minecraft:iron_ingot", 6, 10, 1));
+        d.machines.add("nightblock:amplifier");
+        d.machines.add("nightblock:perk_deadeye");
         l.add(d);
 
         d = island("Brewer's Perch", "Potions: healing, strength, speed.", 6, 26, 4, 3,
@@ -270,6 +276,7 @@ final class Defaults {
         d.shop.add(potion("Fire Resistance", "", "minecraft:potion", "minecraft:long_fire_resistance", 8));
         d.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
         d.chestLoot.add(loot("minecraft:glistering_melon_slice", 2, 4, 1));
+        d.machines.add("nightblock:perk_scavenger");
         l.add(d);
 
         d = island("Gilded Isle", "Gold, diamonds and things that save your life.", 9, 30, 2, 4,
@@ -287,7 +294,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 4;
+    static final int CONFIG_VERSION = 5;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 4;
@@ -392,7 +399,6 @@ final class Defaults {
         p.chestLoot.add(loot("minecraft:shield", 1, 1, 3));
         p.chestLoot.add(weapon("uzi", 1));
         p.chestLoot.add(weapon("sks", 1));
-        p.milestoneLoot.add(loot("nightblock:mystery_crate", 1, 1, 1));
         p.milestoneLoot.add(loot("minecraft:lava_bucket", 1, 1, 1));
         p.milestoneLoot.add(loot("minecraft:iron_pickaxe", 1, 1, 1));
         p.milestoneLoot.add(loot("minecraft:torch", 16, 16, 1));
@@ -412,7 +418,6 @@ final class Defaults {
         p.chestLoot.add(loot("minecraft:diamond", 1, 2, 3));
         p.chestLoot.add(weapon("mp5", 2));
         p.chestLoot.add(weapon("m870", 1));
-        p.milestoneLoot.add(loot("nightblock:perk_shrine", 1, 1, 1));
         p.milestoneLoot.add(loot("minecraft:iron_ingot", 8, 8, 1));
         p.milestoneLoot.add(loot("minecraft:cooked_beef", 8, 8, 1));
         l.add(p);

@@ -1,0 +1,1 @@
+{ "variants": { "facing=north": { "model": "nightblock:block/amplifier" }, "facing=east": { "model": "nightblock:block/amplifier", "y": 90 }, "facing=south": { "model": "nightblock:block/amplifier", "y": 180 }, "facing=west": { "model": "nightblock:block/amplifier", "y": 270 } } }

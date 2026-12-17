@@ -5,6 +5,15 @@
     "nightblock:arsenal_bench",
     "nightblock:perk_shrine",
     "nightblock:relic_shrine",
-    "nightblock:market_stall"
+    "nightblock:market_stall",
+    "nightblock:perk_vigor",
+    "nightblock:perk_ironskin",
+    "nightblock:perk_deadeye",
+    "nightblock:perk_swift",
+    "nightblock:perk_scavenger",
+    "nightblock:perk_second_wind",
+    "nightblock:amplifier",
+    "nightblock:mystery_box",
+    "nightblock:machine_top"
   ]
 }

@@ -37,6 +37,34 @@ public final class ModContent {
     public static final RegistryObject<Block> MARKET_STALL = registerStation("market_stall", Station.MARKET_STALL,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).lightLevel(s -> 6).noLootTable());
 
+    /** Machines (see Machines): unbreakable, like the stall. Light levels follow the models' glowing parts. */
+    public static final RegistryObject<Block> MACHINE_TOP = BLOCKS.register("machine_top", () -> new Machines.TopBlock(machineProps(MapColor.METAL, 0)));
+    public static final RegistryObject<Block> PERK_VIGOR = machine("perk_vigor", "vigor", MapColor.COLOR_RED, 7);
+    public static final RegistryObject<Block> PERK_IRONSKIN = machine("perk_ironskin", "ironskin", MapColor.METAL, 7);
+    public static final RegistryObject<Block> PERK_DEADEYE = machine("perk_deadeye", "deadeye", MapColor.COLOR_BLUE, 7);
+    public static final RegistryObject<Block> PERK_SWIFT = machine("perk_swift", "swift", MapColor.COLOR_YELLOW, 7);
+    public static final RegistryObject<Block> PERK_SCAVENGER = machine("perk_scavenger", "scavenger", MapColor.COLOR_GREEN, 7);
+    public static final RegistryObject<Block> PERK_SECOND_WIND = machine("perk_second_wind", "second_wind", MapColor.COLOR_LIGHT_BLUE, 7);
+    public static final RegistryObject<Block> AMPLIFIER = machine("amplifier", null, MapColor.COLOR_PURPLE, 10);
+    public static final RegistryObject<Block> MYSTERY_BOX = BLOCKS.register("mystery_box", () -> new Machines.BoxBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noLootTable().noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                    .lightLevel(s -> s.getValue(Machines.BoxBlock.OPEN) ? 12 : 4)));
+    static {
+        ITEMS.register("mystery_box", () -> new BlockItem(MYSTERY_BOX.get(), new Item.Properties()));
+    }
+
+    private static BlockBehaviour.Properties machineProps(MapColor color, int light) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).noLootTable().noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).lightLevel(s -> light);
+    }
+
+    private static RegistryObject<Block> machine(String name, String perk, MapColor color, int light) {
+        RegistryObject<Block> block = BLOCKS.register(name, () -> new Machines.MachineBlock(perk, machineProps(color, light)));
+        ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        return block;
+    }
+
     /** The beam weapons supply balloons bring (see RayGun). */
     public static final RegistryObject<Item> SPARKCASTER = ITEMS.register("sparkcaster", () -> new RayGun(RayGun.Kind.SPARK, new Item.Properties()));
     public static final RegistryObject<Item> FROSTBLOOM = ITEMS.register("frostbloom", () -> new RayGun(RayGun.Kind.FROST, new Item.Properties()));
@@ -58,6 +86,8 @@ public final class ModContent {
             e.accept(PERK_SHRINE);
             e.accept(RELIC_SHRINE);
             e.accept(MARKET_STALL);
+            for (RegistryObject<Block> b : java.util.List.of(PERK_VIGOR, PERK_IRONSKIN, PERK_DEADEYE, PERK_SWIFT, PERK_SCAVENGER,
+                    PERK_SECOND_WIND, AMPLIFIER, MYSTERY_BOX)) e.accept(b.get());
         }
         if (e.getTabKey() == CreativeModeTabs.COMBAT) {
             e.accept(SPARKCASTER);

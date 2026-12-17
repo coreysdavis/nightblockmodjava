@@ -1,0 +1,568 @@
+"""Nightblock's machines: perk vending machines, the weapon upgrade machine and the mystery box.
+Every model is a handful of boxes (Minecraft block-model elements, up to two blocks tall) and every texture is painted
+here from scratch - no vanilla art, nothing taken from anyone else's model pack.
+
+Run from this folder:  python make_machines.py
+Writes  out/models/block/<name>.json   Minecraft block models (front faces north)
+        out/textures/block/<name>.png  128x128 textures
+        out/preview.json               the same boxes, for the Blender preview script
+"""
+import json, os, random
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+# Run from the project folder (python tools/make_machines.py): writes straight into the mod's assets.
+# Set NB_MACHINES_OUT to write somewhere else (the Blender preview reads <out>/preview.json).
+OUT = os.environ.get("NB_MACHINES_OUT") or os.path.join(HERE, "..", "src", "main", "resources", "assets", "nightblock")
+PREVIEW = os.environ.get("NB_MACHINES_OUT") or os.path.join(HERE, "..", "build", "machines")
+S = 128                                    # texture size in pixels; one pixel = one model unit (16 per block)
+SHADE = {"up": 1.12, "north": 1.0, "east": 0.84, "west": 0.84, "south": 0.72, "down": 0.55}
+
+
+def mul(c, k):
+    return tuple(max(0, min(255, int(v * k))) for v in c)
+
+
+def mix(a, b, t):
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
+class Part:
+    def __init__(self, name, x, y, z, w, h, d, u, v, rot=None):
+        self.name, self.x, self.y, self.z, self.w, self.h, self.d, self.u, self.v, self.rot = name, x, y, z, w, h, d, u, v, rot
+
+    def rect(self, face):
+        u, v, w, h, d = self.u, self.v, self.w, self.h, self.d
+        return {"west": (u, v + d, d, h), "north": (u + d, v + d, w, h), "east": (u + d + w, v + d, d, h),
+                "south": (u + 2 * d + w, v + d, w, h), "up": (u + d, v, w, d), "down": (u + d + w, v, w, d)}[face]
+
+
+class Machine:
+    def __init__(self, name, title, seed, light=7):
+        self.name, self.title, self.light = name, title, light
+        self.img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        self.px = self.img.load()
+        self.rng = random.Random(seed)
+        self.parts = []
+        self.cx = self.cy = self.row = 0
+
+    # ---- geometry
+    def part(self, name, x, y, z, w, h, d, rot=None):
+        W, H = 2 * (w + d), d + h
+        if self.cx + W > S:
+            self.cx, self.cy, self.row = 0, self.cy + self.row, 0
+        assert self.cy + H <= S, self.name + ": texture full at " + name
+        p = Part(name, x, y, z, w, h, d, self.cx, self.cy, rot)
+        self.cx += W
+        self.row = max(self.row, H)
+        self.parts.append(p)
+        return p
+
+    # ---- paint
+    def put(self, r, x, y, c):
+        if 0 <= x < r[2] and 0 <= y < r[3]:
+            self.px[r[0] + x, r[1] + y] = (max(0, min(255, int(c[0]))), max(0, min(255, int(c[1]))), max(0, min(255, int(c[2]))), 255)
+
+    def fill(self, r, c, noise=5):
+        for y in range(r[3]):
+            for x in range(r[2]):
+                n = self.rng.randint(-noise, noise)
+                self.put(r, x, y, (c[0] + n, c[1] + n, c[2] + n))
+
+    def bevel(self, r, c, noise=5):
+        self.fill(r, c, noise)
+        if r[2] < 3 or r[3] < 3:
+            return
+        for x in range(r[2]):
+            self.put(r, x, 0, mul(c, 1.22))
+            self.put(r, x, r[3] - 1, mul(c, 0.66))
+        for y in range(r[3]):
+            self.put(r, 0, y, mul(c, 1.12))
+            self.put(r, r[2] - 1, y, mul(c, 0.74))
+
+    def box(self, r, x, y, w, h, c, noise=4):
+        for j in range(h):
+            for i in range(w):
+                n = self.rng.randint(-noise, noise)
+                self.put(r, x + i, y + j, (c[0] + n, c[1] + n, c[2] + n))
+
+    def frame(self, r, x, y, w, h, c):
+        for i in range(w):
+            self.put(r, x + i, y, c)
+            self.put(r, x + i, y + h - 1, c)
+        for j in range(h):
+            self.put(r, x, y + j, c)
+            self.put(r, x + w - 1, y + j, c)
+
+    def glass(self, r, x, y, w, h, tint=(46, 62, 92)):
+        for j in range(h):
+            for i in range(w):
+                c = mix(mul(tint, 0.7), mul(tint, 1.25), j / max(1, h - 1))
+                if (i + j) % 7 == 2 or (i + j) % 7 == 3 and j < h // 2:
+                    c = mix(c, (210, 230, 255), 0.35)
+                self.put(r, x + i, y + j, c)
+
+    def stamp(self, r, x, y, rows, pal):
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch in pal:
+                    self.put(r, x + i, y + j, pal[ch])
+
+    def stamp_mid(self, r, rows, pal, dy=0):
+        self.stamp(r, (r[2] - len(rows[0])) // 2, (r[3] - len(rows)) // 2 + dy, rows, pal)
+
+    def skin(self, p, c, noise=5, faces=("up", "north", "east", "west", "south", "down")):
+        for f in faces:
+            self.bevel(p.rect(f), mul(c, SHADE[f]), noise)
+
+    def rivets(self, r, c, inset=1):
+        for x, y in ((inset, inset), (r[2] - 1 - inset, inset), (inset, r[3] - 1 - inset), (r[2] - 1 - inset, r[3] - 1 - inset)):
+            self.put(r, x, y, c)
+
+    def vents(self, r, x, y, w, rows, c):
+        for j in range(rows):
+            for i in range(w):
+                self.put(r, x + i, y + 2 * j, c)
+
+    def bottles(self, r, x, y, w, h, colours, cap=(232, 232, 226)):
+        """Shelves of little bottles inside a window."""
+        shelf = 4
+        for row, yy in enumerate(range(y + 1, y + h - 2, shelf)):
+            for k, xx in enumerate(range(x + 1, x + w - 1, 3)):
+                c = colours[(row + k) % len(colours)]
+                self.put(r, xx, yy, cap)
+                self.box(r, xx, yy + 1, 2, 2, c, 3)
+                self.put(r, xx + 1, yy, mul(c, 0.7))
+            for i in range(w):
+                self.put(r, x + i, yy + 3, (26, 28, 36))
+
+    # ---- output
+    def model(self):
+        els = []
+        k = 16.0 / S
+        for p in self.parts:
+            faces = {}
+            for f in SHADE:
+                r = p.rect(f)
+                faces[f] = {"uv": [round(r[0] * k, 4), round(r[1] * k, 4), round((r[0] + r[2]) * k, 4), round((r[1] + r[3]) * k, 4)], "texture": "#t"}
+            el = {"name": p.name, "from": [p.x, p.y, p.z], "to": [p.x + p.w, p.y + p.h, p.z + p.d], "faces": faces}
+            if p.rot:
+                el["rotation"] = {"origin": p.rot[0], "axis": p.rot[1], "angle": p.rot[2]}
+            els.append(el)
+        tall = max(p.y + p.h for p in self.parts) > 16
+        gui = 0.36 if tall else 0.6
+        return {"credit": "Nightblock - made with devtools/machines/make_machines.py", "ambientocclusion": False,
+                "textures": {"t": "nightblock:block/" + self.name, "particle": "nightblock:block/" + self.name},
+                "elements": els,
+                "display": {"gui": {"rotation": [30, 45, 0], "translation": [0, -3.2 if tall else 0, 0], "scale": [gui, gui, gui]},
+                            "ground": {"translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]},
+                            "fixed": {"rotation": [0, 180, 0], "scale": [0.4, 0.4, 0.4]},
+                            "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.3, 0.3, 0.3]},
+                            "firstperson_righthand": {"rotation": [0, 135, 0], "scale": [0.3, 0.3, 0.3]}}}
+
+    def save(self):
+        os.makedirs(os.path.join(OUT, "models", "block"), exist_ok=True)
+        os.makedirs(os.path.join(OUT, "textures", "block"), exist_ok=True)
+        tex = os.path.join(OUT, "textures", "block", self.name + ".png")
+        self.img.save(tex)
+        with open(os.path.join(OUT, "models", "block", self.name + ".json"), "w", encoding="utf-8", newline="\n") as f:
+            json.dump(self.model(), f, indent=1)
+        return {"name": self.name, "title": self.title, "texture": tex.replace("\\", "/"), "size": S, "light": self.light,
+                "parts": [{"name": p.name, "from": [p.x, p.y, p.z], "to": [p.x + p.w, p.y + p.h, p.z + p.d],
+                           "rot": p.rot, "faces": {f: list(p.rect(f)) for f in SHADE}} for p in self.parts]}
+
+
+# ---------------------------------------------------------------- emblems (7 pixels square unless noted)
+HEART = [".##.##.", "#o#####", "#######", "#######", ".#####.", "..###..", "...#..."]
+SHIELD = ["#######", "#ooo###", "#o#####", "#######", ".#####.", "..###..", "...#..."]
+CROSS = ["...#...", ".#####.", ".#...#.", "##.o.##", ".#...#.", ".#####.", "...#..."]
+BOLT = ["....##.", "...##..", "..##...", ".#####.", "...##..", "..##...", ".##...."]
+GEM = ["..###..", ".#o###.", "#o#####", "#######", ".#####.", "..###..", "...#..."]
+WINGS = ["#..o..#", "##.#.##", "#######", ".#####.", "..###..", "...#...", "...#..."]
+CHEVRON = ["...#...", "..###..", ".##.##.", "##.#.##", "..###..", ".##.##.", "##...##"]
+QUESTION = [".####.", "##..##", "....##", "...##.", "..##..", "......", "..##.."]
+
+DARK = (30, 30, 38)
+STEEL = (118, 124, 134)
+
+
+def emblem_pal(c):
+    return {"#": c, "o": mix(c, (255, 255, 255), 0.6)}
+
+
+# ---------------------------------------------------------------- chassis: cabinet with a marquee (Vigor, Deadeye)
+def cabinet(name, title, seed, body, trim, glow, emblem, drinks, target=False):
+    m = Machine(name, title, seed)
+    plinth = m.part("plinth", 1, 0, 3, 14, 2, 11)
+    bh = 20 if target else 23
+    cab = m.part("body", 1, 2, 3, 14, bh, 11)
+    m.skin(plinth, DARK)
+    m.skin(cab, body)
+    f = cab.rect("north")
+    # window with shelves of bottles (viewer's left), buttons and coin slot (viewer's right)
+    m.frame(f, 1, 1, 9, bh - 10, mul(trim, 0.8))
+    m.glass(f, 2, 2, 7, bh - 12)
+    m.bottles(f, 2, 2, 7, bh - 12, drinks)
+    for j, c in enumerate(drinks + [trim]):
+        m.box(f, 11, 2 + 2 * j, 2, 1, c, 2)
+    m.box(f, 11, 10, 2, 3, DARK, 2)
+    m.put(f, 11, 11, (220, 200, 90)); m.put(f, 12, 11, (220, 200, 90))
+    # delivery hatch
+    m.box(f, 2, bh - 7, 8, 4, (18, 18, 24), 2)
+    m.frame(f, 1, bh - 8, 10, 6, mul(trim, 0.8))
+    m.vents(f, 11, bh - 7, 2, 3, mul(body, 0.55))
+    for face in ("east", "west"):
+        r = cab.rect(face)
+        m.box(r, 2, 3, r[2] - 4, 2, mul(trim, SHADE[face]), 3)
+        m.stamp(r, (r[2] - 7) // 2, 8, emblem, emblem_pal(mul(trim, SHADE[face])))
+        m.vents(r, 2, bh - 5, r[2] - 4, 2, mul(body, 0.5))
+    m.vents(cab.rect("south"), 3, 4, 8, 6, mul(body, 0.45))
+    tray = m.part("tray", 6, 5, 2, 8, 2, 1)
+    m.skin(tray, trim)
+    coin = m.part("coin", 2, 8, 2, 3, 8, 1)
+    m.skin(coin, STEEL)
+    cf = coin.rect("north")
+    m.box(cf, 1, 1, 1, 3, DARK, 0)
+    m.put(cf, 1, 6, glow)
+    if target:
+        cap = m.part("cap", 1, 22, 3, 14, 2, 11)
+        m.skin(cap, trim)
+        disc = m.part("target", 4, 24, 7, 8, 8, 2)
+        m.skin(disc, mul(trim, 0.9))
+        ring = ["..####..", ".#wwww#.", "#wwrrww#", "#wrwwrw#", "#wrwwrw#", "#wwrrww#", ".#wwww#.", "..####.."]
+        for face in ("north", "south"):
+            m.stamp(disc.rect(face), 0, 0, ring, {"#": mul(body, 0.8 * SHADE[face]), "w": mul((244, 236, 214), SHADE[face]), "r": mul((206, 52, 44), SHADE[face])})
+            m.put(disc.rect(face), 0, 0, mul(trim, 0.9)); m.put(disc.rect(face), 7, 0, mul(trim, 0.9))
+        scope = m.part("scope", 0, 12, 5, 1, 3, 8)
+        m.skin(scope, DARK)
+        m.put(scope.rect("north"), 0, 1, glow)
+    else:
+        sign = m.part("sign", 1, 25, 2, 14, 7, 12)
+        m.skin(sign, mul(body, 0.8))
+        for face in ("north", "south"):
+            r = sign.rect(face)
+            m.box(r, 1, 1, 12, 5, mul(DARK, 1.2), 2)
+            m.stamp_mid(r, emblem, emblem_pal(glow))
+            for x in (1, 2, 11, 12):
+                m.box(r, x, 2, 1, 3, trim if x in (1, 12) else glow, 2)
+        for face in ("east", "west"):
+            r = sign.rect(face)
+            m.box(r, 1, 2, r[2] - 2, 3, mul(trim, SHADE[face]), 3)
+    return m.save()
+
+
+# ---------------------------------------------------------------- chassis: armoured locker (Ironskin)
+def locker(name, title, seed, body, trim, glow, emblem):
+    m = Machine(name, title, seed)
+    plinth = m.part("plinth", 1, 0, 3, 14, 2, 11)
+    m.skin(plinth, DARK)
+    cab = m.part("body", 1, 2, 3, 14, 26, 11)
+    m.skin(cab, body, 7)
+    f = cab.rect("north")
+    for y in (0, 8, 20):
+        for x in range(1, 13, 3):
+            m.put(f, x, y + 1, mul(body, 0.55))
+    m.box(f, 2, 3, 10, 4, (18, 20, 28), 2)          # view slit with three flasks behind bars
+    for x in (3, 6, 9):
+        m.box(f, x, 4, 2, 2, glow, 6)
+    for x in (2, 5, 8, 11):
+        m.box(f, x, 3, 1, 4, mul(trim, 0.9), 2)
+    m.box(f, 3, 21, 8, 3, (16, 16, 22), 2)          # hatch
+    m.frame(f, 2, 20, 10, 5, trim)
+    for face in ("east", "west", "south"):
+        r = cab.rect(face)
+        m.rivets(r, mul(body, 0.5), 1)
+        m.box(r, 1, 12, r[2] - 2, 1, mul(trim, SHADE[face]), 2)
+    for x in (0, 15):
+        plate = m.part("plate", x, 8, 4, 1, 15, 9)
+        m.skin(plate, trim, 6)
+        for face in ("east", "west"):
+            m.rivets(plate.rect(face), STEEL, 1)
+    boss = m.part("boss", 4, 9, 2, 8, 9, 1)
+    m.skin(boss, mul(body, 1.15))
+    bf = boss.rect("north")
+    m.frame(bf, 0, 0, 8, 9, trim)
+    m.stamp(bf, 0, 1, [" " + r for r in emblem], emblem_pal(glow))
+    crest = m.part("crest", 3, 28, 4, 10, 3, 9)
+    m.skin(crest, trim)
+    m.box(crest.rect("north"), 2, 1, 6, 1, glow, 4)
+    lamp = m.part("lamp", 7, 31, 7, 2, 1, 2)
+    m.skin(lamp, glow)
+    return m.save()
+
+
+# ---------------------------------------------------------------- chassis: capsule globe on a pedestal (Swift)
+def globe(name, title, seed, body, trim, glow, emblem, capsules):
+    m = Machine(name, title, seed)
+    base = m.part("base", 3, 0, 3, 10, 2, 10)
+    m.skin(base, mul(body, 0.7))
+    col = m.part("column", 4, 2, 4, 8, 12, 8)
+    m.skin(col, body)
+    f = col.rect("north")
+    m.stamp(f, 0, 1, emblem, emblem_pal(glow))
+    m.box(f, 2, 9, 4, 2, (16, 18, 24), 1)
+    m.frame(f, 1, 8, 6, 4, trim)
+    for face in ("east", "west", "south"):
+        r = col.rect(face)
+        m.box(r, 1, 2, r[2] - 2, 1, mul(trim, SHADE[face]), 2)
+        m.box(r, 1, 9, r[2] - 2, 1, mul(trim, SHADE[face]), 2)
+    collar = m.part("collar", 3, 14, 3, 10, 2, 10)
+    m.skin(collar, trim)
+    ball = m.part("globe", 2, 16, 2, 12, 11, 12)
+    for face in ("north", "east", "west", "south"):
+        r = ball.rect(face)
+        m.glass(r, 0, 0, r[2], r[3], (70, 110, 130))
+        for row, y in enumerate(range(r[3] - 3, 3, -2)):   # a heap of capsules, narrower towards the top
+            for x in range(1 + row, r[2] - 2 - row, 2):
+                if row and m.rng.random() < 0.2:
+                    continue
+                c = m.rng.choice(capsules)
+                m.box(r, x, y, 2, 2, mul(c, SHADE[face]), 4)
+                m.put(r, x, y, mix(c, (255, 255, 255), 0.6))
+                m.put(r, x + 1, y + 1, mul(c, 0.7 * SHADE[face]))
+        m.frame(r, 0, 0, r[2], r[3], mul(trim, 0.9 * SHADE[face]))
+    m.glass(ball.rect("up"), 0, 0, 12, 12, (70, 110, 130))
+    m.fill(ball.rect("down"), mul(trim, 0.6))
+    cap = m.part("cap", 3, 27, 3, 10, 3, 10)
+    m.skin(cap, body)
+    m.box(cap.rect("north"), 1, 1, 8, 1, glow, 3)
+    knob = m.part("knob", 6, 30, 6, 4, 2, 4)
+    m.skin(knob, trim)
+    return m.save()
+
+
+# ---------------------------------------------------------------- chassis: prize grabber (Scavenger)
+def grabber(name, title, seed, body, trim, glow, emblem):
+    m = Machine(name, title, seed)
+    cab = m.part("cabinet", 1, 0, 2, 14, 11, 12)
+    m.skin(cab, body)
+    f = cab.rect("north")
+    m.stamp(f, 1, 2, emblem, emblem_pal(glow))
+    m.box(f, 9, 3, 4, 5, (16, 18, 22), 1)            # prize door
+    m.frame(f, 8, 2, 6, 7, trim)
+    for face in ("east", "west", "south"):
+        r = cab.rect(face)
+        m.box(r, 1, 1, r[2] - 2, 1, mul(trim, SHADE[face]), 2)
+        m.vents(r, 2, 5, r[2] - 4, 2, mul(body, 0.5))
+    ledge = m.part("ledge", 2, 9, 0, 12, 2, 2)
+    m.skin(ledge, trim)
+    up = ledge.rect("up")
+    m.put(up, 3, 0, (200, 40, 40)); m.put(up, 8, 0, glow); m.put(up, 10, 0, (240, 240, 240))
+    stick = m.part("stick", 10, 11, 0, 1, 2, 1)
+    m.skin(stick, (200, 40, 40))
+    tank = m.part("glass", 2, 11, 3, 12, 14, 10)
+    for face in ("north", "east", "west", "south"):
+        r = tank.rect(face)
+        m.glass(r, 0, 0, r[2], r[3], (50, 84, 70))
+        for _ in range(22):                            # emerald heap
+            x = m.rng.randrange(1, r[2] - 2)
+            y = r[3] - 3 - int(abs(m.rng.gauss(0, 1.8)))
+            c = m.rng.choice([(60, 210, 110), (40, 170, 90), (110, 240, 150), (240, 200, 70)])
+            m.box(r, x, y, 2, 2, mul(c, SHADE[face]), 3)
+            m.put(r, x, y, (220, 255, 230))
+        if face == "north":                            # the claw
+            m.box(r, 5, 0, 2, 5, STEEL, 2)
+            m.stamp(r, 3, 5, ["#....#", "#....#", ".#..#."], {"#": STEEL})
+        m.frame(r, 0, 0, r[2], r[3], mul(trim, SHADE[face]))
+    m.fill(tank.rect("up"), mul(trim, 0.6)); m.fill(tank.rect("down"), mul(trim, 0.6))
+    roof = m.part("roof", 1, 25, 2, 14, 4, 12)
+    m.skin(roof, body)
+    for face in ("north", "east", "west", "south"):
+        r = roof.rect(face)
+        for x in range(1, r[2] - 1, 2):
+            m.put(r, x, 2, glow if (x // 2) % 2 else trim)
+    sign = m.part("sign", 4, 29, 5, 8, 3, 6)
+    m.skin(sign, trim)
+    m.stamp(sign.rect("north"), 2, 0, ["#.#.", "####", ".#.#"], {"#": mul(body, 0.7)})
+    return m.save()
+
+
+# ---------------------------------------------------------------- chassis: glass dome on a pedestal (Second Wind)
+def dome(name, title, seed, body, trim, glow, emblem):
+    m = Machine(name, title, seed)
+    base = m.part("base", 2, 0, 2, 12, 3, 12)
+    m.skin(base, trim)
+    ped = m.part("pedestal", 3, 3, 3, 10, 9, 10)
+    m.skin(ped, body)
+    for face in ("north", "east", "west", "south"):
+        r = ped.rect(face)
+        m.stamp(r, (r[2] - 7) // 2, 1, emblem, emblem_pal(mul(trim, SHADE[face])))
+    rim = m.part("rim", 2, 12, 2, 12, 2, 12)
+    m.skin(rim, trim)
+    bell = m.part("dome", 3, 14, 3, 10, 13, 10)
+    flame = ["...o...", "..oyo..", "..oyo..", ".oyyyo.", ".oywyo.", "oyywyyo", "oywwwyo", ".oywyo.", "..ooo.."]
+    for face in ("north", "east", "west", "south"):
+        r = bell.rect(face)
+        m.glass(r, 0, 0, r[2], r[3], (96, 92, 70))
+        m.stamp(r, (r[2] - 7) // 2, 3, flame, {"o": mul((255, 170, 40), SHADE[face]), "y": mul((255, 226, 120), SHADE[face]), "w": (255, 252, 236)})
+        m.frame(r, 0, 0, r[2], r[3], mul(trim, SHADE[face]))
+    m.glass(bell.rect("up"), 0, 0, 10, 10, (96, 92, 70))
+    m.fill(bell.rect("down"), mul(trim, 0.6))
+    cap = m.part("cap", 4, 27, 4, 8, 2, 8)
+    m.skin(cap, trim)
+    fin = m.part("finial", 7, 29, 7, 2, 3, 2)
+    m.skin(fin, glow)
+    for x in (0, 13):
+        wing = m.part("wing", x, 15, 7, 3, 8, 2)
+        m.skin(wing, body)
+        for face in ("north", "south"):
+            r = wing.rect(face)
+            for y in range(1, 7, 2):
+                m.box(r, 0, y, 3, 1, mul(trim, SHADE[face]), 2)
+    return m.save()
+
+
+# ---------------------------------------------------------------- the weapon upgrade machine
+def amplifier(name, title, seed, body, trim, glow, glow2):
+    m = Machine(name, title, seed, light=10)
+    base = m.part("base", 0, 0, 1, 16, 9, 14)
+    m.skin(base, body, 6)
+    f = base.rect("north")
+    m.box(f, 3, 1, 10, 3, (12, 10, 18), 1)           # the slot the weapon goes into
+    m.frame(f, 2, 0, 12, 5, trim)
+    m.box(f, 4, 2, 8, 1, glow, 10)
+    for face in ("east", "west", "south"):
+        r = base.rect(face)
+        m.vents(r, 2, 2, r[2] - 4, 3, mul(body, 0.45))
+        m.rivets(r, mul(trim, 1.6))
+    tray = m.part("tray", 3, 3, 0, 10, 1, 1)
+    m.skin(tray, STEEL)
+    for x in (0, 13):
+        py = m.part("pylon", x, 9, 3, 3, 17, 10)
+        m.skin(py, trim, 5)
+        for face in ("north", "east", "west", "south"):
+            r = py.rect(face)
+            for y in range(2, 15, 3):
+                m.box(r, 1, y, max(1, r[2] - 2), 1, mul(glow if (y // 3) % 2 else glow2, SHADE[face]), 8)
+    core = m.part("core", 4, 9, 4, 8, 15, 8)
+    for face in SHADE:
+        r = core.rect(face)
+        for y in range(r[3]):
+            for x in range(r[2]):
+                t = (m.rng.random() + ((x * 3 + y * 2) % 9) / 9.0) / 2
+                c = mix(glow, glow2, t)
+                if m.rng.random() < 0.12:
+                    c = (255, 255, 255)
+                m.put(r, x, y, c)
+        m.frame(r, 0, 0, r[2], r[3], mul(trim, 1.5))
+    hood = m.part("hood", 0, 24, 2, 16, 5, 12)
+    m.skin(hood, body, 6)
+    hf = hood.rect("north")
+    m.box(hf, 2, 1, 12, 3, (14, 12, 22), 1)
+    m.stamp(hf, 5, 0, [r[:6] for r in CHEVRON[:5]], emblem_pal(glow))
+    for x in (2, 13):
+        m.put(hf, x, 2, glow2)
+    for x in (4, 10):
+        coil = m.part("coil", x, 29, 6, 2, 3, 4)
+        m.skin(coil, STEEL)
+        m.box(coil.rect("up"), 0, 1, 2, 2, glow, 6)
+    return m.save()
+
+
+# ---------------------------------------------------------------- the mystery box, shut and open
+def mystery(name, title, seed, opened):
+    m = Machine(name, title, seed, light=12 if opened else 4)
+    wood, band, glow = (74, 52, 38), (214, 170, 60), (120, 230, 255)
+    body = m.part("body", 1, 0, 3, 14, 8, 10)
+    m.skin(body, wood, 8)
+    for face in ("north", "east", "west", "south"):
+        r = body.rect(face)
+        for y in (2, 5):
+            for x in range(r[2]):
+                m.put(r, x, y, mul(wood, 0.62 * SHADE[face]))
+        for x in (0, 1, r[2] - 2, r[2] - 1):
+            m.box(r, x, 0, 1, r[3], mul(band, SHADE[face] * (0.8 if x in (1, r[2] - 2) else 1.0)), 4)
+        if face in ("north", "south"):
+            m.stamp_mid(r, QUESTION, {"#": mul(band, 1.1 * SHADE[face])}, 1 if face == "north" and not opened else 0)
+        else:
+            m.stamp_mid(r, [".#.", "###", ".#."], {"#": mul(glow, SHADE[face])})
+    top = body.rect("up")
+    if opened:
+        m.box(top, 1, 1, 12, 8, (10, 14, 22), 1)
+        light = m.part("light", 2, 7, 4, 12, 1, 8)
+        for face in SHADE:
+            r = light.rect(face)
+            for y in range(r[3]):
+                for x in range(r[2]):
+                    m.put(r, x, y, mix(glow, (255, 255, 255), m.rng.random() * 0.8))
+        m.stamp_mid(light.rect("up"), [row[::-1] for row in QUESTION[::-1]], {"#": (255, 255, 255)})
+    lid = m.part("lid", 1, 8, 3, 14, 3, 10, rot=([8, 8, 13], "x", 45) if opened else None)
+    m.skin(lid, mul(wood, 1.1), 8)
+    for face in SHADE:
+        r = lid.rect(face)
+        for x in (0, 1, r[2] - 2, r[2] - 1):
+            m.box(r, x, 0, 1, r[3], mul(band, SHADE[face]), 4)
+    m.stamp_mid(lid.rect("up"), [row[::-1] for row in QUESTION[::-1]], {"#": band})
+    if opened:
+        m.box(lid.rect("down"), 2, 1, 10, 8, mul(glow, 0.5), 10)
+    else:
+        latch = m.part("latch", 7, 7, 2, 2, 2, 1)
+        m.skin(latch, band)
+        m.put(latch.rect("north"), 0, 0, glow); m.put(latch.rect("north"), 1, 0, glow)
+    for x, z in ((1, 3), (13, 3), (1, 11), (13, 11)):
+        pass                                           # sits flat: no feet, so it reads as a crate from above
+    return m.save()
+
+
+# ---------------------------------------------------------------- gun boards: a chalk outline of a weapon type
+GUNS = {
+    "pistol": ["..............", ".###########..", ".############.", ".###########..", ".####.##......", ".###..#.......", ".###..........", ".###.........."],
+    "smg": ["..............", "...########...", "##############", "##.#########..", "#..##..##.....", "...##..##.....", ".......##.....", ".......##....."],
+    "shotgun": ["..............", "..............", "...###########", "##############", "####..####....", "###...........", "##............", ".............."],
+    "rifle": ["............#.", "...###########", "##############", "####.###.##...", "###..##.......", "##...###......", "......###.....", ".............."],
+    "sniper": ["....######....", ".....#..#.....", "...###########", "###########...", "####.##....#..", "###..#....#.#.", "##............", ".............."],
+    "heavy": [".....###......", "...###########", "##############", "####.######.#.", "###..#####.#.#", "##...#####....", ".....#####....", ".............."],
+    "launcher": ["..............", "#.........###.", "##############", "#..#..#...###.", "...#..#.......", "...#..........", "..............", ".............."],
+}
+
+
+def gunboard(name, title, seed, art):
+    m = Machine(name, title, seed, light=0)
+    wood, slate, chalk = (112, 78, 50), (34, 38, 46), (232, 234, 226)
+    for x in (1, 13):
+        post = m.part("post", x, 0, 7, 2, 4, 2)
+        m.skin(post, mul(wood, 0.8), 7)
+    board = m.part("board", 0, 4, 7, 16, 11, 2)
+    m.skin(board, wood, 7)
+    for face in ("north", "south"):
+        r = board.rect(face)
+        m.box(r, 1, 1, 14, 9, mul(slate, SHADE[face] + 0.15), 3)
+        rows = art if face == "north" else [row[::-1] for row in art]
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch == "#":
+                    n = m.rng.randint(-14, 6)
+                    m.put(r, 1 + i, 1 + j, (chalk[0] + n, chalk[1] + n, chalk[2] + n))
+        for x in (2, 4, 6):                              # a chalk scribble where the price would be
+            m.put(r, x if face == "north" else 15 - x, 9, mul(chalk, 0.75))
+    ledge = m.part("ledge", 2, 4, 6, 12, 1, 1)
+    m.skin(ledge, mul(wood, 1.15), 6)
+    m.box(ledge.rect("up"), 2, 0, 3, 1, (240, 240, 236), 2)      # a stick of chalk
+    return m.save()
+
+
+def build():
+    out = [
+        cabinet("perk_vigor", "Vigor", 11, (184, 46, 54), (238, 222, 204), (255, 128, 138), HEART,
+                [(214, 52, 62), (246, 120, 130), (150, 24, 40)]),
+        locker("perk_ironskin", "Ironskin", 12, (98, 110, 130), (58, 64, 78), (130, 196, 255), SHIELD),
+        cabinet("perk_deadeye", "Deadeye", 13, (216, 122, 38), (62, 44, 34), (255, 222, 96), CROSS,
+                [(246, 170, 50), (255, 222, 96), (190, 84, 24)], target=True),
+        globe("perk_swift", "Swift", 14, (42, 170, 190), (240, 242, 250), (255, 240, 120), BOLT,
+              [(255, 240, 120), (250, 250, 255), (90, 220, 240), (255, 170, 60)]),
+        grabber("perk_scavenger", "Scavenger", 15, (50, 142, 72), (222, 182, 62), (130, 255, 170), GEM),
+        dome("perk_second_wind", "Second Wind", 16, (236, 228, 204), (220, 172, 52), (255, 250, 204), WINGS),
+        amplifier("amplifier", "Amplifier (weapon upgrades)", 17, (74, 52, 114), (42, 38, 58), (255, 112, 240), (110, 236, 255)),
+        mystery("mystery_box", "Mystery Box", 18, False),
+        mystery("mystery_box_open", "Mystery Box (open)", 18, True),
+    ] + [gunboard("gun_board_" + k, "Gun board: " + k, 30 + i, art) for i, (k, art) in enumerate(GUNS.items())]
+    for art in GUNS.values():
+        assert all(len(row) == 14 for row in art) and len(art) == 8, art
+    os.makedirs(PREVIEW, exist_ok=True)
+    with open(os.path.join(PREVIEW, "preview.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f)
+    print("wrote", len(out), "machines to", OUT)
+
+
+if __name__ == "__main__":
+    build()

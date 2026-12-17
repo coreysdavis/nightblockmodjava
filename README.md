@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.9.1.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.9.1 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.10.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.10.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -39,11 +39,10 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
 - **Pack nights** - night 3, 7, 11, ... nothing but Night Hounds arriving on lightning strikes.
   Survive it and everyone's weapons are refilled.
 - **Emeralds** - paid for kills (to everyone standing, by default). Spend them at:
-  - **Arsenal Bench** - the top row shows the weapons you carry: click one to upgrade it (3 levels, +50% damage each),
-    refill it or sell it (3 emeralds per weapon tier, `weaponSellPerTier`). Below that, Refill All Ammo and the guns for sale. The iron bars on the right open
+  - **Arsenal Bench** - the top row shows the weapons you carry: click one to refill it or sell it (3 emeralds per weapon tier, `weaponSellPerTier`). Below that, Refill All Ammo and the guns for sale. The iron bars on the right open
     **Defences**: Sentry Guns, guards, barricades and traps for the late nights.
-  - **Mystery Crate** - 15 emeralds for a random weapon.
-  - **Perk Shrine** - Vigor, Ironskin, Deadeye, Swift, Scavenger, Second Wind. Perks last for the run.
+  - **Machines** on the sky islands: one vending machine per perk, the **Amplifier** for weapon upgrades, and the
+    wandering **Mystery Box**. See [Machines](#machines).
 - **Pickups** - night mobs sometimes drop Full Ammo, Double Emeralds, One-Shot, Shockwave or Medic.
 - **Going down** - you become a ghost with a marker; a teammate stands at it and holds **E** for 3 seconds to pick you up.
   (E is your inventory key; it only means "revive" while you are standing at a downed teammate.)
@@ -79,6 +78,38 @@ Beams only hurt monsters: never players, pets, farm animals, golems or Sentry Gu
 item and refill at the Arsenal Bench like ammo; the bench's upgrade levels make them stronger like guns.
 Settings: `balloonFirstNight` (0 = no balloons), `balloonEvery`, `balloonOffers`; prices are `balloonShards` in
 `weapons.json` (0 = balloons never carry it). `/nb balloon` sends one now.
+
+## Machines
+
+![The machines: Vigor, Ironskin, Deadeye, Swift, Scavenger, Second Wind, the Amplifier and the Mystery Box, shut and open](docs/machines.png)
+
+Perks and weapon upgrades are bought at machines that arrive with the sky islands, so they are something to build
+towards. Right-click a machine (either half) to use it. Machines cannot be mined. Models and textures are original,
+made by `tools/make_machines.py`.
+
+| Island (after night) | Machines |
+|---|---|
+| Orchard Isle (1) | **Vigor** (+4 hearts), **Swift** (move faster) |
+| Mason's Rock (2) | **Ironskin** (take less damage), **Second Wind** (get back up by yourself, hold up to two) |
+| Smithy Crag (4) | **Amplifier** (weapon upgrades: 3 levels, +50% damage each, full refill), **Deadeye** (more damage) |
+| Brewer's Perch (6) | **Scavenger** (more emeralds from kills) |
+
+Perk prices and effects are as before (`perks` in `settings.json`); upgrade prices are `weaponTierCosts`.
+Until the Amplifier arrives, weapons cannot be upgraded (`benchUpgrades: true` lets the Arsenal Bench upgrade too).
+
+**The Mystery Box** turns up on the first island. 15 emeralds a go (`mysteryCrateCost`) for a random weapon; the lid
+opens, and a moment later the box moves to another island, or back home (somewhere built beside the block). If nobody
+uses it all day, it moves at dusk anyway. Chat says where it went. With nowhere else to go it stays put.
+
+Choices (in `settings.json` and `islands.json`):
+- `machinePlacement`: `"islands"` (default) builds the machines on the island that brings them. `"items"` drops them
+  on the home block instead, for players to place where they like (placed machines cannot be picked up again).
+  Worlds without sky islands always get them as items, after the same nights.
+- Which island brings which machine: `machines` in `islands.json` (block ids such as `nightblock:perk_vigor`).
+- `mysteryBox: false` turns the box off.
+
+Older worlds: the Perk Shrine and Mystery Crate still work where they stand, but new runs no longer find them in the
+phase chests. Islands that arrived before 0.10.0 get their machines the next morning.
 
 ## Sky islands
 
@@ -272,6 +303,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb newrun` | op | end the run and start a fresh island |
 | `/nb island` | op | bring in the next sky island now |
 | `/nb balloon` | op | send a supply balloon now |
+| `/nb box` | op | move the Mystery Box now, if nobody used it today (the dusk rule); says where it is |
 | `/nb reload` | op | re-read the config files |
 
 ## Tuning it
