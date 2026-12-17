@@ -10,6 +10,7 @@ import dev.nightblock.Profiles.Profile;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
@@ -109,6 +110,21 @@ final class Commands {
                             Menus.roster(c.getSource().getPlayerOrException(), 0);
                             return 1;
                         })
+                        .then(literal("list")
+                                .executes(c -> {
+                                    java.util.Map<String, Integer> count = new java.util.TreeMap<>();
+                                    for (ResourceLocation id : Menus.addable()) count.merge(id.getNamespace(), 1, Integer::sum);
+                                    c.getSource().sendSuccess(() -> Component.literal("Monsters you could add, by mod: " + count
+                                            + ". /nb mobs list <mod> shows their ids."), false);
+                                    return 1;
+                                })
+                                .then(argument("mod", StringArgumentType.word()).executes(c -> {
+                                    String mod = StringArgumentType.getString(c, "mod");
+                                    StringBuilder sb = new StringBuilder();
+                                    for (ResourceLocation id : Menus.addable()) if (id.getNamespace().equals(mod)) sb.append(id.getPath()).append(' ');
+                                    c.getSource().sendSuccess(() -> Component.literal(mod + ": " + sb), false);
+                                    return 1;
+                                })))
                         .then(literal("add").then(argument("entity", net.minecraft.commands.arguments.ResourceLocationArgument.id())
                                 .suggests(net.minecraft.commands.synchronization.SuggestionProviders.SUMMONABLE_ENTITIES)
                                 .executes(c -> {

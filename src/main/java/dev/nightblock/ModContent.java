@@ -20,7 +20,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
-/** The four station blocks. They reuse vanilla textures, so the mod ships no art of its own. */
+/** The four station blocks. They reuse vanilla textures. */
 public final class ModContent {
     private ModContent() {}
 

@@ -262,11 +262,22 @@ public final class NbConfig {
             List<MobEntry> current = new java.util.ArrayList<>(mobs);
             for (MobEntry d : Defaults.mobs()) {
                 MobEntry same = null;
-                for (MobEntry m : current) if (m != null && d.name.equals(m.name) && d.entity.equals(m.entity)) same = m;
-                if (same == null) current.add(d);
-                else if ((same.ability == null || same.ability.isEmpty()) && !d.ability.isEmpty()) {
+                for (MobEntry m : current) {
+                    if (m == null || !d.name.equals(m.name)) continue;
+                    // Named built-ins are matched by name: their entity changed when they got their own models.
+                    if (!d.name.isEmpty() || d.entity.equals(m.entity)) same = m;
+                }
+                if (same == null) {
+                    current.add(d);
+                    continue;
+                }
+                if ((same.ability == null || same.ability.isEmpty()) && !d.ability.isEmpty()) {
                     same.ability = d.ability;
                     if (d.ability.equals("armored") && same.healthMult == 4.0) same.healthMult = d.healthMult;
+                }
+                if (d.entity.startsWith("nightblock:") && same.entity != null && same.entity.startsWith("minecraft:")) {
+                    same.entity = d.entity;
+                    same.nbt = d.nbt;
                 }
             }
             mobs = current;

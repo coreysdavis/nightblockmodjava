@@ -60,7 +60,10 @@ final class Specials {
         CompoundTag d = mob.getPersistentData();
         d.putString(ABILITY, a);
         d.putLong(NEXT, level.getGameTime() + 60 + Game.RNG.nextInt(60));
-        if (a.equals("armored")) d.putFloat(ARMOR, (float) (mob.getMaxHealth() * NbConfig.settings.armoredPoolMult));
+        if (a.equals("armored")) {
+            d.putFloat(ARMOR, (float) (mob.getMaxHealth() * NbConfig.settings.armoredPoolMult));
+            if (mob instanceof ModMobs.SpecialZombie z) z.setPlated(true);
+        }
 
         if (hintedRun != gs.run) {
             hintedRun = gs.run;
@@ -162,7 +165,7 @@ final class Specials {
     }
 
     private static void raise(ServerLevel level, Mob caller) {
-        Zombie z = EntityType.ZOMBIE.create(level);
+        Zombie z = ModMobs.RISEN.get().create(level);
         if (z == null) return;
         BlockPos spot = caller.blockPosition();
         for (int tries = 0; tries < 8; tries++) {
@@ -207,6 +210,7 @@ final class Specials {
             return (float) (amount * (1.0 - NbConfig.settings.armoredReduction));
         }
         d.putFloat(ARMOR, 0F);
+        if (m instanceof ModMobs.SpecialZombie z) z.setPlated(false);
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (slot.getType() == EquipmentSlot.Type.ARMOR) m.setItemSlot(slot, ItemStack.EMPTY);
         }

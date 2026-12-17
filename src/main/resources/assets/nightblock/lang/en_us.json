@@ -3,5 +3,21 @@
   "block.nightblock.arsenal_bench": "Arsenal Bench",
   "block.nightblock.perk_shrine": "Perk Shrine",
   "block.nightblock.relic_shrine": "Relic Shrine",
-  "generator.nightblock.void": "Nightblock"
+  "generator.nightblock.void": "Nightblock",
+  "entity.nightblock.bomber": "Bomber",
+  "item.nightblock.bomber_spawn_egg": "Bomber Spawn Egg",
+  "entity.nightblock.rotgut": "Rotgut",
+  "item.nightblock.rotgut_spawn_egg": "Rotgut Spawn Egg",
+  "entity.nightblock.wailer": "Wailer",
+  "item.nightblock.wailer_spawn_egg": "Wailer Spawn Egg",
+  "entity.nightblock.brute": "Brute",
+  "item.nightblock.brute_spawn_egg": "Brute Spawn Egg",
+  "entity.nightblock.gravecaller": "Gravecaller",
+  "item.nightblock.gravecaller_spawn_egg": "Gravecaller Spawn Egg",
+  "entity.nightblock.risen": "Risen",
+  "item.nightblock.risen_spawn_egg": "Risen Spawn Egg",
+  "entity.nightblock.night_hound": "Night Hound",
+  "item.nightblock.night_hound_spawn_egg": "Night Hound Spawn Egg",
+  "entity.nightblock.leaper": "Leaper",
+  "item.nightblock.leaper_spawn_egg": "Leaper Spawn Egg"
 }

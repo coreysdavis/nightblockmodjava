@@ -18,11 +18,16 @@ public class Nightblock {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ModContent.BLOCKS.register(bus);
         ModContent.ITEMS.register(bus);
+        ModMobs.ENTITIES.register(bus);
         bus.addListener(ModContent::creativeTab);
+        bus.addListener(ModMobs::creativeTab);
+        bus.addListener(ModMobs::attributes);
         MinecraftForge.EVENT_BUS.register(new Events());
         Net.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientHooks.init();
+            bus.addListener(ClientModels::layers);
+            bus.addListener(ClientModels::renderers);
             if (DebugBot.enabled()) {
                 // Dev-only test driver; the class is not in the released jar.
                 try {

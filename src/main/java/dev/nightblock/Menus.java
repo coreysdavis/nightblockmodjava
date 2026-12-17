@@ -267,7 +267,7 @@ public final class Menus {
 
     private static final String[] ABILITIES = {"", "bomber", "wailer", "armored", "caller", "bile", "pounce"};
     private static final int[] WEIGHTS = {1, 3, 5, 10, 20, 40, 60};
-    private static final double[] HEALTHS = {0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 8.0};
+    private static final double[] HEALTHS = {0.05, 0.1, 0.25, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 8.0};
     private static final double[] DAMAGES = {0.5, 1.0, 1.5, 2.0, 3.0};
     private static final double[] SPEEDS = {0.8, 1.0, 1.15, 1.3};
     private static final int[] PAYS = {0, 1, 2, 3, 5, 10, 25, 40};
@@ -306,6 +306,10 @@ public final class Menus {
     }
 
     /** Monster types that could join the waves but have no entry yet: other mods first, then vanilla. */
+    public static List<ResourceLocation> addable() {
+        return unlisted();
+    }
+
     private static List<ResourceLocation> unlisted() {
         java.util.Set<String> used = new java.util.HashSet<>();
         for (MobEntry e : NbConfig.mobs) if (e != null && e.entity != null) used.add(e.entity);
@@ -315,6 +319,7 @@ public final class Menus {
             ResourceLocation id = en.getKey().location();
             net.minecraft.world.entity.MobCategory cat = en.getValue().getCategory();
             if (used.contains(id.toString())) continue;
+            if (id.getNamespace().equals("geckolib") || en.getValue() == ModMobs.RISEN.get()) continue;
             if (id.getNamespace().equals("minecraft")) {
                 String p = id.getPath();
                 if (cat != net.minecraft.world.entity.MobCategory.MONSTER || p.equals("ender_dragon") || p.equals("wither") || p.equals("warden") || p.equals("giant")) continue;

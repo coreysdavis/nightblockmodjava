@@ -7,7 +7,7 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.3.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+2. Put `nightblock-0.4.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
    Everyone who joins needs both. TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
@@ -67,17 +67,19 @@ Set `assistDynamic` to `false` in `settings.json` for a fixed level.
 
 ![The special monsters](docs/specials.png)
 
-Each one is an ordinary mob with one extra trick. The first time one turns up in a run, the game says what to do about it.
+Each one has its own model and skin (painted for this mod by `tools/make_textures.py`), glowing eyes so you can pick it out
+in the dark, and one trick. Underneath they are zombies, a wolf and a spider, so they walk, sound and fight like you expect.
+The first time one turns up in a run, the game says what to do about it.
 
 | Monster | From night | What it does | What to do |
 |---|---|---|---|
-| **Leaper** (spider) | 2 | jumps at you from up to 12 blocks away | keep moving |
-| **Bomber** (TNT on its head) | 3 | sprints in, lights a fuse when it is next to you and explodes | shoot it early: shot dead, it blows up where it stands, and that blast kills the monsters around it and pays you for them |
-| **Rotgut** (slime head) | 4 | leaves a poison cloud where it dies | kill it at a distance, do not stand in the green |
-| **Wailer** (skull head) | 5 | screams every 8 seconds; monsters within 10 blocks get faster and stronger for a while | find it first |
-| **Brute** (iron armour) | 6 | its armour takes 70% off every hit until it has soaked up enough, then breaks off | keep shooting |
-| **Gravecaller** (gold helmet, bone) | 7 | keeps raising "Risen" zombies, up to 4 at a time | kill it and its Risen drop with it |
-| **Night Hound** (wolf) | pack nights | fast, in numbers | back to the wall |
+| **Leaper** (bone-white spider) | 2 | jumps at you from up to 12 blocks away | keep moving |
+| **Bomber** (dynamite strapped to its back) | 3 | sprints in, lights a fuse when it is next to you and explodes | shoot it early: shot dead, it blows up where it stands, and that blast kills the monsters around it and pays you for them |
+| **Rotgut** (green, swollen belly) | 4 | leaves a poison cloud where it dies | kill it at a distance, do not stand in the green |
+| **Wailer** (pale, long hair, hanging jaw) | 5 | screams every 8 seconds; monsters within 10 blocks get faster and stronger for a while | find it first |
+| **Brute** (big, rusty plates) | 6 | its armour takes 70% off every hit until it has soaked up enough, then breaks off | keep shooting |
+| **Gravecaller** (skull in a purple robe) | 7 | keeps raising "Risen" zombies, up to 4 at a time | kill it and its Risen drop with it |
+| **Night Hound** (black, ember stripes) | pack nights | fast, in numbers | back to the wall |
 
 Explosions never break blocks. All the numbers (fuse time, blast size, scream range, armour strength, how often
 pack nights come, ...) are in `settings.json`; `"packNightFirst": 0` turns pack nights off and `"specialHints": false`
@@ -99,10 +101,30 @@ Click one that is "not used" to add it (it starts as a special, from night 3, so
 - first night, how common, health, damage, speed, emeralds per kill
 - **Try it now** - spawns one next to you
 
+`/nb mobs list` shows how many monsters each installed mod offers, and `/nb mobs list <mod>` their ids.
+
+![Monsters from other mods in a wave](docs/mod-monsters.png)
+
+Tried with Nightblock 0.4.0 on Forge 47.4.0 (all loaded together, each monster added through the roster, spawned as a wave
+mob, seen chasing the player, killed, emeralds paid):
+
+| Mod | What was tried | Notes |
+|---|---|---|
+| Undead Nights 3.0.0 | Horde, Elite and Demolition Zombie | its own horde nights were not tried alongside Nightblock's |
+| Mutants and Zombies 2.1.0 (needs Advanced Wall Climber API) | Mutant Brute, Spitter, Crawler, Blister Zombie, Split Head Zombie | |
+| Cryptozoologicraft 1.4.0 | Mothman, Wendigo, Sasquatch, Goatman | 42 creatures in all |
+| Trevor's Cryptids 1.1.0 | Bonesworth, Good Boy | |
+| The Box of Horrors 0.0.11.1 (needs GeckoLib, playerAnimator, KuroLib) | Siren Head, Cartoon Cat, The Rake, Smile Dog, Xenomorph, Werewolf, Demogorgon, Jeff the Killer | 154 entities. Slender Man and Herobrine remove themselves a moment after spawning, so they do not work as wave monsters. Cartoon Cat has 1000 health: turn its health down in the roster. With this mod installed, Minecraft shows an "experimental settings" warning when you create a world. |
+| Zombie Awareness 1.13.1 (needs CoroUtil) and TACZ-Sound Attracts Zombies | loads without errors | what they change was not measured |
+
+Some of these mods have monsters that are a lot for a five-year-old. Nothing from another mod joins a night until you add it
+in the roster, one monster at a time.
+
 Everything you change there is written to `mobs.json` straight away. Nightblock already stops monsters spawning on their
 own and decides what comes each night, so you do not need a separate spawn-control mod for that.
 
-If you had Nightblock 0.2 before: your `mobs.json` is kept, and the new monsters are added to it once.
+If you had an older Nightblock: your `mobs.json` is kept. New monsters are added to it once, and the built-in specials are
+switched over to their new models.
 
 ## Commands
 
@@ -117,6 +139,7 @@ If you had Nightblock 0.2 before: your `mobs.json` is kept, and the new monsters
 | `/nb night start / clear / set <n>` | op | control the night |
 | `/nb mobs` | op | the Monster Roster menu |
 | `/nb mobs add <entity id>` | op | add a monster to the roster by id |
+| `/nb mobs list [mod]` | op | monsters you could add, by mod |
 | `/nb spawn <monster>` | op | spawn one roster monster now |
 | `/nb powerup <type>` | op | trigger a pickup |
 | `/nb newrun` | op | end the run and start a fresh island |

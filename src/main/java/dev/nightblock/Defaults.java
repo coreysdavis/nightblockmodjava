@@ -109,12 +109,12 @@ final class Defaults {
     // ---------------------------------------------------------------- night mobs
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
-    static final int MOBS_VERSION = 2;
+    static final int MOBS_VERSION = 3;
 
     static List<MobEntry> mobs() {
         List<MobEntry> l = new ArrayList<>();
         l.add(mob("minecraft:zombie", "", 60, 1, 1.0, 1.0, 1.0, 1, false, false));
-        MobEntry leaper = mob("minecraft:spider", "Leaper", 10, 2, 1.0, 1.0, 1.15, 1, false, false);
+        MobEntry leaper = mob("nightblock:leaper", "Leaper", 10, 2, 1.0, 1.0, 1.15, 1, false, false);
         leaper.ability = "pounce";
         l.add(leaper);
         l.add(mob("minecraft:husk", "Rotter", 15, 3, 1.3, 1.0, 1.0, 1, false, false));
@@ -123,30 +123,26 @@ final class Defaults {
         runner.baby = true;
         l.add(runner);
         l.add(mob("minecraft:creeper", "Bloater", 5, 5, 1.0, 1.0, 1.0, 2, true, false));
-        MobEntry brute = mob("minecraft:zombie", "Brute", 6, 6, 2.5, 1.6, 0.85, 4, true, false);
+        MobEntry brute = mob("nightblock:brute", "Brute", 6, 6, 2.5, 1.6, 0.85, 4, true, false);
         brute.ability = "armored";
-        brute.nbt = "{ArmorItems:[{id:\"minecraft:iron_boots\",Count:1b},{id:\"minecraft:iron_leggings\",Count:1b},{id:\"minecraft:iron_chestplate\",Count:1b},{id:\"minecraft:carved_pumpkin\",Count:1b}]}";
         l.add(brute);
         l.add(mob("minecraft:vindicator", "Butcher", 5, 7, 1.0, 1.0, 1.0, 3, true, false));
         l.add(mob("minecraft:witch", "Hexer", 3, 8, 1.0, 1.0, 1.0, 3, true, false));
         l.add(mob("minecraft:wither_skeleton", "Reaper", 4, 10, 1.5, 1.0, 1.0, 4, true, false));
-        MobEntry bomber = mob("minecraft:zombie", "Bomber", 6, 3, 0.7, 1.0, 1.3, 2, true, false);
+        MobEntry bomber = mob("nightblock:bomber", "Bomber", 6, 3, 0.7, 1.0, 1.3, 2, true, false);
         bomber.ability = "bomber";
-        bomber.nbt = "{ArmorItems:[{},{},{},{id:\"minecraft:tnt\",Count:1b}]}";
         l.add(bomber);
-        MobEntry rotgut = mob("minecraft:zombie", "Rotgut", 5, 4, 1.3, 1.0, 0.9, 2, true, false);
+        MobEntry rotgut = mob("nightblock:rotgut", "Rotgut", 5, 4, 1.3, 1.0, 0.9, 2, true, false);
         rotgut.ability = "bile";
-        rotgut.nbt = "{ArmorItems:[{},{},{id:\"minecraft:leather_chestplate\",Count:1b,tag:{display:{color:5013401}}},{id:\"minecraft:slime_block\",Count:1b}]}";
         l.add(rotgut);
-        MobEntry wailer = mob("minecraft:zombie", "Wailer", 4, 5, 1.2, 0.8, 0.9, 3, true, false);
+        MobEntry wailer = mob("nightblock:wailer", "Wailer", 4, 5, 1.2, 0.8, 0.9, 3, true, false);
         wailer.ability = "wailer";
-        wailer.nbt = "{ArmorItems:[{},{},{},{id:\"minecraft:skeleton_skull\",Count:1b}]}";
         l.add(wailer);
-        MobEntry caller = mob("minecraft:zombie_villager", "Gravecaller", 3, 7, 1.5, 0.8, 0.8, 5, true, false);
+        MobEntry caller = mob("nightblock:gravecaller", "Gravecaller", 3, 7, 1.5, 0.8, 0.8, 5, true, false);
         caller.ability = "caller";
-        caller.nbt = "{HandItems:[{id:\"minecraft:bone\",Count:1b},{}],ArmorItems:[{},{},{},{id:\"minecraft:golden_helmet\",Count:1b}]}";
+        caller.nbt = "{HandItems:[{id:\"minecraft:bone\",Count:1b},{}]}";
         l.add(caller);
-        MobEntry hound = mob("minecraft:wolf", "Night Hound", 10, 1, 1.5, 0.75, 1.25, 1, false, false);
+        MobEntry hound = mob("nightblock:night_hound", "Night Hound", 10, 1, 1.5, 0.75, 1.25, 1, false, false);
         hound.pack = true;
         l.add(hound);
         l.add(mob("minecraft:ravager", "Juggernaut", 10, 5, 1.0, 0.7, 1.0, 25, false, true));

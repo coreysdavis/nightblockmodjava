@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'dev.nightblock'
-version = '0.3.0'
+version = '0.4.0'
 
 base {
     archivesName = 'nightblock'
@@ -45,10 +45,12 @@ repositories {
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
 
-    // Dev runs only: if a TaCZ jar has been dropped into libs/, load it in runClient / runServer.
-    // The mod itself never compiles against it.
-    if (file('libs/tacz-1.20.1-1.1.6-hotfix.jar').exists()) {
-        runtimeOnly fg.deobf('libs:tacz-1.20.1:1.1.6-hotfix')
+    // Dev runs only: every jar dropped into libs/ (TaCZ, monster mods to try out) is loaded in runClient / runServer.
+    // The mod itself never compiles against them, and libs/ is not in the repository.
+    fileTree('libs') { include '*.jar' }.files.sort { it.name }.each { f ->
+        String base = f.name.substring(0, f.name.length() - 4)
+        int cut = base.lastIndexOf('-')
+        if (cut > 0) runtimeOnly fg.deobf("libs:${base.substring(0, cut)}:${base.substring(cut + 1)}")
     }
 }
 
