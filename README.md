@@ -7,7 +7,7 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.2.1.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+2. Put `nightblock-0.3.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
    Everyone who joins needs both. TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
@@ -24,6 +24,9 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
   walk (or build) out to it.
 - **Night** - starts at dusk, or early when everyone uses a bed or types `/nb ready`.
   The night does not end until the wave is dead, then the sun comes straight up. Every 5th night has a boss.
+- **Special monsters** - a few at a time among the ordinary ones, more of them on later nights. See below.
+- **Pack nights** - night 3, 7, 11, ... nothing but Night Hounds arriving on lightning strikes.
+  Survive it and everyone's weapons are refilled.
 - **Emeralds** - paid for kills (to everyone standing, by default). Spend them at:
   - **Arsenal Bench** - the top row shows the weapons you carry: click one to upgrade it (3 levels, +50% damage each),
     refill it or sell it. Below that, Refill All Ammo and the guns for sale.
@@ -60,6 +63,47 @@ Set `assistDynamic` to `false` in `settings.json` for a fixed level.
 | 3+ | never goes hungry |
 | 5+ | gets back up once per night for free (twice at 8) |
 
+## Special monsters
+
+![The special monsters](docs/specials.png)
+
+Each one is an ordinary mob with one extra trick. The first time one turns up in a run, the game says what to do about it.
+
+| Monster | From night | What it does | What to do |
+|---|---|---|---|
+| **Leaper** (spider) | 2 | jumps at you from up to 12 blocks away | keep moving |
+| **Bomber** (TNT on its head) | 3 | sprints in, lights a fuse when it is next to you and explodes | shoot it early: shot dead, it blows up where it stands, and that blast kills the monsters around it and pays you for them |
+| **Rotgut** (slime head) | 4 | leaves a poison cloud where it dies | kill it at a distance, do not stand in the green |
+| **Wailer** (skull head) | 5 | screams every 8 seconds; monsters within 10 blocks get faster and stronger for a while | find it first |
+| **Brute** (iron armour) | 6 | its armour takes 70% off every hit until it has soaked up enough, then breaks off | keep shooting |
+| **Gravecaller** (gold helmet, bone) | 7 | keeps raising "Risen" zombies, up to 4 at a time | kill it and its Risen drop with it |
+| **Night Hound** (wolf) | pack nights | fast, in numbers | back to the wall |
+
+Explosions never break blocks. All the numbers (fuse time, blast size, scream range, armour strength, how often
+pack nights come, ...) are in `settings.json`; `"packNightFirst": 0` turns pack nights off and `"specialHints": false`
+turns the tips off.
+
+### Monsters from other mods
+
+Install any Forge 1.20.1 monster mod next to Nightblock, then open **`/nb menu` > Monster Roster** (host and operators only;
+`/nb mobs` opens it directly).
+
+![The roster menu](docs/roster.png)
+
+The roster lists the monsters that come at night, followed by every monster that could be added - other mods' first.
+Click one that is "not used" to add it (it starts as a special, from night 3, so it cannot flood a night), then set:
+
+- on / off
+- role: common, special (only a few alive at once), boss, or pack night
+- ability: any of the tricks above can be given to any monster
+- first night, how common, health, damage, speed, emeralds per kill
+- **Try it now** - spawns one next to you
+
+Everything you change there is written to `mobs.json` straight away. Nightblock already stops monsters spawning on their
+own and decides what comes each night, so you do not need a separate spawn-control mod for that.
+
+If you had Nightblock 0.2 before: your `mobs.json` is kept, and the new monsters are added to it once.
+
 ## Commands
 
 | Command | Who | What |
@@ -71,6 +115,9 @@ Set `assistDynamic` to `false` in `settings.json` for a fixed level.
 | `/nb give <weapon> [player]` | op | hand out a configured weapon |
 | `/nb shards <player> <amount>` | op | add or remove shards |
 | `/nb night start / clear / set <n>` | op | control the night |
+| `/nb mobs` | op | the Monster Roster menu |
+| `/nb mobs add <entity id>` | op | add a monster to the roster by id |
+| `/nb spawn <monster>` | op | spawn one roster monster now |
 | `/nb powerup <type>` | op | trigger a pickup |
 | `/nb newrun` | op | end the run and start a fresh island |
 | `/nb reload` | op | re-read the config files |
@@ -80,8 +127,9 @@ Set `assistDynamic` to `false` in `settings.json` for a fixed level.
 Everything is JSON in `config/nightblock/`, created on first start. Edit, then `/nb reload`.
 
 - `settings.json` - wave size and scaling, prices, shard rates, assist strength, perk and upgrade costs, sounds.
-- `mobs.json` - the night roster. Any entity id works, including mobs from other mods:
-  add an entry with `"special": true` for a capped special (Left 4 Dead style) or `"boss": true` for boss nights.
+- `mobs.json` - the night roster (the Monster Roster menu edits this file for you). Any entity id works, including mobs
+  from other mods: `"special": true` for a capped special, `"boss": true` for boss nights, `"pack": true` for pack nights,
+  `"ability"` for one of `bomber`, `wailer`, `armored`, `caller`, `bile`, `pounce`. A negative `weight` means switched off.
   Entries whose mod is not installed are skipped.
 - `weapons.json` - every weapon: item id + NBT, crate weight, bench price, shard price for the starting-weapon unlock.
 - `phases.json` - what the block turns into, chest loot, the station handed out at each phase.

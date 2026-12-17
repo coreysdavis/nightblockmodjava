@@ -64,6 +64,34 @@ public final class NbConfig {
         public int spawnRadius = 24;
         public int minSpawnDistance = 7;
         public int bossEvery = 5;
+        /** Pack nights: only "pack" mobs, in a rush, and everyone gets full ammo for surviving. 0 turns them off. */
+        public int packNightFirst = 3;
+        public int packNightEvery = 4;
+        public double packNightCountMult = 0.8;
+        public boolean packNightFullAmmo = true;
+        /** Special mob behaviours (see "ability" in mobs.json). */
+        public boolean specialHints = true;
+        public double bomberTriggerRange = 2.5;
+        public int bomberFuseTicks = 30;
+        public double bomberRadius = 4.0;
+        public double bomberDamage = 10.0;
+        public double bomberMobDamageMult = 3.6;
+        public int wailerIntervalTicks = 160;
+        public double wailerRadius = 10.0;
+        public int wailerBuffTicks = 120;
+        public double armoredReduction = 0.7;
+        public double armoredPoolMult = 1.5;
+        public int callerIntervalTicks = 200;
+        public int callerMinionsPerCall = 2;
+        public int callerMaxMinions = 4;
+        public double callerMinionHealth = 0.6;
+        public int bileCloudTicks = 120;
+        public float bileCloudRadius = 3.0F;
+        public int pounceIntervalTicks = 70;
+        public double pounceMinRange = 4.0;
+        public double pounceMaxRange = 12.0;
+        /** Internal: which built-in mob list this mobs.json has been brought up to. */
+        public int mobsVersion = 0;
         public boolean waveMobsDropLoot = false;
         public String nightStartSound = "minecraft:event.raid.horn";
         public String nightClearSound = "minecraft:ui.toast.challenge_complete";
@@ -184,6 +212,10 @@ public final class NbConfig {
         public boolean boss = false;
         public boolean baby = false;
         public String nbt = "";
+        /** Extra behaviour: bomber, wailer, armored, caller, bile, pounce. Empty for none. */
+        public String ability = "";
+        /** Only spawns on pack nights, and pack nights spawn nothing else. */
+        public boolean pack = false;
     }
 
     public static class WeaponDef {
@@ -225,11 +257,33 @@ public final class NbConfig {
         phases = read("phases.json", new TypeToken<List<Phase>>() {}.getType(), Defaults.phases());
         mobs = read("mobs.json", new TypeToken<List<MobEntry>>() {}.getType(), Defaults.mobs());
         weapons = read("weapons.json", new TypeToken<List<WeaponDef>>() {}.getType(), Defaults.weapons());
+        if (settings.mobsVersion < Defaults.MOBS_VERSION) {
+            // An older mobs.json: add the built-in mobs it does not have yet, without touching the ones it has.
+            List<MobEntry> current = new java.util.ArrayList<>(mobs);
+            for (MobEntry d : Defaults.mobs()) {
+                MobEntry same = null;
+                for (MobEntry m : current) if (m != null && d.name.equals(m.name) && d.entity.equals(m.entity)) same = m;
+                if (same == null) current.add(d);
+                else if ((same.ability == null || same.ability.isEmpty()) && !d.ability.isEmpty()) {
+                    same.ability = d.ability;
+                    if (d.ability.equals("armored") && same.healthMult == 4.0) same.healthMult = d.healthMult;
+                }
+            }
+            mobs = current;
+            settings.mobsVersion = Defaults.MOBS_VERSION;
+            write("mobs.json", new TypeToken<List<MobEntry>>() {}.getType(), mobs);
+            write("settings.json", Settings.class, settings);
+        }
         if (settings.metaUpgrades == null) settings.metaUpgrades = Defaults.metaUpgrades();
         if (settings.perks == null) settings.perks = Defaults.perks();
         if (phases.isEmpty()) phases = Defaults.phases();
         phases.sort((a, b) -> Integer.compare(a.start, b.start));
         Nightblock.LOG.info("Nightblock config loaded: {} phases, {} mobs, {} weapons", phases.size(), mobs.size(), weapons.size());
+    }
+
+    /** Writes the current mob list back to mobs.json (used by the in-game roster). */
+    public static void saveMobs() {
+        write("mobs.json", new TypeToken<List<MobEntry>>() {}.getType(), mobs);
     }
 
     private static <T> T read(String file, Type type, T def) {

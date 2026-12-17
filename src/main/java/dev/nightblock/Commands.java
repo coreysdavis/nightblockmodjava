@@ -104,6 +104,42 @@ final class Commands {
                                     Powerups.activate(c.getSource().getServer().overworld(), t);
                                     return 1;
                                 })))
+                .then(literal("mobs").requires(s -> s.hasPermission(2))
+                        .executes(c -> {
+                            Menus.roster(c.getSource().getPlayerOrException(), 0);
+                            return 1;
+                        })
+                        .then(literal("add").then(argument("entity", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                                .suggests(net.minecraft.commands.synchronization.SuggestionProviders.SUMMONABLE_ENTITIES)
+                                .executes(c -> {
+                                    NbConfig.MobEntry m = Menus.addMob(net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "entity"));
+                                    if (m == null) {
+                                        c.getSource().sendFailure(Component.literal("No such entity."));
+                                        return 0;
+                                    }
+                                    c.getSource().sendSuccess(() -> Component.literal("Added " + m.name + " as a special from night " + m.minRound
+                                            + ". Tune it in /nb mobs."), true);
+                                    return 1;
+                                }))))
+                .then(literal("spawn").requires(s -> s.hasPermission(2))
+                        .then(argument("mob", StringArgumentType.word())
+                                .suggests((c, b) -> {
+                                    for (NbConfig.MobEntry m : NbConfig.mobs) {
+                                        if (m != null && m.name != null && !m.name.isEmpty()) b.suggest(m.name.replace(" ", "_").toLowerCase());
+                                    }
+                                    return b.buildFuture();
+                                })
+                                .executes(c -> {
+                                    ServerLevel level = c.getSource().getServer().overworld();
+                                    GameState gs = GameState.get(level.getServer());
+                                    NbConfig.MobEntry m = Game.entryByName(StringArgumentType.getString(c, "mob"));
+                                    if (m == null || !Game.spawnEntry(level, gs, Game.targets(level, gs), m, m.boss)) {
+                                        c.getSource().sendFailure(Component.literal("Could not spawn that (unknown name, or nobody to hunt)."));
+                                        return 0;
+                                    }
+                                    c.getSource().sendSuccess(() -> Component.literal("Spawned " + m.name), true);
+                                    return 1;
+                                })))
                 .then(literal("night").requires(s -> s.hasPermission(2))
                         .then(literal("start").executes(c -> {
                             ServerLevel level = c.getSource().getServer().overworld();
@@ -167,6 +203,7 @@ final class Commands {
                         case "arsenal" -> Menus.arsenal(p);
                         case "perks" -> Menus.perks(p);
                         case "assist" -> Menus.assistList(p);
+                        case "roster" -> Menus.roster(p, 0);
                         case "crate" -> Menus.mysteryCrate(p, p.blockPosition());
                         default -> Menus.main(p);
                     }

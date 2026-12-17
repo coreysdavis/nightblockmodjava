@@ -1,6 +1,7 @@
 package dev.nightblock;
 
 import dev.nightblock.GameState.RunPlayer;
+import dev.nightblock.NbConfig.MobEntry;
 import dev.nightblock.NbConfig.PerkDef;
 import dev.nightblock.NbConfig.Settings;
 import dev.nightblock.NbConfig.UpgradeDef;
@@ -9,12 +10,15 @@ import dev.nightblock.Profiles.Profile;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +49,7 @@ public final class Menus {
             page.set(16, Gui.icon(Items.BOOK, "Stats", "Best run: " + pr.bestNight + " nights", "Kills: " + pr.totalKills, "Runs finished: " + pr.runs), null);
             if (canManage(p)) {
                 page.set(22, Gui.icon(Items.GOLDEN_APPLE, "Player Assist", "Quietly give a player a helping hand.", "Only the host and operators see this."), Menus::assistList);
+                page.set(24, Gui.icon(Items.ZOMBIE_HEAD, "Monster Roster", "Choose which monsters come at night,", "including monsters from other mods.", "Only the host and operators see this."), pl -> roster(pl, 0));
             }
         });
     }
@@ -255,6 +260,209 @@ public final class Menus {
                     arsenal(pl);
                 });
             }
+        });
+    }
+
+    // ---------------------------------------------------------------- monster roster (host only)
+
+    private static final String[] ABILITIES = {"", "bomber", "wailer", "armored", "caller", "bile", "pounce"};
+    private static final int[] WEIGHTS = {1, 3, 5, 10, 20, 40, 60};
+    private static final double[] HEALTHS = {0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 8.0};
+    private static final double[] DAMAGES = {0.5, 1.0, 1.5, 2.0, 3.0};
+    private static final double[] SPEEDS = {0.8, 1.0, 1.15, 1.3};
+    private static final int[] PAYS = {0, 1, 2, 3, 5, 10, 25, 40};
+
+    private static ItemStack mobIcon(String entityId) {
+        ResourceLocation rl = ResourceLocation.tryParse(entityId == null ? "" : entityId);
+        if (rl != null && ForgeRegistries.ENTITY_TYPES.containsKey(rl)) {
+            net.minecraft.world.item.SpawnEggItem egg = net.minecraftforge.common.ForgeSpawnEggItem.fromEntityType(ForgeRegistries.ENTITY_TYPES.getValue(rl));
+            if (egg != null) return new ItemStack(egg);
+            return new ItemStack(Items.ZOMBIE_HEAD);
+        }
+        return new ItemStack(Items.BARRIER);
+    }
+
+    private static String label(MobEntry e) {
+        if (e.name != null && !e.name.isEmpty()) return e.name;
+        ResourceLocation rl = ResourceLocation.tryParse(e.entity == null ? "" : e.entity);
+        return rl != null && ForgeRegistries.ENTITY_TYPES.containsKey(rl) ? ForgeRegistries.ENTITY_TYPES.getValue(rl).getDescription().getString() : String.valueOf(e.entity);
+    }
+
+    private static String role(MobEntry e) {
+        return e.boss ? "Boss" : e.pack ? "Pack night" : e.special ? "Special (only a few at once)" : "Common";
+    }
+
+    private static String abilityName(String a) {
+        if (a == null || a.isEmpty()) return "none";
+        return switch (a) {
+            case "bomber" -> "Bomber - runs in and explodes";
+            case "wailer" -> "Wailer - its scream speeds up the others";
+            case "armored" -> "Armoured - armour soaks damage, then breaks";
+            case "caller" -> "Caller - raises minions until it dies";
+            case "bile" -> "Bile - leaves a poison cloud when it dies";
+            case "pounce" -> "Pounce - leaps at you from far away";
+            default -> a;
+        };
+    }
+
+    /** Monster types that could join the waves but have no entry yet: other mods first, then vanilla. */
+    private static List<ResourceLocation> unlisted() {
+        java.util.Set<String> used = new java.util.HashSet<>();
+        for (MobEntry e : NbConfig.mobs) if (e != null && e.entity != null) used.add(e.entity);
+        List<ResourceLocation> modded = new ArrayList<>();
+        List<ResourceLocation> vanilla = new ArrayList<>();
+        for (Map.Entry<net.minecraft.resources.ResourceKey<net.minecraft.world.entity.EntityType<?>>, net.minecraft.world.entity.EntityType<?>> en : ForgeRegistries.ENTITY_TYPES.getEntries()) {
+            ResourceLocation id = en.getKey().location();
+            net.minecraft.world.entity.MobCategory cat = en.getValue().getCategory();
+            if (used.contains(id.toString())) continue;
+            if (id.getNamespace().equals("minecraft")) {
+                String p = id.getPath();
+                if (cat != net.minecraft.world.entity.MobCategory.MONSTER || p.equals("ender_dragon") || p.equals("wither") || p.equals("warden") || p.equals("giant")) continue;
+                vanilla.add(id);
+            } else if (cat != net.minecraft.world.entity.MobCategory.MISC) {
+                modded.add(id);
+            }
+        }
+        java.util.Comparator<ResourceLocation> byId = java.util.Comparator.comparing(ResourceLocation::toString);
+        modded.sort(byId);
+        vanilla.sort(byId);
+        modded.addAll(vanilla);
+        return modded;
+    }
+
+    /** Adds a wave entry for an entity type with careful defaults. Returns null when the id is not a known entity. */
+    public static MobEntry addMob(ResourceLocation id) {
+        if (id == null || !ForgeRegistries.ENTITY_TYPES.containsKey(id)) return null;
+        MobEntry e = new MobEntry();
+        e.entity = id.toString();
+        e.name = ForgeRegistries.ENTITY_TYPES.getValue(id).getDescription().getString();
+        e.weight = 5;
+        e.minRound = 3;
+        e.special = true;
+        e.emeralds = 3;
+        NbConfig.mobs.add(e);
+        NbConfig.saveMobs();
+        return e;
+    }
+
+    public static void roster(ServerPlayer player, int pageIndex) {
+        if (!canManage(player)) return;
+        Gui.open(player, "Monster Roster", 6, (page, p) -> {
+            List<MobEntry> listed = new ArrayList<>(NbConfig.mobs);
+            List<ResourceLocation> extra = unlisted();
+            int total = listed.size() + extra.size();
+            int pages = Math.max(1, (total + 44) / 45);
+            int pg = Math.max(0, Math.min(pages - 1, pageIndex));
+            for (int slot = 0; slot < 45; slot++) {
+                int i = pg * 45 + slot;
+                if (i >= total) break;
+                if (i < listed.size()) {
+                    MobEntry e = listed.get(i);
+                    if (e == null) continue;
+                    boolean on = e.weight > 0;
+                    ItemStack icon = Gui.decorate(mobIcon(e.entity), label(e) + (on ? "" : "  (off)"),
+                            e.entity, on ? "In the night waves" : "Switched off", "Role: " + role(e), "Ability: " + abilityName(e.ability),
+                            "From night " + e.minRound, "Click to change");
+                    if (on) icon.getOrCreateTag().putBoolean("NbOn", true);
+                    page.set(slot, icon, pl -> rosterEntry(pl, e, pg));
+                } else {
+                    ResourceLocation id = extra.get(i - listed.size());
+                    String nm = ForgeRegistries.ENTITY_TYPES.getValue(id).getDescription().getString();
+                    ItemStack icon = Gui.decorate(mobIcon(id.toString()), nm + "  (not used)", id.toString(),
+                            id.getNamespace().equals("minecraft") ? "Vanilla monster" : "From the mod \"" + id.getNamespace() + "\"", "Click to add it to the night waves");
+                    page.set(slot, icon, pl -> {
+                        MobEntry e = addMob(id);
+                        if (e == null) Gui.click(pl, false);
+                        else rosterEntry(pl, e, pg);
+                    });
+                }
+            }
+            if (pg > 0) page.set(45, Gui.icon(Items.ARROW, "Previous page"), pl -> roster(pl, pg - 1));
+            page.set(49, Gui.icon(Items.BOOK, "Page " + (pg + 1) + " of " + pages, "First: the monsters in your list.", "After them: monsters you could add,", "other mods first.", "Click to go back."), Menus::main);
+            if (pg < pages - 1) page.set(53, Gui.icon(Items.ARROW, "Next page"), pl -> roster(pl, pg + 1));
+        });
+    }
+
+    private static int next(int[] a, int cur) {
+        for (int i = 0; i < a.length; i++) if (a[i] > cur) return a[i];
+        return a[0];
+    }
+
+    private static double next(double[] a, double cur) {
+        for (int i = 0; i < a.length; i++) if (a[i] > cur + 1.0E-6) return a[i];
+        return a[0];
+    }
+
+    public static void rosterEntry(ServerPlayer player, MobEntry e, int backPage) {
+        if (!canManage(player)) return;
+        Gui.open(player, "Monster Roster", 4, (page, p) -> {
+            page.set(31, Gui.icon(Items.ARROW, "Back"), pl -> roster(pl, backPage));
+            if (!NbConfig.mobs.contains(e)) {
+                page.set(13, Gui.icon(Items.BARRIER, "This entry is gone", "The mob list was reloaded or the entry removed."), null);
+                return;
+            }
+            boolean on = e.weight > 0;
+            String nm = label(e);
+            page.set(4, Gui.decorate(mobIcon(e.entity), nm, e.entity, "Changes are saved to mobs.json straight away."), null);
+            java.util.function.Consumer<ServerPlayer> saved = pl -> {
+                NbConfig.saveMobs();
+                Gui.click(pl, true);
+            };
+            page.set(10, Gui.icon(on ? Items.LIME_DYE : Items.GRAY_DYE, on ? "In the night waves" : "Switched off", "Click to switch " + (on ? "off" : "on")), pl -> {
+                e.weight = e.weight > 0 ? -e.weight : e.weight < 0 ? -e.weight : 5;
+                saved.accept(pl);
+            });
+            page.set(11, Gui.icon(Items.IRON_SWORD, "Role: " + role(e), "Common: any number at once.", "Special: only a few alive at once.",
+                    "Boss: only on boss nights.", "Pack night: only on pack nights.", "Click to change"), pl -> {
+                if (e.boss) { e.boss = false; e.pack = true; e.special = false; }
+                else if (e.pack) { e.pack = false; e.special = false; }
+                else if (e.special) { e.special = false; e.boss = true; }
+                else e.special = true;
+                saved.accept(pl);
+            });
+            page.set(12, Gui.icon(Items.BLAZE_POWDER, "Ability: " + abilityName(e.ability), "An extra trick this monster gets.", "Click for the next one"), pl -> {
+                String cur = e.ability == null ? "" : e.ability;
+                int at = 0;
+                for (int i = 0; i < ABILITIES.length; i++) if (ABILITIES[i].equals(cur)) at = i;
+                e.ability = ABILITIES[(at + 1) % ABILITIES.length];
+                saved.accept(pl);
+            });
+            page.set(13, Gui.icon(Items.CLOCK, "First night: " + e.minRound, "It does not appear before this night.", "Click: one later (back to 1 after 20)"), pl -> {
+                e.minRound = e.minRound >= 20 ? 1 : e.minRound + 1;
+                saved.accept(pl);
+            });
+            page.set(14, Gui.icon(Items.WHEAT_SEEDS, "How common: " + Math.abs(e.weight), "Plain zombies are 60.", "Click to change"), pl -> {
+                int w = next(WEIGHTS, Math.abs(e.weight));
+                e.weight = e.weight < 0 ? -w : w;
+                saved.accept(pl);
+            });
+            page.set(15, Gui.icon(Items.IRON_CHESTPLATE, "Health: x" + e.healthMult, "Click to change"), pl -> {
+                e.healthMult = next(HEALTHS, e.healthMult);
+                saved.accept(pl);
+            });
+            page.set(16, Gui.icon(Items.DIAMOND_SWORD, "Damage: x" + e.damageMult, "Click to change"), pl -> {
+                e.damageMult = next(DAMAGES, e.damageMult);
+                saved.accept(pl);
+            });
+            page.set(19, Gui.icon(Items.FEATHER, "Speed: x" + e.speedMult, "Click to change"), pl -> {
+                e.speedMult = next(SPEEDS, e.speedMult);
+                saved.accept(pl);
+            });
+            page.set(20, Gui.icon(Items.EMERALD, "Emeralds per kill: " + e.emeralds, "Click to change"), pl -> {
+                e.emeralds = next(PAYS, e.emeralds);
+                saved.accept(pl);
+            });
+            page.set(22, Gui.icon(Items.ENDER_EYE, "Try it now", "Spawns one near you so you can see it.", "Abilities only run during a night."), pl -> {
+                ServerLevel level = pl.server.overworld();
+                GameState gs = GameState.get(pl.server);
+                Gui.click(pl, Game.spawnEntry(level, gs, Game.targets(level, gs), e, e.boss));
+            });
+            page.set(25, Gui.icon(Items.LAVA_BUCKET, "Remove from the list", "Deletes this entry from mobs.json.", "Switching it off is usually enough."), pl -> {
+                NbConfig.mobs.remove(e);
+                NbConfig.saveMobs();
+                Gui.click(pl, true);
+                roster(pl, backPage);
+            });
         });
     }
 

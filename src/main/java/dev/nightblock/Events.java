@@ -95,6 +95,7 @@ public class Events {
             float m = Game.damageDealtMult(attacker, target);
             amount = m < 0 ? target.getMaxHealth() * 20F : amount * m;
         }
+        if (target instanceof Mob mob && mob.getPersistentData().getBoolean(Game.WAVE)) amount = Specials.onHurt(mob, e.getSource(), amount);
         e.setAmount(amount);
     }
 
@@ -107,6 +108,7 @@ public class Events {
     public void onMobDeath(LivingDeathEvent e) {
         if (e.getEntity() instanceof Mob mob && !mob.level().isClientSide && mob.getPersistentData().getBoolean(Game.WAVE)) {
             Game.onWaveMobDeath(mob, e.getSource());
+            Specials.onDeath(mob, e.getSource());
         }
     }
 

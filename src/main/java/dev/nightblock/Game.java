@@ -37,7 +37,10 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Inventory;
@@ -561,6 +564,7 @@ public final class Game {
                 return;
             }
             if (gt % 40 == 0) tend(level, gs, wave, targets);
+            Specials.tick(level, gs, wave, targets);
             if (gs.toSpawn <= 0 && gs.bossToSpawn <= 0 && alive == 0) {
                 completeRound(level, gs, all);
                 return;
@@ -578,11 +582,25 @@ public final class Game {
         }
     }
 
+    /** Pack nights come round on their own rhythm; a boss night always wins when the two land together. */
+    static boolean isPackNight(int n) {
+        Settings s = NbConfig.settings;
+        if (s.packNightFirst <= 0 || n < s.packNightFirst || (n - s.packNightFirst) % Math.max(1, s.packNightEvery) != 0) return false;
+        if (s.bossEvery > 0 && n % s.bossEvery == 0) return false;
+        for (MobEntry e : NbConfig.mobs) {
+            if (e == null || !e.pack || e.boss || e.weight <= 0) continue;
+            ResourceLocation rl = ResourceLocation.tryParse(e.entity == null ? "" : e.entity);
+            if (rl != null && ForgeRegistries.ENTITY_TYPES.containsKey(rl)) return true;
+        }
+        return false;
+    }
+
     static void startRound(ServerLevel level, GameState gs, List<ServerPlayer> all) {
         Settings s = NbConfig.settings;
         int n = gs.round + 1;
         int pc = Math.max(1, all.size());
-        int count = (int) Math.round((s.baseMobs + s.mobsPerRound * (n - 1)) * (1 + s.extraPlayerMult * (pc - 1)));
+        boolean pack = isPackNight(n);
+        int count = (int) Math.round((s.baseMobs + s.mobsPerRound * (n - 1)) * (1 + s.extraPlayerMult * (pc - 1)) * (pack ? s.packNightCountMult : 1.0));
         gs.toSpawn = Math.max(1, count);
         gs.bossToSpawn = (s.bossEvery > 0 && n % s.bossEvery == 0) ? 1 + n / (s.bossEvery * 3) : 0;
         gs.roundTotal = gs.toSpawn + gs.bossToSpawn;
@@ -593,8 +611,8 @@ public final class Game {
         for (RunPlayer rp : gs.players.values()) rp.assistRevivesUsed = 0;
         for (ServerPlayer p : all) {
             title(p, Component.literal("NIGHT " + n).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
-                    Component.literal(gs.bossToSpawn > 0 ? "Something big is coming..." : "They are coming.").withStyle(ChatFormatting.GRAY));
-            sound(p, s.nightStartSound, 0.8F, 0.8F);
+                    Component.literal(gs.bossToSpawn > 0 ? "Something big is coming..." : pack ? "The pack is hunting." : "They are coming.").withStyle(ChatFormatting.GRAY));
+            sound(p, pack ? "minecraft:entity.wolf.howl" : s.nightStartSound, pack ? 1.0F : 0.8F, 0.8F);
         }
         gs.setDirty();
     }
@@ -602,6 +620,7 @@ public final class Game {
     static void completeRound(ServerLevel level, GameState gs, List<ServerPlayer> all) {
         Settings s = NbConfig.settings;
         boolean wasBoss = s.bossEvery > 0 && (gs.round + 1) % s.bossEvery == 0;
+        boolean wasPack = isPackNight(gs.round + 1);
         gs.round++;
         gs.roundActive = false;
         gs.nightCleared = true;
@@ -615,8 +634,15 @@ public final class Game {
             pr.shards += shards;
             pr.bestNight = Math.max(pr.bestNight, gs.round);
             Profiles.save(p.getUUID());
+            boolean ammo = wasPack && s.packNightFullAmmo;
+            if (ammo) {
+                Weapons.refillAll(p);
+                if (p.getInventory().contains(new ItemStack(Items.BOW)) || p.getInventory().contains(new ItemStack(Items.CROSSBOW))) {
+                    ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.ARROW, 16));
+                }
+            }
             title(p, Component.literal("NIGHT " + gs.round + " SURVIVED").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
-                    Component.literal("+" + shards + " shards").withStyle(ChatFormatting.LIGHT_PURPLE));
+                    Component.literal("+" + shards + " shards" + (ammo ? "  -  Full Ammo!" : "")).withStyle(ChatFormatting.LIGHT_PURPLE));
             sound(p, s.nightClearSound, 0.8F, 1.0F);
         }
         removeMarkers(level, null);
@@ -760,10 +786,12 @@ public final class Game {
 
     private static MobEntry chooseEntry(int night, boolean boss, int specialsAlive) {
         int maxSpecials = 1 + night / 4;
+        boolean pack = !boss && isPackNight(night);
         List<MobEntry> pool = new ArrayList<>();
         int total = 0;
         for (MobEntry e : NbConfig.mobs) {
             if (e == null || e.boss != boss || e.weight <= 0 || night < e.minRound || (e.maxRound > 0 && night > e.maxRound)) continue;
+            if (e.pack != pack) continue;
             if (e.special && specialsAlive >= maxSpecials) continue;
             ResourceLocation rl = ResourceLocation.tryParse(e.entity == null ? "" : e.entity);
             if (rl == null || !ForgeRegistries.ENTITY_TYPES.containsKey(rl)) continue;
@@ -784,8 +812,21 @@ public final class Game {
         int night = gs.round + 1;
         int specials = 0;
         for (Mob m : waveMobs(level)) if (m.getPersistentData().getBoolean(SPECIAL)) specials++;
-        MobEntry e = chooseEntry(night, boss, specials);
-        if (e == null) return false;
+        return spawnEntry(level, gs, targets, chooseEntry(night, boss, specials), boss);
+    }
+
+    /** The mob entry with this name, for /nb spawn. */
+    static MobEntry entryByName(String name) {
+        for (MobEntry e : NbConfig.mobs) {
+            if (e != null && e.name != null && e.name.replace(" ", "_").equalsIgnoreCase(name)) return e;
+        }
+        return null;
+    }
+
+    static boolean spawnEntry(ServerLevel level, GameState gs, List<ServerPlayer> targets, MobEntry e, boolean boss) {
+        Settings s = NbConfig.settings;
+        int night = gs.round + 1;
+        if (e == null || targets.isEmpty()) return false;
         EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.tryParse(e.entity));
         if (type == null) return false;
         Entity ent = type.create(level);
@@ -796,7 +837,9 @@ public final class Game {
         ServerPlayer anchor = targets.get(RNG.nextInt(targets.size()));
         BlockPos pos = findSpawn(level, gs, targets, anchor);
         mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, RNG.nextFloat() * 360F, 0);
-        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null, null);
+        // Zombies get fixed group data so one never arrives as a surprise baby riding a chicken.
+        SpawnGroupData group = mob instanceof Zombie ? new Zombie.ZombieGroupData(e.baby, false) : null;
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, group, null);
         mob.setBaby(e.baby);
         if (e.nbt != null && !e.nbt.isEmpty()) {
             try {
@@ -830,6 +873,16 @@ public final class Game {
         }
         level.addFreshEntityWithPassengers(mob);
         mob.setTarget(pickTarget(mob.position(), targets));
+        Specials.onSpawn(level, gs, mob, e);
+        if (e.pack) {
+            // Pack mobs arrive on a lightning strike. It is only for show: no fire, no damage.
+            LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+            if (bolt != null) {
+                bolt.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+                bolt.setVisualOnly(true);
+                level.addFreshEntity(bolt);
+            }
+        }
         level.sendParticles(ParticleTypes.SOUL, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, boss ? 60 : 12, 0.3, 0.6, 0.3, 0.02);
         if (boss) broadcast(level, e.name == null || e.name.isEmpty() ? "A boss has arrived!" : e.name + " has arrived!", ChatFormatting.DARK_RED);
         return true;
