@@ -175,6 +175,7 @@ public final class Game {
         // No bedrock foot: the block refills the moment it is broken (OneBlock), so nobody drops into the hole.
         level.setBlockAndUpdate(o, Blocks.GRASS_BLOCK.defaultBlockState());
         gs.placed = 1;
+        gs.phaseIdx = -1;
         level.setDefaultSpawnPos(o.above(), 0.0F);
         level.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(0, level.getServer());
         long t = level.getDayTime();

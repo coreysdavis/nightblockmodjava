@@ -55,25 +55,46 @@ final class OneBlock {
         }
     }
 
-    static Phase phaseFor(long placed) {
-        Phase r = NbConfig.phases.get(0);
-        for (Phase p : NbConfig.phases) if (p.start <= placed) r = p;
+    /** The phase now: enough blocks mined AND enough nights survived. */
+    static int phaseIndex(GameState gs) {
+        int r = 0;
+        for (int i = 0; i < NbConfig.phases.size(); i++) {
+            Phase p = NbConfig.phases.get(i);
+            if (p.start <= gs.placed && p.afterNight <= gs.round) r = i;
+        }
+        return r;
+    }
+
+    static Phase phaseFor(GameState gs) {
+        return NbConfig.phases.get(phaseIndex(gs));
+    }
+
+    /** Old rule (blocks only), used once for saves made before 0.9.1. */
+    static int indexByBlocks(long placed) {
+        int r = 0;
+        for (int i = 0; i < NbConfig.phases.size(); i++) if (NbConfig.phases.get(i).start <= placed) r = i;
         return r;
     }
 
     private static void placeNext(ServerLevel level, GameState gs) {
         long idx = gs.placed;
-        Phase ph = phaseFor(idx);
+        int pi = phaseIndex(gs);
+        Phase ph = NbConfig.phases.get(pi);
         BlockPos o = gs.origin;
         int luck = 0;
         for (ServerPlayer p : level.players()) luck = Math.max(luck, Profiles.get(p).level("lucky"));
 
-        boolean milestone = idx == Math.max(ph.start, 1) && ph.milestoneLoot != null && !ph.milestoneLoot.isEmpty();
+        boolean newPhase = pi > gs.phaseIdx;
+        if (newPhase) {
+            gs.phaseIdx = pi;
+            gs.setDirty();
+        }
+        boolean milestone = newPhase && ph.milestoneLoot != null && !ph.milestoneLoot.isEmpty();
         if (milestone) {
             List<ItemStack> items = new ArrayList<>();
             for (Loot l : ph.milestoneLoot) items.add(stack(l));
             placeChest(level, o, items);
-            if (ph.start > 0) Game.broadcast(level, "The block shifts... " + ph.name + " begins.", ChatFormatting.LIGHT_PURPLE);
+            if (pi > 0) Game.broadcast(level, "The block shifts... " + ph.name + " begins.", ChatFormatting.LIGHT_PURPLE);
         } else if (ph.chestLoot != null && !ph.chestLoot.isEmpty() && Game.RNG.nextDouble() < ph.chestChance * (1 + 0.15 * luck)) {
             List<ItemStack> items = new ArrayList<>();
             int rolls = 3 + Game.RNG.nextInt(3);

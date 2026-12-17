@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Everything tunable lives in plain JSON under config/nightblock/.
@@ -272,6 +273,19 @@ public final class NbConfig {
         public int weight = 10;
     }
 
+    private static void lowerEmeralds(List<Loot> mine, List<Loot> defaults, int[] old) {
+        if (old == null || mine == null) return;
+        Loot nu = null;
+        for (Loot l : defaults) if ("minecraft:emerald".equals(l.item)) nu = l;
+        if (nu == null) return;
+        for (Loot l : mine) {
+            if ("minecraft:emerald".equals(l.item) && l.min == old[0] && l.max == old[1]) {
+                l.min = nu.min;
+                l.max = nu.max;
+            }
+        }
+    }
+
     public static class Loot {
         public String item = "";
         /** Id from weapons.json; used instead of item when set. */
@@ -286,6 +300,8 @@ public final class NbConfig {
         public String name = "";
         /** Number of blocks mined before this phase begins. */
         public int start = 0;
+        /** Nights that must be survived before this phase can begin, however fast the block is mined. */
+        public int afterNight = 0;
         public double chestChance = 0.04;
         public double mobChance = 0.03;
         public List<Weighted> blocks = new ArrayList<>();
@@ -421,6 +437,21 @@ public final class NbConfig {
                 }
             }
             if (added) write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
+            if (settings.configVersion < 4) {
+                // 0.9.1: phases wait for nights, and late chests give fewer emeralds. Only untouched values change.
+                Map<String, int[]> older = Map.of("Armory|c", new int[]{5, 12}, "Inferno|c", new int[]{8, 16},
+                        "Endless Night|c", new int[]{10, 24}, "Armory|m", new int[]{20, 20}, "Inferno|m", new int[]{30, 30},
+                        "Endless Night|m", new int[]{40, 40});
+                for (Phase d : Defaults.phases()) {
+                    for (Phase u : phases) {
+                        if (u == null || !d.name.equals(u.name)) continue;
+                        if (u.afterNight == 0) u.afterNight = d.afterNight;
+                        lowerEmeralds(u.chestLoot, d.chestLoot, older.get(u.name + "|c"));
+                        lowerEmeralds(u.milestoneLoot, d.milestoneLoot, older.get(u.name + "|m"));
+                    }
+                }
+                write("phases.json", new TypeToken<List<Phase>>() {}.getType(), phases);
+            }
             if (settings.configVersion < 3) {
                 // 0.9.0: the beam weapons are new, and some guns got a balloon price.
                 for (WeaponDef d : Defaults.weapons()) {

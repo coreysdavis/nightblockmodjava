@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.9.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.9.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.9.1.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.9.1 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -19,7 +19,7 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
 ## How a run goes
 
 - **Day** - about 7.5 minutes (the morning starts at mid-morning, `dayStartTime` in `settings.json`; 0 is a full vanilla day).
-  Mine the block. It moves through phases (Overgrowth, Quarry, Depths, Armory, Inferno, Endless Night).
+  Mine the block. It moves through phases (Overgrowth, Quarry, Depths, Armory, Inferno, Endless Night). A phase needs both enough blocks mined and enough nights survived: Depths after night 1, Armory after night 3, Inferno after night 6, Endless Night after night 9 (`afterNight` in `phases.json`).
   Each phase opens with a chest holding the next station. Every phase still gives dirt and logs now and then, and the
   bench sells dirt, cobblestone and planks, so you never run out of building blocks.
   Break the block you are standing on and the next one is there at once: you stay on top, there is no bedrock under it.

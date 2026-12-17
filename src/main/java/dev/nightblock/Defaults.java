@@ -287,7 +287,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 3;
+    static final int CONFIG_VERSION = 4;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 4;
@@ -399,6 +399,7 @@ final class Defaults {
         l.add(p);
 
         p = phase("Depths", 200, 0.05, 0.0);
+        p.afterNight = 1;
         blocks(p, "minecraft:deepslate", 30, "minecraft:stone", 14, "minecraft:deepslate_iron_ore", 14,
                 "minecraft:deepslate_gold_ore", 8, "minecraft:deepslate_redstone_ore", 6, "minecraft:deepslate_lapis_ore", 5,
                 "minecraft:deepslate_coal_ore", 10, "minecraft:deepslate_diamond_ore", 2, "minecraft:tuff", 6,
@@ -417,12 +418,13 @@ final class Defaults {
         l.add(p);
 
         p = phase("Armory", 380, 0.06, 0.0);
+        p.afterNight = 3;
         blocks(p, "minecraft:deepslate", 20, "minecraft:deepslate_iron_ore", 16, "minecraft:deepslate_gold_ore", 10,
                 "minecraft:deepslate_diamond_ore", 5, "minecraft:deepslate_emerald_ore", 6, "minecraft:iron_block", 2,
                 "minecraft:obsidian", 4, "minecraft:bookshelf", 4, "minecraft:dark_oak_log", 10, "minecraft:stone", 10,
                 "minecraft:dirt", 6, "minecraft:oak_log", 6);
         p.chestLoot.add(loot("minecraft:diamond", 1, 3, 6));
-        p.chestLoot.add(loot("minecraft:emerald", 5, 12, 10));
+        p.chestLoot.add(loot("minecraft:emerald", 2, 5, 10));
         p.chestLoot.add(loot("minecraft:golden_apple", 1, 2, 5));
         p.chestLoot.add(loot("minecraft:iron_ingot", 6, 12, 8));
         p.chestLoot.add(loot("minecraft:diamond_chestplate", 1, 1, 1));
@@ -430,16 +432,17 @@ final class Defaults {
         p.chestLoot.add(weapon("m4a1", 2));
         p.chestLoot.add(weapon("vector", 2));
         p.milestoneLoot.add(loot("nightblock:relic_shrine", 1, 1, 1));
-        p.milestoneLoot.add(loot("minecraft:emerald", 20, 20, 1));
+        p.milestoneLoot.add(loot("minecraft:emerald", 10, 10, 1));
         p.milestoneLoot.add(loot("minecraft:golden_apple", 2, 2, 1));
         l.add(p);
 
         p = phase("Inferno", 600, 0.06, 0.0);
+        p.afterNight = 6;
         blocks(p, "minecraft:netherrack", 30, "minecraft:nether_quartz_ore", 12, "minecraft:nether_gold_ore", 10,
                 "minecraft:soul_soil", 8, "minecraft:glowstone", 6, "minecraft:magma_block", 5, "minecraft:blackstone", 12,
                 "minecraft:basalt", 8, "minecraft:crimson_stem", 6, "minecraft:ancient_debris", 1,
                 "minecraft:dirt", 6, "minecraft:oak_log", 6);
-        p.chestLoot.add(loot("minecraft:emerald", 8, 16, 10));
+        p.chestLoot.add(loot("minecraft:emerald", 3, 6, 10));
         p.chestLoot.add(loot("minecraft:diamond", 2, 4, 6));
         p.chestLoot.add(loot("minecraft:golden_apple", 1, 3, 6));
         p.chestLoot.add(loot("minecraft:blaze_rod", 1, 3, 4));
@@ -447,23 +450,24 @@ final class Defaults {
         p.chestLoot.add(weapon("p90", 2));
         p.chestLoot.add(weapon("aa12", 1));
         p.chestLoot.add(weapon("awp", 1));
-        p.milestoneLoot.add(loot("minecraft:emerald", 30, 30, 1));
+        p.milestoneLoot.add(loot("minecraft:emerald", 15, 15, 1));
         p.milestoneLoot.add(loot("minecraft:diamond", 4, 4, 1));
         l.add(p);
 
         p = phase("Endless Night", 880, 0.07, 0.0);
+        p.afterNight = 9;
         blocks(p, "minecraft:end_stone", 20, "minecraft:obsidian", 10, "minecraft:deepslate_diamond_ore", 8,
                 "minecraft:deepslate_emerald_ore", 8, "minecraft:netherrack", 10, "minecraft:deepslate", 14,
                 "minecraft:deepslate_iron_ore", 10, "minecraft:deepslate_gold_ore", 8, "minecraft:ancient_debris", 2,
                 "minecraft:dark_oak_log", 8, "minecraft:glowstone", 4, "minecraft:dirt", 6, "minecraft:oak_log", 6);
-        p.chestLoot.add(loot("minecraft:emerald", 10, 24, 10));
+        p.chestLoot.add(loot("minecraft:emerald", 4, 8, 10));
         p.chestLoot.add(loot("minecraft:diamond", 2, 5, 6));
         p.chestLoot.add(loot("minecraft:enchanted_golden_apple", 1, 1, 1));
         p.chestLoot.add(loot("minecraft:golden_apple", 2, 4, 6));
         p.chestLoot.add(weapon("m249", 2));
         p.chestLoot.add(weapon("minigun", 1));
         p.chestLoot.add(weapon("rpg7", 1));
-        p.milestoneLoot.add(loot("minecraft:emerald", 40, 40, 1));
+        p.milestoneLoot.add(loot("minecraft:emerald", 20, 20, 1));
         p.milestoneLoot.add(loot("minecraft:totem_of_undying", 1, 1, 1));
         l.add(p);
 

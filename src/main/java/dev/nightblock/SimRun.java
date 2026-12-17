@@ -160,7 +160,7 @@ public final class SimRun {
 
     private void finish(GameState gs) {
         lines.add(String.format("Totals: %d emeralds from kills, %d from chests; %d shards; blocks placed in all: %d (phase now %s)",
-                totalKillEmeralds, totalChestEmeralds, Profiles.get(bot).shards, gs.placed, OneBlock.phaseFor(gs.placed).name));
+                totalKillEmeralds, totalChestEmeralds, Profiles.get(bot).shards, gs.placed, OneBlock.phaseFor(gs).name));
         try {
             Files.write(NbConfig.dir().resolve("sim-report.txt"), lines);
         } catch (Exception ex) {
