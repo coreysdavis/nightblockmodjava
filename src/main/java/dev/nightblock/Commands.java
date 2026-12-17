@@ -233,6 +233,21 @@ final class Commands {
     /** Test helpers. Registered only when the JVM runs with -Dnightblock.debug=true. */
     private static void registerDebug(CommandDispatcher<CommandSourceStack> d) {
         d.register(literal("nb").then(literal("debug").requires(s -> s.hasPermission(4))
+                .then(literal("sim").then(argument("nights", IntegerArgumentType.integer(1, 60))
+                        .then(argument("blocksPerDay", IntegerArgumentType.integer(0, 2000))
+                        .then(argument("dpsBase", IntegerArgumentType.integer(1, 1000))
+                        .then(argument("dpsPerNight", IntegerArgumentType.integer(0, 1000)).executes(c -> {
+                    // Dev-only simulator; the class is not in the release jar.
+                    try {
+                        Object r = Class.forName("dev.nightblock.SimRun").getMethod("start", net.minecraft.server.MinecraftServer.class,
+                                int.class, int.class, double.class, double.class).invoke(null, c.getSource().getServer(),
+                                IntegerArgumentType.getInteger(c, "nights"), IntegerArgumentType.getInteger(c, "blocksPerDay"),
+                                (double) IntegerArgumentType.getInteger(c, "dpsBase"), (double) IntegerArgumentType.getInteger(c, "dpsPerNight"));
+                        return say(c, String.valueOf(r));
+                    } catch (ReflectiveOperationException ex) {
+                        return say(c, "The simulator is only in development builds.");
+                    }
+                }))))))
                 .then(literal("bot").then(argument("name", StringArgumentType.word()).executes(c -> {
                     ServerPlayer bot = DebugBot.spawn(c.getSource().getServer(), StringArgumentType.getString(c, "name"));
                     return say(c, "Spawned " + bot.getGameProfile().getName());

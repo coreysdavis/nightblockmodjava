@@ -1,0 +1,18 @@
+Simulated run: 15 nights, 100 blocks mined per day, damage per second 14 + 6 x (night - 1)
+night | mobs | boss | pack | night length s | kill emeralds | chest emeralds | chests | guns found | shards | total emeralds | arrivals
+    1 |    6 |      |      |             10 |             6 |              6 |      4 |          0 |      1 |             12 | island Orchard Isle
+    2 |    9 |      |      |             14 |             9 |              8 |      3 |          0 |      1 |             29 | island Mason's Rock balloon
+    3 |    9 |      |  yes |             14 |             9 |             15 |      5 |  1 {mp5=1} |      2 |             53 | balloon
+    4 |   14 |      |      |             21 |            19 |             51 |      6 | 2 {ak47=1, mp5=1} |      2 |            123 | island Smithy Crag balloon
+    5 |   17 |  yes |      |             28 |            46 |             88 |      9 | 7 {ak47=2, m4a1=1, vector=4} |      5 |            257 | balloon
+    6 |   19 |      |      |             29 |            26 |             52 |      5 | 3 {ak47=1, m4a1=1, vector=1} |      3 |            335 | island Brewer's Perch balloon
+    7 |   17 |      |  yes |             26 |            17 |            157 |     10 | 4 {aa12=2, awp=1, p90=1} |      3 |            509 | balloon
+    8 |   24 |      |      |             36 |            43 |             37 |      4 |          0 |      3 |            589 | balloon
+    9 |   26 |      |      |             40 |            35 |             73 |      4 | 1 {rpg7=1} |      4 |            697 | island Gilded Isle balloon
+   10 |   30 |  yes |      |             46 |            76 |            217 |      5 | 3 {m249=2, rpg7=1} |      7 |            990 | balloon
+   11 |   25 |      |  yes |             38 |            25 |            388 |     14 | 7 {m249=3, minigun=2, rpg7=2} |      4 |           1403 | balloon
+   12 |   34 |      |      |             51 |            51 |            190 |      6 | 4 {m249=2, minigun=1, rpg7=1} |      5 |           1644 | balloon
+   13 |   36 |      |      |             54 |            50 |             68 |      2 | 1 {m249=1} |      5 |           1762 | balloon
+   14 |   39 |      |      |             59 |            58 |            143 |      7 | 4 {m249=3, minigun=1} |      5 |           1963 | balloon
+   15 |   43 |  yes |      |             65 |           134 |            161 |      8 | 4 {m249=1, minigun=2, rpg7=1} |      9 |           2258 | balloon
+Totals: 604 emeralds from kills, 1654 from chests; 59 shards; blocks placed in all: 1501 (phase now Endless Night)
