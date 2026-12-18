@@ -166,6 +166,28 @@ public final class NbConfig {
         /** Deal the gun boards and machines out afresh each run (cheap guns still come first). Off: as islands.json lists them. */
         public boolean shuffleIslands = true;
         /** Pool islands: how far the first one is from the home block, and how much further each next one is. */
+        /**
+         * How a run's islands are laid out. "grid": in cells around the home block, like the rooms of a dungeon - pieces
+         * of road (straights, bends, forks, crossroads, stairways) with rooms hanging off their ends, a gap to bridge
+         * between each piece and the next, and locked gates to places that are not open yet. "drift": as before 0.21.0,
+         * each island at its own distance and direction. A run keeps the layout it began with.
+         */
+        public String islandLayout = "grid";
+        /** Grid: the size of a cell in blocks (24 to 48), and how far one level is above the next (8 to 16). */
+        public int gridCell = 28;
+        public int gridLevel = 12;
+        /** Grid: how many blocks of nothing lie between one piece and the next - the bridge the players build (4 to 12). */
+        public int gridGap = 8;
+        /**
+         * Grid: the first thing to arrive, after night 1, is a junction of road with the first gate on it, so the
+         * islands of islandNights each come this many nights later than listed.
+         */
+        public int gridRoomDelay = 1;
+        /** Grid: the places gates lead to. The first gate of a run is always the first of these. */
+        public List<String> gateZones = new ArrayList<>(List.of("the Cemetery", "the Sunken Garden", "the Foundry"));
+        /** Grid: the chance that a new piece of road ends one of its arms at a gate, and how many gates a run has at most. */
+        public double gateChance = 0.25;
+        public int maxGates = 4;
         public int islandFirstDistance = 14;
         public int islandDistanceStep = 4;
         /** A few small rocks on the way to each island. */

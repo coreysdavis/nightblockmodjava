@@ -147,6 +147,23 @@ public class Events {
         if (!NbConfig.settings.waveMobsDropLoot && e.getEntity().getPersistentData().getBoolean(Game.WAVE)) e.setCanceled(true);
     }
 
+    /** A locked gate cannot be dug out, and says so when tried. */
+    @SubscribeEvent
+    public void onBreak(net.minecraftforge.event.level.BlockEvent.BreakEvent e) {
+        if (!(e.getPlayer() instanceof ServerPlayer p) || p.isCreative()) return;
+        GameState.Tile t = Grid.gate(GameState.get(p.server), e.getPos());
+        if (t == null) return;
+        e.setCanceled(true);
+        Grid.rattle(p, t);
+    }
+
+    @SubscribeEvent
+    public void onUseBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+        GameState.Tile t = Grid.gate(GameState.get(p.server), e.getPos());
+        if (t != null) Grid.rattle(p, t);
+    }
+
     @SubscribeEvent
     public void onExplosion(ExplosionEvent.Detonate e) {
         if (!e.getLevel().isClientSide && !NbConfig.settings.explosionsBreakBlocks) e.getAffectedBlocks().clear();

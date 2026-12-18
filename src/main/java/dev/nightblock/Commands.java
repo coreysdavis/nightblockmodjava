@@ -228,7 +228,7 @@ final class Commands {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);
                     if (!gs.initialized || !gs.isVoid) return say(c, "No void island run yet.");
-                    return say(c, Islands.spawnNext(level, gs) ? "An island drifts in." : "Every island in islands.json is already here.");
+                    return say(c, Islands.spawnNext(level, gs) ? "Something drifts in." : "Every island in islands.json is already here.");
                 }))
                 .then(literal("reload").requires(s -> s.hasPermission(2)).executes(c -> {
                     NbConfig.load();
@@ -297,6 +297,24 @@ final class Commands {
                     return say(c, "slot " + slot + " now: " + st.getHoverName().getString() + " "
                             + (st.hasTag() ? String.valueOf(st.getTag().getCompound("display").get("Lore")) : ""));
                 }))))
+                .then(literal("grid").executes(c -> {
+                    GameState gs = GameState.get(c.getSource().getServer());
+                    if (!gs.grid) return say(c, "This run's islands are not on the grid (settings.json islandLayout, read when a run begins).");
+                    java.util.List<String> lines = Grid.map(gs);
+                    Nightblock.LOG.info("GRID\n{}", String.join("\n", lines));
+                    return say(c, String.join("\n", lines));
+                }))
+                .then(literal("road").executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    if (!gs.grid) return say(c, "This run's islands are not on the grid.");
+                    return say(c, Grid.forceRoad(level, gs, null) ? "A piece of road drifts in." : "Nowhere to put one.");
+                }).then(argument("kind", StringArgumentType.word()).executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    if (!gs.grid) return say(c, "This run's islands are not on the grid.");
+                    return say(c, Grid.forceRoad(level, gs, StringArgumentType.getString(c, "kind")) ? "A piece of road drifts in." : "Nowhere to put one (kinds: hall, elbow, tee, cross, stairs_up, stairs_down).");
+                })))
                 .then(literal("isle").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     for (GameState.Island i : GameState.get(level).islands) Nightblock.LOG.info("ISLE {}", String.join("\n", Islands.map(level, i)));

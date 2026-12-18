@@ -42,7 +42,7 @@ final class Islands {
     static final String NEST_TAG = "nightblock_nest";
     private static final String NEST_OF = "NbNest";
     private static final int NEST_ASLEEP = 1, NEST_AWAKE = 2, NEST_CLEARED = 3;
-    private static final String[] COMPASS = {"east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"};
+    static final String[] COMPASS = {"east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"};
 
     static IslandPlan plan(ServerLevel level, GameState gs) {
         return IslandPlan.of(level.getSeed(), gs.run);
@@ -52,6 +52,10 @@ final class Islands {
     static void afterNight(ServerLevel level, GameState gs) {
         if (!NbConfig.settings.skyIslands || !gs.isVoid) {
             Machines.deliverWithoutIsland(level, gs);
+            return;
+        }
+        if (gs.grid) {
+            Grid.afterNight(level, gs);
             return;
         }
         Machines.catchUp(level, gs);
@@ -73,8 +77,14 @@ final class Islands {
         }
     }
 
+    /** The night after which the plan's i-th island comes: on the grid the first road comes first, so a night later. */
+    static int night(GameState gs, IslandPlan plan, int i) {
+        return plan.night(i) + (gs.grid ? Math.max(0, NbConfig.settings.gridRoomDelay) : 0);
+    }
+
     /** For /nb island: brings in the next island now, whatever the night. */
     static boolean spawnNext(ServerLevel level, GameState gs) {
+        if (gs.grid) return Grid.force(level, gs);
         for (IslandDef d : NbConfig.islands) {
             if (d == null || d.name == null || IslandPlan.pooled(d) || has(gs, d.name)) continue;
             spawn(level, gs, d, -1);
@@ -97,7 +107,7 @@ final class Islands {
             if (d != null && d.name != null && !IslandPlan.pooled(d) && d.afterNight > 0 && d.afterNight == gs.round) out.add(d);
         }
         IslandPlan plan = plan(level, gs);
-        for (int i = 0; i < plan.order.size(); i++) if (plan.night(i) == gs.round) out.add(plan.dressed(plan.order.get(i)));
+        for (int i = 0; i < plan.order.size(); i++) if (night(gs, plan, i) == gs.round) out.add(plan.dressed(plan.order.get(i)));
         return out;
     }
 
@@ -108,7 +118,7 @@ final class Islands {
         for (IslandDef d : NbConfig.islands) {
             if (d != null && d.name != null && !IslandPlan.pooled(d)) out.add(line(gs, d, d.afterNight, d));
         }
-        for (int i = 0; i < plan.order.size(); i++) out.add(line(gs, plan.order.get(i), plan.night(i), plan.dressed(plan.order.get(i))));
+        for (int i = 0; i < plan.order.size(); i++) out.add(line(gs, plan.order.get(i), night(gs, plan, i), plan.dressed(plan.order.get(i))));
         int designs = 0;
         for (IslandDef d : NbConfig.islands) if (IslandPlan.pooled(d)) designs++;
         out.add(plan.order.size() + " of " + designs + " pooled designs come this run"
@@ -130,7 +140,7 @@ final class Islands {
         return (has(gs, d.name) ? "[here] " : "[night " + night + "] ") + d.name + (bits.isEmpty() ? "" : ": " + String.join("; ", bits));
     }
 
-    private static boolean has(GameState gs, String name) {
+    static boolean has(GameState gs, String name) {
         for (GameState.Island i : gs.islands) if (i.name.equals(name)) return true;
         return false;
     }
@@ -155,17 +165,43 @@ final class Islands {
         IslandPlan plan = IslandPlan.current();
         for (int i = 0; plan != null && i < plan.order.size(); i++) {
             for (String m : plan.machines(plan.order.get(i))) {
-                if (m != null && m.endsWith(machine)) return "on " + plan.order.get(i).name + ", which arrives after night " + plan.night(i) + ".";
+                if (m != null && m.endsWith(machine)) return "on " + plan.order.get(i).name + ", which arrives after night "
+                        + (plan.night(i) + ("grid".equalsIgnoreCase(NbConfig.settings.islandLayout) ? Math.max(0, NbConfig.settings.gridRoomDelay) : 0)) + ".";
             }
         }
         return "a machine on one of the sky islands.";
     }
 
+    private static Random seeded(ServerLevel level, GameState gs, IslandDef d) {
+        return new Random(level.getSeed() * 31 + gs.run * 1_000_003L + d.name.hashCode());
+    }
+
+    /**
+     * For the grid: builds this island with its centre in that column, its top "height" above "base", if the space is
+     * empty. The stepping stones lead from "from" (the end of the road it hangs off, or the home block).
+     */
+    static boolean spawnAt(ServerLevel level, GameState gs, IslandDef d, int index, BlockPos base, BlockPos from) {
+        Random rng = seeded(level, gs, d);
+        int r = Math.max(2, Math.min(6, d.radius));
+        IslandShape sh = IslandShape.make(d.shape, r, rng);
+        int reach = reach(sh);
+        rng.nextInt(3);
+        BlockPos c = base.above(index < 0 ? d.height : d.height + rng.nextInt(3) - 1);
+        if (!clear(level, c, reach, r)) return false;
+        place(level, gs, d, rng, sh, r, reach, c, from);
+        return true;
+    }
+
+    /** How far this design's ground will reach from its centre this run. */
+    static int reachOf(ServerLevel level, GameState gs, IslandDef d) {
+        return reach(IslandShape.make(d.shape, Math.max(2, Math.min(6, d.radius)), seeded(level, gs, d)));
+    }
+
     /** index: the island's place in the run's plan (it sets the distance), or -1 for a design without a pool. */
-    private static void spawn(ServerLevel level, GameState gs, IslandDef d, int index) {
+    static void spawn(ServerLevel level, GameState gs, IslandDef d, int index) {
         NbConfig.Settings s = NbConfig.settings;
         BlockPos o = gs.origin;
-        Random rng = new Random(level.getSeed() * 31 + gs.run * 1_000_003L + d.name.hashCode());
+        Random rng = seeded(level, gs, d);
         int r = Math.max(2, Math.min(6, d.radius));
         IslandShape sh = IslandShape.make(d.shape, r, rng);
         int reach = reach(sh);
@@ -185,6 +221,12 @@ final class Islands {
             Nightblock.LOG.warn("Nightblock: no room for sky island {}", d.name);
             return;
         }
+        place(level, gs, d, rng, sh, r, reach, c, o);
+    }
+
+    private static void place(ServerLevel level, GameState gs, IslandDef d, Random rng, IslandShape sh, int r, int reach, BlockPos c, BlockPos from) {
+        NbConfig.Settings s = NbConfig.settings;
+        BlockPos o = gs.origin;
         boolean nest = d.guards != null && !d.guards.isEmpty();
         build(level, c, sh, d, rng, !nest);
         GameState.Island isl = new GameState.Island();
@@ -206,12 +248,14 @@ final class Islands {
         // Decoration goes on last, into whatever room the stall, the machines and the boards left.
         IslandDecor.decorate(level, c, sh, d, rng);
         int animals = IslandDecor.creatures(level, c, sh, d.animals, rng).size();
-        if (s.steppingStones) for (BlockPos stone : IslandDecor.stones(level, o, c, reach, d, rng)) isl.stones.add(stone.asLong());
+        if (s.steppingStones) for (BlockPos stone : IslandDecor.stones(level, from, c, reach, d, rng)) isl.stones.add(stone.asLong());
 
         int dx = c.getX() - o.getX(), dz = c.getZ() - o.getZ();
         int octant = Math.floorMod((int) Math.round(Math.atan2(dz, dx) / (Math.PI / 4)), 8);
         int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
-        Game.broadcast(level, d.name + " has drifted in, " + dist + " blocks to the " + COMPASS[octant] + ". " + d.desc
+        int up = c.getY() - o.getY();
+        Game.broadcast(level, d.name + " has drifted in, " + dist + " blocks to the " + COMPASS[octant]
+                + (up >= 6 ? ", high above" : up <= -6 ? ", down below" : "") + ". " + d.desc
                 + (machines.isEmpty() ? "" : " Machines: " + String.join(", ", machines) + ".")
                 + (guns.isEmpty() ? "" : " Guns on the wall: " + String.join(", ", guns) + ".")
                 + (animals > 0 ? " Animals live there." : "")
@@ -459,6 +503,7 @@ final class Islands {
      * do not appear there, since they could not reach anyone and the night would never end.
      */
     static boolean idle(GameState gs, int x, int z, List<ServerPlayer> targets) {
+        if (Grid.idle(gs, x, z, targets)) return true;
         for (GameState.Island i : gs.islands) {
             for (long packed : i.stones) {
                 if (BlockPos.getX(packed) != x || BlockPos.getZ(packed) != z) continue;

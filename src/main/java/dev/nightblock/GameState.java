@@ -78,6 +78,27 @@ public class GameState extends SavedData {
 
     public final java.util.List<Island> islands = new java.util.ArrayList<>();
 
+    /** This run lays its islands out on the grid (Grid): roads, rooms and gates in cells around the home block. */
+    public boolean grid;
+
+    /** One cell of the grid: the home block, a piece of road, or a room (one of the islands above). */
+    public static class Tile {
+        /** home, hall, elbow, tee, cross, stairs, room. */
+        public String kind = "hall";
+        public int cx, cz, level;
+        /** Which sides it opens to: 1 north, 2 east, 4 south, 8 west. */
+        public int open;
+        /** The side whose road ends at a locked gate (-1: none), and the zone the gate leads to. */
+        public int gate = -1;
+        public String zone = "";
+        /** Stairs: the side of the high end, one level up (-1: not stairs). */
+        public int up = -1;
+        /** A room: its island's name. */
+        public String island = "";
+    }
+
+    public final java.util.List<Tile> tiles = new java.util.ArrayList<>();
+
     public static GameState get(ServerLevel overworld) {
         return overworld.getDataStorage().computeIfAbsent(GameState::load, GameState::new, "nightblock");
     }
@@ -128,6 +149,22 @@ public class GameState extends SavedData {
             x.nest = it.getInt("nest");
             for (long stone : it.getLongArray("stones")) x.stones.add(stone);
             g.islands.add(x);
+        }
+        g.grid = t.getBoolean("grid");
+        ListTag tl = t.getList("tiles", Tag.TAG_COMPOUND);
+        for (int i = 0; i < tl.size(); i++) {
+            CompoundTag it = tl.getCompound(i);
+            Tile x = new Tile();
+            x.kind = it.getString("kind");
+            x.cx = it.getInt("cx");
+            x.cz = it.getInt("cz");
+            x.level = it.getInt("level");
+            x.open = it.getInt("open");
+            x.gate = it.getInt("gate");
+            x.zone = it.getString("zone");
+            x.up = it.getInt("up");
+            x.island = it.getString("island");
+            g.tiles.add(x);
         }
         ListTag list = t.getList("players", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
@@ -192,6 +229,22 @@ public class GameState extends SavedData {
             isl.add(it);
         }
         t.put("islands", isl);
+        t.putBoolean("grid", grid);
+        ListTag tl = new ListTag();
+        for (Tile x : tiles) {
+            CompoundTag it = new CompoundTag();
+            it.putString("kind", x.kind);
+            it.putInt("cx", x.cx);
+            it.putInt("cz", x.cz);
+            it.putInt("level", x.level);
+            it.putInt("open", x.open);
+            it.putInt("gate", x.gate);
+            it.putString("zone", x.zone);
+            it.putInt("up", x.up);
+            it.putString("island", x.island);
+            tl.add(it);
+        }
+        t.put("tiles", tl);
         ListTag list = new ListTag();
         for (Map.Entry<UUID, RunPlayer> e : players.entrySet()) {
             RunPlayer rp = e.getValue();

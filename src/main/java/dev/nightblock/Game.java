@@ -187,6 +187,8 @@ public final class Game {
         gs.lastPowerup = 0;
         gs.players.clear();
         gs.islands.clear();
+        gs.tiles.clear();
+        gs.grid = isVoid && "grid".equalsIgnoreCase(s.islandLayout);
         gs.boards.clear();
         ready.clear();
         reviveProgress.clear();

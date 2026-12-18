@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.20.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.20.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.21.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.21.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -74,6 +74,9 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
   See [Clawing](#clawing) for the numbers.
 
   ![Cracks spreading over a plank wall from the inside](docs/claw.png)
+- **A map that grows** - after each night something drifts in beside what is already there: a piece of old road, or an
+  island at the end of one. Nothing touches, so each arrival is a bridge to build. Some roads end at a locked gate.
+  See [the map](#the-map-roads-rooms-and-gates).
 - **A haunted sky** - a sickly haze by day that turns the colour of a pumpkin as nightfall comes on; at night it
   closes in violet (blood red when a boss or a pack is out), a bell tolls, things whisper, and now and then a pair
   of eyes opens out in the dark. See [Look and music](#look-and-music).
@@ -228,17 +231,62 @@ phase chests. Islands that arrived before 0.10.0 / 0.11.0 get their machines / g
 
 ![Orchard Isle, seen from the home block on day 2](docs/islands.png)
 
-After some nights an island drifts in, further out each time, with its name floating over it. Getting there means
-building out to it (reach-around placement and the bench's dirt help); the far ones have a few stepping stones on the
-way to aim a bridge at.
+After some nights an island drifts in, with its name floating over it. Getting there means building out to it
+(reach-around placement and the bench's dirt help); a few stepping stones on the way give a bridge something to aim at.
+Where islands turn up is [the map](#the-map-roads-rooms-and-gates) below.
 
 ![Painter's Isle, with Smithy Crag, Crystal Garden and Brewer's Perch behind it](docs/island_variety.png)
 
 **No two runs get the same islands.** There are thirteen designs and a run gets six of them (four shops and two that
 are something else), in a different order, with different guns and machines on them (see [Machines](#machines) and
-[Gun boards](#gun-boards)). They arrive after nights 1, 2, 3, 5, 7 and 9; the first one always sells guns. Each has its
+[Gun boards](#gun-boards)). They arrive after nights 2, 3, 4, 6, 8 and 10 (the first piece of road comes after
+night 1); the first one always sells guns. Each has its
 own outline (rugged, long, crescent, two lobes, terraces), its own ground and its own decoration, and the outline is
 different every time. Star Isle is always there from the start.
+
+### The map: roads, rooms and gates
+
+![A run after four nights: the home block, pieces of old road, islands hanging off their ends](docs/grid.png)
+
+The space around the home block is cut into cells, like the rooms of a dungeon, and everything that drifts in takes a
+cell next to something that is already there:
+
+- **Pieces of old road** - a straight, a bend, a fork, a crossroads, or a stairway up or down a level. They are the
+  corridors. The first one comes after night 1: a fork with one arm reaching towards home, one pointing off into the
+  void, and one ending at a gate.
+- **Islands** are the rooms. Each hangs off the end of a road (Star Isle off the home block itself). When there is no
+  road end to spare, a junction arrives together with the island.
+- On nights with no island, another piece of road arrives by itself.
+
+**Nothing touches.** There are 8 blocks of nothing between every piece and the next (`gridGap`), so every new arrival
+is a bridge to build - blocks from the home block are what the map costs. The chat says what came and where
+("A fork in the road has drifted in, 28 blocks to the north"), and junctions carry a lantern you can see at night.
+
+New pieces prefer cells near home, so the map grows as a cluster with the odd long arm. The generator always keeps a
+road end pointing at a free cell, and when a level is crowded a stairway takes the road over or under what is in the
+way, so the map cannot wall itself in.
+
+![A locked gate](docs/grid_gate.png)
+
+**Gates.** Some roads end at a wrought-iron gate with a name over it: *The Cemetery - Locked, it needs a key*. A gate
+cannot be opened, dug out or clawed down, and the cell behind it stays empty. There is no key yet: the gates are where
+other places will join on in a later version. (A run has at most `maxGates`; most lead to the first place in
+`gateZones`.)
+
+Monsters do not claw the roads themselves, but anything you build on one is fair game. They do not appear on a road
+nobody is near.
+
+| `settings.json` | Default | |
+|---|---|---|
+| `islandLayout` | `"grid"` | `"drift"` gives the layout from before 0.21.0: each island at its own distance and direction, no roads or gates. Read when a run begins; a run keeps the layout it started with |
+| `gridCell` | 28 | size of a cell in blocks |
+| `gridGap` | 8 | blocks of nothing between one piece and the next (4 to 12) |
+| `gridLevel` | 12 | how far one level is above the next |
+| `gridRoomDelay` | 1 | islands come this many nights later than `islandNights` says, so the first road comes first |
+| `gateZones` | Cemetery, Sunken Garden, Foundry | the names on the gates |
+| `gateChance`, `maxGates` | 0.25, 4 | how often a new piece of road has a gate, and the most a run gets |
+
+A run that was already going when you update keeps its drifting islands; the next run uses the map.
 
 Shop islands have a **Market Stall** that sells things the bench does not, for emeralds, and a chest for whoever gets
 there first. The stall cannot be mined or moved.
@@ -270,7 +318,7 @@ A new run starts with only Star Isle.
 
 Settings (`settings.json`):
 - `islandPicks`: how many designs of each pool come in a run (default `"shop": 4, "feature": 2`).
-- `islandNights`: the nights after which they arrive (default `1, 2, 3, 5, 7, 9`).
+- `islandNights`: the nights after which they arrive (default `1, 2, 3, 5, 7, 9`; on the map each comes `gridRoomDelay` nights later).
 - `shuffleIslands`: deal guns and machines afresh each run (default on).
 - `islandFirstDistance` / `islandDistanceStep`: how far out the first one is and how much further each next one (14 / 4).
 - `steppingStones`: the small rocks on the way (default on).
@@ -458,7 +506,9 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb spawn <name or entity id>` | op | spawn one roster monster now |
 | `/nb powerup <type>` | op | trigger a pickup |
 | `/nb newrun` | op | end the run and start a fresh island |
-| `/nb island` | op | bring in the next sky island now |
+| `/nb island` | op | bring in the next sky island now (a piece of road once every island is here) |
+| `/nb debug grid` | op | the map of this run: every cell, level by level |
+| `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`) |
 | `/nb islands` | op | list this run's islands, their nights, guns and machines |
 | `/nb balloon` | op | send a supply balloon now |
 | `/nb box` | op | move the Mystery Box now, if nobody used it today (the dusk rule); says where it is |
