@@ -398,6 +398,11 @@ public final class NbConfig {
          * old market-stall block. Read when an island drifts in.
          */
         public boolean shopkeepers = true;
+        /**
+         * What a shopkeeper looks like. "peddler": Nightblock's own figure, a hooded traveller under a great pack, in a
+         * colour for its trade. "villager": a villager in its trade's clothes (and whatever a resource pack gives villagers).
+         */
+        public String keeperLook = "peddler";
         /** About how many minutes pass between sightings (they come a little oftener at night). Read on the server. */
         public double coilMinutes = 9.0;
         /** The mod's own music: one piece for the day, one for the night. false leaves the game's own music alone. */

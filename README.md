@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.31.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.31.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.32.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.32.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -615,8 +615,17 @@ nothing breaks it, and the island's chest stands beside it.
 
 ![A shopkeeper behind the counter of Smithy Crag's booth](docs/shopkeeper.png)
 
-Each keeper wears their trade's clothes (a fletcher on Fletcher's Roost, an armourer on Smithy Crag); an island's
-`keeper` field in `islands.json` picks another (a villager profession such as `minecraft:cleric`). `shopkeepers:
+The keeper is **the Peddler** (0.32.0): Nightblock's own figure, a short hooded traveller bent under a pack as big as
+they are, a lantern on a crooked staff, two warm eyes in the hood and no face. They breathe, watch you, and beckon now
+and then.
+
+![The Peddler behind a counter](docs/keeper.png) ![The Peddler from all sides](docs/peddler.png)
+
+Their cloak is the colour of their trade (green-brown for most, tan for farmers, rust for smiths, purple for brewers,
+blue for fletchers and gun sellers, indigo for the Gilded Isle); an island's `keeper` field in `islands.json` picks
+the trade (a villager profession such as `minecraft:cleric`). `keeperLook: "villager"` in settings.json (then
+`/nb reload`) draws keepers as villagers in their trade's clothes instead. The figure is described in one place,
+`tools/make_peddler.py`, which writes its boxes and skins. `shopkeepers:
 false` in settings.json brings back the old Market Stall block. Islands from before 0.31.0 keep their stall, and an
 island with a build saved in the workshop keeps the stall too.
 
@@ -934,6 +943,7 @@ All of this happens on each player's own computer, and each player sets it in th
 | `protectedAreas` | `true` | [protected areas](#protected-areas) are in force; `false` switches them all off without forgetting them |
 | `opsBuildInAreas` | `true` | an op in creative can still build inside a protected area |
 | `shopkeepers` | `true` | shop islands get a booth with a shopkeeper; `false`: the old Market Stall block |
+| `keeperLook` | `"peddler"` | what shopkeepers look like: `"peddler"` (Nightblock's own figure) or `"villager"` |
 | `soundtrack` | `true` | `false` gives the game's own music back |
 | `musicVolume` | `0.7` | how loud the mod's music is, under the game's Music slider |
 

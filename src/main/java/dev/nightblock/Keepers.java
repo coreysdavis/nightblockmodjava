@@ -123,6 +123,7 @@ public final class Keepers {
         if (k == null) return;
         k.island = d.name;
         k.setVillagerData(k.getVillagerData().setProfession(profession(d)));
+        k.getEntityData().set(Keeper.PLAIN, "villager".equalsIgnoreCase(NbConfig.settings.keeperLook));
         float yaw = front.toYRot();
         k.moveTo(s.getX() + 0.5, s.getY(), s.getZ() + 0.5, yaw, 0);
         k.setYHeadRot(yaw);
@@ -164,6 +165,12 @@ public final class Keepers {
 
     public static class Keeper extends PathfinderMob implements VillagerDataHolder {
         private static final EntityDataAccessor<VillagerData> DATA = SynchedEntityData.defineId(Keeper.class, EntityDataSerializers.VILLAGER_DATA);
+        /** True: drawn as a villager, not as the Peddler (settings.json keeperLook). */
+        static final EntityDataAccessor<Boolean> PLAIN = SynchedEntityData.defineId(Keeper.class, EntityDataSerializers.BOOLEAN);
+
+        public boolean plain() {
+            return entityData.get(PLAIN);
+        }
 
         /** The island whose shop this keeper minds. */
         String island = "";
@@ -185,12 +192,25 @@ public final class Keepers {
         protected void defineSynchedData() {
             super.defineSynchedData();
             entityData.define(DATA, new VillagerData(VillagerType.TAIGA, VillagerProfession.NONE, 1));
+            entityData.define(PLAIN, false);
         }
 
         @Override
         protected void registerGoals() {
             goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 8.0F, 1.0F));
             goalSelector.addGoal(2, new RandomLookAroundGoal(this));
+        }
+
+        /** A keeper stands square to the counter: only the head turns to look at people. */
+        @Override
+        protected net.minecraft.world.entity.ai.control.BodyRotationControl createBodyControl() {
+            return new net.minecraft.world.entity.ai.control.BodyRotationControl(this) {
+                @Override
+                public void clientTick() {
+                    yBodyRot = getYRot();
+                    yHeadRot = net.minecraft.util.Mth.rotateIfNecessary(yHeadRot, yBodyRot, 60.0F);
+                }
+            };
         }
 
         @Override
@@ -219,6 +239,9 @@ public final class Keepers {
         public void tick() {
             super.tick();
             if (level().isClientSide || tickCount % 10 != 0 || !(level() instanceof ServerLevel sl)) return;
+            // The look follows the setting, also for keepers from before it was changed.
+            boolean villager = "villager".equalsIgnoreCase(NbConfig.settings.keeperLook);
+            if (entityData.get(PLAIN) != villager) entityData.set(PLAIN, villager);
             long now = sl.getGameTime();
             for (ServerPlayer p : sl.players()) {
                 if (p.isSpectator() || p.distanceToSqr(this) > 4.5 * 4.5) continue;
