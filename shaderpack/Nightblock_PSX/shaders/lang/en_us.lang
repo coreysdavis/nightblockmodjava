@@ -1,0 +1,55 @@
+screen.ABOUT = About Nightblock PSX
+screen.ABOUT.comment = Nightblock PSX is a fork of PSX Shader 0.0.6 by serbernus (MIT License), tuned for Nightblock.
+screen.NIGHT = Haze, night and hands
+
+option.CREDIT_PSX = PSX Shader
+value.CREDIT_PSX.0 = by serbernus (MIT)
+option.CREDIT_PSX.comment = Copyright (c) serbernus. The original: modrinth.com/shader/psx-shader. License: LICENSE.txt in this zip.
+option.CREDIT_NB = Nightblock PSX
+value.CREDIT_NB.0 = tuned for Nightblock
+option.CREDIT_NB.comment = Softer haze, colder nights, brighter guns in the hand, the Coil kept clear of fog, gentler wobble and scan lines.
+
+option.PIXELATION = Pixelation Amount
+value.PIXELATION.1 = Off
+value.PIXELATION.2 = 1/2
+value.PIXELATION.3 = 1/3
+value.PIXELATION.4 = 1/4
+value.PIXELATION.5 = 1/5
+value.PIXELATION.6 = 1/6
+value.PIXELATION.7 = 1/7
+value.PIXELATION.8 = 1/8
+
+option.SCALELINES = Scalelines Amount
+value.SCALELINES.1 = Off
+value.SCALELINES.2 = 1/2
+value.SCALELINES.3 = 1/3
+value.SCALELINES.4 = 1/4
+value.SCALELINES.5 = 1/5
+value.SCALELINES.6 = 1/6
+value.SCALELINES.7 = 1/7
+value.SCALELINES.8 = 1/8
+option.SCANLINE_STRENGTH = Scan Line Strength
+
+option.VSNAP = Vertex Wobble
+option.VSNAP.comment = Lower numbers wobble more. 0 turns it off.
+value.VSNAP.0 = Off
+option.COLOR_LEVELS = Colours per Channel
+option.DITHER = Dithering
+value.DITHER.0 = Off
+value.DITHER.1 = On
+
+option.NIGHT_GRADE = Cold Nights
+value.NIGHT_GRADE.0 = Off
+value.NIGHT_GRADE.1 = On
+option.NIGHT_DARKEN = Night Brightness
+option.VOID_DEEPEN = Void Brightness
+option.VOID_DEEPEN.comment = How bright the sky stays below the horizon, where the void is.
+option.FOG_SOFT = Soft Haze Edge
+value.FOG_SOFT.0 = Off
+value.FOG_SOFT.1 = On
+option.HAND_LIGHT = Held Item Light
+option.HAND_LIGHT.comment = The least light a held item (a gun) gets, so it never turns black.
+option.COIL_CLEAR = Coil Without Fog
+option.COIL_CLEAR.comment = Nightblock's Coil, the giant shape in the haze, is drawn in the haze's own colours: fog on top would hide it.
+value.COIL_CLEAR.0 = Off
+value.COIL_CLEAR.1 = On

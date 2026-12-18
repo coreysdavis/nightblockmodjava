@@ -18,8 +18,10 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
 
 ### The mod pack (easiest)
 
-The pack sets up everything in one go: Forge, Nightblock, TaCZ, the **Ashen** textures (dark medieval fantasy) and
-the **PSX Shader** (old-console look), both switched on from the first start. It comes in two formats, same contents:
+The pack sets up everything in one go: Forge, Nightblock, TaCZ, the **Ashen** textures (dark medieval fantasy) with
+Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Nightblock PSX** shader (old-console look,
+tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
+two formats, same contents:
 
 - **CurseForge app:** [`dist/nightblock-pack-0.30.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
@@ -29,9 +31,11 @@ the **PSX Shader** (old-console look), both switched on from the first start. It
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
   fetches them from CurseForge or Modrinth, pinned to the tested versions (the same files on both sites).
   Players' games need Oculus and Embeddium, the server does not.
-- The PSX Shader is not on CurseForge, so the CurseForge zip carries it (MIT licensed, with its notice next to it).
+- Nightblock Look and Nightblock PSX are ours and ride inside both files. The original PSX Shader comes along too, for
+  anyone who wants it instead (the CurseForge zip carries it, as it is not on CurseForge; MIT licensed, notice next to it).
 - Shader off or on: **K**. If the world turns blank grey after switching it on, press **R** (reloads the shader).
-  Options -> Video Settings -> Shader Packs picks another or none; Options -> Resource Packs turns Ashen off.
+  Options -> Video Settings -> Shader Packs picks another or none; Options -> Resource Packs turns Ashen or Nightblock
+  Look off (Nightblock Look must stay above Ashen to show).
 - Rebuild it after a new Nightblock version: `python tools/make_pack.py dist/nightblock-X.jar X dist/nightblock-pack-X`.
   The pinned versions are at the top of `tools/make_pack.py`.
 
@@ -55,6 +59,57 @@ Each player is asked once when joining (they download it from Modrinth, not from
 
 Ashen is by its own author (all rights reserved; its page allows using it in a mod pack) and is only ever linked here,
 never copied. The PSX Shader is MIT licensed.
+
+### Nightblock's look
+
+Two things of our own go on top of Ashen and the PSX Shader, so the pack looks like Nightblock and not like any pack:
+
+**Nightblock Look** (`resourcepack/Nightblock_Look`), a resource pack that loads above Ashen. Every pixel is painted by
+`resourcepack/make_look.py` (Python and PIL: rectangles, noise and the Cinzel typeface the mod already ships); nothing
+in it comes from Ashen, from vanilla or from anyone else. It changes:
+
+- the title: **NIGHTBLOCK** in carved capitals with "One block - wave nights" under it, and the word on the loading
+  screen, which the pack makes dark (Options -> Accessibility -> Monochrome Logo turns the red one back on);
+- the menu background: a night sky of floating islands with lanterns lit, and the Coil's arches out in the haze;
+- the stone behind menus and lists;
+- buttons (black iron, an ember edge under the mouse), the hotbar and its selected slot;
+- the inventory, every chest (and the mod's own menus, which are chests) and the crafting table: a stone panel in an
+  iron frame, dark slots, a little night sky behind the player, and pale plates where the game writes a title (the
+  game's lettering is dark grey and cannot be recoloured by a pack).
+
+Hearts, hunger, armour, furnaces and the other containers stay Ashen's.
+
+**Nightblock PSX** (`shaderpack/Nightblock_PSX`), a fork of [PSX Shader](https://modrinth.com/shader/psx-shader) 0.0.6
+by serbernus (MIT License, Copyright (c) serbernus; `LICENSE.txt` is inside the zip, and the shader's options screen
+has an **About** page saying so). What is changed, all marked "Nightblock" in the files:
+
+| | Before (PSX Shader 0.0.6) | Nightblock PSX |
+|---|---|---|
+| The Coil | fogged out: never seen | drawn as the game draws it, without fog, by day and at night |
+| A gun in the hand | lit like the world: near black at night | keeps at least half its light, no fog, no wobble |
+| Nights | the haze's purple, as dark as the game makes it | colder and a little darker; lanterns and fire keep their colour |
+| The haze | hard linear fog | eased in at its near edge, full just before its far edge |
+| The void | the fog colour | a deeper shade below the horizon |
+| Colours | 16 levels per channel, cut twice: dark scenes lose most steps | 24 levels, counted so the dark end keeps its steps, dithered |
+| Pixels, wobble, scan lines | 1/4, coarse, strong (darken the picture by an eighth) | 1/3, finer, light and even |
+
+Every one of those is an option in Options -> Video Settings -> Shader Packs -> Nightblock PSX -> Shader Pack Settings
+(pixelation, colours, dithering, wobble, scan lines; and under **Haze, night and hands**: cold nights, night
+brightness, void brightness, soft haze edge, held-item light, Coil without fog).
+
+| | |
+|---|---|
+| ![Title](docs/look_menu.png) | ![Inventory](docs/look_inventory.png) |
+| ![A chest (the mod's menu)](docs/look_chest.png) | ![The Coil by day](docs/look_coil_day.png) |
+| ![The Coil's head at night](docs/look_coil_night.png) | ![A gun at night](docs/look_gun_night.png) |
+
+Before: Ashen and PSX Shader 0.0.6. After: the same with Nightblock Look and Nightblock PSX. Taken in the dev client
+(1.20.1, Forge 47.4.0, Oculus 1.8.0, Embeddium 0.3.31, TaCZ 1.1.6). At night the Coil is meant to be all but
+invisible, a shade paler than the dark (see [The Coil](#the-coil)): before, it was not there at all.
+
+To change the look: edit `resourcepack/make_look.py` and run `python resourcepack/make_look.py`, or edit the shader
+files in `shaderpack/Nightblock_PSX/shaders` (defaults in `settings.glsl`), then rebuild the packs with
+`tools/make_pack.py`, which zips both folders into them.
 
 ## How a run goes
 
@@ -937,7 +992,8 @@ says it is there.
 `/nb coil` (op) shows it now; `/nb coil arches`, `/nb coil below` or `/nb coil head` picks which, and a compass
 bearing after that picks where, as F3 shows facing: `/nb coil head 180` raises the head in the north (0 south, 90
 west, 270 east). Its call is the sound `coil_call`, which can be swapped like any other (below); with `gloom` at 0
-the call is silent. With a shader pack installed (Oculus and the like) it may not be drawn: those replace the sky.
+the call is silent. With a shader pack installed (Oculus and the like) it may not be drawn: those replace the sky. Nightblock PSX, the
+shader in the mod pack, draws it.
 
 The two pieces are `music_day` ("Lantern Waltz") and `music_night` ("They Are Coming"), written note by note in
 `tools/make_music.py` and played by a few synthesised instruments - nothing recorded or borrowed. To use your own

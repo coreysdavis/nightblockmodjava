@@ -6,10 +6,13 @@ usage: python make_pack.py <nightblock.jar> <version> <out>      e.g. dist/night
 
 Other people's mods and Ashen are not copied into either pack: the packs name them (Modrinth download links with
 hashes, or CurseForge project and file ids) pinned to the tested versions, and the launcher fetches them itself.
-Inside go only Nightblock's own jar, a few settings files and, in the CurseForge pack, the PSX Shader, which is not on
-CurseForge and is MIT licensed (its notice goes next to it).
+Inside go only Nightblock's own things: its jar, a few settings files, the Nightblock Look resource pack
+(resourcepack/Nightblock_Look, painted by resourcepack/make_look.py) and the Nightblock PSX shader pack
+(shaderpack/Nightblock_PSX, a fork of the MIT-licensed PSX Shader by serbernus, its LICENSE.txt inside the zip).
+Ashen is switched on underneath Nightblock Look; Nightblock PSX is the shader switched on. The original PSX Shader is
+still listed in the .mrpack and carried in the CurseForge zip (with its notice), so players can pick it instead.
 """
-import hashlib, json, sys, urllib.request, zipfile
+import hashlib, io, json, os, sys, urllib.request, zipfile
 
 UA = {"User-Agent": "nightblock-pack-builder/1.0"}
 
@@ -25,14 +28,22 @@ PINNED = [
 
 ASHEN = "Ashen_16x.zip"
 PSX = "PSX_Shader.zip"
+LOOK = "Nightblock_Look.zip"
+NB_PSX = "Nightblock_PSX.zip"
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+LOOK_DIR = os.path.join(ROOT, "resourcepack", "Nightblock_Look")
+NB_PSX_DIR = os.path.join(ROOT, "shaderpack", "Nightblock_PSX")
 
-# Applied when the pack is installed as a new instance. Turns Ashen and the PSX shader on; players can change both
-# in Options > Resource Packs and Options > Video Settings > Shader Packs.
-OPTIONS = ('resourcePacks:["vanilla","mod_resources","file/%s"]\n' % ASHEN) + "incompatibleResourcePacks:[]\n"
-OCULUS = "enableShaders=true\nshaderPack=%s\n" % PSX
+# Applied when the pack is installed as a new instance. Turns on Ashen with Nightblock Look above it (the last in the
+# list is on top) and the Nightblock PSX shader, and makes the loading screen dark; players can change all of it in
+# Options > Resource Packs, Options > Video Settings > Shader Packs and Options > Accessibility.
+OPTIONS = ('resourcePacks:["vanilla","mod_resources","file/%s","file/%s"]\n' % (ASHEN, LOOK)
+           + "incompatibleResourcePacks:[]\n" + "darkMojangStudiosBackground:true\n")
+OCULUS = "enableShaders=true\nshaderPack=%s\n" % NB_PSX
 
 PSX_NOTICE = """PSX Shader (PSX_Shader.zip) by serbernus, https://modrinth.com/shader/psx-shader
-Included unchanged under the MIT License:
+Included unchanged under the MIT License. Nightblock_PSX.zip next to it is a changed copy (a fork) of the same
+shader, under the same license (its own LICENSE.txt is inside it):
 
 Copyright (c) serbernus
 
@@ -56,15 +67,37 @@ def get(url):
         return r.read()
 
 
-def common(z, jar):
+def zip_folder(folder):
+    """A folder as zip bytes, its files in a fixed order with a fixed date, so the same folder gives the same zip."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for base, dirs, files in sorted(os.walk(folder)):
+            dirs.sort()
+            for f in sorted(files):
+                path = os.path.join(base, f)
+                info = zipfile.ZipInfo(os.path.relpath(path, folder).replace(os.sep, "/"), (2026, 1, 1, 0, 0, 0))
+                info.compress_type = zipfile.ZIP_DEFLATED
+                with open(path, "rb") as fh:
+                    z.writestr(info, fh.read())
+    return buf.getvalue()
+
+
+def common(z, jar, look, nb_psx):
     jarname = jar.replace("\\", "/").rsplit("/", 1)[-1]
     z.write(jar, "overrides/mods/" + jarname)
     z.writestr("overrides/options.txt", OPTIONS)
     z.writestr("overrides/config/oculus.properties", OCULUS)
+    z.writestr("overrides/resourcepacks/" + LOOK, look)
+    z.writestr("overrides/shaderpacks/" + NB_PSX, nb_psx)
 
 
 def main():
     jar, version, out = sys.argv[1:4]
+    for need in (os.path.join(LOOK_DIR, "pack.mcmeta"), os.path.join(NB_PSX_DIR, "LICENSE.txt"), os.path.join(NB_PSX_DIR, "shaders", "final.fsh")):
+        assert os.path.isfile(need), need
+    look, nb_psx = zip_folder(LOOK_DIR), zip_folder(NB_PSX_DIR)
+    print("  %-48s %s (%d KB)" % ("Nightblock Look (our resource pack)", LOOK, len(look) // 1024))
+    print("  %-48s %s (%d KB)" % ("Nightblock PSX (our fork of the PSX Shader)", NB_PSX, len(nb_psx) // 1024))
     mr_files, cf_files, bundled = [], [], {}
     for vid, cf_project, cf_file, folder, what, server in PINNED:
         v = json.loads(get("https://api.modrinth.com/v2/version/" + vid))
@@ -92,13 +125,13 @@ def main():
         "game": "minecraft",
         "versionId": version,
         "name": "Nightblock",
-        "summary": "Nightblock with guns, dark fantasy textures and the PSX shader.",
+        "summary": "Nightblock with guns, dark fantasy textures, Nightblock's own menus and its PSX shader.",
         "files": mr_files,
         "dependencies": {"minecraft": "1.20.1", "forge": "47.4.0"},
     }
     with zipfile.ZipFile(out + ".mrpack", "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("modrinth.index.json", json.dumps(index, indent=2))
-        common(z, jar)
+        common(z, jar, look, nb_psx)
     print("wrote", out + ".mrpack")
 
     manifest = {
@@ -113,7 +146,7 @@ def main():
     }
     with zipfile.ZipFile(out + "-curseforge.zip", "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("manifest.json", json.dumps(manifest, indent=2))
-        common(z, jar)
+        common(z, jar, look, nb_psx)
         for path, data in bundled.items():
             z.writestr("overrides/" + path, data)
         z.writestr("overrides/shaderpacks/PSX_Shader-LICENSE.txt", PSX_NOTICE)
