@@ -381,6 +381,13 @@ public final class NbConfig {
          * server's value decides the titles; a player's own value decides their place banner.
          */
         public boolean fancyFonts = true;
+        /**
+         * Protected areas (/nb area): boxes where no block can be broken or placed, by players, monsters, explosions,
+         * pistons or buckets. false switches every area off without forgetting them. Read on the server.
+         */
+        public boolean protectedAreas = true;
+        /** An op in creative can still build inside a protected area. false: nobody can. */
+        public boolean opsBuildInAreas = true;
         /** About how many minutes pass between sightings (they come a little oftener at night). Read on the server. */
         public double coilMinutes = 9.0;
         /** The mod's own music: one piece for the day, one for the night. false leaves the game's own music alone. */

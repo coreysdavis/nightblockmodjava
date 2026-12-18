@@ -24,6 +24,7 @@ public class Nightblock {
         bus.addListener(ModMobs::creativeTab);
         bus.addListener(ModMobs::attributes);
         MinecraftForge.EVENT_BUS.register(new Events());
+        Areas.init();
         Net.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientHooks.init();

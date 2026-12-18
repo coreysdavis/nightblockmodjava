@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.29.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.29.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.30.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.30.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -21,9 +21,9 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
 The pack sets up everything in one go: Forge, Nightblock, TaCZ, the **Ashen** textures (dark medieval fantasy) and
 the **PSX Shader** (old-console look), both switched on from the first start. It comes in two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.28.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.30.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.28.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.30.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -782,7 +782,33 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb balloon` | op | send a supply balloon now |
 | `/nb box` | op | move the Mystery Box now, if nobody used it today (the dusk rule); says where it is |
 | `/nb coil [arches\|below\|head] [bearing]` | op | show the Coil now, far off (see Look and music) |
+| `/nb area rod` | op | the Surveyor's Rod, for marking a [protected area](#protected-areas) |
+| `/nb area mark <name>` | op | protect the box between the two corners you marked with the rod |
+| `/nb area box <from> <to> <name>` | op | protect a box by its corners, typed (`~` works) |
+| `/nb area list` / `here` | op | every protected area / the one you are standing in |
+| `/nb area remove <name>` / `clear` | op | stop protecting one area / all of them |
 | `/nb reload` | op | re-read the config files |
+
+### Protected areas
+
+A protected area is a box nobody can change: no block in it can be broken or placed, by a player, a monster
+clawing through, an explosion, a piston, a bucket or a trampling foot, and item frames, paintings and armour stands in
+it stay put. Doors, chests, buttons and the machines inside still work. It is for keeping a building whole, such as a
+shop or a keeper's house, through every night.
+
+To make one, an op runs `/nb area rod`, **left-clicks** a block for one corner and **right-clicks** a block for
+the opposite corner, then names it: `/nb area mark The Old Inn`. Both corner blocks are inside the box. While you
+hold the rod, every area nearby shows as a gold outline and the corners you are marking as a pale blue one. Trying to
+break or place inside says *This place is protected* above the hotbar.
+
+![Protected areas: the gold outlines, seen while holding the Surveyor's Rod](docs/areas.png)
+
+Areas are saved with the world and stay where they were marked, run after run. Sky islands are new each run, so an
+area marked on one may be empty air in the next run. An op in creative mode can still build
+inside one, so it can be changed without removing it (`opsBuildInAreas: false` stops that too). `protectedAreas:
+false` switches every area off without forgetting them.
+
+Not covered: water or lava flowing in from outside, and fire spreading across from outside.
 
 ## Tuning it
 
@@ -838,6 +864,8 @@ All of this happens on each player's own computer, and each player sets it in th
 | `theCoil` | `true` | the Coil (below). `false` here hides it for this player; `false` on the host or server stops the sightings for everybody |
 | `zoneBanners` | `true` | the name of a place across the screen (below). `false` here hides it for this player; `false` on the host or server stops it for everybody |
 | `fancyFonts` | `true` | the mod's own typefaces for big text ([Lettering](#lettering)). The host's or server's value decides the night titles; a player's own value decides their place banner |
+| `protectedAreas` | `true` | [protected areas](#protected-areas) are in force; `false` switches them all off without forgetting them |
+| `opsBuildInAreas` | `true` | an op in creative can still build inside a protected area |
 | `soundtrack` | `true` | `false` gives the game's own music back |
 | `musicVolume` | `0.7` | how loud the mod's music is, under the game's Music slider |
 

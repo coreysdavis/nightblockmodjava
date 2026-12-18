@@ -50,6 +50,7 @@ public class Events {
     @SubscribeEvent
     public void onCommands(RegisterCommandsEvent e) {
         Commands.register(e.getDispatcher());
+        Areas.register(e.getDispatcher());
     }
 
     @SubscribeEvent

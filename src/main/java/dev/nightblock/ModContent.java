@@ -86,6 +86,7 @@ public final class ModContent {
     }
 
     /** The beam weapons supply balloons bring (see RayGun). */
+    public static final RegistryObject<Item> SURVEYORS_ROD = ITEMS.register("surveyors_rod", () -> new Areas.Rod(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> SPARKCASTER = ITEMS.register("sparkcaster", () -> new RayGun(RayGun.Kind.SPARK, new Item.Properties()));
     public static final RegistryObject<Item> FROSTBLOOM = ITEMS.register("frostbloom", () -> new RayGun(RayGun.Kind.FROST, new Item.Properties()));
 
@@ -113,6 +114,7 @@ public final class ModContent {
     static void creativeTab(BuildCreativeModeTabContentsEvent e) {
         if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             e.accept(MYSTERY_CRATE);
+            e.accept(SURVEYORS_ROD);
             e.accept(ARSENAL_BENCH);
             e.accept(PERK_SHRINE);
             e.accept(RELIC_SHRINE);

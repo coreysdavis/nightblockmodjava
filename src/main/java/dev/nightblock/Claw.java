@@ -392,6 +392,7 @@ final class Claw {
         if (st.isAir() || st.getCollisionShape(level, pos).isEmpty()) return false;
         if (st.getDestroySpeed(level, pos) < 0) return false;          // machines, stalls, boards, bedrock
         if (pos.equals(gs.origin)) return false;
+        if (Areas.isProtected(level, pos)) return false;               // a protected area: shops, houses
         ResourceLocation key = ForgeRegistries.BLOCKS.getKey(st.getBlock());
         if (key != null && key.getNamespace().equals(Nightblock.MODID)) return false; // stations, benches, anything of ours
         if (m.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 16.0 + m.getBbWidth() * m.getBbWidth() * 4) return false;

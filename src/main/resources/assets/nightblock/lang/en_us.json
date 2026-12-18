@@ -116,5 +116,6 @@
   "block.nightblock.stone_bench": "Stone Bench",
   "block.nightblock.cairn": "Waymarker Cairn",
   "block.nightblock.broken_fence": "Broken Fence",
-  "block.nightblock.weapon_rack": "Old Weapon Rack"
+  "block.nightblock.weapon_rack": "Old Weapon Rack",
+  "item.nightblock.surveyors_rod": "Surveyor's Rod"
 }
