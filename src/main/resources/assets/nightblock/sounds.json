@@ -95,6 +95,12 @@
    "nightblock:ambient_wind"
   ]
  },
+ "coil_call": {
+  "subtitle": "subtitles.nightblock.coil_call",
+  "sounds": [
+   "nightblock:coil_call"
+  ]
+ },
  "music_day": {
   "sounds": [
    {

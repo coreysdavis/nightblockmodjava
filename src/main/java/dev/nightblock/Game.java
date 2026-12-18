@@ -115,6 +115,33 @@ public final class Game {
         alive = 0;
     }
 
+    // ================================================================ the Coil
+
+    /** Ticks until it is next seen; -1 not yet decided (a server just started). Not saved: it keeps no appointments. */
+    private static int coilIn = -1;
+
+    private static void coil(MinecraftServer server, ServerLevel level, GameState gs, List<ServerPlayer> all) {
+        Settings s = NbConfig.settings;
+        if (!s.theCoil || s.coilMinutes <= 0 || all.isEmpty()) return;
+        boolean night = mood(level, gs) >= 1;
+        if (coilIn < 0) coilIn = (int) (s.coilMinutes * 1200 * (0.35 + 0.5 * RNG.nextDouble()));
+        // The clock runs half as fast again at night.
+        coilIn -= night && level.getGameTime() % 2 == 0 ? 2 : 1;
+        if (coilIn > 0) return;
+        coilIn = (int) (s.coilMinutes * 1200 * (0.6 + 0.8 * RNG.nextDouble()));
+        int roll = RNG.nextInt(100);
+        sighting(server, night ? (roll < 28 ? 2 : roll < 68 ? 0 : 1) : (roll < 55 ? 0 : roll < 94 ? 1 : 2), -1);
+    }
+
+    /** Everybody sees it, in the same quarter of the sky. kind: 0 arches, 1 passing below, 2 the head; anything else: one of them. */
+    static int sighting(MinecraftServer server, int kind, float bearing) {
+        if (kind < 0 || kind > 2) kind = RNG.nextInt(3);
+        float azimuth = bearing >= 0 ? bearing : RNG.nextFloat() * 360F;
+        int seed = RNG.nextInt(), ticks = kind == 2 ? 1700 + RNG.nextInt(300) : 1300 + RNG.nextInt(700);
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) Net.sendSighting(p, kind, azimuth, seed, ticks);
+        return kind;
+    }
+
     // ================================================================ main tick
 
     public static void tick(MinecraftServer server) {
@@ -142,6 +169,7 @@ public final class Game {
                 if (shown == null || shown != mood) Net.sendMood(p, mood);
             }
         }
+        coil(server, level, gs, all);
         GunMods.tick(level);
         Machines.hints(level, gs);
         if (gs.isVoid && NbConfig.settings.floatDrops) floatDrops(level, gs);

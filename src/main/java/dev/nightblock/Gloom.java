@@ -78,6 +78,11 @@ public final class Gloom {
         }
     }
 
+    /** 0 by day, 1 at night, for this frame. */
+    static float darkness(float partial) {
+        return Mth.lerp(partial, darkBefore, dark);
+    }
+
     private static float strength() {
         return (float) Mth.clamp(NbConfig.settings.gloom, 0.0, 1.0);
     }

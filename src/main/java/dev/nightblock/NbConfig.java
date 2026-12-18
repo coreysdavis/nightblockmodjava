@@ -354,6 +354,15 @@ public final class NbConfig {
         public double gloomNightSight = 46.0;
         /** Pairs of eyes that open out in the dark at night and watch. */
         public boolean eyesInTheDark = true;
+        /**
+         * The Coil: something enormous, glimpsed far off in the haze - arches of a body sliding through the fog, a
+         * length of it passing below the islands, at night sometimes a head. It is only a picture on the sky and does
+         * nothing. On the server this turns the sightings on or off for everybody; on a player's own computer, false
+         * hides them for that player.
+         */
+        public boolean theCoil = true;
+        /** About how many minutes pass between sightings (they come a little oftener at night). Read on the server. */
+        public double coilMinutes = 9.0;
         /** The mod's own music: one piece for the day, one for the night. false leaves the game's own music alone. */
         public boolean soundtrack = true;
         /** How loud that music is, 0 to 1, under the game's own Music slider. */

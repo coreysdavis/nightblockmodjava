@@ -18,7 +18,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -40,7 +40,20 @@ public final class Net {
     /** Server -> client: the hour. 0 day, 1 night, 2 a night with a boss or a pack out. */
     public record Mood(int phase) {}
 
+    /** Server -> client: the Coil shows itself. kind 0 arches, 1 passing below, 2 the head; where round the sky (degrees); how long (ticks). */
+    public record Sighting(int kind, float azimuth, int seed, int ticks) {}
+
     static void register() {
+        CHANNEL.registerMessage(6, Sighting.class, (m, b) -> {
+            b.writeByte(m.kind());
+            b.writeFloat(m.azimuth());
+            b.writeInt(m.seed());
+            b.writeVarInt(m.ticks());
+        }, b -> new Sighting(b.readByte(), b.readFloat(), b.readInt(), b.readVarInt()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> Colossus.sight(m.kind(), m.azimuth(), m.seed(), m.ticks())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
         CHANNEL.registerMessage(5, Mood.class, (m, b) -> b.writeByte(m.phase()), b -> new Mood(b.readByte()), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> Gloom.setMood(m.phase())));
             ctx.get().setPacketHandled(true);
@@ -84,6 +97,10 @@ public final class Net {
             });
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    static void sendSighting(ServerPlayer p, int kind, float azimuth, int seed, int ticks) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Sighting(kind, azimuth, seed, ticks));
     }
 
     static void sendMood(ServerPlayer p, int phase) {

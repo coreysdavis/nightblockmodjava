@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.25.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.25.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.26.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.26.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -688,6 +688,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb islands` | op | list this run's islands, their nights, guns and machines |
 | `/nb balloon` | op | send a supply balloon now |
 | `/nb box` | op | move the Mystery Box now, if nobody used it today (the dusk rule); says where it is |
+| `/nb coil [arches\|below\|head] [bearing]` | op | show the Coil now, far off (see Look and music) |
 | `/nb reload` | op | re-read the config files |
 
 ## Tuning it
@@ -741,8 +742,47 @@ All of this happens on each player's own computer, and each player sets it in th
 | `gloom` | `1.0` | the haze, the motes on the air, the bell, wind and whispers: 0.5 is half as thick, 0 is none |
 | `gloomNightSight` | `46` | how many blocks you can see into the night's haze |
 | `eyesInTheDark` | `true` | the eyes |
+| `theCoil` | `true` | the Coil (below). `false` here hides it for this player; `false` on the host or server stops the sightings for everybody |
 | `soundtrack` | `true` | `false` gives the game's own music back |
 | `musicVolume` | `0.7` | how loud the mod's music is, under the game's Music slider |
+
+#### The Coil
+
+Something lives out in the haze, and it is far too big. Every so often the fog thins in one quarter of the sky and
+there it is, for a minute or so, before the fog takes it back:
+
+- **arches** - three loops of a body thicker than an island is wide, up out of the fog and back down into it, fins
+  sliding along its back as it goes by, each loop further off than the last;
+- **passing below** - a length of it sliding under the islands, down in the void. Look over the edge;
+- **the head** (mostly at night) - a neck comes up out of the fog, as high as the sky goes, and a head turns down
+  towards the islands. For a while an eye is open.
+
+By day it is a darker shape in the haze. At night it is all but invisible - a shade paler than the dark - until
+silent sheet lightning goes off behind it and it stands there black against the flash. A long, low call comes with
+it, from no direction in particular.
+
+![The Coil by day](docs/coil.png)
+
+![The head, at night](docs/coil_head.png)
+
+![Lightning behind it](docs/coil_lightning.png)
+
+![Passing below](docs/coil_below.png)
+
+It is painted on the sky, behind everything else, always in the same compass direction for everybody: it has no place
+in the world, so nobody can get any nearer to it, and it never does anything at all. It never comes closer. The server decides when and where,
+so everybody sees the same thing at the same moment; each player's own computer does the drawing. Nothing in chat
+says it is there.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `theCoil` | `true` | see above |
+| `coilMinutes` | `9` | about how many minutes pass between sightings (they come half as often again at night). Read on the host or server |
+
+`/nb coil` (op) shows it now; `/nb coil arches`, `/nb coil below` or `/nb coil head` picks which, and a compass
+bearing after that picks where, as F3 shows facing: `/nb coil head 180` raises the head in the north (0 south, 90
+west, 270 east). Its call is the sound `coil_call`, which can be swapped like any other (below); with `gloom` at 0
+the call is silent. With a shader pack installed (Oculus and the like) it may not be drawn: those replace the sky.
 
 The two pieces are `music_day` ("Lantern Waltz") and `music_night` ("They Are Coming"), written note by note in
 `tools/make_music.py` and played by a few synthesised instruments - nothing recorded or borrowed. To use your own
@@ -754,7 +794,7 @@ so of quiet; night music loops until the night is won.
 The mod's own sound effects (made by `tools/make_sounds.py` from sine waves and noise, nothing recorded or borrowed):
 `powerup_shockwave`, `powerup_full_ammo`, `powerup_double`, `powerup_one_shot`, `powerup_medic`, `powerup_drop`,
 `perk_buy`, `star_buy`, `workshop_buy`, `box_open`, `revive`, `monster_leap`, `night_bell`, `ambient_whisper`, `ambient_moan`,
-`ambient_wind`. To swap one, either replace
+`ambient_wind`, `coil_call`. To swap one, either replace
 `assets/nightblock/sounds/<name>.ogg` (mono Ogg Vorbis) and rebuild, or point it at any other sound in `settings.json`:
 `"sounds": { "powerup_shockwave": "minecraft:entity.generic.explode" }`.
 

@@ -296,6 +296,19 @@ def ambient_moan():
     return echo(y * np.sin(np.pi * x / x[-1]) ** 2, 0.23, 0.45, 4)
 
 
+def coil_call():
+    """Something vast, calling from very far away: a slow, low horn that swells, sags and dies off into its own echo."""
+    x = t(9.0)
+    y = np.zeros_like(x)
+    # A low fundamental nobody quite hears, and the overtones that carry: it slides down as it goes.
+    for f0, f1, amp in ((49, 41, 0.35), (49.6, 41.3, 0.3), (98, 82, 1.0), (98.8, 82.5, 0.7), (147, 123.5, 0.7), (196, 164, 0.45), (294, 247, 0.2)):
+        y += amp * sweep(x, f0, f1, 2.2)
+    y *= 1 + 0.18 * np.sin(2 * np.pi * 0.9 * x)                      # a slow beat in it
+    swell = np.clip(x / 3.2, 0, 1) ** 1.5 * np.clip((x[-1] - x) / 3.5, 0, 1) ** 1.2
+    breath = lowpass(noise(len(x)), 260) * 0.5 * swell                # air moving, under the note
+    return echo((y + breath) * swell, 0.41, 0.5, 5)
+
+
 def ambient_wind():
     """Wind over the edge of the island."""
     x = t(6.0)
@@ -324,6 +337,7 @@ SOUNDS = {
     "ambient_whisper": (ambient_whisper, "Whispering"),
     "ambient_moan": (ambient_moan, "Something moans below"),
     "ambient_wind": (ambient_wind, "Wind"),
+    "coil_call": (coil_call, "Something vast calls, far away"),
 }
 
 # Made by tools/make_music.py: long, so they are streamed, and they have no subtitle.

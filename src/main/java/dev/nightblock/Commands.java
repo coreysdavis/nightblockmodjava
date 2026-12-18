@@ -230,11 +230,24 @@ final class Commands {
                     if (!gs.initialized || !gs.isVoid) return say(c, "No void island run yet.");
                     return say(c, Islands.spawnNext(level, gs) ? "Something drifts in." : "Every island in islands.json is already here.");
                 }))
+                .then(literal("coil").requires(s -> s.hasPermission(2))
+                        .executes(c -> say(c, COIL[Game.sighting(c.getSource().getServer(), -1, -1)]))
+                        .then(coil("arches", 0)).then(coil("below", 1)).then(coil("head", 2)))
                 .then(literal("reload").requires(s -> s.hasPermission(2)).executes(c -> {
                     NbConfig.load();
                     return say(c, "Nightblock config reloaded.");
                 })));
     }
+
+    /** /nb coil <which> [compass bearing, as F3 shows it: 0 south, 90 west, 180 north, 270 east] */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> coil(String name, int kind) {
+        return literal(name).executes(c -> say(c, COIL[Game.sighting(c.getSource().getServer(), kind, -1)]))
+                .then(argument("bearing", IntegerArgumentType.integer(0, 360))
+                        .executes(c -> say(c, COIL[Game.sighting(c.getSource().getServer(), kind, IntegerArgumentType.getInteger(c, "bearing"))])));
+    }
+
+    private static final String[] COIL = {"Far off, the haze thins. Look to the horizon.", "Something is passing underneath. Look down, over the edge.",
+            "Far off, something is rising to look."};
 
     private static int giveWeapon(CommandContext<CommandSourceStack> c, ServerPlayer target) throws CommandSyntaxException {
         WeaponDef def = Weapons.byId(StringArgumentType.getString(c, "weapon"));
