@@ -51,6 +51,7 @@ public final class ClientModels {
         for (String z : ZOMBIES) e.registerLayerDefinition(layer(z), () -> body(z));
         e.registerLayerDefinition(layer("sentry"), ClientModels::sentry);
         e.registerLayerDefinition(layer("sky_balloon"), ClientModels::balloon);
+        e.registerLayerDefinition(Peddler.LAYER, PeddlerMesh::create);
     }
 
     static void renderers(EntityRenderersEvent.RegisterRenderers e) {
