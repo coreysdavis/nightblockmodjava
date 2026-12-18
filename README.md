@@ -16,6 +16,41 @@ No store, no paid perks: everything is earned in play.
 
 Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so you can try the loop.
 
+### The mod pack (easiest)
+
+[`dist/nightblock-pack-0.26.0.mrpack`](dist) sets up everything in one go: Forge, Nightblock, TaCZ, the **Ashen**
+textures (dark medieval fantasy) and the **PSX Shader** (old-console look), both switched on from the first start.
+In **Prism Launcher**: Add Instance -> Import -> pick the file. In the **Modrinth App**: + -> Import from file.
+
+- Only Nightblock itself is inside the file. TaCZ, Ashen, the shader and the two mods that run shaders on Forge
+  (Oculus and Embeddium) are fetched by the launcher from their own Modrinth pages, pinned to the tested versions,
+  and checked against their hashes. Players' games need Oculus and Embeddium, the server does not.
+- Shader off or on: **K**. If the world turns blank grey after switching it on, press **R** (reloads the shader).
+  Options -> Video Settings -> Shader Packs picks another or none; Options -> Resource Packs turns Ashen off.
+- Rebuild it after a new Nightblock version: `python tools/make_pack.py dist/nightblock-X.jar X dist/nightblock-pack-X.mrpack`.
+  The pinned versions are at the top of `tools/make_pack.py`.
+
+| Ashen, no shader | Ashen with the PSX Shader | Night 1 with the shader |
+|---|---|---|
+| ![Ashen](docs/pack_ashen.png) | ![PSX](docs/pack_psx.png) | ![Night](docs/pack_psx_night.png) |
+
+**Ashen for everyone on a server**, mod pack or not: in `server.properties`
+
+```
+resource-pack=https\://cdn.modrinth.com/data/LSmohupN/versions/VE50eCZT/Ashen_16x.zip
+resource-pack-sha1=7a5973385b1e566dcaa851aec1d45269872d754b
+resource-pack-prompt={"text"\:"Nightblock uses the Ashen textures (dark fantasy). Say yes to get them."}
+require-resource-pack=false
+```
+
+Each player is asked once when joining (they download it from Modrinth, not from the server).
+`require-resource-pack=true` disconnects anyone who says no. A server cannot hand out shaders: those come only with the pack.
+
+![The server asking to use Ashen](docs/pack_server_prompt.png)
+
+Ashen is by its own author (all rights reserved; its page allows using it in a mod pack) and is only ever linked here,
+never copied. The PSX Shader is MIT licensed.
+
 ## How a run goes
 
 - **Day** - about 7.5 minutes (the morning starts at mid-morning, `dayStartTime` in `settings.json`; 0 is a full vanilla day).
