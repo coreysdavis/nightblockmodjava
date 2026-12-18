@@ -140,6 +140,11 @@ public final class NbConfig {
         public String fillBlock = "minecraft:dirt";
         public String coreBlock = "minecraft:stone";
         public String awningBlock = "minecraft:red_wool";
+        /**
+         * How its shopkeeper looks: a villager profession such as minecraft:fletcher or minecraft:cleric. Empty: a guess
+         * from the island's name.
+         */
+        public String keeper = "";
         /** Build a market stall (false for islands that only hold machines). */
         public boolean stall = true;
         /** A configured feature id grown on the island, e.g. minecraft:oak. Empty for none. */
@@ -388,6 +393,11 @@ public final class NbConfig {
         public boolean protectedAreas = true;
         /** An op in creative can still build inside a protected area. false: nobody can. */
         public boolean opsBuildInAreas = true;
+        /**
+         * A shop island gets a little booth with a shopkeeper behind the counter (right-click them to trade). false: the
+         * old market-stall block. Read when an island drifts in.
+         */
+        public boolean shopkeepers = true;
         /** About how many minutes pass between sightings (they come a little oftener at night). Read on the server. */
         public double coilMinutes = 9.0;
         /** The mod's own music: one piece for the day, one for the night. false leaves the game's own music alone. */

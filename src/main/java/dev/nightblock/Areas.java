@@ -66,6 +66,8 @@ public final class Areas extends SavedData {
 
     public static final class Area {
         public String name;
+        /** Made by the game for this run only (a shop booth), not by an op; gone when a new run begins. */
+        public boolean run;
         public int x0, y0, z0, x1, y1, z1;      // inclusive, x0 <= x1 and so on
 
         Area(String name, BlockPos a, BlockPos b) {
@@ -80,7 +82,7 @@ public final class Areas extends SavedData {
         }
 
         String describe() {
-            return name + ": " + x0 + " " + y0 + " " + z0 + " to " + x1 + " " + y1 + " " + z1
+            return name + (run ? " (this run)" : "") + ": " + x0 + " " + y0 + " " + z0 + " to " + x1 + " " + y1 + " " + z1
                     + " (" + (x1 - x0 + 1) + " x " + (y1 - y0 + 1) + " x " + (z1 - z0 + 1) + ")";
         }
     }
@@ -99,7 +101,9 @@ public final class Areas extends SavedData {
             CompoundTag c = (CompoundTag) x;
             int[] b = c.getIntArray("box");
             if (b.length != 6) continue;
-            a.list.add(new Area(c.getString("name"), new BlockPos(b[0], b[1], b[2]), new BlockPos(b[3], b[4], b[5])));
+            Area area = new Area(c.getString("name"), new BlockPos(b[0], b[1], b[2]), new BlockPos(b[3], b[4], b[5]));
+            area.run = c.getBoolean("run");
+            a.list.add(area);
         }
         return a;
     }
@@ -111,6 +115,7 @@ public final class Areas extends SavedData {
             CompoundTag c = new CompoundTag();
             c.putString("name", a.name);
             c.putIntArray("box", new int[]{a.x0, a.y0, a.z0, a.x1, a.y1, a.z1});
+            if (a.run) c.putBoolean("run", true);
             l.add(c);
         }
         t.put("areas", l);
@@ -135,6 +140,22 @@ public final class Areas extends SavedData {
     static boolean stops(Level level, BlockPos pos, @Nullable Entity who) {
         if (who instanceof Player p && p.isCreative() && p.hasPermissions(2) && NbConfig.settings.opsBuildInAreas) return false;
         return isProtected(level, pos);
+    }
+
+    /** An area the game makes for this run, such as a shop booth. Replaces one of the same name. */
+    static void addRun(MinecraftServer server, String name, BlockPos a, BlockPos b) {
+        Areas all = get(server);
+        all.list.removeIf(x -> x.run && x.name.equalsIgnoreCase(name));
+        Area area = new Area(name, a, b);
+        area.run = true;
+        all.list.add(area);
+        all.setDirty();
+    }
+
+    /** A new run begins somewhere else: the last run's booths need no guarding. Areas an op marked stay. */
+    static void clearRun(MinecraftServer server) {
+        Areas all = get(server);
+        if (all.list.removeIf(x -> x.run)) all.setDirty();
     }
 
     // ------------------------------------------------------------------ the rod

@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.30.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.30.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.31.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.31.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.30.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.31.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.30.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.31.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -606,10 +606,21 @@ A zone added to `zones.json` gets gates of its own and opens with a key like the
 clearing that gives the next key. To give it monsters of its own, add entries to `mobs.json` with `"zone"` set to its
 name. An older `zones.json` gets the new zones and structures added once; what it already has is kept.
 
-Shop islands have a **Market Stall** that sells things the bench does not, for emeralds, and a chest for whoever gets
-there first. The stall cannot be mined or moved.
+Shop islands have a **shopkeeper** who sells things the bench does not, for emeralds, and a chest for whoever gets
+there first. The keeper stands behind the counter of a little timber booth roofed in the island's colour, with a
+lantern at each front corner, facing home so you see the counter as you come over the bridge. **Right-click the
+keeper** to see what they have. They turn to watch you, say a word when you walk up, and cannot be hurt, pushed or
+led away; monsters leave them alone. The booth is a [protected area](#protected-areas) for the rest of the run, so
+nothing breaks it, and the island's chest stands beside it.
 
-| Shop island | Tends to come | The stall sells |
+![A shopkeeper behind the counter of Smithy Crag's booth](docs/shopkeeper.png)
+
+Each keeper wears their trade's clothes (a fletcher on Fletcher's Roost, an armourer on Smithy Crag); an island's
+`keeper` field in `islands.json` picks another (a villager profession such as `minecraft:cleric`). `shopkeepers:
+false` in settings.json brings back the old Market Stall block. Islands from before 0.31.0 keep their stall, and an
+island with a build saved in the workshop keeps the stall too.
+
+| Shop island | Tends to come | The keeper sells |
 |---|---|---|
 | **Orchard Isle** (an oak, flowers) | early | saplings, seeds, bone meal, water bucket, sugar cane, carrots, baked potatoes |
 | **Baker's Bluff** (hay, pumpkins, a cake) | early | bread, cookies, pumpkin pie, cake, steak, honey, milk, berries |
@@ -645,7 +656,7 @@ Settings (`settings.json`):
 Designs (`islands.json`): name, pool, blocks, size (`radius`: the solid middle; the outline grows a few blocks past
 it), `shape` (`round`, `rugged`, `long`, `crescent`, `twin`, `tiered`, `random`), `cells` (1 to 3: how many cells of the map it takes), `decor` (keywords: flowers, bushes,
 pond, lanterns, soul_lanterns, ruins, crystals, hay, pumpkins, barrels, cake, cobwebs, bones, torches, targets,
-carpets, paint, roots, dripstone, roadside), tree, `ores`, `animals`, `guards` (makes it a nest), what the stall sells (same
+carpets, paint, roots, dripstone, roadside), tree, `ores`, `animals`, `guards` (makes it a nest), `keeper`, what the shop sells (same
 fields as `shop.json`) and the chest. An entry with an empty `pool` always comes, after its own `afterNight`, at its
 own `distance`, with exactly what it lists (that is how Star Isle works); for pool islands `afterNight` only says
 which tend to come early. Add a design of your own and it joins the draw.
@@ -858,8 +869,9 @@ break or place inside says *This place is protected* above the hotbar.
 
 ![Protected areas: the gold outlines, seen while holding the Surveyor's Rod](docs/areas.png)
 
-Areas are saved with the world and stay where they were marked, run after run. Sky islands are new each run, so an
-area marked on one may be empty air in the next run. An op in creative mode can still build
+Areas an op marks are saved with the world and stay where they were marked. Each new run starts somewhere new, so an
+area marked in one run keeps guarding that run's spot, not the next one's. The booths of [shopkeepers](#sky-islands) are
+protected areas the game makes for one run (`/nb area list` shows them as *this run*); they go when a new run begins. An op in creative mode can still build
 inside one, so it can be changed without removing it (`opsBuildInAreas: false` stops that too). `protectedAreas:
 false` switches every area off without forgetting them.
 
@@ -921,6 +933,7 @@ All of this happens on each player's own computer, and each player sets it in th
 | `fancyFonts` | `true` | the mod's own typefaces for big text ([Lettering](#lettering)). The host's or server's value decides the night titles; a player's own value decides their place banner |
 | `protectedAreas` | `true` | [protected areas](#protected-areas) are in force; `false` switches them all off without forgetting them |
 | `opsBuildInAreas` | `true` | an op in creative can still build inside a protected area |
+| `shopkeepers` | `true` | shop islands get a booth with a shopkeeper; `false`: the old Market Stall block |
 | `soundtrack` | `true` | `false` gives the game's own music back |
 | `musicVolume` | `0.7` | how loud the mod's music is, under the game's Music slider |
 

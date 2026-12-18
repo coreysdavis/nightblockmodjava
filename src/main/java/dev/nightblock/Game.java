@@ -204,6 +204,7 @@ public final class Game {
         BlockPos o = new BlockPos(x, y, z);
 
         Machines.clear(level, gs);
+        Areas.clearRun(level.getServer());
         gs.origin = o;
         gs.isVoid = isVoid;
         gs.initialized = true;

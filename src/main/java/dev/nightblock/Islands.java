@@ -5,6 +5,7 @@ import dev.nightblock.NbConfig.IslandDef;
 import dev.nightblock.NbConfig.Loot;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -279,6 +280,11 @@ final class Islands {
         isl.nest = nest ? NEST_ASLEEP : 0;
         isl.stall = c.above();
         gs.islands.add(isl);
+        // A shop booth is kept whole for the rest of the run.
+        if (d.stall && NbConfig.settings.shopkeepers && Workshop.template(level, d) == null) {
+            BlockPos[] b = Keepers.box(c.above(), Keepers.front(c, o));
+            Areas.addRun(level.getServer(), d.name + " shop", b[0], b[1]);
+        }
         gs.setDirty();
         List<String> machines = new ArrayList<>(Machines.furnish(level, gs, isl, d));
         int stands = (int) machines.stream().filter(n -> n.endsWith("Star Stand")).count();
@@ -352,10 +358,14 @@ final class Islands {
         else IslandDecor.ground(level, c, sh, d, rng);
         // The stall: the counter, two posts and an awning.
         BlockPos s = c.above();
-        if (d.stall) buildStall(level, s, d);
+        boolean booth = d.stall && saved == null && NbConfig.settings.shopkeepers;
+        Direction front = Keepers.front(c, GameState.get(level.getServer()).origin);
+        if (booth) Keepers.build(level, s, d, front);
+        else if (d.stall) buildStall(level, s, d);
         else level.setBlock(c, Blocks.GLOWSTONE.defaultBlockState(), 2); // a light at the centre instead
 
-        if (chest) chest(level, c.offset(0, 1, 2), d);
+        // Beside a booth rather than in front of its counter.
+        if (chest) chest(level, booth ? Keepers.beside(s, front) : c.offset(0, 1, 2), d);
         if (saved == null && d.tree != null && !d.tree.isEmpty()) {
             ResourceLocation id = ResourceLocation.tryParse(d.tree);
             BlockPos at = c.offset(-2, 1, -2); // clear of the stall: a tree needs free space around its trunk
@@ -371,7 +381,7 @@ final class Islands {
         // A name over the stall, readable from home.
         ArmorStand label = EntityType.ARMOR_STAND.create(level);
         if (label != null) {
-            label.moveTo(s.getX() + 0.5, s.getY() + 2.2, s.getZ() + 0.5);
+            label.moveTo(s.getX() + 0.5, s.getY() + (booth ? 3.3 : 2.2), s.getZ() + 0.5);
             label.setInvisible(true);
             label.setNoGravity(true);
             label.setInvulnerable(true);

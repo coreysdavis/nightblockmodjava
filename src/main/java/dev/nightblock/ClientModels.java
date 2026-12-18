@@ -66,6 +66,7 @@ public final class ClientModels {
         e.registerEntityRenderer(ModMobs.SKY_BALLOON.get(), BalloonRenderer::new);
         e.registerEntityRenderer(ModMobs.NIGHT_HOUND.get(), HoundRenderer::new);
         e.registerEntityRenderer(ModMobs.LEAPER.get(), LeaperRenderer::new);
+        e.registerEntityRenderer(ModMobs.KEEPER.get(), KeeperRenderer::new);
     }
 
     private static void zombie(EntityRenderersEvent.RegisterRenderers e, RegistryObject<EntityType<SpecialZombie>> type, String name, float wide, float tall) {

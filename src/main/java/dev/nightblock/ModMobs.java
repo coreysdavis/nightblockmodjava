@@ -89,6 +89,8 @@ public final class ModMobs {
             () -> EntityType.Builder.<NightHound>of(NightHound::new, MobCategory.MONSTER).sized(0.75F, 1.0F).clientTrackingRange(10).build("nightblock:night_hound"));
     public static final RegistryObject<EntityType<Leaper>> LEAPER = ENTITIES.register("leaper",
             () -> EntityType.Builder.<Leaper>of(Leaper::new, MobCategory.MONSTER).sized(1.4F, 0.9F).clientTrackingRange(8).build("nightblock:leaper"));
+    public static final RegistryObject<EntityType<Keepers.Keeper>> KEEPER = ENTITIES.register("keeper",
+            () -> EntityType.Builder.<Keepers.Keeper>of(Keepers.Keeper::new, MobCategory.MISC).sized(0.6F, 1.95F).clientTrackingRange(10).build("nightblock:keeper"));
     public static final RegistryObject<EntityType<Sentry>> SENTRY = ENTITIES.register("sentry",
             () -> EntityType.Builder.<Sentry>of(Sentry::new, MobCategory.MISC).sized(0.7F, 1.2F).clientTrackingRange(10).build("nightblock:sentry"));
     public static final RegistryObject<EntityType<Balloons.SkyBalloon>> SKY_BALLOON = ENTITIES.register("sky_balloon",
@@ -119,6 +121,7 @@ public final class ModMobs {
         attributeEvent = null;
         e.put(NIGHT_HOUND.get(), Wolf.createAttributes().build());
         e.put(LEAPER.get(), Spider.createAttributes().build());
+        e.put(KEEPER.get(), Keepers.Keeper.attributes().build());
         e.put(SENTRY.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 40.0).add(Attributes.MOVEMENT_SPEED, 0.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.FOLLOW_RANGE, 20.0).build());
     }
