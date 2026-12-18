@@ -18,16 +18,21 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
 
 ### The mod pack (easiest)
 
-[`dist/nightblock-pack-0.26.0.mrpack`](dist) sets up everything in one go: Forge, Nightblock, TaCZ, the **Ashen**
-textures (dark medieval fantasy) and the **PSX Shader** (old-console look), both switched on from the first start.
-In **Prism Launcher**: Add Instance -> Import -> pick the file. In the **Modrinth App**: + -> Import from file.
+The pack sets up everything in one go: Forge, Nightblock, TaCZ, the **Ashen** textures (dark medieval fantasy) and
+the **PSX Shader** (old-console look), both switched on from the first start. It comes in two formats, same contents:
 
-- Only Nightblock itself is inside the file. TaCZ, Ashen, the shader and the two mods that run shaders on Forge
-  (Oculus and Embeddium) are fetched by the launcher from their own Modrinth pages, pinned to the tested versions,
-  and checked against their hashes. Players' games need Oculus and Embeddium, the server does not.
+- **CurseForge app:** [`dist/nightblock-pack-0.26.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+  Import -> pick the zip.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.26.0.mrpack`](dist). Prism: Add Instance -> Import.
+  Modrinth App: + -> Import from file.
+
+- TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
+  fetches them from CurseForge or Modrinth, pinned to the tested versions (the same files on both sites).
+  Players' games need Oculus and Embeddium, the server does not.
+- The PSX Shader is not on CurseForge, so the CurseForge zip carries it (MIT licensed, with its notice next to it).
 - Shader off or on: **K**. If the world turns blank grey after switching it on, press **R** (reloads the shader).
   Options -> Video Settings -> Shader Packs picks another or none; Options -> Resource Packs turns Ashen off.
-- Rebuild it after a new Nightblock version: `python tools/make_pack.py dist/nightblock-X.jar X dist/nightblock-pack-X.mrpack`.
+- Rebuild it after a new Nightblock version: `python tools/make_pack.py dist/nightblock-X.jar X dist/nightblock-pack-X`.
   The pinned versions are at the top of `tools/make_pack.py`.
 
 | Ashen, no shader | Ashen with the PSX Shader | Night 1 with the shader |

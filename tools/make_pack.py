@@ -1,22 +1,26 @@
-"""Builds the Nightblock client mod pack (.mrpack, the Modrinth pack format; Prism Launcher and the Modrinth App import it).
+"""Builds the Nightblock client mod pack in two formats:
+  <out>.mrpack             Modrinth format: Prism Launcher and the Modrinth App import it
+  <out>-curseforge.zip     CurseForge format: the CurseForge app imports it (Create Custom Profile -> Import)
 
-usage: python make_pack.py <nightblock.jar> <version> <out.mrpack>
+usage: python make_pack.py <nightblock.jar> <version> <out>      e.g. dist/nightblock-pack-0.26.0
 
-Other people's files (TaCZ, Oculus, Embeddium, Ashen, PSX Shader) are not copied into the pack: the pack lists their
-official Modrinth download links, pinned to exact versions, and the launcher fetches them and checks their hashes.
-Only Nightblock's own jar and a few settings files go inside it.
+Other people's mods and Ashen are not copied into either pack: the packs name them (Modrinth download links with
+hashes, or CurseForge project and file ids) pinned to the tested versions, and the launcher fetches them itself.
+Inside go only Nightblock's own jar, a few settings files and, in the CurseForge pack, the PSX Shader, which is not on
+CurseForge and is MIT licensed (its notice goes next to it).
 """
-import hashlib, io, json, sys, urllib.request, zipfile
+import hashlib, json, sys, urllib.request, zipfile
 
 UA = {"User-Agent": "nightblock-pack-builder/1.0"}
 
-# (Modrinth version id, folder in the game directory, what it is, where it is needed)
+# (Modrinth version id, CurseForge project id, CurseForge file id or None, folder, what it is, needed on the server)
+# The CurseForge files are the same files byte for byte (same name and size) as the Modrinth ones.
 PINNED = [
-    ("quyywMZF", "mods", "TaCZ 1.1.6-hotfix (guns)", "required"),
-    ("iQ1SwGc3", "mods", "Oculus 1.8.0 (loads shaders on Forge)", "client"),
-    ("UTbfe5d1", "mods", "Embeddium 0.3.31 (needed by Oculus)", "client"),
-    ("VE50eCZT", "resourcepacks", "Ashen 1.17.2 (dark medieval-fantasy textures)", "client"),
-    ("z6WyqZok", "shaderpacks", "PSX Shader 0.0.6", "client"),
+    ("quyywMZF", 1028108, 6654541, "mods", "TaCZ 1.1.6-hotfix (guns)", True),
+    ("iQ1SwGc3", 581495, 6020952, "mods", "Oculus 1.8.0 (loads shaders on Forge)", False),
+    ("UTbfe5d1", 908741, 5681725, "mods", "Embeddium 0.3.31 (needed by Oculus)", False),
+    ("VE50eCZT", 864112, 9240777, "resourcepacks", "Ashen 1.17.2 (dark medieval-fantasy textures)", False),
+    ("z6WyqZok", None, None, "shaderpacks", "PSX Shader 0.0.6 by serbernus (MIT)", False),
 ]
 
 ASHEN = "Ashen_16x.zip"
@@ -27,28 +31,61 @@ PSX = "PSX_Shader.zip"
 OPTIONS = ('resourcePacks:["vanilla","mod_resources","file/%s"]\n' % ASHEN) + "incompatibleResourcePacks:[]\n"
 OCULUS = "enableShaders=true\nshaderPack=%s\n" % PSX
 
+PSX_NOTICE = """PSX Shader (PSX_Shader.zip) by serbernus, https://modrinth.com/shader/psx-shader
+Included unchanged under the MIT License:
+
+Copyright (c) serbernus
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+"""
+
 
 def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
         return r.read()
+
+
+def common(z, jar):
+    jarname = jar.replace("\\", "/").rsplit("/", 1)[-1]
+    z.write(jar, "overrides/mods/" + jarname)
+    z.writestr("overrides/options.txt", OPTIONS)
+    z.writestr("overrides/config/oculus.properties", OCULUS)
 
 
 def main():
     jar, version, out = sys.argv[1:4]
-    files = []
-    for vid, folder, what, env in PINNED:
+    mr_files, cf_files, bundled = [], [], {}
+    for vid, cf_project, cf_file, folder, what, server in PINNED:
         v = json.loads(get("https://api.modrinth.com/v2/version/" + vid))
-        f = next(x for x in v["files"] if x["primary"]) if any(x["primary"] for x in v["files"]) else v["files"][0]
-        files.append({
+        f = next((x for x in v["files"] if x["primary"]), v["files"][0])
+        mr_files.append({
             "path": folder + "/" + f["filename"],
             "hashes": {"sha1": f["hashes"]["sha1"], "sha512": f["hashes"]["sha512"]},
-            "env": {"client": "required", "server": "required" if env == "required" else "unsupported"},
+            "env": {"client": "required", "server": "required" if server else "unsupported"},
             "downloads": [f["url"]],
             "fileSize": f["size"],
         })
+        if cf_project:
+            cf_files.append({"projectID": cf_project, "fileID": cf_file, "required": True})
+        else:
+            data = get(f["url"])
+            if hashlib.sha512(data).hexdigest() != f["hashes"]["sha512"]:
+                sys.exit("hash mismatch: " + f["filename"])
+            bundled[folder + "/" + f["filename"]] = data
         print("  %-48s %s" % (what, f["filename"]))
     for need in (ASHEN, PSX):
-        assert any(x["path"].endswith("/" + need) for x in files), need
+        assert any(x["path"].endswith("/" + need) for x in mr_files), need
 
     index = {
         "formatVersion": 1,
@@ -56,16 +93,31 @@ def main():
         "versionId": version,
         "name": "Nightblock",
         "summary": "Nightblock with guns, dark fantasy textures and the PSX shader.",
-        "files": files,
+        "files": mr_files,
         "dependencies": {"minecraft": "1.20.1", "forge": "47.4.0"},
     }
-    jarname = jar.replace("\\", "/").rsplit("/", 1)[-1]
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(out + ".mrpack", "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("modrinth.index.json", json.dumps(index, indent=2))
-        z.write(jar, "overrides/mods/" + jarname)
-        z.writestr("overrides/options.txt", OPTIONS)
-        z.writestr("overrides/config/oculus.properties", OCULUS)
-    print("wrote", out)
+        common(z, jar)
+    print("wrote", out + ".mrpack")
+
+    manifest = {
+        "minecraft": {"version": "1.20.1", "modLoaders": [{"id": "forge-47.4.0", "primary": True}]},
+        "manifestType": "minecraftModpack",
+        "manifestVersion": 1,
+        "name": "Nightblock",
+        "version": version,
+        "author": "Nightblock",
+        "files": cf_files,
+        "overrides": "overrides",
+    }
+    with zipfile.ZipFile(out + "-curseforge.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("manifest.json", json.dumps(manifest, indent=2))
+        common(z, jar)
+        for path, data in bundled.items():
+            z.writestr("overrides/" + path, data)
+        z.writestr("overrides/shaderpacks/PSX_Shader-LICENSE.txt", PSX_NOTICE)
+    print("wrote", out + "-curseforge.zip")
 
 
 if __name__ == "__main__":
