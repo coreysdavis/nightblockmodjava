@@ -252,6 +252,96 @@ final class Defaults {
     }
 
     /** Sets what makes a design one of several: its pool, its outline and its decoration. */
+    // ---------------------------------------------------------------- zones
+
+    /** The zone around the home block (the Old Road, with the Tollkeep), and the Cemetery behind its gates. */
+    static List<NbConfig.ZoneDef> zones() {
+        List<NbConfig.ZoneDef> l = new ArrayList<>();
+
+        NbConfig.ZoneDef z = new NbConfig.ZoneDef();
+        z.name = "the Old Road";
+        z.road = "old road";
+        z.paving.addAll(List.of("minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks",
+                "minecraft:stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:cracked_stone_bricks",
+                "minecraft:cracked_stone_bricks", "minecraft:cobblestone", "minecraft:mossy_cobblestone"));
+        z.verge.addAll(List.of("minecraft:grass_block", "minecraft:grass_block", "minecraft:moss_block", "minecraft:coarse_dirt",
+                "minecraft:podzol", "minecraft:rooted_dirt"));
+        z.rock.addAll(List.of("minecraft:stone", "minecraft:stone", "minecraft:cobblestone", "minecraft:andesite", "minecraft:tuff", "minecraft:deepslate"));
+        NbConfig.StructureDef st = new NbConfig.StructureDef();
+        st.name = "The Tollkeep";
+        st.desc = "A ruined keep where the old road once paid its toll. They say the toll was never taken away.";
+        st.kind = "keep";
+        st.afterNight = 5;
+        st.guardian = "nightblock:brute";
+        st.guardianName = "The Tollkeeper";
+        st.guards.addAll(List.of("minecraft:husk", "minecraft:husk"));
+        st.chestLoot.add(loot("minecraft:emerald", 10, 16, 1));
+        st.chestLoot.add(loot("minecraft:bread", 4, 6, 1));
+        st.chestLoot.add(loot("minecraft:torch", 8, 12, 1));
+        st.chestLoot.add(loot("minecraft:iron_pickaxe", 1, 1, 1));
+        st.vaultLoot.add(loot("minecraft:emerald", 40, 55, 1));
+        st.vaultLoot.add(loot("minecraft:diamond", 3, 4, 1));
+        st.vaultLoot.add(loot("minecraft:golden_apple", 2, 3, 1));
+        st.vaultLoot.add(loot("minecraft:iron_chestplate", 1, 1, 1));
+        z.structure = st;
+        l.add(z);
+
+        z = new NbConfig.ZoneDef();
+        z.name = "the Cemetery";
+        z.road = "cemetery path";
+        z.paving.addAll(List.of("minecraft:deepslate_bricks", "minecraft:deepslate_bricks", "minecraft:deepslate_bricks", "minecraft:deepslate_tiles",
+                "minecraft:deepslate_tiles", "minecraft:cracked_deepslate_bricks", "minecraft:cracked_deepslate_tiles", "minecraft:cobbled_deepslate",
+                "minecraft:cobbled_deepslate", "minecraft:mossy_cobblestone"));
+        z.verge.addAll(List.of("minecraft:podzol", "minecraft:podzol", "minecraft:coarse_dirt", "minecraft:coarse_dirt", "minecraft:rooted_dirt",
+                "minecraft:moss_block", "minecraft:soul_soil"));
+        z.rock.addAll(List.of("minecraft:deepslate", "minecraft:deepslate", "minecraft:cobbled_deepslate", "minecraft:tuff", "minecraft:blackstone"));
+        z.stairs = "minecraft:deepslate_brick_stairs";
+        z.post = "minecraft:cobbled_deepslate_wall";
+        z.lamp = "minecraft:soul_lantern";
+        z.clutter.addAll(List.of("minecraft:mossy_stone_brick_wall", "minecraft:stone_brick_wall", "minecraft:cobbled_deepslate_wall",
+                "minecraft:mossy_cobblestone_wall", "minecraft:dead_bush", "minecraft:dead_bush", "minecraft:cobweb"));
+        z.ragged = 0.42;
+
+        NbConfig.IslandDef d = look(island("Mourner's Rest", "A candle-lit stall among the headstones. Things for the living.", 1, 22, 1, 4,
+                "minecraft:podzol", "minecraft:coarse_dirt", "minecraft:black_wool", "minecraft:dark_oak"), "", "rugged", "graves", "soul_lanterns", "cobwebs", "roots");
+        d.coreBlock = "minecraft:deepslate";
+        d.shop.add(sale("Soul Lanterns", "Four blue lanterns.", "minecraft:soul_lantern", 4, 4, 1));
+        d.shop.add(sale("Candles", "Eight candles for the dark corners.", "minecraft:candle", 8, 3, 1));
+        d.shop.add(sale("Deepslate Bricks", "Thirty-two bricks, harder to claw through than stone.", "minecraft:deepslate_bricks", 32, 6, 1));
+        d.shop.add(sale("Iron Bars", "Sixteen bars. You can shoot through them.", "minecraft:iron_bars", 16, 8, 1));
+        d.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
+        d.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
+        d.shop.add(sale("Totem of Undying", "Hold it in your other hand: it saves you once.", "minecraft:totem_of_undying", 1, 60, 1));
+        d.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
+        d.chestLoot.add(loot("minecraft:candle", 4, 6, 1));
+        z.rooms.add(d);
+
+        d = look(island("The Ossuary", "A heap of old bones that does not lie still. Clear it out for its treasure.", 1, 24, 0, 4,
+                "minecraft:coarse_dirt", "minecraft:bone_block", "minecraft:white_wool", ""), "", "crescent", "graves", "bones", "cobwebs", "soul_lanterns", "dripstone");
+        d.stall = false;
+        d.coreBlock = "minecraft:deepslate";
+        for (String id : new String[]{"minecraft:skeleton", "minecraft:skeleton", "minecraft:skeleton", "minecraft:stray"}) d.guards.add(id);
+        d.guardExtraNights = 3;
+        d.chestLoot.add(loot("minecraft:emerald", 35, 50, 1));
+        d.chestLoot.add(loot("minecraft:diamond", 2, 3, 1));
+        d.chestLoot.add(loot("minecraft:golden_apple", 2, 2, 1));
+        d.chestLoot.add(loot("minecraft:bone_meal", 12, 16, 1));
+        z.rooms.add(d);
+
+        d = look(island("Gravedigger's Yard", "Turned earth, a shed's worth of barrels, and clay and bone under the grass.", 1, 26, 2, 5,
+                "minecraft:rooted_dirt", "minecraft:clay", "minecraft:gray_wool", ""), "", "long", "graves", "barrels", "lanterns", "roots");
+        d.stall = false;
+        d.coreBlock = "minecraft:deepslate";
+        for (String ore : new String[]{"minecraft:bone_block", "minecraft:bone_block", "minecraft:deepslate_iron_ore", "minecraft:deepslate_coal_ore",
+                "minecraft:deepslate_coal_ore", "minecraft:deepslate_gold_ore"}) d.ores.add(ore);
+        d.chestLoot.add(loot("minecraft:emerald", 15, 22, 1));
+        d.chestLoot.add(loot("minecraft:iron_shovel", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:lantern", 2, 3, 1));
+        z.rooms.add(d);
+        l.add(z);
+        return l;
+    }
+
     private static NbConfig.IslandDef look(NbConfig.IslandDef d, String pool, String shape, String... decor) {
         d.pool = pool;
         d.shape = shape;

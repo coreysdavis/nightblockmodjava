@@ -180,6 +180,19 @@ final class IslandDecor {
                         put(level, at.above(), Blocks.CAKE.defaultBlockState());
                     }
                 }
+                case "graves" -> {
+                    Block[] stones = {Blocks.MOSSY_STONE_BRICK_WALL, Blocks.STONE_BRICK_WALL, Blocks.COBBLED_DEEPSLATE_WALL, Blocks.MOSSY_COBBLESTONE_WALL};
+                    for (int i = 0, n = 4 + area / 12; i < n; i++) {
+                        BlockPos at = take(spots);
+                        if (at == null) break;
+                        put(level, at, stones[rng.nextInt(stones.length)].defaultBlockState());
+                        // Turned earth in front of the stone, where there is ground for it.
+                        BlockPos plot = at.relative(Direction.Plane.HORIZONTAL.getRandomDirection(net.minecraft.util.RandomSource.create(rng.nextLong()))).below();
+                        if (level.getBlockState(plot).is(BlockTags.DIRT) && level.getBlockState(plot.above()).isAir()) {
+                            put(level, plot, (rng.nextBoolean() ? Blocks.COARSE_DIRT : Blocks.ROOTED_DIRT).defaultBlockState());
+                        }
+                    }
+                }
                 case "cobwebs" -> {
                     for (int i = 0, n = 3 + area / 40; i < n; i++) {
                         BlockPos at = take(spots);

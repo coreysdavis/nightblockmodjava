@@ -395,7 +395,7 @@ final class Claw {
         ResourceLocation key = ForgeRegistries.BLOCKS.getKey(st.getBlock());
         if (key != null && key.getNamespace().equals(Nightblock.MODID)) return false; // stations, benches, anything of ours
         if (m.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 16.0 + m.getBbWidth() * m.getBbWidth() * 4) return false;
-        if (islandGround(gs, pos) || Grid.ground(gs, pos)) return false;
+        if (islandGround(gs, pos) || Grid.ground(gs, pos) || Structures.isSource(gs, pos)) return false;
         if (pos.getY() < m.getY() - 0.01) {
             // A floor: only when there is a room or ground under it. Nobody digs themselves into the void.
             BlockPos.MutableBlockPos below = pos.mutable();

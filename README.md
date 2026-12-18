@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.21.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.21.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.22.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.22.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -77,6 +77,9 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
 - **A map that grows** - after each night something drifts in beside what is already there: a piece of old road, or an
   island at the end of one. Nothing touches, so each arrival is a bridge to build. Some roads end at a locked gate.
   See [the map](#the-map-roads-rooms-and-gates).
+- **A keep, a key, a new zone** - after night 5 the Tollkeep drifts in. Find the vault under its tower, beat the
+  Tollkeeper, and the team has a key that opens one gate: the Cemetery, with its own paths and islands.
+  See [zones](#zones-the-tollkeep-keys-and-the-cemetery).
 - **A haunted sky** - a sickly haze by day that turns the colour of a pumpkin as nightfall comes on; at night it
   closes in violet (blood red when a boss or a pack is out), a bell tolls, things whisper, and now and then a pair
   of eyes opens out in the dark. See [Look and music](#look-and-music).
@@ -268,10 +271,9 @@ way, so the map cannot wall itself in.
 
 ![A locked gate](docs/grid_gate.png)
 
-**Gates.** Some roads end at a wrought-iron gate with a name over it: *The Cemetery - Locked, it needs a key*. A gate
-cannot be opened, dug out or clawed down, and the cell behind it stays empty. There is no key yet: the gates are where
-other places will join on in a later version. (A run has at most `maxGates`; most lead to the first place in
-`gateZones`.)
+**Gates.** Some roads end at a wrought-iron gate with a name over it: *The Cemetery - Locked, it needs a key*. A
+locked gate cannot be dug out or clawed down, and the cell behind it stays empty. What opens it is
+[a key](#zones-the-tollkeep-keys-and-the-cemetery).
 
 Monsters do not claw the roads themselves, but anything you build on one is fair game. They do not appear on a road
 nobody is near.
@@ -283,10 +285,70 @@ nobody is near.
 | `gridGap` | 8 | blocks of nothing between one piece and the next (4 to 12) |
 | `gridLevel` | 12 | how far one level is above the next |
 | `gridRoomDelay` | 1 | islands come this many nights later than `islandNights` says, so the first road comes first |
-| `gateZones` | Cemetery, Sunken Garden, Foundry | the names on the gates |
-| `gateChance`, `maxGates` | 0.25, 4 | how often a new piece of road has a gate, and the most a run gets |
+| `gateChance`, `maxGates` | 0.25, 3 | how often a new piece of road has a gate, and the most locked gates at one time. Gates lead to the zones of `zones.json` that are not open yet |
+| `sourceBlocks` | true | source blocks in structures and at zone entrances (see below) |
 
 A run that was already going when you update keeps its drifting islands; the next run uses the map.
+
+### Zones: the Tollkeep, keys and the Cemetery
+
+![The Tollkeep](docs/tollkeep.png)
+
+The map is made of **zones**. The one around the home block is the Old Road. Every zone has a **structure**: a building
+that takes a whole cell, with something hidden in it.
+
+**The Tollkeep** drifts in after night 5, at the end of a road like any island: a ruined curtain wall round a yard, a
+two-storey tower with a ladder to the roof, a chest on the ground floor. And a vault under the tower floor that cannot
+be seen from above. Stand in the tower and the game says the floor sounds hollow in one corner; a cracked brick with
+moss round it, and a wisp rising from it, marks the spot. Dig through and you are in the vault, on its ladder.
+
+![The vault](docs/tollkeep_vault.png)
+
+The vault has a chest (emeralds, diamonds, golden apples, a chestplate) and a guardian. **The Tollkeeper** wakes the
+moment someone is inside, stands still for three seconds so you can back off, and brings a few guards into the yard
+(more on later nights). Clear them all and the team has **a key**. Nothing in the keep is protected: you can mine it
+for stone, and monsters claw through its walls like any others, so it is no safer a base than one you build.
+
+**A key opens one gate, and only one.** Keys belong to the team, not to a player, and cannot be dropped or lost. While
+the team holds one, the gates say *Sneak and right-click to use your key*: a plain right-click only tells you what the
+key would open, so nobody spends it by accident. When a gate opens:
+
+- its bars vanish, and the first piece of the zone behind it drifts in at once, across the usual gap;
+- the other gates to that zone lose their bars too and become plain arches: their roads carry on as ordinary roads;
+- from then on **something arrives in that zone every night**, an island and a piece of road by turns, until all its
+  islands are there. The home zone still gets its own islands on their nights, but its spare pieces of road stop until
+  the new zone is finished.
+
+![The Cemetery](docs/cemetery.png)
+
+**The Cemetery** is the zone behind the first gates: paths of dark deepslate with headstones along them and blue
+lanterns, and three islands of its own. *Mourner's Rest* is a stall (soul lanterns, candles, deepslate bricks, iron
+bars, healing potions, golden apples, a Totem of Undying for 60 emeralds). *The Ossuary* is a nest of skeletons with a
+treasure chest. *Gravedigger's Yard* is turned earth with clay, bone, coal, iron and gold in it. The Cemetery has no
+structure of its own yet, so there is no second key yet.
+
+![A cemetery path](docs/cemetery_path.png)
+
+**Source blocks.** So that a far-off zone is not a long walk from the only block that gives blocks, there is a
+**source block** in the Tollkeep's yard and on the first piece of every zone behind a gate, with its name over it. It
+grows back the moment it is mined, like the block at home, but only ever as the first phase's blocks (dirt, logs,
+stone and the like): no chests, no animals, and mining it does not move the home block's phases on. Monsters do not
+claw it.
+
+Zones are `config/nightblock/zones.json`, created on first start. The first entry is the home zone; each of the others
+lies behind gates.
+
+| `zones.json` | |
+|---|---|
+| `name`, `road` | as it stands on gates and in chat ("the Cemetery", "cemetery path") |
+| `paving`, `verge`, `rock` | block ids for the road's surface, its rough edge and the rock under it (list one twice to make it twice as common) |
+| `stairs`, `post`, `lamp` | the stairs block of stairways, the posts at road ends and the lamp on them |
+| `clutter`, `ragged` | things standing on the rough edge (wall blocks make headstones) and how ragged the edge is |
+| `rooms` | the zone's islands, same fields as `islands.json`; they come in this order (the home zone uses `islands.json`) |
+| `structure` | `name`, `desc`, `afterNight` (in a zone behind a gate: nights since it opened), `guardian` (any entity id), `guardianName`, `guardianHealth`, `guardianHealthPerNight`, `guards`, `guardExtraNights`, `chestLoot`, `vaultLoot`, `key`, `sourceBlock` |
+
+A zone added to `zones.json` gets gates of its own and opens with a key like the Cemetery; give it a `structure` and
+clearing that gives the next key.
 
 Shop islands have a **Market Stall** that sells things the bench does not, for emeralds, and a chest for whoever gets
 there first. The stall cannot be mined or moved.
@@ -509,6 +571,10 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb island` | op | bring in the next sky island now (a piece of road once every island is here) |
 | `/nb debug grid` | op | the map of this run: every cell, level by level |
 | `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`) |
+| `/nb debug structure` | op | bring in the next structure now |
+| `/nb debug key` | op | give the team a key |
+| `/nb debug gate` | op | open the first locked gate, as a key would |
+| `/nb debug zone` | op | something arrives in every open zone behind a gate |
 | `/nb islands` | op | list this run's islands, their nights, guns and machines |
 | `/nb balloon` | op | send a supply balloon now |
 | `/nb box` | op | move the Mystery Box now, if nobody used it today (the dusk rule); says where it is |
@@ -526,6 +592,7 @@ Everything is JSON in `config/nightblock/`, created on first start. Edit, then `
   Entries whose mod is not installed are skipped.
 - `shop.json` - the Defences page: items from any mod, or helpers to summon.
 - `islands.json` - the sky islands and what their stalls sell.
+- `zones.json` - the zones of the map: how their roads look, their islands, their structure.
 - `imported.json` - which monsters of other mods have been offered to the roster already (delete it to offer them all again).
 - `weapons.json` - every weapon: item id + NBT, crate weight, bench price, shard price for the starting-weapon unlock.
 - `phases.json` - what the block turns into, chest loot, the station handed out at each phase.

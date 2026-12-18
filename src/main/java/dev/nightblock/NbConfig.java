@@ -30,6 +30,67 @@ public final class NbConfig {
     public static List<WeaponDef> weapons = new ArrayList<>();
     public static List<ShopEntry> shop = new ArrayList<>();
     public static List<IslandDef> islands = new ArrayList<>();
+    public static List<ZoneDef> zones = new ArrayList<>();
+
+    /**
+     * A zone of the map (zones.json). The first entry is the zone around the home block; each of the others lies behind
+     * locked gates until a key opens one of them. A zone has its own look for roads, its own islands, and a structure.
+     */
+    public static class ZoneDef {
+        /** As it stands on its gates and in chat: "the Cemetery". */
+        public String name = "";
+        /** What its pieces of road are called in chat: "old road", "cemetery path". */
+        public String road = "old road";
+        /** Block ids, picked at random (list one twice to make it twice as common): the road's surface, the rough edge beside it, and the rock underneath. */
+        public List<String> paving = new ArrayList<>();
+        public List<String> verge = new ArrayList<>();
+        public List<String> rock = new ArrayList<>();
+        /** The stairs block of its stairways, the posts at road ends (a wall block) and the lamp on them. */
+        public String stairs = "minecraft:stone_brick_stairs";
+        public String post = "minecraft:mossy_cobblestone_wall";
+        public String lamp = "minecraft:lantern";
+        /** Things standing on the rough edge here and there (wall blocks make gravestones), and how ragged the edge is (0 to 1). */
+        public List<String> clutter = new ArrayList<>();
+        public double ragged = 0.22;
+        /**
+         * Its islands, same fields as islands.json (pool is ignored: they all come, in this order, one every other
+         * night once the zone is open). The zone around the home block uses islands.json instead.
+         */
+        public List<IslandDef> rooms = new ArrayList<>();
+        /** Its structure, or null for none. */
+        public StructureDef structure;
+    }
+
+    /** A zone's structure: a building with a hidden vault. Whoever clears the vault's guardian wins a key for the team. */
+    public static class StructureDef {
+        public String name = "";
+        public String desc = "";
+        /** The building: "keep" (a ruined toll keep: curtain wall, tower, vault under the tower floor). */
+        public String kind = "keep";
+        /** Arrives once this many nights have been survived (in zones behind a gate: counted from the night the gate opened). */
+        public int afterNight = 5;
+        /** The vault's guardian: any entity id; its name, and its health (plus so much for every night survived). */
+        public String guardian = "nightblock:brute";
+        public String guardianName = "The Tollkeeper";
+        public double guardianHealth = 60;
+        public double guardianHealthPerNight = 6;
+        /** Monsters that turn up in the yard when the guardian wakes; one more of the first kind every so many nights (0: never). */
+        public List<String> guards = new ArrayList<>();
+        public int guardExtraNights = 3;
+        /** The chest on the tower's ground floor, and the chest in the vault. */
+        public List<Loot> chestLoot = new ArrayList<>();
+        public List<Loot> vaultLoot = new ArrayList<>();
+        /** Clearing it gives the team a key. */
+        public boolean key = true;
+        /** It has a source block in its yard: a block that grows back like the home block, but only ever as the first phase's blocks. */
+        public boolean sourceBlock = true;
+    }
+
+    /** The zone of that name; the first zone for "" or an unknown name. Null only when zones.json is empty. */
+    public static ZoneDef zone(String name) {
+        if (name != null && !name.isEmpty()) for (ZoneDef z : zones) if (z != null && name.equalsIgnoreCase(z.name)) return z;
+        return zones.isEmpty() ? null : zones.get(0);
+    }
 
     /** A sky island (islands.json): drifts in after a night, with a market stall and a one-time chest. */
     public static class IslandDef {
@@ -70,7 +131,7 @@ public final class NbConfig {
         public String shape = "rugged";
         /**
          * Decoration, by keyword: flowers, bushes, pond, lanterns, soul_lanterns, ruins, crystals, hay, pumpkins, barrels,
-         * cake, cobwebs, bones, torches, targets, carpets, paint (on top); roots, dripstone (hanging underneath).
+         * cake, cobwebs, graves, bones, torches, targets, carpets, paint (on top); roots, dripstone (hanging underneath).
          */
         public List<String> decor = new ArrayList<>();
         /** Block ids scattered through the island's rock, e.g. minecraft:iron_ore. List one twice to make it twice as common. */
@@ -183,11 +244,16 @@ public final class NbConfig {
          * islands of islandNights each come this many nights later than listed.
          */
         public int gridRoomDelay = 1;
-        /** Grid: the places gates lead to. The first gate of a run is always the first of these. */
-        public List<String> gateZones = new ArrayList<>(List.of("the Cemetery", "the Sunken Garden", "the Foundry"));
-        /** Grid: the chance that a new piece of road ends one of its arms at a gate, and how many gates a run has at most. */
+        /**
+         * Grid: the chance that a new piece of road ends one of its arms at a gate, and how many locked gates a run has
+         * at most at one time. Gates lead to the zones of zones.json that are not open yet.
+         */
         public double gateChance = 0.25;
-        public int maxGates = 4;
+        public int maxGates = 3;
+        /** Grid: source blocks (in structures and at the entrance of each zone behind a gate) that grow back like the home block, first phase only. */
+        public boolean sourceBlocks = true;
+        /** Grid: a second right-click within this many ticks is needed to spend a key on a gate. */
+        public int gateConfirmTicks = 120;
         public int islandFirstDistance = 14;
         public int islandDistanceStep = 4;
         /** A few small rocks on the way to each island. */
@@ -539,6 +605,9 @@ public final class NbConfig {
         shop = read("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), Defaults.shop());
         boolean islandsExisted = Files.exists(dir().resolve("islands.json"));
         islands = read("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), Defaults.islands());
+        zones = read("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), Defaults.zones());
+        zones.removeIf(z -> z == null || z.name == null);
+        if (zones.isEmpty()) zones = Defaults.zones();
         imported = read("imported.json", new TypeToken<java.util.LinkedHashSet<String>>() {}.getType(), new java.util.LinkedHashSet<String>());
         if (settings.mobsVersion < Defaults.MOBS_VERSION) {
             // An older mobs.json: add the built-in mobs it does not have yet, without touching the ones it has.

@@ -147,6 +147,9 @@ final class Islands {
 
     static IslandDef def(String name) {
         for (IslandDef d : NbConfig.islands) if (d != null && name.equals(d.name)) return d;
+        for (NbConfig.ZoneDef z : NbConfig.zones) {
+            if (z != null && z.rooms != null) for (IslandDef d : z.rooms) if (d != null && name.equals(d.name)) return d;
+        }
         return null;
     }
 

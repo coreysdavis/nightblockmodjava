@@ -93,11 +93,38 @@ public class GameState extends SavedData {
         public String zone = "";
         /** Stairs: the side of the high end, one level up (-1: not stairs). */
         public int up = -1;
-        /** A room: its island's name. */
+        /** A room: its island's name. A structure: its name. */
         public String island = "";
+        /** The zone it belongs to ("" for the zone around the home block). */
+        public String in = "";
+        /** Its gate has been unlocked. With "zone" emptied: the gate was to a zone that another gate opened, and is now a plain arch. */
+        public boolean opened;
+        /** Which label hangs over its gate now (-1: not known, set it afresh). */
+        public transient int label = -1;
     }
 
     public final java.util.List<Tile> tiles = new java.util.ArrayList<>();
+
+    /** A zone's structure, once it has drifted in. */
+    public static class Structure {
+        public String name = "";
+        public String zone = "";
+        /** The middle of its floor. */
+        public BlockPos center = BlockPos.ZERO;
+        /** The side its entrance faces (0 north, 1 east, 2 south, 3 west). */
+        public int side;
+        /** 0: its vault has not been found. 1: its guardian is out. 2: cleared. */
+        public int state;
+        public transient long wokeAt, hintAt;
+    }
+
+    public final java.util.List<Structure> structures = new java.util.ArrayList<>();
+    /** Source blocks: they grow back like the home block, but only ever as the first phase's blocks. */
+    public final java.util.List<Long> sources = new java.util.ArrayList<>();
+    /** Keys the team holds: each opens one gate. */
+    public int keys;
+    /** The zones behind gates that have been opened, and the night count when each was. */
+    public final java.util.Map<String, Integer> zoneOpened = new java.util.LinkedHashMap<>();
 
     public static GameState get(ServerLevel overworld) {
         return overworld.getDataStorage().computeIfAbsent(GameState::load, GameState::new, "nightblock");
@@ -164,8 +191,25 @@ public class GameState extends SavedData {
             x.zone = it.getString("zone");
             x.up = it.getInt("up");
             x.island = it.getString("island");
+            x.in = it.getString("in");
+            x.opened = it.getBoolean("opened");
             g.tiles.add(x);
         }
+        ListTag sl = t.getList("structures", Tag.TAG_COMPOUND);
+        for (int i = 0; i < sl.size(); i++) {
+            CompoundTag it = sl.getCompound(i);
+            Structure x = new Structure();
+            x.name = it.getString("name");
+            x.zone = it.getString("zone");
+            x.center = BlockPos.of(it.getLong("center"));
+            x.side = it.getInt("side");
+            x.state = it.getInt("state");
+            g.structures.add(x);
+        }
+        for (long src : t.getLongArray("sources")) g.sources.add(src);
+        g.keys = t.getInt("keys");
+        CompoundTag zo = t.getCompound("zoneOpened");
+        for (String k : zo.getAllKeys()) g.zoneOpened.put(k, zo.getInt(k));
         ListTag list = t.getList("players", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag pt = list.getCompound(i);
@@ -242,9 +286,27 @@ public class GameState extends SavedData {
             it.putString("zone", x.zone);
             it.putInt("up", x.up);
             it.putString("island", x.island);
+            it.putString("in", x.in);
+            it.putBoolean("opened", x.opened);
             tl.add(it);
         }
         t.put("tiles", tl);
+        ListTag sl = new ListTag();
+        for (Structure x : structures) {
+            CompoundTag it = new CompoundTag();
+            it.putString("name", x.name);
+            it.putString("zone", x.zone);
+            it.putLong("center", x.center.asLong());
+            it.putInt("side", x.side);
+            it.putInt("state", x.state);
+            sl.add(it);
+        }
+        t.put("structures", sl);
+        t.putLongArray("sources", sources);
+        t.putInt("keys", keys);
+        CompoundTag zo = new CompoundTag();
+        for (java.util.Map.Entry<String, Integer> e : zoneOpened.entrySet()) zo.putInt(e.getKey(), e.getValue());
+        t.put("zoneOpened", zo);
         ListTag list = new ListTag();
         for (Map.Entry<UUID, RunPlayer> e : players.entrySet()) {
             RunPlayer rp = e.getValue();

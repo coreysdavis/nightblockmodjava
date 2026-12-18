@@ -131,6 +131,8 @@ public final class Game {
         OneBlock.tick(level, gs);
         Machines.tick(level, gs);
         Islands.tick(level, gs);
+        Structures.tick(level, gs);
+        Grid.tick(level, gs);
         Powerups.tick(level);
         if (gt % 10 == 0) {
             int mood = mood(level, gs);
@@ -188,6 +190,10 @@ public final class Game {
         gs.players.clear();
         gs.islands.clear();
         gs.tiles.clear();
+        gs.structures.clear();
+        gs.sources.clear();
+        gs.keys = 0;
+        gs.zoneOpened.clear();
         gs.grid = isVoid && "grid".equalsIgnoreCase(s.islandLayout);
         gs.boards.clear();
         ready.clear();

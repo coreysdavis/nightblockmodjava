@@ -2,6 +2,8 @@ package dev.nightblock;
 
 import dev.nightblock.GameState.Tile;
 import dev.nightblock.NbConfig.IslandDef;
+import dev.nightblock.NbConfig.StructureDef;
+import dev.nightblock.NbConfig.ZoneDef;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -19,6 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -37,6 +41,11 @@ import java.util.Random;
  * Rooms come on the nights islands always came. A room needs a road to hang off, so when there is no road end to spare
  * a junction arrives with it. On nights with no room a piece of road arrives by itself. Some roads end at a locked
  * gate that names the place behind it; the cell behind a gate is kept empty for that place.
+ *
+ * The map is made of zones (zones.json). The first is the zone around the home block. Each has a structure
+ * (Structures) whose vault gives a key; a key opens one gate, the zone behind it gets its first piece of road at once,
+ * and from then on something arrives there every night: its own roads, its own islands, later its own structure.
+ * The other gates to that zone become plain arches. A tile belongs to one zone and only joins on to its own zone.
  *
  * Sides are 0 north (-z), 1 east (+x), 2 south (+z), 3 west (-x).
  */
@@ -78,7 +87,17 @@ final class Grid {
     }
 
     private static boolean road(Tile t) {
-        return !t.kind.equals("home") && !t.kind.equals("room");
+        return !t.kind.equals("home") && !t.kind.equals("room") && !t.kind.equals("structure");
+    }
+
+    /** A gate that is still locked. */
+    private static boolean locked(Tile t) {
+        return t.gate >= 0 && !t.opened;
+    }
+
+    /** A gate that was unlocked, or whose zone was opened through another gate: the arm ends at an arch, not at nothing. */
+    private static boolean plainArch(Tile t) {
+        return t.gate >= 0 && t.opened && t.zone.isEmpty();
     }
 
     /** The level a tile's opening on that side is at: its own, or one up at the high end of a stairway. */
@@ -88,7 +107,7 @@ final class Grid {
 
     static Tile at(GameState gs, int cx, int cz, int level) {
         for (Tile t : gs.tiles) {
-            if (t.cx == cx && t.cz == cz && (t.level == level || (t.up >= 0 && t.level + 1 == level))) return t;
+            if (t.cx == cx && t.cz == cz && (t.level == level || ((t.up >= 0 || t.kind.equals("structure")) && t.level + 1 == level))) return t;
         }
         return null;
     }
@@ -96,7 +115,7 @@ final class Grid {
     /** Kept empty: the cell behind a gate. */
     private static boolean reserved(GameState gs, int cx, int cz, int level) {
         for (Tile t : gs.tiles) {
-            if (t.gate >= 0 && t.cx + DX[t.gate] == cx && t.cz + DZ[t.gate] == cz && exitLevel(t, t.gate) == level) return true;
+            if (locked(t) && t.cx + DX[t.gate] == cx && t.cz + DZ[t.gate] == cz && exitLevel(t, t.gate) == level) return true;
         }
         return false;
     }
@@ -109,13 +128,14 @@ final class Grid {
     /** A road (or a side of the home block) pointing at a free cell. */
     private record End(Tile from, int side, int cx, int cz, int level) {}
 
-    private static List<End> ends(GameState gs, boolean roads, boolean home) {
+    /** zone: "" for the zone around the home block. home: the sides of the home block itself (that zone only). */
+    private static List<End> ends(GameState gs, String zone, boolean roads, boolean home) {
         List<End> out = new ArrayList<>();
         for (Tile t : gs.tiles) {
             boolean isHome = t.kind.equals("home");
-            if (isHome ? !home : !roads || !road(t)) continue;
+            if (!t.in.equals(zone) || (isHome ? !home : !roads || !road(t))) continue;
             for (int s = 0; s < 4; s++) {
-                if ((t.open & (1 << s)) == 0 || t.gate == s) continue;
+                if ((t.open & (1 << s)) == 0 || (t.gate == s && !plainArch(t))) continue;
                 int cx = t.cx + DX[s], cz = t.cz + DZ[s], lv = exitLevel(t, s);
                 if (free(gs, cx, cz, lv)) out.add(new End(t, s, cx, cz, lv));
             }
@@ -123,20 +143,42 @@ final class Grid {
         return out;
     }
 
+    /** Where a zone began: the home block, or the first tile behind its gate. */
+    private static int[] heart(GameState gs, String zone) {
+        if (!zone.isEmpty()) for (Tile t : gs.tiles) if (t.in.equals(zone)) return new int[]{t.cx, t.cz, t.level};
+        return new int[]{0, 0, 0};
+    }
+
     /**
-     * Nearest the home block first, give or take: the map grows as a cluster with the odd long arm, not as one road
+     * Nearest the zone's heart first, give or take: the map grows as a cluster with the odd long arm, not as one road
      * marching off for ever.
      */
-    private static void nearestFirst(List<End> ends, Random rng) {
+    private static void nearestFirst(GameState gs, String zone, List<End> ends, Random rng) {
+        int[] h = heart(gs, zone);
         Map<End, Double> score = new java.util.IdentityHashMap<>();
-        for (End e : ends) score.put(e, Math.abs(e.cx) + Math.abs(e.cz) + 2.0 * Math.abs(e.level) + rng.nextDouble() * 2.5);
+        for (End e : ends) score.put(e, Math.abs(e.cx - h[0]) + Math.abs(e.cz - h[1]) + 2.0 * Math.abs(e.level - h[2]) + rng.nextDouble() * 2.5);
         ends.sort((a, b) -> Double.compare(score.get(a), score.get(b)));
     }
 
-    private static int gates(GameState gs) {
+    private static int lockedGates(GameState gs) {
         int n = 0;
-        for (Tile t : gs.tiles) if (t.gate >= 0) n++;
+        for (Tile t : gs.tiles) if (locked(t)) n++;
         return n;
+    }
+
+    /** The zones behind gates that no key has opened yet, in zones.json order. */
+    private static List<String> lockedZones(GameState gs) {
+        List<String> out = new ArrayList<>();
+        for (int i = 1; i < NbConfig.zones.size(); i++) {
+            ZoneDef z = NbConfig.zones.get(i);
+            if (!z.name.isEmpty() && !gs.zoneOpened.containsKey(z.name)) out.add(z.name);
+        }
+        return out;
+    }
+
+    private static boolean known(String zone) {
+        for (int i = 1; i < NbConfig.zones.size(); i++) if (NbConfig.zones.get(i).name.equalsIgnoreCase(zone)) return true;
+        return false;
     }
 
     private static Random rng(ServerLevel level, GameState gs) {
@@ -158,26 +200,64 @@ final class Grid {
     static void afterNight(ServerLevel level, GameState gs) {
         Machines.catchUp(level, gs);
         home(gs);
-        boolean room = false;
+        boolean came = false;
         // Designs without a pool: night-0 ones (Star Isle) stand beside the home block from the start, the others
         // come one a night, in list order.
         for (IslandDef d : NbConfig.islands) {
-            if (d != null && d.name != null && !IslandPlan.pooled(d) && d.afterNight <= 0 && !Islands.has(gs, d.name)) room(level, gs, d, -1, true);
+            if (d != null && d.name != null && !IslandPlan.pooled(d) && d.afterNight <= 0 && !Islands.has(gs, d.name)) room(level, gs, "", d, -1, true);
         }
         if (gs.round <= 0) return;
         for (IslandDef d : NbConfig.islands) {
             if (d == null || d.name == null || IslandPlan.pooled(d) || d.afterNight <= 0 || d.afterNight > gs.round || Islands.has(gs, d.name)) continue;
-            room |= room(level, gs, d, -1, false);
+            came |= room(level, gs, "", d, -1, false);
             break;
         }
         IslandPlan plan = Islands.plan(level, gs);
         for (int i = 0; i < plan.order.size(); i++) {
             IslandDef d = plan.order.get(i);
             if (Islands.has(gs, d.name)) continue;
-            if (Islands.night(gs, plan, i) <= gs.round) room |= room(level, gs, plan.dressed(d), i, false);
+            if (Islands.night(gs, plan, i) <= gs.round) came |= room(level, gs, "", plan.dressed(d), i, false);
             break;
         }
-        if (!room) road(level, gs, 1, null, true);
+        ZoneDef start = NbConfig.zone("");
+        if (start != null) came |= structureDue(level, gs, "", start, gs.round);
+
+        // Every zone that a key has opened gets something each night until it is finished.
+        boolean elsewhere = false;
+        List<String> finished = new ArrayList<>(List.of(""));
+        for (int i = 1; i < NbConfig.zones.size(); i++) {
+            ZoneDef z = NbConfig.zones.get(i);
+            Integer since = gs.zoneOpened.get(z.name);
+            if (since == null) continue;
+            if (zoneNight(level, gs, z, gs.round - since)) elsewhere = true;
+            else finished.add(z.name);
+        }
+        // Nothing came anywhere: a piece of road, in the home zone or a finished one.
+        if (!came && !elsewhere) road(level, gs, finished.get(rng(level, gs).nextInt(finished.size())), 1, null, true);
+    }
+
+    private static IslandDef nextRoom(GameState gs, ZoneDef z) {
+        if (z.rooms != null) for (IslandDef d : z.rooms) if (d != null && d.name != null && !d.name.isEmpty() && !Islands.has(gs, d.name)) return d;
+        return null;
+    }
+
+    /**
+     * One night in a zone behind a gate, "nights" nights after it was opened: its structure when that is due, else an
+     * island and a piece of road by turns. False once it is finished: every island here and its structure cleared.
+     */
+    private static boolean zoneNight(ServerLevel level, GameState gs, ZoneDef z, int nights) {
+        if (structureDue(level, gs, z.name, z, nights)) return true;
+        IslandDef next = nextRoom(gs, z);
+        GameState.Structure st = z.structure == null ? null : Structures.byName(gs, z.structure.name);
+        if (next == null && (z.structure == null || (st != null && st.state == 2))) return false;
+        if (next != null && nights % 2 == 1) return room(level, gs, z.name, next, -1, false);
+        return road(level, gs, z.name, 1, null, true) != null;
+    }
+
+    private static boolean structureDue(ServerLevel level, GameState gs, String zone, ZoneDef z, int nights) {
+        StructureDef sd = z.structure;
+        if (sd == null || sd.name == null || sd.name.isEmpty() || nights < sd.afterNight || Structures.byName(gs, sd.name) != null) return false;
+        return structure(level, gs, zone, sd);
     }
 
     /** For /nb island: the next room now, whatever the night; a piece of road once every room is here. */
@@ -185,34 +265,68 @@ final class Grid {
         home(gs);
         for (IslandDef d : NbConfig.islands) {
             if (d == null || d.name == null || IslandPlan.pooled(d) || Islands.has(gs, d.name)) continue;
-            return room(level, gs, d, -1, d.afterNight <= 0);
+            return room(level, gs, "", d, -1, d.afterNight <= 0);
         }
         IslandPlan plan = Islands.plan(level, gs);
         for (int i = 0; i < plan.order.size(); i++) {
             IslandDef d = plan.order.get(i);
-            if (!Islands.has(gs, d.name)) return room(level, gs, plan.dressed(d), i, false);
+            if (!Islands.has(gs, d.name)) return room(level, gs, "", plan.dressed(d), i, false);
         }
-        return road(level, gs, 1, null, true) != null;
+        return road(level, gs, "", 1, null, true) != null;
     }
 
     /** For /nb debug road: a piece of road now, of that kind if one is named. */
     static boolean forceRoad(ServerLevel level, GameState gs, String kind) {
         home(gs);
-        return road(level, gs, 1, kind == null || kind.isBlank() ? null : kind, true) != null;
+        return road(level, gs, "", 1, kind == null || kind.isBlank() ? null : kind, true) != null;
+    }
+
+    /** For /nb debug structure: the next structure that is not here yet, in the home zone or an open one. */
+    static boolean forceStructure(ServerLevel level, GameState gs) {
+        home(gs);
+        for (int i = 0; i < NbConfig.zones.size(); i++) {
+            ZoneDef z = NbConfig.zones.get(i);
+            if (i > 0 && !gs.zoneOpened.containsKey(z.name)) continue;
+            if (z.structure != null && Structures.byName(gs, z.structure.name) == null) return structure(level, gs, i == 0 ? "" : z.name, z.structure);
+        }
+        return false;
+    }
+
+    /** For /nb debug zone: something arrives in every open zone behind a gate: its next island, or a piece of road. */
+    static boolean forceZone(ServerLevel level, GameState gs) {
+        boolean any = false;
+        for (int i = 1; i < NbConfig.zones.size(); i++) {
+            ZoneDef z = NbConfig.zones.get(i);
+            if (!gs.zoneOpened.containsKey(z.name)) continue;
+            IslandDef next = nextRoom(gs, z);
+            any |= next != null ? room(level, gs, z.name, next, -1, false) : road(level, gs, z.name, 1, null, true) != null;
+        }
+        return any;
+    }
+
+    /** For /nb debug gate: opens the first locked gate as a key would (and hands over a key if the team has none). */
+    static boolean forceOpen(ServerLevel level, GameState gs) {
+        for (Tile t : gs.tiles) {
+            if (!locked(t) || !known(t.zone)) continue;
+            if (gs.keys <= 0) gs.keys = 1;
+            open(level, gs, t);
+            return true;
+        }
+        return false;
     }
 
     // ---------------------------------------------------------------- rooms
 
-    private static boolean room(ServerLevel level, GameState gs, IslandDef d, int index, boolean besideHome) {
+    private static boolean room(ServerLevel level, GameState gs, String zone, IslandDef d, int index, boolean besideHome) {
         Random rng = rng(level, gs);
         int cell = cell();
-        List<End> ends = ends(gs, !besideHome, besideHome);
+        List<End> ends = ends(gs, zone, !besideHome, besideHome);
         Tile junction = null;
         if (!besideHome && ends.size() < 3) {
             // Few road ends to spare: a junction comes with the room, with an arm for the room and (if it can) two
             // left pointing on - with only one, the map would grow as a single road marching away from home.
-            junction = road(level, gs, 3, null, true);
-            ends = ends(gs, true, false);
+            junction = road(level, gs, zone, 3, null, true);
+            ends = ends(gs, zone, true, false);
             if (junction != null) {
                 // The room hangs off the new junction if it can: they arrived together.
                 List<End> near = new ArrayList<>();
@@ -220,7 +334,7 @@ final class Grid {
                 if (!near.isEmpty()) ends = near;
             }
         }
-        nearestFirst(ends, rng);
+        nearestFirst(gs, zone, ends, rng);
         for (End e : ends) {
             // The end of the road it hangs off (or the home block), and its centre: one gap past that end, so the
             // bridge is the same length for a small island as for a wide one - but never past the middle of its cell.
@@ -236,6 +350,7 @@ final class Grid {
             t.level = e.level;
             t.open = 1 << opp(e.side);
             t.island = d.name;
+            t.in = zone;
             gs.tiles.add(t);
             gs.setDirty();
             return true;
@@ -246,6 +361,38 @@ final class Grid {
         return Islands.has(gs, d.name);
     }
 
+    /** A zone's structure takes a whole cell (and the one above it) at the end of a road, its entrance facing that road. */
+    private static boolean structure(ServerLevel level, GameState gs, String zone, StructureDef sd) {
+        Random rng = rng(level, gs);
+        List<End> ends = ends(gs, zone, true, false);
+        if (ends.size() < 3) {
+            road(level, gs, zone, 3, null, true);
+            ends = ends(gs, zone, true, false);
+        }
+        nearestFirst(gs, zone, ends, rng);
+        for (End e : ends) {
+            if (at(gs, e.cx, e.cz, e.level + 1) != null || reserved(gs, e.cx, e.cz, e.level + 1)) continue;
+            BlockPos c = centre(gs, e.cx, e.cz, e.level);
+            if (!Structures.clear(level, c)) continue;
+            int side = opp(e.side);
+            Structures.build(level, gs, sd, zone, c, side, rng);
+            Tile t = new Tile();
+            t.kind = "structure";
+            t.cx = e.cx;
+            t.cz = e.cz;
+            t.level = e.level;
+            t.open = 1 << side;
+            t.island = sd.name;
+            t.in = zone;
+            gs.tiles.add(t);
+            gs.setDirty();
+            Game.broadcast(level, sd.name + " has drifted in, " + where(gs, c, e.level) + ". " + sd.desc, ChatFormatting.GOLD);
+            return true;
+        }
+        Nightblock.LOG.warn("Nightblock: no free cell on the grid for {}", sd.name);
+        return false;
+    }
+
     // ---------------------------------------------------------------- roads
 
     private static final String[] KINDS = {"hall", "elbow", "tee", "cross", "stairs_up", "stairs_down"};
@@ -254,17 +401,21 @@ final class Grid {
      * Adds one piece of road at some open end, leaving at least "spare" roads pointing at free cells when it is done.
      * kind: one of KINDS, or null for whatever fits (forks when ends are scarce, straights and bends otherwise).
      */
-    private static Tile road(ServerLevel level, GameState gs, int spare, String kind, boolean announce) {
+    private static Tile road(ServerLevel level, GameState gs, String zone, int spare, String kind, boolean announce) {
         Random rng = rng(level, gs);
-        List<End> roadEnds = ends(gs, true, false), homeEnds = ends(gs, false, true);
-        nearestFirst(roadEnds, rng);
+        List<End> roadEnds = ends(gs, zone, true, false), homeEnds = ends(gs, zone, false, true);
+        nearestFirst(gs, zone, roadEnds, rng);
         Collections.shuffle(homeEnds, rng);
         // Roads grow from roads; from the home block only when there is no road yet, or now and then for a new branch.
         List<End> order = new ArrayList<>();
         if (!roadEnds.isEmpty() && !homeEnds.isEmpty() && rng.nextInt(6) == 0) order.add(homeEnds.remove(0));
         order.addAll(roadEnds);
         order.addAll(homeEnds);
-        boolean first = gates(gs) == 0;
+        NbConfig.Settings s = NbConfig.settings;
+        List<String> lockedZones = lockedZones(gs);
+        boolean gatesLeft = !lockedZones.isEmpty() && lockedGates(gs) < s.maxGates;
+        // While there is a zone to unlock there is always a gate to it somewhere: with none, this piece carries one.
+        boolean first = gatesLeft && lockedGates(gs) == 0;
 
         List<String> kinds = new ArrayList<>();
         if (kind != null) kinds.add(kind);
@@ -278,8 +429,6 @@ final class Grid {
             for (String k : bag) if (!kinds.contains(k)) kinds.add(k);
             for (String k : KINDS) if (!kinds.contains(k)) kinds.add(k);
         }
-        NbConfig.Settings s = NbConfig.settings;
-        boolean gatesLeft = s.gateZones != null && !s.gateZones.isEmpty() && gates(gs) < s.maxGates;
         // Tries that each ask less: with the first gate of the run on it; with the spare ends asked for; with two
         // ends left; with one end left at all.
         for (int pass = first && gatesLeft ? 0 : 1; pass < 4; pass++) {
@@ -288,16 +437,17 @@ final class Grid {
                 for (String k : kinds) {
                     Tile t = shape(gs, e, k, rng);
                     if (t == null) continue;
+                    t.in = zone;
                     gs.tiles.add(t);
                     boolean wantGate = gatesLeft && !t.kind.equals("stairs") && (pass == 0 || (!first && kind == null && rng.nextDouble() < s.gateChance));
                     if (wantGate) {
-                        gate(gs, t, opp(e.side), first, rng);
-                        if (t.gate >= 0 && ends(gs, true, false).size() < want) {
+                        gate(gs, t, opp(e.side), first, lockedZones, rng);
+                        if (t.gate >= 0 && ends(gs, zone, true, false).size() < want) {
                             t.gate = -1;
                             t.zone = "";
                         }
                     }
-                    if (ends(gs, true, false).size() < want || (pass == 0 && t.gate < 0)) {
+                    if (ends(gs, zone, true, false).size() < want || (pass == 0 && t.gate < 0)) {
                         gs.tiles.remove(t);
                         continue;
                     }
@@ -308,7 +458,7 @@ final class Grid {
                 }
             }
         }
-        Nightblock.LOG.warn("Nightblock: nowhere on the grid for another piece of road ({} tiles)", gs.tiles.size());
+        Nightblock.LOG.warn("Nightblock: nowhere on the grid for another piece of road in zone '{}' ({} tiles)", zone, gs.tiles.size());
         return null;
     }
 
@@ -359,13 +509,12 @@ final class Grid {
     }
 
     /** One of the tile's free arms becomes a gate. */
-    private static void gate(GameState gs, Tile t, int entry, boolean first, Random rng) {
+    private static void gate(GameState gs, Tile t, int entry, boolean first, List<String> zones, Random rng) {
         List<Integer> arms = new ArrayList<>();
         for (int s = 0; s < 4; s++) {
             if (s != entry && (t.open & (1 << s)) != 0 && free(gs, t.cx + DX[s], t.cz + DZ[s], exitLevel(t, s))) arms.add(s);
         }
         if (arms.isEmpty()) return;
-        List<String> zones = NbConfig.settings.gateZones;
         t.gate = arms.get(rng.nextInt(arms.size()));
         // More gates to the first place than to the others: whichever of them is opened, the rest of its gates go quiet.
         t.zone = first || rng.nextInt(2) == 0 ? zones.get(0) : zones.get(rng.nextInt(zones.size()));
@@ -373,11 +522,30 @@ final class Grid {
 
     // ---------------------------------------------------------------- building
 
-    private static final Block[] PAVING = {Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS,
-            Blocks.MOSSY_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.COBBLESTONE,
-            Blocks.MOSSY_COBBLESTONE};
-    private static final Block[] VERGE = {Blocks.GRASS_BLOCK, Blocks.GRASS_BLOCK, Blocks.MOSS_BLOCK, Blocks.COARSE_DIRT, Blocks.PODZOL, Blocks.ROOTED_DIRT};
-    private static final Block[] ROCK = {Blocks.STONE, Blocks.STONE, Blocks.COBBLESTONE, Blocks.ANDESITE, Blocks.TUFF, Blocks.DEEPSLATE};
+    /** How a zone's roads look (zones.json). */
+    private record Look(Block[] paving, Block[] verge, Block[] rock, Block stairs, Block post, Block lamp, Block[] clutter, double ragged) {
+        static Look of(String zone) {
+            ZoneDef z = NbConfig.zone(zone);
+            Block stairs = z == null ? Blocks.STONE_BRICK_STAIRS : IslandDecor.block(z.stairs, Blocks.STONE_BRICK_STAIRS);
+            if (!stairs.defaultBlockState().hasProperty(StairBlock.FACING)) stairs = Blocks.STONE_BRICK_STAIRS;
+            return new Look(
+                    Structures.blocks(z == null ? null : z.paving, new Block[]{Blocks.STONE_BRICKS}),
+                    Structures.blocks(z == null ? null : z.verge, new Block[]{Blocks.GRASS_BLOCK}),
+                    Structures.blocks(z == null ? null : z.rock, new Block[]{Blocks.STONE}),
+                    stairs,
+                    z == null ? Blocks.MOSSY_COBBLESTONE_WALL : IslandDecor.block(z.post, Blocks.MOSSY_COBBLESTONE_WALL),
+                    z == null ? Blocks.LANTERN : IslandDecor.block(z.lamp, Blocks.LANTERN),
+                    Structures.blocks(z == null ? null : z.clutter, new Block[0]),
+                    z == null ? 0.22 : Mth.clamp(z.ragged, 0, 0.9));
+        }
+    }
+
+    /** The look of the tile being built. */
+    private static Look look = Look.of("");
+
+    private static Block pick(Block[] from, Random rng) {
+        return from[rng.nextInt(from.length)];
+    }
 
     private static long key(int x, int z) {
         return ((long) x << 32) ^ (z & 0xFFFFFFFFL);
@@ -400,6 +568,7 @@ final class Grid {
 
     private static void build(ServerLevel level, GameState gs, Tile t, Random rng) {
         BlockPos c = centre(gs, t.cx, t.cz, t.level);
+        look = Look.of(t.in);
         if (t.kind.equals("stairs")) stairs(level, t, c, rng);
         else flat(level, t, c, rng);
         if (t.gate >= 0) gateway(level, t, c);
@@ -435,7 +604,7 @@ final class Grid {
             int x = (int) (k >> 32), z = (int) k;
             for (int s = 0; s < 4; s++) {
                 long n = key(x + DX[s], z + DZ[s]);
-                if (!cols.containsKey(n) && rng.nextInt(100) < 22) verge.add(new long[]{n});
+                if (!cols.containsKey(n) && rng.nextDouble() < look.ragged) verge.add(new long[]{n});
             }
         }
         for (long[] v : verge) cols.putIfAbsent(v[0], false);
@@ -448,8 +617,8 @@ final class Grid {
                     || !cols.containsKey(key(x, z + 1)) || !cols.containsKey(key(x, z - 1));
             int depth = paved ? (edge ? 2 : 3) + rng.nextInt(2) : 1 + rng.nextInt(2);
             for (int layer = 0; layer < depth; layer++) {
-                Block b = layer == 0 ? (paved ? PAVING[rng.nextInt(PAVING.length)] : VERGE[rng.nextInt(VERGE.length)])
-                        : layer == 1 && rng.nextInt(3) == 0 ? Blocks.DIRT : ROCK[rng.nextInt(ROCK.length)];
+                Block b = layer == 0 ? (paved ? pick(look.paving, rng) : pick(look.verge, rng))
+                        : layer == 1 && rng.nextInt(3) == 0 ? Blocks.DIRT : pick(look.rock, rng);
                 m.set(c.getX() + x, c.getY() - layer, c.getZ() + z);
                 set(level, m, b);
             }
@@ -457,7 +626,13 @@ final class Grid {
                 m.set(c.getX() + x, c.getY() - depth, c.getZ() + z);
                 set(level, m, rng.nextInt(3) == 0 ? Blocks.COBWEB : Blocks.HANGING_ROOTS);
             }
-            if (!paved && rng.nextInt(3) == 0) {
+            if (!paved && look.clutter.length > 0 && rng.nextInt(100) < 40) {
+                // Gravestones and the like, standing on the rough edge.
+                m.set(c.getX() + x, c.getY() + 1, c.getZ() + z);
+                Block thing = pick(look.clutter, rng);
+                boolean plant = thing instanceof net.minecraft.world.level.block.BushBlock;
+                if (!plant || level.getBlockState(m.below()).is(BlockTags.DEAD_BUSH_MAY_PLACE_ON)) set(level, m, thing);
+            } else if (!paved && rng.nextInt(3) == 0) {
                 m.set(c.getX() + x, c.getY() + 1, c.getZ() + z);
                 BlockState below = level.getBlockState(m.below());
                 if (below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.MOSS_BLOCK) || below.is(Blocks.PODZOL)) {
@@ -472,10 +647,10 @@ final class Grid {
 
     private static void post(ServerLevel level, BlockPos at, boolean lamp) {
         if (level.getBlockState(at.below()).isAir()) return;
-        set(level, at, Blocks.MOSSY_COBBLESTONE_WALL);
+        set(level, at, look.post);
         if (!lamp) return;
-        set(level, at.above(), Blocks.COBBLESTONE_WALL);
-        set(level, at.above(2), Blocks.LANTERN);
+        set(level, at.above(), look.post);
+        set(level, at.above(2), look.lamp);
     }
 
     /** A straight stairway: a few flat blocks at the low end, one step up per block, a few flat blocks at the high end. */
@@ -483,8 +658,8 @@ final class Grid {
         int up = t.up, arm = arm(), rise = levelHeight();
         int px = up % 2 == 0 ? 1 : 0, pz = 1 - px;
         int first = -arm + (2 * arm + 1 - rise) / 2; // the first step
-        BlockState step = Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, DIR[up]);
-        BlockState mossy = Blocks.MOSSY_STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, DIR[up]);
+        BlockState step = look.stairs.defaultBlockState().setValue(StairBlock.FACING, DIR[up]);
+        BlockState mossy = (look.stairs == Blocks.STONE_BRICK_STAIRS ? Blocks.MOSSY_STONE_BRICK_STAIRS : look.stairs).defaultBlockState().setValue(StairBlock.FACING, DIR[up]);
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int u = -arm; u <= arm; u++) {
             boolean stepHere = u >= first && u < first + rise;
@@ -494,11 +669,11 @@ final class Grid {
                 int x = c.getX() + DX[up] * u + px * w, z = c.getZ() + DZ[up] * u + pz * w;
                 m.set(x, c.getY() + h, z);
                 if (stepHere && Math.abs(w) <= 1) set(level, m, rng.nextInt(4) == 0 ? mossy : step);
-                else set(level, m, PAVING[rng.nextInt(PAVING.length)]);
+                else set(level, m, pick(look.paving, rng));
                 int depth = 2 + rng.nextInt(2) - (Math.abs(w) == 2 ? 1 : 0);
                 for (int layer = 1; layer <= depth; layer++) {
                     m.set(x, c.getY() + h - layer, z);
-                    set(level, m, layer == 1 && stepHere ? Blocks.STONE_BRICKS : ROCK[rng.nextInt(ROCK.length)]);
+                    set(level, m, layer == 1 && stepHere ? look.paving[0] : pick(look.rock, rng));
                 }
             }
         }
@@ -515,63 +690,175 @@ final class Grid {
         return c.offset(DX[t.gate] * arm(), 1, DZ[t.gate] * arm());
     }
 
-    /** The gate: two dark pillars with lanterns, iron bars between them, a beam across, and its name hanging over it. */
+    private static BlockState bars(int side) {
+        BlockState bars = Blocks.IRON_BARS.defaultBlockState();
+        return side % 2 == 0 ? bars.setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)
+                : bars.setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true);
+    }
+
+    /** The gate: two dark pillars with lanterns, iron bars between them and a beam across. Its name hangs over it (tick). */
     private static void gateway(ServerLevel level, Tile t, BlockPos c) {
         int g = t.gate, len = arm();
         int px = g % 2 == 0 ? 1 : 0, pz = 1 - px;
         BlockPos foot = c.offset(DX[g] * len, 1, DZ[g] * len);
-        BlockState bars = Blocks.IRON_BARS.defaultBlockState();
-        bars = px == 1 ? bars.setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)
-                : bars.setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true);
         for (int w = -2; w <= 2; w++) {
             BlockPos col = foot.offset(px * w, 0, pz * w);
             for (int h = 0; h < 4; h++) {
                 if (Math.abs(w) == 2) level.setBlock(col.above(h), (h == 3 ? Blocks.CHISELED_DEEPSLATE : Blocks.DEEPSLATE_BRICKS).defaultBlockState(), 2);
-                else if (h < 3) level.setBlock(col.above(h), bars, 2);
+                else if (h < 3) level.setBlock(col.above(h), bars(g), 2);
                 else level.setBlock(col.above(h), Blocks.DEEPSLATE_TILES.defaultBlockState(), 2);
             }
             if (Math.abs(w) == 2) level.setBlock(col.above(4), Blocks.SOUL_LANTERN.defaultBlockState(), 2);
         }
-        label(level, foot.above(5), t.zone.isEmpty() ? "?" : Character.toUpperCase(t.zone.charAt(0)) + t.zone.substring(1), ChatFormatting.DARK_PURPLE, true);
-        label(level, foot.above(5), "Locked - it needs a key", ChatFormatting.GRAY, false);
+        t.label = -1;
     }
 
-    private static void label(ServerLevel level, BlockPos at, String text, ChatFormatting colour, boolean upper) {
-        ArmorStand label = EntityType.ARMOR_STAND.create(level);
-        if (label == null) return;
-        label.moveTo(at.getX() + 0.5, at.getY() + (upper ? 0.55 : 0.25), at.getZ() + 0.5);
-        label.setInvisible(true);
-        label.setNoGravity(true);
-        label.setInvulnerable(true);
-        label.setCustomName(upper ? Component.literal(text).withStyle(colour, ChatFormatting.BOLD) : Component.literal(text).withStyle(colour));
-        label.setCustomNameVisible(true);
-        net.minecraft.nbt.CompoundTag tag = label.saveWithoutId(new net.minecraft.nbt.CompoundTag());
-        tag.putBoolean("Marker", true);
-        label.load(tag);
-        label.addTag(GATE_TAG);
-        level.addFreshEntity(label);
+    private static void unbar(ServerLevel level, GameState gs, Tile t) {
+        BlockPos foot = gateFoot(gs, t);
+        int px = t.gate % 2 == 0 ? 1 : 0, pz = 1 - px;
+        for (int w = -1; w <= 1; w++) for (int h = 0; h < 3; h++) {
+            BlockPos p = foot.offset(px * w, h, pz * w);
+            if (level.getBlockState(p).is(Blocks.IRON_BARS)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+        }
+        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, foot.getX() + 0.5, foot.getY() + 1.5, foot.getZ() + 0.5, 30, 1.2, 1.2, 1.2, 0.02);
+    }
+
+    private static String cap(String zone) {
+        return zone.isEmpty() ? "?" : Character.toUpperCase(zone.charAt(0)) + zone.substring(1);
+    }
+
+    /** Once a second: the labels over the gates say what is true now (locked, a key in hand, open). */
+    static void tick(ServerLevel level, GameState gs) {
+        if (!gs.grid || level.getGameTime() % 20 != 0) return;
+        for (Tile t : gs.tiles) {
+            if (t.gate < 0) continue;
+            int want = t.opened ? (t.zone.isEmpty() ? 3 : 2) : gs.keys > 0 && known(t.zone) ? 1 : 0;
+            if (t.label == want) continue;
+            BlockPos at = gateFoot(gs, t).above(5);
+            if (!level.isPositionEntityTicking(at)) continue;
+            for (ArmorStand a : level.getEntitiesOfClass(ArmorStand.class, new AABB(at).inflate(1.5), x -> x.getTags().contains(GATE_TAG))) a.discard();
+            if (want <= 2) Structures.label(level, at.above(), cap(t.zone), want == 2 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.DARK_PURPLE, true, GATE_TAG);
+            if (want == 0) Structures.label(level, at, "Locked - it needs a key", ChatFormatting.GRAY, false, GATE_TAG);
+            if (want == 1) Structures.label(level, at, "Sneak and right-click to use your key", ChatFormatting.YELLOW, false, GATE_TAG);
+            t.label = want;
+        }
+    }
+
+    // ---------------------------------------------------------------- keys and gates
+
+    /** A player right-clicked a gate. */
+    static void use(ServerPlayer p, Tile t) {
+        ServerLevel level = p.serverLevel();
+        GameState gs = GameState.get(p.server);
+        if (!locked(t)) return;
+        if (!known(t.zone)) {
+            p.displayClientMessage(Component.literal("This lock is rusted shut. The way to " + t.zone + " is not open yet.").withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            return;
+        }
+        if (gs.keys <= 0) {
+            rattle(p, t);
+            return;
+        }
+        if (!p.isShiftKeyDown()) {
+            p.displayClientMessage(Component.literal("You have a key, and it opens one gate only. Sneak and right-click to open the way to " + t.zone + ".")
+                    .withStyle(ChatFormatting.YELLOW), true);
+            return;
+        }
+        open(level, gs, t);
+    }
+
+    /**
+     * A key is spent on this gate: its bars go, the zone behind it gets its first piece of road, and the other gates
+     * to that zone become plain arches (their roads go on as ordinary roads).
+     */
+    private static void open(ServerLevel level, GameState gs, Tile t) {
+        String zone = t.zone;
+        gs.keys = Math.max(0, gs.keys - 1);
+        t.opened = true;
+        gs.zoneOpened.put(zone, gs.round);
+        unbar(level, gs, t);
+        int others = 0;
+        for (Tile o : gs.tiles) {
+            o.label = -1;
+            if (o == t || !locked(o) || !o.zone.equalsIgnoreCase(zone)) continue;
+            unbar(level, gs, o);
+            o.opened = true;
+            o.zone = "";
+            others++;
+        }
+        gs.setDirty();
+        BlockPos foot = gateFoot(gs, t);
+        level.playSound(null, foot, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 2.0F, 0.5F);
+        level.playSound(null, foot, SoundEvents.BELL_RESONATE, SoundSource.AMBIENT, 2.0F, 0.7F);
+        Game.broadcast(level, "The key turns. The gate swings open: " + zone + " lies beyond."
+                + (others > 0 ? " Its other gate" + (others > 1 ? "s stand" : " stands") + " open and empty now." : ""), ChatFormatting.LIGHT_PURPLE);
+        enter(level, gs, t);
+    }
+
+    /** The first piece of a zone, in the cell behind the gate that was opened: a junction, with a source block on it. */
+    private static void enter(ServerLevel level, GameState gs, Tile gate) {
+        String zone = NbConfig.zone(gate.zone).name;
+        End e = new End(gate, gate.gate, gate.cx + DX[gate.gate], gate.cz + DZ[gate.gate], exitLevel(gate, gate.gate));
+        if (at(gs, e.cx, e.cz, e.level) != null) {
+            Nightblock.LOG.warn("Nightblock: the cell behind the gate to {} is taken", zone);
+            return;
+        }
+        Random rng = rng(level, gs);
+        Tile best = null;
+        int bestEnds = -1;
+        for (String k : new String[]{"cross", "tee", "elbow", "hall"}) {
+            Tile t = shape(gs, e, k, rng);
+            if (t == null) continue;
+            t.in = zone;
+            gs.tiles.add(t);
+            int n = ends(gs, zone, true, false).size();
+            gs.tiles.remove(t);
+            if (n > bestEnds) {
+                best = t;
+                bestEnds = n;
+            }
+            if (n >= 2) break;
+        }
+        if (best == null) return;
+        gs.tiles.add(best);
+        gs.setDirty();
+        build(level, gs, best, rng);
+        BlockPos c = centre(gs, best.cx, best.cz, best.level);
+        if (NbConfig.settings.sourceBlocks) {
+            // In the middle of the junction: what it drops when mined lands on the paving, not in the void.
+            Structures.source(level, gs, c.above());
+        }
+        Game.broadcast(level, "The first of " + zone + " has drifted in behind the gate, " + where(gs, c, best.level)
+                + ". Something will come there every night now. There is a source block on it: it grows back like the block at home.", ChatFormatting.AQUA);
     }
 
     // ---------------------------------------------------------------- telling the players
 
-    private static void announce(ServerLevel level, GameState gs, Tile t, boolean withRoom) {
-        BlockPos c = centre(gs, t.cx, t.cz, t.level), o = gs.origin;
+    /** "40 blocks to the north-west, up above". */
+    private static String where(GameState gs, BlockPos c, int level) {
+        BlockPos o = gs.origin;
         int dx = c.getX() - o.getX(), dz = c.getZ() - o.getZ();
         int octant = Math.floorMod((int) Math.round(Math.atan2(dz, dx) / (Math.PI / 4)), 8);
         int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
+        return dist + " blocks to the " + Islands.COMPASS[octant] + (level > 0 ? ", up above" : level < 0 ? ", down below" : "");
+    }
+
+    private static void announce(ServerLevel level, GameState gs, Tile t, boolean withRoom) {
+        BlockPos c = centre(gs, t.cx, t.cz, t.level);
+        ZoneDef z = NbConfig.zone(t.in);
+        String road = z == null || z.road == null || z.road.isEmpty() ? "road" : z.road;
         String what = switch (t.kind) {
-            case "hall" -> "A stretch of old road";
-            case "elbow" -> "A bend of old road";
-            case "tee" -> "A fork in the road";
-            case "cross" -> "A crossroads";
-            case "stairs" -> "A stairway";
-            default -> "A piece of road";
+            case "hall" -> "A stretch of " + road;
+            case "elbow" -> "A bend of " + road;
+            case "tee" -> "A fork of " + road;
+            case "cross" -> "A crossroads of " + road;
+            case "stairs" -> "A stairway of " + road;
+            default -> "A piece of " + road;
         };
-        String where = dist + " blocks to the " + Islands.COMPASS[octant] + (t.level > 0 ? ", up above" : t.level < 0 ? ", down below" : "");
         String more = t.kind.equals("stairs") ? " It climbs to the " + SIDE[t.up] + "." : "";
-        if (t.gate >= 0) more += " One way ends at a locked gate: " + t.zone + ".";
+        if (locked(t)) more += " One way ends at a locked gate: " + t.zone + ".";
         if (!withRoom) more += " Build a bridge out to it.";
-        Game.broadcast(level, what + " has drifted in, " + where + "." + more, ChatFormatting.AQUA);
+        Game.broadcast(level, what + (t.in.isEmpty() ? " has drifted in, " : " has drifted into " + t.in + ", ") + where(gs, c, t.level) + "." + more, ChatFormatting.AQUA);
     }
 
     /** For /nb debug grid: each level seen from above, north at the top. */
@@ -595,11 +882,12 @@ final class Grid {
                     Tile t = at(gs, x, z, lv);
                     char ch = t == null ? (reserved(gs, x, z, lv) ? 'G' : '.') : switch (t.kind) {
                         case "home" -> 'H';
-                        case "room" -> 'R';
+                        case "structure" -> t.level == lv ? 'K' : 'k';
+                        case "room" -> t.in.isEmpty() ? 'R' : 'r';
                         case "hall" -> (t.open & 5) != 0 ? '|' : '-';
-                        case "elbow" -> 'L';
-                        case "tee" -> 'T';
-                        case "cross" -> '+';
+                        case "elbow" -> t.in.isEmpty() ? 'L' : 'l';
+                        case "tee" -> t.in.isEmpty() ? 'T' : 't';
+                        case "cross" -> t.in.isEmpty() ? '+' : 'x';
                         case "stairs" -> t.level == lv ? 'u' : 'S';
                         default -> '?';
                     };
@@ -611,10 +899,14 @@ final class Grid {
         StringBuilder rooms = new StringBuilder();
         for (Tile t : gs.tiles) {
             if (t.kind.equals("room")) rooms.append(' ').append(t.island).append('@').append(t.cx).append(',').append(t.cz).append(',').append(t.level);
-            if (t.gate >= 0) rooms.append(" gate[").append(t.zone).append("]@").append(t.cx).append(',').append(t.cz).append(' ').append(SIDE[t.gate]);
+            if (t.kind.equals("structure")) rooms.append(' ').append(t.island).append('@').append(t.cx).append(',').append(t.cz).append(',').append(t.level);
+            if (t.gate >= 0) rooms.append(locked(t) ? " gate[" : t.zone.isEmpty() ? " arch[" : " open gate[").append(t.zone).append("]@").append(t.cx).append(',').append(t.cz).append(' ').append(SIDE[t.gate]);
         }
-        out.add("H home, R room, | - straight, L bend, T fork, + crossroads, u/S stairway (low/high), G kept for a gate;" + rooms);
-        out.add("road ends pointing at free cells: " + ends(gs, true, false).size() + " (home sides free: " + ends(gs, false, true).size() + ")");
+        out.add("H home, R room, K structure, | - straight, L bend, T fork, + crossroads, u/S stairway (low/high), G kept for a gate; small letters: another zone;" + rooms);
+        StringBuilder zones = new StringBuilder("road ends pointing at free cells: " + ends(gs, "", true, false).size() + " (home sides free: " + ends(gs, "", false, true).size() + ")");
+        for (String z : gs.zoneOpened.keySet()) zones.append("; in ").append(z).append(": ").append(ends(gs, z, true, false).size());
+        out.add(zones.toString());
+        out.add(Structures.debug(gs));
         return out;
     }
 
@@ -652,7 +944,7 @@ final class Grid {
     static Tile gate(GameState gs, BlockPos pos) {
         if (!gs.grid) return null;
         for (Tile t : gs.tiles) {
-            if (t.gate < 0) continue;
+            if (!locked(t)) continue;
             BlockPos foot = gateFoot(gs, t);
             int px = t.gate % 2 == 0 ? 1 : 0, pz = 1 - px;
             int along = (pos.getX() - foot.getX()) * (1 - px) + (pos.getZ() - foot.getZ()) * (1 - pz);
@@ -680,6 +972,6 @@ final class Grid {
             if (px * px + pz * pz <= 144) return false;
         }
         for (Tile t : gs.tiles) if (road(t) && onRoad(gs, t, x, z)) return true;
-        return false;
+        return Structures.idle(gs, x, z, targets);
     }
 }

@@ -42,6 +42,14 @@ final class OneBlock {
         }
     }
 
+    /** A source block: whenever it is gone, another block of the first phase is there. Mining it moves no phase on. */
+    static void regrow(ServerLevel level, BlockPos pos) {
+        if (NbConfig.phases.isEmpty()) return;
+        Block b = pickBlock(NbConfig.phases.get(0).blocks);
+        level.setBlockAndUpdate(pos, b.defaultBlockState());
+        level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 3, 0.25, 0.1, 0.25, 0.01);
+    }
+
     /** Anyone (or anything) that dropped into the hole is put back on top of the new block. */
     private static void liftOut(ServerLevel level, BlockPos o) {
         AABB cell = new AABB(o);
