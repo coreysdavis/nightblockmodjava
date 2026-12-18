@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.26.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.26.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.27.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.27.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -21,9 +21,9 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
 The pack sets up everything in one go: Forge, Nightblock, TaCZ, the **Ashen** textures (dark medieval fantasy) and
 the **PSX Shader** (old-console look), both switched on from the first start. It comes in two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.26.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.27.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.26.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.27.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -450,6 +450,22 @@ roof, a sarcophagus inside.
 
 ![The graveyard props](docs/props.png)
 
+**Old Road props.** The Old Road has twenty of its own, the leavings of a road out of a kingdom that fell: a
+milestone, an old signpost, a wayside shrine with a candle, a broken cart, a cart wheel, a road lamp, abandoned crates,
+grain sacks, an old well, a hitching post, a striped toll barrier, an inn sign with a faded tankard, a traveller's pack
+with its bedroll, a cold campfire (its embers still glow), a fallen column, the Old Warden (a stone knight), a stone
+bench, a waymarker cairn, a broken fence and an old weapon rack. The lamp, the shrine and the campfire give light. They
+stand beside the Old Road's paths (with ferns and long grass between them), and on **every home island**: a worn,
+two-wide stretch of the road runs across the island beside the stall, the grass showing through where it is worn away,
+and a few of the props stand about it, a road lamp always among them (the `roadside` decoration in `islands.json`).
+Breaking one works as for the graveyard props.
+
+![Old Road props: a road lamp, crates, grain sacks, the old well, a hitching post and the toll barrier](docs/road_props.png)
+
+![More of them: an inn sign, a traveller's pack, a cold campfire, a fallen column and the Old Warden](docs/road_props2.png)
+
+![A home island with the Old Road across it; the Old Road's path and its props behind](docs/roadside_island.png)
+
 ![The Paupers' Field behind the Hollow Chapel](docs/graveyard.png)
 
 **Break one** (any tool, or a fist; it takes a couple of seconds) and it crumbles: it never drops itself, so they
@@ -538,7 +554,7 @@ Settings (`settings.json`):
 Designs (`islands.json`): name, pool, blocks, size (`radius`: the solid middle; the outline grows a few blocks past
 it), `shape` (`round`, `rugged`, `long`, `crescent`, `twin`, `tiered`, `random`), `cells` (1 to 3: how many cells of the map it takes), `decor` (keywords: flowers, bushes,
 pond, lanterns, soul_lanterns, ruins, crystals, hay, pumpkins, barrels, cake, cobwebs, bones, torches, targets,
-carpets, paint, roots, dripstone), tree, `ores`, `animals`, `guards` (makes it a nest), what the stall sells (same
+carpets, paint, roots, dripstone, roadside), tree, `ores`, `animals`, `guards` (makes it a nest), what the stall sells (same
 fields as `shop.json`) and the chest. An entry with an empty `pool` always comes, after its own `afterNight`, at its
 own `distance`, with exactly what it lists (that is how Star Isle works); for pool islands `afterNight` only says
 which tend to come early. Add a design of your own and it joins the draw.
@@ -783,8 +799,21 @@ All of this happens on each player's own computer, and each player sets it in th
 | `gloomNightSight` | `46` | how many blocks you can see into the night's haze |
 | `eyesInTheDark` | `true` | the eyes |
 | `theCoil` | `true` | the Coil (below). `false` here hides it for this player; `false` on the host or server stops the sightings for everybody |
+| `zoneBanners` | `true` | the name of a place across the screen (below). `false` here hides it for this player; `false` on the host or server stops it for everybody |
 | `soundtrack` | `true` | `false` gives the game's own music back |
 | `musicVolume` | `0.7` | how loud the mod's music is, under the game's Music slider |
+
+#### Entering a place
+
+Walk into another zone and its name fades in across the middle of the screen, pale letters on a dark band with a thin
+rule under them, and a bell sounds far off: **The Old Road**, **The Cemetery**, **The Sunken Garden**, **The Foundry**.
+Step into a structure's cell and its name comes up the same way (**The Tollkeep**, **The Hollow Chapel**), with a
+deeper bell. You see it when you first join, too. The place has to hold for about a second, so walking along a border
+does not set it off again and again, and coming back out of a structure into the zone you were already in says nothing.
+
+![The Tollkeep](docs/banner_tollkeep.png)
+
+![The Cemetery](docs/banner_cemetery.png)
 
 #### The Coil
 

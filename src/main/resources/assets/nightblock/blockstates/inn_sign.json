@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/inn_sign"}, "facing=east": {"model": "nightblock:block/inn_sign", "y": 90}, "facing=south": {"model": "nightblock:block/inn_sign", "y": 180}, "facing=west": {"model": "nightblock:block/inn_sign", "y": 270}}}

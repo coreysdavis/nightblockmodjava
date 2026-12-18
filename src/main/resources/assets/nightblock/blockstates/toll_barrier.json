@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/toll_barrier"}, "facing=east": {"model": "nightblock:block/toll_barrier", "y": 90}, "facing=south": {"model": "nightblock:block/toll_barrier", "y": 180}, "facing=west": {"model": "nightblock:block/toll_barrier", "y": 270}}}

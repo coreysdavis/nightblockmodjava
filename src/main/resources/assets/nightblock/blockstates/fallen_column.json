@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/fallen_column"}, "facing=east": {"model": "nightblock:block/fallen_column", "y": 90}, "facing=south": {"model": "nightblock:block/fallen_column", "y": 180}, "facing=west": {"model": "nightblock:block/fallen_column", "y": 270}}}

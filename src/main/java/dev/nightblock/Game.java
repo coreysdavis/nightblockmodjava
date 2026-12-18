@@ -172,6 +172,7 @@ public final class Game {
         coil(server, level, gs, all);
         GunMods.tick(level);
         Machines.hints(level, gs);
+        ZoneBanner.tick(level, gs);
         if (gs.isVoid && NbConfig.settings.floatDrops) floatDrops(level, gs);
         if (gs.isVoid && NbConfig.settings.rescueAnimals && gt % 10 == 0) rescueAnimals(level, gs);
         if (all.isEmpty()) return;

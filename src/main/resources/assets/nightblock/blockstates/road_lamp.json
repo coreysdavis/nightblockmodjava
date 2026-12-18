@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/road_lamp"}, "facing=east": {"model": "nightblock:block/road_lamp", "y": 90}, "facing=south": {"model": "nightblock:block/road_lamp", "y": 180}, "facing=west": {"model": "nightblock:block/road_lamp", "y": 270}}}

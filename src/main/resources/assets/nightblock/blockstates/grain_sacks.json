@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/grain_sacks"}, "facing=east": {"model": "nightblock:block/grain_sacks", "y": 90}, "facing=south": {"model": "nightblock:block/grain_sacks", "y": 180}, "facing=west": {"model": "nightblock:block/grain_sacks", "y": 270}}}

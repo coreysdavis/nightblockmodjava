@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/weapon_rack"}, "facing=east": {"model": "nightblock:block/weapon_rack", "y": 90}, "facing=south": {"model": "nightblock:block/weapon_rack", "y": 180}, "facing=west": {"model": "nightblock:block/weapon_rack", "y": 270}}}

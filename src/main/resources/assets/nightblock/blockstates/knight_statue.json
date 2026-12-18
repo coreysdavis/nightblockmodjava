@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/knight_statue"}, "facing=east": {"model": "nightblock:block/knight_statue", "y": 90}, "facing=south": {"model": "nightblock:block/knight_statue", "y": 180}, "facing=west": {"model": "nightblock:block/knight_statue", "y": 270}}}

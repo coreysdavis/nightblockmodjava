@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/travelers_pack"}, "facing=east": {"model": "nightblock:block/travelers_pack", "y": 90}, "facing=south": {"model": "nightblock:block/travelers_pack", "y": 180}, "facing=west": {"model": "nightblock:block/travelers_pack", "y": 270}}}

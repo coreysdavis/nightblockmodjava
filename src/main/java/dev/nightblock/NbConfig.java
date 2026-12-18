@@ -165,7 +165,8 @@ public final class NbConfig {
         public int cells = 1;
         /**
          * Decoration, by keyword: flowers, bushes, pond, lanterns, soul_lanterns, ruins, crystals, hay, pumpkins, barrels,
-         * cake, cobwebs, graves, bones, torches, targets, carpets, paint (on top); roots, dripstone (hanging underneath).
+         * cake, cobwebs, graves, bones, torches, targets, carpets, paint (on top); roots, dripstone (hanging underneath);
+         * roadside (a worn stretch of the home zone's road across the island, with the Old Road's props beside it).
          */
         public List<String> decor = new ArrayList<>();
         /** Block ids scattered through the island's rock, e.g. minecraft:iron_ore. List one twice to make it twice as common. */
@@ -361,6 +362,11 @@ public final class NbConfig {
          * hides them for that player.
          */
         public boolean theCoil = true;
+        /**
+         * The name of a zone across the screen when you walk into it, and of a structure when you step into it. On the
+         * server false stops them for everybody; on a player's own computer false hides them for that player.
+         */
+        public boolean zoneBanners = true;
         /** About how many minutes pass between sightings (they come a little oftener at night). Read on the server. */
         public double coilMinutes = 9.0;
         /** The mod's own music: one piece for the day, one for the night. false leaves the game's own music alone. */
@@ -886,6 +892,26 @@ public final class NbConfig {
                     }
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 12) {
+                // 0.27.0: the Old Road's props stand beside its roads, and the home islands it came with get its look.
+                for (ZoneDef d : Defaults.zones()) {
+                    for (ZoneDef u : zones) {
+                        if (u == null || !d.name.equalsIgnoreCase(u.name) || !d.name.equalsIgnoreCase("the Old Road")) continue;
+                        if (u.clutter == null) u.clutter = new ArrayList<>();
+                        if (u.clutter.isEmpty()) u.clutter.addAll(d.clutter);
+                        else for (String id : d.clutter) if (id.startsWith("nightblock:") && !u.clutter.contains(id)) u.clutter.add(id);
+                    }
+                }
+                for (IslandDef d : Defaults.islands()) {
+                    for (IslandDef u : islands) {
+                        if (u == null || !d.name.equalsIgnoreCase(u.name)) continue;
+                        if (u.decor == null) u.decor = new ArrayList<>();
+                        if (!u.decor.contains("roadside")) u.decor.add("roadside");
+                    }
+                }
+                write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
+                write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);

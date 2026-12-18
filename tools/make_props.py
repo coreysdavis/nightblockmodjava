@@ -1,4 +1,4 @@
-"""The graveyard props: decoration blocks for the Cemetery, as box models with their own painted textures (same method
+"""The props: decoration blocks for the Cemetery (graveyard) and the Old Road (0.27.0), as box models with their own painted textures (same method
 as the machines: nothing from vanilla, nothing from anyone else's pack). The front of each faces north.
 
 Run from the project folder:  python tools/make_props.py
@@ -411,10 +411,291 @@ def iron_railing():
     return m
 
 
+# ---------------------------------------------------------------- the Old Road (0.27.0)
+# What is left beside a road out of a kingdom that fell: milestones, signposts, carts nobody came back for.
+
+OAK = (112, 84, 54)
+ROPE = (168, 140, 92)
+CLOTH = (96, 64, 52)
+STRAW = (190, 162, 92)
+EMBER = (255, 120, 40)
+ASH = (70, 66, 64)
+CANVAS = (150, 136, 108)
+STEEL = (120, 124, 132)
+
+
+def milestone():
+    m = Prop("milestone", "Milestone", 301, 0)
+    m.plain(m.part("earth", 3, 0, 4, 10, 1, 8), EARTH, 8, "earth")
+    stone = m.part("stone", 5, 1, 6, 6, 10, 4)
+    m.stone(stone, PALE, 0.35, 1)
+    m.stone(m.part("cap", 5.5, 11, 6.5, 5, 2, 3), PALE, 0.2, 0)
+    m.carve(stone, ["###", "...", "#.#", "...", ".#.", "...", "###"], dy=1)
+    return m
+
+
+def signpost():
+    m = Prop("signpost", "Old Signpost", 302, 0)
+    m.plain(m.part("post", 7, 0, 7, 2, 24, 2), WOOD, 6, "wood")
+    for i, (y, ang, zz) in enumerate(((19, 22.5, 6), (15, -22.5, 9), (11, 0, 6))):
+        arm = m.part("board%d" % i, 1, y, zz, 14, 3, 1, ([8, y, zz], "y", ang) if ang else None)
+        m.plain(arm, mul(OAK, m.rng.uniform(0.85, 1.05)), 6, "wood")
+        r = arm.rect("north")
+        for x in range(2, r[2] - 2, 2):
+            m.put(r, x, 1, mul(BLACK, 1.2))
+    m.plain(m.part("top", 6.5, 24, 6.5, 3, 1, 3), mul(WOOD, 0.8), 5)
+    return m
+
+
+def wayshrine():
+    m = Prop("wayshrine", "Wayside Shrine", 303, 9)
+    m.stone(m.part("plinth", 3, 0, 4, 10, 3, 8), DARK, 0.45)
+    m.stone(m.part("back", 3, 3, 9, 10, 12, 3), STONE, 0.3, 1)
+    m.stone(m.part("side_l", 3, 3, 5, 2, 10, 4), STONE, 0.3, 0)
+    m.stone(m.part("side_r", 11, 3, 5, 2, 10, 4), STONE, 0.3, 0)
+    m.stone(m.part("roof", 2, 13, 4, 12, 2, 9), DARK, 0.4, 0)
+    m.stone(m.part("ridge", 4, 15, 6, 8, 1, 5), DARK, 0.2, 0)
+    m.stone(m.part("icon", 6, 5, 8.5, 4, 6, 1), PALE, 0, 0)
+    m.plain(m.part("candle", 7, 3, 6, 2, 3, 2), WAX, 4)
+    m.glow(m.part("flame", 7.5, 6, 6.5, 1, 2, 1), FLAME)
+    return m
+
+
+def wheel_part(m, name, x, y, z, rot=None, size=10):
+    # A cart wheel standing on its edge: rim pieces round a hub (in the x-y plane, one thick).
+    h = size // 2
+    m.plain(m.part(name + "_hub", x + h - 1, y + h - 1, z, 2, 2, 2, rot), IRON, 4, "rust")
+    m.plain(m.part(name + "_top", x + 2, y + size - 1, z + 0.5, size - 4, 1, 1, rot), OAK, 5, "wood")
+    m.plain(m.part(name + "_bot", x + 2, y, z + 0.5, size - 4, 1, 1, rot), OAK, 5, "wood")
+    m.plain(m.part(name + "_l", x, y + 2, z + 0.5, 1, size - 4, 1, rot), OAK, 5, "wood")
+    m.plain(m.part(name + "_r", x + size - 1, y + 2, z + 0.5, 1, size - 4, 1, rot), OAK, 5, "wood")
+    m.plain(m.part(name + "_sh", x + h - 0.5, y + 1, z + 0.5, 1, size - 2, 1, rot), mul(OAK, 0.85), 4)
+    m.plain(m.part(name + "_sv", x + 1, y + h - 0.5, z + 0.5, size - 2, 1, 1, rot), mul(OAK, 0.85), 4)
+
+
+def broken_cart():
+    m = Prop("broken_cart", "Broken Cart", 304, 0)
+    tilt = ([2, 0, 8], "z", -22.5)
+    bed = m.part("bed", 2, 4, 3, 12, 2, 10, tilt)
+    m.plain(bed, OAK, 6, "wood")
+    m.plain(m.part("side_n", 2, 6, 3, 12, 3, 1, tilt), mul(OAK, 0.9), 6, "wood")
+    m.plain(m.part("side_s", 2, 6, 12, 12, 3, 1, tilt), mul(OAK, 0.9), 6, "wood")
+    m.plain(m.part("shaft", 13, 2, 7, 3, 1, 2), WOOD, 5, "wood")
+    wheel_part(m, "w", 3, 0, 1)
+    m.plain(m.part("sack", 5, 7, 6, 4, 3, 4, tilt), CANVAS, 6)
+    m.plain(m.part("lost_wheel", 9, 0, 9, 6, 1, 6), mul(OAK, 0.8), 6, "wood")
+    return m
+
+
+def cart_wheel():
+    m = Prop("cart_wheel", "Cart Wheel", 305, 0)
+    lean = ([8, 0, 8], "x", -22.5)
+    wheel_part(m, "w", 2, 0, 8, lean, 12)
+    m.stone(m.part("stone", 9, 0, 3, 4, 2, 3), STONE, 0.4, 0)
+    return m
+
+
+def road_lamp():
+    m = Prop("road_lamp", "Road Lamp", 306, 14)
+    m.stone(m.part("foot", 5, 0, 5, 6, 2, 6), DARK, 0.4, 0)
+    m.plain(m.part("pole", 7, 2, 7, 2, 22, 2), IRON, 5, "rust")
+    m.plain(m.part("arm", 7, 23, 2, 2, 1, 7), IRON, 5, "rust")
+    m.plain(m.part("hook", 7.5, 21, 2.5, 1, 2, 1), IRON, 4)
+    m.plain(m.part("cap", 6, 20, 1, 4, 1, 4), IRON, 5, "rust")
+    m.glow(m.part("glass", 6.5, 16, 1.5, 3, 4, 3), (255, 206, 120))
+    m.plain(m.part("base", 6, 15, 1, 4, 1, 4), IRON, 5, "rust")
+    return m
+
+
+def crates():
+    m = Prop("crates", "Abandoned Crates", 307, 0)
+    for i, (x, y, z, s, rot) in enumerate(((1, 0, 2, 8, None), (8, 0, 6, 7, None), (3, 8, 3, 6, ([6, 8, 6], "y", 22.5)))):
+        c = m.part("crate%d" % i, x, y, z, s, s, s, rot)
+        m.plain(c, mul(OAK, m.rng.uniform(0.85, 1.05)), 6, "wood")
+        for f in SHADE:
+            r = c.rect(f)
+            for k in range(r[2]):
+                m.put(r, k, 0, mul(WOOD, 0.8 * SHADE[f]))
+                m.put(r, k, r[3] - 1, mul(WOOD, 0.8 * SHADE[f]))
+            for k in range(r[3]):
+                m.put(r, 0, k, mul(WOOD, 0.8 * SHADE[f]))
+                m.put(r, r[2] - 1, k, mul(WOOD, 0.8 * SHADE[f]))
+                if k < r[2]:
+                    m.put(r, k, k, mul(WOOD, 0.75 * SHADE[f]))
+    return m
+
+
+def grain_sacks():
+    m = Prop("grain_sacks", "Grain Sacks", 308, 0)
+    for i, (x, y, z, w, h, d, rot) in enumerate(((2, 0, 3, 6, 6, 5, None), (8, 0, 4, 6, 5, 6, ([11, 0, 7], "y", 22.5)),
+                                                    (4, 6, 4, 6, 5, 5, ([7, 6, 6], "y", -22.5)))):
+        s = m.part("sack%d" % i, x, y, z, w, h, d, rot)
+        m.plain(s, mul(CANVAS, m.rng.uniform(0.85, 1.0)), 7)
+        m.plain(m.part("tie%d" % i, x + w / 2 - 1, y + h, z + d / 2 - 1, 2, 1, 2, rot), ROPE, 4)
+    m.plain(m.part("spill", 1, 0, 10, 5, 1, 4), STRAW, 8)
+    return m
+
+
+def well():
+    m = Prop("old_well", "Old Well", 309, 0)
+    for name, x, z, w, d in (("wall_n", 1, 1, 14, 3), ("wall_s", 1, 12, 14, 3), ("wall_w", 1, 4, 3, 8), ("wall_e", 12, 4, 3, 8)):
+        m.stone(m.part(name, x, 0, z, w, 7, d), STONE, 0.4, 1)
+    water = m.part("dark", 4, 0, 4, 8, 5, 8)
+    m.plain(water, (20, 26, 34), 4)
+    m.plain(m.part("post_w", 2, 7, 7, 2, 12, 2), WOOD, 5, "wood")
+    m.plain(m.part("post_e", 12, 7, 7, 2, 12, 2), WOOD, 5, "wood")
+    m.plain(m.part("beam", 2, 19, 7, 12, 2, 2), OAK, 5, "wood")
+    m.plain(m.part("rope", 7.5, 10, 7.5, 1, 9, 1), ROPE, 4)
+    m.plain(m.part("bucket", 6.5, 8, 6.5, 3, 3, 3), mul(OAK, 0.9), 5, "wood")
+    m.plain(m.part("roof_l", 0, 20, 5, 8, 1, 6, ([8, 20, 8], "z", 22.5)), DARK, 5)
+    m.plain(m.part("roof_r", 8, 20, 5, 8, 1, 6, ([8, 20, 8], "z", -22.5)), DARK, 5)
+    return m
+
+
+def hitching_post():
+    m = Prop("hitching_post", "Hitching Post", 310, 0)
+    m.plain(m.part("post_l", 1, 0, 7, 2, 10, 2), WOOD, 6, "wood")
+    m.plain(m.part("post_r", 13, 0, 7, 2, 10, 2), WOOD, 6, "wood")
+    m.plain(m.part("rail", 0, 8, 7, 16, 2, 2), OAK, 6, "wood")
+    m.plain(m.part("ring", 6, 5, 6.5, 3, 3, 1), IRON, 4, "rust")
+    m.plain(m.part("rope", 10, 3, 7.5, 1, 5, 1, ([10, 8, 8], "z", 22.5)), ROPE, 4)
+    return m
+
+
+def toll_barrier():
+    m = Prop("toll_barrier", "Toll Barrier", 311, 0)
+    m.stone(m.part("block", 0, 0, 5, 4, 3, 6), DARK, 0.4, 0)
+    m.plain(m.part("post", 1, 3, 7, 2, 9, 2), WOOD, 6, "wood")
+    arm = m.part("arm", 2, 10, 7, 14, 2, 2, ([2, 11, 8], "z", 22.5))
+    m.plain(arm, (180, 170, 150), 5)
+    for f in SHADE:
+        r = arm.rect(f)
+        for x in range(0, r[2], 4):
+            for k in range(2):
+                for y in range(r[3]):
+                    m.put(r, x + k, y, mul((140, 34, 30), SHADE[f]))
+    m.stone(m.part("rest", 13, 0, 7, 2, 6, 2), STONE, 0.3, 0)
+    return m
+
+
+def inn_sign():
+    m = Prop("inn_sign", "Inn Sign", 312, 0)
+    m.plain(m.part("post", 1, 0, 7, 2, 26, 2), WOOD, 6, "wood")
+    m.plain(m.part("arm", 1, 24, 7, 13, 2, 2), WOOD, 6, "wood")
+    m.plain(m.part("chain_l", 5, 19, 7.5, 1, 5, 1), IRON, 4)
+    m.plain(m.part("chain_r", 11, 19, 7.5, 1, 5, 1), IRON, 4)
+    board = m.part("board", 4, 11, 7.5, 9, 8, 1, ([8, 19, 8], "x", 22.5))
+    m.plain(board, OAK, 6, "wood")
+    for face in ("north", "south"):
+        r = board.rect(face)
+        # A faded tankard.
+        for y in range(2, 6):
+            for x in range(3, 6):
+                m.put(r, x, y, mul(STRAW, 0.8 * SHADE[face]))
+        m.put(r, 6, 3, mul(STRAW, 0.7 * SHADE[face]))
+        m.put(r, 6, 4, mul(STRAW, 0.7 * SHADE[face]))
+        for x in range(3, 6):
+            m.put(r, x, 1, mul(WAX, SHADE[face]))
+    return m
+
+
+def travelers_pack():
+    m = Prop("travelers_pack", "Traveller's Pack", 313, 0)
+    m.plain(m.part("pack", 4, 0, 5, 7, 8, 5, ([7, 0, 7], "x", -22.5)), CLOTH, 6)
+    m.plain(m.part("flap", 4, 6, 4, 7, 2, 6, ([7, 0, 7], "x", -22.5)), mul(CLOTH, 0.85), 5)
+    m.plain(m.part("strap", 6.5, 1, 4.5, 2, 6, 1, ([7, 0, 7], "x", -22.5)), mul(WOOD, 0.8), 4)
+    m.plain(m.part("bedroll", 3, 8, 7, 9, 3, 3, ([7, 0, 7], "x", -22.5)), (110, 102, 80), 6)
+    m.plain(m.part("staff", 11, 0, 3, 1, 1, 13, ([11, 0, 9], "y", 22.5)), WOOD, 5, "wood")
+    m.plain(m.part("cup", 1, 0, 9, 2, 2, 2), IRON, 4, "rust")
+    return m
+
+
+def campfire_ring():
+    m = Prop("campfire_ring", "Cold Campfire", 314, 6)
+    for i, (x, z) in enumerate(((2, 6), (4, 3), (8, 2), (11, 4), (12, 8), (10, 11), (6, 12), (3, 10))):
+        m.stone(m.part("stone%d" % i, x, 0, z, 3, 2, 3), STONE, 0.3, 0)
+    m.plain(m.part("ash", 5, 0, 5, 6, 1, 6), ASH, 8)
+    m.plain(m.part("log1", 4, 1, 7, 8, 1, 2, ([8, 1, 8], "y", 22.5)), mul(WOOD, 0.6), 5, "wood")
+    m.plain(m.part("log2", 7, 1, 4, 2, 1, 8, ([8, 1, 8], "y", 22.5)), mul(WOOD, 0.55), 5, "wood")
+    m.glow(m.part("ember", 7, 1, 7, 2, 1, 2), EMBER)
+    return m
+
+
+def fallen_column():
+    m = Prop("fallen_column", "Fallen Column", 315, 0)
+    m.stone(m.part("base", 1, 0, 3, 6, 3, 10), PALE, 0.3, 1)
+    m.stone(m.part("drum1", 6, 0, 4, 9, 7, 8, ([8, 0, 8], "y", 22.5)), PALE, 0.35, 2)
+    m.stone(m.part("drum2", 2, 3, 5, 5, 6, 6), PALE, 0.2, 1)
+    m.stone(m.part("chunk", 12, 0, 12, 3, 2, 3), PALE, 0.3, 0)
+    return m
+
+
+def knight_statue():
+    m = Prop("knight_statue", "The Old Warden", 316, 0)
+    m.stone(m.part("plinth", 3, 0, 3, 10, 3, 10), DARK, 0.5)
+    m.stone(m.part("legs", 5, 3, 6, 6, 8, 4), STONE, 0.3, 1)
+    body = m.part("body", 4, 11, 5, 8, 8, 6)
+    m.stone(body, STONE, 0.15, 1)
+    helm = m.part("helm", 5, 19, 5, 6, 6, 6)
+    m.stone(helm, STONE, 0.1, 0)
+    m.stone(m.part("crest", 7.5, 25, 6, 1, 2, 4), STONE, 0, 0)
+    m.stone(m.part("shield", 3, 8, 3, 5, 8, 1), PALE, 0.2, 1)
+    m.stone(m.part("sword", 10, 3, 4, 1, 15, 1), PALE, 0, 0)
+    m.stone(m.part("guard", 9, 16, 4, 3, 1, 1), PALE, 0, 0)
+    r = helm.rect("north")  # the visor
+    for x in range(1, 5):
+        m.put(r, x, 2, mul(BLACK, 1.0))
+    return m
+
+
+def stone_bench():
+    m = Prop("stone_bench", "Stone Bench", 317, 0)
+    m.stone(m.part("leg_l", 2, 0, 5, 3, 4, 6), DARK, 0.4, 0)
+    m.stone(m.part("leg_r", 11, 0, 5, 3, 4, 6), DARK, 0.4, 0)
+    m.stone(m.part("seat", 1, 4, 4, 14, 2, 8), STONE, 0.35, 2)
+    return m
+
+
+def cairn():
+    m = Prop("cairn", "Waymarker Cairn", 318, 0)
+    for i, (x, y, z, s) in enumerate(((3, 0, 4, 8), (5, 4, 5, 6), (6, 8, 6, 4), (7, 11, 7, 3), (11, 0, 10, 3))):
+        m.stone(m.part("stone%d" % i, x, y, z, s, 4 if s > 4 else 3, s, ([8, y, 8], "y", 22.5) if i % 2 else None),
+                mul(STONE, m.rng.uniform(0.85, 1.1)), 0.35, 0)
+    return m
+
+
+def broken_fence():
+    m = Prop("broken_fence", "Broken Fence", 319, 0)
+    m.plain(m.part("post_l", 1, 0, 7, 2, 12, 2), WOOD, 6, "wood")
+    m.plain(m.part("post_r", 13, 0, 7, 2, 9, 2, ([14, 0, 8], "x", 22.5)), WOOD, 6, "wood")
+    m.plain(m.part("rail_top", 1, 9, 7.5, 9, 2, 1), OAK, 6, "wood")
+    m.plain(m.part("rail_low", 1, 4, 7.5, 14, 2, 1, ([2, 5, 8], "z", -22.5)), OAK, 6, "wood")
+    m.plain(m.part("plank", 6, 0, 3, 8, 1, 2, ([10, 0, 4], "y", 22.5)), mul(OAK, 0.8), 6, "wood")
+    return m
+
+
+def weapon_rack():
+    m = Prop("weapon_rack", "Old Weapon Rack", 320, 0)
+    m.plain(m.part("foot", 2, 0, 6, 12, 2, 4), WOOD, 6, "wood")
+    m.plain(m.part("post_l", 2, 2, 7, 2, 14, 2), WOOD, 6, "wood")
+    m.plain(m.part("post_r", 12, 2, 7, 2, 14, 2), WOOD, 6, "wood")
+    m.plain(m.part("bar", 2, 13, 7, 12, 2, 2), OAK, 6, "wood")
+    for i, x in enumerate((5, 8, 11)):
+        rot = ([x, 2, 8], "z", 22.5) if i == 1 else None
+        m.plain(m.part("shaft%d" % i, x, 2, 9, 1, 18, 1, rot), mul(WOOD, 0.9), 4, "wood")
+        m.plain(m.part("head%d" % i, x, 20, 9, 1, 3, 1, rot), STEEL, 4, "rust")
+    return m
+
+
+ROAD_PROPS = [milestone, signpost, wayshrine, broken_cart, cart_wheel, road_lamp, crates, grain_sacks, well, hitching_post,
+              toll_barrier, inn_sign, travelers_pack, campfire_ring, fallen_column, knight_statue, stone_bench, cairn, broken_fence,
+              weapon_rack]
+
+
 def build():
     props = [headstone_round(), headstone_cross(), headstone_broken(), headstone_leaning(), obelisk(), ring_cross(), sarcophagus(),
              coffin(), urn(), mourner(), gargoyle(), skull_pile(), ribcage(), grave_lantern(), votive_candles(), briar(),
-             grasping_hand(), raven_post(), iron_railing()]
+             grasping_hand(), raven_post(), iron_railing()] + [f() for f in ROAD_PROPS]
     mm.OUT = OUT
     lang_path = os.path.join(OUT, "lang", "en_us.json")
     with open(lang_path, encoding="utf-8") as f:

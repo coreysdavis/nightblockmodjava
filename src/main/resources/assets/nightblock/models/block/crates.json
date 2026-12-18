@@ -1,0 +1,298 @@
+{
+ "credit": "Nightblock - made with tools/make_props.py",
+ "ambientocclusion": false,
+ "textures": {
+  "t": "nightblock:block/crates",
+  "particle": "nightblock:block/crates"
+ },
+ "elements": [
+  {
+   "name": "crate0",
+   "from": [
+    1,
+    0,
+    2
+   ],
+   "to": [
+    9,
+    8,
+    10
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      1.0,
+      0.0,
+      2.0,
+      1.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      1.0,
+      1.0,
+      2.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      2.0,
+      1.0,
+      3.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      0.0,
+      1.0,
+      1.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      3.0,
+      1.0,
+      4.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      2.0,
+      0.0,
+      3.0,
+      1.0
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "crate1",
+   "from": [
+    8,
+    0,
+    6
+   ],
+   "to": [
+    15,
+    7,
+    13
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      4.875,
+      0.0,
+      5.75,
+      0.875
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      4.875,
+      0.875,
+      5.75,
+      1.75
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      5.75,
+      0.875,
+      6.625,
+      1.75
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      4.0,
+      0.875,
+      4.875,
+      1.75
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      6.625,
+      0.875,
+      7.5,
+      1.75
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      5.75,
+      0.0,
+      6.625,
+      0.875
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "crate2",
+   "from": [
+    3,
+    8,
+    3
+   ],
+   "to": [
+    9,
+    14,
+    9
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      8.25,
+      0.0,
+      9.0,
+      0.75
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      8.25,
+      0.75,
+      9.0,
+      1.5
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      9.0,
+      0.75,
+      9.75,
+      1.5
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      7.5,
+      0.75,
+      8.25,
+      1.5
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      9.75,
+      0.75,
+      10.5,
+      1.5
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      9.0,
+      0.0,
+      9.75,
+      0.75
+     ],
+     "texture": "#t"
+    }
+   },
+   "rotation": {
+    "origin": [
+     6,
+     8,
+     6
+    ],
+    "axis": "y",
+    "angle": 22.5
+   }
+  }
+ ],
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    135,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  }
+ }
+}

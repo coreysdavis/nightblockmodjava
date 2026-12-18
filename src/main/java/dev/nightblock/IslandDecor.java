@@ -34,7 +34,7 @@ final class IslandDecor {
 
     /** Every word islands.json "decor" understands. */
     static final String[] WORDS = {"flowers", "bushes", "pond", "lanterns", "soul_lanterns", "ruins", "crystals", "hay", "pumpkins",
-            "barrels", "cake", "cobwebs", "bones", "torches", "targets", "carpets", "paint", "roots", "dripstone"};
+            "barrels", "cake", "cobwebs", "bones", "torches", "targets", "carpets", "paint", "roots", "dripstone", "roadside"};
 
     private static final Block[] FLOWERS = {Blocks.POPPY, Blocks.DANDELION, Blocks.CORNFLOWER, Blocks.OXEYE_DAISY, Blocks.ALLIUM,
             Blocks.AZURE_BLUET, Blocks.PINK_TULIP, Blocks.ORANGE_TULIP, Blocks.LILY_OF_THE_VALLEY};
@@ -238,8 +238,53 @@ final class IslandDecor {
                     }
                 }
                 case "roots", "dripstone" -> underside(level, c, sh, rng, word.equals("dripstone"));
+                case "roadside" -> roadside(level, c, sh, spots, rng);
                 default -> Nightblock.LOG.warn("Nightblock: islands.json decor \"{}\" on {} is not a word I know", word, d.name);
             }
+        }
+    }
+
+    /**
+     * The Old Road's look: a worn, two-wide stretch of the home zone's paving runs across the island beside the stall
+     * (the grass shows through where it is worn away), and the Old Road's props stand about, a lamp among them.
+     */
+    private static void roadside(ServerLevel level, BlockPos c, IslandShape sh, List<BlockPos> spots, Random rng) {
+        NbConfig.ZoneDef home = NbConfig.zones.isEmpty() ? null : NbConfig.zones.get(0);
+        Block[] paving = Structures.blocks(home == null ? null : home.paving, new Block[]{Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.COBBLESTONE});
+        boolean alongX = rng.nextBoolean();
+        int side = (rng.nextBoolean() ? 1 : -1) * 2;               // in front of or behind the stall, never through it
+        java.util.Set<Long> road = new java.util.HashSet<>();
+        for (int a = -sh.ext; a <= sh.ext; a++) {
+            for (int k = 0; k < 2; k++) {
+                int across = side + (side > 0 ? k : -k);
+                int dx = alongX ? a : across, dz = alongX ? across : a;
+                if (!sh.has(dx, dz)) continue;
+                road.add(((long) dx << 32) ^ (dz & 0xffffffffL));
+                BlockPos top = c.offset(dx, sh.top(dx, dz), dz);
+                if (!level.getBlockState(top.above()).isAir() || rng.nextInt(4) == 0) continue;
+                put(level, top, paving[rng.nextInt(paving.length)].defaultBlockState());
+            }
+        }
+        List<String> names = new ArrayList<>();
+        if (home != null && home.clutter != null) for (String id : home.clutter) {
+            if (id != null && id.startsWith("nightblock:") && Props.ALL.containsKey(id.substring(11))) names.add(id.substring(11));
+        }
+        if (names.isEmpty()) names.addAll(List.of(Props.ROAD));
+        Collections.shuffle(names, rng);
+        names.remove("road_lamp");
+        names.add(0, "road_lamp");
+        int n = Math.min(names.size(), 3 + sh.columns() / 18);
+        for (int i = 0, placed = 0; i < spots.size() && placed < n; ) {
+            BlockPos at = spots.get(i);
+            long key = ((long) (at.getX() - c.getX()) << 32) ^ ((at.getZ() - c.getZ()) & 0xffffffffL);
+            if (road.contains(key)) {
+                i++;
+                continue;
+            }
+            spots.remove(i);
+            BlockState st = Props.state(names.get(placed % names.size()), Direction.NORTH);
+            if (st != null) put(level, at, Props.dress(st, rng));
+            placed++;
         }
     }
 

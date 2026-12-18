@@ -45,8 +45,9 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Graveyard props: headstones, crosses, an obelisk, urns, statues, bones, lanterns, briars and the like (PropList,
- * drawn by tools/make_props.py). They stand about the Cemetery as decoration. Break one and it is gone for good - it
+ * Props (PropList, drawn by tools/make_props.py). Graveyard props - headstones, crosses, an obelisk, urns, statues,
+ * bones, lanterns, briars - stand about the Cemetery; the Old Road's - milestones, signposts, carts, crates, a well, a
+ * stone knight - stand beside its roads and on the home islands. All of them are decoration. Break one and it is gone for good - it
  * never drops itself - but there may be a little something under it, or somebody.
  */
 final class Props {
@@ -55,6 +56,13 @@ final class Props {
     static final Map<String, RegistryObject<Block>> ALL = new LinkedHashMap<>();
     private static final Random RNG = new Random();
     static final String TAG = "nightblock_prop";
+    /** The wooden ones (and the cloth ones): they sound like wood. */
+    private static final java.util.Set<String> SOFT = java.util.Set.of("briar", "coffin", "raven_post", "signpost", "broken_cart", "cart_wheel",
+            "crates", "grain_sacks", "hitching_post", "toll_barrier", "inn_sign", "travelers_pack", "broken_fence", "weapon_rack");
+    /** The Old Road's props (0.27.0), for the home islands' "roadside" decoration. */
+    static final String[] ROAD = {"milestone", "signpost", "wayshrine", "broken_cart", "cart_wheel", "road_lamp", "crates", "grain_sacks",
+            "old_well", "hitching_post", "toll_barrier", "inn_sign", "travelers_pack", "campfire_ring", "fallen_column", "knight_statue",
+            "stone_bench", "cairn", "broken_fence", "weapon_rack"};
 
     static void register() {
         for (Object[] row : PropList.ALL) {
@@ -62,7 +70,7 @@ final class Props {
             int light = (Integer) row[1];
             float[] box = new float[6];
             for (int i = 0; i < 6; i++) box[i] = (Float) row[2 + i];
-            boolean soft = name.equals("briar") || name.equals("coffin") || name.equals("raven_post");
+            boolean soft = SOFT.contains(name);
             RegistryObject<Block> b = ModContent.BLOCKS.register(name, () -> new PropBlock(BlockBehaviour.Properties.of()
                     .mapColor(soft ? MapColor.WOOD : MapColor.STONE).strength(1.2F, 3.0F).sound(soft ? SoundType.WOOD : SoundType.STONE)
                     .noOcclusion().noLootTable().lightLevel(s -> light).pushReaction(PushReaction.DESTROY), box));

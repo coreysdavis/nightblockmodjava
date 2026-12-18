@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/campfire_ring"}, "facing=east": {"model": "nightblock:block/campfire_ring", "y": 90}, "facing=south": {"model": "nightblock:block/campfire_ring", "y": 180}, "facing=west": {"model": "nightblock:block/campfire_ring", "y": 270}}}

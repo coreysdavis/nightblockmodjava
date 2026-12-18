@@ -254,6 +254,19 @@ final class Defaults {
     /** Sets what makes a design one of several: its pool, its outline and its decoration. */
     // ---------------------------------------------------------------- zones
 
+    /**
+     * What stands beside the Old Road (0.27.0): its props (Props.ROAD), milestones and lamps twice as often, with ferns
+     * and long grass between them so that the verge is not crowded.
+     */
+    static final List<String> OLD_ROAD_CLUTTER = List.of("nightblock:milestone", "nightblock:milestone", "nightblock:signpost",
+            "nightblock:wayshrine", "nightblock:broken_cart", "nightblock:cart_wheel", "nightblock:road_lamp", "nightblock:road_lamp",
+            "nightblock:crates", "nightblock:grain_sacks", "nightblock:old_well", "nightblock:hitching_post", "nightblock:toll_barrier",
+            "nightblock:inn_sign", "nightblock:travelers_pack", "nightblock:campfire_ring", "nightblock:fallen_column",
+            "nightblock:knight_statue", "nightblock:stone_bench", "nightblock:cairn", "nightblock:cairn", "nightblock:broken_fence",
+            "nightblock:broken_fence", "nightblock:weapon_rack",
+            "minecraft:fern", "minecraft:fern", "minecraft:fern", "minecraft:fern", "minecraft:grass", "minecraft:grass", "minecraft:grass",
+            "minecraft:grass", "minecraft:fern", "minecraft:mossy_cobblestone_wall", "minecraft:grass");
+
     /** The zone around the home block (the Old Road, with the Tollkeep), and the Cemetery behind its gates. */
     static List<NbConfig.ZoneDef> zones() {
         List<NbConfig.ZoneDef> l = new ArrayList<>();
@@ -267,6 +280,7 @@ final class Defaults {
         z.verge.addAll(List.of("minecraft:grass_block", "minecraft:grass_block", "minecraft:moss_block", "minecraft:coarse_dirt",
                 "minecraft:podzol", "minecraft:rooted_dirt"));
         z.rock.addAll(List.of("minecraft:stone", "minecraft:stone", "minecraft:cobblestone", "minecraft:andesite", "minecraft:tuff", "minecraft:deepslate"));
+        z.clutter.addAll(OLD_ROAD_CLUTTER);
         NbConfig.StructureDef st = new NbConfig.StructureDef();
         st.name = "The Tollkeep";
         st.desc = "A ruined keep where the old road once paid its toll. They say the toll was never taken away.";
@@ -779,11 +793,13 @@ final class Defaults {
         d.chestLoot.add(loot("minecraft:golden_apple", 2, 2, 1));
         d.chestLoot.add(loot("minecraft:experience_bottle", 8, 8, 1));
         l.add(d);
+        // 0.27.0: every home island has the Old Road's look - a worn stretch of the road across it, and its props beside it.
+        for (NbConfig.IslandDef i : l) i.decor.add("roadside");
         return l;
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 11;
+    static final int CONFIG_VERSION = 12;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 5;

@@ -30,6 +30,7 @@ public class Nightblock {
             ClientFx.init();
             Gloom.init();
             Colossus.init();
+            Banner.init();
             bus.addListener(ClientModels::layers);
             bus.addListener(ClientModels::renderers);
             if (DebugBot.enabled()) {

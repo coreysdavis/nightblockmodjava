@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/milestone"}, "facing=east": {"model": "nightblock:block/milestone", "y": 90}, "facing=south": {"model": "nightblock:block/milestone", "y": 180}, "facing=west": {"model": "nightblock:block/milestone", "y": 270}}}

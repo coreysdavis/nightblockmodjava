@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/signpost"}, "facing=east": {"model": "nightblock:block/signpost", "y": 90}, "facing=south": {"model": "nightblock:block/signpost", "y": 180}, "facing=west": {"model": "nightblock:block/signpost", "y": 270}}}

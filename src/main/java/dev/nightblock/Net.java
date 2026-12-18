@@ -18,7 +18,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "5";
+    private static final String VERSION = "6";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -43,7 +43,18 @@ public final class Net {
     /** Server -> client: the Coil shows itself. kind 0 arches, 1 passing below, 2 the head; where round the sky (degrees); how long (ticks). */
     public record Sighting(int kind, float azimuth, int seed, int ticks) {}
 
+    /** Server -> client: you have walked into a place. kind is ZoneBanner.ZONE or STRUCTURE. */
+    public record Place(int kind, String name) {}
+
     static void register() {
+        CHANNEL.registerMessage(7, Place.class, (m, b) -> {
+            b.writeByte(m.kind());
+            b.writeUtf(m.name(), 128);
+        }, b -> new Place(b.readByte(), b.readUtf(128)), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> Banner.show(m.kind(), m.name())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
         CHANNEL.registerMessage(6, Sighting.class, (m, b) -> {
             b.writeByte(m.kind());
             b.writeFloat(m.azimuth());
@@ -97,6 +108,11 @@ public final class Net {
             });
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    static void sendBanner(ServerPlayer p, int kind, String name) {
+        if (name.length() > 120) name = name.substring(0, 120);
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Place(kind, name));
     }
 
     static void sendSighting(ServerPlayer p, int kind, float azimuth, int seed, int ticks) {
