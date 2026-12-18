@@ -59,13 +59,25 @@ public final class NbConfig {
         public List<IslandDef> rooms = new ArrayList<>();
         /** Its structure, or null for none. */
         public StructureDef structure;
+        /**
+         * A second structure, or null for none: it may drift in on a quiet night once the zone is finished (all its
+         * islands here, its first structure cleared). Its "afterNight" is not used.
+         */
+        public StructureDef second;
     }
 
     /** A zone's structure: a building with a hidden vault. Whoever clears the vault's guardian wins a key for the team. */
     public static class StructureDef {
         public String name = "";
         public String desc = "";
-        /** The building: "keep" (a ruined toll keep: curtain wall, tower, vault under the tower floor). */
+        /**
+         * The building. All have the same vault underneath; they differ in how the way down is found:
+         * "keep" (curtain wall and tower: dig through the cracked brick in the tower floor),
+         * "chapel" (ring the bell in the belfry and a slab in the chapel floor opens),
+         * "glasshouse" (the way down is an open hole under the big azalea),
+         * "foundry" (throw three levers - in the yard, in the hall, on the roof - and an iron plate drops out of the floor).
+         * Its walls are built of the zone's paving.
+         */
         public String kind = "keep";
         /** Arrives once this many nights have been survived (in zones behind a gate: counted from the night the gate opened). */
         public int afterNight = 5;
@@ -74,14 +86,16 @@ public final class NbConfig {
         public String guardianName = "The Tollkeeper";
         public double guardianHealth = 60;
         public double guardianHealthPerNight = 6;
-        /** Monsters that turn up in the yard when the guardian wakes; one more of the first kind every so many nights (0: never). */
+        /** Monsters that turn up in the yard when the guardian wakes; one more of the first kind every so many nights (0: never), four more at most. */
         public List<String> guards = new ArrayList<>();
         public int guardExtraNights = 3;
         /** The chest on the tower's ground floor, and the chest in the vault. */
         public List<Loot> chestLoot = new ArrayList<>();
         public List<Loot> vaultLoot = new ArrayList<>();
-        /** Clearing it gives the team a key. */
+        /** Clearing it gives the team a key - while a locked zone is left for it; after that, settings "keyStars" stars each instead. */
         public boolean key = true;
+        /** Stars for every player when it is cleared. */
+        public int stars = 3;
         /** It has a source block in its yard: a block that grows back like the home block, but only ever as the first phase's blocks. */
         public boolean sourceBlock = true;
     }
@@ -252,8 +266,15 @@ public final class NbConfig {
         public int maxGates = 3;
         /** Grid: source blocks (in structures and at the entrance of each zone behind a gate) that grow back like the home block, first phase only. */
         public boolean sourceBlocks = true;
-        /** Grid: a second right-click within this many ticks is needed to spend a key on a gate. */
-        public int gateConfirmTicks = 120;
+        /** Grid: in a zone behind a gate, this share of the monsters sent at a player there are that zone's own (mobs.json "zone"). */
+        public double zoneMonsterShare = 0.5;
+        /**
+         * Grid: on a night when nothing else arrives, every so-manieth night brings a bonus to a finished zone instead of
+         * a piece of road: one of the islands this run did not pick, or the zone's second structure. 0: never.
+         */
+        public int bonusNights = 2;
+        /** Grid: stars for every player when a structure that would give a key is cleared with no locked zone left. */
+        public int keyStars = 5;
         public int islandFirstDistance = 14;
         public int islandDistanceStep = 4;
         /** A few small rocks on the way to each island. */
@@ -556,6 +577,11 @@ public final class NbConfig {
         public String ability = "";
         /** Only spawns on pack nights, and pack nights spawn nothing else. */
         public boolean pack = false;
+        /**
+         * A zone's name from zones.json ("the Cemetery"): this monster only comes for players who are in that zone, and
+         * there it takes a share of the night's monsters (settings "zoneMonsterShare"). Empty: it comes anywhere.
+         */
+        public String zone = "";
     }
 
     public static class WeaponDef {
@@ -751,6 +777,28 @@ public final class NbConfig {
                 islands = Defaults.islands();
                 write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
                 Nightblock.LOG.info("Nightblock: islands.json updated to the 0.16.0 defaults (old file saved as islands-before-0.16.json)");
+            }
+            if (settings.configVersion < 9) {
+                // 0.23.0: two more zones, a structure for the Cemetery, second structures. What the file has is kept.
+                boolean changed = false;
+                for (ZoneDef d : Defaults.zones()) {
+                    ZoneDef same = null;
+                    for (ZoneDef u : zones) if (u != null && d.name.equalsIgnoreCase(u.name)) same = u;
+                    if (same == null) {
+                        zones.add(d);
+                        changed = true;
+                        continue;
+                    }
+                    if (same.structure == null && d.structure != null) {
+                        same.structure = d.structure;
+                        changed = true;
+                    }
+                    if (same.second == null && d.second != null) {
+                        same.second = d.second;
+                        changed = true;
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);

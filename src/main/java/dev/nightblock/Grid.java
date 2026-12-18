@@ -160,6 +160,34 @@ final class Grid {
         ends.sort((a, b) -> Double.compare(score.get(a), score.get(b)));
     }
 
+    /**
+     * How much room every part of the map has left to grow: for each zone, the roads (and sides of the home block)
+     * pointing at free cells; for each locked gate, the free cells next to the cell kept behind it.
+     */
+    private static Map<String, Integer> room(GameState gs) {
+        Map<String, Integer> out = new java.util.HashMap<>();
+        for (Tile t : gs.tiles) {
+            if (!out.containsKey(t.in)) out.put(t.in, ends(gs, t.in, true, t.in.isEmpty()).size());
+            if (!locked(t)) continue;
+            int cx = t.cx + DX[t.gate], cz = t.cz + DZ[t.gate], lv = exitLevel(t, t.gate), n = 0;
+            for (int d = 0; d < 4; d++) if (d != opp(t.gate) && free(gs, cx + DX[d], cz + DZ[d], lv)) n++;
+            out.put("gate " + t.cx + "," + t.cz + "," + t.level, n);
+        }
+        return out;
+    }
+
+    /**
+     * True when what was just added to the map took the last way out from some other part of it (or from its own
+     * zone): a zone with no road pointing at a free cell can never get another island, and so never its key.
+     */
+    private static boolean starves(Map<String, Integer> before, GameState gs) {
+        Map<String, Integer> now = room(gs);
+        for (Map.Entry<String, Integer> e : before.entrySet()) {
+            if (e.getValue() > 0 && now.getOrDefault(e.getKey(), 0) == 0) return true;
+        }
+        return false;
+    }
+
     private static int lockedGates(GameState gs) {
         int n = 0;
         for (Tile t : gs.tiles) if (locked(t)) n++;
@@ -167,7 +195,7 @@ final class Grid {
     }
 
     /** The zones behind gates that no key has opened yet, in zones.json order. */
-    private static List<String> lockedZones(GameState gs) {
+    static List<String> lockedZones(GameState gs) {
         List<String> out = new ArrayList<>();
         for (int i = 1; i < NbConfig.zones.size(); i++) {
             ZoneDef z = NbConfig.zones.get(i);
@@ -224,16 +252,47 @@ final class Grid {
 
         // Every zone that a key has opened gets something each night until it is finished.
         boolean elsewhere = false;
-        List<String> finished = new ArrayList<>(List.of(""));
+        List<String> finished = new ArrayList<>();
+        if (homeFinished(gs, plan, start)) finished.add("");
         for (int i = 1; i < NbConfig.zones.size(); i++) {
             ZoneDef z = NbConfig.zones.get(i);
             Integer since = gs.zoneOpened.get(z.name);
             if (since == null) continue;
-            if (zoneNight(level, gs, z, gs.round - since)) elsewhere = true;
-            else finished.add(z.name);
+            int r = zoneNight(level, gs, z, gs.round - since);
+            if (r == 1) elsewhere = true;
+            else if (r == 0) finished.add(z.name);
         }
-        // Nothing came anywhere: a piece of road, in the home zone or a finished one.
-        if (!came && !elsewhere) road(level, gs, finished.get(rng(level, gs).nextInt(finished.size())), 1, null, true);
+        if (came || elsewhere) return;
+        // A quiet night. Now and then a bonus for a finished zone: an island this run did not pick, or a second
+        // structure. Otherwise a piece of road, in the home zone or a finished one.
+        Random rng = rng(level, gs);
+        int every = NbConfig.settings.bonusNights;
+        if (!finished.isEmpty() && every > 0 && gs.round % every == 0 && bonus(level, gs, finished.get(rng.nextInt(finished.size())), plan, rng)) return;
+        if (!finished.contains("")) finished.add("");
+        road(level, gs, finished.get(rng.nextInt(finished.size())), 1, null, true);
+    }
+
+    /** The zone round the home block is finished when every island of this run is here and its structure is cleared. */
+    private static boolean homeFinished(GameState gs, IslandPlan plan, ZoneDef start) {
+        for (IslandDef d : plan.order) if (!Islands.has(gs, d.name)) return false;
+        for (IslandDef d : NbConfig.islands) if (d != null && d.name != null && !IslandPlan.pooled(d) && !Islands.has(gs, d.name)) return false;
+        if (start == null || start.structure == null || start.structure.name == null || start.structure.name.isEmpty()) return true;
+        GameState.Structure st = Structures.byName(gs, start.structure.name);
+        return st != null && st.state == 2;
+    }
+
+    /** Something extra for a finished zone: its second structure, or one of the island designs this run left out. */
+    private static boolean bonus(ServerLevel level, GameState gs, String zone, IslandPlan plan, Random rng) {
+        ZoneDef z = NbConfig.zone(zone);
+        StructureDef second = z == null ? null : z.second;
+        boolean canSecond = second != null && second.name != null && !second.name.isEmpty() && Structures.byName(gs, second.name) == null;
+        List<IslandDef> spare = new ArrayList<>();
+        for (IslandDef d : NbConfig.islands) {
+            if (d != null && d.name != null && IslandPlan.pooled(d) && !plan.order.contains(d) && !Islands.has(gs, d.name)) spare.add(d);
+        }
+        if (canSecond && (spare.isEmpty() || rng.nextBoolean()) && structure(level, gs, zone, second)) return true;
+        if (spare.isEmpty()) return false;
+        return room(level, gs, zone, plan.dressed(spare.get(rng.nextInt(spare.size()))), -1, false);
     }
 
     private static IslandDef nextRoom(GameState gs, ZoneDef z) {
@@ -243,15 +302,19 @@ final class Grid {
 
     /**
      * One night in a zone behind a gate, "nights" nights after it was opened: its structure when that is due, else an
-     * island and a piece of road by turns. False once it is finished: every island here and its structure cleared.
+     * island and a piece of road by turns. 1: something came. 0: the zone is finished (every island here, its
+     * structure cleared). 2: nothing came, and it is waiting for the players to clear its structure.
      */
-    private static boolean zoneNight(ServerLevel level, GameState gs, ZoneDef z, int nights) {
-        if (structureDue(level, gs, z.name, z, nights)) return true;
+    private static int zoneNight(ServerLevel level, GameState gs, ZoneDef z, int nights) {
+        if (structureDue(level, gs, z.name, z, nights)) return 1;
         IslandDef next = nextRoom(gs, z);
-        GameState.Structure st = z.structure == null ? null : Structures.byName(gs, z.structure.name);
-        if (next == null && (z.structure == null || (st != null && st.state == 2))) return false;
-        if (next != null && nights % 2 == 1) return room(level, gs, z.name, next, -1, false);
-        return road(level, gs, z.name, 1, null, true) != null;
+        boolean has = z.structure != null && z.structure.name != null && !z.structure.name.isEmpty();
+        GameState.Structure st = has ? Structures.byName(gs, z.structure.name) : null;
+        if (next == null) {
+            if (!has || (st != null && st.state == 2)) return 0;
+            if (st != null) return 2;
+        } else if (nights % 2 == 1) return room(level, gs, z.name, next, -1, false) ? 1 : 2;
+        return road(level, gs, z.name, 1, null, true) != null ? 1 : 2;
     }
 
     private static boolean structureDue(ServerLevel level, GameState gs, String zone, ZoneDef z, int nights) {
@@ -289,7 +352,21 @@ final class Grid {
             if (i > 0 && !gs.zoneOpened.containsKey(z.name)) continue;
             if (z.structure != null && Structures.byName(gs, z.structure.name) == null) return structure(level, gs, i == 0 ? "" : z.name, z.structure);
         }
+        for (int i = 0; i < NbConfig.zones.size(); i++) {
+            ZoneDef z = NbConfig.zones.get(i);
+            if (i > 0 && !gs.zoneOpened.containsKey(z.name)) continue;
+            if (z.second != null && Structures.byName(gs, z.second.name) == null) return structure(level, gs, i == 0 ? "" : z.name, z.second);
+        }
         return false;
+    }
+
+    /** For /nb debug bonus: what a quiet night may bring a finished zone, now, in the home zone or an open one. */
+    static boolean forceBonus(ServerLevel level, GameState gs) {
+        home(gs);
+        Random rng = rng(level, gs);
+        List<String> open = new ArrayList<>(List.of(""));
+        for (int i = 1; i < NbConfig.zones.size(); i++) if (gs.zoneOpened.containsKey(NbConfig.zones.get(i).name)) open.add(NbConfig.zones.get(i).name);
+        return bonus(level, gs, open.get(rng.nextInt(open.size())), Islands.plan(level, gs), rng);
     }
 
     /** For /nb debug zone: something arrives in every open zone behind a gate: its next island, or a piece of road. */
@@ -335,14 +412,9 @@ final class Grid {
             }
         }
         nearestFirst(gs, zone, ends, rng);
+        Map<String, Integer> before = room(gs);
+        boolean waits = false;
         for (End e : ends) {
-            // The end of the road it hangs off (or the home block), and its centre: one gap past that end, so the
-            // bridge is the same length for a small island as for a wide one - but never past the middle of its cell.
-            BlockPos from = besideHome ? gs.origin
-                    : centre(gs, e.from.cx, e.from.cz, exitLevel(e.from, e.side)).offset(DX[e.side] * arm(), 0, DZ[e.side] * arm());
-            int out = Math.min(besideHome ? cell : cell - arm(), Islands.reachOf(level, gs, d) + gap() + 1);
-            BlockPos base = new BlockPos(from.getX() + DX[e.side] * out, centre(gs, e.cx, e.cz, e.level).getY(), from.getZ() + DZ[e.side] * out);
-            if (!Islands.spawnAt(level, gs, d, index, base, from)) continue;
             Tile t = new Tile();
             t.kind = "room";
             t.cx = e.cx;
@@ -352,9 +424,27 @@ final class Grid {
             t.island = d.name;
             t.in = zone;
             gs.tiles.add(t);
+            // Not where it would take the last way out, its own zone's or another's.
+            if (starves(before, gs)) {
+                gs.tiles.remove(t);
+                waits = true;
+                continue;
+            }
+            // The end of the road it hangs off (or the home block), and its centre: one gap past that end, so the
+            // bridge is the same length for a small island as for a wide one - but never past the middle of its cell.
+            BlockPos from = besideHome ? gs.origin
+                    : centre(gs, e.from.cx, e.from.cz, exitLevel(e.from, e.side)).offset(DX[e.side] * arm(), 0, DZ[e.side] * arm());
+            int out = Math.min(besideHome ? cell : cell - arm(), Islands.reachOf(level, gs, d) + gap() + 1);
+            BlockPos base = new BlockPos(from.getX() + DX[e.side] * out, centre(gs, e.cx, e.cz, e.level).getY(), from.getZ() + DZ[e.side] * out);
+            if (!Islands.spawnAt(level, gs, d, index, base, from)) {
+                gs.tiles.remove(t);
+                continue;
+            }
             gs.setDirty();
             return true;
         }
+        // It waits for more road: the piece that came with it tonight (if one did) is tonight's arrival.
+        if (waits || ends.isEmpty()) return junction != null;
         // Every way is built over: it comes the old way, off on its own.
         Nightblock.LOG.warn("Nightblock: no free cell on the grid for {}; it drifts in on its own", d.name);
         Islands.spawn(level, gs, d, index);
@@ -370,12 +460,12 @@ final class Grid {
             ends = ends(gs, zone, true, false);
         }
         nearestFirst(gs, zone, ends, rng);
+        Map<String, Integer> before = room(gs);
         for (End e : ends) {
             if (at(gs, e.cx, e.cz, e.level + 1) != null || reserved(gs, e.cx, e.cz, e.level + 1)) continue;
             BlockPos c = centre(gs, e.cx, e.cz, e.level);
             if (!Structures.clear(level, c)) continue;
             int side = opp(e.side);
-            Structures.build(level, gs, sd, zone, c, side, rng);
             Tile t = new Tile();
             t.kind = "structure";
             t.cx = e.cx;
@@ -385,6 +475,11 @@ final class Grid {
             t.island = sd.name;
             t.in = zone;
             gs.tiles.add(t);
+            if (starves(before, gs)) {
+                gs.tiles.remove(t);
+                continue;
+            }
+            Structures.build(level, gs, sd, zone, c, side, rng);
             gs.setDirty();
             Game.broadcast(level, sd.name + " has drifted in, " + where(gs, c, e.level) + ". " + sd.desc, ChatFormatting.GOLD);
             return true;
@@ -416,7 +511,16 @@ final class Grid {
         boolean gatesLeft = !lockedZones.isEmpty() && lockedGates(gs) < s.maxGates;
         // While there is a zone to unlock there is always a gate to it somewhere: with none, this piece carries one.
         boolean first = gatesLeft && lockedGates(gs) == 0;
+        // A locked zone with no gate to it yet makes gates likelier: a key should have a choice of gates.
+        boolean ungated = false;
+        for (String z : lockedZones) {
+            boolean any = false;
+            for (Tile o : gs.tiles) if (locked(o) && o.zone.equalsIgnoreCase(z)) any = true;
+            ungated |= !any;
+        }
+        double gateChance = ungated ? Math.max(s.gateChance, 0.5) : s.gateChance;
 
+        Map<String, Integer> before = room(gs);
         List<String> kinds = new ArrayList<>();
         if (kind != null) kinds.add(kind);
         else {
@@ -439,7 +543,7 @@ final class Grid {
                     if (t == null) continue;
                     t.in = zone;
                     gs.tiles.add(t);
-                    boolean wantGate = gatesLeft && !t.kind.equals("stairs") && (pass == 0 || (!first && kind == null && rng.nextDouble() < s.gateChance));
+                    boolean wantGate = gatesLeft && !t.kind.equals("stairs") && (pass == 0 || (!first && kind == null && rng.nextDouble() < gateChance));
                     if (wantGate) {
                         gate(gs, t, opp(e.side), first, lockedZones, rng);
                         if (t.gate >= 0 && ends(gs, zone, true, false).size() < want) {
@@ -447,7 +551,7 @@ final class Grid {
                             t.zone = "";
                         }
                     }
-                    if (ends(gs, zone, true, false).size() < want || (pass == 0 && t.gate < 0)) {
+                    if (ends(gs, zone, true, false).size() < want || (pass == 0 && t.gate < 0) || starves(before, gs)) {
                         gs.tiles.remove(t);
                         continue;
                     }
@@ -458,8 +562,64 @@ final class Grid {
                 }
             }
         }
+        if (kind == null) {
+            Tile far = leap(level, gs, zone, before, rng, announce);
+            if (far != null) return far;
+        }
         Nightblock.LOG.warn("Nightblock: nowhere on the grid for another piece of road in zone '{}' ({} tiles)", zone, gs.tiles.size());
         return null;
+    }
+
+    /**
+     * A zone that is hemmed in on every side: its next junction comes down in the nearest open space instead, not
+     * next to anything. A longer bridge, but the zone goes on (and so does the way to its key).
+     */
+    private static Tile leap(ServerLevel level, GameState gs, String zone, Map<String, Integer> before, Random rng, boolean announce) {
+        List<Tile> own = new ArrayList<>();
+        for (Tile t : gs.tiles) if (t.in.equals(zone)) own.add(t);
+        if (own.isEmpty()) return null;
+        int[] h = heart(gs, zone);
+        Tile best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (int cx = h[0] - 7; cx <= h[0] + 7; cx++) for (int cz = h[1] - 7; cz <= h[1] + 7; cz++) {
+            int lv = h[2];
+            if (!free(gs, cx, cz, lv)) continue;
+            Tile near = null;
+            int dist = Integer.MAX_VALUE;
+            for (Tile t : own) {
+                int d = Math.abs(t.cx - cx) + Math.abs(t.cz - cz) + 2 * Math.abs(t.level - lv);
+                if (d < dist) {
+                    dist = d;
+                    near = t;
+                }
+            }
+            double score = dist + rng.nextDouble() * 0.5;
+            if (near == null || score >= bestScore) continue;
+            int dx = cx - near.cx, dz = cz - near.cz;
+            int side = Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? 1 : 3) : (dz > 0 ? 2 : 0);
+            for (String k : new String[]{"cross", "tee"}) {
+                Tile t = shape(gs, new End(near, side, cx, cz, lv), k, rng);
+                if (t == null) continue;
+                t.in = zone;
+                gs.tiles.add(t);
+                boolean ok = ends(gs, zone, true, false).size() >= 2 && !starves(before, gs);
+                gs.tiles.remove(t);
+                if (ok) {
+                    best = t;
+                    bestScore = score;
+                    break;
+                }
+            }
+        }
+        if (best == null) return null;
+        gs.tiles.add(best);
+        gs.setDirty();
+        build(level, gs, best, rng);
+        if (announce) {
+            announce(level, gs, best, false);
+            Game.broadcast(level, "It came down further out than the rest: there was no room nearer. A longer bridge this time.", ChatFormatting.AQUA);
+        }
+        return best;
     }
 
     /** The tile of that kind that would sit at this end, turned so that as many of its arms as possible point at free cells. */
@@ -516,8 +676,35 @@ final class Grid {
         }
         if (arms.isEmpty()) return;
         t.gate = arms.get(rng.nextInt(arms.size()));
-        // More gates to the first place than to the others: whichever of them is opened, the rest of its gates go quiet.
-        t.zone = first || rng.nextInt(2) == 0 ? zones.get(0) : zones.get(rng.nextInt(zones.size()));
+        // To the locked zone with the fewest gates so far (the first in zones.json when they are level): with a key in
+        // hand there is a choice of where to go.
+        String to = zones.get(0);
+        int fewest = Integer.MAX_VALUE;
+        for (String z : zones) {
+            int n = 0;
+            for (Tile o : gs.tiles) if (o != t && locked(o) && o.zone.equalsIgnoreCase(z)) n++;
+            if (n < fewest) {
+                fewest = n;
+                to = z;
+            }
+        }
+        t.zone = to;
+    }
+
+    /** The zone a place is in: that of the nearest piece of the map. "" for the zone round the home block, or far from everything. */
+    static String zoneAt(GameState gs, double x, double z) {
+        if (!gs.grid || gs.tiles.isEmpty()) return "";
+        double cell = cell(), fx = (x - gs.origin.getX()) / cell, fz = (z - gs.origin.getZ()) / cell;
+        Tile best = null;
+        double near = 2.25; // a cell and a half
+        for (Tile t : gs.tiles) {
+            double d = (t.cx - fx) * (t.cx - fx) + (t.cz - fz) * (t.cz - fz);
+            if (d < near) {
+                near = d;
+                best = t;
+            }
+        }
+        return best == null ? "" : best.in;
     }
 
     // ---------------------------------------------------------------- building

@@ -116,6 +116,8 @@ public class GameState extends SavedData {
         /** 0: its vault has not been found. 1: its guardian is out. 2: cleared. */
         public int state;
         public transient long wokeAt, hintAt;
+        /** The foundry's levers: how many were down at the last look. */
+        public transient int progress;
     }
 
     public final java.util.List<Structure> structures = new java.util.ArrayList<>();

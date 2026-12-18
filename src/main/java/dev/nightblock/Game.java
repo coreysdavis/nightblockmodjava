@@ -873,18 +873,29 @@ public final class Game {
         }
     }
 
-    private static MobEntry chooseEntry(int night, boolean boss, int specialsAlive) {
+    /** zone: the zone the monster is being sent into ("" for the one round the home block). */
+    private static MobEntry chooseEntry(int night, boolean boss, int specialsAlive, String zone) {
         int maxSpecials = 1 + night / 4;
         boolean pack = !boss && isPackNight(night);
         List<MobEntry> commons = new ArrayList<>();
         List<MobEntry> specials = new ArrayList<>();
+        List<MobEntry> zoneCommons = new ArrayList<>();
+        List<MobEntry> zoneSpecials = new ArrayList<>();
         for (MobEntry e : NbConfig.mobs) {
             if (e == null || e.boss != boss || e.weight <= 0 || night < e.minRound || (e.maxRound > 0 && night > e.maxRound)) continue;
             if (e.pack != pack) continue;
             if (e.special && specialsAlive >= maxSpecials) continue;
+            boolean zoned = e.zone != null && !e.zone.isEmpty();
+            if (zoned && !e.zone.equalsIgnoreCase(zone)) continue;
             ResourceLocation rl = ResourceLocation.tryParse(e.entity == null ? "" : e.entity);
             if (rl == null || !ForgeRegistries.ENTITY_TYPES.containsKey(rl)) continue;
-            (e.special && !boss ? specials : commons).add(e);
+            if (zoned) (e.special && !boss ? zoneSpecials : zoneCommons).add(e);
+            else (e.special && !boss ? specials : commons).add(e);
+        }
+        // In a zone behind a gate, a share of what comes is that zone's own.
+        if (!zoneCommons.isEmpty() && (commons.isEmpty() || RNG.nextDouble() < NbConfig.settings.zoneMonsterShare)) {
+            commons = zoneCommons;
+            specials = zoneSpecials;
         }
         // First decide "special or common", then pick within that group, so a long roster of specials
         // (other mods can add hundreds) does not push the ordinary monsters out of the night.
@@ -912,7 +923,10 @@ public final class Game {
         int night = gs.round + 1;
         int specials = 0;
         for (Mob m : waveMobs(level)) if (m.getPersistentData().getBoolean(SPECIAL)) specials++;
-        return spawnEntry(level, gs, targets, chooseEntry(night, boss, specials), boss);
+        if (targets.isEmpty()) return false;
+        // Who it is sent at is settled first: what comes depends on where they are.
+        ServerPlayer anchor = targets.get(RNG.nextInt(targets.size()));
+        return spawnEntry(level, gs, targets, chooseEntry(night, boss, specials, Grid.zoneAt(gs, anchor.getX(), anchor.getZ())), boss, anchor);
     }
 
     /** The mob entry with this name, for /nb spawn. */
@@ -924,6 +938,10 @@ public final class Game {
     }
 
     static boolean spawnEntry(ServerLevel level, GameState gs, List<ServerPlayer> targets, MobEntry e, boolean boss) {
+        return spawnEntry(level, gs, targets, e, boss, null);
+    }
+
+    static boolean spawnEntry(ServerLevel level, GameState gs, List<ServerPlayer> targets, MobEntry e, boolean boss, ServerPlayer near) {
         Settings s = NbConfig.settings;
         int night = gs.round + 1;
         if (e == null || targets.isEmpty()) return false;
@@ -934,7 +952,7 @@ public final class Game {
             if (ent != null) ent.discard();
             return false;
         }
-        ServerPlayer anchor = targets.get(RNG.nextInt(targets.size()));
+        ServerPlayer anchor = near != null ? near : targets.get(RNG.nextInt(targets.size()));
         BlockPos pos = findSpawn(level, gs, targets, anchor);
         mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, RNG.nextFloat() * 360F, 0);
         // Zombies get fixed group data so one never arrives as a surprise baby riding a chicken.

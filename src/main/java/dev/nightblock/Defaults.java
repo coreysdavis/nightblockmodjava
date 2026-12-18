@@ -284,6 +284,15 @@ final class Defaults {
         st.vaultLoot.add(loot("minecraft:golden_apple", 2, 3, 1));
         st.vaultLoot.add(loot("minecraft:iron_chestplate", 1, 1, 1));
         z.structure = st;
+        st = structure("The Wayside Chapel", "A chapel beside the old road, its bell long silent.", "chapel", 0,
+                "nightblock:wailer", "The Bellringer", 130, 8, "minecraft:skeleton", "minecraft:skeleton", "minecraft:husk");
+        st.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
+        st.chestLoot.add(loot("minecraft:candle", 4, 6, 1));
+        st.vaultLoot.add(loot("minecraft:emerald", 55, 70, 1));
+        st.vaultLoot.add(loot("minecraft:diamond", 4, 5, 1));
+        st.vaultLoot.add(loot("minecraft:golden_apple", 3, 4, 1));
+        st.vaultLoot.add(loot("minecraft:shield", 1, 1, 1));
+        z.second = st;
         l.add(z);
 
         z = new NbConfig.ZoneDef();
@@ -338,8 +347,173 @@ final class Defaults {
         d.chestLoot.add(loot("minecraft:iron_shovel", 1, 1, 1));
         d.chestLoot.add(loot("minecraft:lantern", 2, 3, 1));
         z.rooms.add(d);
+        st = structure("The Hollow Chapel", "A chapel with no congregation. Its bell has not rung since the last of them was buried.", "chapel", 4,
+                "nightblock:gravecaller", "The Sexton", 90, 6, "minecraft:skeleton", "minecraft:skeleton", "minecraft:stray");
+        st.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
+        st.chestLoot.add(loot("minecraft:candle", 6, 8, 1));
+        st.chestLoot.add(loot("minecraft:bread", 4, 6, 1));
+        st.vaultLoot.add(loot("minecraft:emerald", 50, 65, 1));
+        st.vaultLoot.add(loot("minecraft:diamond", 4, 5, 1));
+        st.vaultLoot.add(loot("minecraft:golden_apple", 3, 3, 1));
+        st.vaultLoot.add(loot("minecraft:totem_of_undying", 1, 1, 1));
+        z.structure = st;
+        st = structure("The Warden's Keep", "The keep of whoever once watched over the graves. Someone still does.", "keep", 0,
+                "nightblock:brute", "The Grave Warden", 140, 8, "minecraft:skeleton", "minecraft:skeleton", "minecraft:stray");
+        st.chestLoot.add(loot("minecraft:emerald", 14, 20, 1));
+        st.chestLoot.add(loot("minecraft:arrow", 16, 24, 1));
+        st.vaultLoot.add(loot("minecraft:emerald", 60, 80, 1));
+        st.vaultLoot.add(loot("minecraft:diamond", 5, 6, 1));
+        st.vaultLoot.add(loot("minecraft:golden_apple", 3, 4, 1));
+        st.vaultLoot.add(loot("minecraft:diamond_helmet", 1, 1, 1));
+        z.second = st;
+        l.add(z);
+
+        // ------------------------------------------------------------ the Sunken Garden
+        z = new NbConfig.ZoneDef();
+        z.name = "the Sunken Garden";
+        z.road = "garden walk";
+        z.paving.addAll(List.of("minecraft:mossy_stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:stone_bricks",
+                "minecraft:mossy_cobblestone", "minecraft:mossy_cobblestone", "minecraft:mud_bricks", "minecraft:mud_bricks", "minecraft:prismarine_bricks"));
+        z.verge.addAll(List.of("minecraft:moss_block", "minecraft:moss_block", "minecraft:moss_block", "minecraft:grass_block", "minecraft:grass_block",
+                "minecraft:mud", "minecraft:rooted_dirt", "minecraft:clay"));
+        z.rock.addAll(List.of("minecraft:stone", "minecraft:mossy_cobblestone", "minecraft:clay", "minecraft:packed_mud", "minecraft:tuff", "minecraft:prismarine"));
+        z.stairs = "minecraft:mossy_stone_brick_stairs";
+        z.post = "minecraft:mossy_stone_brick_wall";
+        z.lamp = "minecraft:lantern";
+        z.clutter.addAll(List.of("minecraft:azalea", "minecraft:flowering_azalea", "minecraft:fern", "minecraft:fern", "minecraft:blue_orchid",
+                "minecraft:allium", "minecraft:moss_carpet", "minecraft:mossy_stone_brick_wall"));
+        z.ragged = 0.36;
+
+        d = look(island("The Lily Stall", "A stall under a striped awning, knee-deep in flowers.", 1, 22, 1, 4,
+                "minecraft:moss_block", "minecraft:mud", "minecraft:lime_wool", "minecraft:azalea_tree"), "", "rugged", "flowers", "bushes", "pond", "lanterns", "roots");
+        d.shop.add(sale("Moss Blocks", "Thirty-two blocks of moss: soft, cheap, good for bridges.", "minecraft:moss_block", 32, 4, 1));
+        d.shop.add(sale("Scaffolding", "Sixteen. Climb it, build out from it, knock it all down at once.", "minecraft:scaffolding", 16, 6, 1));
+        d.shop.add(sale("Glow Berries", "Twelve. Food, and a light where you plant them.", "minecraft:glow_berries", 12, 4, 1));
+        d.shop.add(sale("Bone Meal", "Sixteen handfuls, to make things grow.", "minecraft:bone_meal", 16, 4, 1));
+        d.shop.add(sale("Saplings", "Four oak saplings for a wood of your own.", "minecraft:oak_sapling", 4, 5, 1));
+        d.shop.add(sale("Water Bucket", "A pond wherever you want one.", "minecraft:water_bucket", 1, 8, 1));
+        d.shop.add(potion("Regeneration Potion", "Heals you slowly for a while.", "minecraft:potion", "minecraft:regeneration", 12));
+        d.shop.add(sale("Enchanted Golden Apple", "The best thing there is to eat.", "minecraft:enchanted_golden_apple", 1, 80, 1));
+        d.chestLoot.add(loot("minecraft:emerald", 14, 20, 1));
+        d.chestLoot.add(loot("minecraft:glow_berries", 6, 8, 1));
+        z.rooms.add(d);
+
+        d = look(island("The Mire", "A bog with something lying in it. Clear it out for its treasure.", 1, 24, 0, 4,
+                "minecraft:mud", "minecraft:packed_mud", "minecraft:white_wool", ""), "", "crescent", "pond", "bushes", "bones", "roots");
+        d.stall = false;
+        for (String id : new String[]{"minecraft:drowned", "minecraft:drowned", "minecraft:drowned", "minecraft:husk"}) d.guards.add(id);
+        d.guardExtraNights = 3;
+        d.chestLoot.add(loot("minecraft:emerald", 40, 55, 1));
+        d.chestLoot.add(loot("minecraft:diamond", 2, 3, 1));
+        d.chestLoot.add(loot("minecraft:trident", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:golden_carrot", 6, 8, 1));
+        z.rooms.add(d);
+
+        d = look(island("Beekeeper's Knoll", "Bees, flowers, and clay under the moss.", 1, 26, 2, 5,
+                "minecraft:grass_block", "minecraft:clay", "minecraft:yellow_wool", "minecraft:azalea_tree"), "", "tiered", "flowers", "bushes", "hay", "lanterns", "roots");
+        d.stall = false;
+        d.animals.add("minecraft:bee");
+        d.animals.add("minecraft:bee");
+        for (String ore : new String[]{"minecraft:clay", "minecraft:clay", "minecraft:moss_block", "minecraft:iron_ore", "minecraft:coal_ore", "minecraft:lapis_ore"}) d.ores.add(ore);
+        d.chestLoot.add(loot("minecraft:emerald", 16, 24, 1));
+        d.chestLoot.add(loot("minecraft:honey_bottle", 3, 4, 1));
+        d.chestLoot.add(loot("minecraft:shears", 1, 1, 1));
+        z.rooms.add(d);
+
+        st = structure("The Overgrown Glasshouse", "A glasshouse nobody has tended for a hundred years. Something in it is still growing.", "glasshouse", 4,
+                "nightblock:rotgut", "The Old Gardener", 110, 7, "minecraft:drowned", "minecraft:drowned", "minecraft:husk");
+        st.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
+        st.chestLoot.add(loot("minecraft:golden_carrot", 6, 8, 1));
+        st.chestLoot.add(loot("minecraft:bone_meal", 10, 16, 1));
+        st.vaultLoot.add(loot("minecraft:emerald", 60, 75, 1));
+        st.vaultLoot.add(loot("minecraft:diamond", 5, 6, 1));
+        st.vaultLoot.add(loot("minecraft:enchanted_golden_apple", 1, 1, 1));
+        st.vaultLoot.add(loot("minecraft:diamond_leggings", 1, 1, 1));
+        z.structure = st;
+        l.add(z);
+
+        // ------------------------------------------------------------ the Foundry
+        z = new NbConfig.ZoneDef();
+        z.name = "the Foundry";
+        z.road = "foundry gantry";
+        z.paving.addAll(List.of("minecraft:polished_blackstone_bricks", "minecraft:polished_blackstone_bricks", "minecraft:polished_blackstone_bricks",
+                "minecraft:cracked_polished_blackstone_bricks", "minecraft:blackstone", "minecraft:blackstone", "minecraft:deepslate_tiles",
+                "minecraft:smooth_basalt", "minecraft:waxed_exposed_cut_copper"));
+        z.verge.addAll(List.of("minecraft:basalt", "minecraft:smooth_basalt", "minecraft:smooth_basalt", "minecraft:coarse_dirt", "minecraft:tuff",
+                "minecraft:blackstone", "minecraft:blackstone", "minecraft:gilded_blackstone"));
+        z.rock.addAll(List.of("minecraft:blackstone", "minecraft:blackstone", "minecraft:basalt", "minecraft:deepslate", "minecraft:tuff", "minecraft:smooth_basalt"));
+        z.stairs = "minecraft:polished_blackstone_brick_stairs";
+        z.post = "minecraft:polished_blackstone_brick_wall";
+        z.lamp = "minecraft:lantern";
+        z.clutter.addAll(List.of("minecraft:chain", "minecraft:chain", "minecraft:cauldron", "minecraft:polished_blackstone_wall",
+                "minecraft:lightning_rod", "minecraft:iron_bars"));
+        z.ragged = 0.16;
+
+        d = look(island("The Tinker's Stall", "Iron, tools and things that keep monsters out.", 1, 22, 1, 4,
+                "minecraft:smooth_basalt", "minecraft:blackstone", "minecraft:orange_wool", ""), "", "round", "barrels", "lanterns", "torches");
+        d.coreBlock = "minecraft:deepslate";
+        d.shop.add(sale("Blackstone Bricks", "Thirty-two bricks, as hard to claw through as anything.", "minecraft:polished_blackstone_bricks", 32, 6, 1));
+        d.shop.add(sale("Iron Ingots", "Eight ingots.", "minecraft:iron_ingot", 8, 10, 1));
+        d.shop.add(sale("Iron Door", "A door monsters cannot open, and a button for it.", "minecraft:iron_door", 1, 6, 1));
+        d.shop.add(sale("Buttons", "Four stone buttons.", "minecraft:stone_button", 4, 2, 1));
+        d.shop.add(sale("Shield", "Hold it up and most things bounce off.", "minecraft:shield", 1, 12, 1));
+        d.shop.add(sale("Crossbow", "Slow to load, hits hard.", "minecraft:crossbow", 1, 15, 1));
+        d.shop.add(sale("Arrows", "Thirty-two arrows.", "minecraft:arrow", 32, 8, 1));
+        d.shop.add(sale("Diamond Pickaxe", "Mines anything, fast.", "minecraft:diamond_pickaxe", 1, 35, 1));
+        d.chestLoot.add(loot("minecraft:emerald", 14, 20, 1));
+        d.chestLoot.add(loot("minecraft:iron_ingot", 4, 6, 1));
+        z.rooms.add(d);
+
+        d = look(island("The Slag Heap", "A heap of clinker with something asleep in the warm. Clear it out for its treasure.", 1, 24, 0, 4,
+                "minecraft:smooth_basalt", "minecraft:blackstone", "minecraft:white_wool", ""), "", "crescent", "ruins", "barrels", "torches", "dripstone");
+        d.stall = false;
+        d.coreBlock = "minecraft:deepslate";
+        for (String id : new String[]{"minecraft:husk", "minecraft:husk", "minecraft:husk", "minecraft:vindicator"}) d.guards.add(id);
+        d.guardExtraNights = 3;
+        d.chestLoot.add(loot("minecraft:emerald", 45, 60, 1));
+        d.chestLoot.add(loot("minecraft:diamond", 3, 4, 1));
+        d.chestLoot.add(loot("minecraft:iron_block", 2, 3, 1));
+        d.chestLoot.add(loot("minecraft:golden_apple", 2, 2, 1));
+        z.rooms.add(d);
+
+        d = look(island("The Ore Tip", "Where the carts were emptied. There is still ore in it.", 1, 26, 2, 5,
+                "minecraft:coarse_dirt", "minecraft:tuff", "minecraft:gray_wool", ""), "", "long", "barrels", "lanterns", "ruins");
+        d.stall = false;
+        d.coreBlock = "minecraft:deepslate";
+        for (String ore : new String[]{"minecraft:deepslate_iron_ore", "minecraft:deepslate_iron_ore", "minecraft:deepslate_coal_ore", "minecraft:deepslate_copper_ore",
+                "minecraft:deepslate_gold_ore", "minecraft:deepslate_redstone_ore", "minecraft:deepslate_diamond_ore"}) d.ores.add(ore);
+        d.chestLoot.add(loot("minecraft:emerald", 18, 26, 1));
+        d.chestLoot.add(loot("minecraft:iron_pickaxe", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:coal", 12, 16, 1));
+        z.rooms.add(d);
+
+        st = structure("The Great Furnace", "The furnace that fed the whole foundry. It is cold, but not empty.", "foundry", 4,
+                "nightblock:juggernaut", "The Furnace Master", 130, 8, "minecraft:husk", "minecraft:husk", "minecraft:vindicator");
+        st.chestLoot.add(loot("minecraft:emerald", 14, 20, 1));
+        st.chestLoot.add(loot("minecraft:iron_ingot", 8, 12, 1));
+        st.chestLoot.add(loot("minecraft:coal", 12, 16, 1));
+        st.vaultLoot.add(loot("minecraft:emerald", 70, 90, 1));
+        st.vaultLoot.add(loot("minecraft:diamond", 6, 8, 1));
+        st.vaultLoot.add(loot("minecraft:golden_apple", 4, 4, 1));
+        st.vaultLoot.add(loot("minecraft:diamond_chestplate", 1, 1, 1));
+        z.structure = st;
         l.add(z);
         return l;
+    }
+
+    private static NbConfig.StructureDef structure(String name, String desc, String kind, int afterNight, String guardian, String guardianName,
+                                                   double health, double healthPerNight, String... guards) {
+        NbConfig.StructureDef st = new NbConfig.StructureDef();
+        st.name = name;
+        st.desc = desc;
+        st.kind = kind;
+        st.afterNight = afterNight;
+        st.guardian = guardian;
+        st.guardianName = guardianName;
+        st.guardianHealth = health;
+        st.guardianHealthPerNight = healthPerNight;
+        st.guards.addAll(List.of(guards));
+        return st;
     }
 
     private static NbConfig.IslandDef look(NbConfig.IslandDef d, String pool, String shape, String... decor) {
@@ -565,10 +739,10 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 8;
+    static final int CONFIG_VERSION = 9;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
-    static final int MOBS_VERSION = 4;
+    static final int MOBS_VERSION = 5;
 
     static List<MobEntry> mobs() {
         List<MobEntry> l = new ArrayList<>();
@@ -611,7 +785,31 @@ final class Defaults {
         king.ability = "caller";
         king.nbt = "{HandItems:[{id:\"minecraft:netherite_hoe\",Count:1b},{}]}";
         l.add(king);
+
+        // Monsters of the zones behind the gates: they only come for players who are there.
+        l.add(zoned(mob("minecraft:skeleton", "Bonewalker", 14, 1, 1.0, 1.0, 1.0, 1, false, false), "the Cemetery",
+                "{HandItems:[{id:\"minecraft:stone_sword\",Count:1b},{}]}"));
+        l.add(zoned(mob("nightblock:risen", "Risen", 12, 1, 1.0, 1.0, 1.0, 1, false, false), "the Cemetery", ""));
+        l.add(zoned(mob("minecraft:stray", "Shroud", 5, 3, 1.0, 0.8, 1.0, 2, true, false), "the Cemetery", ""));
+        l.add(zoned(mob("minecraft:drowned", "Bog Walker", 14, 1, 1.2, 1.0, 1.0, 1, false, false), "the Sunken Garden", "{HandItems:[{},{}]}"));
+        l.add(zoned(mob("minecraft:zombie", "Mossback", 6, 3, 1.8, 1.0, 0.85, 3, true, false), "the Sunken Garden",
+                "{ArmorItems:[{},{},{id:\"minecraft:leather_chestplate\",Count:1b,tag:{display:{color:5013401}}},{id:\"minecraft:moss_block\",Count:1b}]}"));
+        MobEntry sprout = zoned(mob("minecraft:zombie", "Sproutling", 8, 2, 0.5, 0.7, 1.05, 1, false, false), "the Sunken Garden",
+                "{ArmorItems:[{},{},{},{id:\"minecraft:flowering_azalea\",Count:1b}]}");
+        sprout.baby = true;
+        l.add(sprout);
+        l.add(zoned(mob("minecraft:husk", "Stoker", 14, 1, 1.4, 1.0, 1.0, 1, false, false), "the Foundry",
+                "{HandItems:[{id:\"minecraft:iron_shovel\",Count:1b},{}],ArmorItems:[{},{},{id:\"minecraft:chainmail_chestplate\",Count:1b},{}]}"));
+        l.add(zoned(mob("minecraft:zombie", "Ironclad", 6, 3, 1.6, 1.1, 0.85, 4, true, false), "the Foundry",
+                "{ArmorItems:[{id:\"minecraft:iron_boots\",Count:1b},{id:\"minecraft:iron_leggings\",Count:1b},{id:\"minecraft:iron_chestplate\",Count:1b},{id:\"minecraft:iron_helmet\",Count:1b}]}"));
+        l.add(zoned(mob("minecraft:pillager", "Riveter", 5, 4, 1.0, 0.8, 1.0, 3, true, false), "the Foundry", ""));
         return l;
+    }
+
+    private static MobEntry zoned(MobEntry m, String zone, String nbt) {
+        m.zone = zone;
+        m.nbt = nbt;
+        return m;
     }
 
     private static MobEntry mob(String entity, String name, int weight, int minRound, double hp, double dmg,

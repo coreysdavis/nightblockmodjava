@@ -24,13 +24,21 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BellAttachType;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -40,9 +48,16 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * A zone's structure: a building that takes a whole cell of the map and hides a vault. The first is the Tollkeep: a
- * ruined curtain wall round a yard, a two-storey tower, and under the tower floor a vault nobody can see from above.
- * Whoever digs into the vault wakes its guardian; when the guardian and its guards are gone, the team has a key.
+ * A zone's structure: a building that takes a whole cell of the map and hides a vault. Whoever gets into the vault
+ * wakes its guardian; when the guardian and its guards are gone, the team has a key (or, with no gate left, stars).
+ *
+ * Every kind stands on the same foundation with the same vault under its main building, and a ladder from the vault up
+ * to a hatch in the floor. They differ in what stands on top and in how the hatch is found:
+ *   keep        a ruined curtain wall and a tower; the hatch is a cracked brick to dig through
+ *   chapel      a chapel with a belfry beside it; ringing the bell opens the hatch
+ *   glasshouse  a broken glasshouse full of plants; the hatch is an open hole under the big azalea
+ *   foundry     a furnace hall with a chimney; three levers (yard, hall, roof) open the hatch
+ * Digging into the vault always works too: nothing here is protected.
  *
  * Also here: source blocks (they grow back like the home block, first phase only), one in each structure's yard and
  * one at the entrance of every zone behind a gate, so that building blocks can be had far from home.
@@ -59,14 +74,31 @@ final class Structures {
     static final int HALF = 8;
     private static final Direction[] DIR = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
 
-    private static final Block[] WALL = {Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS,
+    private static final Block[] STONE = {Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS,
             Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.COBBLESTONE};
+    /** The walls of the structure being built: the paving of its zone. */
+    private static Block[] WALL = STONE;
+    /** Where the guards turn up, in the yard in front of the main building: clear in every kind. */
+    private static final int[][] YARD = {{5, 0}, {4, 2}, {4, -2}, {6, -2}, {6, 2}, {7, 0}, {3, -6}, {3, 0}};
     private static final Block[] VAULT = {Blocks.DEEPSLATE_BRICKS, Blocks.DEEPSLATE_BRICKS, Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS,
             Blocks.DEEPSLATE_TILES};
 
     static StructureDef def(String name) {
-        for (ZoneDef z : NbConfig.zones) if (z != null && z.structure != null && name.equals(z.structure.name)) return z.structure;
+        for (ZoneDef z : NbConfig.zones) {
+            if (z == null) continue;
+            if (z.structure != null && name.equals(z.structure.name)) return z.structure;
+            if (z.second != null && name.equals(z.second.name)) return z.second;
+        }
         return null;
+    }
+
+    private static String kind(StructureDef sd) {
+        String k = sd == null || sd.kind == null ? "" : sd.kind.toLowerCase(java.util.Locale.ROOT);
+        return k.equals("chapel") || k.equals("glasshouse") || k.equals("foundry") ? k : "keep";
+    }
+
+    private static String kind(Structure s) {
+        return kind(def(s.name));
     }
 
     static Structure byName(GameState gs, String name) {
@@ -103,7 +135,31 @@ final class Structures {
         Block[] paving = blocks(z == null ? null : z.paving, new Block[]{Blocks.STONE_BRICKS});
         Block[] verge = blocks(z == null ? null : z.verge, new Block[]{Blocks.GRASS_BLOCK});
         Block[] rock = blocks(z == null ? null : z.rock, new Block[]{Blocks.STONE});
-        keep(level, c, side, paving, verge, rock, rng);
+        WALL = blocks(z == null ? null : z.paving, STONE);
+        String kind = kind(sd);
+        switch (kind) {
+            case "chapel" -> {
+                foundation(level, c, side, paving, verge, rock, 2, 3, Blocks.POLISHED_ANDESITE, rng);
+                vault(level, c, side, rng);
+                chapel(level, c, side, rng);
+            }
+            case "glasshouse" -> {
+                foundation(level, c, side, paving, verge, rock, 2, 4, Blocks.MOSS_BLOCK, rng);
+                vault(level, c, side, rng);
+                glasshouse(level, c, side, rng);
+            }
+            case "foundry" -> {
+                foundation(level, c, side, paving, verge, rock, 2, 4, Blocks.SMOOTH_STONE, rng);
+                vault(level, c, side, rng);
+                foundry(level, c, side, rng);
+            }
+            default -> {
+                foundation(level, c, side, paving, verge, rock, 0, 3, Blocks.STONE_BRICKS, rng);
+                vault(level, c, side, rng);
+                keep(level, c, side, rng);
+            }
+        }
+        weeds(level, c, side, rng);
 
         chest(level, at(c, side, -1, -2, 1), sd.chestLoot);
         chest(level, at(c, side, -6, 0, -3), sd.vaultLoot);
@@ -115,7 +171,7 @@ final class Structures {
         s.side = side;
         gs.structures.add(s);
         if (sd.sourceBlock && NbConfig.settings.sourceBlocks) source(level, gs, at(c, side, 4, -5, 1));
-        label(level, at(c, side, -3, 0, 14), sd.name, ChatFormatting.GOLD, true, LABEL_TAG);
+        label(level, at(c, side, -3, 0, kind.equals("keep") ? 14 : 11), sd.name, ChatFormatting.GOLD, true, LABEL_TAG);
         gs.setDirty();
         level.playSound(null, c, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 3.0F, 0.4F);
         level.sendParticles(ParticleTypes.CLOUD, c.getX() + 0.5, c.getY() + 2, c.getZ() + 0.5, 160, HALF, 2, HALF, 0.02);
@@ -135,22 +191,35 @@ final class Structures {
         return from[rng.nextInt(from.length)];
     }
 
-    private static void keep(ServerLevel level, BlockPos c, int side, Block[] paving, Block[] verge, Block[] rock, Random rng) {
-        // The foundation: deep under the tower and the vault, thinner and ragged towards the rim.
+    private static void put(ServerLevel level, BlockPos c, int side, int a, int b, int h, Block blk) {
+        level.setBlock(at(c, side, a, b, h), blk.defaultBlockState(), 2);
+    }
+
+    private static void put(ServerLevel level, BlockPos c, int side, int a, int b, int h, BlockState st) {
+        level.setBlock(at(c, side, a, b, h), st, 2);
+    }
+
+    /**
+     * The ground every kind stands on: deep under the main building and the vault, thinner and ragged towards the rim.
+     * The main building covers a from -6 to a1 and b from -bw to bw, and has that floor.
+     */
+    private static void foundation(ServerLevel level, BlockPos c, int side, Block[] paving, Block[] verge, Block[] rock, int a1, int bw, Block floor, Random rng) {
         for (int a = -HALF; a <= HALF; a++) for (int b = -HALF; b <= HALF; b++) {
             boolean rim = Math.abs(a) == HALF || Math.abs(b) == HALF;
             boolean deep = a >= -7 && a <= 2 && Math.abs(b) <= 4;
-            boolean tower = a >= -6 && a <= 0 && Math.abs(b) <= 3;
+            boolean inside = a >= -6 && a <= a1 && Math.abs(b) <= bw;
             int depth = deep ? 6 : rim ? 2 + rng.nextInt(2) : 3 + rng.nextInt(3);
             for (int layer = 0; layer < depth; layer++) {
-                Block blk = layer == 0 ? (tower ? Blocks.STONE_BRICKS : rng.nextInt(4) == 0 ? pick(verge, rng) : pick(paving, rng))
+                Block blk = layer == 0 ? (inside ? floor : rng.nextInt(4) == 0 ? pick(verge, rng) : pick(paving, rng))
                         : layer == 1 && !deep && rng.nextInt(3) == 0 ? Blocks.DIRT : pick(rock, rng);
                 level.setBlock(at(c, side, a, b, -layer), blk.defaultBlockState(), 2);
             }
             if (!deep && rng.nextInt(10) == 0) level.setBlock(at(c, side, a, b, -depth), Blocks.HANGING_ROOTS.defaultBlockState(), 2);
         }
+    }
 
-        // The vault: a lined room under the tower and the yard in front of it. Its ceiling is the floor above.
+    /** The vault: a lined room under the main building. Its ceiling is the floor above; a ladder climbs to the hatch at (-3, 2). */
+    private static void vault(ServerLevel level, BlockPos c, int side, Random rng) {
         for (int a = -7; a <= 2; a++) for (int b = -4; b <= 4; b++) {
             boolean shell = a == -7 || a == 2 || Math.abs(b) == 4;
             level.setBlock(at(c, side, a, b, -4), (shell ? pick(VAULT, rng) : Blocks.DEEPSLATE_TILES).defaultBlockState(), 2);
@@ -158,7 +227,6 @@ final class Structures {
                 level.setBlock(at(c, side, a, b, h), shell ? pick(VAULT, rng).defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
             }
         }
-        // The way out: a pillar with a ladder, right under the weak spot in the tower floor.
         Direction left = side % 2 == 0 ? Direction.WEST : Direction.NORTH;
         for (int h = -3; h <= -1; h++) {
             level.setBlock(at(c, side, -3, 3, h), Blocks.POLISHED_DEEPSLATE.defaultBlockState(), 2);
@@ -170,7 +238,37 @@ final class Structures {
         for (int[] p : new int[][]{{-5, -3}, {0, 3}, {1, -1}}) level.setBlock(at(c, side, p[0], p[1], -1), Blocks.COBWEB.defaultBlockState(), 2);
         level.setBlock(at(c, side, -5, 1, -3), Blocks.RAW_GOLD_BLOCK.defaultBlockState(), 2);
         level.setBlock(at(c, side, -6, -1, -3), Blocks.RAW_GOLD_BLOCK.defaultBlockState(), 2);
+    }
 
+    /** Grass and ferns wherever the ground is green. */
+    private static void weeds(ServerLevel level, BlockPos c, int side, Random rng) {
+        for (int i = 0; i < 14; i++) {
+            BlockPos p = at(c, side, -7 + rng.nextInt(15), -7 + rng.nextInt(15), 1);
+            BlockState below = level.getBlockState(p.below());
+            if (level.getBlockState(p).isAir() && (below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.MOSS_BLOCK) || below.is(Blocks.PODZOL))) {
+                level.setBlock(p, (rng.nextInt(3) == 0 ? Blocks.FERN : Blocks.GRASS).defaultBlockState(), 2);
+            }
+        }
+    }
+
+    /** A low wall or hedge round the yard, with posts and lamps at the corners and beside the way in. */
+    private static void fence(ServerLevel level, BlockPos c, int side, Block[] of, Block lamp, double gaps, Random rng) {
+        for (int a = -HALF; a <= HALF; a++) for (int b = -HALF; b <= HALF; b++) {
+            if (Math.abs(a) != HALF && Math.abs(b) != HALF) continue;
+            boolean post = (Math.abs(a) == HALF && Math.abs(b) == HALF) || (a == HALF && Math.abs(b) == 2);
+            if (a == HALF && Math.abs(b) <= 1) continue;
+            if (post) {
+                for (int h = 1; h <= 2; h++) put(level, c, side, a, b, h, pick(WALL, rng));
+                BlockState l = lamp.defaultBlockState();
+                put(level, c, side, a, b, 3, l.hasProperty(LanternBlock.HANGING) ? l.setValue(LanternBlock.HANGING, false) : l);
+            } else if (rng.nextDouble() >= gaps) {
+                BlockState st = pick(of, rng).defaultBlockState();
+                put(level, c, side, a, b, 1, st.hasProperty(LeavesBlock.PERSISTENT) ? st.setValue(LeavesBlock.PERSISTENT, true) : st);
+            }
+        }
+    }
+
+    private static void keep(ServerLevel level, BlockPos c, int side, Random rng) {
         // The curtain wall: battlements, a gateway in front, corner posts with lanterns, and stretches that have fallen.
         int breachSide = 1 + rng.nextInt(3), breachAt = -4 + rng.nextInt(9);
         for (int a = -HALF; a <= HALF; a++) for (int b = -HALF; b <= HALF; b++) {
@@ -230,12 +328,188 @@ final class Structures {
         level.setBlock(at(c, side, 3, 6, 1), Blocks.BARREL.defaultBlockState(), 2);
         level.setBlock(at(c, side, -7, 6, 1), Blocks.COBWEB.defaultBlockState(), 2);
         level.setBlock(at(c, side, -7, -6, 1), Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 2);
-        for (int i = 0; i < 14; i++) {
-            BlockPos p = at(c, side, -7 + rng.nextInt(15), -7 + rng.nextInt(15), 1);
-            BlockState below = level.getBlockState(p.below());
-            if (level.getBlockState(p).isAir() && (below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.MOSS_BLOCK) || below.is(Blocks.PODZOL))) {
-                level.setBlock(p, (rng.nextInt(3) == 0 ? Blocks.FERN : Blocks.GRASS).defaultBlockState(), 2);
+    }
+
+    /** A chapel with a pitched roof, a carved slab in its floor, and beside it a belfry with a ladder up to the bell. */
+    private static void chapel(ServerLevel level, BlockPos c, int side, Random rng) {
+        fence(level, c, side, WALL, Blocks.SOUL_LANTERN, 0.3, rng);
+        Block roof = Blocks.DARK_OAK_PLANKS;
+        for (int a = -6; a <= 2; a++) for (int b = -3; b <= 3; b++) {
+            boolean wall = a == -6 || a == 2 || Math.abs(b) == 3;
+            int top = 6 + (3 - Math.abs(b));
+            for (int h = 1; h <= 9; h++) {
+                Block blk = Blocks.AIR;
+                if (h == top) blk = wall || b == 0 || rng.nextInt(8) != 0 ? roof : Blocks.AIR;
+                else if (wall && h < top) blk = pick(WALL, rng);
+                put(level, c, side, a, b, h, blk);
             }
+        }
+        for (int h = 1; h <= 2; h++) put(level, c, side, 2, 0, h, Blocks.AIR);
+        for (int[] w : new int[][]{{-4, -3}, {-4, 3}, {-1, -3}, {-1, 3}}) for (int h = 2; h <= 3; h++) put(level, c, side, w[0], w[1], h, Blocks.PURPLE_STAINED_GLASS);
+        put(level, c, side, 2, 0, 5, Blocks.MAGENTA_STAINED_GLASS);
+        for (int h = 4; h <= 6; h++) put(level, c, side, -6, 0, h, Blocks.MAGENTA_STAINED_GLASS);
+        // The altar, the benches, a lamp from the ridge.
+        put(level, c, side, -5, 0, 1, Blocks.CHISELED_DEEPSLATE);
+        put(level, c, side, -5, 0, 2, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true));
+        for (int a = -2; a <= 0; a += 2) for (int b : new int[]{-2, -1, 1, 2}) put(level, c, side, a, b, 1, Blocks.SPRUCE_SLAB);
+        put(level, c, side, -2, 0, 8, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        put(level, c, side, -5, -2, 1, Blocks.COBWEB);
+        put(level, c, side, 1, 2, 5, Blocks.COBWEB);
+        // The hatch: a carved slab that no pick has marked.
+        put(level, c, side, -3, 2, 0, Blocks.CHISELED_STONE_BRICKS);
+
+        // The belfry: a ladder inside, open at the top, the bell under its cap.
+        for (int a = 4; a <= 6; a++) for (int b = 4; b <= 6; b++) {
+            boolean middle = a == 5 && b == 5, corner = a != 5 && b != 5;
+            for (int h = 1; h <= 12; h++) {
+                Block blk = Blocks.AIR;
+                if (h == 12) blk = Blocks.DARK_OAK_PLANKS;
+                else if (!middle && (h <= 9 || corner)) blk = pick(WALL, rng);
+                put(level, c, side, a, b, h, blk);
+            }
+        }
+        for (int h = 1; h <= 2; h++) put(level, c, side, 5, 4, h, Blocks.AIR);
+        for (int h = 1; h <= 9; h++) put(level, c, side, 5, 5, h, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, DIR[side]));
+        put(level, c, side, 5, 5, 11, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING));
+
+        // Headstones in the yard.
+        Block[] stones = {Blocks.MOSSY_STONE_BRICK_WALL, Blocks.STONE_BRICK_WALL, Blocks.COBBLED_DEEPSLATE_WALL};
+        for (int[] g : new int[][]{{6, -7}, {-7, -6}, {-7, 6}, {0, -6}, {-3, -6}, {0, 6}, {-3, 6}}) {
+            put(level, c, side, g[0], g[1], 1, pick(stones, rng));
+        }
+    }
+
+    /** A glasshouse gone wild: broken panes, a tree through the roof, a pond in the yard, and one azalea far too big. */
+    private static void glasshouse(ServerLevel level, BlockPos c, int side, Random rng) {
+        fence(level, c, side, new Block[]{Blocks.AZALEA_LEAVES, Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES, Blocks.OAK_LEAVES}, Blocks.LANTERN, 0.2, rng);
+        for (int a = -6; a <= 2; a++) for (int b = -4; b <= 4; b++) {
+            boolean wall = a == -6 || a == 2 || Math.abs(b) == 4;
+            boolean frame = (a == -6 || a == 2 || a == -2) && (Math.abs(b) == 4 || b == 0);
+            for (int h = 1; h <= 6; h++) {
+                Block blk = Blocks.AIR;
+                if (wall && (h == 1 || frame)) blk = pick(WALL, rng);
+                else if (wall && h <= 5) blk = rng.nextInt(6) == 0 ? Blocks.AIR : Blocks.GLASS;
+                else if (h == 6) blk = a == -2 || b == 0 || wall ? pick(WALL, rng) : rng.nextInt(4) == 0 ? Blocks.AIR : Blocks.GLASS;
+                put(level, c, side, a, b, h, blk);
+            }
+        }
+        for (int h = 1; h <= 2; h++) put(level, c, side, 2, 0, h, Blocks.AIR);
+        // A tree that has gone through the roof.
+        BlockState leaves = Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+        for (int h = 1; h <= 7; h++) put(level, c, side, 0, -2, h, Blocks.OAK_LOG);
+        for (int a = -2; a <= 2; a++) for (int b = -4; b <= 0; b++) for (int h = 7; h <= 9; h++) {
+            int d = Math.abs(a) + Math.abs(b + 2) + (h - 7);
+            if (d <= 3 && !(a == 0 && b == -2 && h == 7) && rng.nextInt(7) != 0) put(level, c, side, a, b, h, leaves);
+        }
+        // Beds of flowers, and the big azalea in the back corner, grown right over the hatch (which is an open hole).
+        Block[] flowers = {Blocks.BLUE_ORCHID, Blocks.ALLIUM, Blocks.AZURE_BLUET, Blocks.OXEYE_DAISY, Blocks.FERN, Blocks.AZALEA, Blocks.FLOWERING_AZALEA};
+        for (int i = 0; i < 16; i++) {
+            int a = -5 + rng.nextInt(7), b = -3 + rng.nextInt(7);
+            BlockPos p = at(c, side, a, b, 1);
+            if (level.getBlockState(p).isAir() && level.getBlockState(p.below()).is(Blocks.MOSS_BLOCK) && !(a >= -4 && a <= -2 && b >= 1)) {
+                level.setBlock(p, pick(flowers, rng).defaultBlockState(), 2);
+            }
+        }
+        BlockState azalea = Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+        put(level, c, side, -3, 2, 0, Blocks.AIR);
+        for (int a = -4; a <= -2; a++) for (int b = 1; b <= 3; b++) for (int h = 1; h <= 3; h++) {
+            if (h == 3 && (a != -3 || b != 2)) continue;
+            put(level, c, side, a, b, h, azalea);
+        }
+        put(level, c, side, -1, 1, 6, pick(WALL, rng));
+        put(level, c, side, -1, 1, 5, Blocks.SPORE_BLOSSOM);
+        put(level, c, side, -5, -3, 1, Blocks.COMPOSTER);
+        put(level, c, side, 1, 3, 1, Blocks.FLOWER_POT);
+        // A lily pond in the yard.
+        for (int a = 4; a <= 6; a++) for (int b = 3; b <= 6; b++) {
+            if ((a == 4 || a == 6) && (b == 3 || b == 6) && rng.nextBoolean()) continue;
+            put(level, c, side, a, b, 0, Blocks.WATER);
+            put(level, c, side, a, b, 1, rng.nextInt(3) == 0 ? Blocks.LILY_PAD : Blocks.AIR);
+        }
+    }
+
+    /** A furnace hall with a smoking chimney. Three levers wake the furnace: in the yard, in the hall, on the roof. */
+    private static void foundry(ServerLevel level, BlockPos c, int side, Random rng) {
+        fence(level, c, side, WALL, Blocks.LANTERN, 0.65, rng);
+        for (int a = -6; a <= 2; a++) for (int b = -4; b <= 4; b++) {
+            boolean wall = a == -6 || a == 2 || Math.abs(b) == 4;
+            for (int h = 1; h <= 7; h++) {
+                Block blk = Blocks.AIR;
+                if (h == 7) blk = Blocks.SMOOTH_BASALT;
+                else if (wall) blk = pick(WALL, rng);
+                put(level, c, side, a, b, h, blk);
+            }
+        }
+        // The way in: wide and tall, for carts that no longer come. Slits high in the side walls.
+        for (int b = -2; b <= 2; b++) for (int h = 1; h <= 4; h++) put(level, c, side, 2, b, h, Blocks.AIR);
+        for (int a = -3; a <= 0; a += 3) for (int b = -4; b <= 4; b += 8) put(level, c, side, a, b, 5, Blocks.AIR);
+        // The furnace along the back wall, still warm.
+        BlockState furnace = Blocks.BLAST_FURNACE.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, DIR[side]).setValue(BlockStateProperties.LIT, true);
+        for (int b = -1; b <= 1; b++) {
+            put(level, c, side, -5, b, 1, furnace);
+            put(level, c, side, -5, b, 2, Blocks.MAGMA_BLOCK);
+            put(level, c, side, -5, b, 3, pick(WALL, rng));
+        }
+        // The chimney in the back corner, with a signal fire on top.
+        for (int a = -6; a <= -5; a++) for (int b = -4; b <= -3; b++) for (int h = 1; h <= 11; h++) put(level, c, side, a, b, h, pick(WALL, rng));
+        put(level, c, side, -6, -4, 12, Blocks.HAY_BLOCK);
+        put(level, c, side, -6, -4, 13, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true).setValue(CampfireBlock.SIGNAL_FIRE, true));
+        // The hatch: an iron plate set in the floor.
+        put(level, c, side, -3, 2, 0, Blocks.IRON_BLOCK);
+        // A chain and a lamp from the roof, a ladder up through it.
+        put(level, c, side, -2, 0, 6, Blocks.CHAIN);
+        put(level, c, side, -2, 0, 5, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        for (int h = 1; h <= 7; h++) put(level, c, side, -5, 3, h, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, DIR[side]));
+        put(level, c, side, 1, 3, 1, Blocks.SMITHING_TABLE);
+        put(level, c, side, 0, 3, 1, Blocks.CAULDRON);
+        // The three levers.
+        BlockState lever = Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR);
+        put(level, c, side, 0, -3, 1, Blocks.BARREL);
+        put(level, c, side, 0, -3, 2, Blocks.BARREL);
+        put(level, c, side, 1, -2, 1, Blocks.BARREL);
+        for (int[] l : LEVERS) {
+            if (l[2] == 2) put(level, c, side, l[0], l[1], 1, pick(WALL, rng));
+            put(level, c, side, l[0], l[1], l[2], lever);
+        }
+        // Coal in the yard.
+        put(level, c, side, 6, -6, 1, Blocks.COAL_BLOCK);
+        put(level, c, side, 6, -7, 1, Blocks.COAL_BLOCK);
+        put(level, c, side, 7, -6, 1, Blocks.COAL_BLOCK);
+        put(level, c, side, 6, -6, 2, Blocks.COAL_BLOCK);
+        put(level, c, side, -7, 6, 1, Blocks.CAULDRON);
+    }
+
+    /** The foundry's levers: on a block in the yard, behind the barrels in the hall, on the roof. */
+    private static final int[][] LEVERS = {{5, 5, 2}, {1, -3, 1}, {1, 2, 8}};
+
+    private static int leversDown(ServerLevel level, Structure s) {
+        int n = 0;
+        for (int[] l : LEVERS) {
+            BlockState st = level.getBlockState(at(s, l[0], l[1], l[2]));
+            // A lever that has been knocked off counts as thrown: the furnace must never be impossible to wake.
+            if (!st.is(Blocks.LEVER) || st.getValue(LeverBlock.POWERED)) n++;
+        }
+        return n;
+    }
+
+    /** The hatch over the vault's ladder gives way. */
+    private static void openHatch(ServerLevel level, Structure s) {
+        BlockPos hatch = at(s, -3, 2, 0);
+        level.setBlock(hatch, Blocks.AIR.defaultBlockState(), 3);
+        level.playSound(null, hatch, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 2.0F, 0.5F);
+        level.playSound(null, hatch, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 2.0F, 0.5F);
+        level.sendParticles(ParticleTypes.POOF, hatch.getX() + 0.5, hatch.getY() + 1, hatch.getZ() + 0.5, 20, 0.4, 0.2, 0.4, 0.02);
+    }
+
+    /** A player right-clicked a block: the bell of a chapel whose vault is still shut opens it. */
+    static void use(ServerPlayer p, BlockPos pos) {
+        GameState gs = GameState.get(p.server);
+        if (gs.structures.isEmpty() || !p.serverLevel().getBlockState(pos).is(Blocks.BELL)) return;
+        for (Structure s : gs.structures) {
+            if (s.state != 0 || !kind(s).equals("chapel") || !at(s, 5, 5, 11).equals(pos)) continue;
+            openHatch(p.serverLevel(), s);
+            wake(p.serverLevel(), gs, s);
+            return;
         }
     }
 
@@ -290,8 +564,9 @@ final class Structures {
                 Math.max(p.getX(), q.getX()) + 1, q.getY() + 0.9, Math.max(p.getZ(), q.getZ()) + 1);
     }
 
-    private static AABB towerFloor(Structure s) {
-        BlockPos p = at(s, -5, -2, 1), q = at(s, -1, 2, 3);
+    private static AABB towerFloor(Structure s, String kind) {
+        boolean narrow = kind.equals("keep") || kind.equals("chapel");
+        BlockPos p = at(s, -5, narrow ? -2 : -3, 1), q = at(s, kind.equals("keep") ? -1 : 1, narrow ? 2 : 3, 3);
         return new AABB(Math.min(p.getX(), q.getX()), p.getY(), Math.min(p.getZ(), q.getZ()),
                 Math.max(p.getX(), q.getX()) + 1, q.getY() + 1, Math.max(p.getZ(), q.getZ()) + 1);
     }
@@ -306,19 +581,42 @@ final class Structures {
         for (Structure s : gs.structures) {
             if (!level.isPositionEntityTicking(s.center)) continue;
             if (s.state == 0) {
-                AABB vault = vault(s), floor = towerFloor(s);
+                String kind = kind(s);
+                AABB vault = vault(s), floor = towerFloor(s, kind);
+                String hint = switch (kind) {
+                    case "chapel" -> "The bell rope rotted away long ago. The bell still hangs in the belfry...";
+                    case "glasshouse" -> "A cold draught stirs the leaves of the big azalea...";
+                    case "foundry" -> "Three cold levers once woke this furnace: one in the yard, one in here, one on the roof...";
+                    default -> "The floor sounds hollow in one corner...";
+                };
                 boolean inside = false;
                 for (ServerPlayer p : level.players()) {
                     if (!p.isAlive() || p.isSpectator()) continue;
                     if (vault.contains(p.position())) inside = true;
                     else if (floor.contains(p.position()) && gt >= s.hintAt) {
-                        p.displayClientMessage(Component.literal("The floor sounds hollow in one corner...").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
+                        p.displayClientMessage(Component.literal(hint).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
                         s.hintAt = gt + 160;
                     }
                 }
                 if (gt % 40 == 0) {
-                    BlockPos weak = at(s, -3, 2, 1);
+                    BlockPos weak = at(s, -3, 2, kind.equals("glasshouse") ? 4 : 1);
                     level.sendParticles(ParticleTypes.SOUL, weak.getX() + 0.5, weak.getY() + 0.1, weak.getZ() + 0.5, 2, 0.2, 0.1, 0.2, 0.01);
+                }
+                if (kind.equals("foundry")) {
+                    int down = leversDown(level, s);
+                    if (down != s.progress) {
+                        s.progress = down;
+                        for (ServerPlayer p : level.players()) {
+                            if (p.blockPosition().distManhattan(s.center) > 40) continue;
+                            p.displayClientMessage(Component.literal(down >= LEVERS.length ? "The last lever drops." : "A lever clunks. " + down + " of " + LEVERS.length + ".")
+                                    .withStyle(ChatFormatting.GOLD), true);
+                        }
+                        level.playSound(null, s.center, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 1.0F, 0.6F);
+                    }
+                    if (down >= LEVERS.length) {
+                        openHatch(level, s);
+                        inside = true;
+                    }
                 }
                 if (inside) wake(level, gs, s);
             } else if (s.state == 1) {
@@ -341,11 +639,22 @@ final class Structures {
         mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360F, 0);
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null, null);
         mob.setPersistenceRequired();
+        sunproof(mob);
         mob.addTag(TAG);
         mob.getPersistentData().putString(OF, s.name);
         level.addFreshEntity(mob);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, 14, 0.3, 0.6, 0.3, 0.01);
         return mob;
+    }
+
+    /**
+     * Structures and nests are explored by day, and a guard that burns up in the sun is no guard: something small on
+     * its head keeps it from catching fire (and is not dropped).
+     */
+    static void sunproof(Mob mob) {
+        if (!mob.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty()) return;
+        mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(net.minecraft.world.item.Items.STONE_BUTTON));
+        mob.setDropChance(net.minecraft.world.entity.EquipmentSlot.HEAD, 0.0F);
     }
 
     private static void wake(ServerLevel level, GameState gs, Structure s) {
@@ -356,7 +665,8 @@ final class Structures {
         int n = 0;
         String who = "its guardian";
         if (sd != null) {
-            Mob boss = spawn(level, s, sd.guardian, at(s, 0, 0, -3));
+            // In the vault - but the furnace's master steps out of the furnace, into the hall: the vault is too low for a giant.
+            Mob boss = spawn(level, s, sd.guardian, kind(sd).equals("foundry") ? at(s, -3, 0, 1) : at(s, 0, 0, -3));
             if (boss != null) {
                 n++;
                 if (sd.guardianName != null && !sd.guardianName.isEmpty()) {
@@ -377,11 +687,11 @@ final class Structures {
             List<String> ids = new ArrayList<>();
             if (sd.guards != null) {
                 ids.addAll(sd.guards);
-                if (sd.guardExtraNights > 0 && !sd.guards.isEmpty()) for (int k = gs.round / sd.guardExtraNights; k > 0; k--) ids.add(sd.guards.get(0));
+                // More guards on later nights, but never a crowd: these are fought by day, with what the players have on them.
+                if (sd.guardExtraNights > 0 && !sd.guards.isEmpty()) for (int k = Math.min(4, gs.round / sd.guardExtraNights); k > 0; k--) ids.add(sd.guards.get(0));
             }
-            int[][] yard = {{5, 0}, {4, 3}, {4, -3}, {6, 5}, {6, -5}, {2, 6}, {2, -6}, {-7, 6}};
             for (int i = 0; i < ids.size(); i++) {
-                int[] p = yard[i % yard.length];
+                int[] p = YARD[i % YARD.length];
                 if (spawn(level, s, ids.get(i), at(s, p[0], p[1], 1)) != null) n++;
             }
         }
@@ -389,7 +699,13 @@ final class Structures {
             cleared(level, gs, s);
             return;
         }
-        Game.broadcast(level, "The vault of " + s.name + " was not empty. " + who + " wakes! Clear the keep and what it guards is yours.", ChatFormatting.RED);
+        String how = switch (kind(sd)) {
+            case "chapel" -> "The bell of " + s.name + " tolls, and stone grinds in the chapel floor. ";
+            case "glasshouse" -> "Something moves in the roots under " + s.name + ". ";
+            case "foundry" -> "The furnace of " + s.name + " roars, and an iron plate drops out of the floor. ";
+            default -> "The vault of " + s.name + " was not empty. ";
+        };
+        Game.broadcast(level, how + who + " wakes! Clear the place and what it guards is yours.", ChatFormatting.RED);
         level.playSound(null, s.center, SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 3.0F, 0.5F);
         level.playSound(null, at(s, 0, 0, -3), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.5F, 1.4F);
     }
@@ -399,8 +715,21 @@ final class Structures {
         s.state = 2;
         gs.setDirty();
         boolean key = sd == null || sd.key;
-        if (key) giveKey(level, gs, s.name + " is quiet. Among the bones lies an old iron KEY - it is yours.");
-        else Game.broadcast(level, s.name + " is quiet.", ChatFormatting.GREEN);
+        // A key is only a key while there is a gate left for it.
+        boolean useful = Grid.lockedZones(gs).size() > gs.keys;
+        int stars = sd == null ? 0 : Math.max(0, sd.stars);
+        if (key && useful) giveKey(level, gs, s.name + " is quiet. Among the bones lies an old iron KEY - it is yours.");
+        else if (key) {
+            stars += Math.max(0, NbConfig.settings.keyStars);
+            Game.broadcast(level, s.name + " is quiet. There was a key here, but no gate is left for it to open: its worth comes to you in stars.", ChatFormatting.GOLD);
+        } else Game.broadcast(level, s.name + " is quiet.", ChatFormatting.GREEN);
+        if (stars > 0) {
+            for (ServerPlayer p : level.players()) {
+                Profiles.get(p).shards += stars;
+                Profiles.save(p.getUUID());
+                Game.tell(p, "+" + stars + " star" + (stars == 1 ? "" : "s") + " for clearing " + s.name + ".", ChatFormatting.YELLOW);
+            }
+        }
         level.playSound(null, s.center, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 2.0F, 1.0F);
     }
 

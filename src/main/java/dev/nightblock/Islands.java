@@ -412,6 +412,7 @@ final class Islands {
             mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, rng.nextFloat() * 360F, 0);
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), net.minecraft.world.entity.MobSpawnType.EVENT, null, null);
             mob.setPersistenceRequired();
+            Structures.sunproof(mob);
             mob.addTag(NEST_TAG);
             mob.getPersistentData().putString(NEST_OF, i.name);
             level.addFreshEntity(mob);

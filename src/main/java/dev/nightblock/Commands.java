@@ -321,6 +321,12 @@ final class Commands {
                     if (!gs.grid) return say(c, "This run's islands are not on the grid.");
                     return say(c, Grid.forceStructure(level, gs) ? "A structure drifts in." : "No structure left to bring in (or nowhere to put it).");
                 }))
+                .then(literal("bonus").executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    if (!gs.grid) return say(c, "This run's islands are not on the grid.");
+                    return say(c, Grid.forceBonus(level, gs) ? "A bonus drifts in." : "No bonus left (or nowhere to put it).");
+                }))
                 .then(literal("key").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     Structures.giveKey(level, GameState.get(level), "A key falls out of nowhere.");

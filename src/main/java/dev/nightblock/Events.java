@@ -162,6 +162,7 @@ public class Events {
         if (!(e.getEntity() instanceof ServerPlayer p) || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
         GameState.Tile t = Grid.gate(GameState.get(p.server), e.getPos());
         if (t != null) Grid.use(p, t);
+        else Structures.use(p, e.getPos());
     }
 
     @SubscribeEvent
