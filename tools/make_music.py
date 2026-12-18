@@ -1,0 +1,313 @@
+"""
+Nightblock's two pieces of music, written here note by note and played by a few small synthesised instruments.
+Nothing is recorded, sampled or borrowed.
+
+  music_day    "Lantern Waltz"   a slow music-box waltz in A minor for building by day     (3/4, 84 bpm, 32 bars)
+  music_night  "They Are Coming" a driving piece in D minor for the fight at night        (4/4, 132 bpm, 32 bars)
+
+Both loop without a seam: every note that rings past the end comes back in at the start.
+Writes  src/main/resources/assets/nightblock/sounds/music_*.ogg ; run tools/make_sounds.py afterwards for sounds.json.
+
+    python tools/make_music.py
+"""
+import os
+
+import numpy as np
+import soundfile as sf
+
+SR = 44100
+OUT = os.path.join("src", "main", "resources", "assets", "nightblock", "sounds")
+rng = np.random.default_rng(1031)
+
+
+def hz(n):
+    return 440.0 * 2 ** ((n - 69) / 12.0)
+
+
+def tt(seconds):
+    return np.arange(int(SR * seconds)) / SR
+
+
+def env(x, a, r):
+    """Fade in over a seconds, out over the last r."""
+    return np.clip(x / a, 0, 1) * np.clip((x[-1] - x) / r, 0, 1)
+
+
+def half(x, h):
+    return np.exp(-np.log(2) * x / h)
+
+
+def spectrum_filter(y, shape):
+    """Filter by shaping the spectrum directly (so it wraps round cleanly). shape(f) gives the gain at each frequency."""
+    s = np.fft.rfft(y)
+    f = np.fft.rfftfreq(len(y), 1 / SR)
+    return np.fft.irfft(s * shape(f), len(y))
+
+
+class Song:
+    def __init__(self, bpm, beats):
+        self.beat = 60.0 / bpm
+        self.n = int(round(beats * self.beat * SR))
+        self.dry = np.zeros((2, self.n))
+        self.wet = np.zeros((2, self.n))
+
+    def add(self, at, snd, gain=1.0, pan=0.0, send=0.25):
+        """Mix a sound in at a beat; whatever runs past the end wraps round to the start."""
+        i = int(round(at * self.beat * SR)) % self.n
+        l, r = np.cos((pan + 1) * np.pi / 4), np.sin((pan + 1) * np.pi / 4)
+        pos = 0
+        while pos < len(snd):
+            n = min(len(snd) - pos, self.n - i)
+            part = snd[pos:pos + n] * gain
+            self.dry[0, i:i + n] += part * l
+            self.dry[1, i:i + n] += part * r
+            self.wet[0, i:i + n] += part * l * send
+            self.wet[1, i:i + n] += part * r * send
+            pos += n
+            i = 0
+
+    def render(self, room=1.6, peak=0.7):
+        """Add the room (a wash of fading noise, wrapped round the loop) and bring it to level."""
+        ir_t = tt(room * 2.5)
+        out = np.zeros_like(self.dry)
+        for c in range(2):
+            ir = rng.normal(0, 1, len(ir_t)) * half(ir_t, room / 5) * np.clip(ir_t / 0.01, 0, 1)
+            ir = np.concatenate([ir, np.zeros(self.n - len(ir))]) if len(ir) < self.n else ir[:self.n]
+            ir /= np.sqrt(np.sum(ir ** 2))
+            wet = np.fft.irfft(np.fft.rfft(self.wet[c]) * np.fft.rfft(ir), self.n)
+            wet = spectrum_filter(wet, lambda f: 1 / (1 + (f / 5000.0) ** 2) * (f > 120))
+            out[c] = self.dry[c] + wet
+        out = np.tanh(out / np.max(np.abs(out)) * 1.4)
+        return (out / np.max(np.abs(out)) * peak).T
+
+
+# ---------------------------------------------------------------- instruments
+
+def music_box(n, length=1.6):
+    x = tt(length)
+    f = hz(n)
+    y = (np.sin(2 * np.pi * f * x) + 0.35 * np.sin(2 * np.pi * 2 * f * x) * half(x, 0.12)
+         + 0.2 * np.sin(2 * np.pi * 3.01 * f * x) * half(x, 0.07) + 0.08 * np.sin(2 * np.pi * 5.4 * f * x) * half(x, 0.03))
+    return y * half(x, 0.33) * np.clip(x / 0.002, 0, 1) * np.clip((x[-1] - x) / 0.05, 0, 1)
+
+
+def pad(notes, length, bright=5, wobble=0.0):
+    """A soft held chord: a few slightly out-of-tune voices per note."""
+    x = tt(length)
+    y = np.zeros_like(x)
+    for n in notes:
+        for cents in (-6, 0, 7):
+            f = hz(n) * 2 ** (cents / 1200.0)
+            ph = rng.uniform(0, 2 * np.pi)
+            vib = 1 + wobble * np.sin(2 * np.pi * 0.31 * x + ph)
+            for k in range(1, bright + 1):
+                y += np.sin(2 * np.pi * f * k * x * vib + ph * k) / (k ** 1.7)
+    return y * env(x, min(0.9, length / 3), min(1.2, length / 3)) / (3 * len(notes))
+
+
+def voice(n, length, vib=5.2, depth=0.006):
+    """A thin wavering voice, like a far-off singer or a saw being bowed."""
+    x = tt(length)
+    f = hz(n) * (1 + depth * np.sin(2 * np.pi * vib * x) * np.clip(x / 0.5, 0, 1))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return (np.sin(ph) + 0.25 * np.sin(2 * ph) + 0.08 * np.sin(3 * ph)) * env(x, 0.25, 0.4)
+
+
+def soft_bass(n, length):
+    x = tt(length)
+    f = hz(n)
+    return (np.sin(2 * np.pi * f * x) + 0.3 * np.sin(2 * np.pi * 2 * f * x) * half(x, 0.2)) * half(x, 0.6) * env(x, 0.01, 0.08)
+
+
+def saw(n, length, harmonics=14, roll=1.0):
+    x = tt(length)
+    f = hz(n)
+    y = np.zeros_like(x)
+    for k in range(1, harmonics + 1):
+        if f * k > 9000:
+            break
+        y += np.sin(2 * np.pi * f * k * x) / (k ** roll)
+    return y
+
+
+def drive_bass(n, length):
+    x = tt(length)
+    return (saw(n, length, 8, 1.3) + 1.2 * np.sin(2 * np.pi * hz(n) * x)) * half(x, 0.16) * env(x, 0.004, 0.02)
+
+
+def stab(notes, length=0.22):
+    x = tt(length)
+    y = sum(saw(n, length, 12, 1.15) for n in notes) / len(notes)
+    return y * half(x, 0.07) * env(x, 0.003, 0.03)
+
+
+def lead(n, length):
+    x = tt(length)
+    f = hz(n) * (1 + 0.007 * np.sin(2 * np.pi * 5.6 * x) * np.clip((x - 0.12) / 0.2, 0, 1))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    y = sum(np.sin(ph * k) / k for k in (1, 3, 5, 7, 9)) + 0.3 * np.sin(2 * ph)
+    return y * env(x, 0.012, 0.06) * (0.75 + 0.25 * half(x, 0.25))
+
+
+def kick():
+    x = tt(0.3)
+    f = 46 + 110 * half(x, 0.035)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * half(x, 0.07) + 0.25 * rng.uniform(-1, 1, len(x)) * half(x, 0.004)
+
+
+def snare():
+    x = tt(0.24)
+    nz = spectrum_filter(rng.uniform(-1, 1, len(x)), lambda f: (f > 900) * 1.0 / (1 + (f / 7000.0) ** 2))
+    return nz * half(x, 0.045) + 0.5 * np.sin(2 * np.pi * 185 * x) * half(x, 0.03)
+
+
+def hat(length=0.05, h=0.012):
+    x = tt(length)
+    return spectrum_filter(rng.uniform(-1, 1, len(x)), lambda f: (f > 6500) * 1.0) * half(x, h)
+
+
+def tom(n):
+    x = tt(0.3)
+    f = hz(n) * (1 + 0.5 * half(x, 0.03))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * half(x, 0.08)
+
+
+def toll(n, length=4.0):
+    """A far-off bell."""
+    x = tt(length)
+    f = hz(n)
+    y = np.zeros_like(x)
+    for mult, amp, h in ((0.5, 0.5, 1.6), (1.0, 1.0, 1.2), (1.19, 0.6, 0.9), (1.5, 0.35, 0.7), (2.0, 0.5, 0.6), (2.51, 0.25, 0.4), (3.0, 0.15, 0.3)):
+        y += amp * np.sin(2 * np.pi * f * mult * x) * half(x, h * 0.5)
+    return y * np.clip(x / 0.004, 0, 1) * np.clip((x[-1] - x) / 0.3, 0, 1)
+
+
+# ---------------------------------------------------------------- the day
+
+A2, C3, D3, E3, F3, G3 = 45, 48, 50, 52, 53, 55
+CH = {  # bass note, then the notes of the chord
+    "Am": (45, (57, 60, 64)), "Dm": (50, (57, 62, 65)), "E": (40, (56, 59, 64)), "F": (41, (57, 60, 65)),
+    "C": (48, (55, 60, 64)), "E7": (40, (56, 59, 62)),
+}
+DAY_CHORDS = ["Am", "Am", "Dm", "Dm", "Am", "Am", "E", "E",
+              "Am", "Am", "Dm", "Dm", "F", "E", "Am", "Am",
+              "F", "F", "C", "C", "Dm", "Dm", "E", "E7",
+              "Am", "Am", "Dm", "Dm", "F", "E", "Am", "Am"]
+# The tune: for each bar, (beat, note, how long it is left to ring in beats).
+E5, F5, G5, Gs5, A5, B5, C6, D6, Ds6, E6, F6 = 76, 77, 79, 80, 81, 83, 84, 86, 87, 88, 89
+A4, C5, D5 = 69, 72, 74
+DAY_TUNE = [
+    [(0, E5, 1), (1, A5, 1), (2, C6, 1)], [(0, B5, 2), (2, A5, 1)], [(0, A5, 1), (1, F5, 1), (2, D5, 1)], [(0, F5, 3)],
+    [(0, E5, 1), (1, A5, 1), (2, C6, 1)], [(0, E6, 2), (2, C6, 1)], [(0, B5, 1), (1, Gs5, 1), (2, E5, 1)], [(0, Gs5, 3)],
+    [(0, E5, 1), (1, A5, 1), (2, C6, 1)], [(0, B5, 2), (2, A5, 1)], [(0, A5, 1), (1, F5, 1), (2, D5, 1)], [(0, D6, 2), (2, A5, 1)],
+    [(0, C6, 1), (1, A5, 1), (2, F5, 1)], [(0, B5, 1), (1, Gs5, 1), (2, E5, 1)], [(0, A5, 3)], [(1, A4, 2)],
+    [(0, A5, 1), (1, C6, 1), (2, F6, 1)], [(0, E6, 2), (2, C6, 1)], [(0, G5, 1), (1, C6, 1), (2, E6, 1)], [(0, D6, 2), (2, C6, 1)],
+    [(0, D6, 1), (1, A5, 1), (2, F5, 1)], [(0, A5, 2), (2, D5, 1)], [(0, E5, 1), (1, Gs5, 1), (2, B5, 1)], [(0, Ds6, 0.5), (0.5, E6, 2.5)],
+    [(0, E5, 1), (2, C6, 1)], [(0, B5, 2)], [(0, A5, 1), (2, D5, 1)], [(0, F5, 3)],
+    [(0, C5, 1), (1, F5, 1), (2, A5, 1)], [(0, Gs5, 2), (2, B5, 1)], [(0, A5, 3)], [(1, E5, 1), (2, A4, 1)],
+]
+
+
+def day():
+    s = Song(84, 32 * 3)
+    for bar, name in enumerate(DAY_CHORDS):
+        b = bar * 3
+        root, chord = CH[name]
+        s.add(b, soft_bass(root, 1.4), 0.55, 0.0, 0.1)
+        for k, beat in enumerate((1, 2)):
+            for j, n in enumerate(chord):
+                s.add(b + beat + j * 0.012, music_box(n, 0.9), 0.11, -0.3 + 0.3 * j, 0.3)
+        # One held chord under every two bars, so it breathes rather than pumps.
+        if bar % 2 == 0:
+            nxt = CH[DAY_CHORDS[bar + 1]][1]
+            notes = chord if nxt == chord else tuple(sorted(set(chord) & set(nxt))) or chord
+            s.add(b - 0.5, pad(notes, 6.6 * s.beat, 4, 0.002), 0.5, 0.0, 0.5)
+    for bar, notes in enumerate(DAY_TUNE):
+        for beat, n, ring in notes:
+            s.add(bar * 3 + beat, music_box(n, 0.5 + ring * 0.6), 0.42, 0.15, 0.45)
+            if bar >= 16 and bar < 24:  # the middle eight an octave down as well, fuller
+                s.add(bar * 3 + beat, music_box(n - 12, 0.5 + ring * 0.6), 0.16, -0.2, 0.4)
+    # Something a little wrong about it: a thin voice drifting over the turnarounds, a bell far away.
+    for bar, n, bars in ((6, 76, 2), (14, 81, 2), (22, 83, 1.5), (23.5, 80, 0.5), (29, 77, 1), (30, 76, 2)):
+        s.add(bar * 3, voice(n, bars * 3 * s.beat + 0.5), 0.085, -0.5, 0.8)
+    for bar in (0, 16):
+        s.add(bar * 3, toll(45, 5.0), 0.2, 0.4, 0.9)
+    return s.render(room=2.2, peak=0.62)
+
+
+# ---------------------------------------------------------------- the night
+
+NC = {"Dm": (38, (62, 65, 69)), "Bb": (34, (62, 65, 70)), "Gm": (31, (62, 67, 70)), "A": (33, (61, 64, 69))}
+NIGHT_CHORDS = ["Dm", "Dm", "Bb", "Bb", "Gm", "Gm", "A", "A"]
+A4n, Bb4, Cs5, D5n, E5n, F5n, G5n, A5n, Bb5 = 69, 70, 73, 74, 76, 77, 79, 81, 82
+NIGHT_TUNE = [
+    [(0, A4n, 1), (1, D5n, 1), (2, F5n, 1.5), (3.5, E5n, 0.5)], [(0, D5n, 3), (3, E5n, 1)],
+    [(0, F5n, 1), (1, D5n, 1), (2, Bb4, 1.5), (3.5, D5n, 0.5)], [(0, F5n, 2), (2, G5n, 1), (3, F5n, 1)],
+    [(0, G5n, 1), (1, Bb5, 1), (2, A5n, 1.5), (3.5, G5n, 0.5)], [(0, D5n, 3), (3, G5n, 1)],
+    [(0, A5n, 1), (1, G5n, 1), (2, E5n, 1), (3, Cs5, 1)], [(0, E5n, 2), (2, Cs5, 1), (3, A4n, 1)],
+]
+
+
+def night():
+    s = Song(132, 32 * 4)
+    k, sn = kick(), snare()
+    for bar in range(32):
+        b = bar * 4
+        sec = bar // 8           # 0 the approach, 1 the drums, 2 the tune, 3 everything
+        root, chord = NC[NIGHT_CHORDS[bar % 8]]
+        last = bar % 8 == 7
+        # Bass: eight to the bar, leaning on the octave and the fifth.
+        for i, step in enumerate((0, 0, 12, 0, 0, 12, 0, 7)):
+            s.add(b + i * 0.5, drive_bass(root + step, 0.3), 0.5 if i % 2 == 0 else 0.4, 0.0, 0.05)
+        # Drums.
+        for i in range(8):
+            open_hat = sec == 3 and i % 2 == 1
+            s.add(b + i * 0.5, hat(0.12, 0.035) if open_hat else hat(), 0.11 if i % 2 else 0.07, 0.35, 0.1)
+        if sec == 0:
+            for beat in (0, 2.5):
+                s.add(b + beat, k, 0.75, 0.0, 0.03)
+        else:
+            for beat in (0, 1, 2, 3):
+                s.add(b + beat, k, 0.8, 0.0, 0.03)
+            for beat in (1, 3):
+                s.add(b + beat, sn, 0.42, 0.1, 0.25)
+            if sec >= 2:
+                s.add(b + 3.75, sn, 0.2, 0.1, 0.25)
+        if last:  # a run round the toms into the next eight bars
+            for i, n in enumerate((50, 50, 47, 47, 43, 43, 40, 40)):
+                s.add(b + 2 + i * 0.25, tom(n), 0.5, -0.5 + i * 0.14, 0.2)
+        # Stabs: the chord, pushed off the beat.
+        if sec >= 1:
+            for beat in (0, 1.5, 3) if sec < 3 else (0, 0.75, 1.5, 3, 3.5):
+                s.add(b + beat, stab(chord), 0.3, -0.25, 0.3)
+        # A low growl under the turn of each phrase, a semitone out.
+        if bar % 8 == 6:
+            s.add(b, pad((45, 46), 8 * s.beat, 6, 0.004), 0.5, 0.2, 0.5)
+        if sec >= 2:
+            for beat, n, ln in NIGHT_TUNE[bar % 8]:
+                s.add(b + beat, lead(n, ln * s.beat * 0.92), 0.2, 0.2, 0.35)
+                if sec == 3:
+                    s.add(b + beat, lead(n + 12, ln * s.beat * 0.92), 0.07, -0.3, 0.4)
+        if sec == 3:  # sixteenths running up and down the chord over the top
+            arp = (chord[0], chord[1], chord[2], chord[1] + 12, chord[2], chord[1], chord[0], chord[1])
+            for i in range(16):
+                s.add(b + i * 0.25, music_box(arp[i % 8] + 12, 0.25), 0.1, 0.5 - (i % 4) * 0.3, 0.3)
+    for bar in (0, 8, 16, 24):
+        s.add(bar * 4, toll(38, 4.0), 0.3, -0.3, 0.8)
+    return s.render(room=1.1, peak=0.7)
+
+
+def write(name, y):
+    path = os.path.join(OUT, name + ".ogg")
+    # In pieces: writing a long Vorbis file in one call can crash the encoder.
+    with sf.SoundFile(path, "w", SR, 2, format="OGG", subtype="VORBIS") as f:
+        for i in range(0, len(y), SR):
+            f.write(y[i:i + SR].astype(np.float32))
+    back, sr = sf.read(path)
+    print(f"{name:12s} {len(back) / sr:6.2f} s  peak {np.max(np.abs(back)):.2f}  rms {float(np.sqrt(np.mean(back ** 2))):.3f}  {os.path.getsize(path)} bytes")
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    write("music_day", day())
+    write("music_night", night())

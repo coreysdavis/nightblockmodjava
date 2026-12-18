@@ -179,6 +179,32 @@ public final class NbConfig {
          * Read on each player's own computer.
          */
         public boolean throughTeammates = true;
+        /**
+         * Monsters that cannot reach their player claw through the block in the way; it drops as an item when it gives.
+         * A wooden plank holds one ordinary monster about 10 seconds on the first night, cobblestone 24, obsidian 3 minutes.
+         */
+        public boolean clawing = true;
+        /** How fast they claw: 2 is twice as fast, 0.5 half. */
+        public double clawSpeed = 1.0;
+        /** How much faster they claw each night after the first (0.15: night 8 is about twice night 1). */
+        public double clawNightScale = 0.15;
+        /** How long a monster makes no headway before it starts to claw. */
+        public double clawBlockedSeconds = 3.0;
+        /** Monsters after a helped player claw this much slower per assist level. */
+        public double assistClawEasePerLevel = 0.2;
+        /**
+         * The spooky look and sound of the place: haze, motes on the air, the bell at nightfall, wind and whispers.
+         * 1 is all of it, 0.5 half as thick, 0 none. Read on each player's own computer, like the five below.
+         */
+        public double gloom = 1.0;
+        /** How far you can see into the night's haze, in blocks. */
+        public double gloomNightSight = 46.0;
+        /** Pairs of eyes that open out in the dark at night and watch. */
+        public boolean eyesInTheDark = true;
+        /** The mod's own music: one piece for the day, one for the night. false leaves the game's own music alone. */
+        public boolean soundtrack = true;
+        /** How loud that music is, 0 to 1, under the game's own Music slider. */
+        public double musicVolume = 0.7;
         /** Stars and emeralds shown in the bottom left corner. Read on each player's own computer. */
         public boolean hudTracker = true;
         /** The brief flash of light on screen when a power-up goes off. Read on each player's own computer. */

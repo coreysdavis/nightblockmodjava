@@ -17,7 +17,8 @@ final class Sfx {
 
     static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, Nightblock.MODID);
     static final String[] KEYS = {"powerup_shockwave", "powerup_full_ammo", "powerup_double", "powerup_one_shot", "powerup_medic",
-            "powerup_drop", "perk_buy", "star_buy", "workshop_buy", "box_open", "revive"};
+            "powerup_drop", "perk_buy", "star_buy", "workshop_buy", "box_open", "revive",
+            "night_bell", "ambient_whisper", "ambient_moan", "ambient_wind", "music_day", "music_night"};
 
     static {
         for (String k : KEYS) {
@@ -25,7 +26,7 @@ final class Sfx {
         }
     }
 
-    private static SoundEvent event(String key) {
+    static SoundEvent event(String key) {
         String id = NbConfig.settings.sounds == null ? null : NbConfig.settings.sounds.get(key);
         ResourceLocation rl = id == null || id.isBlank() ? new ResourceLocation(Nightblock.MODID, key) : ResourceLocation.tryParse(id.trim());
         if (rl == null) return null;

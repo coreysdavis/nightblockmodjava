@@ -64,5 +64,45 @@
   "sounds": [
    "nightblock:revive"
   ]
+ },
+ "night_bell": {
+  "subtitle": "subtitles.nightblock.night_bell",
+  "sounds": [
+   "nightblock:night_bell"
+  ]
+ },
+ "ambient_whisper": {
+  "subtitle": "subtitles.nightblock.ambient_whisper",
+  "sounds": [
+   "nightblock:ambient_whisper"
+  ]
+ },
+ "ambient_moan": {
+  "subtitle": "subtitles.nightblock.ambient_moan",
+  "sounds": [
+   "nightblock:ambient_moan"
+  ]
+ },
+ "ambient_wind": {
+  "subtitle": "subtitles.nightblock.ambient_wind",
+  "sounds": [
+   "nightblock:ambient_wind"
+  ]
+ },
+ "music_day": {
+  "sounds": [
+   {
+    "name": "nightblock:music_day",
+    "stream": true
+   }
+  ]
+ },
+ "music_night": {
+  "sounds": [
+   {
+    "name": "nightblock:music_night",
+    "stream": true
+   }
+  ]
  }
 }

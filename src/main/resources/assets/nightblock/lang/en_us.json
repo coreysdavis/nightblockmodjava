@@ -71,5 +71,9 @@
   "subtitles.nightblock.star_buy": "Star upgrade bought",
   "subtitles.nightblock.workshop_buy": "Weapon upgraded",
   "subtitles.nightblock.box_open": "Mystery Box opens",
-  "subtitles.nightblock.revive": "Teammate revived"
+  "subtitles.nightblock.revive": "Teammate revived",
+  "subtitles.nightblock.night_bell": "A bell tolls",
+  "subtitles.nightblock.ambient_whisper": "Whispering",
+  "subtitles.nightblock.ambient_moan": "Something moans below",
+  "subtitles.nightblock.ambient_wind": "Wind"
 }

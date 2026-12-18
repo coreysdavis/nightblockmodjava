@@ -18,7 +18,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "3";
+    private static final String VERSION = "4";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -37,7 +37,15 @@ public final class Net {
     /** Server -> client: a power-up went off there. kind is Powerups.Type's ordinal. */
     public record Fx(int kind, double x, double y, double z) {}
 
+    /** Server -> client: the hour. 0 day, 1 night, 2 a night with a boss or a pack out. */
+    public record Mood(int phase) {}
+
     static void register() {
+        CHANNEL.registerMessage(5, Mood.class, (m, b) -> b.writeByte(m.phase()), b -> new Mood(b.readByte()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> Gloom.setMood(m.phase())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
         CHANNEL.registerMessage(3, Stars.class, (m, b) -> b.writeVarInt(m.stars()), b -> new Stars(b.readVarInt()), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientFx.setStars(m.stars())));
             ctx.get().setPacketHandled(true);
@@ -76,6 +84,10 @@ public final class Net {
             });
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    static void sendMood(ServerPlayer p, int phase) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Mood(phase));
     }
 
     static void sendStars(ServerPlayer p, int stars) {

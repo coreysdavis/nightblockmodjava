@@ -28,6 +28,7 @@ public class Nightblock {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientHooks.init();
             ClientFx.init();
+            Gloom.init();
             bus.addListener(ClientModels::layers);
             bus.addListener(ClientModels::renderers);
             if (DebugBot.enabled()) {

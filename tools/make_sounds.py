@@ -235,6 +235,57 @@ def revive():
     return y
 
 
+def spectrum(y, shape):
+    """Filter by shaping the spectrum directly: shape(f) is the gain at each frequency."""
+    f = np.fft.rfftfreq(len(y), 1 / SR)
+    return np.fft.irfft(np.fft.rfft(y) * shape(f), len(y))
+
+
+def night_bell():
+    """Nightfall: one deep bell, a long way off."""
+    x = t(4.5)
+    y = np.zeros_like(x)
+    f = note(38)
+    for mult, amp, h in ((0.5, 0.6, 1.3), (1.0, 1.0, 1.0), (1.19, 0.7, 0.8), (1.5, 0.4, 0.6), (2.0, 0.55, 0.5), (2.51, 0.3, 0.35), (3.0, 0.2, 0.25), (4.2, 0.1, 0.15)):
+        y += amp * np.sin(2 * np.pi * f * mult * x) * decay(x, h * 0.7)
+    y *= attack(x, 0.004)
+    return echo(y, 0.37, 0.4, 4) * np.clip((x[-1] - x) / 0.5, 0, 1)
+
+
+def ambient_whisper():
+    """Something breathing words just out of hearing."""
+    x = t(3.6)
+    n = noise(len(x))
+    y = np.zeros_like(x)
+    # Breath shaped by vowel-like bands that slide about, chopped into syllables.
+    for centre, width, rate, ph in ((700, 180, 0.7, 0.0), (1500, 260, 1.1, 1.3), (2600, 400, 0.5, 2.1)):
+        band = spectrum(n, lambda f, c=centre, w=width: np.exp(-((f - c) / w) ** 2))
+        y += band * (0.6 + 0.4 * np.sin(2 * np.pi * rate * x + ph))
+    syll = np.clip(np.sin(2 * np.pi * 3.1 * x + 0.9 * np.sin(2 * np.pi * 0.8 * x)) * 1.6 + 0.2, 0, 1) ** 2
+    return y * syll * np.sin(np.pi * x / x[-1]) ** 1.5
+
+
+def ambient_moan():
+    """A low voice from below the islands, sinking."""
+    x = t(4.2)
+    y = np.zeros_like(x)
+    for f0, f1, amp in ((98, 82, 1.0), (99.5, 81, 0.8), (147, 122, 0.5), (196, 163, 0.2)):
+        y += amp * sweep(x, f0, f1, 1.6)
+    y *= 1 + 0.25 * np.sin(2 * np.pi * 4.3 * x) * np.clip(x / 1.5, 0, 1)
+    return echo(y * np.sin(np.pi * x / x[-1]) ** 2, 0.23, 0.45, 4)
+
+
+def ambient_wind():
+    """Wind over the edge of the island."""
+    x = t(6.0)
+    n = noise(len(x))
+    swell = 0.5 + 0.5 * np.sin(2 * np.pi * 0.21 * x - 1.2)
+    low = spectrum(n, lambda f: np.exp(-((f - 320) / 260) ** 2))
+    high = spectrum(n, lambda f: np.exp(-((f - 900) / 300) ** 2))
+    whistle = spectrum(n, lambda f: np.exp(-((f - 1450) / 40) ** 2)) * 2.0
+    return (low + high * swell + whistle * swell ** 3) * np.sin(np.pi * x / x[-1]) ** 1.2
+
+
 SOUNDS = {
     "powerup_shockwave": (powerup_shockwave, "Shockwave"),
     "powerup_full_ammo": (powerup_full_ammo, "Full ammo"),
@@ -247,7 +298,14 @@ SOUNDS = {
     "workshop_buy": (workshop_buy, "Weapon upgraded"),
     "box_open": (box_open, "Mystery Box opens"),
     "revive": (revive, "Teammate revived"),
+    "night_bell": (night_bell, "A bell tolls"),
+    "ambient_whisper": (ambient_whisper, "Whispering"),
+    "ambient_moan": (ambient_moan, "Something moans below"),
+    "ambient_wind": (ambient_wind, "Wind"),
 }
+
+# Made by tools/make_music.py: long, so they are streamed, and they have no subtitle.
+MUSIC = ["music_day", "music_night"]
 
 
 def build():
@@ -264,6 +322,9 @@ def build():
         rms = float(np.sqrt(np.mean(back ** 2)))
         print(f"{name:20s} {len(back) / sr:5.2f} s  peak {np.max(np.abs(back)):.2f}  rms {rms:.3f}  {os.path.getsize(path)} bytes")
         index[name] = {"subtitle": "subtitles.nightblock." + name, "sounds": ["nightblock:" + name]}
+    for name in MUSIC:
+        if os.path.exists(os.path.join(OUT, "sounds", name + ".ogg")):
+            index[name] = {"sounds": [{"name": "nightblock:" + name, "stream": True}]}
     with open(os.path.join(OUT, "sounds.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(index, f, indent=1)
     with open(os.path.join("build", "sound_subtitles.json"), "w", encoding="utf-8") as f:

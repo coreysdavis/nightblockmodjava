@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.18.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.18.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.19.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.19.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -61,6 +61,23 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
 
   ![The five pickups](docs/powerups.png)
   ![A pickup going off at night](docs/powerup_ring.png)
+- **Walls buy time, not safety** - a monster that cannot get to you claws through whatever is in its way. Cracks
+  spread over the block, several monsters on one block work faster, and when it gives it drops as an item, so nothing
+  is lost and you mend the wall by day. Planks hold one ordinary monster about 10 seconds on the first night,
+  cobblestone 24, obsidian 3 minutes - and every night they claw faster (night 8 is about twice night 1), so the
+  shack that saw you through night 2 will not see you through night 10. The home block, machines, stalls, your own
+  Nightblock stations and the ground of the sky islands are never clawed, and a monster will not dig out a floor
+  that has only the void under it. One with nothing to claw (a gap, a machine in the way) comes round another way.
+  See [Clawing](#clawing) for the numbers.
+
+  ![Cracks spreading over a plank wall from the inside](docs/claw.png)
+- **A haunted sky** - a sickly haze by day that turns the colour of a pumpkin as nightfall comes on; at night it
+  closes in violet (blood red when a boss or a pack is out), a bell tolls, things whisper, and now and then a pair
+  of eyes opens out in the dark. See [Look and music](#look-and-music).
+
+  ![Late afternoon](docs/gloom_dusk.png)
+  ![Eyes in the dark](docs/gloom_eyes.png)
+- **Its own music** - a music-box waltz while you build, a driving piece for the fight. Both are yours to replace.
 - **Stars and emeralds on screen** - the bottom left corner shows the emeralds you carry and your stars
   (`"hudTracker": false` in your own `settings.json` hides it).
 - **Going down** - you become a ghost with a marker; a teammate stands at it and holds **E** for 3 seconds to pick you up.
@@ -460,9 +477,46 @@ Everything is JSON in `config/nightblock/`, created on first start. Edit, then `
 - `weapons.json` - every weapon: item id + NBT, crate weight, bench price, shard price for the starting-weapon unlock.
 - `phases.json` - what the block turns into, chest loot, the station handed out at each phase.
 
+### Clawing
+
+In `settings.json` (the host's or the server's):
+
+| Setting | Default | What it does |
+|---|---|---|
+| `clawing` | `true` | `false` turns it off: walls are walls again |
+| `clawSpeed` | `1.0` | 2 is twice as fast, 0.5 half |
+| `clawNightScale` | `0.15` | how much faster each night after the first |
+| `clawBlockedSeconds` | `3.0` | how long a monster makes no headway before it starts |
+| `assistClawEasePerLevel` | `0.2` | monsters after a helped player claw this much slower per assist level |
+
+How long a block lasts against one ordinary monster on night 1: 5 seconds per point of hardness for wood, 12 for
+stone and metal, 6 for everything else, never less than 1.5 seconds or more than 3 minutes. Up to three monsters can
+work on one block; big ones (by health) claw up to four times as fast. A block nobody has touched for 5 seconds
+mends. `/nb debug state` shows how many are clawing and how many blocks have gone.
+
+### Look and music
+
+All of this happens on each player's own computer, and each player sets it in their own `settings.json`:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `gloom` | `1.0` | the haze, the motes on the air, the bell, wind and whispers: 0.5 is half as thick, 0 is none |
+| `gloomNightSight` | `46` | how many blocks you can see into the night's haze |
+| `eyesInTheDark` | `true` | the eyes |
+| `soundtrack` | `true` | `false` gives the game's own music back |
+| `musicVolume` | `0.7` | how loud the mod's music is, under the game's Music slider |
+
+The two pieces are `music_day` ("Lantern Waltz") and `music_night` ("They Are Coming"), written note by note in
+`tools/make_music.py` and played by a few synthesised instruments - nothing recorded or borrowed. To use your own
+music instead, replace `assets/nightblock/sounds/music_day.ogg` / `music_night.ogg` (Ogg Vorbis, any length) and
+rebuild, or put them in a resource pack at the same path, or point the names at any other sound:
+`"sounds": { "music_night": "minecraft:music_disc.pigstep" }`. Day music plays through and then leaves a minute or
+so of quiet; night music loops until the night is won.
+
 The mod's own sound effects (made by `tools/make_sounds.py` from sine waves and noise, nothing recorded or borrowed):
 `powerup_shockwave`, `powerup_full_ammo`, `powerup_double`, `powerup_one_shot`, `powerup_medic`, `powerup_drop`,
-`perk_buy`, `star_buy`, `workshop_buy`, `box_open`, `revive`. To swap one, either replace
+`perk_buy`, `star_buy`, `workshop_buy`, `box_open`, `revive`, `night_bell`, `ambient_whisper`, `ambient_moan`,
+`ambient_wind`. To swap one, either replace
 `assets/nightblock/sounds/<name>.ogg` (mono Ogg Vorbis) and rebuild, or point it at any other sound in `settings.json`:
 `"sounds": { "powerup_shockwave": "minecraft:entity.generic.explode" }`.
 

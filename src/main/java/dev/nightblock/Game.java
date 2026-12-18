@@ -101,7 +101,9 @@ public final class Game {
     public static void reset() {
         if (bar != null) bar.removeAllPlayers();
         Powerups.reset();
+        Claw.reset();
         starsShown.clear();
+        moodShown.clear();
         bar = null;
         reviveProgress.clear();
         invulnUntil.clear();
@@ -130,7 +132,14 @@ public final class Game {
         Machines.tick(level, gs);
         Islands.tick(level, gs);
         Powerups.tick(level);
-        if (gt % 10 == 0) for (ServerPlayer p : all) syncStars(p, false);
+        if (gt % 10 == 0) {
+            int mood = mood(level, gs);
+            for (ServerPlayer p : all) {
+                syncStars(p, false);
+                Integer shown = moodShown.put(p.getUUID(), mood);
+                if (shown == null || shown != mood) Net.sendMood(p, mood);
+            }
+        }
         GunMods.tick(level);
         Machines.hints(level, gs);
         if (gs.isVoid && NbConfig.settings.floatDrops) floatDrops(level, gs);
@@ -627,6 +636,7 @@ public final class Game {
                 return;
             }
             if (gt % 40 == 0) tend(level, gs, wave, targets);
+            if (gt % Claw.STEP == 0) Claw.tick(level, gs, wave, targets);
             Specials.tick(level, gs, wave, targets);
             if (gs.toSpawn <= 0 && gs.bossToSpawn <= 0 && alive == 0) {
                 completeRound(level, gs, all);
@@ -842,7 +852,7 @@ public final class Game {
             if (tgt != null && !(m instanceof FlyingMob)) {
                 boolean far = m.distanceToSqr(tgt) > 36.0;
                 boolean shooting = m instanceof RangedAttackMob && m.hasLineOfSight(tgt);
-                int stuck = far && !shooting && m.getNavigation().isDone() ? data.getInt(STUCK) + 1 : 0;
+                int stuck = far && !shooting && !Claw.busy(m) && m.getNavigation().isDone() ? data.getInt(STUCK) + 1 : 0;
                 if (stuck >= 5 && tgt instanceof ServerPlayer anchor) {
                     BlockPos np = findSpawn(level, gs, targets, anchor);
                     m.teleportTo(np.getX() + 0.5, np.getY(), np.getZ() + 0.5);
@@ -1131,6 +1141,16 @@ public final class Game {
     /** The stars each player's screen was last told about (the tracker in the corner of the screen). */
     private static final Map<UUID, Integer> starsShown = new HashMap<>();
 
+    private static final Map<UUID, Integer> moodShown = new HashMap<>();
+
+    /** The hour, for each player's sky and music: 0 day, 1 night, 2 a night with a boss or a pack out. */
+    private static int mood(ServerLevel level, GameState gs) {
+        if (!gs.roundActive) return 0;
+        if (gs.bossToSpawn > 0 || isPackNight(gs.round + 1)) return 2;
+        for (Mob m : waveMobs(level)) if (m.getPersistentData().getBoolean(BOSS)) return 2;
+        return 1;
+    }
+
     static void syncStars(ServerPlayer p, boolean always) {
         int stars = Profiles.get(p).shards;
         Integer shown = starsShown.put(p.getUUID(), stars);
@@ -1139,6 +1159,7 @@ public final class Game {
 
     static void onLogout(ServerPlayer p) {
         starsShown.remove(p.getUUID());
+        moodShown.remove(p.getUUID());
         if (bar != null) bar.removePlayer(p);
         ready.remove(p.getUUID());
         reviveProgress.remove(p.getUUID());
