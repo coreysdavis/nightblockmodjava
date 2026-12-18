@@ -109,6 +109,7 @@ public final class ModContent {
 
     static {
         Props.register();
+        Keepers.register();
     }
 
     static void creativeTab(BuildCreativeModeTabContentsEvent e) {

@@ -118,5 +118,6 @@
   "block.nightblock.broken_fence": "Broken Fence",
   "block.nightblock.weapon_rack": "Old Weapon Rack",
   "item.nightblock.surveyors_rod": "Surveyor's Rod",
-  "entity.nightblock.keeper": "Shopkeeper"
+  "entity.nightblock.keeper": "Shopkeeper",
+  "block.nightblock.shop_booth": "Shop Booth"
 }

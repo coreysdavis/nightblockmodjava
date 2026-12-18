@@ -34,6 +34,7 @@ public class Nightblock {
             Banner.init();
             bus.addListener(ClientModels::layers);
             bus.addListener(ClientModels::renderers);
+            bus.addListener(ClientModels::colours);
             if (DebugBot.enabled()) {
                 // Dev-only test driver; the class is not in the released jar.
                 try {

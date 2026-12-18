@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.32.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.32.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.33.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.33.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -615,6 +615,15 @@ nothing breaks it, and the island's chest stands beside it.
 
 ![A shopkeeper behind the counter of Smithy Crag's booth](docs/shopkeeper.png)
 
+The booth is **one modelled piece** (0.33.0), not a hut of blocks: four posts, plank walls, shelves of wares, sacks, a
+counter with scales and a stack of emeralds on it, two lanterns, a hanging sign, and a striped canvas roof with a
+sloping awning in the island's awning colour. It is as solid as it looks (unseen barriers stand where its walls,
+posts, counter and roof are), and you trade over the counter as before. `boothModel: false` in settings.json builds
+it of planks, logs and wool again, as in 0.31.0. It is described in `tools/make_booth.py`. Booths already standing in
+a run stay as they are: a new run gets the new ones.
+
+![The booth on Smithy Crag](docs/booth.png)
+
 The keeper is **the Peddler** (0.32.0): Nightblock's own figure, a short hooded traveller bent under a pack as big as
 they are, a lantern on a crooked staff, two warm eyes in the hood and no face. They breathe, watch you, and beckon now
 and then.
@@ -943,6 +952,7 @@ All of this happens on each player's own computer, and each player sets it in th
 | `protectedAreas` | `true` | [protected areas](#protected-areas) are in force; `false` switches them all off without forgetting them |
 | `opsBuildInAreas` | `true` | an op in creative can still build inside a protected area |
 | `shopkeepers` | `true` | shop islands get a booth with a shopkeeper; `false`: the old Market Stall block |
+| `boothModel` | `true` | a shopkeeper's booth is one modelled piece; `false`: built of blocks as in 0.31.0 |
 | `keeperLook` | `"peddler"` | what shopkeepers look like: `"peddler"` (Nightblock's own figure) or `"villager"` |
 | `soundtrack` | `true` | `false` gives the game's own music back |
 | `musicVolume` | `0.7` | how loud the mod's music is, under the game's Music slider |

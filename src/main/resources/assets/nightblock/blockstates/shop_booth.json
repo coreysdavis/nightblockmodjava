@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/shop_booth"}, "facing=east": {"model": "nightblock:block/shop_booth", "y": 90}, "facing=south": {"model": "nightblock:block/shop_booth", "y": 180}, "facing=west": {"model": "nightblock:block/shop_booth", "y": 270}}}

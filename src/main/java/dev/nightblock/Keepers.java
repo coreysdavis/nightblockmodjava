@@ -33,7 +33,21 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.registries.RegistryObject;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -92,6 +106,94 @@ public final class Keepers {
      * island's awning colour, a lantern hanging at each front corner.
      */
     static void build(ServerLevel level, BlockPos s, NbConfig.IslandDef d, Direction front) {
+        if (NbConfig.settings.boothModel) model(level, s, d, front);
+        else blocks(level, s, d, front);
+
+        Keeper k = ModMobs.KEEPER.get().create(level);
+        if (k == null) return;
+        k.island = d.name;
+        k.setVillagerData(k.getVillagerData().setProfession(profession(d)));
+        k.getEntityData().set(Keeper.PLAIN, "villager".equalsIgnoreCase(NbConfig.settings.keeperLook));
+        float yaw = front.toYRot();
+        k.moveTo(s.getX() + 0.5, s.getY(), s.getZ() + 0.5, yaw, 0);
+        k.setYHeadRot(yaw);
+        k.setYBodyRot(yaw);
+        k.addTag(TAG);
+        level.addFreshEntity(k);
+    }
+
+    /**
+     * The booth as one model (the Shop Booth block, at the keeper's head: its model reaches from the floor to the roof
+     * and a block to every side), with unseen barriers where its walls, posts, counter and roof are, so it is as solid
+     * as it looks.
+     */
+    private static void model(ServerLevel level, BlockPos s, NbConfig.IslandDef d, Direction front) {
+        BlockState air = Blocks.AIR.defaultBlockState(), wall = Blocks.BARRIER.defaultBlockState();
+        for (int x = -1; x <= 1; x++)
+            for (int y = 0; y <= 2; y++)
+                for (int f = -1; f <= 2; f++) level.setBlock(at(s, front, x, y, f), air, 3);
+        for (int y = 0; y <= 1; y++) {
+            for (int x = -1; x <= 1; x++) level.setBlock(at(s, front, x, y, -1), wall, 3);      // back
+            for (int x = -1; x <= 1; x += 2) {
+                level.setBlock(at(s, front, x, y, 0), wall, 3);                               // sides
+                level.setBlock(at(s, front, x, y, 1), wall, 3);                               // front posts
+            }
+        }
+        level.setBlock(at(s, front, 0, 0, 1), wall, 3);                                       // the counter
+        for (int x = -1; x <= 1; x++)
+            for (int f = -1; f <= 1; f++) level.setBlock(at(s, front, x, 2, f), wall, 3);       // the roof
+        level.setBlock(s.above(), BOOTH.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, front)
+                .setValue(BoothBlock.COLOR, colour(d.awningBlock)), 3);
+    }
+
+    /** The dye a block id names ("minecraft:light_blue_wool"): red when it names none. */
+    static DyeColor colour(String block) {
+        String n = block == null ? "" : block.toLowerCase();
+        DyeColor best = null;
+        for (DyeColor c : DyeColor.values()) if (n.contains(c.getName()) && (best == null || c.getName().length() > best.getName().length())) best = c;
+        return best == null ? DyeColor.RED : best;
+    }
+
+    static RegistryObject<Block> BOOTH;
+
+    static void register() {
+        BOOTH = ModContent.BLOCKS.register("shop_booth", () -> new BoothBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+                .strength(-1.0F, 3600000.0F).noCollission().noOcclusion().noLootTable().lightLevel(st -> 12).pushReaction(PushReaction.BLOCK)));
+        ModContent.ITEMS.register("shop_booth", () -> new BlockItem(BOOTH.get(), new Item.Properties()));
+    }
+
+    /** Carries the booth's model. Nothing touches it: there is nothing to aim at, walk into or break. */
+    static final class BoothBlock extends HorizontalDirectionalBlock {
+        static final EnumProperty<DyeColor> COLOR = EnumProperty.create("color", DyeColor.class);
+
+        BoothBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(COLOR, DyeColor.RED));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+            b.add(FACING, COLOR);
+        }
+
+        @Override
+        public VoxelShape getShape(BlockState st, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+            return Shapes.empty();
+        }
+
+        @Override
+        public float getShadeBrightness(BlockState st, BlockGetter level, BlockPos pos) {
+            return 1.0F;
+        }
+
+        @Override
+        public boolean propagatesSkylightDown(BlockState st, BlockGetter level, BlockPos pos) {
+            return true;
+        }
+    }
+
+    /** The booth built of blocks, as it was in 0.31.0 (settings.json boothModel: false). */
+    private static void blocks(ServerLevel level, BlockPos s, NbConfig.IslandDef d, Direction front) {
         Block roof = IslandDecor.block(d.awningBlock, Blocks.RED_WOOL);
         BlockState planks = Blocks.SPRUCE_PLANKS.defaultBlockState();
         BlockState post = Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
@@ -118,18 +220,6 @@ public final class Keepers {
         level.setBlock(at(s, front, 1, 1, 2), lantern, 3);
         // A light nobody sees, above the counter, so the keeper is not standing in the dark.
         level.setBlock(at(s, front, 0, 1, 0), Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 11), 3);
-
-        Keeper k = ModMobs.KEEPER.get().create(level);
-        if (k == null) return;
-        k.island = d.name;
-        k.setVillagerData(k.getVillagerData().setProfession(profession(d)));
-        k.getEntityData().set(Keeper.PLAIN, "villager".equalsIgnoreCase(NbConfig.settings.keeperLook));
-        float yaw = front.toYRot();
-        k.moveTo(s.getX() + 0.5, s.getY(), s.getZ() + 0.5, yaw, 0);
-        k.setYHeadRot(yaw);
-        k.setYBodyRot(yaw);
-        k.addTag(TAG);
-        level.addFreshEntity(k);
     }
 
     /** The keeper's look: the island's keeper field, or a guess from its name. */

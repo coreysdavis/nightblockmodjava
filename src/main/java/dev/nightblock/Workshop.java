@@ -147,6 +147,7 @@ final class Workshop {
     private static boolean games(BlockState st) {
         Block b = st.getBlock();
         if (b instanceof Props.PropBlock) return false;
+        if (st.is(Blocks.BARRIER)) return true;     // a booth's unseen walls
         var id = ForgeRegistries.BLOCKS.getKey(b);
         return id != null && id.getNamespace().equals(Nightblock.MODID);
     }

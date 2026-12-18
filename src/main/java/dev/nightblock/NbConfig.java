@@ -403,6 +403,11 @@ public final class NbConfig {
          * colour for its trade. "villager": a villager in its trade's clothes (and whatever a resource pack gives villagers).
          */
         public String keeperLook = "peddler";
+        /**
+         * true: a shopkeeper's booth is one modelled piece (posts, shelves of wares, a counter, a striped canvas roof in
+         * the island's awning colour). false: it is built of planks, logs and wool, as in 0.31.0.
+         */
+        public boolean boothModel = true;
         /** About how many minutes pass between sightings (they come a little oftener at night). Read on the server. */
         public double coilMinutes = 9.0;
         /** The mod's own music: one piece for the day, one for the night. false leaves the game's own music alone. */

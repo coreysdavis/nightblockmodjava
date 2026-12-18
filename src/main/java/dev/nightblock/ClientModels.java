@@ -54,6 +54,14 @@ public final class ClientModels {
         e.registerLayerDefinition(Peddler.LAYER, PeddlerMesh::create);
     }
 
+    /** The booth's canvas takes the colour of the island's awning. */
+    static void colours(net.minecraftforge.client.event.RegisterColorHandlersEvent.Block e) {
+        e.register((state, level, pos, tint) -> {
+            float[] c = state.getValue(Keepers.BoothBlock.COLOR).getTextureDiffuseColors();
+            return ((int) (c[0] * 255) << 16) | ((int) (c[1] * 255) << 8) | (int) (c[2] * 255);
+        }, Keepers.BOOTH.get());
+    }
+
     static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         zombie(e, ModMobs.BOMBER, "bomber", 1.0F, 1.0F);
         zombie(e, ModMobs.ROTGUT, "rotgut", 1.1F, 1.0F);
