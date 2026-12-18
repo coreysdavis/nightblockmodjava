@@ -1,5 +1,6 @@
 package dev.nightblock;
 
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import dev.nightblock.NbConfig.IslandDef;
 import dev.nightblock.NbConfig.Loot;
 import net.minecraft.ChatFormatting;
@@ -187,10 +188,11 @@ final class Islands {
         Random rng = seeded(level, gs, d);
         int r = Math.max(2, Math.min(6, d.radius));
         IslandShape sh = IslandShape.make(d.shape, r, rng);
-        int reach = reach(sh);
+        StructureTemplate saved = Workshop.template(level, d);
+        int reach = saved != null ? Workshop.reach(d, saved) : reach(sh);
         rng.nextInt(3);
         BlockPos c = base.above(index < 0 ? d.height : d.height + rng.nextInt(3) - 1);
-        if (!clear(level, c, reach, r)) return false;
+        if (saved != null ? !Workshop.clear(level, d, saved, c) : !clear(level, c, reach, r)) return false;
         place(level, gs, d, rng, sh, r, reach, c, from);
         return true;
     }
@@ -231,6 +233,8 @@ final class Islands {
 
     /** How far this design's ground will reach from its centre this run. */
     static int reachOf(ServerLevel level, GameState gs, IslandDef d) {
+        StructureTemplate saved = Workshop.template(level, d);
+        if (saved != null) return Workshop.reach(d, saved);
         return reach(IslandShape.make(d.shape, Math.max(2, Math.min(6, d.radius)), seeded(level, gs, d)));
     }
 
@@ -241,7 +245,8 @@ final class Islands {
         Random rng = seeded(level, gs, d);
         int r = Math.max(2, Math.min(6, d.radius));
         IslandShape sh = IslandShape.make(d.shape, r, rng);
-        int reach = reach(sh);
+        StructureTemplate saved = Workshop.template(level, d);
+        int reach = saved != null ? Workshop.reach(d, saved) : reach(sh);
         int k = gs.islands.size();
         // Spread around the home island: each island at the golden angle from the one before.
         double angle = Math.toRadians(gs.run * 53 + k * 137.5);
@@ -252,7 +257,7 @@ final class Islands {
             int dist = Math.max(reach + 6, want) + tries * 5;
             BlockPos at = new BlockPos(o.getX() + (int) Math.round(Math.cos(angle) * dist), o.getY() + height,
                     o.getZ() + (int) Math.round(Math.sin(angle) * dist));
-            if (clear(level, at, reach, r)) c = at;
+            if (saved != null ? Workshop.clear(level, d, saved, at) : clear(level, at, reach, r)) c = at;
         }
         if (c == null) {
             Nightblock.LOG.warn("Nightblock: no room for sky island {}", d.name);
@@ -283,7 +288,7 @@ final class Islands {
         }
         List<String> guns = GunBoards.build(level, gs, isl, d);
         // Decoration goes on last, into whatever room the stall, the machines and the boards left.
-        IslandDecor.decorate(level, c, sh, d, rng);
+        if (Workshop.template(level, d) == null) IslandDecor.decorate(level, c, sh, d, rng);
         int animals = IslandDecor.creatures(level, c, sh, d.animals, rng).size();
         if (s.steppingStones) for (BlockPos stone : IslandDecor.stones(level, from, c, reach, d, rng)) isl.stones.add(stone.asLong());
 
@@ -300,6 +305,24 @@ final class Islands {
         Machines.placeBoxIfNone(level, gs);
         level.playSound(null, c, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 2.0F, 0.7F);
         level.sendParticles(ParticleTypes.CLOUD, c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 80, r, 1.5, r, 0.02);
+    }
+
+    /**
+     * For the island workshop: the island as it would arrive, with its middle at c, but not part of the run - nobody is
+     * told, nothing is remembered. "isl" is a stand-in for the machines and boards to be hung on.
+     */
+    static String preview(ServerLevel level, GameState gs, IslandDef d, GameState.Island isl, BlockPos c) {
+        Random rng = seeded(level, gs, d);
+        int r = Math.max(2, Math.min(6, d.radius));
+        IslandShape sh = IslandShape.make(d.shape, r, rng);
+        StructureTemplate saved = Workshop.template(level, d);
+        isl.radius = r;
+        isl.reach = saved != null ? Workshop.reach(d, saved) : reach(sh);
+        build(level, c, sh, d, rng, d.guards == null || d.guards.isEmpty());
+        Machines.furnish(level, gs, isl, d);
+        GunBoards.build(level, gs, isl, d);
+        if (saved == null) IslandDecor.decorate(level, c, sh, d, rng);
+        return saved != null ? "its saved build" : "grown from its recipe (each run grows it a little differently; once saved it stays as it is)";
     }
 
     /** How far the island's ground reaches from its centre, in blocks. */
@@ -323,14 +346,17 @@ final class Islands {
     }
 
     private static void build(ServerLevel level, BlockPos c, IslandShape sh, IslandDef d, Random rng, boolean chest) {
-        IslandDecor.ground(level, c, sh, d, rng);
+        // A build saved in the island workshop stands in for the ground, the tree and (later) the decoration.
+        StructureTemplate saved = Workshop.template(level, d);
+        if (saved != null) Workshop.place(level, d, saved, c);
+        else IslandDecor.ground(level, c, sh, d, rng);
         // The stall: the counter, two posts and an awning.
         BlockPos s = c.above();
         if (d.stall) buildStall(level, s, d);
         else level.setBlock(c, Blocks.GLOWSTONE.defaultBlockState(), 2); // a light at the centre instead
 
         if (chest) chest(level, c.offset(0, 1, 2), d);
-        if (d.tree != null && !d.tree.isEmpty()) {
+        if (saved == null && d.tree != null && !d.tree.isEmpty()) {
             ResourceLocation id = ResourceLocation.tryParse(d.tree);
             BlockPos at = c.offset(-2, 1, -2); // clear of the stall: a tree needs free space around its trunk
             if (id != null) {

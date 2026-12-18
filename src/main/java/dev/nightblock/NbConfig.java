@@ -179,6 +179,14 @@ public final class NbConfig {
          */
         public List<String> guards = new ArrayList<>();
         public int guardExtraNights = 3;
+        /**
+         * A build saved in the island workshop (/nb island edit, /nb island save): the name of a file in
+         * config/nightblock/islands/, without ".nbt". The island then arrives exactly as built, and its shape, blocks,
+         * tree and decor above are not used. Empty: grown from the recipe above.
+         */
+        public String template = "";
+        /** Where the island's middle block (the one under its stall) is inside that file. Written by the workshop. */
+        public int[] templateAnchor;
     }
 
     static IslandDef copy(IslandDef d) {
@@ -955,7 +963,7 @@ public final class NbConfig {
         return def;
     }
 
-    private static void write(String file, Type type, Object value) {
+    static void write(String file, Type type, Object value) {
         try (Writer w = Files.newBufferedWriter(dir().resolve(file))) {
             GSON.toJson(value, type, w);
         } catch (Exception e) {

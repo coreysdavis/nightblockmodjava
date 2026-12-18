@@ -229,7 +229,17 @@ final class Commands {
                     GameState gs = GameState.get(level);
                     if (!gs.initialized || !gs.isVoid) return say(c, "No void island run yet.");
                     return say(c, Islands.spawnNext(level, gs) ? "Something drifts in." : "Every island in islands.json is already here.");
-                }))
+                })
+                        .then(literal("edit").then(argument("name", StringArgumentType.greedyString()).suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(Workshop.names(), b))
+                                .executes(c -> say(c, Workshop.edit(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "name"), false)))))
+                        .then(literal("new").then(argument("name", StringArgumentType.greedyString())
+                                .executes(c -> say(c, Workshop.edit(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "name"), true)))))
+                        .then(literal("save").executes(c -> say(c, Workshop.save(c.getSource().getPlayerOrException()))))
+                        .then(literal("import").then(argument("file", StringArgumentType.word())
+                                .executes(c -> say(c, Workshop.load(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "file"))))))
+                        .then(literal("revert").then(argument("name", StringArgumentType.greedyString()).suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(Workshop.names(), b))
+                                .executes(c -> say(c, Workshop.revert(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "name"))))))
+                        .then(literal("leave").executes(c -> say(c, Workshop.leave(c.getSource().getPlayerOrException())))))
                 .then(literal("coil").requires(s -> s.hasPermission(2))
                         .executes(c -> say(c, COIL[Game.sighting(c.getSource().getServer(), -1, -1)]))
                         .then(coil("arches", 0)).then(coil("below", 1)).then(coil("head", 2)))

@@ -291,6 +291,42 @@ night 1); the first one always sells guns. Each has its
 own outline (rugged, long, crescent, two lobes, terraces), its own ground and its own decoration, and the outline is
 different every time. Star Isle is always there from the start.
 
+### The island workshop: build an island by hand
+
+Every island is grown from a recipe (its entry in `islands.json`, or in a zone's `rooms` in `zones.json`). The
+workshop lets you take one and finish it by hand, or build one from nothing, or bring one in from a file. Ops only.
+
+| Command | What it does |
+|---|---|
+| `/nb island edit <name>` | sets that island down in the workshop - a spot 4000 blocks north of where the world began, always the same one - and takes you there in creative, flying. Tab completes the names |
+| `/nb island new <name>` | a new island: a bare patch of grass to start from, added to `islands.json` in the same draw as the others (no stall, nothing for sale: add those in the file) |
+| `/nb island save` | keeps what stands between the four glass posts as `config/nightblock/islands/<name>.nbt`. From the next run on, that island arrives exactly as built |
+| `/nb island import <file>` | sets a structure file from `config/nightblock/islands/` down in the workshop, in place of what is there. Nothing is saved until you save |
+| `/nb island revert <name>` | forget the saved build: the island is grown from its recipe again (the file stays) |
+| `/nb island leave` | back to where you were, in the game mode you had |
+
+![Star Isle in the workshop](docs/workshop.png)
+
+How it fits together:
+
+- **The middle.** The block under the stall is the island's middle: level with the lanterns in the glass posts. It
+  has to be solid. Everything is measured from it, and it is what the bridge-builders aim for.
+- **The game's own things are not saved.** The stall's counter, machines, gun boards, the Mystery Box and the chest
+  are put on fresh every run (so machines and guns can be dealt out differently each time). The workshop shows them
+  where they will stand: machines and boards go two or three blocks out from the middle, on flat ground with air
+  above. Build over one of those places and that machine takes the next free one. Saving tells you if none found room.
+- **Everything else is yours**: the land, its underside, trees, props, lights, water. After saving, the workshop
+  empties itself and puts the island back from the file, so what you are looking at is what will arrive.
+- **Size.** 27 by 27 at most, 16 down and 20 up from the middle. Wider than 21 and it will crowd the roads beside it.
+- **Files** are the game's own structure format. One saved with a structure block (it lands in
+  `<world>/generated/minecraft/structures/`) can be copied into `config/nightblock/islands/` and imported; so can one
+  from an outside editor that writes `.nbt` structures. Saving over a file keeps the old one as `<name>.before.nbt`.
+  To share a hand-built island, send the `.nbt` and its entry from `islands.json` (`"template"` and `"templateAnchor"`
+  are the two lines the workshop adds).
+- A saved island ignores its recipe's `shape`, blocks, `tree` and `decor`; its shop, guns, machines, chest, guards
+  and animals work as before. Islands already out in the current run do not change: `/nb newrun` to see it arrive.
+- It is on the server (or the host), so on a dedicated server the files live in the server's config folder.
+
 ### The map: roads, rooms and gates
 
 ![A run after four nights: the home block, pieces of old road, islands hanging off their ends](docs/grid.png)
@@ -742,6 +778,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb debug zone` | op | something arrives in every open zone behind a gate |
 | `/nb debug bonus` | op | what a quiet night may bring a finished zone: a spare island or a second structure |
 | `/nb islands` | op | list this run's islands, their nights, guns and machines |
+| `/nb island edit\|new\|save\|import\|revert\|leave` | op | the island workshop: build islands by hand (see Sky islands) |
 | `/nb balloon` | op | send a supply balloon now |
 | `/nb box` | op | move the Mystery Box now, if nobody used it today (the dusk rule); says where it is |
 | `/nb coil [arches\|below\|head] [bearing]` | op | show the Coil now, far off (see Look and music) |
