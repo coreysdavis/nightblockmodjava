@@ -174,6 +174,13 @@ public final class NbConfig {
         public boolean reachAroundPlacement = true;
         /** Show an outline where such a block will go. Read on each player's own computer. */
         public boolean reachAroundPreview = true;
+        /**
+         * Another player standing in your crosshair does not stop you digging or right-clicking the block behind them.
+         * Read on each player's own computer.
+         */
+        public boolean throughTeammates = true;
+        /** Players do not shove each other aside (they stand in each other on the one block). Monsters still shove. */
+        public boolean teammatesDontPush = true;
         /** Animals and helpers that walk off the island are put back on it. */
         public boolean rescueAnimals = true;
         /** Internal: which built-in phases/shop these config files have been brought up to. */

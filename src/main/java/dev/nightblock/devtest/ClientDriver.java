@@ -253,6 +253,17 @@ public final class ClientDriver {
                 });
             }
             case "grab" -> mc.mouseHandler.grabMouse();
+            // The window of a driven client never has focus, so the game would not let a held attack key dig.
+            case "fakegrab" -> {
+                java.lang.reflect.Field f = MouseHandler.class.getDeclaredField("mouseGrabbed");
+                f.setAccessible(true);
+                f.setBoolean(mc.mouseHandler, arg.equals("1"));
+            }
+            case "dig" -> {
+                java.lang.reflect.Field f = net.minecraft.client.multiplayer.MultiPlayerGameMode.class.getDeclaredField("destroyProgress");
+                f.setAccessible(true);
+                log(String.format(Locale.ROOT, "  digging=%s progress=%.3f", mc.gameMode.isDestroying(), f.getFloat(mc.gameMode)));
+            }
             case "focus" -> GLFW.glfwFocusWindow(mc.getWindow().getWindow());
             case "tacz" -> {
                 Class<?> op = Class.forName("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");

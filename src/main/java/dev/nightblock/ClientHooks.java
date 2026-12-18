@@ -14,6 +14,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.phys.BlockHitResult;
@@ -21,12 +24,16 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+
+import java.lang.reflect.Field;
 
 /**
  * Client side of hold-to-revive. Never loaded on a dedicated server.
@@ -41,6 +48,13 @@ public final class ClientHooks {
     private static int hintTick;
     /** Set by a reach-around placement and kept while the use key stays held: holding right-click keeps bridging. */
     private static boolean bridging;
+    /** The block behind the teammate in the crosshair that this tick's digging goes to, or null. */
+    private static BlockHitResult digThrough;
+    /** Minecraft.missTime: while above zero the game leaves the attack key alone for that tick. */
+    private static Field missTime;
+    private static boolean missTimeFailed;
+    private static int throughDigTicks;
+    private static int throughUses;
 
     static void init() {
         MinecraftForge.EVENT_BUS.register(ClientHooks.class);
@@ -51,7 +65,7 @@ public final class ClientHooks {
     }
 
     public static String debugState() {
-        return "reviveNear=" + near + " reviveKeySent=" + sentHeld;
+        return "reviveNear=" + near + " reviveKeySent=" + sentHeld + " throughDigTicks=" + throughDigTicks + " throughUses=" + throughUses;
     }
 
     private static boolean keyDown(Minecraft mc) {
@@ -63,8 +77,12 @@ public final class ClientHooks {
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent e) {
-        if (e.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getInstance();
+        if (e.phase != TickEvent.Phase.END) {
+            digStart(mc);
+            return;
+        }
+        digEnd(mc);
         if (!mc.options.keyUse.isDown()) bridging = false;
         if (mc.player == null || mc.getConnection() == null) {
             near = false;
@@ -92,9 +110,11 @@ public final class ClientHooks {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         BlockPos support = reachSupport(mc);
-        if (support == null) return;
-        boolean continuing = continuing(mc, support);
-        if (!missing(mc) && !continuing) return;
+        boolean continuing = support != null && continuing(mc, support);
+        if (support == null || (!missing(mc) && !continuing)) {
+            useThrough(mc, e);
+            return;
+        }
         Direction dir = p.getDirection();
         BlockPos target = support.relative(dir);
         if (mc.level.getBlockState(target).canBeReplaced()) {
@@ -105,6 +125,95 @@ public final class ClientHooks {
             return;
         }
         // Walking onto the block just laid: do nothing this click rather than stack a block in your way.
+        e.setCanceled(true);
+    }
+
+    // ---------------------------------------------------------------- teammates in the crosshair
+
+    /**
+     * The block you would be aiming at if the other players were not there, when one of them is in the way; else null.
+     * On the one block everyone stands in each other, so a teammate is in the crosshair most of the time.
+     */
+    private static BlockHitResult behindPlayer(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        if (p == null || mc.level == null || mc.gameMode == null || mc.getCameraEntity() != p) return null;
+        HitResult hit = p.pick(mc.gameMode.getPickRange(), 1.0F, false);
+        if (!(hit instanceof BlockHitResult b) || hit.getType() != HitResult.Type.BLOCK) return null;
+        Vec3 eye = p.getEyePosition(1.0F);
+        Vec3 to = b.getLocation();
+        double far = eye.distanceToSqr(to);
+        AABB box = p.getBoundingBox().expandTowards(to.subtract(eye)).inflate(1.0);
+        // An animal or a monster in the way is still in the way: that one you mean to hit.
+        if (ProjectileUtil.getEntityHitResult(p, eye, to, box, x -> !x.isSpectator() && x.isPickable() && !(x instanceof Player), far) != null) {
+            return null;
+        }
+        return ProjectileUtil.getEntityHitResult(p, eye, to, box, x -> !x.isSpectator() && x.isPickable() && x instanceof Player, far) != null ? b : null;
+    }
+
+    /**
+     * Start of a tick, before the game looks at the attack key. With a teammate in the crosshair the game would stop
+     * the dig and throw its progress away (a slow block never breaks with two players on it). Instead the game is told
+     * to leave the attack key alone for this tick, and digEnd carries the dig on at the block behind the teammate.
+     */
+    private static void digStart(Minecraft mc) {
+        digThrough = null;
+        if (missTimeFailed || !NbConfig.settings.throughTeammates) return;
+        LocalPlayer p = mc.player;
+        if (p == null || mc.screen != null || mc.getOverlay() != null || mc.gameMode == null) return;
+        if (!mc.options.keyAttack.isDown() || !mc.mouseHandler.isMouseGrabbed() || p.isUsingItem() || p.isHandsBusy()) return;
+        BlockHitResult b = behindPlayer(mc);
+        if (b == null) return;
+        try {
+            if (missTime == null) missTime = ObfuscationReflectionHelper.findField(Minecraft.class, "f_91078_");
+            if (missTime.getInt(mc) > 0) return; // the game is ignoring the attack key just now anyway
+            missTime.setInt(mc, 1);
+            digThrough = b;
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            missTimeFailed = true;
+            Nightblock.LOG.warn("Digging through teammates is off: {}", ex.toString());
+        }
+    }
+
+    /** End of the tick: what the game itself does for a held attack key over a block, at the block behind the teammate. */
+    private static void digEnd(Minecraft mc) {
+        BlockHitResult b = digThrough;
+        digThrough = null;
+        LocalPlayer p = mc.player;
+        if (b == null || p == null || mc.level == null || mc.gameMode == null || mc.screen != null) return;
+        if (!mc.options.keyAttack.isDown() || p.isUsingItem()) return;
+        BlockPos pos = b.getBlockPos();
+        if (mc.level.getBlockState(pos).isAir()) return;
+        InputEvent.InteractionKeyMappingTriggered in = ForgeHooksClient.onClickInput(0, mc.options.keyAttack, InteractionHand.MAIN_HAND);
+        if (in.isCanceled()) return; // a gun in hand, for one
+        if (mc.gameMode.continueDestroyBlock(pos, b.getDirection())) {
+            throughDigTicks++;
+            if (in.shouldSwingHand()) {
+                mc.particleEngine.addBlockHitEffects(pos, b);
+                p.swing(InteractionHand.MAIN_HAND);
+            }
+        }
+    }
+
+    /** Right-click with a teammate in the crosshair goes to the block behind them: the chest, a shop board, a normal placement. */
+    private static void useThrough(Minecraft mc, InputEvent.InteractionKeyMappingTriggered e) {
+        if (!NbConfig.settings.throughTeammates || mc.gameMode == null) return;
+        if (!(mc.hitResult instanceof EntityHitResult eh) || !(eh.getEntity() instanceof Player)) return;
+        LocalPlayer p = mc.player;
+        BlockHitResult b = behindPlayer(mc);
+        if (p == null || b == null) return;
+        ItemStack held = p.getMainHandItem();
+        if (!held.isItemEnabled(mc.level.enabledFeatures())) return;
+        int count = held.getCount();
+        InteractionResult r = mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND, b);
+        if (!r.consumesAction() && r != InteractionResult.FAIL) return; // nothing to do at that block: the click goes on as usual
+        throughUses++;
+        if (r.shouldSwing()) {
+            p.swing(InteractionHand.MAIN_HAND);
+            if (!held.isEmpty() && (held.getCount() != count || mc.gameMode.hasInfiniteItems())) {
+                mc.gameRenderer.itemInHandRenderer.itemUsed(InteractionHand.MAIN_HAND);
+            }
+        }
+        e.setSwingHand(false);
         e.setCanceled(true);
     }
 
@@ -119,12 +228,20 @@ public final class ClientHooks {
     }
 
     /**
-     * Aiming at nothing. Another player in the way counts as nothing: on the one block everyone stands in each other,
-     * and the first block of a run could not be laid otherwise.
+     * What the crosshair is on, looking through other players (null: nothing). On the one block everyone stands in
+     * each other, and the first block of a run could not be laid if a teammate in the way counted.
      */
+    private static HitResult aim(Minecraft mc) {
+        if (mc.hitResult instanceof EntityHitResult eh && eh.getEntity() instanceof Player) {
+            return NbConfig.settings.throughTeammates ? behindPlayer(mc) : null;
+        }
+        return mc.hitResult;
+    }
+
+    /** Aiming at nothing. */
     private static boolean missing(Minecraft mc) {
-        if (mc.hitResult == null || mc.hitResult.getType() == HitResult.Type.MISS) return true;
-        return mc.hitResult instanceof EntityHitResult eh && eh.getEntity() instanceof Player;
+        HitResult h = aim(mc);
+        return h == null || h.getType() == HitResult.Type.MISS;
     }
 
     /**
@@ -132,7 +249,7 @@ public final class ClientHooks {
      * instead of stacking a block on it.
      */
     private static boolean continuing(Minecraft mc, BlockPos support) {
-        return bridging && mc.hitResult instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK
+        return bridging && aim(mc) instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK
                 && bh.getDirection() == Direction.UP && bh.getBlockPos().getY() == support.getY();
     }
 

@@ -59,7 +59,10 @@ public class Events {
 
     @SubscribeEvent
     public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p) Game.onLogin(p);
+        if (e.getEntity() instanceof ServerPlayer p) {
+            Game.onLogin(p);
+            noShoving(p);
+        }
     }
 
     @SubscribeEvent
@@ -74,6 +77,25 @@ public class Events {
         if (!gs.initialized || !gs.players.containsKey(p.getUUID())) return;
         Game.applyAttributes(p, gs);
         Game.toIsland(p, p.server.overworld(), gs);
+    }
+
+    /** The scoreboard team every player is put in so that players do not push each other off the block. */
+    static final String TEAM = "nightblock";
+
+    /**
+     * Players on the one block stand in each other, and the game shoves overlapping players apart: off their aim, and
+     * off the edge. Members of a team with this rule do not shove each other; monsters and animals still do.
+     * A player an operator has put in another team is left there.
+     */
+    static void noShoving(ServerPlayer p) {
+        if (!NbConfig.settings.teammatesDontPush) return;
+        net.minecraft.world.scores.Scoreboard sb = p.server.getScoreboard();
+        net.minecraft.world.scores.PlayerTeam team = sb.getPlayerTeam(TEAM);
+        if (team == null) team = sb.addPlayerTeam(TEAM);
+        if (team.getCollisionRule() != net.minecraft.world.scores.Team.CollisionRule.PUSH_OWN_TEAM) {
+            team.setCollisionRule(net.minecraft.world.scores.Team.CollisionRule.PUSH_OWN_TEAM);
+        }
+        if (sb.getPlayersTeam(p.getScoreboardName()) == null) sb.addPlayerToTeam(p.getScoreboardName(), team);
     }
 
     // ---------------------------------------------------------------- combat
