@@ -100,6 +100,8 @@ public final class Game {
 
     public static void reset() {
         if (bar != null) bar.removeAllPlayers();
+        Powerups.reset();
+        starsShown.clear();
         bar = null;
         reviveProgress.clear();
         invulnUntil.clear();
@@ -127,6 +129,8 @@ public final class Game {
         OneBlock.tick(level, gs);
         Machines.tick(level, gs);
         Islands.tick(level, gs);
+        Powerups.tick(level);
+        if (gt % 10 == 0) for (ServerPlayer p : all) syncStars(p, false);
         GunMods.tick(level);
         Machines.hints(level, gs);
         if (gs.isVoid && NbConfig.settings.floatDrops) floatDrops(level, gs);
@@ -547,6 +551,7 @@ public final class Game {
         p.resetFallDistance();
         p.setHealth(Math.max(6.0F, p.getMaxHealth() / 2.0F));
         invuln(p, 60);
+        if (atMarker) Sfx.at(level, p.getX(), p.getY(), p.getZ(), "revive", 1.0F, 1.0F);
         removeMarkers(level, p.getUUID());
         applyAttributes(p, gs);
         gs.setDirty();
@@ -1123,7 +1128,17 @@ public final class Game {
         }
     }
 
+    /** The stars each player's screen was last told about (the tracker in the corner of the screen). */
+    private static final Map<UUID, Integer> starsShown = new HashMap<>();
+
+    static void syncStars(ServerPlayer p, boolean always) {
+        int stars = Profiles.get(p).shards;
+        Integer shown = starsShown.put(p.getUUID(), stars);
+        if (always || shown == null || shown != stars) Net.sendStars(p, stars);
+    }
+
     static void onLogout(ServerPlayer p) {
+        starsShown.remove(p.getUUID());
         if (bar != null) bar.removePlayer(p);
         ready.remove(p.getUUID());
         reviveProgress.remove(p.getUUID());
@@ -1135,6 +1150,7 @@ public final class Game {
     }
 
     static void onLogin(ServerPlayer p) {
+        syncStars(p, true);
         GameState gs = GameState.get(p.server);
         RunPlayer rp = gs.players.get(p.getUUID());
         if (rp == null) return;

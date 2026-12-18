@@ -1,0 +1,53 @@
+package dev.nightblock;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+
+/**
+ * The mod's own sound effects (made by tools/make_sounds.py). Each has a key; settings.json "sounds" can point a key at
+ * any other sound id instead: a vanilla one, another mod's, or one a resource pack adds.
+ */
+final class Sfx {
+    private Sfx() {}
+
+    static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, Nightblock.MODID);
+    static final String[] KEYS = {"powerup_shockwave", "powerup_full_ammo", "powerup_double", "powerup_one_shot", "powerup_medic",
+            "powerup_drop", "perk_buy", "star_buy", "workshop_buy", "box_open", "revive"};
+
+    static {
+        for (String k : KEYS) {
+            SOUNDS.register(k, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Nightblock.MODID, k)));
+        }
+    }
+
+    private static SoundEvent event(String key) {
+        String id = NbConfig.settings.sounds == null ? null : NbConfig.settings.sounds.get(key);
+        ResourceLocation rl = id == null || id.isBlank() ? new ResourceLocation(Nightblock.MODID, key) : ResourceLocation.tryParse(id.trim());
+        if (rl == null) return null;
+        SoundEvent se = ForgeRegistries.SOUND_EVENTS.getValue(rl);
+        // Unregistered ids still play if a resource pack defines them.
+        return se != null ? se : SoundEvent.createVariableRangeEvent(rl);
+    }
+
+    /** For this player alone, at full strength wherever they stand. */
+    static void to(ServerPlayer p, String key, float volume, float pitch) {
+        SoundEvent se = event(key);
+        if (se != null) p.playNotifySound(se, SoundSource.MASTER, volume, pitch);
+    }
+
+    /** For everyone, wherever they stand. */
+    static void all(ServerLevel level, String key, float volume, float pitch) {
+        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) to(p, key, volume, pitch);
+    }
+
+    /** In the world: heard by whoever is near, fading with distance. */
+    static void at(ServerLevel level, double x, double y, double z, String key, float volume, float pitch) {
+        SoundEvent se = event(key);
+        if (se != null) level.playSound(null, x, y, z, se, SoundSource.PLAYERS, volume, pitch);
+    }
+}

@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.17.2.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.17.2 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.18.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.18.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -54,6 +54,15 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
   - **Machines** on the sky islands: one vending machine per perk, the **Amplifier** for weapon upgrades, and the
     wandering **Mystery Box**. See [Machines](#machines).
 - **Pickups** - night mobs sometimes drop Full Ammo, Double Emeralds, One-Shot, Shockwave or Medic.
+  Each lies there large and spinning as its own model (an ammunition box, two emeralds, a target, a burning core in
+  rings, a heart), and goes off with its own sound, a ring of light rolling out from where it was picked up, sparks
+  around every player and a brief wash of colour over the screen (`"screenFlash": false` in your own
+  `settings.json` turns the wash off). The Shockwave's ring strikes each monster as it reaches it.
+
+  ![The five pickups](docs/powerups.png)
+  ![A pickup going off at night](docs/powerup_ring.png)
+- **Stars and emeralds on screen** - the bottom left corner shows the emeralds you carry and your stars
+  (`"hudTracker": false` in your own `settings.json` hides it).
 - **Going down** - you become a ghost with a marker; a teammate stands at it and holds **E** for 3 seconds to pick you up.
   (E is your inventory key; it only means "revive" while you are standing at a downed teammate.)
   Everyone is back at dawn. If the whole team is down at once, the run ends.
@@ -450,6 +459,12 @@ Everything is JSON in `config/nightblock/`, created on first start. Edit, then `
 - `imported.json` - which monsters of other mods have been offered to the roster already (delete it to offer them all again).
 - `weapons.json` - every weapon: item id + NBT, crate weight, bench price, shard price for the starting-weapon unlock.
 - `phases.json` - what the block turns into, chest loot, the station handed out at each phase.
+
+The mod's own sound effects (made by `tools/make_sounds.py` from sine waves and noise, nothing recorded or borrowed):
+`powerup_shockwave`, `powerup_full_ammo`, `powerup_double`, `powerup_one_shot`, `powerup_medic`, `powerup_drop`,
+`perk_buy`, `star_buy`, `workshop_buy`, `box_open`, `revive`. To swap one, either replace
+`assets/nightblock/sounds/<name>.ogg` (mono Ogg Vorbis) and rebuild, or point it at any other sound in `settings.json`:
+`"sounds": { "powerup_shockwave": "minecraft:entity.generic.explode" }`.
 
 Custom music and sounds: `nightStartSound`, `nightClearSound` and `gameOverSound` take any sound id,
 including ones that only exist in a resource pack.

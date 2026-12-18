@@ -96,6 +96,7 @@ public final class Menus {
         if (cur >= def.maxLevel || q.shards < c) return false;
         q.shards -= c;
         q.upgrades.put(id, cur + 1);
+        Sfx.to(pl, "star_buy", 1.0F, 1.0F);
         Profiles.save(pl.getUUID());
         GameState gs = GameState.get(pl.server);
         RunPlayer rp = gs.players.get(pl.getUUID());
@@ -614,7 +615,8 @@ public final class Menus {
         else r.perks.add(id);
         Game.applyAttributes(pl, g);
         g.setDirty();
-        pl.playNotifySound(SoundEvents.GENERIC_DRINK, SoundSource.MASTER, 0.8F, 1.0F);
+        pl.playNotifySound(SoundEvents.GENERIC_DRINK, SoundSource.MASTER, 0.5F, 1.0F);
+        Sfx.to(pl, "perk_buy", 1.0F, 1.0F);
         Game.tell(pl, def.name + ": " + def.desc, ChatFormatting.GREEN);
         return true;
     }
@@ -628,7 +630,7 @@ public final class Menus {
         st.getOrCreateTag().putInt(Weapons.TAG_TIER, t + 1);
         Weapons.name(st);
         Weapons.refill(st);
-        pl.playNotifySound(SoundEvents.ANVIL_USE, SoundSource.MASTER, 0.6F, 1.2F);
+        Sfx.to(pl, "workshop_buy", 1.0F, 1.0F);
         return true;
     }
 

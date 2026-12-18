@@ -89,6 +89,13 @@ public final class ModContent {
     public static final RegistryObject<Item> SPARKCASTER = ITEMS.register("sparkcaster", () -> new RayGun(RayGun.Kind.SPARK, new Item.Properties()));
     public static final RegistryObject<Item> FROSTBLOOM = ITEMS.register("frostbloom", () -> new RayGun(RayGun.Kind.FROST, new Item.Properties()));
 
+    /** The power-up pickups (see Powerups): only ever seen lying in the world, large and spinning. */
+    static {
+        for (String id : new String[]{"full_ammo", "double", "one_shot", "shockwave", "medic"}) {
+            ITEMS.register("powerup_" + id, () -> new Item(new Item.Properties().stacksTo(1)));
+        }
+    }
+
     private static RegistryObject<Block> station(String name, Station kind, MapColor color, int light) {
         return registerStation(name, kind, BlockBehaviour.Properties.of().mapColor(color).strength(2.5F, 1200.0F).sound(SoundType.METAL).lightLevel(s -> light));
     }

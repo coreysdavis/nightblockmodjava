@@ -92,7 +92,7 @@ final class GunMods {
         }
         held.getOrCreateTag().putBoolean(tag(mod), true);
         if (mod.equals(STOCKPILE)) Weapons.refill(held);
-        p.playNotifySound(SoundEvents.SMITHING_TABLE_USE, SoundSource.MASTER, 0.8F, 1.0F);
+        Sfx.to(p, "workshop_buy", 1.0F, 0.9F);
         Game.tell(p, name(mod) + " fitted to your " + def.name + ". " + desc(mod), ChatFormatting.GREEN);
     }
 
@@ -123,7 +123,6 @@ final class GunMods {
             Machines.refuse(p, def.name + " level " + (lvl + 1) + " costs " + cost + " stars. You have " + pr.shards + ".");
             return;
         }
-        p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.MASTER, 0.7F, 1.3F);
         Game.tell(p, def.name + " is now " + (lvl + 1) + "/" + def.maxLevel + ": " + def.desc + ". Kept forever. " + Profiles.get(p).shards + (Profiles.get(p).shards == 1 ? " star left." : " stars left."),
                 ChatFormatting.LIGHT_PURPLE);
         if (p.level() instanceof ServerLevel sl) {

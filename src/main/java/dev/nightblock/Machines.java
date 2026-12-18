@@ -549,7 +549,7 @@ final class Machines {
         r.shown = it;
         roll = r;
         level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.8F, 0.8F);
-        level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.8F, 1.0F);
+        Sfx.at(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, "box_open", 1.2F, 1.0F);
     }
 
     /** The roller takes the weapon: it swaps with the gun in their hand (or goes into their pockets). */

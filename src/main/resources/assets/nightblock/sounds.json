@@ -1,0 +1,68 @@
+{
+ "powerup_shockwave": {
+  "subtitle": "subtitles.nightblock.powerup_shockwave",
+  "sounds": [
+   "nightblock:powerup_shockwave"
+  ]
+ },
+ "powerup_full_ammo": {
+  "subtitle": "subtitles.nightblock.powerup_full_ammo",
+  "sounds": [
+   "nightblock:powerup_full_ammo"
+  ]
+ },
+ "powerup_double": {
+  "subtitle": "subtitles.nightblock.powerup_double",
+  "sounds": [
+   "nightblock:powerup_double"
+  ]
+ },
+ "powerup_one_shot": {
+  "subtitle": "subtitles.nightblock.powerup_one_shot",
+  "sounds": [
+   "nightblock:powerup_one_shot"
+  ]
+ },
+ "powerup_medic": {
+  "subtitle": "subtitles.nightblock.powerup_medic",
+  "sounds": [
+   "nightblock:powerup_medic"
+  ]
+ },
+ "powerup_drop": {
+  "subtitle": "subtitles.nightblock.powerup_drop",
+  "sounds": [
+   "nightblock:powerup_drop"
+  ]
+ },
+ "perk_buy": {
+  "subtitle": "subtitles.nightblock.perk_buy",
+  "sounds": [
+   "nightblock:perk_buy"
+  ]
+ },
+ "star_buy": {
+  "subtitle": "subtitles.nightblock.star_buy",
+  "sounds": [
+   "nightblock:star_buy"
+  ]
+ },
+ "workshop_buy": {
+  "subtitle": "subtitles.nightblock.workshop_buy",
+  "sounds": [
+   "nightblock:workshop_buy"
+  ]
+ },
+ "box_open": {
+  "subtitle": "subtitles.nightblock.box_open",
+  "sounds": [
+   "nightblock:box_open"
+  ]
+ },
+ "revive": {
+  "subtitle": "subtitles.nightblock.revive",
+  "sounds": [
+   "nightblock:revive"
+  ]
+ }
+}

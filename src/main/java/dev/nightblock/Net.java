@@ -13,12 +13,12 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 import java.util.Optional;
 
-/** The mod's packets: hold-to-revive, and reach-around block placement. */
+/** The mod's packets: hold-to-revive, reach-around block placement, the stars tracker and power-up effects. */
 public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -31,7 +31,28 @@ public final class Net {
     /** Client -> server: place the held block at this spot, against the side of the block under the player. */
     public record ReachPlace(BlockPos target, Direction dir) {}
 
+    /** Server -> client: how many stars you have (the tracker in the corner of the screen). */
+    public record Stars(int stars) {}
+
+    /** Server -> client: a power-up went off there. kind is Powerups.Type's ordinal. */
+    public record Fx(int kind, double x, double y, double z) {}
+
     static void register() {
+        CHANNEL.registerMessage(3, Stars.class, (m, b) -> b.writeVarInt(m.stars()), b -> new Stars(b.readVarInt()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientFx.setStars(m.stars())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(4, Fx.class, (m, b) -> {
+            b.writeByte(m.kind());
+            b.writeDouble(m.x());
+            b.writeDouble(m.y());
+            b.writeDouble(m.z());
+        }, b -> new Fx(b.readByte(), b.readDouble(), b.readDouble(), b.readDouble()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientFx.start(m.kind(), m.x(), m.y(), m.z())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
         CHANNEL.registerMessage(0, ReviveKey.class, (m, b) -> b.writeBoolean(m.held()), b -> new ReviveKey(b.readBoolean()), (m, ctx) -> {
             ServerPlayer sender = ctx.get().getSender();
             ctx.get().enqueueWork(() -> {
@@ -55,6 +76,14 @@ public final class Net {
             });
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    static void sendStars(ServerPlayer p, int stars) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Stars(stars));
+    }
+
+    static void sendFx(ServerPlayer p, int kind, net.minecraft.world.phys.Vec3 at) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Fx(kind, at.x, at.y, at.z));
     }
 
     static void sendNear(ServerPlayer p, boolean near) {

@@ -179,6 +179,16 @@ public final class NbConfig {
          * Read on each player's own computer.
          */
         public boolean throughTeammates = true;
+        /** Stars and emeralds shown in the bottom left corner. Read on each player's own computer. */
+        public boolean hudTracker = true;
+        /** The brief flash of light on screen when a power-up goes off. Read on each player's own computer. */
+        public boolean screenFlash = true;
+        /**
+         * Replace any of the mod's own sounds: key -> sound id, e.g. "powerup_shockwave": "minecraft:entity.generic.explode".
+         * Keys: powerup_shockwave, powerup_full_ammo, powerup_double, powerup_one_shot, powerup_medic, powerup_drop,
+         * perk_buy, star_buy, workshop_buy, box_open, revive.
+         */
+        public LinkedHashMap<String, String> sounds = new LinkedHashMap<>();
         /** Players do not shove each other aside (they stand in each other on the one block). Monsters still shove. */
         public boolean teammatesDontPush = true;
         /** Animals and helpers that walk off the island are put back on it. */

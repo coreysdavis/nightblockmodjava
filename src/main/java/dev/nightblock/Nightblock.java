@@ -19,6 +19,7 @@ public class Nightblock {
         ModContent.BLOCKS.register(bus);
         ModContent.ITEMS.register(bus);
         ModMobs.ENTITIES.register(bus);
+        Sfx.SOUNDS.register(bus);
         bus.addListener(ModContent::creativeTab);
         bus.addListener(ModMobs::creativeTab);
         bus.addListener(ModMobs::attributes);
@@ -26,6 +27,7 @@ public class Nightblock {
         Net.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientHooks.init();
+            ClientFx.init();
             bus.addListener(ClientModels::layers);
             bus.addListener(ClientModels::renderers);
             if (DebugBot.enabled()) {

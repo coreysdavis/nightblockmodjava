@@ -65,7 +65,7 @@ public final class ClientHooks {
     }
 
     public static String debugState() {
-        return "reviveNear=" + near + " reviveKeySent=" + sentHeld + " throughDigTicks=" + throughDigTicks + " throughUses=" + throughUses;
+        return "reviveNear=" + near + " reviveKeySent=" + sentHeld + " throughDigTicks=" + throughDigTicks + " throughUses=" + throughUses + " " + ClientFx.debugState();
     }
 
     private static boolean keyDown(Minecraft mc) {

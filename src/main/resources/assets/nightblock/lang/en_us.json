@@ -55,5 +55,21 @@
   "block.nightblock.relic_lucky": "Lucky Star Stand",
   "block.nightblock.upgrade_stockpile": "Stockpile",
   "block.nightblock.upgrade_ember": "Ember Forge",
-  "block.nightblock.upgrade_tempest": "Tempest Coil"
+  "block.nightblock.upgrade_tempest": "Tempest Coil",
+  "item.nightblock.powerup_full_ammo": "Full Ammo",
+  "item.nightblock.powerup_double": "Double Emeralds",
+  "item.nightblock.powerup_one_shot": "One-Shot",
+  "item.nightblock.powerup_shockwave": "Shockwave",
+  "item.nightblock.powerup_medic": "Medic",
+  "subtitles.nightblock.powerup_shockwave": "Shockwave",
+  "subtitles.nightblock.powerup_full_ammo": "Full ammo",
+  "subtitles.nightblock.powerup_double": "Double emeralds",
+  "subtitles.nightblock.powerup_one_shot": "One-shot",
+  "subtitles.nightblock.powerup_medic": "Medic",
+  "subtitles.nightblock.powerup_drop": "A power-up appears",
+  "subtitles.nightblock.perk_buy": "Perk bought",
+  "subtitles.nightblock.star_buy": "Star upgrade bought",
+  "subtitles.nightblock.workshop_buy": "Weapon upgraded",
+  "subtitles.nightblock.box_open": "Mystery Box opens",
+  "subtitles.nightblock.revive": "Teammate revived"
 }
