@@ -92,7 +92,7 @@ final class Structures {
         return null;
     }
 
-    private static String kind(StructureDef sd) {
+    static String kind(StructureDef sd) {
         String k = sd == null || sd.kind == null ? "" : sd.kind.toLowerCase(java.util.Locale.ROOT);
         return k.equals("chapel") || k.equals("glasshouse") || k.equals("foundry") ? k : "keep";
     }
@@ -513,7 +513,7 @@ final class Structures {
         }
     }
 
-    private static void chest(ServerLevel level, BlockPos at, List<Loot> loot) {
+    static void chest(ServerLevel level, BlockPos at, List<Loot> loot) {
         if (loot == null || loot.isEmpty()) return;
         level.setBlock(at, Blocks.CHEST.defaultBlockState(), 3);
         if (level.getBlockEntity(at) instanceof ChestBlockEntity cb) {

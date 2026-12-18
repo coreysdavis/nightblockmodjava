@@ -101,6 +101,17 @@ public class GameState extends SavedData {
         public boolean opened;
         /** Which label hangs over its gate now (-1: not known, set it afresh). */
         public transient int label = -1;
+        /**
+         * How its road winds (Paths): the seed, and the zone's taste at the time it was built. Seed 0: a straight,
+         * level piece from before roads wound.
+         */
+        public long seed;
+        public String path = "";
+        public int wander, relief, crags;
+        /** The sides on which it runs on, with no gap, into the next piece: they drifted in as one. */
+        public int joined;
+        /** Worked out from the above when first asked for. */
+        public transient Object shape;
     }
 
     public final java.util.List<Tile> tiles = new java.util.ArrayList<>();
@@ -195,6 +206,12 @@ public class GameState extends SavedData {
             x.island = it.getString("island");
             x.in = it.getString("in");
             x.opened = it.getBoolean("opened");
+            x.seed = it.getLong("seed");
+            x.path = it.getString("path");
+            x.wander = it.getInt("wander");
+            x.relief = it.getInt("relief");
+            x.crags = it.getInt("crags");
+            x.joined = it.getInt("joined");
             g.tiles.add(x);
         }
         ListTag sl = t.getList("structures", Tag.TAG_COMPOUND);
@@ -290,6 +307,14 @@ public class GameState extends SavedData {
             it.putString("island", x.island);
             it.putString("in", x.in);
             it.putBoolean("opened", x.opened);
+            if (x.seed != 0) {
+                it.putLong("seed", x.seed);
+                it.putString("path", x.path);
+                it.putInt("wander", x.wander);
+                it.putInt("relief", x.relief);
+                it.putInt("crags", x.crags);
+            }
+            if (x.joined != 0) it.putInt("joined", x.joined);
             tl.add(it);
         }
         t.put("tiles", tl);

@@ -283,6 +283,10 @@ final class Defaults {
         st.vaultLoot.add(loot("minecraft:diamond", 3, 4, 1));
         st.vaultLoot.add(loot("minecraft:golden_apple", 2, 3, 1));
         st.vaultLoot.add(loot("minecraft:iron_chestplate", 1, 1, 1));
+        st.grounds.add("The Outer Bailey");
+        st.groundsLoot.add(loot("minecraft:emerald", 6, 10, 1));
+        st.groundsLoot.add(loot("minecraft:arrow", 12, 16, 1));
+        st.groundsLoot.add(loot("minecraft:cooked_beef", 3, 5, 1));
         z.structure = st;
         st = structure("The Wayside Chapel", "A chapel beside the old road, its bell long silent.", "chapel", 0,
                 "nightblock:wailer", "The Bellringer", 130, 8, "minecraft:skeleton", "minecraft:skeleton", "minecraft:husk");
@@ -292,6 +296,10 @@ final class Defaults {
         st.vaultLoot.add(loot("minecraft:diamond", 4, 5, 1));
         st.vaultLoot.add(loot("minecraft:golden_apple", 3, 4, 1));
         st.vaultLoot.add(loot("minecraft:shield", 1, 1, 1));
+        st.grounds.addAll(List.of("The Wayside Graves"));
+        st.groundsLoot.add(loot("minecraft:emerald", 8, 12, 1));
+        st.groundsLoot.add(loot("minecraft:bone", 4, 8, 1));
+        st.groundsLoot.add(loot("minecraft:candle", 2, 4, 1));
         z.second = st;
         l.add(z);
 
@@ -310,6 +318,10 @@ final class Defaults {
         z.clutter.addAll(List.of("minecraft:mossy_stone_brick_wall", "minecraft:stone_brick_wall", "minecraft:cobbled_deepslate_wall",
                 "minecraft:mossy_cobblestone_wall", "minecraft:dead_bush", "minecraft:dead_bush", "minecraft:cobweb"));
         z.ragged = 0.42;
+        z.path = "jagged";
+        z.wander = 4;
+        z.relief = 3;
+        z.crags = 0.6;
 
         NbConfig.IslandDef d = look(island("Mourner's Rest", "A candle-lit stall among the headstones. Things for the living.", 1, 22, 1, 4,
                 "minecraft:podzol", "minecraft:coarse_dirt", "minecraft:black_wool", "minecraft:dark_oak"), "", "rugged", "graves", "soul_lanterns", "cobwebs", "roots");
@@ -339,6 +351,7 @@ final class Defaults {
 
         d = look(island("Gravedigger's Yard", "Turned earth, a shed's worth of barrels, and clay and bone under the grass.", 1, 26, 2, 5,
                 "minecraft:rooted_dirt", "minecraft:clay", "minecraft:gray_wool", ""), "", "long", "graves", "barrels", "lanterns", "roots");
+        d.cells = 2;
         d.stall = false;
         d.coreBlock = "minecraft:deepslate";
         for (String ore : new String[]{"minecraft:bone_block", "minecraft:bone_block", "minecraft:deepslate_iron_ore", "minecraft:deepslate_coal_ore",
@@ -356,6 +369,10 @@ final class Defaults {
         st.vaultLoot.add(loot("minecraft:diamond", 4, 5, 1));
         st.vaultLoot.add(loot("minecraft:golden_apple", 3, 3, 1));
         st.vaultLoot.add(loot("minecraft:totem_of_undying", 1, 1, 1));
+        st.grounds.addAll(List.of("The Paupers' Field", "The Charnel Yard"));
+        st.groundsLoot.add(loot("minecraft:emerald", 10, 14, 1));
+        st.groundsLoot.add(loot("minecraft:bone_block", 4, 6, 1));
+        st.groundsLoot.add(loot("minecraft:golden_apple", 1, 1, 1));
         z.structure = st;
         st = structure("The Warden's Keep", "The keep of whoever once watched over the graves. Someone still does.", "keep", 0,
                 "nightblock:brute", "The Grave Warden", 140, 8, "minecraft:skeleton", "minecraft:skeleton", "minecraft:stray");
@@ -365,6 +382,10 @@ final class Defaults {
         st.vaultLoot.add(loot("minecraft:diamond", 5, 6, 1));
         st.vaultLoot.add(loot("minecraft:golden_apple", 3, 4, 1));
         st.vaultLoot.add(loot("minecraft:diamond_helmet", 1, 1, 1));
+        st.grounds.addAll(List.of("The Warden's Bailey", "The Gibbet Field"));
+        st.groundsLoot.add(loot("minecraft:emerald", 10, 14, 1));
+        st.groundsLoot.add(loot("minecraft:arrow", 16, 24, 1));
+        st.groundsLoot.add(loot("minecraft:iron_ingot", 4, 6, 1));
         z.second = st;
         l.add(z);
 
@@ -383,6 +404,9 @@ final class Defaults {
         z.clutter.addAll(List.of("minecraft:azalea", "minecraft:flowering_azalea", "minecraft:fern", "minecraft:fern", "minecraft:blue_orchid",
                 "minecraft:allium", "minecraft:moss_carpet", "minecraft:mossy_stone_brick_wall"));
         z.ragged = 0.36;
+        z.path = "smooth";
+        z.wander = 4;
+        z.relief = 1;
 
         d = look(island("The Lily Stall", "A stall under a striped awning, knee-deep in flowers.", 1, 22, 1, 4,
                 "minecraft:moss_block", "minecraft:mud", "minecraft:lime_wool", "minecraft:azalea_tree"), "", "rugged", "flowers", "bushes", "pond", "lanterns", "roots");
@@ -400,6 +424,7 @@ final class Defaults {
 
         d = look(island("The Mire", "A bog with something lying in it. Clear it out for its treasure.", 1, 24, 0, 4,
                 "minecraft:mud", "minecraft:packed_mud", "minecraft:white_wool", ""), "", "crescent", "pond", "bushes", "bones", "roots");
+        d.cells = 2;
         d.stall = false;
         for (String id : new String[]{"minecraft:drowned", "minecraft:drowned", "minecraft:drowned", "minecraft:husk"}) d.guards.add(id);
         d.guardExtraNights = 3;
@@ -429,6 +454,10 @@ final class Defaults {
         st.vaultLoot.add(loot("minecraft:diamond", 5, 6, 1));
         st.vaultLoot.add(loot("minecraft:enchanted_golden_apple", 1, 1, 1));
         st.vaultLoot.add(loot("minecraft:diamond_leggings", 1, 1, 1));
+        st.grounds.addAll(List.of("The Walled Garden"));
+        st.groundsLoot.add(loot("minecraft:emerald", 10, 14, 1));
+        st.groundsLoot.add(loot("minecraft:bone_meal", 8, 12, 1));
+        st.groundsLoot.add(loot("minecraft:glow_berries", 6, 10, 1));
         z.structure = st;
         l.add(z);
 
@@ -448,6 +477,8 @@ final class Defaults {
         z.clutter.addAll(List.of("minecraft:chain", "minecraft:chain", "minecraft:cauldron", "minecraft:polished_blackstone_wall",
                 "minecraft:lightning_rod", "minecraft:iron_bars"));
         z.ragged = 0.16;
+        z.path = "dogleg";
+        z.wander = 3;
 
         d = look(island("The Tinker's Stall", "Iron, tools and things that keep monsters out.", 1, 22, 1, 4,
                 "minecraft:smooth_basalt", "minecraft:blackstone", "minecraft:orange_wool", ""), "", "round", "barrels", "lanterns", "torches");
@@ -478,6 +509,7 @@ final class Defaults {
 
         d = look(island("The Ore Tip", "Where the carts were emptied. There is still ore in it.", 1, 26, 2, 5,
                 "minecraft:coarse_dirt", "minecraft:tuff", "minecraft:gray_wool", ""), "", "long", "barrels", "lanterns", "ruins");
+        d.cells = 2;
         d.stall = false;
         d.coreBlock = "minecraft:deepslate";
         for (String ore : new String[]{"minecraft:deepslate_iron_ore", "minecraft:deepslate_iron_ore", "minecraft:deepslate_coal_ore", "minecraft:deepslate_copper_ore",
@@ -496,6 +528,10 @@ final class Defaults {
         st.vaultLoot.add(loot("minecraft:diamond", 6, 8, 1));
         st.vaultLoot.add(loot("minecraft:golden_apple", 4, 4, 1));
         st.vaultLoot.add(loot("minecraft:diamond_chestplate", 1, 1, 1));
+        st.grounds.addAll(List.of("The Slag Yard", "The Tip"));
+        st.groundsLoot.add(loot("minecraft:emerald", 10, 14, 1));
+        st.groundsLoot.add(loot("minecraft:raw_iron", 6, 10, 1));
+        st.groundsLoot.add(loot("minecraft:coal", 8, 12, 1));
         z.structure = st;
         l.add(z);
         return l;
@@ -687,6 +723,7 @@ final class Defaults {
         // ------------------------------------------------------------ islands that are not shops (two a run)
         d = look(island("Meadow Isle", "A wide meadow. Whatever walks off it turns up at home.", 2, 18, -1, 5,
                 "minecraft:grass_block", "minecraft:dirt", "minecraft:white_wool", "minecraft:oak"), "feature", "long", "flowers", "hay", "pond", "bushes", "roots");
+        d.cells = 2;
         d.stall = false;
         for (String id : new String[]{"cow", "cow", "sheep", "sheep", "chicken", "chicken", "pig"}) d.animals.add("minecraft:" + id);
         d.chestLoot.add(loot("minecraft:wheat", 12, 16, 1));
@@ -706,6 +743,7 @@ final class Defaults {
 
         d = look(island("Miner's Tooth", "A crag full of ore. Bring a pickaxe.", 3, 22, -2, 4,
                 "minecraft:stone", "minecraft:stone", "minecraft:white_wool", ""), "feature", "rugged", "torches", "barrels", "ruins", "dripstone");
+        d.cells = 2;
         d.stall = false;
         d.coreBlock = "minecraft:deepslate";
         for (String id : new String[]{"coal_ore", "coal_ore", "coal_ore", "coal_ore", "iron_ore", "iron_ore", "iron_ore", "copper_ore", "copper_ore",
@@ -739,7 +777,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 9;
+    static final int CONFIG_VERSION = 10;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 5;

@@ -53,6 +53,16 @@ public final class NbConfig {
         public List<String> clutter = new ArrayList<>();
         public double ragged = 0.22;
         /**
+         * How its roads run from the middle of a piece to its ends: "smooth" (curves), "jagged" (sharp jogs, a ragged
+         * width, slivers of ground sticking out), "dogleg" (straight, with right-angle jogs) or "straight". And how
+         * far they stray to the side, in blocks (0 to 5).
+         */
+        public String path = "smooth";
+        public int wander = 2;
+        /** How far its roads rise and dip, in blocks (0 to 4); and how much jagged rock and how many mounds stand beside them (0 to 1). */
+        public int relief = 0;
+        public double crags = 0;
+        /**
          * Its islands, same fields as islands.json (pool is ignored: they all come, in this order, one every other
          * night once the zone is open). The zone around the home block uses islands.json instead.
          */
@@ -98,6 +108,14 @@ public final class NbConfig {
         public int stars = 3;
         /** It has a source block in its yard: a block that grows back like the home block, but only ever as the first phase's blocks. */
         public boolean sourceBlock = true;
+        /**
+         * Its grounds: up to two further cells beside it, joined on by a neck of land, so that the place takes two or
+         * three cells in a row or round a corner. One name per cell. The first goes with the building (a graveyard
+         * with a crypt for a chapel, a bailey for a keep, a walled garden for a glasshouse, a slag yard for a
+         * foundry); a second is wild ground with ruins. Each has a chest with "groundsLoot". Empty for none.
+         */
+        public List<String> grounds = new ArrayList<>();
+        public List<Loot> groundsLoot = new ArrayList<>();
     }
 
     /** The zone of that name; the first zone for "" or an unknown name. Null only when zones.json is empty. */
@@ -143,6 +161,8 @@ public final class NbConfig {
         public String pool = "";
         /** The outline: round, rugged, long, crescent, twin, tiered, or random. The core "radius" is always solid ground. */
         public String shape = "rugged";
+        /** How many cells of the map it takes (1 to 3): each further one is an outlying lobe of the same ground, joined on by an isthmus. */
+        public int cells = 1;
         /**
          * Decoration, by keyword: flowers, bushes, pond, lanterns, soul_lanterns, ruins, crystals, hay, pumpkins, barrels,
          * cake, cobwebs, graves, bones, torches, targets, carpets, paint (on top); roots, dripstone (hanging underneath).
@@ -273,6 +293,8 @@ public final class NbConfig {
          * a piece of road: one of the islands this run did not pick, or the zone's second structure. 0: never.
          */
         public int bonusNights = 2;
+        /** How often a straight or a bend of road arrives as a long piece: two or three cells in one, with no gap between them (0 to 1). */
+        public double longRoadChance = 0.3;
         /** Grid: stars for every player when a structure that would give a key is cleared with no locked zone left. */
         public int keyStars = 5;
         public int islandFirstDistance = 14;
@@ -799,6 +821,39 @@ public final class NbConfig {
                     }
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 10) {
+                // 0.24.0: roads wind. The zones this mod came with get their own way of winding; others keep the gentle default.
+                for (ZoneDef d : Defaults.zones()) {
+                    for (ZoneDef u : zones) {
+                        if (u == null || !d.name.equalsIgnoreCase(u.name)) continue;
+                        u.path = d.path;
+                        u.wander = d.wander;
+                        u.relief = d.relief;
+                        u.crags = d.crags;
+                    }
+                }
+                // And some places take more than one cell: structures get grounds, a few islands an outlying lobe.
+                for (ZoneDef d : Defaults.zones()) {
+                    for (ZoneDef u : zones) {
+                        if (u == null || !d.name.equalsIgnoreCase(u.name)) continue;
+                        for (StructureDef ds : new StructureDef[]{d.structure, d.second}) {
+                            for (StructureDef us : new StructureDef[]{u.structure, u.second}) {
+                                if (ds == null || us == null || !ds.name.equalsIgnoreCase(us.name)) continue;
+                                us.grounds = ds.grounds;
+                                us.groundsLoot = ds.groundsLoot;
+                            }
+                        }
+                        if (u.rooms != null) for (IslandDef dr : d.rooms) for (IslandDef ur : u.rooms) {
+                            if (ur != null && dr.name.equalsIgnoreCase(ur.name)) ur.cells = dr.cells;
+                        }
+                    }
+                }
+                for (IslandDef di : Defaults.islands()) for (IslandDef ui : islands) {
+                    if (ui != null && di.name.equalsIgnoreCase(ui.name)) ui.cells = di.cells;
+                }
+                write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
+                write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);

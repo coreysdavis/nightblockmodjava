@@ -87,7 +87,7 @@ final class Grid {
     }
 
     private static boolean road(Tile t) {
-        return !t.kind.equals("home") && !t.kind.equals("room") && !t.kind.equals("structure");
+        return !t.kind.equals("home") && !t.kind.equals("room") && !t.kind.equals("structure") && !t.kind.equals("annex");
     }
 
     /** A gate that is still locked. */
@@ -440,6 +440,19 @@ final class Grid {
                 gs.tiles.remove(t);
                 continue;
             }
+            // A big island: an outlying lobe in the next cell, and maybe one more beyond that.
+            int extra = besideHome || gs.islands.isEmpty() ? 0 : Mth.clamp(d.cells, 1, 3) - 1;
+            if (extra > 0) {
+                BlockPos prev = gs.islands.get(gs.islands.size() - 1).center;
+                int y = prev.getY();
+                List<Tile> lobes = annexes(gs, t, opp(e.side), extra, before, rng, p -> Islands.roomFor(level, p.atY(y)));
+                for (Tile lobe : lobes) {
+                    BlockPos lc = centre(gs, lobe.cx, lobe.cz, lobe.level).atY(y);
+                    Islands.outlier(level, d, prev, lc, rng);
+                    prev = lc;
+                }
+                if (!lobes.isEmpty()) Game.broadcast(level, d.name + " is a big one: it runs on into the next cell" + (lobes.size() > 1 ? "s" : "") + ".", ChatFormatting.AQUA);
+            }
             gs.setDirty();
             return true;
         }
@@ -480,12 +493,73 @@ final class Grid {
                 continue;
             }
             Structures.build(level, gs, sd, zone, c, side, rng);
+            // Its grounds: one or two more cells, behind it or beside it.
+            List<String> names = new ArrayList<>();
+            if (sd.grounds != null && !sd.grounds.isEmpty()) {
+                List<Tile> yards = annexes(gs, t, side, Math.min(2, sd.grounds.size()), before, rng, p -> Grounds.clear(level, p));
+                for (int i = 0; i < yards.size(); i++) {
+                    Tile y = yards.get(i);
+                    int towards = 0;
+                    for (int d = 0; d < 4; d++) if ((y.joined & (1 << d)) != 0) towards = d;
+                    Grounds.build(level, sd, zone, centre(gs, y.cx, y.cz, y.level), towards, sd.grounds.get(i), i, rng);
+                    names.add(sd.grounds.get(i));
+                }
+            }
             gs.setDirty();
-            Game.broadcast(level, sd.name + " has drifted in, " + where(gs, c, e.level) + ". " + sd.desc, ChatFormatting.GOLD);
+            Game.broadcast(level, sd.name + " has drifted in, " + where(gs, c, e.level) + ". " + sd.desc
+                    + (names.isEmpty() ? "" : " Its grounds run on beyond it: " + String.join(" and ", names) + "."), ChatFormatting.GOLD);
             return true;
         }
         Nightblock.LOG.warn("Nightblock: no free cell on the grid for {}", sd.name);
         return false;
+    }
+
+    /**
+     * Further cells for a structure or an island that takes more than one: up to n, each next to the one before (the
+     * first next to the owner, on any side but its entrance), straight on more often than round a corner. A cell is
+     * taken only if it is free, takes nobody's last way out, and has the empty space ("fits"). Each tile remembers the
+     * side its neck of land comes in from (joined).
+     */
+    private static List<Tile> annexes(GameState gs, Tile owner, int entry, int n, Map<String, Integer> before, Random rng, java.util.function.Predicate<BlockPos> fits) {
+        List<Tile> out = new ArrayList<>();
+        int cx = owner.cx, cz = owner.cz, came = -1;
+        for (int i = 0; i < n; i++) {
+            int back = i == 0 ? entry : opp(came), straight = opp(back);
+            List<Integer> dirs = new ArrayList<>();
+            for (int d = 0; d < 4; d++) if (d != back) dirs.add(d);
+            Collections.shuffle(dirs, rng);
+            if (rng.nextInt(3) != 0) {
+                dirs.remove((Integer) straight);
+                dirs.add(0, straight);
+            }
+            Tile got = null;
+            for (int d : dirs) {
+                int nx = cx + DX[d], nz = cz + DZ[d];
+                if (!free(gs, nx, nz, owner.level) || !fits.test(centre(gs, nx, nz, owner.level))) continue;
+                Tile t = new Tile();
+                t.kind = "annex";
+                t.cx = nx;
+                t.cz = nz;
+                t.level = owner.level;
+                t.open = 0;
+                t.island = owner.island;
+                t.in = owner.in;
+                t.joined = 1 << opp(d);
+                gs.tiles.add(t);
+                if (starves(before, gs)) {
+                    gs.tiles.remove(t);
+                    continue;
+                }
+                got = t;
+                came = d;
+                break;
+            }
+            if (got == null) break;
+            out.add(got);
+            cx = got.cx;
+            cz = got.cz;
+        }
+        return out;
     }
 
     // ---------------------------------------------------------------- roads
@@ -498,6 +572,8 @@ final class Grid {
      */
     private static Tile road(ServerLevel level, GameState gs, String zone, int spare, String kind, boolean announce) {
         Random rng = rng(level, gs);
+        boolean wantLong = "long".equals(kind);
+        if (wantLong) kind = null;
         List<End> roadEnds = ends(gs, zone, true, false), homeEnds = ends(gs, zone, false, true);
         nearestFirst(gs, zone, roadEnds, rng);
         Collections.shuffle(homeEnds, rng);
@@ -525,7 +601,7 @@ final class Grid {
         if (kind != null) kinds.add(kind);
         else {
             // Scarce ends (or the first piece of the run, which carries the first gate): something that forks.
-            int[] weight = first || roadEnds.size() <= 2 || spare > 1 ? new int[]{0, 0, 6, 3, 1, 0} : new int[]{6, 6, 4, 1, 1, 1};
+            int[] weight = wantLong ? new int[]{6, 3, 0, 0, 0, 0} : first || roadEnds.size() <= 2 || spare > 1 ? new int[]{0, 0, 6, 3, 1, 0} : new int[]{6, 6, 4, 1, 1, 1};
             List<String> bag = new ArrayList<>();
             for (int i = 0; i < KINDS.length; i++) for (int k = 0; k < weight[i]; k++) bag.add(KINDS[i]);
             Collections.shuffle(bag, rng);
@@ -555,9 +631,12 @@ final class Grid {
                         gs.tiles.remove(t);
                         continue;
                     }
+                    // Now and then a straight or a bend is only the first cell of a longer piece.
+                    List<Tile> piece = new ArrayList<>(List.of(t));
+                    if (wantLong || (kind == null && rng.nextDouble() < s.longRoadChance)) lengthen(gs, zone, piece, Math.max(1, want), before, rng);
                     gs.setDirty();
-                    build(level, gs, t, rng);
-                    if (announce) announce(level, gs, t, false);
+                    for (Tile p : piece) build(level, gs, p, rng);
+                    if (announce) announce(level, gs, piece);
                     return t;
                 }
             }
@@ -568,6 +647,44 @@ final class Grid {
         }
         Nightblock.LOG.warn("Nightblock: nowhere on the grid for another piece of road in zone '{}' ({} tiles)", zone, gs.tiles.size());
         return null;
+    }
+
+    /**
+     * A long piece: one or two more cells of straight or bend on the end of the first, with no gap between them. Three
+     * in a row, or three round a corner. Each further cell has to pass what the first did: enough road ends left, and
+     * nobody's last way out taken.
+     */
+    private static void lengthen(GameState gs, String zone, List<Tile> piece, int want, Map<String, Integer> before, Random rng) {
+        Tile last = piece.get(0);
+        if (!last.kind.equals("hall") && !last.kind.equals("elbow")) return;
+        int more = 1 + rng.nextInt(2);
+        for (int n = 0; n < more; n++) {
+            List<Integer> exits = new ArrayList<>();
+            for (int s = 0; s < 4; s++) {
+                if ((last.open & (1 << s)) == 0 || last.gate == s || (last.joined & (1 << s)) != 0) continue;
+                if (free(gs, last.cx + DX[s], last.cz + DZ[s], last.level)) exits.add(s);
+            }
+            if (exits.isEmpty()) return;
+            int x = exits.get(rng.nextInt(exits.size()));
+            End e = new End(last, x, last.cx + DX[x], last.cz + DZ[x], last.level);
+            Tile next = null;
+            for (String k : rng.nextInt(3) == 0 ? new String[]{"elbow", "hall"} : new String[]{"hall", "elbow"}) {
+                Tile t = shape(gs, e, k, rng);
+                if (t == null) continue;
+                t.in = zone;
+                gs.tiles.add(t);
+                if (ends(gs, zone, true, false).size() >= want && !starves(before, gs)) {
+                    next = t;
+                    break;
+                }
+                gs.tiles.remove(t);
+            }
+            if (next == null) return;
+            last.joined |= 1 << x;
+            next.joined |= 1 << opp(x);
+            piece.add(next);
+            last = next;
+        }
     }
 
     /**
@@ -749,6 +866,7 @@ final class Grid {
 
     /** How long the arm on that side is: to three short of the cell's edge, or well into the home block's cell. */
     private static int armLength(Tile t, int side) {
+        if ((t.joined & (1 << side)) != 0) return (cell() + 1) / 2; // right to the edge: the next cell's arm meets it
         boolean toHome = t.cx + DX[side] == 0 && t.cz + DZ[side] == 0 && exitLevel(t, side) == 0;
         return toHome ? cell() - gap() : arm();
     }
@@ -757,70 +875,165 @@ final class Grid {
         BlockPos c = centre(gs, t.cx, t.cz, t.level);
         look = Look.of(t.in);
         if (t.kind.equals("stairs")) stairs(level, t, c, rng);
-        else flat(level, t, c, rng);
+        else {
+            // What the zone likes its roads to do, remembered on the tile: the road is where it was built, whatever
+            // zones.json says later.
+            ZoneDef z = NbConfig.zone(t.in);
+            t.seed = rng.nextLong() | 1;
+            t.path = z == null || z.path == null ? "smooth" : z.path.trim().toLowerCase(java.util.Locale.ROOT);
+            t.wander = z == null ? 2 : z.wander;
+            t.relief = z == null ? 0 : z.relief;
+            t.crags = z == null ? 0 : (int) Math.round(Mth.clamp(z.crags, 0, 1) * 100);
+            t.shape = null;
+            winding(level, gs, t, c, rng);
+        }
         if (t.gate >= 0) gateway(level, t, c);
         level.playSound(null, c, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 2.0F, 0.55F);
         level.sendParticles(ParticleTypes.CLOUD, c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 60, 4, 1, 4, 0.02);
     }
 
-    /** A straight, a bend, a fork or a crossroads: three-wide arms from the middle of the cell, a little square where they meet. */
-    private static void flat(ServerLevel level, Tile t, BlockPos c, Random rng) {
-        // Columns of paving: x,z offsets from the middle. true: road proper; false: the rough verge beside it.
-        Map<Long, Boolean> cols = new LinkedHashMap<>();
-        List<int[]> posts = new ArrayList<>();
+    /** How this tile's road winds (worked out once, then kept on the tile). */
+    static Paths.Shape path(GameState gs, Tile t) {
+        if (t.shape == null) {
+            int[] lens = new int[4];
+            for (int s = 0; s < 4; s++) lens[s] = (t.open & (1 << s)) != 0 ? armLength(t, s) : -1;
+            t.shape = Paths.of(t, lens);
+        }
+        return (Paths.Shape) t.shape;
+    }
+
+    /** The top block in the middle of a piece of road: where its arms meet, which is not always the middle of its cell. */
+    static BlockPos middle(GameState gs, Tile t) {
+        BlockPos c = centre(gs, t.cx, t.cz, t.level);
+        if (t.seed == 0) return c;
+        Paths.Shape sh = path(gs, t);
+        return c.offset(sh.ox, 0, sh.oz);
+    }
+
+    private static final int PAVED = 0, VERGE = 1, CRAG = 2;
+
+    /** One column of a piece of road. */
+    private static final class Col {
+        final int top, type;
+        /** Paved: the side its step climbs towards (-1: a flat block). */
+        int stair = -1;
+        /** A headstone stands on it. */
+        boolean stone;
+
+        Col(int top, int type) {
+            this.top = top;
+            this.type = type;
+        }
+    }
+
+    /**
+     * A straight, a bend, a fork or a crossroads: arms three wide (or so) from where they meet to the middle of each
+     * open side, winding and climbing as the zone likes (Paths), with a rough verge, and in rough country crags and
+     * mounds beside them.
+     */
+    private static void winding(ServerLevel level, GameState gs, Tile t, BlockPos c, Random rng) {
+        Paths.Shape sh = path(gs, t);
+        Map<Long, Col> cols = new LinkedHashMap<>();
+        List<int[]> posts = new ArrayList<>(), spurs = new ArrayList<>();
         int arms = Integer.bitCount(t.open);
         int square = arms >= 3 ? 2 : 1;
+        boolean rough = t.crags > 0, jagged = "jagged".equals(t.path);
         for (int x = -square; x <= square; x++) for (int z = -square; z <= square; z++) {
             if (square == 2 && Math.abs(x) == 2 && Math.abs(z) == 2 && rng.nextInt(3) != 0) continue;
-            cols.put(key(x, z), true);
+            cols.put(key(sh.ox + x, sh.oz + z), new Col(0, PAVED));
         }
         for (int s = 0; s < 4; s++) {
-            if ((t.open & (1 << s)) == 0) continue;
-            int len = armLength(t, s), px = s % 2 == 0 ? 1 : 0, pz = 1 - px;
-            for (int u = 0; u <= len; u++) for (int w = -1; w <= 1; w++) cols.put(key(DX[s] * u + px * w, DZ[s] * u + pz * w), true);
+            if (sh.len[s] < 0) continue;
+            int px = s % 2 == 0 ? 1 : 0, pz = 1 - px, start = sh.start[s], len = sh.len[s], n = len - start;
+            int[] h = sh.height[s];
+            for (int i = 0; i <= n; i++) {
+                int u = start + i, before = h[Math.max(0, i - 1)], after = h[Math.min(n, i + 1)];
+                // A step where the path climbs, so that it can be walked without jumping.
+                int stair = h[i] == before + 1 && after >= h[i] ? s : h[i] == after + 1 && before >= h[i] ? opp(s) : -1;
+                for (int a = sh.lo[s][i]; a <= sh.hi[s][i]; a++) {
+                    long k = key(DX[s] * u + px * a, DZ[s] * u + pz * a);
+                    if (cols.containsKey(k)) continue;
+                    Col col = new Col(h[i], PAVED);
+                    col.stair = stair;
+                    cols.put(k, col);
+                }
+                // Jagged paths throw out teeth: slivers of ground sticking out sideways, a stone at the tip.
+                if (jagged && i > 2 && i < n - 3 && rng.nextInt(5) == 0) {
+                    boolean left = rng.nextBoolean();
+                    spurs.add(new int[]{s, u, left ? sh.lo[s][i] - 1 : sh.hi[s][i] + 1, left ? -1 : 1, 2 + rng.nextInt(2), h[i]});
+                }
+            }
+            if ((t.joined & (1 << s)) != 0) continue;
             // A landing at the end, five wide, with a post either side.
-            for (int u = len - 1; u <= len; u++) for (int w = -2; w <= 2; w += 4) cols.put(key(DX[s] * u + px * w, DZ[s] * u + pz * w), true);
+            for (int u = len - 1; u <= len; u++) for (int w = -2; w <= 2; w += 4) cols.putIfAbsent(key(DX[s] * u + px * w, DZ[s] * u + pz * w), new Col(0, PAVED));
             if (t.gate != s) {
                 posts.add(new int[]{DX[s] * len + px * 2, DZ[s] * len + pz * 2, rng.nextInt(2)});
                 posts.add(new int[]{DX[s] * len - px * 2, DZ[s] * len - pz * 2, 0});
             }
         }
-        // A ragged verge.
-        List<long[]> verge = new ArrayList<>();
-        for (long k : cols.keySet()) {
-            int x = (int) (k >> 32), z = (int) k;
-            for (int s = 0; s < 4; s++) {
-                long n = key(x + DX[s], z + DZ[s]);
-                if (!cols.containsKey(n) && rng.nextDouble() < look.ragged) verge.add(new long[]{n});
+        for (int[] sp : spurs) {
+            int s = sp[0], px = s % 2 == 0 ? 1 : 0, pz = 1 - px;
+            for (int j = 0; j < sp[4]; j++) {
+                int a = sp[2] + sp[3] * j;
+                boolean tip = j == sp[4] - 1;
+                Col col = new Col(sp[5] + (tip && rng.nextBoolean() ? 1 : 0), VERGE);
+                col.stone = tip;
+                cols.putIfAbsent(key(DX[s] * sp[1] + px * a, DZ[s] * sp[1] + pz * a), col);
             }
         }
-        for (long[] v : verge) cols.putIfAbsent(v[0], false);
-
-        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (Map.Entry<Long, Boolean> e : cols.entrySet()) {
+        // A ragged verge. In rough country: banks beside a sunken path, lumps beside a level one.
+        List<long[]> verge = new ArrayList<>();
+        for (Map.Entry<Long, Col> e : cols.entrySet()) {
+            if (e.getValue().type != PAVED) continue;
             int x = (int) (e.getKey() >> 32), z = (int) (long) e.getKey();
-            boolean paved = e.getValue();
+            for (int s = 0; s < 4; s++) {
+                long n = key(x + DX[s], z + DZ[s]);
+                if (cols.containsKey(n) || rng.nextDouble() >= look.ragged) continue;
+                int top = e.getValue().top;
+                if (rough) top = top < 0 ? rng.nextInt(2) : top + (rng.nextInt(3) == 0 ? 1 : 0);
+                verge.add(new long[]{n, top});
+            }
+        }
+        for (long[] v : verge) cols.putIfAbsent(v[0], new Col((int) v[1], VERGE));
+        if (rough) crags(t, cols, rng);
+
+        Block headstone = look.post;
+        for (Block b : look.clutter) if (b instanceof net.minecraft.world.level.block.WallBlock) headstone = b;
+        BlockState tooth = Blocks.POINTED_DRIPSTONE.defaultBlockState().setValue(net.minecraft.world.level.block.PointedDripstoneBlock.TIP_DIRECTION, Direction.DOWN);
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (Map.Entry<Long, Col> e : cols.entrySet()) {
+            int x = (int) (e.getKey() >> 32), z = (int) (long) e.getKey();
+            Col col = e.getValue();
+            boolean paved = col.type == PAVED, crag = col.type == CRAG;
             boolean edge = !paved || !cols.containsKey(key(x + 1, z)) || !cols.containsKey(key(x - 1, z))
                     || !cols.containsKey(key(x, z + 1)) || !cols.containsKey(key(x, z - 1));
-            int depth = paved ? (edge ? 2 : 3) + rng.nextInt(2) : 1 + rng.nextInt(2);
-            for (int layer = 0; layer < depth; layer++) {
-                Block b = layer == 0 ? (paved ? pick(look.paving, rng) : pick(look.verge, rng))
-                        : layer == 1 && rng.nextInt(3) == 0 ? Blocks.DIRT : pick(look.rock, rng);
-                m.set(c.getX() + x, c.getY() - layer, c.getZ() + z);
-                set(level, m, b);
+            int depth = crag ? 4 + rng.nextInt(5) : paved ? (edge ? 2 : 3) + rng.nextInt(2) : 1 + rng.nextInt(2);
+            int bottom = Math.min(col.top, 0) - depth + 1;
+            for (int y = col.top; y >= bottom; y--) {
+                BlockState st;
+                if (crag) st = pick(look.rock, rng).defaultBlockState();
+                else if (y == col.top) {
+                    st = !paved ? pick(look.verge, rng).defaultBlockState()
+                            : col.stair >= 0 ? look.stairs.defaultBlockState().setValue(StairBlock.FACING, DIR[col.stair])
+                            : pick(look.paving, rng).defaultBlockState();
+                } else st = (col.top - y == 1 && rng.nextInt(3) == 0 ? Blocks.DIRT : pick(look.rock, rng)).defaultBlockState();
+                m.set(c.getX() + x, c.getY() + y, c.getZ() + z);
+                set(level, m, st);
             }
-            if (rng.nextInt(9) == 0) {
-                m.set(c.getX() + x, c.getY() - depth, c.getZ() + z);
-                set(level, m, rng.nextInt(3) == 0 ? Blocks.COBWEB : Blocks.HANGING_ROOTS);
-            }
-            if (!paved && look.clutter.length > 0 && rng.nextInt(100) < 40) {
+            m.set(c.getX() + x, c.getY() + bottom - 1, c.getZ() + z);
+            if (crag || (rough && rng.nextInt(7) == 0)) set(level, m, tooth);
+            else if (rng.nextInt(9) == 0) set(level, m, rng.nextInt(3) == 0 ? Blocks.COBWEB : Blocks.HANGING_ROOTS);
+            m.set(c.getX() + x, c.getY() + col.top + 1, c.getZ() + z);
+            if (crag) {
+                // A thin point on some: broken teeth against the sky.
+                if (rng.nextBoolean()) set(level, m, look.post);
+            } else if (col.stone) set(level, m, headstone);
+            else if (!paved && look.clutter.length > 0 && rng.nextInt(100) < 40) {
                 // Gravestones and the like, standing on the rough edge.
-                m.set(c.getX() + x, c.getY() + 1, c.getZ() + z);
                 Block thing = pick(look.clutter, rng);
                 boolean plant = thing instanceof net.minecraft.world.level.block.BushBlock;
                 if (!plant || level.getBlockState(m.below()).is(BlockTags.DEAD_BUSH_MAY_PLACE_ON)) set(level, m, thing);
             } else if (!paved && rng.nextInt(3) == 0) {
-                m.set(c.getX() + x, c.getY() + 1, c.getZ() + z);
                 BlockState below = level.getBlockState(m.below());
                 if (below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.MOSS_BLOCK) || below.is(Blocks.PODZOL)) {
                     set(level, m, rng.nextInt(3) == 0 ? Blocks.FERN : Blocks.GRASS);
@@ -829,7 +1042,44 @@ final class Grid {
         }
         for (int[] p : posts) post(level, c.offset(p[0], 1, p[1]), p[2] == 1);
         // A lamp where roads meet, so a junction can be seen from the home block at night.
-        if (arms >= 3) post(level, c.offset(2, 1, 2), true);
+        if (arms >= 3) post(level, c.offset(sh.ox + 2, 1, sh.oz + 2), true);
+    }
+
+    /**
+     * Rough country beside the path: crags (a few columns of bare rock, each a different height, hanging far below as
+     * well) and mounds (a hump of earth with a stone on it). Never on the path itself, and not near the ends of the
+     * arms, where bridges land.
+     */
+    private static void crags(Tile t, Map<Long, Col> cols, Random rng) {
+        List<Long> keys = new ArrayList<>(cols.keySet());
+        int limit = arm() - 4;
+        int clusters = (int) Math.round(t.crags / 100.0 * keys.size() / 10.0);
+        for (int n = 0; n < clusters; n++) {
+            long k = keys.get(rng.nextInt(keys.size()));
+            int d = rng.nextInt(4), base = cols.get(k).top;
+            int x = (int) (k >> 32) + DX[d], z = (int) k + DZ[d];
+            if (cols.containsKey(key(x, z))) continue; // it starts in open space beside the piece
+            boolean mound = rng.nextInt(3) == 0;
+            int size = mound ? 5 : 2 + rng.nextInt(4), x0 = x, z0 = z;
+            for (int j = 0; j < size; j++) {
+                if (Math.abs(x) <= limit && Math.abs(z) <= limit) {
+                    Col old = cols.get(key(x, z));
+                    if (old == null || old.type == VERGE) {
+                        Col col = mound ? new Col(base + (j == 0 ? 2 : 1), VERGE) : new Col(base + (j == 0 ? 5 : 2) + rng.nextInt(4), CRAG);
+                        col.stone = mound && j == 0;
+                        cols.put(key(x, z), col);
+                    }
+                }
+                if (mound) {
+                    x = x0 + DX[j % 4];
+                    z = z0 + DZ[j % 4];
+                } else {
+                    int d2 = rng.nextInt(3) == 0 ? rng.nextInt(4) : d;
+                    x += DX[d2];
+                    z += DZ[d2];
+                }
+            }
+        }
     }
 
     private static void post(ServerLevel level, BlockPos at, boolean lamp) {
@@ -1010,7 +1260,7 @@ final class Grid {
         gs.tiles.add(best);
         gs.setDirty();
         build(level, gs, best, rng);
-        BlockPos c = centre(gs, best.cx, best.cz, best.level);
+        BlockPos c = middle(gs, best);
         if (NbConfig.settings.sourceBlocks) {
             // In the middle of the junction: what it drops when mined lands on the paving, not in the void.
             Structures.source(level, gs, c.above());
@@ -1028,6 +1278,25 @@ final class Grid {
         int octant = Math.floorMod((int) Math.round(Math.atan2(dz, dx) / (Math.PI / 4)), 8);
         int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
         return dist + " blocks to the " + Islands.COMPASS[octant] + (level > 0 ? ", up above" : level < 0 ? ", down below" : "");
+    }
+
+    /** A piece of one cell, or a long one of two or three. */
+    private static void announce(ServerLevel level, GameState gs, List<Tile> piece) {
+        Tile t = piece.get(0);
+        if (piece.size() == 1) {
+            announce(level, gs, t, false);
+            return;
+        }
+        ZoneDef z = NbConfig.zone(t.in);
+        String road = z == null || z.road == null || z.road.isEmpty() ? "road" : z.road;
+        boolean bend = false;
+        StringBuilder more = new StringBuilder();
+        for (Tile p : piece) {
+            bend |= p.kind.equals("elbow");
+            if (locked(p)) more.append(" One way ends at a locked gate: ").append(p.zone).append('.');
+        }
+        Game.broadcast(level, "A long stretch of " + road + (bend ? ", with a bend in it," : "") + " has drifted " + (t.in.isEmpty() ? "in, " : "into " + t.in + ", ")
+                + where(gs, centre(gs, t.cx, t.cz, t.level), t.level) + ": " + piece.size() + " pieces in one." + more + " Build a bridge out to it.", ChatFormatting.AQUA);
     }
 
     private static void announce(ServerLevel level, GameState gs, Tile t, boolean withRoom) {
@@ -1076,6 +1345,7 @@ final class Grid {
                         case "tee" -> t.in.isEmpty() ? 'T' : 't';
                         case "cross" -> t.in.isEmpty() ? '+' : 'x';
                         case "stairs" -> t.level == lv ? 'u' : 'S';
+                        case "annex" -> t.in.isEmpty() ? 'A' : 'a';
                         default -> '?';
                     };
                     sb.append(ch);
@@ -1089,9 +1359,12 @@ final class Grid {
             if (t.kind.equals("structure")) rooms.append(' ').append(t.island).append('@').append(t.cx).append(',').append(t.cz).append(',').append(t.level);
             if (t.gate >= 0) rooms.append(locked(t) ? " gate[" : t.zone.isEmpty() ? " arch[" : " open gate[").append(t.zone).append("]@").append(t.cx).append(',').append(t.cz).append(' ').append(SIDE[t.gate]);
         }
-        out.add("H home, R room, K structure, | - straight, L bend, T fork, + crossroads, u/S stairway (low/high), G kept for a gate; small letters: another zone;" + rooms);
+        out.add("H home, R room, K structure, A grounds or an island's outlying lobe, | - straight, L bend, T fork, + crossroads, u/S stairway (low/high), G kept for a gate; small letters: another zone;" + rooms);
         StringBuilder zones = new StringBuilder("road ends pointing at free cells: " + ends(gs, "", true, false).size() + " (home sides free: " + ends(gs, "", false, true).size() + ")");
         for (String z : gs.zoneOpened.keySet()) zones.append("; in ").append(z).append(": ").append(ends(gs, z, true, false).size());
+        int joined = 0;
+        for (Tile t : gs.tiles) if (t.joined != 0) joined++;
+        zones.append("; cells in long pieces: ").append(joined);
         out.add(zones.toString());
         out.add(Structures.debug(gs));
         return out;
@@ -1103,6 +1376,19 @@ final class Grid {
     private static boolean onRoad(GameState gs, Tile t, int x, int z) {
         BlockPos c = centre(gs, t.cx, t.cz, t.level);
         int dx = x - c.getX(), dz = z - c.getZ();
+        if (t.seed != 0) {
+            Paths.Shape sh = path(gs, t);
+            if (Math.abs(dx - sh.ox) <= 3 && Math.abs(dz - sh.oz) <= 3) return true;
+            for (int s = 0; s < 4; s++) {
+                if (sh.len[s] < 0) continue;
+                int px = s % 2 == 0 ? 1 : 0, pz = 1 - px;
+                int along = dx * DX[s] + dz * DZ[s], across = dx * px + dz * pz;
+                if (along < sh.start[s] || along > sh.len[s] + 1) continue;
+                int i = Math.min(along, sh.len[s]) - sh.start[s];
+                if (across >= sh.lo[s][i] - 2 && across <= sh.hi[s][i] + 2) return true;
+            }
+            return false;
+        }
         if (Math.abs(dx) <= 3 && Math.abs(dz) <= 3) return true;
         for (int s = 0; s < 4; s++) {
             if ((t.open & (1 << s)) == 0) continue;
@@ -1121,7 +1407,13 @@ final class Grid {
         for (Tile t : gs.tiles) {
             if (!road(t)) continue;
             int top = gs.origin.getY() + t.level * lh;
-            if (pos.getY() < top - 6 || pos.getY() > top + (t.up >= 0 ? lh : 0)) continue;
+            int above = t.up >= 0 ? lh : 0, below = 6;
+            if (t.seed != 0) {
+                Paths.Shape sh = path(gs, t);
+                above = sh.top;
+                below = 6 - sh.bottom;
+            }
+            if (pos.getY() < top - below || pos.getY() > top + above) continue;
             if (onRoad(gs, t, pos.getX(), pos.getZ())) return true;
         }
         return false;
@@ -1158,7 +1450,18 @@ final class Grid {
             double px = p.getX() - (x + 0.5), pz = p.getZ() - (z + 0.5);
             if (px * px + pz * pz <= 144) return false;
         }
-        for (Tile t : gs.tiles) if (road(t) && onRoad(gs, t, x, z)) return true;
+        for (Tile t : gs.tiles) {
+            if (road(t) && onRoad(gs, t, x, z)) return true;
+            if (!t.kind.equals("annex")) continue;
+            // Grounds and outlying lobes: nobody near, nobody to reach.
+            BlockPos c = centre(gs, t.cx, t.cz, t.level);
+            if (Math.abs(x - c.getX()) > cell() / 2 || Math.abs(z - c.getZ()) > cell() / 2) continue;
+            for (ServerPlayer p : targets) {
+                double px = p.getX() - (x + 0.5), pz = p.getZ() - (z + 0.5);
+                if (px * px + pz * pz <= 18 * 18) return false;
+            }
+            return true;
+        }
         return Structures.idle(gs, x, z, targets);
     }
 }

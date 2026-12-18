@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.23.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.23.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.24.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.24.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -81,6 +81,9 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
   Tollkeeper, and the team has a key that opens one gate: the Cemetery, the Sunken Garden or the Foundry, each with its
   own paths, islands, monsters and a structure whose secret gives the next key.
   See [zones](#zones-structures-keys-and-what-lies-behind-the-gates).
+- **A map with some shape to it** - roads wind, each zone in its own way; the Cemetery's paths are jagged, hilly and
+  hemmed in by crags. Some roads, structures and islands take two or three cells.
+  See [the map](#the-map-roads-rooms-and-gates).
 - **A haunted sky** - a sickly haze by day that turns the colour of a pumpkin as nightfall comes on; at night it
   closes in violet (blood red when a boss or a pack is out), a bell tolls, things whisper, and now and then a pair
   of eyes opens out in the dark. See [Look and music](#look-and-music).
@@ -266,6 +269,19 @@ cell next to something that is already there:
 is a bridge to build - blocks from the home block are what the map costs. The chat says what came and where
 ("A fork in the road has drifted in, 28 blocks to the north"), and junctions carry a lantern you can see at night.
 
+**Not a chequerboard.** Roads do not run ruler-straight from the middle of a cell to its edge: each zone has its own
+way of winding (below), the place where a piece's arms meet sits off-centre, and only the ends are where you expect
+them, so bridges still line up. And some things are bigger than a cell:
+
+- **Long roads** - about one straight or bend in three arrives as two or three cells in one piece, in a row or round
+  a corner, with no gap inside it ("A long stretch of old road, with a bend in it ... 3 pieces in one").
+- **Grounds** - structures have one or two more cells behind or beside them, joined on by a neck of land: see
+  [zones](#zones-structures-keys-and-what-lies-behind-the-gates).
+- **Big islands** - a few islands (Meadow Isle, Miner's Tooth, Gravedigger's Yard, The Mire, The Ore Tip) have an
+  outlying lobe in the next cell: more of the same ground and ore, across an isthmus.
+
+![Long roads, grounds and big islands from above](docs/shapes.png)
+
 New pieces prefer cells near home, so the map grows as a cluster with the odd long arm. The generator always keeps a
 road end pointing at a free cell, and when a level is crowded a stairway takes the road over or under what is in the
 way, so the map cannot wall itself in.
@@ -291,6 +307,7 @@ nobody is near.
 | `zoneMonsterShare` | 0.5 | in a zone behind a gate, the share of the monsters sent at a player there that are the zone's own |
 | `bonusNights` | 2 | on nights when nothing else arrives, every so-manieth night brings a finished zone a bonus (0: never) |
 | `keyStars` | 5 | stars for everyone when a key structure is cleared with no gate left to open |
+| `longRoadChance` | 0.3 | how often a straight or a bend arrives as a long piece of two or three cells (0: never) |
 
 A run that was already going when you update keeps its drifting islands; the next run uses the map.
 
@@ -361,6 +378,28 @@ one of the island designs this run did not pick, or the zone's **second structur
 Chapel*, the Cemetery's *The Warden's Keep*; they are tougher, and pay in stars (and in a key, if a gate is still
 locked).
 
+**How the roads run.** Each zone's paths have their own character:
+
+| Zone | Its paths |
+|---|---|
+| The Old Road | gentle curves, level |
+| The Cemetery | jagged: sharp jogs, a width that comes and goes, slivers of ground sticking out with a headstone at the tip. They climb and dip by up to three blocks (with steps, so they can be walked), there are banks beside the sunken stretches, and crags of bare rock and burial mounds stand beside them, the crags hanging far below the path as well |
+| The Sunken Garden | wide, lazy curves, a gentle rise here and there |
+| The Foundry | dead straight gantries with right-angle doglegs |
+
+![A cemetery path](docs/cemetery_path.png)
+
+**Grounds.** Most structures take more than one cell: a neck of land leads from the building's yard to its grounds,
+through a gap in whatever wall or hedge stands there. Behind a chapel there is a graveyard (rows of graves either side
+of a path, dead trees, a crypt with a chest in it); behind a keep a walled bailey (a well, tents, a fire, a butt to
+shoot at); behind the glasshouse a walled garden (flower beds, a fountain, a pergola); behind the furnace a slag yard
+(heaps of clinker, a crane, a length of track with ore beside it). Where a structure has a second cell of grounds it
+is wild country: hills, the stumps of old walls, crags, and a chest somebody left. The Tollkeep has the Outer Bailey;
+the Hollow Chapel has the Paupers' Field and the Charnel Yard, so the whole place is three cells long or bent round a
+corner. If there is no free cell beside a structure it comes without, or with fewer.
+
+![The Hollow Chapel, its graveyard and the Charnel Yard](docs/grounds.png)
+
 **Room to grow.** Nothing is ever placed where it would take the last free road end of a zone, or the last free cell
 beside a locked gate. If a zone is hemmed in all the same, its next junction comes down in the nearest open space, not
 next to anything: a longer bridge that time, and the game says so.
@@ -380,9 +419,12 @@ lies behind gates.
 | `paving`, `verge`, `rock` | block ids for the road's surface, its rough edge and the rock under it (list one twice to make it twice as common) |
 | `stairs`, `post`, `lamp` | the stairs block of stairways, the posts at road ends and the lamp on them |
 | `clutter`, `ragged` | things standing on the rough edge (wall blocks make headstones) and how ragged the edge is |
+| `path`, `wander` | how its roads run: `smooth` (curves), `jagged` (sharp jogs, ragged width, slivers sticking out), `dogleg` (straight with right-angle jogs) or `straight`; and how far they stray sideways, in blocks (0 to 5) |
+| `relief`, `crags` | how far its roads climb and dip, in blocks (0 to 4); and how much bare rock and how many mounds stand beside them (0 to 1) |
 | `rooms` | the zone's islands, same fields as `islands.json`; they come in this order (the home zone uses `islands.json`) |
 | `structure` | `name`, `desc`, `kind` (`keep`, `chapel`, `glasshouse` or `foundry`; its walls are built of the zone's paving), `afterNight` (in a zone behind a gate: nights since it opened), `guardian` (any entity id), `guardianName`, `guardianHealth`, `guardianHealthPerNight`, `guards`, `guardExtraNights`, `chestLoot`, `vaultLoot`, `key`, `stars`, `sourceBlock` |
 | `second` | a second structure for when the zone is finished (same fields; `afterNight` is not used), or leave it out |
+| in `structure` and `second`: `grounds`, `groundsLoot` | `grounds` is a list of one or two names, one for each further cell the place takes (none: `[]`); `groundsLoot` is what the chest there holds |
 
 A zone added to `zones.json` gets gates of its own and opens with a key like the others; give it a `structure` and
 clearing that gives the next key. To give it monsters of its own, add entries to `mobs.json` with `"zone"` set to its
@@ -425,7 +467,7 @@ Settings (`settings.json`):
 - `skyIslands: false` turns islands off.
 
 Designs (`islands.json`): name, pool, blocks, size (`radius`: the solid middle; the outline grows a few blocks past
-it), `shape` (`round`, `rugged`, `long`, `crescent`, `twin`, `tiered`, `random`), `decor` (keywords: flowers, bushes,
+it), `shape` (`round`, `rugged`, `long`, `crescent`, `twin`, `tiered`, `random`), `cells` (1 to 3: how many cells of the map it takes), `decor` (keywords: flowers, bushes,
 pond, lanterns, soul_lanterns, ruins, crystals, hay, pumpkins, barrels, cake, cobwebs, bones, torches, targets,
 carpets, paint, roots, dripstone), tree, `ores`, `animals`, `guards` (makes it a nest), what the stall sells (same
 fields as `shop.json`) and the chest. An entry with an empty `pool` always comes, after its own `afterNight`, at its
@@ -608,7 +650,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb newrun` | op | end the run and start a fresh island |
 | `/nb island` | op | bring in the next sky island now (a piece of road once every island is here) |
 | `/nb debug grid` | op | the map of this run: every cell, level by level |
-| `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`) |
+| `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`, or `long` for a piece of two or three cells) |
 | `/nb debug structure` | op | bring in the next structure now |
 | `/nb debug key` | op | give the team a key |
 | `/nb debug gate` | op | open the first locked gate, as a key would |

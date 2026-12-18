@@ -195,6 +195,40 @@ final class Islands {
         return true;
     }
 
+    /** True when there is empty space for an outlying lobe with its top at c. */
+    static boolean roomFor(ServerLevel level, BlockPos c) {
+        return clear(level, c, 8, 5);
+    }
+
+    /**
+     * An outlying lobe of an island, in the next cell of the map: more of the same ground (and ore, and decoration),
+     * joined on by an isthmus from the last lobe.
+     */
+    static void outlier(ServerLevel level, IslandDef d, BlockPos from, BlockPos c, Random rng) {
+        IslandShape sh = IslandShape.make("rugged", 4 + rng.nextInt(2), rng);
+        IslandDecor.ground(level, c, sh, d, rng);
+        net.minecraft.world.level.block.Block top = IslandDecor.block(d.topBlock, Blocks.GRASS_BLOCK), fill = IslandDecor.block(d.fillBlock, Blocks.DIRT);
+        int dx = from.getX() - c.getX(), dz = from.getZ() - c.getZ(), n = Math.max(1, Math.max(Math.abs(dx), Math.abs(dz)));
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        double phase = rng.nextDouble() * Math.PI * 2;
+        for (int i = 0; i <= n; i++) {
+            // Not a ruler-straight causeway: it sways a little on the way over.
+            int sway = (int) Math.round(2.2 * Math.sin(Math.PI * 2 * i / n + phase) * Math.sin(Math.PI * i / n));
+            int x = c.getX() + Math.round((float) dx * i / n) + (Math.abs(dx) >= Math.abs(dz) ? 0 : sway);
+            int z = c.getZ() + Math.round((float) dz * i / n) + (Math.abs(dx) >= Math.abs(dz) ? sway : 0);
+            for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) {
+                if (ox != 0 && oz != 0 && rng.nextInt(3) == 0) continue;
+                int depth = ox == 0 && oz == 0 ? 3 : 1 + rng.nextInt(2);
+                for (int y = 0; y > -depth; y--) {
+                    m.set(x + ox, c.getY() + y, z + oz);
+                    if (level.getBlockState(m).isAir()) level.setBlock(m, (y == 0 ? top : fill).defaultBlockState(), 2);
+                }
+            }
+        }
+        IslandDecor.decorate(level, c, sh, d, rng);
+        level.sendParticles(ParticleTypes.CLOUD, c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 60, 4, 1.5, 4, 0.02);
+    }
+
     /** How far this design's ground will reach from its centre this run. */
     static int reachOf(ServerLevel level, GameState gs, IslandDef d) {
         return reach(IslandShape.make(d.shape, Math.max(2, Math.min(6, d.radius)), seeded(level, gs, d)));
