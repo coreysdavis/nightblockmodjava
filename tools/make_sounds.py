@@ -241,6 +241,27 @@ def spectrum(y, shape):
     return np.fft.irfft(np.fft.rfft(y) * shape(f), len(y))
 
 
+def monster_leap():
+    """A monster gathering itself for a second, then going: a rising growl that breaks into a rush of air."""
+    x = t(1.45)
+    y = np.zeros_like(x)
+    g = x[x < 1.0]
+    # The growl: a rough low voice climbing, shaken harder as it climbs.
+    f = 70 * (150 / 70.0) ** ((g / 1.0) ** 1.5)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    growl = sum(np.sin(ph * k) / k for k in range(1, 9))
+    growl *= 1 + 0.6 * np.sin(2 * np.pi * (24 + 30 * g) * g)
+    growl = growl * (g / 1.0) ** 1.3 * np.clip((1.0 - g) / 0.03, 0, 1)
+    y[:len(g)] += growl * 0.5
+    # The go: air torn past, falling away.
+    w = x[x >= 0.97] - 0.97
+    n = noise(len(w))
+    rush = (spectrum(n, lambda fr: np.exp(-((fr - 900) / 700) ** 2)) * decay(w, 0.09) * attack(w, 0.01)
+            + 0.6 * spectrum(n, lambda fr: np.exp(-((fr - 260) / 200) ** 2)) * decay(w, 0.16))
+    y[len(x) - len(w):] += rush * 2.2
+    return y
+
+
 def night_bell():
     """Nightfall: one deep bell, a long way off."""
     x = t(4.5)
@@ -298,6 +319,7 @@ SOUNDS = {
     "workshop_buy": (workshop_buy, "Weapon upgraded"),
     "box_open": (box_open, "Mystery Box opens"),
     "revive": (revive, "Teammate revived"),
+    "monster_leap": (monster_leap, "Something gathers to leap"),
     "night_bell": (night_bell, "A bell tolls"),
     "ambient_whisper": (ambient_whisper, "Whispering"),
     "ambient_moan": (ambient_moan, "Something moans below"),

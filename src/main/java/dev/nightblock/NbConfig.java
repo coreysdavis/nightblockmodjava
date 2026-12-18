@@ -193,6 +193,21 @@ public final class NbConfig {
         /** Monsters after a helped player claw this much slower per assist level. */
         public double assistClawEasePerLevel = 0.2;
         /**
+         * A blocked monster with nothing to claw (you are across a gap, or on a platform in the air) gathers itself and
+         * leaps at you. false: it only comes round another way, as before.
+         */
+        public boolean leaping = true;
+        /** How near it has to be to leap, in blocks. */
+        public double leapRange = 14.0;
+        /** The warning before it goes: growl, glow and dust, in ticks (20 is a second). Bosses take twice as long. */
+        public int leapWindupTicks = 20;
+        /** How long one monster waits between its own leaps. */
+        public int leapCooldownTicks = 100;
+        /** The least time between two monsters starting a leap at the same player. */
+        public int leapGapTicks = 30;
+        /** Monsters after a helped player wait this much longer between leaps per assist level. */
+        public double assistLeapEasePerLevel = 0.3;
+        /**
          * The spooky look and sound of the place: haze, motes on the air, the bell at nightfall, wind and whispers.
          * 1 is all of it, 0.5 half as thick, 0 none. Read on each player's own computer, like the five below.
          */

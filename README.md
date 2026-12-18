@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.19.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.19.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.20.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.20.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -67,7 +67,10 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
   cobblestone 24, obsidian 3 minutes - and every night they claw faster (night 8 is about twice night 1), so the
   shack that saw you through night 2 will not see you through night 10. The home block, machines, stalls, your own
   Nightblock stations and the ground of the sky islands are never clawed, and a monster will not dig out a floor
-  that has only the void under it. One with nothing to claw (a gap, a machine in the way) comes round another way.
+  that has only the void under it.
+- **Nowhere is out of reach** - a monster with nothing to claw (you are across a gap, or up on a platform hanging in
+  the air) gathers itself for a second - it stops dead, glows and growls - and leaps at you, up to 14 blocks. They
+  come one after another, not all at once, and one stuck right underneath you goes round to a spot it can jump from.
   See [Clawing](#clawing) for the numbers.
 
   ![Cracks spreading over a plank wall from the inside](docs/claw.png)
@@ -488,11 +491,19 @@ In `settings.json` (the host's or the server's):
 | `clawNightScale` | `0.15` | how much faster each night after the first |
 | `clawBlockedSeconds` | `3.0` | how long a monster makes no headway before it starts |
 | `assistClawEasePerLevel` | `0.2` | monsters after a helped player claw this much slower per assist level |
+| `leaping` | `true` | `false`: a monster with nothing to claw only comes round another way |
+| `leapRange` | `14` | how near it has to be to leap, in blocks |
+| `leapWindupTicks` | `20` | the warning before it goes (20 is a second); bosses take twice as long |
+| `leapCooldownTicks` | `100` | how long one monster waits between its own leaps |
+| `leapGapTicks` | `30` | the least time between two monsters starting a leap at the same player |
+| `assistLeapEasePerLevel` | `0.3` | monsters after a helped player wait this much longer between leaps per assist level |
 
 How long a block lasts against one ordinary monster on night 1: 5 seconds per point of hardness for wood, 12 for
 stone and metal, 6 for everything else, never less than 1.5 seconds or more than 3 minutes. Up to three monsters can
 work on one block; big ones (by health) claw up to four times as fast. A block nobody has touched for 5 seconds
-mends. `/nb debug state` shows how many are clawing and how many blocks have gone.
+mends. A leap is aimed like a thrown ball: the flattest arc that comes down on you from above with nothing in the
+way of the monster's body; if there is no such arc it does not jump. `/nb debug state` shows how many are clawing,
+how many blocks have gone and how many leaps there have been.
 
 ### Look and music
 
@@ -515,7 +526,7 @@ so of quiet; night music loops until the night is won.
 
 The mod's own sound effects (made by `tools/make_sounds.py` from sine waves and noise, nothing recorded or borrowed):
 `powerup_shockwave`, `powerup_full_ammo`, `powerup_double`, `powerup_one_shot`, `powerup_medic`, `powerup_drop`,
-`perk_buy`, `star_buy`, `workshop_buy`, `box_open`, `revive`, `night_bell`, `ambient_whisper`, `ambient_moan`,
+`perk_buy`, `star_buy`, `workshop_buy`, `box_open`, `revive`, `monster_leap`, `night_bell`, `ambient_whisper`, `ambient_moan`,
 `ambient_wind`. To swap one, either replace
 `assets/nightblock/sounds/<name>.ogg` (mono Ogg Vorbis) and rebuild, or point it at any other sound in `settings.json`:
 `"sounds": { "powerup_shockwave": "minecraft:entity.generic.explode" }`.

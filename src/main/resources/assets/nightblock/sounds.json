@@ -65,6 +65,12 @@
    "nightblock:revive"
   ]
  },
+ "monster_leap": {
+  "subtitle": "subtitles.nightblock.monster_leap",
+  "sounds": [
+   "nightblock:monster_leap"
+  ]
+ },
  "night_bell": {
   "subtitle": "subtitles.nightblock.night_bell",
   "sounds": [

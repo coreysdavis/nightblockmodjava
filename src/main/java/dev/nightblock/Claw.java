@@ -3,7 +3,9 @@ package dev.nightblock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -11,6 +13,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.FlyingMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -37,7 +41,9 @@ import java.util.WeakHashMap;
  * The block drops as an item when it gives, so nothing is lost and the wall can be mended by day.
  * Never clawed: the home block, machines and stalls (unbreakable anyway), the ground of the sky islands, and a floor
  * with only the void under it (monsters do not dig themselves into the void).
- * A blocked monster with nothing to claw (a gap, a pillar) arrives again somewhere else near its player.
+ * A blocked monster with nothing to claw (a gap, a platform hanging in the air, a ring of machines) gathers itself for
+ * a second - a growl, a glow, dust at its feet - and leaps at its player. One too far off to leap arrives again
+ * somewhere else near them.
  */
 final class Claw {
     private Claw() {}
@@ -56,6 +62,9 @@ final class Claw {
         long movedAt;
         BlockPos clawing;                 // the block it is working on
         long arrivedAt;                   // when it was last sent round to another spot
+        long leapAt;                      // when the leap it is gathering for goes off (0: not gathering)
+        long leaptAt = -10000;            // when it last leapt
+        long growlAt = -1;                // when its warning growl starts (a second before it goes)
     }
 
     /** A block being clawed: how far gone it is (0..1), when it was last hit, and how many hit it this step. */
@@ -68,16 +77,21 @@ final class Claw {
 
     private static final Map<Mob, Track> tracks = new WeakHashMap<>();
     private static final Map<BlockPos, Wear> wear = new HashMap<>();
-    static int broken, arrivals, clawingNow;
+    /** Per player: when the next monster may start a leap at them, so they come one after another and not all at once. */
+    private static final Map<java.util.UUID, Long> leapGate = new HashMap<>();
+    private static final java.util.Set<java.util.UUID> told = new java.util.HashSet<>();
+    static int broken, arrivals, clawingNow, leaps;
 
     static void reset() {
         tracks.clear();
         wear.clear();
-        broken = arrivals = clawingNow = 0;
+        leapGate.clear();
+        told.clear();
+        broken = arrivals = clawingNow = leaps = 0;
     }
 
     static String debug() {
-        return "clawing=" + clawingNow + " blocks worn=" + wear.size() + " broken=" + broken + " sent round=" + arrivals;
+        return "clawing=" + clawingNow + " blocks worn=" + wear.size() + " broken=" + broken + " sent round=" + arrivals + " leaps=" + leaps;
     }
 
     static void tick(ServerLevel level, GameState gs, List<? extends Mob> wave, List<ServerPlayer> targets) {
@@ -114,6 +128,29 @@ final class Claw {
                 t.bestAt = gt;
                 t.movedAt = gt;
                 t.clawing = null;
+                t.leapAt = 0;
+                continue;
+            }
+            if (t.leapAt > 0) {
+                // Gathering itself: it holds still and stares, then goes.
+                m.getNavigation().stop();
+                m.getLookControl().setLookAt(tgt, 30, 30);
+                if (t.growlAt >= 0 && gt >= t.growlAt) {
+                    t.growlAt = -1;
+                    boolean boss = m.getPersistentData().getBoolean(Game.BOSS);
+                    Sfx.at(level, m.getX(), m.getY(), m.getZ(), "monster_leap", 1.6F, boss ? 0.55F : 0.95F + level.random.nextFloat() * 0.15F);
+                }
+                if (gt < t.leapAt) {
+                    level.sendParticles(ParticleTypes.CLOUD, m.getX(), m.getY() + 0.1, m.getZ(), 6, m.getBbWidth() * 0.4, 0.05, m.getBbWidth() * 0.4, 0.02);
+                    continue;
+                }
+                t.leapAt = 0;
+                if (leap(level, m, tgt)) {
+                    t.leaptAt = gt;
+                    t.arrivedAt = gt;
+                    t.best = Double.MAX_VALUE;
+                    leaps++;
+                }
                 continue;
             }
             Path path = m.getNavigation().getPath();
@@ -127,14 +164,34 @@ final class Claw {
             }
             if (t.clawing == null || !canClaw(level, gs, m, t.clawing)) t.clawing = pick(level, gs, m, tgt);
             if (t.clawing == null) {
-                // Nothing to claw from here: a gap, a pillar, a machine. Round to another way in, now and then.
+                // Nothing to claw from here: a gap, a platform in the air, a machine. Close enough, it leaps.
+                ServerPlayer sp = (ServerPlayer) tgt;
+                long cooldown = Math.round(s.leapCooldownTicks * (1.0 + Game.assist(sp) * s.assistLeapEasePerLevel));
+                boolean rested = gt - t.leaptAt >= cooldown;
+                if (s.leaping && rested && m.onGround() && d <= s.leapRange && arc(level, m, m.position(), tgt) != null) {
+                    gather(level, m, t, sp, gt);
+                    continue;
+                }
+                // No leap from here (too far, or right underneath): round to another spot, now and then - one it can
+                // leap from, if there is one.
                 if (gt - t.arrivedAt >= 120 && gt - t.bestAt >= blockedAfter + 60) {
-                    BlockPos np = Game.findSpawn(level, gs, targets, (ServerPlayer) tgt);
+                    BlockPos np = null;
+                    boolean launch = false;
+                    for (int i = 0; s.leaping && rested && i < 10 && !launch; i++) {
+                        BlockPos c = Game.findSpawn(level, gs, targets, sp);
+                        Vec3 from = Vec3.atBottomCenterOf(c);
+                        if (from.distanceTo(tgt.position()) <= s.leapRange && arc(level, m, from, tgt) != null) {
+                            np = c;
+                            launch = true;
+                        }
+                    }
+                    if (np == null) np = Game.findSpawn(level, gs, targets, sp);
                     m.teleportTo(np.getX() + 0.5, np.getY(), np.getZ() + 0.5);
                     level.sendParticles(ParticleTypes.SOUL, np.getX() + 0.5, np.getY() + 1.0, np.getZ() + 0.5, 10, 0.3, 0.5, 0.3, 0.02);
                     t.arrivedAt = gt;
                     t.best = Double.MAX_VALUE;
                     arrivals++;
+                    if (launch) gather(level, m, t, sp, gt);
                 }
                 continue;
             }
@@ -155,6 +212,89 @@ final class Claw {
     private static void clear(ServerLevel level) {
         for (BlockPos p : wear.keySet()) level.destroyBlockProgress(id(p), p, -1);
         wear.clear();
+    }
+
+    /** A leap: speed along the ground, speed upward, how many ticks it is in the air, and where it comes down. */
+    private record Arc(double along, double up, int ticks, Vec3 to) {}
+
+    /**
+     * The leap that lands this monster on its player from that spot, or null if there is none. Worked out from how the
+     * game moves a body through the air (each tick it moves, then loses 0.08 downward and keeps 98% of its rise or fall
+     * and 91% of its speed along the ground): the flattest arc that comes down onto the spot from above, with nothing
+     * in the way of the monster's whole body along it. From right underneath a platform there is no such arc.
+     */
+    private static Arc arc(ServerLevel level, Mob m, Vec3 from, LivingEntity tgt) {
+        // Come down just short of the player rather than on their head, if there is floor there.
+        Vec3 to = tgt.position();
+        Vec3 back = new Vec3(from.x - to.x, 0, from.z - to.z);
+        if (back.lengthSqr() > 1.0) {
+            Vec3 shy = to.add(back.normalize().scale(0.8));
+            BlockPos under = BlockPos.containing(shy.x, to.y - 0.2, shy.z);
+            if (!level.getBlockState(under).getCollisionShape(level, under).isEmpty()) to = shy;
+        }
+        double dx = to.x - from.x, dz = to.z - from.z;
+        double flat = Math.sqrt(dx * dx + dz * dz), dy = to.y - from.y + 0.35;
+        if (flat < 1.0 && dy > 1.0) return null; // straight up into the floor it wants to be on
+        double ux = flat < 1.0E-4 ? 0 : dx / flat, uz = flat < 1.0E-4 ? 0 : dz / flat;
+        for (int ticks = 9; ticks <= 40; ticks++) {
+            double reach = (1 - Math.pow(0.91, ticks)) / 0.09;       // ground covered per unit of starting speed
+            double rise = 0, fall = 0, up = 1, down = 0;
+            for (int k = 0; k < ticks; k++) {                         // height gained per unit of upward speed, and height lost to gravity
+                rise += up;
+                fall += down;
+                up *= 0.98;
+                down = (down - 0.08) * 0.98;
+            }
+            double vy = (dy - fall) / rise, vh = flat / reach;
+            double arriving = vy * up + down;                         // its rise or fall as it gets there
+            if (vh > 1.5 || vy < 0.3 || vy > 1.45 || arriving > -0.12) continue;
+            // Fly it: is the way clear for the whole body?
+            double x = from.x, y = from.y, z = from.z, h = vh, v = vy;
+            boolean clear = true;
+            for (int k = 1; k < ticks && clear; k++) {
+                x += ux * h;
+                y += v;
+                z += uz * h;
+                h *= 0.91;
+                v = (v - 0.08) * 0.98;
+                clear = level.noCollision(m, m.getDimensions(m.getPose()).makeBoundingBox(x, y, z).deflate(0.03));
+            }
+            if (clear) return new Arc(vh, vy, ticks, to);
+        }
+        return null;
+    }
+
+    private static boolean leap(ServerLevel level, Mob m, LivingEntity tgt) {
+        m.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        Arc a = arc(level, m, m.position(), tgt);
+        if (a == null) return false;
+        double dx = a.to.x - m.getX(), dz = a.to.z - m.getZ();
+        double flat = Math.max(1.0E-4, Math.sqrt(dx * dx + dz * dz));
+        m.getNavigation().stop();
+        m.setOnGround(false);   // or the ground's grip takes half the push in the first instant
+        m.setDeltaMovement(dx / flat * a.along, a.up, dz / flat * a.along);
+        m.hasImpulse = true;
+        m.fallDistance = 0;
+        level.sendParticles(ParticleTypes.POOF, m.getX(), m.getY() + 0.2, m.getZ(), 12, 0.3, 0.1, 0.3, 0.05);
+        return true;
+    }
+
+    /** It gathers itself: rooted to the spot, glowing, growling. The leap goes off when the time is up. */
+    private static void gather(ServerLevel level, Mob m, Track t, ServerPlayer sp, long gt) {
+        NbConfig.Settings s = NbConfig.settings;
+        boolean boss = m.getPersistentData().getBoolean(Game.BOSS);
+        int wind = Math.max(STEP, s.leapWindupTicks) * (boss ? 2 : 1);
+        long start = Math.max(gt, leapGate.getOrDefault(sp.getUUID(), 0L));
+        start += (STEP - start % STEP) % STEP;
+        t.leapAt = start + wind;
+        leapGate.put(sp.getUUID(), start + Math.max(STEP, s.leapGapTicks));
+        int held = (int) (t.leapAt - gt);
+        m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, held + 5, 10, false, false));
+        m.addEffect(new MobEffectInstance(MobEffects.GLOWING, held + 30, 0, false, false));
+        t.growlAt = t.leapAt - wind;
+        if (told.add(sp.getUUID())) {
+            sp.displayClientMessage(Component.literal("They can't reach you - so they jump!").withStyle(ChatFormatting.GOLD), true);
+        }
     }
 
     /** The crack overlay wants a number per breaker; negative ones never clash with a real entity. */
@@ -244,7 +384,7 @@ final class Claw {
     /** This monster is at work on a block. */
     static boolean busy(Mob m) {
         Track t = tracks.get(m);
-        return t != null && t.clawing != null;
+        return t != null && (t.clawing != null || t.leapAt > 0);
     }
 
     static boolean canClaw(ServerLevel level, GameState gs, Mob m, BlockPos pos) {

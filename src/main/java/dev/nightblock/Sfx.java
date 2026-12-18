@@ -18,7 +18,7 @@ final class Sfx {
     static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, Nightblock.MODID);
     static final String[] KEYS = {"powerup_shockwave", "powerup_full_ammo", "powerup_double", "powerup_one_shot", "powerup_medic",
             "powerup_drop", "perk_buy", "star_buy", "workshop_buy", "box_open", "revive",
-            "night_bell", "ambient_whisper", "ambient_moan", "ambient_wind", "music_day", "music_night"};
+            "monster_leap", "night_bell", "ambient_whisper", "ambient_moan", "ambient_wind", "music_day", "music_night"};
 
     static {
         for (String k : KEYS) {
