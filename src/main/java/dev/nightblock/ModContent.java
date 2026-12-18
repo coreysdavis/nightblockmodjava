@@ -106,6 +106,10 @@ public final class ModContent {
         return block;
     }
 
+    static {
+        Props.register();
+    }
+
     static void creativeTab(BuildCreativeModeTabContentsEvent e) {
         if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             e.accept(MYSTERY_CRATE);
@@ -116,6 +120,7 @@ public final class ModContent {
             for (RegistryObject<Block> b : java.util.List.of(PERK_VIGOR, PERK_IRONSKIN, PERK_DEADEYE, PERK_SWIFT, PERK_SCAVENGER,
                     PERK_SECOND_WIND, AMPLIFIER, MYSTERY_BOX)) e.accept(b.get());
             for (RegistryObject<Block> b : BOARDS) e.accept(b.get());
+            for (RegistryObject<Block> b : Props.ALL.values()) e.accept(b.get());
             for (RegistryObject<Block> b : BLOCKS.getEntries()) {
                 String p = b.getId().getPath();
                 if (p.startsWith("relic_") && !p.equals("relic_shrine") || p.startsWith("upgrade_")) e.accept(b.get());

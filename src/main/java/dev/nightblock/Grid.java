@@ -997,8 +997,10 @@ final class Grid {
         for (long[] v : verge) cols.putIfAbsent(v[0], new Col((int) v[1], VERGE));
         if (rough) crags(t, cols, rng);
 
-        Block headstone = look.post;
-        for (Block b : look.clutter) if (b instanceof net.minecraft.world.level.block.WallBlock) headstone = b;
+        // What stands at the tip of a sliver and on a mound: a headstone, or one of the zone's props.
+        List<Block> stones = new ArrayList<>();
+        for (Block b : look.clutter) if (b instanceof net.minecraft.world.level.block.WallBlock || b instanceof Props.PropBlock) stones.add(b);
+        if (stones.isEmpty()) stones.add(look.post);
         BlockState tooth = Blocks.POINTED_DRIPSTONE.defaultBlockState().setValue(net.minecraft.world.level.block.PointedDripstoneBlock.TIP_DIRECTION, Direction.DOWN);
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (Map.Entry<Long, Col> e : cols.entrySet()) {
@@ -1027,12 +1029,12 @@ final class Grid {
             if (crag) {
                 // A thin point on some: broken teeth against the sky.
                 if (rng.nextBoolean()) set(level, m, look.post);
-            } else if (col.stone) set(level, m, headstone);
+            } else if (col.stone) set(level, m, Props.dress(stones.get(rng.nextInt(stones.size())).defaultBlockState(), rng));
             else if (!paved && look.clutter.length > 0 && rng.nextInt(100) < 40) {
                 // Gravestones and the like, standing on the rough edge.
                 Block thing = pick(look.clutter, rng);
                 boolean plant = thing instanceof net.minecraft.world.level.block.BushBlock;
-                if (!plant || level.getBlockState(m.below()).is(BlockTags.DEAD_BUSH_MAY_PLACE_ON)) set(level, m, thing);
+                if (!plant || level.getBlockState(m.below()).is(BlockTags.DEAD_BUSH_MAY_PLACE_ON)) set(level, m, Props.dress(thing.defaultBlockState(), rng));
             } else if (!paved && rng.nextInt(3) == 0) {
                 BlockState below = level.getBlockState(m.below());
                 if (below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.MOSS_BLOCK) || below.is(Blocks.PODZOL)) {

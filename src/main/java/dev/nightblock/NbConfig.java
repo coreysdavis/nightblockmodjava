@@ -295,6 +295,13 @@ public final class NbConfig {
         public int bonusNights = 2;
         /** How often a straight or a bend of road arrives as a long piece: two or three cells in one, with no gap between them (0 to 1). */
         public double longRoadChance = 0.3;
+        /**
+         * Graveyard props (headstones, urns, bones and the rest): breaking one may turn up a small find (one entry of
+         * "propLoot", by weight) or wake a monster of that zone that lay under it. The rest of the time: dust.
+         */
+        public double propLootChance = 0.35;
+        public double propMonsterChance = 0.08;
+        public List<Loot> propLoot = Defaults.propLoot();
         /** Grid: stars for every player when a structure that would give a key is cleared with no locked zone left. */
         public int keyStars = 5;
         public int islandFirstDistance = 14;
@@ -854,6 +861,22 @@ public final class NbConfig {
                 }
                 write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
                 write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 11) {
+                // 0.25.0: graveyard props. The zones this mod came with get them among the things that stand beside their roads.
+                boolean changed = false;
+                for (ZoneDef d : Defaults.zones()) {
+                    for (ZoneDef u : zones) {
+                        if (u == null || !d.name.equalsIgnoreCase(u.name)) continue;
+                        for (String id : d.clutter) {
+                            if (id.startsWith("nightblock:") && !u.clutter.contains(id)) {
+                                for (String same : d.clutter) if (same.equals(id)) u.clutter.add(id);
+                                changed = true;
+                            }
+                        }
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);

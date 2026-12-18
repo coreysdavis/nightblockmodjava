@@ -274,11 +274,25 @@ final class Grounds {
         }
     }
 
-    private Block headstone() {
+    private static final String[] GRAVES = {"headstone_round", "headstone_round", "headstone_leaning", "headstone_cross", "headstone_broken", "ring_cross", "obelisk"};
+    private static final Direction[] DIR = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+
+    /** A grave's stone: a prop with its face towards the way in, or now and then a plain wall block. */
+    private BlockState headstone() {
+        if (rng.nextInt(5) != 0) {
+            BlockState st = Props.state(GRAVES[rng.nextInt(GRAVES.length)], DIR[side]);
+            if (st != null) return st;
+        }
         List<Block> stones = new ArrayList<>(List.of(Blocks.MOSSY_COBBLESTONE_WALL, Blocks.COBBLED_DEEPSLATE_WALL));
         for (Block b : clutter) if (b instanceof WallBlock) stones.add(b);
         if (post instanceof WallBlock) stones.add(post);
-        return stones.get(rng.nextInt(stones.size()));
+        return stones.get(rng.nextInt(stones.size())).defaultBlockState();
+    }
+
+    /** A prop on the ground there, facing the way in (turned: 0 as is, 1 a quarter turn clockwise, ...). */
+    private void prop(String name, int a, int b, int k, int turned) {
+        BlockState st = Props.state(name, DIR[(side + turned) & 3]);
+        if (st != null) on(a, b, k, st);
     }
 
     /** A wall, a hedge or a fence along the rim, broken here and there, with a gap where the neck comes in. */
@@ -323,8 +337,20 @@ final class Grounds {
         set(-5, 0, 3, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         set(-6, -1, 3, Blocks.COBWEB);
         set(-4, 1, 3, Blocks.COBWEB);
-        set(-6, 1, 1, Blocks.SKELETON_SKULL);
+        BlockState tomb = Props.state("sarcophagus", DIR[(side + 1) & 3]);
+        set(-6, 1, 1, tomb != null ? tomb : Blocks.SKELETON_SKULL.defaultBlockState());
+        BlockState bones = Props.state("skull_pile", DIR[side]);
+        if (bones != null) set(-4, -1, 1, bones);
         chest(-6, 0, loot);
+        // On the roof, either side of the door: gargoyles. Before the door: the mourner, and candles at her feet.
+        for (int b = -2; b <= 2; b += 4) {
+            BlockState g = Props.state("gargoyle", DIR[side]);
+            if (g != null) set(-3, b, 5, g);
+        }
+        prop("mourner_statue", 0, -1, 1, 1);
+        prop("votive_candles", 1, 1, 1, 0);
+        prop("grave_lantern", 4, -1, 1, 1);
+        prop("grave_lantern", 4, 1, 1, 3);
         for (int b = -2; b <= 2; b += 4) {
             on(-2, b, 1, post);
             on(-2, b, 2, post);
@@ -341,6 +367,10 @@ final class Grounds {
             if (s != null) deadTree(s[0], s[1]);
         }
         crags(4);
+        for (String name : new String[]{"coffin", "ribcage", "grasping_hand", "grasping_hand", "briar", "briar", "raven_post", "urn"}) {
+            int[] s = spot(7);
+            if (s != null) prop(name, s[0], s[1], 1, rng.nextInt(4));
+        }
         rim(new Block[]{Blocks.IRON_BARS}, 1, 0.55, false);
     }
 
@@ -486,6 +516,13 @@ final class Grounds {
         if (t != null) deadTree(t[0], t[1]);
         int[] ch = spot(5);
         if (ch != null) chest(ch[0], ch[1], loot);
+        // Litter that goes with a place of the dead - where the zone has graves at all.
+        boolean graves = false;
+        for (Block b : clutter) graves |= b instanceof Props.PropBlock;
+        for (String name : graves ? new String[]{"obelisk", "ribcage", "skull_pile", "coffin", "briar", "raven_post", "grasping_hand"} : new String[0]) {
+            int[] s = spot(6);
+            if (s != null) prop(name, s[0], s[1], 1, rng.nextInt(4));
+        }
         for (int i = 0; i < 14 && clutter.length > 0; i++) {
             int[] s = spot(7);
             if (s == null) continue;

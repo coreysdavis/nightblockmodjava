@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/iron_railing"}, "facing=east": {"model": "nightblock:block/iron_railing", "y": 90}, "facing=south": {"model": "nightblock:block/iron_railing", "y": 180}, "facing=west": {"model": "nightblock:block/iron_railing", "y": 270}}}

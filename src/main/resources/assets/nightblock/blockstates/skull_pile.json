@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/skull_pile"}, "facing=east": {"model": "nightblock:block/skull_pile", "y": 90}, "facing=south": {"model": "nightblock:block/skull_pile", "y": 180}, "facing=west": {"model": "nightblock:block/skull_pile", "y": 270}}}

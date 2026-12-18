@@ -151,6 +151,10 @@ public class Events {
     @SubscribeEvent
     public void onBreak(net.minecraftforge.event.level.BlockEvent.BreakEvent e) {
         if (!(e.getPlayer() instanceof ServerPlayer p) || p.isCreative()) return;
+        if (e.getState().getBlock() instanceof Props.PropBlock) {
+            Props.broken(p.serverLevel(), e.getPos(), p);
+            return;
+        }
         GameState.Tile t = Grid.gate(GameState.get(p.server), e.getPos());
         if (t == null) return;
         e.setCanceled(true);

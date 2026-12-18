@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/ring_cross"}, "facing=east": {"model": "nightblock:block/ring_cross", "y": 90}, "facing=south": {"model": "nightblock:block/ring_cross", "y": 180}, "facing=west": {"model": "nightblock:block/ring_cross", "y": 270}}}

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/headstone_round"}, "facing=east": {"model": "nightblock:block/headstone_round", "y": 90}, "facing=south": {"model": "nightblock:block/headstone_round", "y": 180}, "facing=west": {"model": "nightblock:block/headstone_round", "y": 270}}}

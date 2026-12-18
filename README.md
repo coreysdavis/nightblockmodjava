@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.24.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.24.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.25.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.25.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -399,6 +399,35 @@ the Hollow Chapel has the Paupers' Field and the Charnel Yard, so the whole plac
 corner. If there is no free cell beside a structure it comes without, or with fewer.
 
 ![The Hollow Chapel, its graveyard and the Charnel Yard](docs/grounds.png)
+
+**Graveyard props.** The Cemetery is dressed with nineteen prop blocks of its own: four kinds of headstone (rounded,
+leaning, broken, a plain stone cross), a ringed cross, an obelisk, a sarcophagus with its lid askew, an old coffin, a
+funeral urn, the Mourner (a hooded statue), a gargoyle, a pile of skulls, a ribcage, a grave lantern and votive
+candles (both give light), grave briar, a hand grasping up out of a mound, a raven on a post and a bent iron railing.
+They stand beside the Cemetery's paths, at the tips of its slivers, on its mounds and all over the Hollow Chapel's and
+the Wayside Chapel's graveyards: headstones on the graves, the Mourner and candles before the crypt, gargoyles on its
+roof, a sarcophagus inside.
+
+![The graveyard props](docs/props.png)
+
+![The Paupers' Field behind the Hollow Chapel](docs/graveyard.png)
+
+**Break one** (any tool, or a fist; it takes a couple of seconds) and it crumbles: it never drops itself, so they
+cannot be farmed by putting them back. About one in three had something small under it (an emerald or two, bones,
+arrows, nuggets, a candle, bread; very rarely a golden apple or a diamond). About one in twelve had some*body* under
+it: one of that zone's own monsters climbs out, by day or by night, and goes for whoever disturbed it. The rest is
+dust. In `settings.json`:
+
+| setting | default | what it does |
+|---|---|---|
+| `propLootChance` | 0.35 | how often a broken prop gives a find |
+| `propMonsterChance` | 0.08 | how often it wakes a monster (0: never - for the very young) |
+| `propLoot` | emeralds, bones, ... | the finds: `item`, `min`, `max`, `weight`, like the block phases' loot |
+
+Which props stand in a zone is that zone's `clutter` list in `zones.json` (`"nightblock:obelisk"` and so on, next to
+the ordinary blocks; list one twice to see it twice as often). They are in the creative inventory under Functional
+Blocks, and `/setblock ~ ~ ~ nightblock:gargoyle[facing=south]` works. Models and textures are original, made by
+`tools/make_props.py`.
 
 **Room to grow.** Nothing is ever placed where it would take the last free road end of a zone, or the last free cell
 beside a locked gate. If a zone is hemmed in all the same, its next junction comes down in the nearest open space, not

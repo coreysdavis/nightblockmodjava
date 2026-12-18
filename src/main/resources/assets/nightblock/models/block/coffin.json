@@ -1,0 +1,367 @@
+{
+ "credit": "Nightblock - made with tools/make_props.py",
+ "ambientocclusion": false,
+ "textures": {
+  "t": "nightblock:block/coffin",
+  "particle": "nightblock:block/coffin"
+ },
+ "elements": [
+  {
+   "name": "earth",
+   "from": [
+    1,
+    0,
+    1
+   ],
+   "to": [
+    15,
+    1,
+    15
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      1.75,
+      0.0,
+      3.5,
+      1.75
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      1.75,
+      1.75,
+      3.5,
+      1.875
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      3.5,
+      1.75,
+      5.25,
+      1.875
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      0.0,
+      1.75,
+      1.75,
+      1.875
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      5.25,
+      1.75,
+      7.0,
+      1.875
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      3.5,
+      0.0,
+      5.25,
+      1.75
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "box",
+   "from": [
+    4,
+    1,
+    2
+   ],
+   "to": [
+    12,
+    5,
+    14
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      8.5,
+      0.0,
+      9.5,
+      1.5
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      8.5,
+      1.5,
+      9.5,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      9.5,
+      1.5,
+      11.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      7.0,
+      1.5,
+      8.5,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      11.0,
+      1.5,
+      12.0,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      9.5,
+      0.0,
+      10.5,
+      1.5
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "lid",
+   "from": [
+    3,
+    5,
+    1
+   ],
+   "to": [
+    11,
+    6,
+    13
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      1.5,
+      2.0,
+      2.5,
+      3.5
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      1.5,
+      3.5,
+      2.5,
+      3.625
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      2.5,
+      3.5,
+      4.0,
+      3.625
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      0.0,
+      3.5,
+      1.5,
+      3.625
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      4.0,
+      3.5,
+      5.0,
+      3.625
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      2.5,
+      2.0,
+      3.5,
+      3.5
+     ],
+     "texture": "#t"
+    }
+   },
+   "rotation": {
+    "origin": [
+     4,
+     5,
+     2
+    ],
+    "axis": "y",
+    "angle": 22.5
+   }
+  },
+  {
+   "name": "skull",
+   "from": [
+    6,
+    4,
+    10
+   ],
+   "to": [
+    10,
+    7,
+    13
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      5.375,
+      2.0,
+      5.875,
+      2.375
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      5.375,
+      2.375,
+      5.875,
+      2.75
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      5.875,
+      2.375,
+      6.25,
+      2.75
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      5.0,
+      2.375,
+      5.375,
+      2.75
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      6.25,
+      2.375,
+      6.75,
+      2.75
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      5.875,
+      2.0,
+      6.375,
+      2.375
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ],
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    135,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  }
+ }
+}

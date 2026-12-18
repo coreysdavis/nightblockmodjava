@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/votive_candles"}, "facing=east": {"model": "nightblock:block/votive_candles", "y": 90}, "facing=south": {"model": "nightblock:block/votive_candles", "y": 180}, "facing=west": {"model": "nightblock:block/votive_candles", "y": 270}}}

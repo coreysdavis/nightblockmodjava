@@ -317,6 +317,12 @@ final class Defaults {
         z.lamp = "minecraft:soul_lantern";
         z.clutter.addAll(List.of("minecraft:mossy_stone_brick_wall", "minecraft:stone_brick_wall", "minecraft:cobbled_deepslate_wall",
                 "minecraft:mossy_cobblestone_wall", "minecraft:dead_bush", "minecraft:dead_bush", "minecraft:cobweb"));
+        // Graveyard props (Props): as common, together, as everything above.
+        z.clutter.addAll(List.of("nightblock:headstone_round", "nightblock:headstone_round", "nightblock:headstone_leaning", "nightblock:headstone_leaning",
+                "nightblock:headstone_cross", "nightblock:headstone_broken", "nightblock:headstone_broken", "nightblock:ring_cross",
+                "nightblock:obelisk", "nightblock:urn", "nightblock:skull_pile", "nightblock:ribcage",
+                "nightblock:grave_lantern", "nightblock:votive_candles", "nightblock:briar", "nightblock:briar",
+                "nightblock:grasping_hand", "nightblock:raven_post", "nightblock:iron_railing", "nightblock:coffin"));
         z.ragged = 0.42;
         z.path = "jagged";
         z.wander = 4;
@@ -777,7 +783,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 10;
+    static final int CONFIG_VERSION = 11;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 5;
@@ -1008,6 +1014,23 @@ final class Defaults {
         x.id = id;
         x.weight = weight;
         return x;
+    }
+
+    /** What may lie under a graveyard prop. */
+    static List<Loot> propLoot() {
+        List<Loot> l = new ArrayList<>();
+        l.add(loot("minecraft:emerald", 1, 2, 30));
+        l.add(loot("minecraft:bone", 1, 3, 18));
+        l.add(loot("minecraft:rotten_flesh", 1, 2, 8));
+        l.add(loot("minecraft:arrow", 2, 5, 10));
+        l.add(loot("minecraft:iron_nugget", 2, 6, 10));
+        l.add(loot("minecraft:gold_nugget", 1, 4, 8));
+        l.add(loot("minecraft:candle", 1, 2, 5));
+        l.add(loot("minecraft:string", 1, 2, 5));
+        l.add(loot("minecraft:bread", 1, 1, 6));
+        l.add(loot("minecraft:golden_apple", 1, 1, 1));
+        l.add(loot("minecraft:diamond", 1, 1, 1));
+        return l;
     }
 
     private static Loot loot(String item, int min, int max, int weight) {

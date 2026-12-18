@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/sarcophagus"}, "facing=east": {"model": "nightblock:block/sarcophagus", "y": 90}, "facing=south": {"model": "nightblock:block/sarcophagus", "y": 180}, "facing=west": {"model": "nightblock:block/sarcophagus", "y": 270}}}

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/briar"}, "facing=east": {"model": "nightblock:block/briar", "y": 90}, "facing=south": {"model": "nightblock:block/briar", "y": 180}, "facing=west": {"model": "nightblock:block/briar", "y": 270}}}
