@@ -172,6 +172,17 @@ public final class ClientDriver {
             case "join" -> mc.tell(() -> net.minecraft.client.gui.screens.ConnectScreen.startConnecting(new TitleScreen(), mc,
                     net.minecraft.client.multiplayer.resolver.ServerAddress.parseString(arg),
                     new net.minecraft.client.multiplayer.ServerData("test", arg, false), false));
+            // Opens the single-player world to LAN on the given port. The dev accounts are not real ones, so the
+            // host stops checking them (a real "Open to LAN" keeps checking, and real accounts pass).
+            case "lan" -> mc.tell(() -> {
+                net.minecraft.client.server.IntegratedServer srv = mc.getSingleplayerServer();
+                if (srv == null) {
+                    log("  no single-player world is open");
+                    return;
+                }
+                srv.setUsesAuthentication(false);
+                log("  open to LAN -> " + srv.publishServer(net.minecraft.world.level.GameType.SURVIVAL, true, Integer.parseInt(arg)));
+            });
             case "pause" -> mc.tell(() -> mc.pauseGame(false));
             case "closescreen" -> mc.tell(() -> {
                 if (p != null && p.containerMenu != p.inventoryMenu) p.closeContainer();

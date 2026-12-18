@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.17.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.17.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.17.1.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.17.1 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -27,7 +27,8 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
 - **Building out (reach-around)** - hold a block, stand at an edge and aim down past it into empty air: right-click puts
   the block against the side of the block under your feet, in the direction you face. Keep right-click held while you
   sneak forward and you lay a straight bridge over the void, one block per step. A normal right-click on a block you can
-  see works as always. A yellow outline shows where the block will go before you click
+  see works as always (another player standing in your way does not stop it: on the one block everyone stands in
+  each other). A yellow outline shows where the block will go before you click
   (`"reachAroundPreview": false` in your own `settings.json` hides it). `"reachAroundPlacement": false` turns the
   whole thing off.
 

@@ -14,8 +14,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -116,8 +118,13 @@ public final class ClientHooks {
         return mc.level.getBlockState(support).getCollisionShape(mc.level, support).isEmpty() ? null : support;
     }
 
+    /**
+     * Aiming at nothing. Another player in the way counts as nothing: on the one block everyone stands in each other,
+     * and the first block of a run could not be laid otherwise.
+     */
     private static boolean missing(Minecraft mc) {
-        return mc.hitResult == null || mc.hitResult.getType() == HitResult.Type.MISS;
+        if (mc.hitResult == null || mc.hitResult.getType() == HitResult.Type.MISS) return true;
+        return mc.hitResult instanceof EntityHitResult eh && eh.getEntity() instanceof Player;
     }
 
     /**
