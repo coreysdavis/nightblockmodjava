@@ -139,7 +139,7 @@ final class Powerups {
         }
         gs.setDirty();
         for (ServerPlayer p : all) {
-            Game.title(p, Component.literal(type.label.toUpperCase()).withStyle(type.color, ChatFormatting.BOLD), Component.empty());
+            Game.title(p, Fonts.title(type.label, type.color), Component.empty());
             Sfx.to(p, type.id(), 1.0F, 1.0F);
             Net.sendFx(p, type.ordinal(), at);
         }

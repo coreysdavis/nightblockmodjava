@@ -722,8 +722,8 @@ public final class Game {
         Machines.dusk(level, gs);
         for (RunPlayer rp : gs.players.values()) rp.assistRevivesUsed = 0;
         for (ServerPlayer p : all) {
-            title(p, Component.literal("NIGHT " + n).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
-                    Component.literal(gs.bossToSpawn > 0 ? "Something big is coming..." : pack ? "The pack is hunting." : "They are coming.").withStyle(ChatFormatting.GRAY));
+            title(p, Fonts.title("Night " + n, ChatFormatting.DARK_RED),
+                    Fonts.body(gs.bossToSpawn > 0 ? "Something big is coming..." : pack ? "The pack is hunting." : "They are coming.", ChatFormatting.GRAY));
             sound(p, pack ? "minecraft:entity.wolf.howl" : s.nightStartSound, pack ? 1.0F : 0.8F, 0.8F);
         }
         gs.setDirty();
@@ -753,8 +753,8 @@ public final class Game {
                     ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.ARROW, 16));
                 }
             }
-            title(p, Component.literal("NIGHT " + gs.round + " SURVIVED").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
-                    Component.literal("+" + shards + (shards == 1 ? " star" : " stars") + (ammo ? "  -  Full Ammo!" : "")).withStyle(ChatFormatting.LIGHT_PURPLE));
+            title(p, Fonts.title("Night " + gs.round + " Survived", ChatFormatting.GOLD),
+                    Fonts.body("+" + shards + (shards == 1 ? " star" : " stars") + (ammo ? "  -  Full Ammo!" : ""), ChatFormatting.LIGHT_PURPLE));
             sound(p, s.nightClearSound, 0.8F, 1.0F);
         }
         removeMarkers(level, null);
@@ -781,8 +781,8 @@ public final class Game {
             pr.runs++;
             pr.bestNight = Math.max(pr.bestNight, nights);
             Profiles.save(p.getUUID());
-            title(p, Component.literal("GAME OVER").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
-                    Component.literal("You survived " + nights + (nights == 1 ? " night" : " nights")).withStyle(ChatFormatting.GRAY));
+            title(p, Fonts.title("Game Over", ChatFormatting.DARK_RED),
+                    Fonts.body("You survived " + nights + (nights == 1 ? " night" : " nights"), ChatFormatting.GRAY));
             sound(p, s.gameOverSound, 0.6F, 0.8F);
             tell(p, "Run over: " + nights + " nights survived. You have " + pr.shards + " stars to spend"
                     + (Machines.relicStands(gs) ? " on Star Isle." : " in /nb menu.") + " A new island awaits.", ChatFormatting.GOLD);

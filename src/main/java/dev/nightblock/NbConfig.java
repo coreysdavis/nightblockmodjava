@@ -367,6 +367,12 @@ public final class NbConfig {
          * server false stops them for everybody; on a player's own computer false hides them for that player.
          */
         public boolean zoneBanners = true;
+        /**
+         * The mod's own typefaces for big text: blackletter for night titles and zone names, Roman capitals for structure
+         * names, a book serif for the line under a title. false puts everything back in the game's pixel font. The
+         * server's value decides the titles; a player's own value decides their place banner.
+         */
+        public boolean fancyFonts = true;
         /** About how many minutes pass between sightings (they come a little oftener at night). Read on the server. */
         public double coilMinutes = 9.0;
         /** The mod's own music: one piece for the day, one for the night. false leaves the game's own music alone. */

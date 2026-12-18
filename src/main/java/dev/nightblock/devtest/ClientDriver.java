@@ -288,6 +288,7 @@ public final class ClientDriver {
                     log("  use entity -> " + mc.gameMode.interact(p, ehr.getEntity(), InteractionHand.MAIN_HAND));
                 } else log("  not looking at a block");
             }
+            case "banner" -> { String[] b = arg.split(" ", 2); mc.tell(() -> dev.nightblock.Banner.show(Integer.parseInt(b[0]), b[1])); }
             case "state" -> state(mc);
             default -> log("  unknown command");
         }

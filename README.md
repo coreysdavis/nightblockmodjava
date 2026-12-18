@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.27.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.27.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.28.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.28.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -21,9 +21,9 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
 The pack sets up everything in one go: Forge, Nightblock, TaCZ, the **Ashen** textures (dark medieval fantasy) and
 the **PSX Shader** (old-console look), both switched on from the first start. It comes in two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.27.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.28.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.27.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.28.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -800,6 +800,7 @@ All of this happens on each player's own computer, and each player sets it in th
 | `eyesInTheDark` | `true` | the eyes |
 | `theCoil` | `true` | the Coil (below). `false` here hides it for this player; `false` on the host or server stops the sightings for everybody |
 | `zoneBanners` | `true` | the name of a place across the screen (below). `false` here hides it for this player; `false` on the host or server stops it for everybody |
+| `fancyFonts` | `true` | the mod's own typefaces for big text ([Lettering](#lettering)). The host's or server's value decides the night titles; a player's own value decides their place banner |
 | `soundtrack` | `true` | `false` gives the game's own music back |
 | `musicVolume` | `0.7` | how loud the mod's music is, under the game's Music slider |
 
@@ -814,6 +815,26 @@ does not set it off again and again, and coming back out of a structure into the
 ![The Tollkeep](docs/banner_tollkeep.png)
 
 ![The Cemetery](docs/banner_cemetery.png)
+
+#### Lettering
+
+Big text has its own typefaces (0.28.0):
+
+| Where | Typeface |
+|---|---|
+| Night titles (**Night 3**, **Night 3 Survived**, **Game Over**), a power-up's name, the name of a zone you walk into | Manuskript Gothisch (blackletter) |
+| The name of a structure you step into | Cinzel (Roman capitals) |
+| The line under a title (**They are coming.**, **+2 stars**) | Imperator (book serif) |
+| Chat, hints, counters and other small text | the game's own pixel font |
+
+Blackletter is kept to a few large words, where it reads. A letter a typeface does not have comes out in the game's
+font. `fancyFonts: false` in settings.json puts everything back in the pixel font (titles go back to bold capitals).
+
+![Lettering](docs/fonts.png)
+
+The typefaces ship inside the jar, in `assets/nightblock/font/` with their notices: Manuskript Gothisch by Peter
+Wiegel (SIL Open Font License, also GPL with font exception), Cinzel by Natanael Gama / The Cinzel Project Authors (SIL
+Open Font License), Imperator by Paul Lloyd (listed as "100% Free" on dafont.com; the download has no license file).
 
 #### The Coil
 

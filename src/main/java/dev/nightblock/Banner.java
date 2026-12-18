@@ -4,6 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraftforge.client.event.RenderGuiEvent;
@@ -15,6 +17,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  * Client only: the name of a place, across the middle of the screen, the way old dark-fantasy games announce an area.
  * A dark band fades in behind large, pale, widely spaced letters with a thin rule under them; it holds, then fades.
  * A zone gets a low bell far off; a structure a deeper one. ZoneBanner (server) says when.
+ * A zone's name is set in the title face (blackletter, as one word-shape, no extra spacing); a structure's in the
+ * heading face (Roman capitals, set a little apart). With fancyFonts off both are the game's font, set apart.
  */
 public final class Banner {
     private Banner() {}
@@ -31,7 +35,7 @@ public final class Banner {
         return age < LIFE ? "banner=\"" + text + "\" age " + age : "banner=none";
     }
 
-    static void show(int k, String name) {
+    public static void show(int k, String name) {
         Minecraft mc = Minecraft.getInstance();
         if (!NbConfig.settings.zoneBanners || name == null || name.isEmpty()) return;
         text = name;
@@ -57,7 +61,10 @@ public final class Banner {
         GuiGraphics g = e.getGuiGraphics();
         Font font = mc.font;
         int w = g.guiWidth(), h = g.guiHeight();
-        int tw = width(font, text);
+        boolean zone = kind != ZoneBanner.STRUCTURE;
+        Style style = Fonts.style(zone ? Fonts.TITLE : Fonts.HEADING);
+        int gap = Fonts.on() ? -1 : GAP;     // -1: drawn whole (the typefaces carry their own spacing)
+        int tw = width(font, text, style, gap);
         float scale = Math.min(kind == ZoneBanner.STRUCTURE ? 2.0F : 2.5F, (w * 0.8F) / Math.max(1, tw));
         int cy = (int) (h * 0.36F);
         int bandH = (int) (font.lineHeight * scale) + 22;
@@ -90,11 +97,19 @@ public final class Banner {
         g.pose().translate(w / 2F, cy - font.lineHeight * scale / 2F + 1, 0);
         g.pose().scale(scale, scale, 1);
         int x = -tw / 2;
-        for (int i = 0; i < text.length(); i++) {
-            String ch = String.valueOf(text.charAt(i));
+        if (gap < 0) {
+            Component c = Component.literal(text).withStyle(style);
+            // A shadow half as far off as the pixel font's: the typefaces' strokes are thinner.
+            g.pose().pushPose();
+            g.pose().translate(0.5F, 0.5F, 0);
+            g.drawString(font, c, x, 0, (alpha << 24), false);
+            g.pose().popPose();
+            g.drawString(font, c, x, 0, (alpha << 24) | colour, false);
+        } else for (int i = 0; i < text.length(); i++) {
+            Component ch = Component.literal(String.valueOf(text.charAt(i))).withStyle(style);
             g.drawString(font, ch, x + 1, 1, (alpha << 24), false);
             g.drawString(font, ch, x, 0, (alpha << 24) | colour, false);
-            x += font.width(ch) + GAP + (text.charAt(i) == ' ' ? 3 : 0);
+            x += font.width(ch) + gap + (text.charAt(i) == ' ' ? 3 : 0);
         }
         g.pose().popPose();
 
@@ -117,9 +132,11 @@ public final class Banner {
     /** The letters are set a little apart (GAP more than usual), and a space wider still. */
     private static final int GAP = 1;
 
-    private static int width(Font font, String s) {
+    private static int width(Font font, String s, Style style, int gap) {
+        if (gap < 0) return font.width(Component.literal(s).withStyle(style));
         int x = 0;
-        for (int i = 0; i < s.length(); i++) x += font.width(String.valueOf(s.charAt(i))) + GAP + (s.charAt(i) == ' ' ? 3 : 0);
-        return Math.max(0, x - GAP);
+        for (int i = 0; i < s.length(); i++)
+            x += font.width(Component.literal(String.valueOf(s.charAt(i))).withStyle(style)) + gap + (s.charAt(i) == ' ' ? 3 : 0);
+        return Math.max(0, x - gap);
     }
 }

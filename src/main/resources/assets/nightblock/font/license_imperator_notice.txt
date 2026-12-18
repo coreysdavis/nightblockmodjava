@@ -1,0 +1,6 @@
+Imperator (Imperator.ttf)
+Copyright (c) PJL (Paul Lloyd) 1996, as stated inside the font file.
+
+Downloaded from https://www.dafont.com/imperator.font , where it is listed as "100% Free".
+The download carries no license file of its own. Nightblock includes Imperator.ttf unchanged.
+If you are the author and want it removed or credited differently, open an issue on this repository.
