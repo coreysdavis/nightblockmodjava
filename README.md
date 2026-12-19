@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.35.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.35.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.36.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.36.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -167,6 +167,10 @@ files in `shaderpack/Nightblock_PSX/shaders` (defaults in `settings.glsl`), then
   the air) gathers itself for a second - it stops dead, glows and growls - and leaps at you, up to 14 blocks. They
   come one after another, not all at once, and one stuck right underneath you goes round to a spot it can jump from.
   See [Clawing](#clawing) for the numbers.
+- **Keep moving** - a monster's hit is a swing: it lands a moment after the monster reaches you, and only if you are
+  still there. Step aside or run and it cuts air; stand still and it always connects. Nothing on legs outruns a sprint
+  except the hounds, and no single hit takes more than a set share of your health. The reasoning, the rules and every
+  monster measured against them are in [docs/movement.md](docs/movement.md); `/nb mobs audit` measures your own roster.
 
   ![Cracks spreading over a plank wall from the inside](docs/claw.png)
 - **A map that grows** - after each night something drifts in beside what is already there: a piece of old road, or an

@@ -97,11 +97,13 @@ public final class Game {
     private static int alive;
     static boolean purging;
     static final String GUARD_TAG = "nightblock_guard";
+    static final String FAR = "NbFar";
 
     public static void reset() {
         if (bar != null) bar.removeAllPlayers();
         Powerups.reset();
         Claw.reset();
+        Movement.reset();
         starsShown.clear();
         moodShown.clear();
         bar = null;
@@ -171,6 +173,7 @@ public final class Game {
         }
         coil(server, level, gs, all);
         GunMods.tick(level);
+        Movement.tick(level);
         Machines.hints(level, gs);
         ZoneBanner.tick(level, gs);
         if (gs.isVoid && NbConfig.settings.floatDrops) floatDrops(level, gs);
@@ -899,15 +902,18 @@ public final class Game {
         return rp == null || !rp.downed;
     }
 
+    /** How much a monster at "from" wants this player: nearer is better, a helped player less so. */
+    private static double targetWeight(Vec3 from, ServerPlayer p) {
+        double dist = Math.sqrt(p.position().distanceToSqr(from));
+        return (1.0 / (1.0 + assist(p) * NbConfig.settings.assistTargetBiasPerLevel)) / (1.0 + dist / 12.0);
+    }
+
     private static ServerPlayer pickTarget(Vec3 from, List<ServerPlayer> targets) {
         if (targets.isEmpty()) return null;
-        double bias = NbConfig.settings.assistTargetBiasPerLevel;
         double total = 0;
         double[] w = new double[targets.size()];
         for (int i = 0; i < w.length; i++) {
-            ServerPlayer p = targets.get(i);
-            double dist = Math.sqrt(p.position().distanceToSqr(from));
-            w[i] = (1.0 / (1.0 + assist(p) * bias)) / (1.0 + dist / 12.0);
+            w[i] = targetWeight(from, targets.get(i));
             total += w[i];
         }
         double r = RNG.nextDouble() * total;
@@ -940,6 +946,32 @@ public final class Game {
             if (!(tgt instanceof ServerPlayer sp) || !validTarget(sp, gs)) {
                 tgt = pickTarget(m.position(), targets);
                 m.setTarget(tgt);
+            } else if (targets.size() > 1 && s.retargetAdvantage > 0) {
+                // It goes for whoever is clearly the better catch now, so one player can draw the crowd off another.
+                double mine = targetWeight(m.position(), sp), best = mine;
+                ServerPlayer better = null;
+                for (ServerPlayer o : targets) {
+                    double w = o == sp ? 0 : targetWeight(m.position(), o);
+                    if (w > best) {
+                        best = w;
+                        better = o;
+                    }
+                }
+                if (better != null && best > mine * s.retargetAdvantage) {
+                    tgt = better;
+                    m.setTarget(better);
+                }
+            }
+            if (tgt instanceof ServerPlayer runner && s.farRespawnDistance > 0 && !Claw.busy(m)) {
+                // Left far behind, it turns up again near the player it is after: running away buys a breather, not the night.
+                int left = m.distanceToSqr(tgt) > (double) s.farRespawnDistance * s.farRespawnDistance ? data.getInt(FAR) + 1 : 0;
+                if (left >= 3) {
+                    BlockPos np = findSpawn(level, gs, targets, runner);
+                    m.teleportTo(np.getX() + 0.5, np.getY(), np.getZ() + 0.5);
+                    level.sendParticles(ParticleTypes.SOUL, np.getX() + 0.5, np.getY() + 1.0, np.getZ() + 0.5, 10, 0.3, 0.5, 0.3, 0.02);
+                    left = 0;
+                }
+                data.putInt(FAR, left);
             }
             if (tgt != null && !(m instanceof FlyingMob)) {
                 boolean far = m.distanceToSqr(tgt) > 36.0;

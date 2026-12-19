@@ -116,7 +116,10 @@ public class Events {
         }
         if (!NbConfig.settings.friendlyFire && e.getSource().getEntity() instanceof Player other && other != p) {
             e.setCanceled(true);
+            return;
         }
+        // A night monster's hit starts as a swing: it lands a moment later, if the player is still there.
+        if (Movement.windUp(p, e.getSource(), e.getAmount())) e.setCanceled(true);
     }
 
     @SubscribeEvent
@@ -124,7 +127,10 @@ public class Events {
         LivingEntity target = e.getEntity();
         if (target.level().isClientSide) return;
         float amount = e.getAmount();
-        if (target instanceof ServerPlayer p) amount *= Game.damageTakenMult(p);
+        if (target instanceof ServerPlayer p) {
+            amount = Movement.capHit(e.getSource(), amount, GameState.get(p.server).round + 1);
+            amount *= Game.damageTakenMult(p);
+        }
         if (e.getSource().getEntity() instanceof ServerPlayer attacker && attacker != target) {
             float m = Game.damageDealtMult(attacker, target);
             amount = m < 0 ? target.getMaxHealth() * 20F : amount * m;
