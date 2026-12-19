@@ -944,7 +944,9 @@ public final class Game {
                 continue;
             }
             LivingEntity tgt = m.getTarget();
-            if (!(tgt instanceof ServerPlayer sp) || !validTarget(sp, gs)) {
+            if (Wardens.taunted(m, tgt)) {
+                // A Stonewarden called it onto itself: it stays on the Stonewarden for now.
+            } else if (!(tgt instanceof ServerPlayer sp) || !validTarget(sp, gs)) {
                 tgt = pickTarget(m.position(), targets);
                 m.setTarget(tgt);
             } else if (targets.size() > 1 && s.retargetAdvantage > 0) {

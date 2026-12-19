@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.37.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.37.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.38.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.38.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.37.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.38.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.37.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.38.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -800,8 +800,8 @@ Later hordes are bigger than one gun can clear, so the Arsenal Bench has a **Def
 | For sale | Emeralds | From night | What it is |
 |---|---|---|---|
 | **Sentry Gun** | 70 | 4 | Nightblock's own turret. Use the kit on a block; it shoots the nearest night monster it can see within 14 blocks, twice a second. It only ever targets night monsters, your team cannot damage it, its kills pay like yours, and it hits harder every night (4 damage, +0.5 per night, at most 9: `sentryDamageMax`, 0.37.0), so late nights still need you. Sneak + right-click packs it up again. Up to 3 per player at once (`maxSentries`). |
-| **Iron Guard** | 60 | 5 | an iron golem that fights beside you |
-| **Snow Sentry** | 12 | 2 | a snow golem: pelts monsters with snowballs, a cheap distraction |
+| **Stonewarden** | 60 | 4 | a guardian of grave-stone and iron (0.38.0, [below](#the-wardens)): punches, slams the ground and draws the monsters around it off you |
+| **Frostwarden** | 30 | 2 | a hooded sentinel of ice (0.38.0, [below](#the-wardens)): frost bolts that slow monsters down, and a chill that slows everything close by |
 | Dirt, Cobblestone, Oak Planks | 2 - 3 | 1 | 16 dirt, 32 cobblestone, 32 planks, for building |
 | Barricade, Cobwebs, Shield, Golden Apple | 5 - 12 | 1 | eight fences, four webs, a shield, an apple |
 | Spike Traps, Barbed Wire, Slime Traps | 8 - 10 | 2 | only shown when **Simply Traps** is installed |
@@ -809,7 +809,32 @@ Later hordes are bigger than one gun can clear, so the Arsenal Bench has a **Def
 
 ![A placed Sentry Gun shooting a zombie](docs/sentry.png)
 
-Up to 3 helpers (golems) at a time. Anything a helper or another mod's turret kills still pays the team. Helpers and
+### The wardens
+
+![The Frostwarden and the Stonewarden](docs/wardens.png)
+
+Nightblock's own two defenders (0.38.0; before that the page sold a plain iron golem and snow golem). Bought from the
+page, a warden appears next to you and **follows you**. **Right-click it** with an empty hand to have it **hold the spot**
+where it stands; right-click it again and it follows you once more. Left behind (another island, a fall), it catches
+up. Neither can be hurt by your team, by the other defenders, by falling or by being stuck in a wall, and both heal
+slowly while there is nothing to fight. Their kills pay the team.
+
+- **Stonewarden** (150 health, armour 10). It fights night monsters within 10 blocks of its spot (or of you, when it
+  follows): its fists hit for 8, +0.6 a night, at most 16. Every 4 seconds, when monsters crowd it, it raises both fists
+  and **slams the ground**: everything within 3.5 blocks is hurt, thrown back and slowed. Every 2 seconds it **calls the
+  monsters within 8 blocks onto itself**, and for a few seconds they go for it instead of you, so it holds a doorway or
+  a bridge while you shoot. It is slow, and a long night wears it down: keep the crowd off it.
+- **Frostwarden** (60 health). It floats behind a turning frost crystal and shoots a **frost bolt** at a night monster
+  within 14 blocks about every second (2 damage, +0.25 a night, at most 6): the monster is slowed (Slowness II for 4
+  seconds) and shivers with frost. Every 5 seconds, when monsters come close, it lets out a **chill**: everything within
+  5 blocks is slowed harder for a while. It hardly hurts anything; it makes the horde easy to hit.
+
+Tested in the dev client on night 6 (0.38.0): with one of each holding the home island, they cleared the night between
+them without a shot from the player, and the Stonewarden came out of it at a third of its health. The numbers are all
+in `settings.json` (`stonewarden...`, `frostwarden...`, `wardenRegenPerSecond`); health and armour apply to wardens
+bought after a change. A `shop.json` from before 0.38.0 gets its Iron Guard and Snow Sentry swapped for the wardens.
+
+Up to 3 helpers (wardens) at a time. Anything a helper or another mod's turret kills still pays the team. Helpers and
 Sentry Guns are cleared away when a run ends. The page is `shop.json`: any item id from any mod can be sold there
 (`item`, `count`, `cost`, `minNight`), or a helper to summon (`summon`: an entity id). Entries whose mod is missing are hidden.
 

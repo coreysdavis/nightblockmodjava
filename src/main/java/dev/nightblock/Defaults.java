@@ -243,12 +243,43 @@ final class Defaults {
         return e;
     }
 
+    static NbConfig.ShopEntry stonewarden() {
+        return helper("Stonewarden", "Slams the ground and draws monsters off you.",
+                "nightblock:stonewarden", "minecraft:chiseled_stone_bricks", 60, 4);
+    }
+
+    static NbConfig.ShopEntry frostwarden() {
+        return helper("Frostwarden", "Shoots frost bolts that slow monsters down.",
+                "nightblock:frostwarden", "minecraft:blue_ice", 30, 2);
+    }
+
+    /** 0.38.0: the shop's vanilla golems become the wardens, in the same place on the page. Returns true if shop changed. */
+    static boolean wardens(List<NbConfig.ShopEntry> shop) {
+        boolean changed = false;
+        Object[][] swaps = {{"minecraft:iron_golem", stonewarden()}, {"minecraft:snow_golem", frostwarden()}};
+        for (Object[] sw : swaps) {
+            NbConfig.ShopEntry now = (NbConfig.ShopEntry) sw[1];
+            int at = -1;
+            for (int i = 0; i < shop.size(); i++) if (shop.get(i) != null && sw[0].equals(shop.get(i).summon)) at = i;
+            if (at < 0) continue;
+            shop.set(at, now);
+            for (int i = shop.size() - 1; i >= 0; i--) {
+                if (i != at && shop.get(i) != null && now.name.equals(shop.get(i).name)) {
+                    shop.remove(i);
+                    if (i < at) at--;
+                }
+            }
+            changed = true;
+        }
+        return changed;
+    }
+
     /** The bench's Defences page. Entries whose mod is not installed are simply not shown. */
     static List<NbConfig.ShopEntry> shop() {
         List<NbConfig.ShopEntry> l = new ArrayList<>();
         l.add(sale("Sentry Gun", "Put it on a block. It shoots the nearest monster.", "nightblock:sentry_kit", 1, 70, 4));
-        l.add(helper("Iron Guard", "A golem that fights beside you.", "minecraft:iron_golem", "minecraft:iron_block", 60, 5));
-        l.add(helper("Snow Sentry", "Pelts monsters with snowballs and draws them off you.", "minecraft:snow_golem", "minecraft:carved_pumpkin", 12, 2));
+        l.add(stonewarden());
+        l.add(frostwarden());
         l.add(sale("Basic Turret", "TACZ Turrets: place it, then load a gun and ammo.", "tacz_turrets:basic_turret", 1, 60, 4));
         l.add(sale("Dirt", "Sixteen dirt, to build out the island.", "minecraft:dirt", 16, 2, 1));
         l.add(sale("Cobblestone", "Thirty-two cobblestone.", "minecraft:cobblestone", 32, 3, 1));
@@ -925,7 +956,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 15;
+    static final int CONFIG_VERSION = 16;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 6;

@@ -52,6 +52,7 @@ public final class ClientModels {
         e.registerLayerDefinition(layer("sentry"), ClientModels::sentry);
         e.registerLayerDefinition(layer("sky_balloon"), ClientModels::balloon);
         e.registerLayerDefinition(Peddler.LAYER, PeddlerMesh::create);
+        WardenModels.layers(e);
     }
 
     /** The booth's canvas takes the colour of the island's awning. */
@@ -76,6 +77,7 @@ public final class ClientModels {
         e.registerEntityRenderer(ModMobs.NIGHT_HOUND.get(), HoundRenderer::new);
         e.registerEntityRenderer(ModMobs.LEAPER.get(), LeaperRenderer::new);
         e.registerEntityRenderer(ModMobs.KEEPER.get(), KeeperRenderer::new);
+        WardenModels.renderers(e);
     }
 
     private static void zombie(EntityRenderersEvent.RegisterRenderers e, RegistryObject<EntityType<SpecialZombie>> type, String name, float wide, float tall) {

@@ -610,6 +610,40 @@ public final class NbConfig {
         public double sentryDamageMax = 9.0;
         public int sentryIntervalTicks = 10;
         public double sentryRange = 14.0;
+        /**
+         * Stonewarden (0.38.0, was the vanilla "Iron Guard"): holds its spot, punches, slams the ground every
+         * stonewardenSlamTicks to throw back what is within stonewardenSlamRadius, and calls the monsters within
+         * stonewardenTauntRadius onto itself. It fights monsters within stonewardenGuardRadius of its spot (or of the
+         * player it follows). Health and armour apply to Stonewardens bought from then on.
+         */
+        public double stonewardenHealth = 150.0;
+        public double stonewardenArmor = 10.0;
+        public double stonewardenDamage = 8.0;
+        public double stonewardenDamagePerNight = 0.6;
+        public double stonewardenDamageMax = 16.0;
+        public double stonewardenSlamDamage = 5.0;
+        public double stonewardenSlamRadius = 3.5;
+        public int stonewardenSlamTicks = 80;
+        public double stonewardenTauntRadius = 8.0;
+        public double stonewardenGuardRadius = 10.0;
+        /**
+         * Frostwarden (0.38.0, was the vanilla "Snow Sentry"): frost bolts every frostwardenBoltTicks at monsters within
+         * frostwardenRange slow them (Slowness frostwardenSlowLevel for frostwardenSlowSeconds); every
+         * frostwardenPulseTicks a chill slows everything within frostwardenPulseRadius a step more.
+         */
+        public double frostwardenHealth = 60.0;
+        public double frostwardenBoltDamage = 2.0;
+        public double frostwardenBoltDamagePerNight = 0.25;
+        public double frostwardenBoltDamageMax = 6.0;
+        public int frostwardenBoltTicks = 25;
+        public double frostwardenRange = 14.0;
+        public int frostwardenSlowSeconds = 4;
+        public int frostwardenSlowLevel = 2;
+        public int frostwardenPulseTicks = 100;
+        public double frostwardenPulseRadius = 5.0;
+        public double frostwardenPulseDamage = 1.0;
+        /** Health both wardens get back each second while they have nothing to fight. */
+        public double wardenRegenPerSecond = 0.5;
         public boolean waveMobsDropLoot = false;
         public String nightStartSound = "minecraft:event.raid.horn";
         public String nightClearSound = "minecraft:ui.toast.challenge_complete";
@@ -1032,6 +1066,10 @@ public final class NbConfig {
                     }
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 16) {
+                // 0.38.0: the Iron Guard and Snow Sentry (vanilla golems) become the Stonewarden and the Frostwarden.
+                if (Defaults.wardens(shop)) write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
             }
             if (settings.configVersion < 15) {
                 // 0.37.0: the rest of TaCZ's guns.

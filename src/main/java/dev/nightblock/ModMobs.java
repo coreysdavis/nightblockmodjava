@@ -101,6 +101,7 @@ public final class ModMobs {
     static {
         egg("night_hound", NIGHT_HOUND, 0x28262C, 0xCE541E);
         egg("leaper", LEAPER, 0xCEC4AA, 0x8C1E1E);
+        Wardens.init();
     }
 
     private static RegistryObject<EntityType<SpecialZombie>> zombie(String name, float w, float h, int eggA, int eggB, Supplier<AttributeSupplier.Builder> attrs) {
@@ -111,7 +112,7 @@ public final class ModMobs {
         return type;
     }
 
-    private static void egg(String name, RegistryObject<? extends EntityType<? extends Mob>> type, int a, int b) {
+    static void egg(String name, RegistryObject<? extends EntityType<? extends Mob>> type, int a, int b) {
         EGGS.add(ModContent.ITEMS.register(name + "_spawn_egg", () -> new ForgeSpawnEggItem(type, a, b, new Item.Properties())));
     }
 
@@ -124,6 +125,7 @@ public final class ModMobs {
         e.put(KEEPER.get(), Keepers.Keeper.attributes().build());
         e.put(SENTRY.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 40.0).add(Attributes.MOVEMENT_SPEED, 0.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.FOLLOW_RANGE, 20.0).build());
+        Wardens.attributes(e);
     }
 
     static void creativeTab(BuildCreativeModeTabContentsEvent e) {

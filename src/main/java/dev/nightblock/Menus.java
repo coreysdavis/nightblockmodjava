@@ -445,6 +445,7 @@ public final class Menus {
                 ent.addTag("nightblock_guard");
                 ent.setCustomName(Component.literal(e.name).withStyle(net.minecraft.ChatFormatting.AQUA));
                 if (ent instanceof net.minecraft.world.entity.animal.IronGolem golem) golem.setPlayerCreated(true);
+                if (ent instanceof Wardens.Warden w) w.setUp(pl);
                 if (ent instanceof net.minecraft.world.entity.Mob mob) mob.setPersistenceRequired();
                 level.addFreshEntity(ent);
             }
