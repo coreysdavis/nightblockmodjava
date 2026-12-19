@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.40.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.40.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.41.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.41.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.40.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.41.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.40.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.41.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -110,6 +110,34 @@ invisible, a shade paler than the dark (see [The Coil](#the-coil)): before, it w
 To change the look: edit `resourcepack/make_look.py` and run `python resourcepack/make_look.py`, or edit the shader
 files in `shaderpack/Nightblock_PSX/shaders` (defaults in `settings.glsl`), then rebuild the packs with
 `tools/make_pack.py`, which zips both folders into them.
+
+### Zone looks (0.41.0)
+
+Each zone has its own look, and it fades in as you cross into the zone, a few seconds before its name comes up:
+
+| Zone | Grass, leaves, water and haze | With the Nightblock PSX shader |
+|---|---|---|
+| **The Old Road** | the olive haze it always had, plain green grass | a little warm and faded, like an old photograph |
+| **The Cemetery** | cold grey haze, grey-green grass, slate water, pale ash on the air | grey, cold and misty |
+| **The Sunken Garden** | green haze, lush grass and leaves, deep green water, spores drifting | green and deep, swaying a little as if under water |
+| **The Foundry** | amber haze, dry ochre grass, rusty water, ash on the air | amber, darker shadows, a heat shimmer low on the screen |
+
+![The four zones with the shader](docs/zones_look.png)
+
+How it works: each zone paints its own biome (`nightblock:old_road`, `cemetery`, `sunken_garden`, `foundry`, in the
+mod's data) onto its own pieces of the map as they drift in. Minecraft keeps a biome for every cube of 4 x 4 x 4
+blocks, not for a whole chunk, so islands stacked over each other keep their own zones; a cube takes the zone of the
+piece of the map it belongs to, by the same rule as the zone banner, and the open void stays the void. A world from
+before 0.41.0 gets its zones painted, a couple of pieces a second, the first time it is opened. The colours come
+through without any shader, as the game's own biome colours and the mod's haze (which slides to the zone's colour):
+
+![The four zones without a shader](docs/zones_look_noshader.png)
+
+The shader cannot ask the mod anything, so each zone's biome carries a code in its "downfall" (0.11, 0.22, 0.33,
+0.44; nothing else uses it in a void world), which Oculus hands to shaders; `shaders.properties` turns it into a
+weight per zone that eases from 0 to 1 over about five seconds. Shader options: **Zone Looks** on or off, **Zone Look
+Strength**. A zone of zones.json picks its biome with `biome` (above); a new zone's biome needs a data pack with a
+biome of its own, and a downfall code the shader knows to get a shader look too.
 
 ## How a run goes
 
@@ -679,6 +707,7 @@ lies behind gates.
 | `clutter`, `ragged` | things standing on the rough edge (wall blocks make headstones) and how ragged the edge is |
 | `path`, `wander` | how its roads run: `smooth` (curves), `jagged` (sharp jogs, ragged width, slivers sticking out), `dogleg` (straight with right-angle jogs) or `straight`; and how far they stray sideways, in blocks (0 to 5) |
 | `relief`, `crags` | how far its roads climb and dip, in blocks (0 to 4); and how much bare rock and how many mounds stand beside them (0 to 1) |
+| `biome` | the biome painted on its pieces of the map ([Zone looks](#zone-looks-0410)): empty for the default of a zone of that name, `none` to leave the void's, or any biome id |
 | `rooms` | the zone's islands, same fields as `islands.json`; they come in this order (the home zone uses `islands.json`) |
 | `structure` | `name`, `desc`, `kind` (`keep`, `chapel`, `glasshouse` or `foundry`; its walls are built of the zone's paving), `afterNight` (in a zone behind a gate: nights since it opened), `guardian` (any entity id), `guardianName`, `guardianHealth`, `guardianHealthPerNight`, `guards`, `guardExtraNights`, `chestLoot`, `vaultLoot`, `key`, `stars`, `sourceBlock` |
 | `second` | a second structure for when the zone is finished (same fields; `afterNight` is not used), or leave it out |

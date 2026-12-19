@@ -1,6 +1,6 @@
 screen.ABOUT = About Nightblock PSX
 screen.ABOUT.comment = Nightblock PSX is a fork of PSX Shader 0.0.6 by serbernus (MIT License), tuned for Nightblock.
-screen.NIGHT = Haze, night and hands
+screen.NIGHT = Zones, haze, night and hands
 
 option.CREDIT_PSX = PSX Shader
 value.CREDIT_PSX.0 = by serbernus (MIT)
@@ -53,3 +53,8 @@ option.COIL_CLEAR = Coil Without Fog
 option.COIL_CLEAR.comment = Nightblock's Coil, the giant shape in the haze, is drawn in the haze's own colours: fog on top would hide it.
 value.COIL_CLEAR.0 = Off
 value.COIL_CLEAR.1 = On
+option.ZONE_THEMES = Zone Looks
+option.ZONE_THEMES.comment = Each Nightblock zone (Old Road, Cemetery, Sunken Garden, Foundry) has its own colours, and the picture fades from one to the next as you cross into it.
+value.ZONE_THEMES.0 = Off
+value.ZONE_THEMES.1 = On
+option.ZONE_STRENGTH = Zone Look Strength

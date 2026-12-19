@@ -63,6 +63,13 @@ public final class NbConfig {
         public int relief = 0;
         public double crags = 0;
         /**
+         * The biome its pieces of the map are painted with (0.41.0): it colours the grass, leaves, water and sky there,
+         * tints the haze, brings the zone's own drifting motes, and tells the Nightblock PSX shader which zone's look to
+         * fade to. Empty: the default for a zone of that name (nightblock:old_road, cemetery, sunken_garden, foundry);
+         * "none": leave it alone (the void's).
+         */
+        public String biome = "";
+        /**
          * Its islands, same fields as islands.json (pool is ignored: they all come, in this order, one every other
          * night once the zone is open). The zone around the home block uses islands.json instead.
          */
@@ -877,6 +884,7 @@ public final class NbConfig {
     }
 
     public static void load() {
+        ZoneBiomes.clear();
         try {
             Files.createDirectories(dir());
         } catch (Exception e) {

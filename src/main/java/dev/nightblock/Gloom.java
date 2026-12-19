@@ -57,6 +57,11 @@ public final class Gloom {
     private static final float[] DUSK = {0.72F, 0.40F, 0.15F};
     private static final float[] NIGHT = {0.085F, 0.03F, 0.125F};
     private static final float[] BLOOD = {0.17F, 0.015F, 0.03F};
+    /**
+     * The day haze where the camera is (0.41.0): a zone's own biome (ZoneBiomes) gives its fog colour, anywhere else the
+     * Old Road's DAY. Slides to a new zone's over a few seconds; at night a little of it tints the dark.
+     */
+    private static final float[] zoneDay = DAY.clone();
 
     static void init() {
         MinecraftForge.EVENT_BUS.register(Gloom.class);
@@ -117,6 +122,7 @@ public final class Gloom {
         bloodBefore = blood;
         dark = approach(dark, phase >= 1 ? 1 : 0, 0.012F);
         blood = approach(blood, phase == 2 ? 1 : 0, 0.012F);
+        zoneHaze(mc, level);
         float g = strength();
         if (g <= 0) {
             eyes.clear();
@@ -157,6 +163,17 @@ public final class Gloom {
 
     // ---------------------------------------------------------------- the haze
 
+    private static void zoneHaze(Minecraft mc, ClientLevel level) {
+        float[] want = DAY;
+        Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
+        var biome = level.getBiome(BlockPos.containing(eye));
+        if (biome.unwrapKey().map(k -> k.location().getNamespace().equals(Nightblock.MODID)).orElse(false)) {
+            int c = biome.value().getFogColor();
+            want = new float[]{((c >> 16) & 255) / 255.0F, ((c >> 8) & 255) / 255.0F, (c & 255) / 255.0F};
+        }
+        for (int i = 0; i < 3; i++) zoneDay[i] = approach(zoneDay[i], want[i], 0.0025F);
+    }
+
     @SubscribeEvent
     public static void onFogColor(ViewportEvent.ComputeFogColor e) {
         float g = strength();
@@ -170,7 +187,10 @@ public final class Gloom {
         float hour = mc.level == null ? 0 : (mc.level.getDayTime() % 24000L) / (float) Math.max(1000, NbConfig.settings.nightStartTime);
         float dusk = hour > 1.05F ? 0 : Mth.clamp((hour - 0.5F) / 0.45F, 0, 1);
         dusk = dusk * dusk * (3 - 2 * dusk);
-        for (int i = 0; i < 3; i++) c[i] = Mth.lerp(d, Mth.lerp(dusk, DAY[i], DUSK[i]), Mth.lerp(b, NIGHT[i], BLOOD[i]));
+        for (int i = 0; i < 3; i++) {
+            float night = Mth.lerp(b, NIGHT[i] + (zoneDay[i] - DAY[i]) * 0.10F, BLOOD[i]);
+            c[i] = Mth.lerp(d, Mth.lerp(dusk, zoneDay[i], DUSK[i]), Math.max(0, night));
+        }
         // By day keep the hour in it: the haze dims and warms with the real sky at dawn and dusk.
         float sky = Mth.clamp((e.getRed() + e.getGreen() + e.getBlue()) / 1.9F, 0.12F, 1.0F);
         float keep = Mth.lerp(d, sky, 1.0F);

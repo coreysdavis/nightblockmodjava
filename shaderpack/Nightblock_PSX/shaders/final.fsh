@@ -13,6 +13,13 @@ uniform mat4 gbufferProjectionInverse;
 uniform mat4 gbufferModelViewInverse;
 uniform int isEyeInWater;
 uniform float nightVision;
+uniform float frameTimeCounter;
+
+//Nightblock: how much the camera is in each zone, 0..1, eased (shaders.properties).
+uniform float nbZoneRoad;
+uniform float nbZoneCemetery;
+uniform float nbZoneGarden;
+uniform float nbZoneFoundry;
 
 varying vec4 color;
 varying vec2 coord0;
@@ -36,6 +43,15 @@ void main()
         txcoord = (txcoord + 0.5) / vec2(viewWidth / PIXELATION, viewHeight / PIXELATION);
     }
 
+    //Nightblock: the Sunken Garden sways a little, as if seen through water; the Foundry shimmers with heat, more
+    //towards the bottom of the screen.
+    if (ZONE_THEMES == 1) {
+        float t = frameTimeCounter;
+        float sway = nbZoneGarden * 0.0016 * sin(txcoord.y * 9.0 + t * 0.9);
+        float heat = nbZoneFoundry * 0.0011 * (1.2 - txcoord.y) * sin(txcoord.y * 70.0 - t * 4.0);
+        txcoord.x += (sway + heat) * ZONE_STRENGTH;
+    }
+
     vec4 outcolor = texture2D(texture, txcoord);
 
     //Nightblock: below the horizon the sky is the void: let it go deeper there.
@@ -44,6 +60,26 @@ void main()
         vec4 v = gbufferProjectionInverse * vec4(txcoord * 2. - 1., 1., 1.);
         vec3 dir = normalize((gbufferModelViewInverse * vec4(v.xyz / v.w, 0.)).xyz);
         outcolor.rgb *= mix(1.0, VOID_DEEPEN, smoothstep(-0.02, -0.45, dir.y));
+    }
+
+    //Nightblock: each zone's look. The Old Road warm and a little faded, like an old photograph; the Cemetery grey,
+    //cold and misty; the Sunken Garden green and deep; the Foundry amber, with darker shadows.
+    if (ZONE_THEMES == 1) {
+        vec3 c = outcolor.rgb;
+        float l = dot(c, vec3(0.299, 0.587, 0.114));
+        vec3 road = mix(vec3(l), c, 0.92) * vec3(1.03, 1.0, 0.96) + 0.008;
+        vec3 cem = mix(vec3(l), c, 0.45) * vec3(0.93, 0.98, 1.07);
+        cem = cem * 0.92 + 0.035 * vec3(0.85, 0.9, 1.0);
+        vec3 gar = mix(vec3(l), c, 1.06) * vec3(0.92, 1.04, 0.98);
+        vec3 fou = mix(vec3(l), c, 1.0) * vec3(1.10, 0.99, 0.85);
+        fou = mix(fou, fou * fou * 1.6, 0.25);
+        float w = clamp(ZONE_STRENGTH, 0.0, 1.5);
+        vec3 graded = c;
+        graded = mix(graded, road, clamp(nbZoneRoad * w, 0., 1.));
+        graded = mix(graded, cem, clamp(nbZoneCemetery * w, 0., 1.));
+        graded = mix(graded, gar, clamp(nbZoneGarden * w, 0., 1.));
+        graded = mix(graded, fou, clamp(nbZoneFoundry * w, 0., 1.));
+        outcolor.rgb = max(graded, 0.);
     }
 
     //Nightblock: colder, darker nights. Lights (lanterns, fire, the eyes) keep their colour.

@@ -435,6 +435,7 @@ final class Defaults {
 
         NbConfig.ZoneDef z = new NbConfig.ZoneDef();
         z.name = "the Old Road";
+        z.biome = "nightblock:old_road";
         sources(z, "minecraft:oak_log", 20, "minecraft:stone", 18, "minecraft:cobblestone", 10, "minecraft:dirt", 8, "minecraft:grass_block", 8, "minecraft:mossy_cobblestone", 6, "minecraft:coal_ore", 8, "minecraft:iron_ore", 6, "minecraft:hay_block", 4, "minecraft:copper_ore", 4);
         z.road = "old road";
         z.paving.addAll(List.of("minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks",
@@ -482,6 +483,7 @@ final class Defaults {
 
         z = new NbConfig.ZoneDef();
         z.name = "the Cemetery";
+        z.biome = "nightblock:cemetery";
         sources(z, "minecraft:deepslate", 18, "minecraft:cobbled_deepslate", 14, "minecraft:dark_oak_log", 14, "minecraft:bone_block", 10, "minecraft:podzol", 8, "minecraft:soul_soil", 6, "minecraft:bookshelf", 6, "minecraft:deepslate_coal_ore", 8, "minecraft:deepslate_iron_ore", 6, "minecraft:deepslate_gold_ore", 3);
         z.road = "cemetery path";
         z.paving.addAll(List.of("minecraft:deepslate_bricks", "minecraft:deepslate_bricks", "minecraft:deepslate_bricks", "minecraft:deepslate_tiles",
@@ -577,6 +579,7 @@ final class Defaults {
         // ------------------------------------------------------------ the Sunken Garden
         z = new NbConfig.ZoneDef();
         z.name = "the Sunken Garden";
+        z.biome = "nightblock:sunken_garden";
         sources(z, "minecraft:moss_block", 18, "minecraft:clay", 14, "minecraft:mud", 10, "minecraft:jungle_log", 10, "minecraft:mossy_cobblestone", 8, "minecraft:prismarine", 5, "minecraft:melon", 5, "minecraft:pumpkin", 5, "minecraft:honeycomb_block", 3, "minecraft:lapis_ore", 4);
         z.road = "garden walk";
         z.paving.addAll(List.of("minecraft:mossy_stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:stone_bricks",
@@ -650,6 +653,7 @@ final class Defaults {
         // ------------------------------------------------------------ the Foundry
         z = new NbConfig.ZoneDef();
         z.name = "the Foundry";
+        z.biome = "nightblock:foundry";
         sources(z, "minecraft:blackstone", 18, "minecraft:basalt", 12, "minecraft:coal_ore", 10, "minecraft:deepslate_iron_ore", 10, "minecraft:deepslate_copper_ore", 8, "minecraft:deepslate_redstone_ore", 5, "minecraft:deepslate_gold_ore", 4, "minecraft:obsidian", 3, "minecraft:deepslate_diamond_ore", 1);
         z.road = "foundry gantry";
         z.paving.addAll(List.of("minecraft:polished_blackstone_bricks", "minecraft:polished_blackstone_bricks", "minecraft:polished_blackstone_bricks",

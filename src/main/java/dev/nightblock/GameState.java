@@ -82,6 +82,8 @@ public class GameState extends SavedData {
 
     /** This run lays its islands out on the grid (Grid): roads, rooms and gates in cells around the home block. */
     public boolean grid;
+    /** How many of the tiles below have had their zone's biome painted on (ZoneBiomes). */
+    public int themed;
 
     /** One cell of the grid: the home block, a piece of road, or a room (one of the islands above). */
     public static class Tile {
@@ -194,6 +196,7 @@ public class GameState extends SavedData {
             g.islands.add(x);
         }
         g.grid = t.getBoolean("grid");
+        g.themed = t.getInt("themed");
         ListTag tl = t.getList("tiles", Tag.TAG_COMPOUND);
         for (int i = 0; i < tl.size(); i++) {
             CompoundTag it = tl.getCompound(i);
@@ -297,6 +300,7 @@ public class GameState extends SavedData {
         }
         t.put("islands", isl);
         t.putBoolean("grid", grid);
+        t.putInt("themed", themed);
         ListTag tl = new ListTag();
         for (Tile x : tiles) {
             CompoundTag it = new CompoundTag();

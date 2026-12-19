@@ -10,6 +10,8 @@
 #define VOID_DEEPEN 0.7 // How bright the void stays below the horizon [0.5 0.6 0.7 0.8 1.0]
 #define HAND_LIGHT 0.55 // The least light a held item (a gun) gets [0.0 0.3 0.45 0.55 0.7 0.85]
 #define FOG_SOFT 1 // A softer edge where the haze starts [0 1]
+#define ZONE_THEMES 1 // Each Nightblock zone its own look [0 1]
+#define ZONE_STRENGTH 1.0 // How strong the zone looks are [0.5 0.75 1.0 1.25]
 #define COIL_CLEAR 1 // Nightblock's Coil is drawn without fog, as in the game without shaders [0 1]
 
 // Credits, shown on the options screen only.
