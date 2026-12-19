@@ -685,6 +685,99 @@ def sentry():
     OUT = keep
 
 
-for fn in (bomber, rotgut, wailer, brute, gravecaller, risen, hound, hound_tame, leaper, juggernaut, reaper_king, sentry):
+def coffinwright():
+    """The Coffinwright (0.47.0): a hooded ghost - see CoffinwrightModel for the boxes. Partly see-through."""
+    t = Tex(64, 64, 4711)
+    def ap(x, y, c, a):
+        if 0 <= x < t.w and 0 <= y < t.h:
+            t.px[x, y] = (max(0, min(255, int(c[0]))), max(0, min(255, int(c[1]))), max(0, min(255, int(c[2]))), max(0, min(255, int(a))))
+    def afill(rect, c, a, noise=10, fade=0.0, ragged=0):
+        x0, y0, w, h = rect
+        for y in range(h):
+            for x in range(w):
+                if ragged and y >= h - ragged and t.rng.random() < (y - (h - ragged) + 1) / (ragged + 1.5):
+                    t.clear(x0 + x, y0 + y)
+                    continue
+                n = t.rng.randint(-noise, noise)
+                ap(x0 + x, y0 + y, (c[0] + n, c[1] + n, c[2] + n), a * (1 - fade * y / max(1, h - 1)))
+    hood, robe, bone = (30, 28, 36), (190, 196, 204), (176, 170, 160)
+    HOODB, BODYB = Box(0, 0, 9, 9, 9), Box(0, 18, 8, 10, 5)
+    RA, LA, RF, LF = Box(36, 0, 3, 14, 3), Box(48, 0, 3, 14, 3), Box(36, 18, 3, 5, 1), Box(46, 18, 3, 5, 1)
+    T1, T2, T3 = Box(0, 34, 7, 6, 4), Box(24, 34, 5, 6, 3), Box(42, 34, 3, 6, 2)
+    for f in HOODB.faces():
+        afill(f, hood, 255, 6)
+    # The face: a hollow in the hood, nearly black, the rim of the hood pale; a long gaping mouth.
+    f = HOODB.front()
+    for y in range(9):
+        for x in range(9):
+            if 1 <= x <= 7 and 2 <= y <= 8:
+                ap(f[0] + x, f[1] + y, (6, 5, 9), 255)
+            elif y == 1 or x in (0, 8):
+                ap(f[0] + x, f[1] + y, (70, 68, 78), 255)
+    for x, y in ((2, 4), (6, 4)):
+        ap(f[0] + x, f[1] + y, (210, 226, 232), 255)
+    for y in (6, 7, 8):
+        for x in (4,) if y == 8 else (3, 4, 5):
+            ap(f[0] + x, f[1] + y, (2, 1, 2), 255)
+    for x in (3, 5):
+        ap(f[0] + x, f[1] + 6, (200, 196, 186), 255)
+    # Robe: pale, see-through, with darker tatters running down it.
+    for fc in BODYB.faces():
+        afill(fc, robe, 205, 12)
+        for x in range(0, fc[2], 3):
+            for y in range(fc[3]):
+                if t.rng.random() < 0.5:
+                    ap(fc[0] + x, fc[1] + y, (150, 156, 166), 205)
+    # The wisps: fading out, ragged at the ends.
+    for b, a, rag in ((T1, 190, 0), (T2, 150, 1), (T3, 110, 3)):
+        for fc in b.faces():
+            afill(fc, robe, a, 14, 0.25, rag if fc in b.sides() else 0)
+    # Arms: grey bone wrapped in strips; fingers darkening to black tips.
+    for b in (RA, LA):
+        for fc in b.faces():
+            afill(fc, bone, 255, 10)
+        for fc in b.sides():
+            for y in range(1, fc[3], 3):
+                for x in range(fc[2]):
+                    ap(fc[0] + x, fc[1] + y, (120, 116, 112), 255)
+    for b in (RF, LF):
+        for fc in b.faces():
+            afill(fc, (130, 122, 114), 255, 8)
+        for fc in b.sides():
+            for x in range(fc[2]):
+                ap(fc[0] + x, fc[1] + fc[3] - 1, (18, 14, 14), 255)
+                ap(fc[0] + x, fc[1] + fc[3] - 2, (60, 52, 48), 255)
+    # The shroud behind: a flat ragged sheet, greyer, more see-through.
+    for rect in ((0, 46, 9, 16), (9, 46, 9, 16)):
+        afill(rect, (150, 154, 164), 160, 14, 0.4, 5)
+    t.save("coffinwright")
+    e = Tex(64, 64, 1)
+    for x, y in ((2, 4), (6, 4)):
+        e.put(f[0] + x, f[1] + y, (190, 236, 255))
+    e.save("coffinwright_eyes")
+    # Its board: pale, axe-cut planks, seams, the odd nail.
+    global OUT
+    keep = OUT
+    OUT = "src/main/resources/assets/nightblock/textures/block"
+    b = Tex(16, 16, 99)
+    b.fill((0, 0, 16, 16), (204, 196, 180), 8, 1.0)
+    for y in (3, 7, 11, 15):
+        for x in range(16):
+            b.put(x, y, (126, 116, 104))
+    for row in range(4):
+        x = b.rng.randrange(2, 13)
+        for k in range(3):
+            b.put(x + k, row * 4 + 1 + (k % 2), (160, 150, 136))
+        b.put(b.rng.choice((1, 14)), row * 4 + 1, (70, 70, 76))
+    for y in range(16):
+        for x in range(16):
+            if (x * 7 + y * 3 + (y // 4) * 5) % 11 == 0:
+                c = b.px[x, y]
+                b.put(x, y, (c[0] - 14, c[1] - 14, c[2] - 12))
+    b.save("coffin_board")
+    OUT = keep
+
+
+for fn in (bomber, rotgut, wailer, brute, gravecaller, risen, hound, hound_tame, leaper, juggernaut, reaper_king, sentry, coffinwright):
     fn()
 print("textures written to", OUT)

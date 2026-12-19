@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.46.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.46.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.47.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.47.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.46.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.47.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.46.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.47.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -859,6 +859,22 @@ The first time one turns up in a run, the game says what to do about it.
 | **Brute** (big, rusty plates) | 6 | its armour takes 70% off every hit until it has soaked up enough, then breaks off | keep shooting |
 | **Gravecaller** (skull in a purple robe) | 7 | keeps raising "Risen" zombies, up to 4 at a time | kill it and its Risen drop with it |
 | **Night Hound** (black, ember stripes) | pack nights | fast, in numbers | back to the wall, or tame one with a Night Bone (see Defences) |
+| **Coffinwright** (a hooded ghost, no legs, long reaching hands) | 6 | floats over the void after you and lays pale coffin boards under itself: a walkway the rest of the horde follows across gaps they could never cross | shoot it down before it reaches you, or break its boards (an axe does it fast) |
+
+#### The Coffinwright (0.47.0)
+
+![The Coffinwright, and the walkway it laid to the home island](docs/coffinwright.png)
+
+A ghost with its own model and animations: it bobs as it floats, its wisps ripple and trail behind as it drifts, it
+reaches for you, and when it lays a board both arms sweep down to its feet and its hood bows after them. It keeps its
+walkway level with the ground it left, stepping up or down one block every other board towards the floor you stand on,
+so walking monsters can follow it; a diagonal step gets a corner board so the walkway is never joined only at a
+corner. It carries 40 boards (`coffinwrightBoards`); after that it simply drifts after you, cold hands first (its
+touch slows you).
+
+Coffin boards do not burn, the horde claws through them in no time, an axe takes them down quickly, breaking one gives
+nothing, and they rot away 5 minutes after they are laid (`coffinBoardLifeTicks`, 6000). It never lays them inside a
+shop's protected ground.
 
 Explosions never break blocks. All the numbers (fuse time, blast size, scream range, armour strength, how often
 pack nights come, ...) are in `settings.json`; `"packNightFirst": 0` turns pack nights off and `"specialHints": false`

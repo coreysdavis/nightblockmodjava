@@ -53,6 +53,7 @@ public final class ClientModels {
         e.registerLayerDefinition(layer("sentry"), ClientModels::sentry);
         e.registerLayerDefinition(layer("sky_balloon"), ClientModels::balloon);
         e.registerLayerDefinition(Peddler.LAYER, PeddlerMesh::create);
+        e.registerLayerDefinition(CoffinwrightModel.LAYER, CoffinwrightModel::create);
         WardenModels.layers(e);
     }
 
@@ -78,6 +79,7 @@ public final class ClientModels {
         e.registerEntityRenderer(ModMobs.NIGHT_HOUND.get(), ctx -> new HoundRenderer(ctx, "night_hound", false));
         e.registerEntityRenderer(ModMobs.TAMED_HOUND.get(), ctx -> new HoundRenderer(ctx, "night_hound_tame", true));
         e.registerEntityRenderer(ModMobs.LEAPER.get(), LeaperRenderer::new);
+        e.registerEntityRenderer(ModMobs.COFFINWRIGHT.get(), CoffinwrightModel.Renderer::new);
         e.registerEntityRenderer(ModMobs.KEEPER.get(), KeeperRenderer::new);
         WardenModels.renderers(e);
     }

@@ -468,6 +468,9 @@ public final class NbConfig {
         public double devourHomeChance = 0.2;
         public int devourHomeWarnSeconds = 420;
         public int stationSpareCost = 25;
+        /** The Coffinwright (0.47.0): boards each one carries, and how long a board lasts before it rots away (ticks). */
+        public int coffinwrightBoards = 40;
+        public int coffinBoardLifeTicks = 6000;
         /**
          * The name of a zone across the screen when you walk into it, and of a structure when you step into it. On the
          * server false stops them for everybody; on a player's own computer false hides them for that player.

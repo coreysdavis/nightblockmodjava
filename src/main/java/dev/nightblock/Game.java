@@ -984,7 +984,7 @@ public final class Game {
                 }
                 data.putInt(FAR, left);
             }
-            if (tgt != null && !(m instanceof FlyingMob)) {
+            if (tgt != null && !(m instanceof FlyingMob) && !m.isNoGravity()) {
                 boolean far = m.distanceToSqr(tgt) > 36.0;
                 boolean shooting = m instanceof RangedAttackMob && m.hasLineOfSight(tgt);
                 int stuck = far && !shooting && !Claw.busy(m) && m.getNavigation().isDone() ? data.getInt(STUCK) + 1 : 0;

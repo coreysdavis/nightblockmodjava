@@ -104,7 +104,7 @@ final class Claw {
         int clawers = 0;
         long blockedAfter = Math.max(20, Math.round(s.clawBlockedSeconds * 20));
         for (Mob m : wave) {
-            if (!m.isAlive() || m instanceof FlyingMob || m.isPassenger()) continue;
+            if (!m.isAlive() || m instanceof FlyingMob || m.isNoGravity() || m.isPassenger()) continue;
             LivingEntity tgt = m.getTarget();
             if (!(tgt instanceof ServerPlayer) || !tgt.isAlive() || tgt.level() != level) continue;
             Track t = tracks.computeIfAbsent(m, k -> new Track());

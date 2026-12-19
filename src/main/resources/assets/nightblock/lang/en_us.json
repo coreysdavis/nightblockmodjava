@@ -143,5 +143,8 @@
   "subtitles.nightblock.wonder_burst": "A starburst",
   "subtitles.nightblock.wonder_pop": "A bubble pops",
   "subtitles.nightblock.wonder_zap": "Lightning jumps",
-  "subtitles.nightblock.wonder_engine": "The Dream Engine hums"
+  "subtitles.nightblock.wonder_engine": "The Dream Engine hums",
+  "entity.nightblock.coffinwright": "Coffinwright",
+  "item.nightblock.coffinwright_spawn_egg": "Coffinwright Spawn Egg",
+  "block.nightblock.coffin_board": "Coffin Board"
 }

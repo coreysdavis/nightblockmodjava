@@ -30,6 +30,7 @@ public final class Voices {
     static {
         for (String z : List.of("bomber", "rotgut", "wailer", "brute", "gravecaller", "risen", "juggernaut", "reaper_king")) BASE.put(z, "zombie");
         BASE.put("night_hound", "wolf");
+        BASE.put("coffinwright", "vex");
         BASE.put("tamed_night_hound", "wolf");
         BASE.put("leaper", "spider");
         BASE.put("keeper", "villager");

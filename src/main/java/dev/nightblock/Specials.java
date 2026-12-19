@@ -84,6 +84,7 @@ final class Specials {
                 case "bile" -> name + " is coming. Do not stand where it dies.";
                 case "pounce" -> name + " is hunting. It jumps from far away - keep moving!";
                 case "slam" -> name + " smashes the ground. When it glows, back away!";
+                case "bridge" -> name + " is laying coffin boards over the void - the horde walks where it builds. Shoot it down!";
                 default -> null;
             };
             if (tip != null) Game.broadcast(level, tip, ChatFormatting.GOLD);

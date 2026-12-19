@@ -1013,7 +1013,7 @@ final class Defaults {
     static final int CONFIG_VERSION = 19;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
-    static final int MOBS_VERSION = 6;
+    static final int MOBS_VERSION = 7;
 
     /**
      * Speeds that changed with the movement rules (0.35.0, docs/movement.md): name, the old speedMult, the new one. An
@@ -1056,6 +1056,10 @@ final class Defaults {
         caller.ability = "caller";
         caller.nbt = "{HandItems:[{id:\"minecraft:bone\",Count:1b},{}]}";
         l.add(caller);
+        // A ghost that lays boards over the void for the rest of the horde (0.47.0).
+        MobEntry wright = mob("nightblock:coffinwright", "Coffinwright", 4, 6, 1.0, 1.0, 1.0, 3, true, false);
+        wright.ability = "bridge";
+        l.add(wright);
         MobEntry hound = mob("nightblock:night_hound", "Night Hound", 10, 1, 1.5, 0.75, 1.25, 1, false, false);
         hound.pack = true;
         l.add(hound);
