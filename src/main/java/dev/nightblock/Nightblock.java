@@ -35,6 +35,7 @@ public class Nightblock {
             DevourFx.init();
             BoardDropClient.init();
             PostRunClient.init();
+            WispField.init();
             Banner.init();
             OwnAudio.init(bus);
             GroundMist.init();

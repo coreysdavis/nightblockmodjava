@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "nightblock:coffin_board"
+  },
+  "result": "nightblock:psycoke",
+  "experience": 0.15,
+  "cookingtime": 200
+}

@@ -312,17 +312,6 @@ public class Coffinwright extends Monster {
             return super.getCollisionShape(st, level, pos, ctx);
         }
 
-        /** Now and then a green ghost-flame drifts up out of the wood. */
-        @Override
-        public void animateTick(BlockState st, Level level, BlockPos pos, RandomSource rng) {
-            if (rng.nextDouble() >= NbConfig.settings.boardWispChance) return;
-            double x = pos.getX() + 0.5 + (rng.nextDouble() - 0.5) * 1.3;
-            double z = pos.getZ() + 0.5 + (rng.nextDouble() - 0.5) * 1.3;
-            double y = pos.getY() + (rng.nextBoolean() ? 1.05 : rng.nextDouble());
-            level.addParticle(ModContent.BOARD_WISP.get(), x, y, z, (rng.nextDouble() - 0.5) * 0.02, 0.008 + rng.nextDouble() * 0.012,
-                    (rng.nextDouble() - 0.5) * 0.02);
-        }
-
         @Override
         public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
             super.onPlace(state, level, pos, old, moving);

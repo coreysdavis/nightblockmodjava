@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.49.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.49.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.50.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.50.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.49.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.50.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.49.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.50.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -887,10 +887,21 @@ never rot. Monsters clawing through them, and rot, leave nothing behind.
 
 ![Coffin-board furniture](docs/board_furniture.png)
 
-Coffin boards are spectral (0.49.0): now and then a green ghost-flame drifts up out of the wood and wanders off, glowing
-in the dark (`boardWispChance`, 0.35; 0 turns them off).
+Coffin boards and board furniture are spectral (0.49.0, reworked 0.50.0): green ghost-flames drift up out of the wood,
+wander and fade, glowing in the dark. However many boards there are, only so many flames are alive at once
+(`boardWispMax`, 300; fewer for a few boards, `boardWispPerBlock` 0.4), and they are spread evenly over the ground the
+boards cover, out to `boardWispRange` (64 blocks, never past your render distance); the far ones are drawn larger. A
+100 x 100 deck of boards is a field of green flames. The game's **Particles** setting counts: *Decreased* shows about a
+third of them, *Minimal* none.
 
-![Green ghost-flames over coffin boards](docs/board_wisps.png)
+![Green ghost-flames over a 100 x 100 deck of coffin boards](docs/board_wisps.png)
+
+**Coldfire** (0.50.0). Coffin boards give no heat - they are no good as fuel - but a furnace burns them all the same, and
+what comes out is **Psycoke**: a black lump holding the grave's cold. **Psycoke over a stick makes 4 Coldfire Torches**:
+a green flame, a little dimmer than a torch (light 12), and every wave monster within 6 blocks of one **glows**, so it
+shows through walls and in the dark (`coldfireRadius`, 0 turns that off).
+
+![Coldfire Torches by board furniture; the zombie near one glows](docs/coldfire.png)
 
 Explosions never break blocks. All the numbers (fuse time, blast size, scream range, armour strength, how often
 pack nights come, ...) are in `settings.json`; `"packNightFirst": 0` turns pack nights off and `"specialHints": false`

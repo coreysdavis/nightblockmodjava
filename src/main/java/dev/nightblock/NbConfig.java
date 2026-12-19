@@ -473,8 +473,14 @@ public final class NbConfig {
         public int coffinBoardLifeTicks = 6000;
         /** Shift + jump drops a player through a coffin board only when there is ground at most this many blocks below it. */
         public int boardDropMaxFall = 10;
-        /** How often green ghost-flames drift up from a coffin board, when the game looks at it (0 = never, 1 = every time). */
-        public double boardWispChance = 0.35;
+        /** Green ghost-flames over coffin boards and board furniture (0.50.0, client): at most this many at once (0 = none). */
+        public int boardWispMax = 300;
+        /** How far out they are spread, in blocks (no further than the render distance). */
+        public int boardWispRange = 64;
+        /** And at most this many per board or piece of furniture in range, so a few boards get a few flames. */
+        public double boardWispPerBlock = 0.4;
+        /** Wave monsters within this many blocks of a Coldfire Torch glow (seen through walls). 0: they don't. */
+        public int coldfireRadius = 6;
         /** After a run ends: everyone's numbers, a slow look over the map, and a Ready button before the next run (0.49.0). */
         public boolean postRunScreen = true;
         /** The next run starts after this long even if not everyone pressed Ready. */

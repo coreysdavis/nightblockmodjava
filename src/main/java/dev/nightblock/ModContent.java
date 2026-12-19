@@ -45,6 +45,16 @@ public final class ModContent {
     /** The Coffinwright's boards (0.47.0): axe-cut, will not burn, weak; its own rot away, players' stay (see Coffinwright.Board). */
     public static final RegistryObject<Block> COFFIN_BOARD = BLOCKS.register("coffin_board", () -> new Coffinwright.Board(
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.6F, 1.0F).sound(SoundType.WOOD)));
+    /** Coldfire (0.50.0): Psycoke, what a furnace makes of a coffin board, and the green torches made from it. */
+    public static final RegistryObject<Item> PSYCOKE = ITEMS.register("psycoke", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Block> COLDFIRE_TORCH = BLOCKS.register("coldfire_torch", () -> new Coldfire.Torch(
+            BlockBehaviour.Properties.of().noCollission().instabreak().lightLevel(s -> 12).sound(SoundType.WOOD)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    public static final RegistryObject<Block> COLDFIRE_WALL_TORCH = BLOCKS.register("coldfire_wall_torch", () -> new Coldfire.WallTorch(
+            BlockBehaviour.Properties.of().noCollission().instabreak().lightLevel(s -> 12).sound(SoundType.WOOD)
+                    .lootFrom(COLDFIRE_TORCH).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    public static final RegistryObject<Item> COLDFIRE_TORCH_ITEM = ITEMS.register("coldfire_torch", () -> new net.minecraft.world.item.StandingAndWallBlockItem(
+            COLDFIRE_TORCH.get(), COLDFIRE_WALL_TORCH.get(), new Item.Properties(), net.minecraft.core.Direction.DOWN));
     public static final RegistryObject<Item> COFFIN_BOARD_ITEM = ITEMS.register("coffin_board", () -> new BlockItem(COFFIN_BOARD.get(), new Item.Properties()));
 
     /** Machines (see Machines): unbreakable, like the stall. Light levels follow the models' glowing parts. */
@@ -142,6 +152,9 @@ public final class ModContent {
             e.accept(PERK_SHRINE);
             e.accept(RELIC_SHRINE);
             e.accept(MARKET_STALL);
+            e.accept(COFFIN_BOARD_ITEM);
+            e.accept(PSYCOKE);
+            e.accept(COLDFIRE_TORCH_ITEM);
             for (RegistryObject<Block> b : java.util.List.of(PERK_VIGOR, PERK_IRONSKIN, PERK_DEADEYE, PERK_SWIFT, PERK_SCAVENGER,
                     PERK_SECOND_WIND, AMPLIFIER, MYSTERY_BOX)) e.accept(b.get());
             for (RegistryObject<Block> b : BOARDS) e.accept(b.get());

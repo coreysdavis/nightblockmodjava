@@ -149,5 +149,8 @@
   "block.nightblock.coffin_board": "Coffin Board",
   "block.nightblock.board_chair": "Coffin-Board Chair",
   "block.nightblock.board_table": "Coffin-Board Table",
-  "block.nightblock.board_bench": "Coffin-Board Bench"
+  "block.nightblock.board_bench": "Coffin-Board Bench",
+  "item.nightblock.psycoke": "Psycoke",
+  "block.nightblock.coldfire_torch": "Coldfire Torch",
+  "block.nightblock.coldfire_wall_torch": "Coldfire Torch"
 }

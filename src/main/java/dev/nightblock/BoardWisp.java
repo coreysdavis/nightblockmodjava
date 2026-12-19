@@ -16,6 +16,8 @@ import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 public final class BoardWisp extends TextureSheetParticle {
     private final SpriteSet sprites;
     private final double wobble;
+    /** The ones alive now (WispField keeps count against its ceiling). */
+    static final java.util.List<BoardWisp> LIVE = new java.util.ArrayList<>();
 
     private BoardWisp(ClientLevel level, double x, double y, double z, double dx, double dy, double dz, SpriteSet sprites) {
         super(level, x, y, z);
@@ -33,6 +35,7 @@ public final class BoardWisp extends TextureSheetParticle {
         alpha = 0F;
         wobble = random.nextDouble() * Math.PI * 2;
         setSpriteFromAge(sprites);
+        LIVE.add(this);
     }
 
     @Override

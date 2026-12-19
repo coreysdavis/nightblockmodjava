@@ -778,6 +778,46 @@ def coffinwright():
     OUT = keep
 
 
-for fn in (bomber, rotgut, wailer, brute, gravecaller, risen, hound, hound_tame, leaper, juggernaut, reaper_king, sentry, coffinwright):
+def coldfire():
+    """Coldfire (0.50.0): Psycoke (a cold black lump with a green frost) and the Coldfire Torch (pale coffin-wood, green flame)."""
+    import os as _os
+    from PIL import Image as _Im
+    rng = random.Random(5150)
+    base = "src/main/resources/assets/nightblock/textures"
+    t = _Im.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            if x in (7, 8) and 8 <= y <= 15:
+                c = (196, 188, 172) if x == 7 else (150, 142, 128)
+                if y in (11, 14):
+                    c = (120, 112, 100)
+                t.putpixel((x, y), c + (255,))
+    for (x, y, c) in ((7, 6, (210, 255, 200)), (8, 6, (150, 250, 160)), (7, 7, (120, 235, 130)), (8, 7, (70, 200, 100)),
+                      (7, 5, (90, 220, 120)), (8, 5, (60, 170, 90))):
+        t.putpixel((x, y), c + (255,))
+    t.save(_os.path.join(base, "block", "coldfire_torch.png"))
+    k = _Im.new("RGBA", (16, 16), (0, 0, 0, 0))
+    shape = ["................", "......####......", "....########....", "...##########...", "..############..", "..#############.",
+             ".##############.", ".##############.", ".##############.", "..#############.", "..############..", "...##########...",
+             "....########....", ".....######.....", "................", "................"]
+    for y, row in enumerate(shape):
+        for x, ch in enumerate(row):
+            if ch != "#":
+                continue
+            edge = shape[y - 1][x] != "#" or shape[y + 1][x] != "#" or row[x - 1] != "#" or (x + 1 < 16 and row[x + 1] != "#")
+            v = rng.randint(22, 40)
+            c = (v, v + 4, v + 8)
+            if edge and (y < 8 or x < 8):
+                c = (90, 200, 140) if rng.random() < 0.6 else (150, 240, 200)
+            elif rng.random() < 0.1:
+                c = (60, 170, 110)
+            elif rng.random() < 0.08:
+                c = (70, 74, 84)
+            k.putpixel((x, y), c + (255,))
+    _os.makedirs(_os.path.join(base, "item"), exist_ok=True)
+    k.save(_os.path.join(base, "item", "psycoke.png"))
+
+
+for fn in (bomber, rotgut, wailer, brute, gravecaller, risen, hound, hound_tame, leaper, juggernaut, reaper_king, sentry, coffinwright, coldfire):
     fn()
 print("textures written to", OUT)
