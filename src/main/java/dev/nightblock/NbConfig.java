@@ -231,6 +231,12 @@ public final class NbConfig {
         /** Items dropped over the void hang at the height of the one block instead of falling. */
         public boolean floatDrops = true;
         /**
+         * Experience orbs, which pile up by the hundred on a horde night and slow the game down: "direct" (the
+         * points go straight to the nearest player and no orb ever exists; Mending still repairs), "off" (no
+         * experience at all) or "vanilla" (orbs as usual).
+         */
+        public String xpOrbs = "direct";
+        /**
          * Where perk machines and the Amplifier come from: "islands" (built on the sky island that brings them) or
          * "items" (dropped on the home block for players to place). Worlds without islands always get items.
          */
@@ -307,6 +313,13 @@ public final class NbConfig {
          * a piece of road: one of the islands this run did not pick, or the zone's second structure. 0: never.
          */
         public int bonusNights = 2;
+        /**
+         * Endless islands (0.34.0): once every island of the run's plan is here, one more comes every
+         * endlessIslandEvery nights for as long as the run lasts - first the designs the run left out, then designs
+         * again as "Name II", "Name III"..., with guns dealt afresh and no machines.
+         */
+        public boolean endlessIslands = true;
+        public int endlessIslandEvery = 2;
         /** How often a straight or a bend of road arrives as a long piece: two or three cells in one, with no gap between them (0 to 1). */
         public double longRoadChance = 0.3;
         /**

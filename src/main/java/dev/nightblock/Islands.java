@@ -77,6 +77,65 @@ final class Islands {
             if (plan.night(i) <= gs.round) spawn(level, gs, plan.dressed(d), i);
             break;
         }
+        if (endlessDue(level, gs)) {
+            IslandDef e = endlessNext(level, gs, seeded(level, gs, gs.round));
+            if (e != null) spawn(level, gs, e, -1);
+        }
+    }
+
+    /**
+     * Endless islands (0.34.0): once every island of the run's plan is here, one more comes every endlessIslandEvery
+     * nights, counted from the night the last planned one was due.
+     */
+    static boolean endlessDue(ServerLevel level, GameState gs) {
+        NbConfig.Settings s = NbConfig.settings;
+        if (!s.endlessIslands || gs.round <= 0) return false;
+        IslandPlan plan = plan(level, gs);
+        for (IslandDef d : plan.order) if (!has(gs, d.name)) return false;
+        int last = plan.order.isEmpty() ? 0 : night(gs, plan, plan.order.size() - 1);
+        int every = Math.max(1, s.endlessIslandEvery);
+        return gs.round > last && (gs.round - last) % every == 0;
+    }
+
+    /** The next endless island: a pooled design this run has not had yet, or else one again, as "Name II", "Name III"... */
+    static IslandDef endlessNext(ServerLevel level, GameState gs, Random rng) {
+        IslandPlan plan = plan(level, gs);
+        List<IslandDef> spare = new ArrayList<>(), all = new ArrayList<>();
+        for (IslandDef d : NbConfig.islands) {
+            if (d == null || d.name == null || !IslandPlan.pooled(d)) continue;
+            all.add(d);
+            if (!has(gs, d.name)) spare.add(d);
+        }
+        if (!spare.isEmpty()) return plan.dressed(spare.get(rng.nextInt(spare.size())));
+        if (all.isEmpty()) return null;
+        // The design seen the fewest times comes again, so the repeats go round them all.
+        int fewest = Integer.MAX_VALUE;
+        List<IslandDef> pick = new ArrayList<>();
+        for (IslandDef d : all) {
+            int n = comings(gs, d.name);
+            if (n < fewest) {
+                fewest = n;
+                pick.clear();
+            }
+            if (n == fewest) pick.add(d);
+        }
+        IslandDef b = pick.get(rng.nextInt(pick.size()));
+        int n = 2;
+        while (has(gs, IslandPlan.repeatName(b.name, n))) n++;
+        IslandDef d = def(IslandPlan.repeatName(b.name, n));
+        return d == null ? null : plan.dressed(d);
+    }
+
+    private static int comings(GameState gs, String base) {
+        int n = 0;
+        for (GameState.Island i : gs.islands) {
+            if (i.name.equals(base) || (IslandPlan.repeatOf(i.name) > 0 && IslandPlan.repeatBase(i.name).equals(base))) n++;
+        }
+        return n;
+    }
+
+    private static Random seeded(ServerLevel level, GameState gs, int night) {
+        return new Random(level.getSeed() * 31 + gs.run * 1_000_003L + night * 7_919L + 0x5EED);
     }
 
     /** The night after which the plan's i-th island comes: on the grid the first road comes first, so a night later. */
@@ -98,6 +157,13 @@ final class Islands {
             if (has(gs, d.name)) continue;
             spawn(level, gs, plan.dressed(d), i);
             return true;
+        }
+        if (NbConfig.settings.endlessIslands) {
+            IslandDef e = endlessNext(level, gs, seeded(level, gs, gs.islands.size()));
+            if (e != null) {
+                spawn(level, gs, e, -1);
+                return has(gs, e.name);
+            }
         }
         return false;
     }
@@ -125,6 +191,18 @@ final class Islands {
         for (IslandDef d : NbConfig.islands) if (IslandPlan.pooled(d)) designs++;
         out.add(plan.order.size() + " of " + designs + " pooled designs come this run"
                 + (NbConfig.settings.shuffleIslands ? "; guns and machines are dealt afresh each run." : "; each brings what islands.json lists."));
+        int extra = 0;
+        for (GameState.Island i : gs.islands) {
+            IslandDef d = def(i.name);
+            if (d == null || !IslandPlan.pooled(d) || plan.order.contains(d)) continue;
+            out.add(line(gs, d, 0, plan.dressed(d)) + " (extra)");
+            extra++;
+        }
+        if (NbConfig.settings.endlessIslands) {
+            int last = plan.order.isEmpty() ? 0 : night(gs, plan, plan.order.size() - 1);
+            out.add("Endless islands: after night " + last + ", one more every " + Math.max(1, NbConfig.settings.endlessIslandEvery)
+                    + " nights, for as long as the run lasts (" + extra + " extra so far).");
+        }
         return out;
     }
 
@@ -148,6 +226,17 @@ final class Islands {
     }
 
     static IslandDef def(String name) {
+        IslandDef d = exact(name);
+        if (d != null || IslandPlan.repeatOf(name) == 0) return d;
+        // An endless repeat: the design it comes from, under its own name.
+        IslandDef b = exact(IslandPlan.repeatBase(name));
+        if (b == null || !IslandPlan.pooled(b)) return null;
+        IslandDef c = NbConfig.copy(b);
+        c.name = name;
+        return c;
+    }
+
+    private static IslandDef exact(String name) {
         for (IslandDef d : NbConfig.islands) if (d != null && name.equals(d.name)) return d;
         for (NbConfig.ZoneDef z : NbConfig.zones) {
             if (z != null && z.rooms != null) for (IslandDef d : z.rooms) if (d != null && name.equals(d.name)) return d;

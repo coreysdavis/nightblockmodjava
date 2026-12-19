@@ -249,6 +249,11 @@ final class Grid {
         }
         ZoneDef start = NbConfig.zone("");
         if (start != null) came |= structureDue(level, gs, "", start, gs.round);
+        // Endless islands: once the plan's islands are all here, one more every so many nights.
+        if (Islands.endlessDue(level, gs)) {
+            IslandDef e = Islands.endlessNext(level, gs, rng(level, gs));
+            if (e != null) came |= room(level, gs, "", e, -1, false);
+        }
 
         // Every zone that a key has opened gets something each night until it is finished.
         boolean elsewhere = false;
@@ -334,6 +339,10 @@ final class Grid {
         for (int i = 0; i < plan.order.size(); i++) {
             IslandDef d = plan.order.get(i);
             if (!Islands.has(gs, d.name)) return room(level, gs, "", plan.dressed(d), i, false);
+        }
+        if (NbConfig.settings.endlessIslands) {
+            IslandDef e = Islands.endlessNext(level, gs, rng(level, gs));
+            if (e != null) return room(level, gs, "", e, -1, false);
         }
         return road(level, gs, "", 1, null, true) != null;
     }

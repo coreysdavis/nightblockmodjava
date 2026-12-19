@@ -23,6 +23,9 @@ final class IslandPlan {
     final List<IslandDef> order = new ArrayList<>();
     private final Map<String, List<String>> guns = new HashMap<>(), machines = new HashMap<>();
     private final List<Integer> nights;
+    /** Every gun the run's boards could hold, cheapest first: endless repeats are dealt from it. */
+    private final List<String> gunsByPrice = new ArrayList<>();
+    private final long seed;
 
     private static IslandPlan cached;
     private static long cachedSeed;
@@ -31,7 +34,7 @@ final class IslandPlan {
     static IslandPlan of(long worldSeed, int run) {
         int config = System.identityHashCode(NbConfig.islands) * 31 + System.identityHashCode(NbConfig.settings);
         if (cached == null || cachedSeed != worldSeed || cachedRun != run || cachedConfig != config) {
-            cached = new IslandPlan(new Random(worldSeed * 31 + run * 0x9E3779B97F4A7C15L));
+            cached = new IslandPlan(worldSeed * 31 + run * 0x9E3779B97F4A7C15L);
             cachedSeed = worldSeed;
             cachedRun = run;
             cachedConfig = config;
@@ -49,7 +52,9 @@ final class IslandPlan {
         return d != null && d.pool != null && !d.pool.isEmpty();
     }
 
-    private IslandPlan(Random rng) {
+    private IslandPlan(long seed) {
+        this.seed = seed;
+        Random rng = new Random(seed);
         NbConfig.Settings s = NbConfig.settings;
         nights = s.islandNights == null ? new ArrayList<>() : s.islandNights;
 
@@ -98,6 +103,7 @@ final class IslandPlan {
         }
         List<String> byPrice = new ArrayList<>(gunPool);
         byPrice.sort((a, b) -> Double.compare(price(a), price(b)));
+        gunsByPrice.addAll(byPrice);
         List<String> dealt = new ArrayList<>();
         int want = Math.min(gunSlots.size(), byPrice.size());
         for (int k = 0; k < want; k++) {
@@ -182,12 +188,64 @@ final class IslandPlan {
         return l != null && pooled(d) ? l : d.machines == null ? new ArrayList<>() : d.machines;
     }
 
-    /** The design as this run has it: the same island, with this run's guns and machines. */
+    /**
+     * The design as this run has it: the same island, with this run's guns and machines. A repeat (endless islands,
+     * "Name II") gets guns dealt afresh, the dearer half of the list as likely as the cheaper, and no machines: every
+     * machine is already somewhere in the run.
+     */
     IslandDef dressed(IslandDef d) {
         if (!pooled(d)) return d;
         IslandDef c = NbConfig.copy(d);
+        if (repeatOf(d.name) > 0 && !guns.containsKey(d.name)) {
+            int slots = d.guns == null ? 0 : d.guns.size();
+            List<String> from = new ArrayList<>(gunsByPrice);
+            Collections.shuffle(from, new Random(seed ^ (d.name.hashCode() * 0x9E3779B97F4A7C15L)));
+            c.guns = from.isEmpty() ? new ArrayList<>(d.guns == null ? List.of() : d.guns) : new ArrayList<>(from.subList(0, Math.min(slots, from.size())));
+            c.machines = new ArrayList<>();
+            return c;
+        }
         c.guns = new ArrayList<>(guns(d));
         c.machines = new ArrayList<>(machines(d));
         return c;
+    }
+
+    // ---------------------------------------------------------------- endless islands (0.34.0)
+
+    private static final int[] VAL = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
+    private static final String[] SYM = {"M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"};
+
+    static String roman(int n) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < VAL.length; i++) while (n >= VAL[i]) {
+            b.append(SYM[i]);
+            n -= VAL[i];
+        }
+        return b.toString();
+    }
+
+    /** A design's n-th coming in one run (n from 2): "Baker's Bluff II". */
+    static String repeatName(String base, int n) {
+        return base + " " + roman(n);
+    }
+
+    /** 2 or more for "Name II", "Name III"...: the number of a repeat; 0 for any other name. */
+    static int repeatOf(String name) {
+        int sp = name == null ? -1 : name.lastIndexOf(' ');
+        if (sp <= 0) return 0;
+        String tail = name.substring(sp + 1);
+        if (tail.isEmpty() || !tail.matches("[MDCLXVI]+")) return 0;
+        int n = 0;
+        for (int i = 0; i < tail.length(); i++) {
+            int v = "IVXLCDM".indexOf(tail.charAt(i));
+            int[] w = {1, 5, 10, 50, 100, 500, 1000};
+            int here = w[v], next = i + 1 < tail.length() ? w["IVXLCDM".indexOf(tail.charAt(i + 1))] : 0;
+            n += here < next ? -here : here;
+        }
+        return n >= 2 && roman(n).equals(tail) ? n : 0;
+    }
+
+    /** The design a repeat's name comes from: "Baker's Bluff" for "Baker's Bluff II". */
+    static String repeatBase(String name) {
+        return name.substring(0, name.lastIndexOf(' '));
     }
 }

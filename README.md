@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.33.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.33.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.34.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.34.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.33.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.34.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.33.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.34.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -437,6 +437,8 @@ nobody is near.
 | `sourceBlocks` | true | source blocks in structures and at zone entrances (see below) |
 | `zoneMonsterShare` | 0.5 | in a zone behind a gate, the share of the monsters sent at a player there that are the zone's own |
 | `bonusNights` | 2 | on nights when nothing else arrives, every so-manieth night brings a finished zone a bonus (0: never) |
+| `endlessIslands` | true | after the run's planned islands, more keep coming: designs left out first, then repeats ("Name II") |
+| `endlessIslandEvery` | 2 | every how many nights an endless island comes, counted from the last planned one |
 | `keyStars` | 5 | stars for everyone when a key structure is cleared with no gate left to open |
 | `longRoadChance` | 0.3 | how often a straight or a bend arrives as a long piece of two or three cells (0: never) |
 
@@ -663,10 +665,17 @@ At most one island arrives per night; chat says where ("14 blocks to the east") 
 appear on an island or stepping stone nobody is standing on, so a night never ends with a monster stuck out of reach.
 A new run starts with only Star Isle.
 
+**Islands never stop coming (0.34.0).** Once the run's six planned islands are all here, one more arrives every
+second night for as long as the run lasts: first the designs this run left out, then designs again, as
+"Baker's Bluff II", "Baker's Bluff III" and so on, each grown a little differently. A repeat brings a shop and keeper
+like the first, guns dealt afresh, and no machines (every machine is already somewhere in the run). `/nb islands`
+lists them, marked "(extra)". A run already past its last planned island picks this up at once.
+
 Settings (`settings.json`):
 - `islandPicks`: how many designs of each pool come in a run (default `"shop": 4, "feature": 2`).
 - `islandNights`: the nights after which they arrive (default `1, 2, 3, 5, 7, 9`; on the map each comes `gridRoomDelay` nights later).
 - `shuffleIslands`: deal guns and machines afresh each run (default on).
+- `endlessIslands`: keep islands coming after the planned ones (default on); `endlessIslandEvery`: every how many nights (2).
 - `islandFirstDistance` / `islandDistanceStep`: how far out the first one is and how much further each next one (14 / 4).
 - `steppingStones`: the small rocks on the way (default on).
 - `skyIslands: false` turns islands off.
