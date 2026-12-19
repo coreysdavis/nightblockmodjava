@@ -68,6 +68,7 @@ public class Events {
     public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {
             Game.onLogin(p);
+            ZoneBiomes.sendGround(p);
             noShoving(p);
         }
     }

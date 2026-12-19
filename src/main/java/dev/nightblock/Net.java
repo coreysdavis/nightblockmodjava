@@ -18,7 +18,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "10";
+    private static final String VERSION = "11";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -46,7 +46,33 @@ public final class Net {
     /** Server -> client: you have walked into a place. kind is ZoneBanner.ZONE or STRUCTURE. */
     public record Place(int kind, String name) {}
 
+    /** What a zone's biome has on its ground: kind (NONE, MIST, SAND), how much (0..2), colour (-1: a pale shade of the biome's haze). */
+    public record GroundEffect(int kind, float density, int rgb) {
+        public static final int NONE = 0, MIST = 1, SAND = 2;
+    }
+
+    /** Server -> client: what lies on the ground in each zone's biome (GroundMist). */
+    public record Ground(java.util.Map<ResourceLocation, GroundEffect> effects) {}
+
     static void register() {
+        CHANNEL.registerMessage(8, Ground.class, (m, b) -> {
+            b.writeVarInt(m.effects().size());
+            m.effects().forEach((k, v) -> {
+                b.writeResourceLocation(k);
+                b.writeByte(v.kind());
+                b.writeFloat(v.density());
+                b.writeInt(v.rgb());
+            });
+        }, b -> {
+            int n = Math.min(b.readVarInt(), 256);
+            java.util.Map<ResourceLocation, GroundEffect> map = new java.util.HashMap<>();
+            for (int i = 0; i < n; i++) map.put(b.readResourceLocation(), new GroundEffect(b.readByte(), b.readFloat(), b.readInt()));
+            return new Ground(map);
+        }, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> GroundMist.set(m.effects())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
         CHANNEL.registerMessage(7, Place.class, (m, b) -> {
             b.writeByte(m.kind());
             b.writeUtf(m.name(), 128);
@@ -111,6 +137,10 @@ public final class Net {
             });
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    static void sendGround(ServerPlayer p, java.util.Map<ResourceLocation, GroundEffect> effects) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Ground(effects));
     }
 
     static void sendBanner(ServerPlayer p, int kind, String name) {

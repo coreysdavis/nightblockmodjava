@@ -257,6 +257,7 @@ final class Commands {
                         .then(coil("arches", 0)).then(coil("below", 1)).then(coil("head", 2)))
                 .then(literal("reload").requires(s -> s.hasPermission(2)).executes(c -> {
                     NbConfig.load();
+                    for (net.minecraft.server.level.ServerPlayer p : c.getSource().getServer().getPlayerList().getPlayers()) ZoneBiomes.sendGround(p);
                     return say(c, "Nightblock config reloaded.");
                 })));
     }

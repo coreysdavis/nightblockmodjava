@@ -33,6 +33,7 @@ public class Nightblock {
             Colossus.init();
             Banner.init();
             OwnAudio.init(bus);
+            GroundMist.init();
             bus.addListener(ClientModels::layers);
             bus.addListener(ClientModels::renderers);
             bus.addListener(ClientModels::colours);

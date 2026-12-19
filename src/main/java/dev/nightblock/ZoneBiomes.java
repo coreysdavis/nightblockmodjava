@@ -43,6 +43,35 @@ final class ZoneBiomes {
         CACHE.clear();
     }
 
+    /** What lies on the ground in each zone's biome (zones.json "groundEffect"), for the players' GroundMist. */
+    static Map<ResourceLocation, Net.GroundEffect> groundEffects(ServerLevel level) {
+        Map<ResourceLocation, Net.GroundEffect> out = new HashMap<>();
+        for (NbConfig.ZoneDef z : NbConfig.zones) {
+            if (z == null) continue;
+            String zone = z == NbConfig.zones.get(0) ? "" : z.name;
+            Optional<Holder<Biome>> h = biome(level, zone);
+            if (h.isEmpty()) continue;
+            Optional<ResourceKey<Biome>> key = h.get().unwrapKey();
+            if (key.isEmpty() || out.containsKey(key.get().location())) continue;
+            String kind = z.groundEffect == null ? "mist" : z.groundEffect.trim().toLowerCase(java.util.Locale.ROOT);
+            int k = kind.equals("sand") ? Net.GroundEffect.SAND : kind.equals("none") || kind.equals("off") ? Net.GroundEffect.NONE : Net.GroundEffect.MIST;
+            int rgb = -1;
+            String c = z.groundColor == null ? "" : z.groundColor.trim();
+            if (c.startsWith("#")) c = c.substring(1);
+            if (c.length() == 6) {
+                try {
+                    rgb = Integer.parseInt(c, 16);
+                } catch (NumberFormatException ignored) {}
+            }
+            out.put(key.get().location(), new Net.GroundEffect(k, (float) Math.max(0, Math.min(2, z.groundDensity)), rgb));
+        }
+        return out;
+    }
+
+    static void sendGround(net.minecraft.server.level.ServerPlayer p) {
+        Net.sendGround(p, groundEffects(p.serverLevel()));
+    }
+
     static void tick(ServerLevel level, GameState gs) {
         if (!gs.grid || level.getGameTime() % 20 != 7) return;
         if (gs.themed > gs.tiles.size()) gs.themed = 0;

@@ -124,7 +124,7 @@ public final class ClientHooks {
     }
 
     public static String debugState() {
-        return "reviveNear=" + near + " reviveKeySent=" + sentHeld + " throughDigTicks=" + throughDigTicks + " throughUses=" + throughUses + " " + ClientFx.debugState() + " " + Gloom.debugState() + " " + Colossus.debugState() + " " + Banner.debugState() + " " + OwnAudio.debugState();
+        return "reviveNear=" + near + " reviveKeySent=" + sentHeld + " throughDigTicks=" + throughDigTicks + " throughUses=" + throughUses + " " + ClientFx.debugState() + " " + Gloom.debugState() + " " + Colossus.debugState() + " " + Banner.debugState() + " " + OwnAudio.debugState() + " " + GroundMist.debugState();
     }
 
     private static boolean keyDown(Minecraft mc) {

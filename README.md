@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.43.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.43.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.44.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.44.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.43.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.44.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.43.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.44.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -138,6 +138,23 @@ The shader cannot ask the mod anything, so each zone's biome carries a code in i
 weight per zone that eases from 0 to 1 over about five seconds. Shader options: **Zone Looks** on or off, **Zone Look
 Strength**. A zone of zones.json picks its biome with `biome` (above); a new zone's biome needs a data pack with a
 biome of its own, and a downfall code the shader knows to get a shader look too.
+
+### Ground mist (0.44.0)
+
+Pale wisps of mist lie on the ground of every zone, about knee high, drifting slowly, coming and going, and thinning
+out with distance; the floor, lamps and anything standing in it still show through. Each zone's mist is a paler shade
+of its own haze (grey in the Cemetery, green in the Sunken Garden, amber in the Foundry), it thins away at the edge of
+an island instead of hanging out over the void, it is lit by daylight and by lamps, and at night it is a dim pale grey.
+
+![Ground mist](docs/ground_mist.png)
+
+It is drawn by the mod (soft sheets of mist round the player, a few hundred flat pieces at most), so it shows with or
+without a shader. Each zone picks what lies on its ground in zones.json (`groundEffect`, `groundDensity`,
+`groundColor`, below): `mist`, `none`, or `sand`, drifting sand that runs low and fast with the wind, for a desert
+zone to come. The effect follows the zone's biome ([Zone looks](#zone-looks-0410)), so a zone with `biome` `none`
+has no ground effect. The host or server sends each player its zones' choices when they join and on `/nb reload`.
+Each player can turn it down or off on their own computer with `groundMist` in settings.json (1 full, 0.5 thinner,
+0 off).
 
 ## How a run goes
 
@@ -712,6 +729,7 @@ lies behind gates.
 | `clutter`, `ragged` | things standing on the rough edge (wall blocks make headstones) and how ragged the edge is |
 | `path`, `wander` | how its roads run: `smooth` (curves), `jagged` (sharp jogs, ragged width, slivers sticking out), `dogleg` (straight with right-angle jogs) or `straight`; and how far they stray sideways, in blocks (0 to 5) |
 | `relief`, `crags` | how far its roads climb and dip, in blocks (0 to 4); and how much bare rock and how many mounds stand beside them (0 to 1) |
+| `groundEffect`, `groundDensity`, `groundColor` | what lies on its ground ([Ground mist](#ground-mist-0440)): `mist`, `sand` or `none`; how much (1 normal, 0.5 a little, 2 thick); its colour as `#rrggbb`, or empty for a pale shade of the zone's haze |
 | `biome` | the biome painted on its pieces of the map ([Zone looks](#zone-looks-0410)): empty for the default of a zone of that name, `none` to leave the void's, or any biome id |
 | `rooms` | the zone's islands, same fields as `islands.json`; they come in this order (the home zone uses `islands.json`) |
 | `structure` | `name`, `desc`, `kind` (`keep`, `chapel`, `glasshouse` or `foundry`; its walls are built of the zone's paving), `afterNight` (in a zone behind a gate: nights since it opened), `guardian` (any entity id), `guardianName`, `guardianHealth`, `guardianHealthPerNight`, `guards`, `guardExtraNights`, `chestLoot`, `vaultLoot`, `key`, `stars`, `sourceBlock` |
@@ -1133,6 +1151,7 @@ All of this happens on each player's own computer, and each player sets it in th
 | `gloomNightSight` | `46` | how many blocks you can see into the night's haze |
 | `eyesInTheDark` | `true` | the eyes |
 | `theCoil` | `true` | the Coil (below). `false` here hides it for this player; `false` on the host or server stops the sightings for everybody |
+| `groundMist` | `1.0` | the mist on the ground ([Ground mist](#ground-mist-0440)), on this player's computer: 0.5 thinner, 0 off |
 | `zoneBanners` | `true` | the name of a place across the screen (below). `false` here hides it for this player; `false` on the host or server stops it for everybody |
 | `fancyFonts` | `true` | the mod's own typefaces for big text ([Lettering](#lettering)). The host's or server's value decides the night titles; a player's own value decides their place banner |
 | `protectedAreas` | `true` | [protected areas](#protected-areas) are in force; `false` switches them all off without forgetting them |

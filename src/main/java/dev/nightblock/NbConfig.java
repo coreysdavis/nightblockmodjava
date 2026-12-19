@@ -70,6 +70,15 @@ public final class NbConfig {
          */
         public String biome = "";
         /**
+         * What lies on its ground (0.44.0): "mist" (pale wisps about knee high), "sand" (low drifting sand, for a
+         * desert zone) or "none". It lies on the zone's own biome (above), so a zone with biome "none" has none.
+         */
+        public String groundEffect = "mist";
+        /** How much of it: 1 normal, 0.5 a little, 2 thick. */
+        public double groundDensity = 1.0;
+        /** Its colour, "#rrggbb"; empty: a pale shade of the zone's haze. */
+        public String groundColor = "";
+        /**
          * Its islands, same fields as islands.json (pool is ignored: they all come, in this order, one every other
          * night once the zone is open). The zone around the home block uses islands.json instead.
          */
@@ -436,6 +445,11 @@ public final class NbConfig {
          * server false stops them for everybody; on a player's own computer false hides them for that player.
          */
         public boolean zoneBanners = true;
+        /**
+         * Ground mist (and a desert zone's drifting sand), drawn on a player's own computer: 1 full, 0.5 thinner,
+         * 0 off. Which zones have it is zones.json's "groundEffect".
+         */
+        public double groundMist = 1.0;
         /**
          * The mod's own typefaces for big text: blackletter for night titles and zone names, Roman capitals for structure
          * names, a book serif for the line under a title. false puts everything back in the game's pixel font. The

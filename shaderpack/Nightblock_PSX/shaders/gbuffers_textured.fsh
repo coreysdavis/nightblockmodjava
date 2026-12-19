@@ -69,6 +69,8 @@ void main()
 
     albedo.rgb -= sharpen;
     albedo.rgb *= color.rgb * light;
+    //Nightblock: keep the vertex alpha, as vanilla does (the mod's ground mist fades by it).
+    albedo.a *= color.a;
     albedo.rgb *= texture2D(lightmap, coord1).rgb;
 
     float fog = (isEyeInWater >= 1) ? 1.-clamp(exp(-gl_FogFragCoord * gl_Fog.density), 0., 1.) : nb_fog(gl_FogFragCoord);

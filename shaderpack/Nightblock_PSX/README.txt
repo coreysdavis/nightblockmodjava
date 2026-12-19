@@ -11,3 +11,4 @@ The original is Copyright (c) serbernus. Changed for Nightblock (all changes are
 - final.fsh: colours counted in a gamma-like space with an ordered dither (dark scenes keep their steps), colder
   and darker nights, a deeper void below the horizon, even scan lines;
 - terrain and water no longer cut colours to 16 levels each on their own (final.fsh does it once).
+- gbuffers_textured keeps the vertex alpha, as vanilla does (the mod's ground mist fades by it).
