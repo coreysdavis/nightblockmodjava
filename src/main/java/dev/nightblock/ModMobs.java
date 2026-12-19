@@ -87,6 +87,10 @@ public final class ModMobs {
                     .add(Attributes.KNOCKBACK_RESISTANCE, 0.5));
     public static final RegistryObject<EntityType<NightHound>> NIGHT_HOUND = ENTITIES.register("night_hound",
             () -> EntityType.Builder.<NightHound>of(NightHound::new, MobCategory.MONSTER).sized(0.75F, 1.0F).clientTrackingRange(10).build("nightblock:night_hound"));
+    /** A Night Hound someone tamed with a Night Bone (see NightBone): a pet, not a monster. */
+    public static final RegistryObject<EntityType<NightBone.TamedHound>> TAMED_HOUND = ENTITIES.register("tamed_night_hound",
+            () -> EntityType.Builder.<NightBone.TamedHound>of(NightBone.TamedHound::new, MobCategory.CREATURE).sized(0.75F, 1.0F).clientTrackingRange(10)
+                    .build("nightblock:tamed_night_hound"));
     public static final RegistryObject<EntityType<Leaper>> LEAPER = ENTITIES.register("leaper",
             () -> EntityType.Builder.<Leaper>of(Leaper::new, MobCategory.MONSTER).sized(1.4F, 0.9F).clientTrackingRange(8).build("nightblock:leaper"));
     public static final RegistryObject<EntityType<Keepers.Keeper>> KEEPER = ENTITIES.register("keeper",
@@ -121,6 +125,7 @@ public final class ModMobs {
         for (Runnable r : ATTRIBUTES) r.run();
         attributeEvent = null;
         e.put(NIGHT_HOUND.get(), Wolf.createAttributes().build());
+        e.put(TAMED_HOUND.get(), Wolf.createAttributes().build());
         e.put(LEAPER.get(), Spider.createAttributes().build());
         e.put(KEEPER.get(), Keepers.Keeper.attributes().build());
         e.put(SENTRY.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 40.0).add(Attributes.MOVEMENT_SPEED, 0.0)
@@ -201,7 +206,10 @@ public final class ModMobs {
         }
     }
 
-    /** A wolf that was never anyone's pet: hostile to players, cannot be tamed, fed or bred. */
+    /**
+     * A wolf that was never anyone's pet: hostile to players, cannot be fed or bred. Only a Night Bone tames one (see
+     * NightBone), and then it becomes a TamedHound.
+     */
     public static class NightHound extends Wolf implements Enemy {
         public NightHound(EntityType<? extends Wolf> type, Level level) {
             super(type, level);

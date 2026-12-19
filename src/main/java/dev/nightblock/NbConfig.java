@@ -644,6 +644,20 @@ public final class NbConfig {
         public double frostwardenPulseDamage = 1.0;
         /** Health both wardens get back each second while they have nothing to fight. */
         public double wardenRegenPerSecond = 0.5;
+        /** Night Bones (0.39.0): the chance a Night Hound a player (or their Sentry) kills leaves one behind. */
+        public double nightBoneDropChance = 0.06;
+        /** The chance one bone tames a Night Hound at full health... */
+        public double nightBoneTameChance = 0.25;
+        /** ...plus up to this much more for a badly hurt one (half this at half health). */
+        public double nightBoneHurtBonus = 0.5;
+        /** Tamed Night Hounds each player may have at once; 0 turns taming off. */
+        public int maxTamedHounds = 2;
+        public double tamedHoundHealth = 30.0;
+        public double tamedHoundDamage = 5.0;
+        /** A tamed hound heals one point every this many seconds (0: only meat heals it). */
+        public int tamedHoundRegenSeconds = 4;
+        /** A tamed hound goes after night monsters this close to its owner. */
+        public double tamedHoundGuardRange = 12.0;
         public boolean waveMobsDropLoot = false;
         public String nightStartSound = "minecraft:event.raid.horn";
         public String nightClearSound = "minecraft:ui.toast.challenge_complete";

@@ -389,9 +389,8 @@ def risen():
 
 
 # ---------------------------------------------------------------- Night Hound (wolf UVs)
-def hound():
-    fur, ember = (40, 38, 44), (206, 84, 30)
-    glow = (255, 130, 40)
+def hound(name="night_hound", ember=(206, 84, 30), glow=(255, 130, 40), eye=(255, 150, 50), mark_glow=(200, 70, 20)):
+    fur = (40, 38, 44)
     t = Tex(64, 32, 77)
     head, nose, ear = Box(0, 0, 6, 6, 4), Box(0, 10, 3, 3, 4), Box(16, 14, 2, 2, 1)
     body, mane, leg, tail = Box(18, 14, 6, 9, 6), Box(21, 0, 8, 6, 7), Box(0, 18, 2, 8, 2), Box(9, 18, 2, 8, 2)
@@ -401,7 +400,7 @@ def hound():
     t.fill(nose.front(), (20, 18, 22), 4)
     hf = head.front()
     for x in (1, 4):
-        t.dot(hf, x, 2, (255, 150, 50))
+        t.dot(hf, x, 2, eye)
         spots.append((hf[0] + x, hf[1] + 2, glow))
     t.dot(hf, 2, 5, (230, 226, 210)); t.dot(hf, 3, 5, (230, 226, 210))    # teeth
     for b in (body, mane):
@@ -410,13 +409,18 @@ def hound():
                 for x in range(f[2]):
                     if (x + 2 * y) % 5 == 0 and t.rng.random() < 0.8:
                         t.put(f[0] + x, f[1] + y, ember)
-                        spots.append((f[0] + x, f[1] + y, (200, 70, 20)))
+                        spots.append((f[0] + x, f[1] + y, mark_glow))
     for f in leg.sides():
         t.fill((f[0], f[1] + 6, f[2], 2), (24, 22, 26), 4)
     for f in tail.sides():
         t.fill((f[0], f[1] + 6, f[2], 2), ember, 8)
-    t.save("night_hound")
-    eyes("night_hound", 64, 32, spots)
+    t.save(name)
+    eyes(name, 64, 32, spots)
+
+
+def hound_tame():
+    """A Night Hound someone tamed with a Night Bone (0.38.0): the embers have cooled to moonlight blue."""
+    hound("night_hound_tame", ember=(70, 140, 210), glow=(140, 220, 255), eye=(170, 230, 255), mark_glow=(60, 130, 210))
 
 
 # ---------------------------------------------------------------- Leaper (spider UVs)
@@ -663,6 +667,6 @@ def sentry():
     OUT = keep
 
 
-for fn in (bomber, rotgut, wailer, brute, gravecaller, risen, hound, leaper, juggernaut, reaper_king, sentry):
+for fn in (bomber, rotgut, wailer, brute, gravecaller, risen, hound, hound_tame, leaper, juggernaut, reaper_king, sentry):
     fn()
 print("textures written to", OUT)

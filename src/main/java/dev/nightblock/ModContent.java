@@ -94,6 +94,8 @@ public final class ModContent {
     /** Opens to an attachment for one of your guns (see Gunsmith). */
     public static final RegistryObject<Item> ATTACHMENT_CASE = ITEMS.register("attachment_case", () -> new Gunsmith.CaseItem(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> MOON_AMULET = ITEMS.register("moon_amulet", () -> new MoonAmulet(new Item.Properties().stacksTo(16)));
+    /** Tames a Night Hound, sometimes (see NightBone). */
+    public static final RegistryObject<Item> NIGHT_BONE = ITEMS.register("night_bone", () -> new NightBone.BoneItem(new Item.Properties().stacksTo(16)));
 
     /** The power-up pickups (see Powerups): only ever seen lying in the world, large and spinning. */
     static {
@@ -122,6 +124,7 @@ public final class ModContent {
             e.accept(MYSTERY_CRATE);
             e.accept(SURVEYORS_ROD);
             e.accept(MOON_AMULET);
+            e.accept(NIGHT_BONE);
             e.accept(ATTACHMENT_CASE);
             e.accept(ARSENAL_BENCH);
             e.accept(PERK_SHRINE);

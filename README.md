@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.38.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.38.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.39.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.39.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.38.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.39.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.38.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.39.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -477,6 +477,7 @@ nobody is near.
 | `sourceBlocks` | true | source blocks in structures and at zone entrances (see below) |
 | `phaseChoice` | true | right-click the home block with an empty hand to pick any phase already reached |
 | `maxSentries` | 3 | Sentry Guns per player at once |
+| `maxTamedHounds` | 2 | tamed Night Hounds per player at once (0: no taming; see Night Bones) |
 | `sentryDamageMax` | 9 | the most a Sentry Gun's shot can grow to over the nights (0: no limit) |
 | `zoneMonsterShare` | 0.5 | in a zone behind a gate, the share of the monsters sent at a player there that are the zone's own |
 | `bonusNights` | 2 | on nights when nothing else arrives, every so-manieth night brings a finished zone a bonus (0: never) |
@@ -771,7 +772,7 @@ The first time one turns up in a run, the game says what to do about it.
 | **Wailer** (pale, long hair, hanging jaw) | 5 | screams every 8 seconds; monsters within 10 blocks get faster and stronger for a while | find it first |
 | **Brute** (big, rusty plates) | 6 | its armour takes 70% off every hit until it has soaked up enough, then breaks off | keep shooting |
 | **Gravecaller** (skull in a purple robe) | 7 | keeps raising "Risen" zombies, up to 4 at a time | kill it and its Risen drop with it |
-| **Night Hound** (black, ember stripes) | pack nights | fast, in numbers | back to the wall |
+| **Night Hound** (black, ember stripes) | pack nights | fast, in numbers | back to the wall, or tame one with a Night Bone (see Defences) |
 
 Explosions never break blocks. All the numbers (fuse time, blast size, scream range, armour strength, how often
 pack nights come, ...) are in `settings.json`; `"packNightFirst": 0` turns pack nights off and `"specialHints": false`
@@ -802,6 +803,7 @@ Later hordes are bigger than one gun can clear, so the Arsenal Bench has a **Def
 | **Sentry Gun** | 70 | 4 | Nightblock's own turret. Use the kit on a block; it shoots the nearest night monster it can see within 14 blocks, twice a second. It only ever targets night monsters, your team cannot damage it, its kills pay like yours, and it hits harder every night (4 damage, +0.5 per night, at most 9: `sentryDamageMax`, 0.37.0), so late nights still need you. Sneak + right-click packs it up again. Up to 3 per player at once (`maxSentries`). |
 | **Stonewarden** | 60 | 4 | a guardian of grave-stone and iron (0.38.0, [below](#the-wardens)): punches, slams the ground and draws the monsters around it off you |
 | **Frostwarden** | 30 | 2 | a hooded sentinel of ice (0.38.0, [below](#the-wardens)): frost bolts that slow monsters down, and a chill that slows everything close by |
+| **Night Bone** | 12 | 3 | offer it to a Night Hound and it might become your pet (see below) |
 | Dirt, Cobblestone, Oak Planks | 2 - 3 | 1 | 16 dirt, 32 cobblestone, 32 planks, for building |
 | Barricade, Cobwebs, Shield, Golden Apple | 5 - 12 | 1 | eight fences, four webs, a shield, an apple |
 | Spike Traps, Barbed Wire, Slime Traps | 8 - 10 | 2 | only shown when **Simply Traps** is installed |
@@ -837,6 +839,26 @@ bought after a change. A `shop.json` from before 0.38.0 gets its Iron Guard and 
 Up to 3 helpers (wardens) at a time. Anything a helper or another mod's turret kills still pays the team. Helpers and
 Sentry Guns are cleared away when a run ends. The page is `shop.json`: any item id from any mod can be sold there
 (`item`, `count`, `cost`, `minNight`), or a helper to summon (`summon`: an entity id). Entries whose mod is missing are hidden.
+
+### Night Bones: a hound of your own (0.39.0)
+
+A **Night Bone** (a pale bone with a little blue moon worn into it) tames a Night Hound, sometimes. Hounds a player kills
+drop one now and then (6%, the kills of your own hound and your Sentry Guns included), and the Defences page sells them
+from night 3.
+
+- Hold the bone and right-click a wild Night Hound. It always eats the bone, but only gives in one time in four at full
+  health. The more hurt it is, the better the chance: about half at half health, three in four when nearly beaten.
+- A tamed hound is a pet from then on: calm blue eyes and markings instead of embers, a collar (dye colours it), and
+  your name over it. It follows you, sits and stands when you right-click it, heals on meat and slowly by itself (1
+  health every 4 seconds), and goes after night monsters within 12 blocks of you. 30 health, 5 damage. It never breeds.
+- It is not a monster any more: the night does not wait for it, it counts in no wave, Sentry Guns, Wardens and beams leave
+  it alone, and nobody's shot or rocket can hurt it. Monsters it kills pay like the Sentry's do.
+- Two hounds each at once (`maxTamedHounds`). With two, another bone is refused and kept. Like Sentry Guns, tamed hounds
+  are gone when a run ends.
+
+Settings: `nightBoneDropChance` (0.06), `nightBoneTameChance` (0.25), `nightBoneHurtBonus` (0.5, added in full for a
+nearly dead hound), `maxTamedHounds` (2, 0 turns taming off), `tamedHoundHealth` (30), `tamedHoundDamage` (5),
+`tamedHoundRegenSeconds` (4, 0: only meat heals it), `tamedHoundGuardRange` (12).
 
 About the turret and trap mods:
 

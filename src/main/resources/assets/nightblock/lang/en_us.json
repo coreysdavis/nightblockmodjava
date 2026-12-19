@@ -17,6 +17,7 @@
   "entity.nightblock.risen": "Risen",
   "item.nightblock.risen_spawn_egg": "Risen Spawn Egg",
   "entity.nightblock.night_hound": "Night Hound",
+  "entity.nightblock.tamed_night_hound": "Tamed Night Hound",
   "item.nightblock.night_hound_spawn_egg": "Night Hound Spawn Egg",
   "entity.nightblock.leaper": "Leaper",
   "item.nightblock.leaper_spawn_egg": "Leaper Spawn Egg",
@@ -125,6 +126,7 @@
   "entity.nightblock.keeper": "Shopkeeper",
   "block.nightblock.shop_booth": "Shop Booth",
   "item.nightblock.moon_amulet": "Moon Amulet",
+  "item.nightblock.night_bone": "Night Bone",
   "block.nightblock.gunsmith": "Gunsmith",
   "item.nightblock.attachment_case": "Attachment Case"
 }

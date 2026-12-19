@@ -2,7 +2,6 @@ package dev.nightblock;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.nightblock.ModMobs.Leaper;
-import dev.nightblock.ModMobs.NightHound;
 import dev.nightblock.ModMobs.SpecialZombie;
 import net.minecraft.client.model.AbstractZombieModel;
 import net.minecraft.client.model.EntityModel;
@@ -24,9 +23,11 @@ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
+import net.minecraft.client.renderer.entity.layers.WolfCollarLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.registries.RegistryObject;
 
@@ -74,7 +75,8 @@ public final class ClientModels {
         zombie(e, ModMobs.REAPER_KING, "reaper_king", 1.45F, 1.5F);
         e.registerEntityRenderer(ModMobs.SENTRY.get(), SentryRenderer::new);
         e.registerEntityRenderer(ModMobs.SKY_BALLOON.get(), BalloonRenderer::new);
-        e.registerEntityRenderer(ModMobs.NIGHT_HOUND.get(), HoundRenderer::new);
+        e.registerEntityRenderer(ModMobs.NIGHT_HOUND.get(), ctx -> new HoundRenderer(ctx, "night_hound", false));
+        e.registerEntityRenderer(ModMobs.TAMED_HOUND.get(), ctx -> new HoundRenderer(ctx, "night_hound_tame", true));
         e.registerEntityRenderer(ModMobs.LEAPER.get(), LeaperRenderer::new);
         e.registerEntityRenderer(ModMobs.KEEPER.get(), KeeperRenderer::new);
         WardenModels.renderers(e);
@@ -325,26 +327,29 @@ public final class ClientModels {
         }
     }
 
-    private static final class HoundRenderer extends MobRenderer<NightHound, WolfModel<NightHound>> {
-        private static final ResourceLocation TEXTURE = skin("night_hound");
+    /** Night Hounds, wild and tamed: a tamed one has calm blue eyes and markings instead of embers, and wears a collar. */
+    private static final class HoundRenderer extends MobRenderer<Wolf, WolfModel<Wolf>> {
+        private final ResourceLocation texture;
 
-        HoundRenderer(EntityRendererProvider.Context ctx) {
+        HoundRenderer(EntityRendererProvider.Context ctx, String name, boolean collar) {
             super(ctx, new WolfModel<>(ctx.bakeLayer(ModelLayers.WOLF)), 0.6F);
-            addLayer(new Glow<>(this, "night_hound"));
+            this.texture = skin(name);
+            addLayer(new Glow<>(this, name));
+            if (collar) addLayer(new WolfCollarLayer(this));
         }
 
         @Override
-        protected float getBob(NightHound hound, float partialTick) {
+        protected float getBob(Wolf hound, float partialTick) {
             return hound.getTailAngle();
         }
 
         @Override
-        public ResourceLocation getTextureLocation(NightHound hound) {
-            return TEXTURE;
+        public ResourceLocation getTextureLocation(Wolf hound) {
+            return texture;
         }
 
         @Override
-        protected void scale(NightHound hound, PoseStack pose, float partialTick) {
+        protected void scale(Wolf hound, PoseStack pose, float partialTick) {
             pose.scale(1.25F, 1.25F, 1.25F);
         }
     }
