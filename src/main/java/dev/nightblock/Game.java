@@ -318,6 +318,7 @@ public final class Game {
     }
 
     static BlockPos islandTop(ServerLevel level, GameState gs) {
+        if (Devour.homeGone(level, gs)) return Devour.refuge(level, gs);
         BlockPos.MutableBlockPos m = gs.origin.above().mutable();
         while (m.getY() < level.getMaxBuildHeight() - 2
                 && !(level.getBlockState(m).getCollisionShape(level, m).isEmpty()

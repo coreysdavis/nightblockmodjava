@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.45.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.45.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.46.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.46.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.45.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.46.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.45.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.46.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -1070,7 +1070,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb balloon` | op | send a supply balloon now |
 | `/nb box` | op | move the Mystery Box now, if nobody used it today (the dusk rule); says where it is |
 | `/nb coil [arches\|below\|head] [bearing]` | op | show the Coil now, far off (see Look and music) |
-| `/nb devour [seconds]` | op | the Coil marks a piece of the map now and eats it after that many seconds |
+| `/nb devour [home] [seconds]` | op | the Coil marks a piece of the map (or home) now and eats it after that many seconds |
 | `/nb area rod` | op | the Surveyor's Rod, for marking a [protected area](#protected-areas) |
 | `/nb area mark <name>` | op | protect the box between the two corners you marked with the rod |
 | `/nb area box <from> <to> <name>` | op | protect a box by its corners, typed (`~` works) |
@@ -1207,8 +1207,9 @@ there it is, for a minute or so, before the fog takes it back:
 - **passing below** - a length of it sliding under the islands, down in the void. Look over the edge;
 - **the head** (mostly at night) - a neck comes up out of the fog, as high as the sky goes, and a head turns down
   towards the islands: a long narrow skull with a pale, bony face, a jaw full of needle teeth that works slowly as it
-  moves (0.45.0). Partway through, **it turns its face to you and stares** - the skull a pale wedge hanging towards
-  you, two white pinprick eyes - and then it looks away again.
+  moves (0.45.0). Partway through, **it turns its face to you and stares** - a long dark head, its mouth a great V
+  down the front edged with jagged white lips, two small white-ringed eyes at the V's corners - and then it looks
+  away again.
 
 By day it is a darker shape in the haze. At night it is all but invisible - a shade paler than the dark - until
 silent sheet lightning goes off behind it and it stands there black against the flash. A long, low call comes with
@@ -1237,14 +1238,17 @@ says it is there.
 #### When the Coil feeds (0.45.0)
 
 From night 6, at some dawns (at most every third night, half the time), it **marks** a piece of the map - an island
-or a piece of road, or two or three side by side - and the chat says which and where. Everybody sees its head turn
+or a piece of road, or two or three side by side - and the chat says which and where. **It never eats more than half
+of what has drifted in since it last fed** (0.46.0), so the map always comes out ahead: a quiet stretch with few new
+pieces means no feeding at all. Everybody sees its head turn
 towards the marked ground and stare. Then it dives under the clouds, and the ground shows the countdown: souls rising
 off its edges and through it, a red haze thickening over it, a rumble from below that comes louder and closer
 together, the length of it sliding past underneath. At 30 seconds the chat says the clouds are churning; at 10 it says
 it is rising, and anyone standing there is told to get off.
 
-When the time is up (2:30) two enormous jaws come up from under the clouds, pale-lipped and full of needle teeth, open
-wide around the marked ground and **snap shut**: every block of it, and everything still standing on it, is gone, and
+When the time is up (2:30) two enormous jaws come up from under the clouds - a dark head, the mouth a great V edged
+with jagged white lips and teeth, a white-ringed eye at each of its upper corners - open wide around the marked ground
+and **snap shut**: every block of it, and everything still standing on it, is gone, and
 the jaws sink away again. What is left is a gap to bridge, and room on the map for new pieces to drift into.
 
 ![The bite](docs/coil_bite.png)
@@ -1255,11 +1259,20 @@ the jaws sink away again. What is left is a gap to bridge, and room on the map f
 - **Islands eaten come back:** a design it ate may be dealt again two nights later (`devourReturnNights`), the same
   island or, once the run's own are all out, another one.
 - **Source blocks eaten grow back** in their old spot a full day later (`devourSourceReturnTicks`), floating on their
-  own until something drifts in round them.
+  own. When a new piece drifts into that spot, the floating source block goes (0.46.0).
 - **When the map is full** - no room anywhere for a piece the game needs - the next dawn's feeding is a sure thing
   (`devourWhenNoRoom`).
-- **It never eats** the home island or the pieces right next to it, Star Isle, structures and their grounds, or a
-  locked gate.
+- **It never eats** Star Isle, structures and their grounds, or a locked gate.
+- **Home is on the menu** (0.46.0), from night 10, about one feeding in five, and only by day: home alone, with a
+  **7-minute** countdown (`devourHomeWarnSeconds`) so you can carry what you need over to another island. Chests and
+  everything in them go with it. While home is gone you get up, and anyone falling off is put back, on Star Isle; the
+  home block grows back where it was a full day later, alone in the sky, and you build out from it again. It keeps
+  the phase it was on.
+- **Workbenches it cannot stomach** (0.46.0): an Arsenal Bench, Relic Shrine, Perk Shrine or Mystery Crate on the
+  ground it eats is spat back out onto Star Isle.
+- **Spare workbenches** (0.46.0): `/nb menu` has **Spare Workbenches** once the block has given one this run - another
+  Arsenal Bench, Relic Shrine and so on for 25 emeralds (`stationSpareCost`). A bench lost to the Coil, the void or a
+  night's swallowing is never the end of a run, and a big group can have one each.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -1271,9 +1284,13 @@ the jaws sink away again. What is left is a gap to bridge, and room on the map f
 | `devourReturnNights` | 2 | nights before an eaten island may be dealt again |
 | `devourSourceReturnTicks` | 24000 | how long an eaten source block takes to grow back (a full day) |
 | `devourWhenNoRoom` | `true` | a full map makes the next feeding certain |
+| `devourGrowthShare` | 0.5 | it eats at most this share of the pieces that drifted in since it last fed |
+| `devourHome`, `devourHomeFromNight`, `devourHomeChance` | `true`, 10, 0.2 | whether, from which night and how often a feeding takes home |
+| `devourHomeWarnSeconds` | 420 | the countdown when it is home |
+| `stationSpareCost` | 25 | emeralds for a spare workbench in `/nb menu` |
 
 `/nb devour [seconds]` (op) has it mark something now, with that countdown (or, if something is marked already, bite
-that much sooner).
+that much sooner); `/nb devour home [seconds]` has it mark home.
 
 `/nb coil` (op) shows it now; `/nb coil arches`, `/nb coil below` or `/nb coil head` picks which, and a compass
 bearing after that picks where, as F3 shows facing: `/nb coil head 180` raises the head in the north (0 south, 90

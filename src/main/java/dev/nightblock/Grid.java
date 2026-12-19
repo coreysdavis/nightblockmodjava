@@ -899,6 +899,7 @@ final class Grid {
 
     private static void build(ServerLevel level, GameState gs, Tile t, Random rng) {
         BlockPos c = centre(gs, t.cx, t.cz, t.level);
+        Devour.purgeNear(level, gs, c, cell() / 2);
         look = Look.of(t.in);
         if (t.kind.equals("stairs")) stairs(level, t, c, rng);
         else {

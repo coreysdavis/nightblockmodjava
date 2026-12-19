@@ -407,13 +407,11 @@ public final class Colossus {
         cb = sb;
     }
 
-    /** Side on: a long narrow skull with a pale bony face, a lower jaw hinged at the back, rows of needle teeth. */
+    /** Side on: a long narrow dark skull with white lips, a lower jaw hinged at the back, rows of needle teeth. */
     private static void profile(float hx, float hy, float jaw, float a, float dark, float br, float bg, float bb2) {
         if (a <= 0.004F) return;
         // Bone: paler than the haze by day, a ghost of grey in the dark.
-        float pr = Mth.lerp(dark, Math.min(1, fog[0] * 1.35F + 0.12F), fog[0] + 0.16F);
-        float pg = Mth.lerp(dark, Math.min(1, fog[1] * 1.35F + 0.12F), fog[1] + 0.15F);
-        float pb = Mth.lerp(dark, Math.min(1, fog[2] * 1.32F + 0.12F), fog[2] + 0.18F);
+        float pr = Mth.lerp(dark, 0.93F, fog[0] + 0.42F), pg = Mth.lerp(dark, 0.91F, fog[1] + 0.40F), pb = Mth.lerp(dark, 0.86F, fog[2] + 0.40F);
         float pitch = 6.0F;
         // The throat, dark, behind the open jaw.
         float[][] maw = {{1.5F, -0.6F}, {13.5F, -0.4F}, {13.0F, -0.9F}, {2.0F, -2.2F}};
@@ -422,8 +420,9 @@ public final class Colossus {
         float[][] skull = {{-1.5F, 0.2F}, {0.5F, 3.6F}, {3.5F, 4.4F}, {6.5F, 3.5F}, {10.0F, 1.9F}, {14.6F, 0.4F},
                 {14.2F, -0.4F}, {8.0F, -0.7F}, {2.0F, -1.2F}, {-1.0F, -1.6F}};
         fan(shape(hx, hy, skull, pitch, 0, 0, 0), br, bg, bb2, a);
-        float[][] mask = {{2.5F, 3.6F}, {6.3F, 3.0F}, {10.0F, 1.6F}, {14.4F, 0.3F}, {14.0F, -0.3F}, {8.0F, -0.5F}, {3.0F, -0.4F}, {1.6F, 1.6F}};
-        fan(shape(hx, hy, mask, pitch, 0, 0, 0), pr, pg, pb, a * 0.92F);
+        // White lips along the mouth line (0.45.1: after the concept art the head is dark, its lips pale).
+        float[][] lipUp = {{2.0F, -0.3F}, {8.0F, -0.1F}, {14.4F, 0.25F}, {14.1F, -0.5F}, {8.0F, -0.75F}, {2.2F, -1.1F}};
+        fan(shape(hx, hy, lipUp, pitch, 0, 0, 0), pr, pg, pb, a * 0.95F);
         // The lower jaw, swinging open about its hinge.
         float[][] lower = {{1.0F, -1.3F}, {8.0F, -0.9F}, {14.0F, -0.7F}, {13.2F, -1.6F}, {7.5F, -2.5F}, {2.0F, -2.9F}};
         fan(shape(hx, hy, lower, pitch, 1.0F, -1.3F, -jaw), br * 0.92F, bg * 0.92F, bb2 * 0.92F, a);
@@ -441,35 +440,60 @@ public final class Colossus {
         }
     }
 
-    /** Face on, staring: the skull a narrow pale wedge hanging towards you, two white pinpricks, the jaw just parted. */
+    /**
+     * Face on, staring (after the concept art, 0.45.1): a long dark head, rounded on top; the mouth a great V down it,
+     * edged with jagged white lips, opening wider as the jaw drops; two small white-ringed eyes at the V's corners.
+     */
     private static void face(float hx, float hy, float jaw, float a, float dark, float t, float br, float bg, float bb2) {
         if (a <= 0.004F) return;
-        float pr = Mth.lerp(dark, Math.min(1, fog[0] * 1.35F + 0.12F), fog[0] + 0.16F);
-        float pg = Mth.lerp(dark, Math.min(1, fog[1] * 1.35F + 0.12F), fog[1] + 0.15F);
-        float pb = Mth.lerp(dark, Math.min(1, fog[2] * 1.32F + 0.12F), fog[2] + 0.18F);
+        // The lips: bright, nearly white, by day; by night a pale ghost that still shows.
+        float lr = Mth.lerp(dark, 0.93F, fog[0] + 0.42F), lg = Mth.lerp(dark, 0.91F, fog[1] + 0.40F), lb = Mth.lerp(dark, 0.86F, fog[2] + 0.40F);
         float s = size, base = hy;
         float x0 = az0 + sign * (hx) * DEG;
-        // In sky degrees, straight up and down: the crown at the top, the snout hanging towards you below.
-        float[][] skull = {{-5.2F, 1.0F}, {-4.0F, 4.6F}, {0, 5.8F}, {4.0F, 4.6F}, {5.2F, 1.0F}, {3.0F, -5.5F}, {1.4F, -11.0F}, {0, -12.4F}, {-1.4F, -11.0F}, {-3.0F, -5.5F}};
-        fan(sky(x0, base, skull, s), br, bg, bb2, a);
-        float[][] mask = {{-4.2F, 1.8F}, {-3.0F, 4.4F}, {0, 5.2F}, {3.0F, 4.4F}, {4.2F, 1.8F}, {2.4F, -5.2F}, {1.1F, -10.4F}, {0, -11.6F}, {-1.1F, -10.4F}, {-2.4F, -5.2F}};
-        fan(sky(x0, base, mask, s), pr, pg, pb, a * 0.94F);
-        // The mouth: a dark slit down the snout that opens wider as the jaw drops, needle teeth along both lips.
-        float m = 0.25F + jaw / 12.0F;
-        float[][] mouth = {{-1.6F * m, -6.5F}, {1.6F * m, -6.5F}, {0.9F * m, -11.2F}, {-0.9F * m, -11.2F}};
-        fan(sky(x0, base, mouth, s), br * 0.25F, bg * 0.2F, bb2 * 0.22F, a);
-        for (float y = -6.9F; y > -11.0F; y -= 0.75F) {
-            float w = 1.6F * m * (1 - (-6.5F - y) / 6.0F);
-            float[][] l = {{-w, y}, {-w, y - 0.45F}, {-w + 0.7F * m, y - 0.22F}};
-            float[][] r = {{w, y}, {w, y - 0.45F}, {w - 0.7F * m, y - 0.22F}};
-            fan(sky(x0, base, l, s), pr, pg, pb, a);
-            fan(sky(x0, base, r, s), pr, pg, pb, a);
+        float[][] head = {{-4.6F, 0}, {-4.4F, 4.0F}, {-3.0F, 6.0F}, {0, 6.7F}, {3.0F, 6.0F}, {4.4F, 4.0F}, {4.6F, 0},
+                {4.1F, -6.0F}, {3.2F, -11.0F}, {2.1F, -13.6F}, {0, -14.3F}, {-2.1F, -13.6F}, {-3.2F, -11.0F}, {-4.1F, -6.0F}};
+        fan(sky(x0, base, head, s), br * 0.9F, bg * 0.85F, bb2 * 0.85F, a);
+        // The V: its top corners under the eyes, its point low on the snout. Wider and deeper as the jaw drops.
+        float w = 3.0F + jaw * 0.05F, top = 1.8F, tip = -10.2F - jaw * 0.08F;
+        fan(sky(x0, base, new float[][]{{-w, top}, {w, top}, {0, tip}}, s), br * 0.22F, bg * 0.08F, bb2 * 0.09F, a);
+        // A slit on down from the point, where the lower jaw hangs.
+        fan(sky(x0, base, new float[][]{{-0.22F, tip + 0.4F}, {0.22F, tip + 0.4F}, {0.12F, -13.6F}, {-0.12F, -13.6F}}, s), br * 0.2F, bg * 0.08F, bb2 * 0.09F, a);
+        for (int side = -1; side <= 1; side += 2) {
+            // The lip down this edge of the V: a white band, jagged on both sides.
+            float ox = side * w, oy = top, dx = -ox, dy = tip - top;
+            float len = (float) Math.sqrt(dx * dx + dy * dy), nx = -dy / len * side, ny = dx / len * side;   // outward
+            if (nx * ox < 0) {
+                nx = -nx;
+                ny = -ny;
+            }
+            float band = 0.62F;
+            fan(sky(x0, base, new float[][]{{ox, oy}, {ox + nx * band, oy + ny * band}, {nx * band, tip + ny * band}, {0, tip}}, s), lr, lg, lb, a);
+            int n = 13;
+            for (int i = 0; i < n; i++) {
+                float u0 = (i + 0.1F) / n, u1 = (i + 0.9F) / n, um = (u0 + u1) / 2;
+                float l = (0.8F + 0.45F * Mth.sin(i * 2.7F + side)) * (1 - um * 0.4F);
+                float ax = ox + dx * u0, ay = oy + dy * u0, bx = ox + dx * u1, by = oy + dy * u1, mx = ox + dx * um, my = oy + dy * um;
+                // inward, into the mouth
+                fan(sky(x0, base, new float[][]{{ax, ay}, {bx, by}, {mx - nx * l, my - ny * l}}, s), lr, lg, lb, a);
+                // and little jags outward along the lip's outer edge
+                if (i % 2 == 0) fan(sky(x0, base, new float[][]{{ax + nx * band, ay + ny * band}, {bx + nx * band, by + ny * band}, {mx + nx * (band + l * 0.45F), my + ny * (band + l * 0.45F)}}, s), lr, lg, lb, a);
+            }
+            // The eye above this corner: a white ring, a black pupil, burning brighter the longer it looks.
+            float ex = side * (w - 0.5F), ey = top + 1.7F;
+            fan(sky(x0, base, ring(ex, ey, 0.85F), s), lr, lg, lb, a);
+            fan(sky(x0, base, ring(ex, ey, 0.42F), s), 0.02F, 0.015F, 0.015F, a);
+            float[][] e = sky(x0, base, new float[][]{{ex, ey}}, s);
+            eye(e[0][0], e[0][1], a * (0.35F + 0.15F * Mth.sin(t * 0.13F)) * dark, 0.9F);
         }
-        // Two white pinpricks, wide apart near the crown, burning brighter the longer it looks.
-        float burn = a * (0.85F + 0.15F * Mth.sin(t * 0.13F)) * (0.6F + 0.4F * dark);
-        float[][] eyes = sky(x0, base, new float[][]{{-2.3F, 2.6F}, {2.3F, 2.6F}}, s);
-        eye(eyes[0][0], eyes[0][1], burn, 1.1F);
-        eye(eyes[1][0], eyes[1][1], burn, 1.1F);
+    }
+
+    private static float[][] ring(float cx, float cy, float r) {
+        float[][] out = new float[10][];
+        for (int i = 0; i < 10; i++) {
+            double an = i * Math.PI * 2 / 10;
+            out[i] = new float[]{cx + r * (float) Math.cos(an), cy + r * (float) Math.sin(an)};
+        }
+        return out;
     }
 
     private static float[][] sky(float x0, float base, float[][] loc, float s) {

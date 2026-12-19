@@ -50,6 +50,9 @@ public final class Menus {
                 pl.closeContainer();
                 Game.voteReady(pl);
             });
+            if (!spareBenches(GameState.get(p.server)).isEmpty())
+                page.set(20, Gui.icon(Items.CRAFTING_TABLE, "Spare Workbenches", "Lost one, or want one more?",
+                        "Buy another of any the block has given this run."), Menus::spares);
             page.set(16, Gui.icon(Items.BOOK, "Stats", "Best run: " + pr.bestNight + " nights", "Kills: " + pr.totalKills, "Runs finished: " + pr.runs), null);
             if (canManage(p)) {
                 page.set(22, Gui.icon(Items.GOLDEN_APPLE, "Player Assist", "Quietly give a player a helping hand.", "Only the host and operators see this."), Menus::assistList);
@@ -402,6 +405,45 @@ public final class Menus {
             }
             page.set(31, Gui.icon(Items.ARROW, "Back"), Menus::arsenal);
         });
+    }
+
+    /** Spare workbenches (0.45.1): any the block has given this run, so one lost - or a big crowd - is no end of it. */
+    public static void spares(ServerPlayer player) {
+        Gui.open(player, "Spare Workbenches", 3, (page, p) -> {
+            GameState gs = GameState.get(p.server);
+            page.set(4, Gui.icon(Items.EMERALD, Game.emeralds(p) + " emeralds", "Another of any workbench the block has given this run."), null);
+            int slot = 10;
+            for (ItemStack bench : spareBenches(gs)) {
+                if (slot > 16) break;
+                int cost = NbConfig.settings.stationSpareCost;
+                page.set(slot++, Gui.decorate(bench.copy(), "Spare " + bench.getHoverName().getString(),
+                        "Another one, in case yours is lost or you want one more.", "Cost: " + cost + " emeralds"), pl -> {
+                    if (!Game.pay(pl, cost)) {
+                        Gui.click(pl, false);
+                        return;
+                    }
+                    net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(pl, bench.copy());
+                    Gui.click(pl, true);
+                });
+            }
+            page.set(22, Gui.icon(Items.ARROW, "Back"), Menus::main);
+        });
+    }
+
+    /** The workbenches the block's milestone chests have given so far this run. */
+    static java.util.List<ItemStack> spareBenches(GameState gs) {
+        java.util.List<ItemStack> out = new java.util.ArrayList<>();
+        for (int i = 0; i <= gs.phaseIdx && i < NbConfig.phases.size(); i++) {
+            NbConfig.Phase ph = NbConfig.phases.get(i);
+            if (ph == null || ph.milestoneLoot == null) continue;
+            for (NbConfig.Loot l : ph.milestoneLoot) {
+                if (l == null || l.item == null) continue;
+                net.minecraft.world.item.Item it = ForgeRegistries.ITEMS.getValue(ResourceLocation.tryParse(l.item));
+                if (it instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof ModContent.StationBlock
+                        && out.stream().noneMatch(x -> x.is(it))) out.add(new ItemStack(it));
+            }
+        }
+        return out;
     }
 
     /** A sky island's market stall. */

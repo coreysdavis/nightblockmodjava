@@ -446,7 +446,11 @@ public final class NbConfig {
          * devourMarkWithinTicks of morning) and eats them devourWarnSeconds later: every block, and whoever is still on
          * them (downed; during a night, with what they carry). Islands eaten may be dealt again after devourReturnNights;
          * source blocks grow back after devourSourceReturnTicks. devourWhenNoRoom: when the map is full, it feeds anyway.
-         * Never: the home island and its neighbours, Star Isle, structures, locked gates.
+         * Never: Star Isle, structures, locked gates.
+         * 0.45.1: it eats at most half of what has drifted in since it last fed (devourGrowthShare), so the map always
+         * grows. Home is on the menu from devourHomeFromNight (devourHomeChance of a feeding), with a longer countdown
+         * (devourHomeWarnSeconds) to carry things off; the home block grows back after devourSourceReturnTicks.
+         * stationSpareCost: emeralds for a spare workbench (Arsenal Bench, Relic Shrine...) the block has already given.
          */
         public boolean devour = true;
         public int devourFromNight = 6;
@@ -458,6 +462,12 @@ public final class NbConfig {
         public int devourReturnNights = 2;
         public int devourSourceReturnTicks = 24000;
         public boolean devourWhenNoRoom = true;
+        public double devourGrowthShare = 0.5;
+        public boolean devourHome = true;
+        public int devourHomeFromNight = 10;
+        public double devourHomeChance = 0.2;
+        public int devourHomeWarnSeconds = 420;
+        public int stationSpareCost = 25;
         /**
          * The name of a zone across the screen when you walk into it, and of a structure when you step into it. On the
          * server false stops them for everybody; on a player's own computer false hides them for that player.

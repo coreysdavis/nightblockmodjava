@@ -36,7 +36,7 @@ final class OneBlock {
             // Up to 0.5.0 a bedrock foot sat under the block. The block now refills at once instead.
             level.setBlockAndUpdate(gs.origin.below(), Blocks.AIR.defaultBlockState());
         }
-        if (level.getBlockState(gs.origin).isAir()) {
+        if (level.getBlockState(gs.origin).isAir() && !Devour.homeGone(level, gs)) {
             placeNext(level, gs);
             liftOut(level, gs.origin);
         }

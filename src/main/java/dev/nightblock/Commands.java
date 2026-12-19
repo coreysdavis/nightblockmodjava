@@ -253,8 +253,10 @@ final class Commands {
                                 .executes(c -> say(c, Workshop.revert(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "name"))))))
                         .then(literal("leave").executes(c -> say(c, Workshop.leave(c.getSource().getPlayerOrException())))))
                 .then(literal("devour").requires(s -> s.hasPermission(2))
-                        .executes(c -> devourCmd(c, 0))
-                        .then(argument("seconds", IntegerArgumentType.integer(1, 3600)).executes(c -> devourCmd(c, IntegerArgumentType.getInteger(c, "seconds")))))
+                        .executes(c -> devourCmd(c, 0, false))
+                        .then(literal("home").executes(c -> devourCmd(c, 0, true))
+                                .then(argument("seconds", IntegerArgumentType.integer(1, 3600)).executes(c -> devourCmd(c, IntegerArgumentType.getInteger(c, "seconds"), true))))
+                        .then(argument("seconds", IntegerArgumentType.integer(1, 3600)).executes(c -> devourCmd(c, IntegerArgumentType.getInteger(c, "seconds"), false))))
                 .then(literal("coil").requires(s -> s.hasPermission(2))
                         .executes(c -> say(c, COIL[Game.sighting(c.getSource().getServer(), -1, -1)]))
                         .then(coil("arches", 0)).then(coil("below", 1)).then(coil("head", 2)))
@@ -266,11 +268,11 @@ final class Commands {
     }
 
     /** /nb devour [seconds]: the Coil marks something now (or, already marked, bites sooner). */
-    private static int devourCmd(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, int seconds) {
+    private static int devourCmd(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, int seconds, boolean home) {
         ServerLevel level = c.getSource().getServer().overworld();
         GameState gs = GameState.get(level);
         if (!gs.initialized) return say(c, "No run yet.");
-        return say(c, Devour.force(level, gs, seconds));
+        return say(c, Devour.force(level, gs, seconds, home));
     }
 
     /** /nb coil <which> [compass bearing, as F3 shows it: 0 south, 90 west, 180 north, 270 east] */
@@ -326,6 +328,7 @@ final class Commands {
                         case "assist" -> Menus.assistList(p);
                         case "roster" -> Menus.roster(p, 0);
                         case "defences" -> Menus.defences(p);
+                        case "spares" -> Menus.spares(p);
                         case "crate" -> Menus.mysteryCrate(p, p.blockPosition());
                         default -> Menus.main(p);
                     }

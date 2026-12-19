@@ -39,8 +39,13 @@ import java.util.UUID;
  *
  * Players swallowed are downed (no revive marker they could reach); swallowed during a night, they lose what they
  * carry. Islands eaten come back to be dealt again after devourReturnNights; source blocks eaten grow back in their
- * old spot after devourSourceReturnTicks (a full day). The home island, Star Isle, structures and locked gates are
- * never eaten. When the map has no room left for a piece the game needs, the next dawn's feeding is a sure thing.
+ * old spot after devourSourceReturnTicks (a full day). Star Isle, structures and locked gates are never eaten. When
+ * the map has no room left for a piece the game needs, the next dawn's feeding is a sure thing.
+ *
+ * 0.45.1: it eats at most devourGrowthShare of what drifted in since it last fed, so the map keeps growing. Home can be
+ * eaten (later in a run, now and then, with a long countdown): the home block grows back a day later, and until then
+ * "home" for getting up and falling off is Star Isle. Workbenches it swallows (Arsenal Bench, Relic Shrine...) it spits
+ * out again onto Star Isle. A source block that grew back where it fed goes when a new piece drifts into that spot.
  */
 final class Devour extends SavedData {
     private static final String ID = "nightblock_devour";
@@ -58,6 +63,13 @@ final class Devour extends SavedData {
     final Map<String, Integer> eaten = new HashMap<>();
     /** Source blocks eaten: where, and the game time they grow back. */
     final List<long[]> sourcesBack = new ArrayList<>();
+    /** How many map pieces there were just after it last fed: it eats only from what has come since. */
+    int tilesAfter = -1;
+    /** Home was eaten: the game time the home block grows back (-1: home is there). */
+    long homeBackAt = -1;
+    /** Source blocks that grew back where it fed, still floating there: a new piece in that spot takes them away. */
+    final List<Long> drift = new ArrayList<>();
+    private final List<net.minecraft.world.item.ItemStack> spat = new ArrayList<>();
     // transient: the bite in progress
     private List<AABB> boxes = List.of();
     private List<long[]> eatingLayers = new ArrayList<>();
@@ -80,6 +92,9 @@ final class Devour extends SavedData {
         for (String k : e.getAllKeys()) d.eaten.put(k, e.getInt(k));
         long[] s = t.getLongArray("sourcesBack");
         for (int i = 0; i + 1 < s.length; i += 2) d.sourcesBack.add(new long[]{s[i], s[i + 1]});
+        d.tilesAfter = t.contains("tilesAfter") ? t.getInt("tilesAfter") : -1;
+        d.homeBackAt = t.contains("homeBackAt") ? t.getLong("homeBackAt") : -1;
+        for (long x : t.getLongArray("drift")) d.drift.add(x);
         return d;
     }
 
@@ -103,6 +118,9 @@ final class Devour extends SavedData {
             s[2 * i + 1] = sourcesBack.get(i)[1];
         }
         t.putLongArray("sourcesBack", s);
+        t.putInt("tilesAfter", tilesAfter);
+        t.putLong("homeBackAt", homeBackAt);
+        t.putLongArray("drift", drift.stream().mapToLong(Long::longValue).toArray());
         return t;
     }
 
@@ -117,6 +135,9 @@ final class Devour extends SavedData {
             d.needed = false;
             d.eaten.clear();
             d.sourcesBack.clear();
+            d.tilesAfter = -1;
+            d.homeBackAt = -1;
+            d.drift.clear();
             d.boxes = List.of();
             d.eatingLayers.clear();
             d.setDirty();
@@ -147,6 +168,72 @@ final class Devour extends SavedData {
     @Nullable
     private static Devour current;
 
+    /** Home was eaten and its block has not grown back yet. */
+    static boolean homeGone(ServerLevel level, GameState gs) {
+        return gs.initialized && of(level, gs).homeBackAt >= 0;
+    }
+
+    /** Where "home" is while home is gone: Star Isle's top, or else the top of the nearest piece of the map. */
+    static BlockPos refuge(ServerLevel level, GameState gs) {
+        List<BlockPos> tries = new ArrayList<>();
+        for (GameState.Island i : gs.islands) if (i.name.toLowerCase(java.util.Locale.ROOT).contains("star isle")) tries.add(i.center);
+        List<Tile> near = new ArrayList<>(gs.tiles);
+        near.removeIf(t -> t.cx == 0 && t.cz == 0 && t.level == 0);
+        near.sort((a, b) -> Integer.compare(Math.abs(a.cx) + Math.abs(a.cz) + Math.abs(a.level), Math.abs(b.cx) + Math.abs(b.cz) + Math.abs(b.level)));
+        for (Tile t : near) tries.add(Grid.centre(gs, t.cx, t.cz, t.level));
+        for (BlockPos c : tries) {
+            for (int[] o : new int[][]{{0, 0}, {2, 0}, {-2, 0}, {0, 2}, {0, -2}, {3, 3}, {-3, -3}}) {
+                BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(c.getX() + o[0], c.getY() + 14, c.getZ() + o[1]);
+                for (int k = 0; k < 30; k++, m.move(0, -1, 0)) {
+                    if (!level.isLoaded(m)) break;
+                    if (!level.getBlockState(m).getCollisionShape(level, m).isEmpty()
+                            && level.getBlockState(m.above()).getCollisionShape(level, m.above()).isEmpty()
+                            && level.getBlockState(m.above(2)).getCollisionShape(level, m.above(2)).isEmpty()) return m.above().immutable();
+                }
+            }
+        }
+        // Nothing anywhere: a little glass floor where home was.
+        BlockPos o = gs.origin;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+            if (level.getBlockState(o.offset(dx, 0, dz)).isAir()) level.setBlock(o.offset(dx, 0, dz), Blocks.GLASS.defaultBlockState(), 3);
+        return o.above();
+    }
+
+    /**
+     * A new piece is coming into this spot: source blocks that grew back here after a feeding, and those still to,
+     * go (0.45.1). r: how far out from c, across.
+     */
+    static void purgeNear(ServerLevel level, GameState gs, BlockPos c, int r) {
+        Devour d = current;
+        if (d == null || d.run != gs.run) return;
+        boolean any = d.sourcesBack.removeIf(sb -> near(BlockPos.of(sb[0]), c, r));
+        for (int i = d.drift.size() - 1; i >= 0; i--) {
+            BlockPos p = BlockPos.of(d.drift.get(i));
+            if (!near(p, c, r)) continue;
+            d.drift.remove(i);
+            any = true;
+            gs.sources.remove(Long.valueOf(p.asLong()));
+            level.setBlock(p, AIR, 3);
+            if (level.getBlockState(p.below()).is(Blocks.STONE_BRICKS)) level.setBlock(p.below(), AIR, 3);
+            for (Entity e : level.getEntities((Entity) null, new AABB(p).inflate(1.5, 2.5, 1.5), e -> e.getTags().contains(Structures.LABEL_TAG))) e.discard();
+            gs.setDirty();
+        }
+        if (any) d.setDirty();
+    }
+
+    private static boolean near(BlockPos p, BlockPos c, int r) {
+        return Math.abs(p.getX() - c.getX()) <= r && Math.abs(p.getZ() - c.getZ()) <= r;
+    }
+
+    /** How many pieces it may eat now: a share of what has drifted in since it last fed. */
+    private static int budget(GameState gs, Devour d) {
+        if (d.tilesAfter < 0) {
+            d.tilesAfter = 0;
+            d.setDirty();
+        }
+        return (int) Math.floor(Math.max(0, gs.tiles.size() - d.tilesAfter) * Mth.clamp(NbConfig.settings.devourGrowthShare, 0, 1));
+    }
+
     /** At dawn: perhaps it means to feed today. */
     static void dawn(ServerLevel level, GameState gs) {
         NbConfig.Settings s = NbConfig.settings;
@@ -154,7 +241,7 @@ final class Devour extends SavedData {
         current = d;
         if (!s.devour || !gs.grid || d.markAt >= 0 || !d.marked.isEmpty()) return;
         boolean due = d.needed || gs.round >= s.devourFromNight && gs.round - d.lastRound >= s.devourEveryNights && RNG.nextDouble() < s.devourChance;
-        if (!due) return;
+        if (!due || !d.needed && budget(gs, d) < 1) return;
         // Some time into the day, so nobody wakes into a countdown.
         d.markAt = level.getGameTime() + 600 + RNG.nextInt(Math.max(1, s.devourMarkWithinTicks));
         d.setDirty();
@@ -167,6 +254,12 @@ final class Devour extends SavedData {
         Devour d = of(level, gs);
         current = d;
         long now = level.getGameTime();
+        if (d.homeBackAt >= 0 && now >= d.homeBackAt && level.isLoaded(gs.origin)) {
+            // The home block grows back where it always was (OneBlock puts it there now that it may).
+            d.homeBackAt = -1;
+            d.setDirty();
+            Game.broadcast(level, "The block at home has grown back, alone in the sky where home was. Build out from it again.", ChatFormatting.GREEN);
+        }
         // Source blocks it ate grow back where they were, a day later.
         if (now % 20 == 0 && !d.sourcesBack.isEmpty()) {
             for (int i = d.sourcesBack.size() - 1; i >= 0; i--) {
@@ -175,7 +268,10 @@ final class Devour extends SavedData {
                 BlockPos p = BlockPos.of(sb[0]);
                 if (!level.isLoaded(p)) continue;
                 d.sourcesBack.remove(i);
-                if (!gs.sources.contains(sb[0])) Structures.source(level, gs, p);
+                if (!gs.sources.contains(sb[0])) {
+                    Structures.source(level, gs, p);
+                    d.drift.add(sb[0]);
+                }
                 Game.broadcast(level, "A source block has grown back where the Coil fed.", ChatFormatting.GREEN);
                 d.setDirty();
             }
@@ -215,31 +311,52 @@ final class Devour extends SavedData {
         return out;
     }
 
+    static boolean isHome(Tile t) {
+        return t.cx == 0 && t.cz == 0 && t.level == 0;
+    }
+
     static boolean edible(GameState gs, Tile t) {
-        if (t.cx == 0 && t.cz == 0 && t.level == 0) return false;          // home
+        if (isHome(t)) return false;                                         // home: only on its own (see mark)
         switch (t.kind) {
             case "hall", "elbow", "tee", "cross", "stairs", "room" -> {}
             default -> { return false; }                                    // home, structures and their grounds
         }
         if (t.gate >= 0 && !t.opened) return false;                          // a locked gate keeps a zone's way in
-        if (t.island != null && t.island.toLowerCase(java.util.Locale.ROOT).contains("star isle")) return false;
-        // Nothing next to home: the home island keeps a way off it.
-        return Math.abs(t.cx) + Math.abs(t.cz) > 1 || t.level != 0;
+        return t.island == null || !t.island.toLowerCase(java.util.Locale.ROOT).contains("star isle");
     }
 
     private static void mark(ServerLevel level, GameState gs, Devour d, long now) {
+        mark(level, gs, d, now, false, Integer.MAX_VALUE);
+    }
+
+    private static void mark(ServerLevel level, GameState gs, Devour d, long now, boolean forceHome, int cap) {
         NbConfig.Settings s = NbConfig.settings;
         d.markAt = -1;
+        int allowed = Math.min(cap, d.needed ? Math.max(1, s.devourMaxTiles) : budget(gs, d));
+        // Home, now and then, later in a run - on its own, and with a long countdown to carry things off it.
+        Tile home = null;
+        for (Tile t : gs.tiles) if (isHome(t)) home = t;
+        // Only where the countdown ends by day: nobody should have to carry their base off in the dark.
+        boolean daylight = level.getDayTime() % 24000L + Math.max(20, s.devourHomeWarnSeconds) * 20L + 600 < s.nightStartTime;
+        boolean homeOk = home != null && d.homeBackAt < 0 && gs.tiles.size() > 1 && allowed >= 1 && (forceHome || daylight && !gs.roundActive);
+        if (homeOk && (forceHome || s.devourHome && gs.round >= s.devourHomeFromNight && RNG.nextDouble() < s.devourHomeChance)) {
+            markHome(level, gs, d, now, home);
+            return;
+        }
+        if (forceHome) {
+            d.setDirty();
+            return;
+        }
         List<Tile> pool = new ArrayList<>();
         for (Tile t : gs.tiles) if (edible(gs, t)) pool.add(t);
-        if (pool.isEmpty()) {
+        if (pool.isEmpty() || allowed < 1) {
             d.setDirty();
             return;
         }
         // Rather far from home than near, and rather where nobody is standing.
         pool.sort((a, b) -> Integer.compare(Math.abs(b.cx) + Math.abs(b.cz), Math.abs(a.cx) + Math.abs(a.cz)));
         Tile start = pool.get(RNG.nextInt(Math.max(1, (pool.size() + 1) / 2)));
-        int want = 1 + RNG.nextInt(Math.max(1, s.devourMaxTiles));
+        int want = Math.min(allowed, 1 + RNG.nextInt(Math.max(1, s.devourMaxTiles)));
         List<Tile> pick = new ArrayList<>(List.of(start));
         for (int round = 0; round < 8 && pick.size() < want; round++) {
             for (Tile t : pool) {
@@ -266,8 +383,26 @@ final class Devour extends SavedData {
         level.playSound(null, c, SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 8.0F, 0.5F);
     }
 
+    private static void markHome(ServerLevel level, GameState gs, Devour d, long now, Tile home) {
+        NbConfig.Settings s = NbConfig.settings;
+        int secs = Math.max(20, s.devourHomeWarnSeconds);
+        d.marked.add(key(home));
+        d.biteAt = now + secs * 20L;
+        d.markedAt = now;
+        d.boxes = boxes(gs, List.of(home));
+        d.deepSent = d.warned30 = d.warned10 = false;
+        d.setDirty();
+        Game.broadcast(level, "The Coil has marked HOME! It is diving under the clouds. In " + secs / 60 + ":" + String.format("%02d", secs % 60)
+                + " it will swallow the home island whole - the block, your base, your chests and everything in them. "
+                + "Carry what you need over to another island. Workbenches it swallows it will spit out onto Star Isle; "
+                + "the home block grows back a day later.", ChatFormatting.DARK_RED);
+        Game.sighting(level.getServer(), 2, 0);
+        level.playSound(null, gs.origin, SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 8.0F, 0.5F);
+    }
+
     private static String names(GameState gs, List<Tile> tiles) {
         List<String> n = new ArrayList<>();
+        for (Tile t : tiles) if (isHome(t)) return "the home island";
         int roads = 0;
         for (Tile t : tiles) {
             if (t.kind.equals("room") && t.island != null && !t.island.isEmpty()) {
@@ -375,6 +510,8 @@ final class Devour extends SavedData {
             d.deepSent = true;
             Game.sighting(level.getServer(), 1, bearing(gs, c));
         }
+        if (left <= 1200 && left > 1180 && tiles.stream().anyMatch(Devour::isHome))
+            Game.broadcast(level, "One minute until the Coil takes the home island. Off it, with what you need!", ChatFormatting.RED);
         if (left <= 600 && !d.warned30) {
             d.warned30 = true;
             Game.broadcast(level, "The clouds under " + names(gs, tiles) + " are churning. 30 seconds.", ChatFormatting.RED);
@@ -410,6 +547,11 @@ final class Devour extends SavedData {
         if (t == SNAP) {
             level.playSound(null, c, SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.HOSTILE, 12.0F, 0.5F);
             level.playSound(null, c, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 8.0F, 0.6F);
+            // Home is gone from this moment: nobody gets up there, and its block does not grow back mid-bite.
+            if (tiles.stream().anyMatch(Devour::isHome)) {
+                d.homeBackAt = level.getGameTime() + Math.max(20, NbConfig.settings.devourSourceReturnTicks);
+                d.setDirty();
+            }
             swallow(level, gs, d);
             // The blocks go in layers over the next ticks, top down, so no one tick has to do it all.
             d.eatingLayers.clear();
@@ -420,7 +562,7 @@ final class Devour extends SavedData {
             int per = Math.max(1, d.eatingLayers.size() / 24 + 1);
             for (int i = 0; i < per && !d.eatingLayers.isEmpty(); i++) {
                 long[] layer = d.eatingLayers.remove(0);
-                eatLayer(level, d.boxes.get((int) layer[0]), (int) layer[1]);
+                eatLayer(level, d, d.boxes.get((int) layer[0]), (int) layer[1]);
             }
         }
         if (t >= GONE && d.eatingLayers.isEmpty()) finish(level, gs, d, tiles);
@@ -428,12 +570,17 @@ final class Devour extends SavedData {
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
-    private static void eatLayer(ServerLevel level, AABB b, int y) {
+    private static void eatLayer(ServerLevel level, Devour d, AABB b, int y) {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int x = (int) Math.floor(b.minX); x < (int) Math.ceil(b.maxX); x++) {
             for (int z = (int) Math.floor(b.minZ); z < (int) Math.ceil(b.maxZ); z++) {
                 p.set(x, y, z);
-                if (!level.isLoaded(p) || level.getBlockState(p).isAir()) continue;
+                if (!level.isLoaded(p)) continue;
+                BlockState st = level.getBlockState(p);
+                if (st.isAir()) continue;
+                // Workbenches it cannot stomach: they come back out (0.45.1).
+                if (st.getBlock() instanceof ModContent.StationBlock && st.getBlock() != ModContent.MARKET_STALL.get())
+                    d.spat.add(new net.minecraft.world.item.ItemStack(st.getBlock()));
                 level.removeBlockEntity(p);
                 level.setBlock(p, AIR, 2 | 16);
             }
@@ -474,11 +621,16 @@ final class Devour extends SavedData {
         String what = names(gs, tiles);
         // The map forgets the pieces; what stood on them is remembered so it can come back.
         int removedBefore = 0;
-        for (Tile t : tiles) {
+        boolean homeEaten = tiles.stream().anyMatch(Devour::isHome);
+        // Home keeps its place on the map (the block grows back there); everything else is forgotten.
+        List<Tile> gone = new ArrayList<>(tiles);
+        gone.removeIf(Devour::isHome);
+        for (Tile t : gone) {
             int idx = gs.tiles.indexOf(t);
             if (idx >= 0 && idx < gs.themed) removedBefore++;
         }
-        gs.tiles.removeAll(tiles);
+        gs.tiles.removeAll(gone);
+        if (homeEaten && d.homeBackAt < 0) d.homeBackAt = level.getGameTime() + Math.max(20, s.devourSourceReturnTicks);
         gs.themed = Math.max(0, gs.themed - removedBefore);
         for (int i = gs.islands.size() - 1; i >= 0; i--) {
             GameState.Island isl = gs.islands.get(i);
@@ -495,27 +647,49 @@ final class Devour extends SavedData {
             gs.sources.remove(i);
             d.sourcesBack.add(new long[]{p.asLong(), level.getGameTime() + Math.max(20, s.devourSourceReturnTicks)});
         }
+        d.drift.removeIf(x -> inside(d.boxes, BlockPos.of(x).getX() + 0.5, BlockPos.of(x).getY() + 0.5, BlockPos.of(x).getZ() + 0.5));
         gs.setDirty();
         d.lastRound = gs.round;
         d.needed = false;
+        d.tilesAfter = gs.tiles.size();
+        if (!d.spat.isEmpty()) {
+            BlockPos to = refuge(level, gs);
+            for (net.minecraft.world.item.ItemStack st : d.spat) {
+                net.minecraft.world.entity.item.ItemEntity it = new net.minecraft.world.entity.item.ItemEntity(level, to.getX() + 0.5, to.getY() + 0.5, to.getZ() + 0.5, st);
+                it.setUnlimitedLifetime();
+                level.addFreshEntity(it);
+            }
+            Game.broadcast(level, "It could not stomach " + (d.spat.size() == 1 ? d.spat.get(0).getHoverName().getString() : d.spat.size() + " workbenches")
+                    + ": it spat " + (d.spat.size() == 1 ? "it" : "them") + " out at " + to.getX() + ", " + to.getY() + ", " + to.getZ() + ".", ChatFormatting.GOLD);
+            d.spat.clear();
+        }
         clear(d);
-        Game.broadcast(level, "The Coil has devoured " + what + ". Where it stood there is only sky.", ChatFormatting.DARK_RED);
+        Game.broadcast(level, "The Coil has devoured " + what + ". Where it stood there is only sky."
+                + (homeEaten ? " Until the home block grows back, you get up on Star Isle." : ""), ChatFormatting.DARK_RED);
     }
 
     // ---------------------------------------------------------------- commands
 
     /** /nb devour: mark now, with a short countdown (seconds; 0: the setting's). */
     static String force(ServerLevel level, GameState gs, int seconds) {
+        return force(level, gs, seconds, false);
+    }
+
+    static String force(ServerLevel level, GameState gs, int seconds, boolean home) {
         Devour d = of(level, gs);
         if (!d.marked.isEmpty()) {
             d.biteAt = Math.min(d.biteAt, level.getGameTime() + Math.max(1, seconds) * 20L);
             d.setDirty();
             return "It is already coming: the bite is brought forward.";
         }
-        int keep = NbConfig.settings.devourWarnSeconds;
-        if (seconds > 0) NbConfig.settings.devourWarnSeconds = Math.max(20, seconds);
-        mark(level, gs, d, level.getGameTime());
+        int keep = NbConfig.settings.devourWarnSeconds, keepHome = NbConfig.settings.devourHomeWarnSeconds;
+        if (seconds > 0) NbConfig.settings.devourWarnSeconds = NbConfig.settings.devourHomeWarnSeconds = Math.max(20, seconds);
+        boolean need = d.needed;
+        d.needed = true;                       // the command ignores the share it may eat
+        mark(level, gs, d, level.getGameTime(), home, Integer.MAX_VALUE);
+        d.needed = need;
         NbConfig.settings.devourWarnSeconds = keep;
+        NbConfig.settings.devourHomeWarnSeconds = keepHome;
         return d.marked.isEmpty() ? "Nothing on the map it could eat." : "Marked " + d.marked + ".";
     }
 }

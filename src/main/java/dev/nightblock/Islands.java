@@ -275,6 +275,7 @@ final class Islands {
      * empty. The stepping stones lead from "from" (the end of the road it hangs off, or the home block).
      */
     static boolean spawnAt(ServerLevel level, GameState gs, IslandDef d, int index, BlockPos base, BlockPos from) {
+        Devour.purgeNear(level, gs, base, Grid.cell() / 2 + 4);
         Random rng = seeded(level, gs, d);
         int r = Math.max(2, Math.min(6, d.radius));
         IslandShape sh = IslandShape.make(d.shape, r, rng);
