@@ -297,6 +297,12 @@ public final class Keepers {
             "Emeralds spend the same here as anywhere.");
 
     public static class Keeper extends PathfinderMob implements VillagerDataHolder {
+        /** Its own sound names, so a player can give this creature alone their own sounds (see Voices). */
+        @Override
+        public void playSound(net.minecraft.sounds.SoundEvent s, float volume, float pitch) {
+            super.playSound(Voices.voice(this, s), volume, pitch);
+        }
+
         private static final EntityDataAccessor<VillagerData> DATA = SynchedEntityData.defineId(Keeper.class, EntityDataSerializers.VILLAGER_DATA);
         /** True: drawn as a villager, not as the Peddler (settings.json keeperLook). */
         static final EntityDataAccessor<Boolean> PLAIN = SynchedEntityData.defineId(Keeper.class, EntityDataSerializers.BOOLEAN);

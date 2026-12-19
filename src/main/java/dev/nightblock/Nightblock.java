@@ -32,6 +32,7 @@ public class Nightblock {
             Gloom.init();
             Colossus.init();
             Banner.init();
+            OwnAudio.init(bus);
             bus.addListener(ClientModels::layers);
             bus.addListener(ClientModels::renderers);
             bus.addListener(ClientModels::colours);

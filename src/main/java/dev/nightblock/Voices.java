@@ -1,0 +1,86 @@
+package dev.nightblock;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.Entity;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Each of Nightblock's creatures has its own sound names: a Brute groans as nightblock:brute.ambient, not as a plain
+ * zombie. By default each name just plays the vanilla sound it stands for (the creature sounds as before); a player can
+ * give any one of them their own recording by putting files in their sounds folder (see OwnAudio), and only that
+ * creature changes.
+ *
+ * Runs the same on the server and the client: both build the same table from the same registry, so a name the server
+ * sends is always one the client knows.
+ */
+public final class Voices {
+    private Voices() {}
+
+    /** Each creature, and the vanilla creature whose sounds it uses. */
+    static final Map<String, String> BASE = new LinkedHashMap<>();
+    /** Sounds a creature makes that are not its base creature's, and what to call them. */
+    private static final Map<String, Map<String, String>> EXTRA = new HashMap<>();
+
+    static {
+        for (String z : List.of("bomber", "rotgut", "wailer", "brute", "gravecaller", "risen", "juggernaut", "reaper_king")) BASE.put(z, "zombie");
+        BASE.put("night_hound", "wolf");
+        BASE.put("tamed_night_hound", "wolf");
+        BASE.put("leaper", "spider");
+        BASE.put("keeper", "villager");
+        BASE.put("sentry", "iron_golem");
+        BASE.put("stonewarden", "iron_golem");
+        BASE.put("frostwarden", "snow_golem");
+        EXTRA.put("sentry", Map.of("entity.firework_rocket.blast", "shoot", "block.dispenser.fail", "empty",
+                "item.armor.equip_chain", "refill", "block.smithing_table.use", "upgrade"));
+        EXTRA.put("stonewarden", Map.of("block.deepslate.break", "hurt"));
+        EXTRA.put("frostwarden", Map.of("block.amethyst_block.hit", "hurt", "block.glass.break", "death",
+                "block.powder_snow.step", "step"));
+    }
+
+    private static final Map<String, Map<ResourceLocation, String>> TABLES = new HashMap<>();
+    private static final Map<ResourceLocation, SoundEvent> EVENTS = new HashMap<>();
+
+    /** For one creature: the vanilla sound it would make, and the action name it gets instead ("ambient", "hurt"...). */
+    static synchronized Map<ResourceLocation, String> table(String kind) {
+        Map<ResourceLocation, String> t = TABLES.get(kind);
+        if (t != null) return t;
+        t = new LinkedHashMap<>();
+        String base = BASE.get(kind);
+        if (base != null) {
+            String prefix = "entity." + base + ".";
+            for (ResourceLocation id : ForgeRegistries.SOUND_EVENTS.getKeys()) {
+                if (id.getNamespace().equals("minecraft") && id.getPath().startsWith(prefix)) t.put(id, id.getPath().substring(prefix.length()));
+            }
+            for (Map.Entry<String, String> x : EXTRA.getOrDefault(kind, Map.of()).entrySet()) t.put(new ResourceLocation("minecraft", x.getKey()), x.getValue());
+        }
+        // Sorted, so the list in the naming file reads well; the same on both sides.
+        Map<ResourceLocation, String> sorted = new LinkedHashMap<>();
+        t.entrySet().stream().sorted(Map.Entry.comparingByValue()).forEach(e -> sorted.put(e.getKey(), e.getValue()));
+        TABLES.put(kind, sorted);
+        return sorted;
+    }
+
+    /** The name a creature's sound plays under: nightblock:brute.ambient. */
+    static ResourceLocation id(String kind, String action) {
+        return new ResourceLocation(Nightblock.MODID, kind + "." + action);
+    }
+
+    /** The sound this creature should make instead of s: its own name for it, or s itself when it has none. */
+    public static SoundEvent voice(Entity e, SoundEvent s) {
+        if (s == null || e == null) return s;
+        ResourceLocation type = ForgeRegistries.ENTITY_TYPES.getKey(e.getType());
+        if (type == null || !type.getNamespace().equals(Nightblock.MODID) || !BASE.containsKey(type.getPath())) return s;
+        String action = table(type.getPath()).get(s.getLocation());
+        if (action == null) return s;
+        ResourceLocation id = id(type.getPath(), action);
+        synchronized (EVENTS) {
+            return EVENTS.computeIfAbsent(id, SoundEvent::createVariableRangeEvent);
+        }
+    }
+}

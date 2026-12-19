@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.42.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.42.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.43.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.43.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -1217,8 +1217,8 @@ the call is silent. With a shader pack installed (Oculus and the like) it may no
 shader in the mod pack, draws it.
 
 The two pieces are `music_day` ("Lantern Waltz") and `music_night` ("They Are Coming"), written note by note in
-`tools/make_music.py` and played by a few synthesised instruments - nothing recorded or borrowed. To use your own
-music instead, replace `assets/nightblock/sounds/music_day.ogg` / `music_night.ogg` (Ogg Vorbis, any length) and
+`tools/make_music.py` and played by a few synthesised instruments - nothing recorded or borrowed. The easy way to
+use your own music is the [drop-in folders](#your-own-music-and-sound-effects-0430). Otherwise replace `assets/nightblock/sounds/music_day.ogg` / `music_night.ogg` (Ogg Vorbis, any length) and
 rebuild, or put them in a resource pack at the same path, or point the names at any other sound:
 `"sounds": { "music_night": "minecraft:music_disc.pigstep" }`. Day music plays through and then leaves a minute or
 so of quiet; night music loops until the night is won.
@@ -1232,6 +1232,33 @@ The mod's own sound effects (made by `tools/make_sounds.py` from sine waves and 
 
 Custom music and sounds: `nightStartSound`, `nightClearSound` and `gameOverSound` take any sound id,
 including ones that only exist in a resource pack.
+
+### Your own music and sound effects (0.43.0)
+
+Nightblock ships no recorded music or sounds of anyone else's. Instead each player can drop their own into two folders
+in their game folder (the one with `mods/` in it), and hear those in place of the game's:
+
+- `nightblock/music/` - folders `day/`, `night/`, `boss/` (a boss or pack night; empty means the night music) and
+  `menu/` (the title screen).
+- `nightblock/sounds/` - a folder for each of Nightblock's own sounds (`night_bell/`, `box_open/`, `revive/`...), a
+  folder for each creature with one for each thing it does (`brute/ambient/`, `brute/hurt/`, `leaper/step/`,
+  `sentry/shoot/`, `sentry/empty/`...), and `minecraft/<sound id>/` for any of the game's own sounds.
+
+The folders are made the first time the game starts, each with a **`NAMING.md`** listing every name there is and what it
+is for. Each creature has its own names, so giving the Brute a new groan leaves the other monsters as they were.
+
+- Only `.ogg` (Ogg Vorbis) files play. Anything else is skipped, and the game says which files in chat when you join.
+  Audacity (free) converts: File > Export Audio > Ogg Vorbis.
+- File names do not matter. Several files in one folder: one is picked at random each time (for music, one piece
+  after another).
+- Sounds in the world should be mono, or you cannot hear where they come from (the game warns about stereo ones).
+- Restart, or press F3+T in game, to hear changes. Empty a folder to get the game's sound back.
+- It is all on your own computer: nothing is sent to the server or to friends, who hear their own files (or the game's).
+  A dedicated server needs nothing.
+
+Under the hood the folders become a resource pack the game always has on ("Your own sounds and music" in the resource
+pack list), so the volume sliders and subtitles work as usual. Timeless and Classics Zero's gun sounds come from its gun
+packs, not from here.
 
 Player progress is in `<game folder>/nightblock/profiles/<uuid>.json` - the host's `.minecraft` folder for
 singleplayer and LAN, the server folder for a dedicated server.

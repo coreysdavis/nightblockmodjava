@@ -142,6 +142,12 @@ public final class ModMobs {
 
     /** A zombie that keeps its hands empty, ignores daylight and water, and can wear plates that the client draws. */
     public static class SpecialZombie extends Zombie {
+        /** Its own sound names, so a player can give this creature alone their own sounds (see Voices). */
+        @Override
+        public void playSound(net.minecraft.sounds.SoundEvent s, float volume, float pitch) {
+            super.playSound(Voices.voice(this, s), volume, pitch);
+        }
+
         private static final EntityDataAccessor<Boolean> PLATED = SynchedEntityData.defineId(SpecialZombie.class, EntityDataSerializers.BOOLEAN);
 
         public SpecialZombie(EntityType<? extends Zombie> type, Level level) {
@@ -211,6 +217,12 @@ public final class ModMobs {
      * NightBone), and then it becomes a TamedHound.
      */
     public static class NightHound extends Wolf implements Enemy {
+        /** Its own sound names, so a player can give this creature alone their own sounds (see Voices). */
+        @Override
+        public void playSound(net.minecraft.sounds.SoundEvent s, float volume, float pitch) {
+            super.playSound(Voices.voice(this, s), volume, pitch);
+        }
+
         public NightHound(EntityType<? extends Wolf> type, Level level) {
             super(type, level);
         }
@@ -249,6 +261,12 @@ public final class ModMobs {
 
     /** A spider that never arrives with a rider. */
     public static class Leaper extends Spider {
+        /** Its own sound names, so a player can give this creature alone their own sounds (see Voices). */
+        @Override
+        public void playSound(net.minecraft.sounds.SoundEvent s, float volume, float pitch) {
+            super.playSound(Voices.voice(this, s), volume, pitch);
+        }
+
         public Leaper(EntityType<? extends Spider> type, Level level) {
             super(type, level);
         }
@@ -280,6 +298,12 @@ public final class ModMobs {
         static final String DRAWN_UNTIL = "NbSentryDrawnUntil";
         static final String[] UPGRADES = {"range", "rate", "frost", "drum"};
         static final String[] UPGRADE_NAMES = {"Long Barrel", "Quick Feed", "Frost Rounds", "Bigger Drum"};
+
+        /** Its own sound names, so a player can give this creature alone their own sounds (see Voices). */
+        @Override
+        public void playSound(net.minecraft.sounds.SoundEvent s, float volume, float pitch) {
+            super.playSound(Voices.voice(this, s), volume, pitch);
+        }
 
         @Nullable
         private UUID owner;
@@ -421,7 +445,7 @@ public final class ModMobs {
             }
             Vec3 muzzle = from.add(step.normalize().scale(0.7));
             level.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 2, 0.05, 0.05, 0.05, 0.01);
-            level.playSound(null, getX(), getY(), getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, 0.6F, 1.5F);
+            level.playSound(null, getX(), getY(), getZ(), Voices.voice(this, SoundEvents.FIREWORK_ROCKET_BLAST), SoundSource.NEUTRAL, 0.6F, 1.5F);
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_STEP, SoundSource.NEUTRAL, 0.35F, 1.8F);
             if (tickCount % Math.max(1, s.sentryDrawTicks) < cooldown + 1) draw(level);
         }
@@ -455,7 +479,7 @@ public final class ModMobs {
 
         private void outOfAmmo(ServerLevel level) {
             if (++dryClick % 30 == 1) {
-                level.playSound(null, getX(), getY(), getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.NEUTRAL, 0.8F, 1.2F);
+                level.playSound(null, getX(), getY(), getZ(), Voices.voice(this, SoundEvents.DISPENSER_FAIL), SoundSource.NEUTRAL, 0.8F, 1.2F);
                 level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 1.4, getZ(), 4, 0.15, 0.1, 0.15, 0.01);
             }
             if (!warnedEmpty) {
@@ -489,7 +513,7 @@ public final class ModMobs {
                 return false;
             }
             setAmmo(maxAmmo());
-            level().playSound(null, getX(), getY(), getZ(), SoundEvents.ARMOR_EQUIP_CHAIN, SoundSource.NEUTRAL, 1.0F, 0.8F);
+            level().playSound(null, getX(), getY(), getZ(), Voices.voice(this, SoundEvents.ARMOR_EQUIP_CHAIN), SoundSource.NEUTRAL, 1.0F, 0.8F);
             p.displayClientMessage(Component.literal("Refilled: " + maxAmmo() + " shots, " + cost + " emeralds.").withStyle(ChatFormatting.GREEN), true);
             return true;
         }
@@ -505,7 +529,7 @@ public final class ModMobs {
                 return false;
             }
             setHealth(getMaxHealth());
-            level().playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.NEUTRAL, 1.0F, 1.2F);
+            level().playSound(null, getX(), getY(), getZ(), Voices.voice(this, SoundEvents.IRON_GOLEM_REPAIR), SoundSource.NEUTRAL, 1.0F, 1.2F);
             return true;
         }
 
@@ -525,7 +549,7 @@ public final class ModMobs {
             levels[i]++;
             if (i == 3) a += maxAmmo() - before;   // the bigger drum comes loaded
             setAmmo(a);
-            level().playSound(null, getX(), getY(), getZ(), SoundEvents.SMITHING_TABLE_USE, SoundSource.NEUTRAL, 1.0F, 1.0F);
+            level().playSound(null, getX(), getY(), getZ(), Voices.voice(this, SoundEvents.SMITHING_TABLE_USE), SoundSource.NEUTRAL, 1.0F, 1.0F);
             return true;
         }
 
@@ -536,7 +560,7 @@ public final class ModMobs {
             ItemStack held = player.getMainHandItem();
             if (player.isShiftKeyDown()) {
                 ItemHandlerHelper.giveItemToPlayer(player, packed());
-                level().playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.NEUTRAL, 0.8F, 1.4F);
+                level().playSound(null, getX(), getY(), getZ(), Voices.voice(this, SoundEvents.IRON_GOLEM_REPAIR), SoundSource.NEUTRAL, 0.8F, 1.4F);
                 discard();
             } else if (held.is(net.minecraft.world.item.Items.IRON_INGOT)) {
                 if (getHealth() >= getMaxHealth()) {
@@ -544,7 +568,7 @@ public final class ModMobs {
                 } else {
                     heal((float) NbConfig.settings.sentryRepairPerIngot);
                     if (!p.isCreative()) held.shrink(1);
-                    level().playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.NEUTRAL, 1.0F, 1.2F);
+                    level().playSound(null, getX(), getY(), getZ(), Voices.voice(this, SoundEvents.IRON_GOLEM_REPAIR), SoundSource.NEUTRAL, 1.0F, 1.2F);
                     label();
                 }
             } else if (held.is(net.minecraft.world.item.Items.EMERALD) || held.is(net.minecraft.world.item.Items.EMERALD_BLOCK)) {

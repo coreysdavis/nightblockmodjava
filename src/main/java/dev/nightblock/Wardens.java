@@ -114,6 +114,12 @@ public final class Wardens {
 
     /** What the two have in common: a spot to keep, a player to follow, no harm from the team, slow healing. */
     public abstract static class Warden extends AbstractGolem {
+        /** Its own sound names, so a player can give this creature alone their own sounds (see Voices). */
+        @Override
+        public void playSound(net.minecraft.sounds.SoundEvent s, float volume, float pitch) {
+            super.playSound(Voices.voice(this, s), volume, pitch);
+        }
+
         @Nullable
         private BlockPos post;
         @Nullable

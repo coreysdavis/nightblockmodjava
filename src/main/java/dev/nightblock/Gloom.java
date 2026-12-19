@@ -94,7 +94,7 @@ public final class Gloom {
 
     static String debugState() {
         return "mood=" + phase + " dark=" + String.format(java.util.Locale.ROOT, "%.2f", dark) + " music=" + (playing == null ? "none" : playing)
-                + " musicVolume=" + (track == null ? "0" : String.format(java.util.Locale.ROOT, "%.2f", track.level())) + " eyes=" + eyes.size()
+                + " musicVolume=" + (track == null ? "0" : String.format(java.util.Locale.ROOT, "%.2f", track.level())) + " musicFile=" + (track == null || track.getSound() == null ? "none" : track.getSound().getLocation().getPath()) + " eyes=" + eyes.size()
                 + (eyes.isEmpty() ? "" : " eye0=" + String.format(java.util.Locale.ROOT, "%.1f,%.1f,%.1f", eyes.get(0).at.x, eyes.get(0).at.y, eyes.get(0).at.z));
     }
 
@@ -345,7 +345,8 @@ public final class Gloom {
     private static void music(Minecraft mc) {
         NbConfig.Settings s = NbConfig.settings;
         float vol = (float) Mth.clamp(s.musicVolume, 0.0, 1.0);
-        String want = !s.soundtrack || vol <= 0 || phase < 0 || mc.level == null ? null : phase == 0 ? "music_day" : "music_night";
+        String want = !s.soundtrack || vol <= 0 || phase < 0 || mc.level == null ? null : phase == 0 ? "music_day"
+                : phase == 2 && OwnAudio.has("music_boss") ? "music_boss" : "music_night";
         if (want == null ? playing != null : !want.equals(playing)) {
             if (track != null) track.fadeOut();
             track = null;
@@ -372,7 +373,8 @@ public final class Gloom {
             return;
         }
         mc.getMusicManager().stopPlaying();
-        track = new Track(se, want.equals("music_night"), vol);
+        // At night one piece loops, unless the player has given several: then one follows another.
+        track = new Track(se, !want.equals("music_day") && !OwnAudio.has(want), vol);
         mc.getSoundManager().play(track);
         rest = 40;
     }

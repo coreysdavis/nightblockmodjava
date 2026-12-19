@@ -124,6 +124,12 @@ public final class NightBone {
      * and players cannot hurt it. It never breeds.
      */
     public static class TamedHound extends Wolf {
+        /** Its own sound names, so a player can give this creature alone their own sounds (see Voices). */
+        @Override
+        public void playSound(net.minecraft.sounds.SoundEvent s, float volume, float pitch) {
+            super.playSound(Voices.voice(this, s), volume, pitch);
+        }
+
         public TamedHound(EntityType<? extends Wolf> type, Level level) {
             super(type, level);
             setPersistenceRequired();
