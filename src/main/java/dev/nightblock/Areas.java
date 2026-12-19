@@ -152,6 +152,12 @@ public final class Areas extends SavedData {
         all.setDirty();
     }
 
+    /** One run area gone (0.45.0: the Coil ate its island). */
+    static void removeRun(MinecraftServer server, String name) {
+        Areas all = get(server);
+        if (all.list.removeIf(x -> x.run && x.name.equalsIgnoreCase(name))) all.setDirty();
+    }
+
     /** A new run begins somewhere else: the last run's booths need no guarding. Areas an op marked stay. */
     static void clearRun(MinecraftServer server) {
         Areas all = get(server);

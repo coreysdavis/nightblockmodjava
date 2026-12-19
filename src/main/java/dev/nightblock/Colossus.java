@@ -67,6 +67,8 @@ public final class Colossus {
         age = 0;
         sign = r.nextBoolean() ? 1 : -1;
         size = 0.9F + r.nextFloat() * 0.25F;
+        stareFrom = 0.38F + r.nextFloat() * 0.12F;
+        stareTo = stareFrom + 0.22F + r.nextFloat() * 0.08F;
         flashAge = 1000;
         nextFlash = 70 + RNG.nextInt(60);
         SoundEvent se = Sfx.event("coil_call");
@@ -305,47 +307,174 @@ public final class Colossus {
         // It comes up out of the fog, holds, and goes back down.
         float up = Mth.clamp(Math.min(t / 420.0F, (life - t) / 420.0F), 0, 1);
         up = up * up * (3 - 2 * up);
-        float sway = 3.5F * Mth.sin(t * 0.011F), nod = 2.5F * Mth.sin(t * 0.007F + 1);
-        // The neck, then the skull and the snout turned down towards the islands: two curves, end to end. (degrees: round, up)
-        float[][] c = {{0, -26}, {11, 6}, {9, 36}, {-7, 45}, {-17, 49.5F}, {-26, 46}, {-30.5F, 35.5F}};
-        int n = 64;
+        // Partway through it turns its face to you and stares (0.45.0); then it looks away again.
+        float s0 = life * stareFrom, s1 = life * stareTo;
+        float stare = Mth.clamp(Math.min((t - s0) / 60.0F, (s1 - t) / 45.0F), 0, 1) * up;
+        stare = stare * stare * (3 - 2 * stare);
+        float still = 1 - stare;
+        float sway = 3.5F * Mth.sin(t * 0.011F) * still, nod = 2.5F * Mth.sin(t * 0.007F + 1) * still;
+        // The neck, rising and curling over towards the islands. (degrees: round, up)
+        float[] p0 = {0, -26}, p1 = {11, 6}, p2 = {9, 36}, p3 = {-7, 45};
+        int n = 48;
         float[] az = new float[n], el = new float[n], hw = new float[n], al = new float[n];
-        float eyeAz = 0, eyeEl = 0;
+        float hx = 0, hy = 0;
         for (int i = 0; i < n; i++) {
-            float u = i / (float) (n - 1) * 2;
-            int seg = u < 1 ? 0 : 1;
-            float w = seg == 0 ? u : u - 1, iw = 1 - w;
-            float[] p0 = c[seg * 3], p1 = c[seg * 3 + 1], p2 = c[seg * 3 + 2], p3 = c[seg * 3 + 3];
+            float w = i / (float) (n - 1), iw = 1 - w;
             float x = iw * iw * iw * p0[0] + 3 * iw * iw * w * p1[0] + 3 * iw * w * w * p2[0] + w * w * w * p3[0];
             float y = iw * iw * iw * p0[1] + 3 * iw * iw * w * p1[1] + 3 * iw * w * w * p2[1] + w * w * w * p3[1];
+            // Staring, the neck straightens up so the head hangs square in front of it.
+            x = Mth.lerp(stare * w * w, x, 3.0F);
             float high = Mth.clamp((y + 26) / 60.0F, 0, 1);
-            y = -26 + (y + 26) * (0.25F + 0.75F * up) + nod * high * (seg == 1 ? 1 + w : 1);
+            y = -26 + (y + 26) * (0.25F + 0.75F * up) + nod * high;
             x = x * size + sway * high * high;
             az[i] = az0 + sign * x * DEG;
             el[i] = y * DEG;
-            // Thick at the root, a narrow neck, the swell of the skull, the snout.
-            float thick = u < 1.0F ? Mth.lerp(u, 6.4F, 3.9F) : u < 1.35F ? Mth.lerp((u - 1) / 0.35F, 3.9F, 5.6F) : Mth.lerp((u - 1.35F) / 0.65F, 5.6F, 1.3F);
-            hw[i] = thick * size * DEG;
+            hw[i] = Mth.lerp(w, 6.4F, 3.6F) * size * DEG;
             al[i] = alpha * sink(el[i]);
-            if (i == (int) (n * 0.69F)) {
-                eyeAz = az[i];
-                eyeEl = el[i];
-            }
+            hx = x;
+            hy = y;
         }
-        // Fins down the back of the neck as far as the crown of the skull.
-        ribbon(n, az, el, hw, al, 3.4F, 1.0F, sign > 0, (int) (n * 0.66F));
+        // Fins down the back of the neck.
+        ribbon(n, az, el, hw, al, 3.4F, 1.0F, sign > 0, n - 4);
         // What it has behind it.
         arch(t, az0 + sign * 47 * size * DEG, -8, 17 * size, 4.6F * size, alpha * 0.85F, 0.04F);
         arch(t, az0 + sign * 83 * size * DEG, -7, 10.5F * size, 2.9F * size, alpha * 0.65F, 0.03F);
 
-        // And the eye, when it opens: for the middle of its stay.
-        float open = Mth.clamp(Math.min((t - life * 0.36F) / 90.0F, (life * 0.72F - t) / 60.0F), 0, 1) * up;
-        if (open <= 0.01F) return;
-        float lid = open * (0.75F + 0.25F * Mth.sin(t * 0.09F));
+        float ha = alpha * sink(hy * DEG);
+        float br = cr, bg = cg, bb2 = cb;
+        // Its jaw works as it moves: slow, never quite shut, now and then a wide gape.
+        float gape = 0.35F + 0.35F * (0.5F + 0.5F * Mth.sin(t * 0.021F)) + 0.3F * Math.max(0, Mth.sin(t * 0.0065F + 2.0F)) * 1.6F;
+        float jaw = Mth.lerp(stare, Mth.clamp(gape, 0, 1) * 26.0F, 7.0F + 4.0F * Mth.sin(t * 0.05F));
+        if (still > 0.01F) profile(hx, hy, jaw, ha * still, dark, br, bg, bb2);
+        if (stare > 0.01F) face(hx, hy, jaw, ha * stare, dark, t, br, bg, bb2);
+
+        // The eyes when it is not staring: a dim pinprick now and then, for the middle of its stay.
+        float open = Mth.clamp(Math.min((t - life * 0.2F) / 90.0F, (life * 0.85F - t) / 60.0F), 0, 1) * up * still;
+        if (open > 0.01F) {
+            float[] e = local(hx, hy, 5.6F, 2.5F, 0);
+            eye(e[0], e[1], open * (0.55F + 0.45F * dark), 0.8F);
+        }
+    }
+
+    /** When, as shares of a head sighting, it turns to stare. Set from the seed, so everybody sees it at once. */
+    private static float stareFrom = 0.45F, stareTo = 0.7F;
+
+    /** Its head points down and away along its own line: local x forward (the snout), y up the skull. Degrees. */
+    private static float[] local(float hx, float hy, float lx, float ly, float pitch) {
+        float fx = -0.93F, fy = -0.37F;              // forward: back over the way it came, tipped down at the islands
+        float c = Mth.cos(pitch * DEG), sn = Mth.sin(pitch * DEG);
+        float rx = lx * c - ly * sn, ry = lx * sn + ly * c;
+        float x = hx + (rx * fx + ry * fy) * size, y = hy + (rx * fy - ry * fx) * size;
+        return new float[]{az0 + sign * x * DEG, y * DEG};
+    }
+
+    private static void fan(float[][] pts, float r, float g, float b, float a) {
+        if (a <= 0.004F) return;
+        float mx = 0, my = 0;
+        for (float[] q : pts) {
+            mx += q[0];
+            my += q[1];
+        }
+        mx /= pts.length;
+        my /= pts.length;
+        for (int i = 0; i < pts.length; i++) {
+            float[] q0 = pts[i], q1 = pts[(i + 1) % pts.length];
+            v(mx, my, r, g, b, a);
+            v(q0[0], q0[1], r, g, b, a);
+            v(q1[0], q1[1], r, g, b, a);
+        }
+    }
+
+    private static float[][] shape(float hx, float hy, float[][] loc, float pitch, float hingeX, float hingeY, float turn) {
+        float[][] out = new float[loc.length][];
+        float c = Mth.cos(turn * DEG), sn = Mth.sin(turn * DEG);
+        for (int i = 0; i < loc.length; i++) {
+            float lx = loc[i][0] - hingeX, ly = loc[i][1] - hingeY;
+            out[i] = local(hx, hy, hingeX + lx * c - ly * sn, hingeY + lx * sn + ly * c, pitch);
+        }
+        return out;
+    }
+
+    private static void eye(float az, float el, float a, float big) {
+        float sr = cr, sg = cg, sb = cb;
         cr = 1.0F;
-        cg = Mth.lerp(dark, 0.80F, 0.72F);
-        cb = Mth.lerp(dark, 0.42F, 0.28F);
-        glow(eyeAz, eyeEl + 0.6F * DEG * size, 3.4F * size * DEG, 2.2F * size * DEG * lid, 0.34F * lid * (0.5F + 0.5F * dark));
-        glow(eyeAz, eyeEl + 0.6F * DEG * size, 1.25F * size * DEG, 0.62F * size * DEG * lid, 0.95F * lid * (0.55F + 0.45F * dark));
+        cg = 1.0F;
+        cb = 0.97F;
+        glow(az, el, 1.5F * size * big * DEG, 1.1F * size * big * DEG, 0.25F * a);
+        glow(az, el, 0.5F * size * big * DEG, 0.4F * size * big * DEG, 1.0F * a);
+        cr = sr;
+        cg = sg;
+        cb = sb;
+    }
+
+    /** Side on: a long narrow skull with a pale bony face, a lower jaw hinged at the back, rows of needle teeth. */
+    private static void profile(float hx, float hy, float jaw, float a, float dark, float br, float bg, float bb2) {
+        if (a <= 0.004F) return;
+        // Bone: paler than the haze by day, a ghost of grey in the dark.
+        float pr = Mth.lerp(dark, Math.min(1, fog[0] * 1.35F + 0.12F), fog[0] + 0.16F);
+        float pg = Mth.lerp(dark, Math.min(1, fog[1] * 1.35F + 0.12F), fog[1] + 0.15F);
+        float pb = Mth.lerp(dark, Math.min(1, fog[2] * 1.32F + 0.12F), fog[2] + 0.18F);
+        float pitch = 6.0F;
+        // The throat, dark, behind the open jaw.
+        float[][] maw = {{1.5F, -0.6F}, {13.5F, -0.4F}, {13.0F, -0.9F}, {2.0F, -2.2F}};
+        fan(shape(hx, hy, maw, pitch, 0, 0, 0), br * 0.35F, bg * 0.3F, bb2 * 0.32F, a * Math.min(1, jaw / 8.0F));
+        // The skull: crown, brow, the long snout tapering to a point.
+        float[][] skull = {{-1.5F, 0.2F}, {0.5F, 3.6F}, {3.5F, 4.4F}, {6.5F, 3.5F}, {10.0F, 1.9F}, {14.6F, 0.4F},
+                {14.2F, -0.4F}, {8.0F, -0.7F}, {2.0F, -1.2F}, {-1.0F, -1.6F}};
+        fan(shape(hx, hy, skull, pitch, 0, 0, 0), br, bg, bb2, a);
+        float[][] mask = {{2.5F, 3.6F}, {6.3F, 3.0F}, {10.0F, 1.6F}, {14.4F, 0.3F}, {14.0F, -0.3F}, {8.0F, -0.5F}, {3.0F, -0.4F}, {1.6F, 1.6F}};
+        fan(shape(hx, hy, mask, pitch, 0, 0, 0), pr, pg, pb, a * 0.92F);
+        // The lower jaw, swinging open about its hinge.
+        float[][] lower = {{1.0F, -1.3F}, {8.0F, -0.9F}, {14.0F, -0.7F}, {13.2F, -1.6F}, {7.5F, -2.5F}, {2.0F, -2.9F}};
+        fan(shape(hx, hy, lower, pitch, 1.0F, -1.3F, -jaw), br * 0.92F, bg * 0.92F, bb2 * 0.92F, a);
+        float[][] chin = {{4.0F, -1.0F}, {13.6F, -0.75F}, {13.0F, -1.3F}, {6.0F, -1.9F}};
+        fan(shape(hx, hy, chin, pitch, 1.0F, -1.3F, -jaw), pr * 0.92F, pg * 0.92F, pb * 0.92F, a * 0.85F);
+        // Needle teeth: down from the upper jaw, up from the lower.
+        if (jaw > 2.0F) {
+            for (float x = 3.0F; x < 13.6F; x += 0.95F) {
+                float len = 0.75F + 0.35F * Mth.sin(x * 3.7F), wd = 0.22F, top = -0.55F - (x - 3) * 0.008F;
+                float[][] tooth = {{x - wd, top}, {x + wd, top}, {x + 0.1F, top - len}};
+                fan(shape(hx, hy, tooth, pitch, 0, 0, 0), pr, pg, pb, a);
+                float[][] fang = {{x - wd + 0.4F, -0.9F}, {x + wd + 0.4F, -0.9F}, {x + 0.3F, -0.9F + len * 0.9F}};
+                fan(shape(hx, hy, fang, pitch, 1.0F, -1.3F, -jaw), pr, pg, pb, a);
+            }
+        }
+    }
+
+    /** Face on, staring: the skull a narrow pale wedge hanging towards you, two white pinpricks, the jaw just parted. */
+    private static void face(float hx, float hy, float jaw, float a, float dark, float t, float br, float bg, float bb2) {
+        if (a <= 0.004F) return;
+        float pr = Mth.lerp(dark, Math.min(1, fog[0] * 1.35F + 0.12F), fog[0] + 0.16F);
+        float pg = Mth.lerp(dark, Math.min(1, fog[1] * 1.35F + 0.12F), fog[1] + 0.15F);
+        float pb = Mth.lerp(dark, Math.min(1, fog[2] * 1.32F + 0.12F), fog[2] + 0.18F);
+        float s = size, base = hy;
+        float x0 = az0 + sign * (hx) * DEG;
+        // In sky degrees, straight up and down: the crown at the top, the snout hanging towards you below.
+        float[][] skull = {{-5.2F, 1.0F}, {-4.0F, 4.6F}, {0, 5.8F}, {4.0F, 4.6F}, {5.2F, 1.0F}, {3.0F, -5.5F}, {1.4F, -11.0F}, {0, -12.4F}, {-1.4F, -11.0F}, {-3.0F, -5.5F}};
+        fan(sky(x0, base, skull, s), br, bg, bb2, a);
+        float[][] mask = {{-4.2F, 1.8F}, {-3.0F, 4.4F}, {0, 5.2F}, {3.0F, 4.4F}, {4.2F, 1.8F}, {2.4F, -5.2F}, {1.1F, -10.4F}, {0, -11.6F}, {-1.1F, -10.4F}, {-2.4F, -5.2F}};
+        fan(sky(x0, base, mask, s), pr, pg, pb, a * 0.94F);
+        // The mouth: a dark slit down the snout that opens wider as the jaw drops, needle teeth along both lips.
+        float m = 0.25F + jaw / 12.0F;
+        float[][] mouth = {{-1.6F * m, -6.5F}, {1.6F * m, -6.5F}, {0.9F * m, -11.2F}, {-0.9F * m, -11.2F}};
+        fan(sky(x0, base, mouth, s), br * 0.25F, bg * 0.2F, bb2 * 0.22F, a);
+        for (float y = -6.9F; y > -11.0F; y -= 0.75F) {
+            float w = 1.6F * m * (1 - (-6.5F - y) / 6.0F);
+            float[][] l = {{-w, y}, {-w, y - 0.45F}, {-w + 0.7F * m, y - 0.22F}};
+            float[][] r = {{w, y}, {w, y - 0.45F}, {w - 0.7F * m, y - 0.22F}};
+            fan(sky(x0, base, l, s), pr, pg, pb, a);
+            fan(sky(x0, base, r, s), pr, pg, pb, a);
+        }
+        // Two white pinpricks, wide apart near the crown, burning brighter the longer it looks.
+        float burn = a * (0.85F + 0.15F * Mth.sin(t * 0.13F)) * (0.6F + 0.4F * dark);
+        float[][] eyes = sky(x0, base, new float[][]{{-2.3F, 2.6F}, {2.3F, 2.6F}}, s);
+        eye(eyes[0][0], eyes[0][1], burn, 1.1F);
+        eye(eyes[1][0], eyes[1][1], burn, 1.1F);
+    }
+
+    private static float[][] sky(float x0, float base, float[][] loc, float s) {
+        float[][] out = new float[loc.length][];
+        for (int i = 0; i < loc.length; i++) out[i] = new float[]{x0 + loc[i][0] * s * DEG, (base + loc[i][1] * s) * DEG};
+        return out;
     }
 }

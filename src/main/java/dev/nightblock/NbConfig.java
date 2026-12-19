@@ -441,6 +441,24 @@ public final class NbConfig {
          */
         public boolean theCoil = true;
         /**
+         * The Coil feeds (0.45.0). From night devourFromNight, at a dawn at least devourEveryNights after the last
+         * feeding, with chance devourChance, it marks up to devourMaxTiles pieces of the map side by side (within
+         * devourMarkWithinTicks of morning) and eats them devourWarnSeconds later: every block, and whoever is still on
+         * them (downed; during a night, with what they carry). Islands eaten may be dealt again after devourReturnNights;
+         * source blocks grow back after devourSourceReturnTicks. devourWhenNoRoom: when the map is full, it feeds anyway.
+         * Never: the home island and its neighbours, Star Isle, structures, locked gates.
+         */
+        public boolean devour = true;
+        public int devourFromNight = 6;
+        public int devourEveryNights = 3;
+        public double devourChance = 0.5;
+        public int devourMaxTiles = 3;
+        public int devourWarnSeconds = 150;
+        public int devourMarkWithinTicks = 6000;
+        public int devourReturnNights = 2;
+        public int devourSourceReturnTicks = 24000;
+        public boolean devourWhenNoRoom = true;
+        /**
          * The name of a zone across the screen when you walk into it, and of a structure when you step into it. On the
          * server false stops them for everybody; on a player's own computer false hides them for that player.
          */

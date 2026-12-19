@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.44.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.44.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.45.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.45.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.44.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.45.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.44.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.45.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -1070,6 +1070,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb balloon` | op | send a supply balloon now |
 | `/nb box` | op | move the Mystery Box now, if nobody used it today (the dusk rule); says where it is |
 | `/nb coil [arches\|below\|head] [bearing]` | op | show the Coil now, far off (see Look and music) |
+| `/nb devour [seconds]` | op | the Coil marks a piece of the map now and eats it after that many seconds |
 | `/nb area rod` | op | the Surveyor's Rod, for marking a [protected area](#protected-areas) |
 | `/nb area mark <name>` | op | protect the box between the two corners you marked with the rod |
 | `/nb area box <from> <to> <name>` | op | protect a box by its corners, typed (`~` works) |
@@ -1205,7 +1206,9 @@ there it is, for a minute or so, before the fog takes it back:
   sliding along its back as it goes by, each loop further off than the last;
 - **passing below** - a length of it sliding under the islands, down in the void. Look over the edge;
 - **the head** (mostly at night) - a neck comes up out of the fog, as high as the sky goes, and a head turns down
-  towards the islands. For a while an eye is open.
+  towards the islands: a long narrow skull with a pale, bony face, a jaw full of needle teeth that works slowly as it
+  moves (0.45.0). Partway through, **it turns its face to you and stares** - the skull a pale wedge hanging towards
+  you, two white pinprick eyes - and then it looks away again.
 
 By day it is a darker shape in the haze. At night it is all but invisible - a shade paler than the dark - until
 silent sheet lightning goes off behind it and it stands there black against the flash. A long, low call comes with
@@ -1215,12 +1218,14 @@ it, from no direction in particular.
 
 ![The head, at night](docs/coil_head.png)
 
+![Its jaw, side on](docs/coil_jaw.png) ![Staring](docs/coil_stare.png)
+
 ![Lightning behind it](docs/coil_lightning.png)
 
 ![Passing below](docs/coil_below.png)
 
 It is painted on the sky, behind everything else, always in the same compass direction for everybody: it has no place
-in the world, so nobody can get any nearer to it, and it never does anything at all. It never comes closer. The server decides when and where,
+in the world, so nobody can get any nearer to it. It never comes closer - except when it feeds (below). The server decides when and where,
 so everybody sees the same thing at the same moment; each player's own computer does the drawing. Nothing in chat
 says it is there.
 
@@ -1228,6 +1233,47 @@ says it is there.
 |---|---|---|
 | `theCoil` | `true` | see above |
 | `coilMinutes` | `9` | about how many minutes pass between sightings (they come half as often again at night). Read on the host or server |
+
+#### When the Coil feeds (0.45.0)
+
+From night 6, at some dawns (at most every third night, half the time), it **marks** a piece of the map - an island
+or a piece of road, or two or three side by side - and the chat says which and where. Everybody sees its head turn
+towards the marked ground and stare. Then it dives under the clouds, and the ground shows the countdown: souls rising
+off its edges and through it, a red haze thickening over it, a rumble from below that comes louder and closer
+together, the length of it sliding past underneath. At 30 seconds the chat says the clouds are churning; at 10 it says
+it is rising, and anyone standing there is told to get off.
+
+When the time is up (2:30) two enormous jaws come up from under the clouds, pale-lipped and full of needle teeth, open
+wide around the marked ground and **snap shut**: every block of it, and everything still standing on it, is gone, and
+the jaws sink away again. What is left is a gap to bridge, and room on the map for new pieces to drift into.
+
+![The bite](docs/coil_bite.png)
+
+- **Players caught on it are swallowed whole:** they go down, with no marker anyone could reach to revive them (they
+  get up with everyone at dawn, or at once by day). **During a night they lose everything they carry.**
+- Pets and wardens bolt to their owner if the owner is somewhere safe; Sentry Guns and anything else go with it.
+- **Islands eaten come back:** a design it ate may be dealt again two nights later (`devourReturnNights`), the same
+  island or, once the run's own are all out, another one.
+- **Source blocks eaten grow back** in their old spot a full day later (`devourSourceReturnTicks`), floating on their
+  own until something drifts in round them.
+- **When the map is full** - no room anywhere for a piece the game needs - the next dawn's feeding is a sure thing
+  (`devourWhenNoRoom`).
+- **It never eats** the home island or the pieces right next to it, Star Isle, structures and their grounds, or a
+  locked gate.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `devour` | `true` | the Coil feeds at all |
+| `devourFromNight`, `devourEveryNights`, `devourChance` | 6, 3, 0.5 | from which night, how many nights apart at least, and how likely at a dawn that may |
+| `devourMaxTiles` | 3 | at most so many pieces side by side |
+| `devourWarnSeconds` | 150 | the countdown from marking to the bite |
+| `devourMarkWithinTicks` | 6000 | how far into the day the marking may come (it is never right at dawn) |
+| `devourReturnNights` | 2 | nights before an eaten island may be dealt again |
+| `devourSourceReturnTicks` | 24000 | how long an eaten source block takes to grow back (a full day) |
+| `devourWhenNoRoom` | `true` | a full map makes the next feeding certain |
+
+`/nb devour [seconds]` (op) has it mark something now, with that countdown (or, if something is marked already, bite
+that much sooner).
 
 `/nb coil` (op) shows it now; `/nb coil arches`, `/nb coil below` or `/nb coil head` picks which, and a compass
 bearing after that picks where, as F3 shows facing: `/nb coil head 180` raises the head in the north (0 south, 90

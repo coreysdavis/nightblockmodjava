@@ -162,6 +162,7 @@ public final class Game {
         Islands.tick(level, gs);
         Structures.tick(level, gs);
         Grid.tick(level, gs);
+        Devour.tick(level, gs);
         Powerups.tick(level);
         if (gt % 10 == 0) {
             int mood = mood(level, gs);
@@ -767,6 +768,7 @@ public final class Game {
         }
         removeMarkers(level, null);
         Islands.afterNight(level, gs);
+        Devour.dawn(level, gs);
         Balloons.afterNight(level, gs);
         if (s.skipToDawnOnClear) {
             long t = level.getDayTime();

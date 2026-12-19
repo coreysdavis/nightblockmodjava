@@ -145,6 +145,12 @@ public final class Wardens {
                     + " to have it hold a spot; right-click it again and it follows you.").withStyle(ChatFormatting.AQUA), false);
         }
 
+        /** Who bought it (0.45.0: so it can bolt to them when the Coil feeds). */
+        @Nullable
+        public UUID ownerId() {
+            return following;
+        }
+
         @Nullable
         protected Player leader() {
             if (following == null) return null;

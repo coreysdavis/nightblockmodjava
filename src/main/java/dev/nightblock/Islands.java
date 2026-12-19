@@ -222,7 +222,7 @@ final class Islands {
 
     static boolean has(GameState gs, String name) {
         for (GameState.Island i : gs.islands) if (i.name.equals(name)) return true;
-        return false;
+        return Devour.resting(gs, name); // eaten by the Coil lately (0.45.0): not dealt again yet
     }
 
     static IslandDef def(String name) {
@@ -351,6 +351,7 @@ final class Islands {
         }
         if (c == null) {
             Nightblock.LOG.warn("Nightblock: no room for sky island {}", d.name);
+            Devour.noRoom(level, gs);
             return;
         }
         place(level, gs, d, rng, sh, r, reach, c, o);

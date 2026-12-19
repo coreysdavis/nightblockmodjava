@@ -657,6 +657,7 @@ final class Grid {
             if (far != null) return far;
         }
         Nightblock.LOG.warn("Nightblock: nowhere on the grid for another piece of road in zone '{}' ({} tiles)", zone, gs.tiles.size());
+        Devour.noRoom(level, gs);
         return null;
     }
 
