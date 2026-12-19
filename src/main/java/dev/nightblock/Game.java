@@ -237,6 +237,7 @@ public final class Game {
         level.setBlockAndUpdate(o, Blocks.GRASS_BLOCK.defaultBlockState());
         gs.placed = 1;
         gs.phaseIdx = -1;
+        gs.phaseChoice = -1;
         level.setDefaultSpawnPos(o.above(), 0.0F);
         level.getGameRules().getRule(GameRules.RULE_SPAWN_RADIUS).set(0, level.getServer());
         long t = level.getDayTime();
@@ -1235,20 +1236,31 @@ public final class Game {
         return m;
     }
 
+    /** Emeralds in the pockets, an emerald block counting nine (0.37.0). */
     static int emeralds(ServerPlayer p) {
         int n = 0;
         Inventory inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack st = inv.getItem(i);
             if (st.is(Items.EMERALD)) n += st.getCount();
+            else if (st.is(Items.EMERALD_BLOCK)) n += 9 * st.getCount();
         }
         return n;
     }
 
+    /** Loose emeralds first; then as many blocks as it takes, with the change handed back as emeralds. */
     static boolean pay(ServerPlayer p, int cost) {
         if (cost <= 0 || p.isCreative()) return true;
         if (emeralds(p) < cost) return false;
-        p.getInventory().clearOrCountMatchingItems(st -> st.is(Items.EMERALD), cost, p.inventoryMenu.getCraftSlots());
+        Inventory inv = p.getInventory();
+        int loose = inv.clearOrCountMatchingItems(st -> st.is(Items.EMERALD), cost, p.inventoryMenu.getCraftSlots());
+        int rest = cost - loose;
+        if (rest > 0) {
+            int blocks = (rest + 8) / 9;
+            inv.clearOrCountMatchingItems(st -> st.is(Items.EMERALD_BLOCK), blocks, p.inventoryMenu.getCraftSlots());
+            int change = blocks * 9 - rest;
+            if (change > 0) ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.EMERALD, change));
+        }
         return true;
     }
 

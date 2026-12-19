@@ -38,7 +38,7 @@ public final class ModContent {
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).lightLevel(s -> 6).noLootTable());
 
     /** Machines (see Machines): unbreakable, like the stall. Light levels follow the models' glowing parts. */
-    public static final RegistryObject<Block> MACHINE_TOP = BLOCKS.register("machine_top", () -> new Machines.TopBlock(machineProps(MapColor.METAL, 0)));
+    public static final RegistryObject<Block> MACHINE_TOP = BLOCKS.register("machine_top", () -> new Machines.TopBlock(machineProps(MapColor.METAL, 0).dynamicShape()));
     public static final RegistryObject<Block> PERK_VIGOR = machine("perk_vigor", "vigor", MapColor.COLOR_RED, 7);
     public static final RegistryObject<Block> PERK_IRONSKIN = machine("perk_ironskin", "ironskin", MapColor.METAL, 7);
     public static final RegistryObject<Block> PERK_DEADEYE = machine("perk_deadeye", "deadeye", MapColor.COLOR_BLUE, 7);

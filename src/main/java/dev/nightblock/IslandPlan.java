@@ -95,6 +95,7 @@ final class IslandPlan {
             }
             if (d.machines != null) machinePool.addAll(d.machines);
         }
+        for (WeaponDef w : NbConfig.weapons) if (w != null && w.anyBoard && w.buyCost > 0 && Weapons.available(w)) gunPool.add(w.id);
         List<Integer> gunSlots = new ArrayList<>(), machineSlots = new ArrayList<>();   // one entry per slot: the island's index
         for (int i = 0; i < order.size(); i++) {
             IslandDef d = order.get(i);

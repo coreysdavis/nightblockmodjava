@@ -84,11 +84,39 @@ final class Defaults {
         l.add(gun("m249", "M249", "m249", "AUTO", 75, 450, 4, 4, 0, 1, 120, "minecraft:crossbow"));
         l.add(gun("minigun", "Minigun", "minigun", "AUTO", 0, 800, 4, 2, 0, 1, 200, "minecraft:crossbow"));
         l.add(gun("rpg7", "RPG-7", "rpg7", "SEMI", 1, 12, 4, 2, 0, 1, 0, "minecraft:crossbow"));
+        // 0.37.0: the rest of TaCZ's own guns, for the boards (any island may deal them) and the Mystery Box.
+        l.add(extra(gun("p320", "P320", "p320", "SEMI", 12, 108, 1, 6, 14, 1, 0, "minecraft:crossbow"), "pistol", 0));
+        l.add(extra(gun("cz75", "CZ-75 Auto", "cz75", "AUTO", 16, 144, 1, 6, 18, 1, 0, "minecraft:crossbow"), "pistol", 0));
+        l.add(extra(gun("b93r", "Beretta 93R", "b93r", "BURST", 20, 180, 2, 6, 25, 1, 0, "minecraft:crossbow"), "pistol", 0));
+        l.add(extra(gun("timeless50", "Timeless .50", "timeless50", "SEMI", 8, 72, 2, 5, 30, 2, 0, "minecraft:crossbow"), "pistol", 0));
+        l.add(extra(gun("deagle_golden", "Golden Desert Eagle", "deagle_golden", "SEMI", 9, 81, 3, 2, 0, 1, 0, "minecraft:crossbow"), "pistol", 10));
+        l.add(extra(gun("ump45", "UMP45", "ump45", "AUTO", 25, 225, 2, 9, 35, 2, 0, "minecraft:crossbow"), "smg", 0));
+        l.add(extra(gun("db_short", "Sawn-off Shotgun", "db_short", "SEMI", 2, 40, 1, 6, 15, 1, 0, "minecraft:crossbow"), "shotgun", 0));
+        l.add(extra(gun("db_long", "Double-barrel Shotgun", "db_long", "SEMI", 2, 40, 2, 5, 25, 2, 0, "minecraft:crossbow"), "shotgun", 0));
+        l.add(extra(gun("m16a1", "M16A1", "m16a1", "AUTO", 20, 180, 2, 8, 40, 3, 0, "minecraft:crossbow"), "rifle", 0));
+        l.add(extra(gun("spr15hb", "SPR-15", "spr15hb", "SEMI", 15, 150, 2, 7, 40, 3, 0, "minecraft:crossbow"), "rifle", 0));
+        l.add(extra(gun("springfield1873", "Springfield 1873", "springfield1873", "SEMI", 1, 30, 2, 4, 30, 2, 0, "minecraft:crossbow"), "sniper", 0));
+        l.add(extra(gun("aug", "AUG", "aug", "AUTO", 30, 270, 3, 7, 70, 5, 0, "minecraft:crossbow"), "rifle", 0));
+        l.add(extra(gun("g36k", "G36K", "g36k", "AUTO", 30, 270, 3, 7, 70, 5, 0, "minecraft:crossbow"), "rifle", 0));
+        l.add(extra(gun("scar_l", "SCAR-L", "scar_l", "AUTO", 30, 270, 3, 7, 75, 5, 0, "minecraft:crossbow"), "rifle", 0));
+        l.add(extra(gun("m16a4", "M16A4", "m16a4", "BURST", 30, 270, 3, 6, 70, 5, 0, "minecraft:crossbow"), "rifle", 0));
+        l.add(extra(gun("qbz95", "QBZ-95", "qbz_95", "AUTO", 30, 270, 3, 6, 70, 5, 0, "minecraft:crossbow"), "rifle", 0));
+        l.add(extra(gun("type81", "Type 81", "type_81", "AUTO", 30, 270, 3, 6, 70, 5, 0, "minecraft:crossbow"), "rifle", 0));
+        l.add(extra(gun("hk416", "HK416D", "hk416d", "AUTO", 30, 270, 3, 6, 80, 6, 0, "minecraft:crossbow"), "rifle", 0));
+        l.add(extra(gun("g3", "G3", "hk_g3", "SEMI", 20, 180, 3, 6, 65, 5, 0, "minecraft:crossbow"), "rifle", 0));
+        l.add(extra(gun("mk14", "Mk 14", "mk14", "SEMI", 10, 100, 3, 6, 65, 5, 0, "minecraft:crossbow"), "rifle", 0));
+        l.add(extra(gun("m700", "M700", "m700", "SEMI", 5, 50, 3, 5, 70, 5, 0, "minecraft:crossbow"), "sniper", 0));
+        l.add(extra(gun("rpk", "RPK", "rpk", "AUTO", 40, 320, 3, 5, 90, 6, 0, "minecraft:crossbow"), "heavy", 12));
+        l.add(extra(gun("m320", "M320 Grenade Launcher", "m320", "SEMI", 1, 12, 3, 4, 90, 6, 0, "minecraft:crossbow"), "launcher", 12));
+        l.add(extra(gun("scar_h", "SCAR-H", "scar_h", "AUTO", 20, 180, 4, 4, 100, 7, 0, "minecraft:crossbow"), "rifle", 0));
+        l.add(extra(gun("m107", "M107", "m107", "SEMI", 10, 60, 4, 3, 130, 8, 0, "minecraft:crossbow"), "sniper", 14));
+        l.add(extra(gun("m95", "M95", "m95", "SEMI", 5, 40, 4, 2, 0, 1, 0, "minecraft:crossbow"), "sniper", 18));
         // Nightblock's own beam weapons: only supply balloons bring them.
         l.add(beam("sparkcaster", "Sparkcaster", 60, 8));
         l.add(beam("frostbloom", "Frostbloom", 40, 6));
         // Which chalk outline each gun's board shows, and the wall price of guns the bench never sold.
         for (WeaponDef w : l) {
+            if (w.anyBoard) continue; // set by extra()
             w.board = switch (w.id) {
                 case "glock", "m1911", "deagle" -> "pistol";
                 case "mp5", "uzi", "vector", "p90" -> "smg";
@@ -121,6 +149,21 @@ final class Defaults {
                 default -> { }
             }
         }
+        return l;
+    }
+
+    /** A gun any island's boards may be dealt (0.37.0), with its board outline and balloon price. */
+    private static WeaponDef extra(WeaponDef w, String board, int balloonShards) {
+        w.board = board;
+        w.anyBoard = w.buyCost > 0;
+        w.balloonShards = balloonShards;
+        return w;
+    }
+
+    /** The guns 0.37.0 added, for the config update. */
+    static List<String> addedIn037() {
+        List<String> l = new ArrayList<>();
+        for (WeaponDef w : weapons()) if (w.anyBoard || "deagle_golden".equals(w.id) || "m95".equals(w.id)) l.add(w.id);
         return l;
     }
 
@@ -175,6 +218,11 @@ final class Defaults {
         java.util.Collections.addAll(l, "boh:unown_9", "boh:werewolf_dummy", "boh:whiteface_friendly", "boh:xenomorph");
         java.util.Collections.addAll(l, "cryptozoologicraft:dover_demon", "cryptozoologicraft:reptoid_disguise");
         return l;
+    }
+
+    /** Mourner's Rest sells bookshelves (0.37.0): the block only gives them in the Armory. */
+    static NbConfig.ShopEntry bookshelves() {
+        return sale("Bookshelves", "Four old bookshelves, for an enchanting table.", "minecraft:bookshelf", 4, 10, 1);
     }
 
     private static NbConfig.ShopEntry sale(String name, String desc, String item, int count, int cost, int night) {
@@ -342,6 +390,7 @@ final class Defaults {
 
         NbConfig.ZoneDef z = new NbConfig.ZoneDef();
         z.name = "the Old Road";
+        sources(z, "minecraft:oak_log", 20, "minecraft:stone", 18, "minecraft:cobblestone", 10, "minecraft:dirt", 8, "minecraft:grass_block", 8, "minecraft:mossy_cobblestone", 6, "minecraft:coal_ore", 8, "minecraft:iron_ore", 6, "minecraft:hay_block", 4, "minecraft:copper_ore", 4);
         z.road = "old road";
         z.paving.addAll(List.of("minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks",
                 "minecraft:stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:cracked_stone_bricks",
@@ -388,6 +437,7 @@ final class Defaults {
 
         z = new NbConfig.ZoneDef();
         z.name = "the Cemetery";
+        sources(z, "minecraft:deepslate", 18, "minecraft:cobbled_deepslate", 14, "minecraft:dark_oak_log", 14, "minecraft:bone_block", 10, "minecraft:podzol", 8, "minecraft:soul_soil", 6, "minecraft:bookshelf", 6, "minecraft:deepslate_coal_ore", 8, "minecraft:deepslate_iron_ore", 6, "minecraft:deepslate_gold_ore", 3);
         z.road = "cemetery path";
         z.paving.addAll(List.of("minecraft:deepslate_bricks", "minecraft:deepslate_bricks", "minecraft:deepslate_bricks", "minecraft:deepslate_tiles",
                 "minecraft:deepslate_tiles", "minecraft:cracked_deepslate_bricks", "minecraft:cracked_deepslate_tiles", "minecraft:cobbled_deepslate",
@@ -421,6 +471,7 @@ final class Defaults {
         d.shop.add(sale("Iron Bars", "Sixteen bars. You can shoot through them.", "minecraft:iron_bars", 16, 8, 1));
         d.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
         d.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
+        d.shop.add(bookshelves());
         d.shop.add(sale("Totem of Undying", "Hold it in your other hand: it saves you once.", "minecraft:totem_of_undying", 1, 60, 1));
         d.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
         d.chestLoot.add(loot("minecraft:candle", 4, 6, 1));
@@ -481,6 +532,7 @@ final class Defaults {
         // ------------------------------------------------------------ the Sunken Garden
         z = new NbConfig.ZoneDef();
         z.name = "the Sunken Garden";
+        sources(z, "minecraft:moss_block", 18, "minecraft:clay", 14, "minecraft:mud", 10, "minecraft:jungle_log", 10, "minecraft:mossy_cobblestone", 8, "minecraft:prismarine", 5, "minecraft:melon", 5, "minecraft:pumpkin", 5, "minecraft:honeycomb_block", 3, "minecraft:lapis_ore", 4);
         z.road = "garden walk";
         z.paving.addAll(List.of("minecraft:mossy_stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:mossy_stone_bricks", "minecraft:stone_bricks",
                 "minecraft:mossy_cobblestone", "minecraft:mossy_cobblestone", "minecraft:mud_bricks", "minecraft:mud_bricks", "minecraft:prismarine_bricks"));
@@ -553,6 +605,7 @@ final class Defaults {
         // ------------------------------------------------------------ the Foundry
         z = new NbConfig.ZoneDef();
         z.name = "the Foundry";
+        sources(z, "minecraft:blackstone", 18, "minecraft:basalt", 12, "minecraft:coal_ore", 10, "minecraft:deepslate_iron_ore", 10, "minecraft:deepslate_copper_ore", 8, "minecraft:deepslate_redstone_ore", 5, "minecraft:deepslate_gold_ore", 4, "minecraft:obsidian", 3, "minecraft:deepslate_diamond_ore", 1);
         z.road = "foundry gantry";
         z.paving.addAll(List.of("minecraft:polished_blackstone_bricks", "minecraft:polished_blackstone_bricks", "minecraft:polished_blackstone_bricks",
                 "minecraft:cracked_polished_blackstone_bricks", "minecraft:blackstone", "minecraft:blackstone", "minecraft:deepslate_tiles",
@@ -872,7 +925,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 14;
+    static final int CONFIG_VERSION = 15;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 6;
@@ -1102,6 +1155,11 @@ final class Defaults {
 
     private static void blocks(Phase p, Object... idWeight) {
         for (int i = 0; i + 1 < idWeight.length; i += 2) p.blocks.add(w((String) idWeight[i], (Integer) idWeight[i + 1]));
+    }
+
+    /** A zone's source blocks: id, weight, id, weight... */
+    private static void sources(NbConfig.ZoneDef z, Object... idWeight) {
+        for (int i = 0; i + 1 < idWeight.length; i += 2) z.sourceBlocks.add(w((String) idWeight[i], (Integer) idWeight[i + 1]));
     }
 
     private static void animals(Phase p, Object... idWeight) {

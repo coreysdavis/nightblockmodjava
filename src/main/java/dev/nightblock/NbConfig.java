@@ -70,6 +70,11 @@ public final class NbConfig {
         /** Its structure, or null for none. */
         public StructureDef structure;
         /**
+         * What the zone's source blocks (in its structure's yard, at its entrance) grow back as, by weight (0.37.0):
+         * the Cemetery deepslate and bone, the Foundry blackstone and ore... Empty: the home block's first phase.
+         */
+        public List<Weighted> sourceBlocks = new ArrayList<>();
+        /**
          * A second structure, or null for none: it may drift in on a quiet night once the zone is finished (all its
          * islands here, its first structure cleared). Its "afterNight" is not used.
          */
@@ -326,6 +331,8 @@ public final class NbConfig {
         public int maxGates = 3;
         /** Grid: source blocks (in structures and at the entrance of each zone behind a gate) that grow back like the home block, first phase only. */
         public boolean sourceBlocks = true;
+        /** Right-click the home block with an empty hand to pick any phase already reached to mine from (0.37.0). */
+        public boolean phaseChoice = true;
         /** Grid: in a zone behind a gate, this share of the monsters sent at a player there are that zone's own (mobs.json "zone"). */
         public double zoneMonsterShare = 0.5;
         /**
@@ -592,10 +599,15 @@ public final class NbConfig {
         public double modMonsterShare = 0.5;
         /** Defences (the bench's Defences page; the list itself is shop.json). */
         public int maxGuards = 3;
+        /** Sentry Guns each player may have standing at once (0.37.0: per player, was for the whole server). */
         public int maxSentries = 3;
         public double sentryDamage = 4.0;
-        /** Sentry Guns hit harder each night, so they stay useful against late hordes. */
+        /**
+         * Sentry Guns hit harder each night, up to sentryDamageMax (0.37.0), so late hordes need the players too and
+         * three Sentries cannot hold a night alone.
+         */
         public double sentryDamagePerNight = 0.5;
+        public double sentryDamageMax = 9.0;
         public int sentryIntervalTicks = 10;
         public double sentryRange = 14.0;
         public boolean waveMobsDropLoot = false;
@@ -772,6 +784,8 @@ public final class NbConfig {
         public int balloonShards = 0;
         /** Which gun board shows it: pistol, smg, shotgun, rifle, sniper, heavy or launcher. */
         public String board = "";
+        /** 0.37.0: the boards of any island may be dealt this gun, not only those whose islands.json entry lists it. */
+        public boolean anyBoard = false;
     }
 
     // ---------------------------------------------------------------- loading
@@ -1014,6 +1028,47 @@ public final class NbConfig {
                                 for (String same : d.clutter) if (same.equals(id)) u.clutter.add(id);
                                 changed = true;
                             }
+                        }
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 15) {
+                // 0.37.0: the rest of TaCZ's guns.
+                List<String> newGuns = Defaults.addedIn037();
+                boolean more = false;
+                for (WeaponDef d : Defaults.weapons()) {
+                    if (!newGuns.contains(d.id)) continue;
+                    boolean have = false;
+                    for (WeaponDef w : weapons) if (w != null && d.id.equals(w.id)) have = true;
+                    if (!have) {
+                        weapons.add(d);
+                        more = true;
+                    }
+                }
+                if (more) write("weapons.json", new TypeToken<List<WeaponDef>>() {}.getType(), weapons);
+                // ...and each zone's source blocks grow its own blocks.
+                boolean changed = false;
+                for (ZoneDef d : Defaults.zones()) {
+                    for (ZoneDef u : zones) {
+                        if (u == null || u.name == null || !d.name.equalsIgnoreCase(u.name)) continue;
+                        if (u.sourceBlocks == null) u.sourceBlocks = new ArrayList<>();
+                        if (u.sourceBlocks.isEmpty() && !d.sourceBlocks.isEmpty()) {
+                            u.sourceBlocks.addAll(d.sourceBlocks);
+                            changed = true;
+                        }
+                    }
+                }
+                // ...and Mourner's Rest sells bookshelves.
+                for (ZoneDef u : zones) {
+                    if (u == null || u.rooms == null) continue;
+                    for (IslandDef r : u.rooms) {
+                        if (r == null || !"Mourner's Rest".equals(r.name) || r.shop == null) continue;
+                        boolean has = false;
+                        for (ShopEntry e : r.shop) if (e != null && "Bookshelves".equals(e.name)) has = true;
+                        if (!has) {
+                            r.shop.add(Defaults.bookshelves());
+                            changed = true;
                         }
                     }
                 }

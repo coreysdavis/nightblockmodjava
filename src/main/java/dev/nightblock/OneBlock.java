@@ -42,10 +42,16 @@ final class OneBlock {
         }
     }
 
-    /** A source block: whenever it is gone, another block of the first phase is there. Mining it moves no phase on. */
-    static void regrow(ServerLevel level, BlockPos pos) {
-        if (NbConfig.phases.isEmpty()) return;
-        Block b = pickBlock(NbConfig.phases.get(0).blocks);
+    /**
+     * A source block: whenever it is gone, another is there - one of its zone's own (zones.json "sourceBlocks", 0.37.0),
+     * or else of the first phase. Mining it moves no phase on.
+     */
+    static void regrow(ServerLevel level, GameState gs, BlockPos pos) {
+        NbConfig.ZoneDef z = NbConfig.zone(Grid.zoneAt(gs, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5));
+        List<Weighted> from = z != null && z.sourceBlocks != null && !z.sourceBlocks.isEmpty() ? z.sourceBlocks
+                : NbConfig.phases.isEmpty() ? null : NbConfig.phases.get(0).blocks;
+        if (from == null) return;
+        Block b = pickBlock(from);
         level.setBlockAndUpdate(pos, b.defaultBlockState());
         level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 3, 0.25, 0.1, 0.25, 0.01);
     }
@@ -77,6 +83,50 @@ final class OneBlock {
         return NbConfig.phases.get(phaseIndex(gs));
     }
 
+    /** What the block gives from (0.37.0): the phase picked at the block, if it has been reached, else the newest. */
+    static int givingIndex(GameState gs) {
+        int reached = phaseIndex(gs);
+        return gs.phaseChoice >= 0 && gs.phaseChoice <= reached ? gs.phaseChoice : reached;
+    }
+
+    /**
+     * Right-click the home block with an empty hand (0.37.0): pick any phase already reached to mine from, so what an
+     * earlier one gave (bookshelves, clay, melons) is not lost for good. A new phase still begins as before, and the
+     * block then follows it again.
+     */
+    static boolean menu(ServerPlayer p, BlockPos pos) {
+        if (!NbConfig.settings.phaseChoice || NbConfig.phases.isEmpty()) return false;
+        GameState gs = GameState.get(p.server);
+        if (!gs.initialized || !pos.equals(gs.origin) || !p.getMainHandItem().isEmpty()) return false;
+        if (p.serverLevel().getBlockState(pos).getMenuProvider(p.serverLevel(), pos) != null) return false; // a chest
+        int reached = phaseIndex(gs);
+        Gui.open(p, "The Block: what it gives", (reached + 11) / 9 + 1, (page, pl) -> {
+            GameState g = GameState.get(pl.server);
+            int now = givingIndex(g), top = phaseIndex(g);
+            page.set(0, Gui.icon(net.minecraft.world.item.Items.CLOCK, (g.phaseChoice < 0 ? "> " : "") + "Follow the newest",
+                    "The block gives from the newest phase", "reached: " + NbConfig.phases.get(top).name + "."), q -> choose(q, -1));
+            for (int i = 0; i <= top && i + 2 < 54; i++) {
+                Phase ph = NbConfig.phases.get(i);
+                String icon = ph.blocks.isEmpty() ? "minecraft:stone" : ph.blocks.get(0).id;
+                final int pick = i;
+                page.set(i + 2, Gui.icon(icon, (g.phaseChoice == i ? "> " : "") + ph.name, i == now ? "The block gives from this phase now." : "Click to mine this phase."),
+                        q -> choose(q, pick));
+            }
+        });
+        return true;
+    }
+
+    private static void choose(ServerPlayer p, int index) {
+        GameState gs = GameState.get(p.server);
+        if (gs.phaseChoice == index) return;
+        gs.phaseChoice = index;
+        gs.setDirty();
+        String name = NbConfig.phases.get(givingIndex(gs)).name;
+        Game.broadcast(p.serverLevel(), p.getGameProfile().getName() + (index < 0 ? " set the block to follow the newest phase (" + name + ")."
+                : " set the block to " + name + "."), ChatFormatting.LIGHT_PURPLE);
+        p.closeContainer();
+    }
+
     /** Old rule (blocks only), used once for saves made before 0.9.1. */
     static int indexByBlocks(long placed) {
         int r = 0;
@@ -95,6 +145,8 @@ final class OneBlock {
         boolean newPhase = pi > gs.phaseIdx;
         if (newPhase) {
             gs.phaseIdx = pi;
+            if (gs.phaseChoice >= 0 && pi > 0) Game.broadcast(level, "A new phase: the block follows it again. (Right-click it with an empty hand to pick another.)", ChatFormatting.GRAY);
+            gs.phaseChoice = -1;
             gs.setDirty();
         }
         boolean milestone = newPhase && ph.milestoneLoot != null && !ph.milestoneLoot.isEmpty();
@@ -103,7 +155,7 @@ final class OneBlock {
             for (Loot l : ph.milestoneLoot) items.add(stack(l));
             placeChest(level, o, items);
             if (pi > 0) Game.broadcast(level, "The block shifts... " + ph.name + " begins.", ChatFormatting.LIGHT_PURPLE);
-        } else if (ph.chestLoot != null && !ph.chestLoot.isEmpty() && Game.RNG.nextDouble() < ph.chestChance * (1 + 0.15 * luck)) {
+        } else if ((ph = NbConfig.phases.get(givingIndex(gs))).chestLoot != null && !ph.chestLoot.isEmpty() && Game.RNG.nextDouble() < ph.chestChance * (1 + 0.15 * luck)) {
             List<ItemStack> items = new ArrayList<>();
             int rolls = 3 + Game.RNG.nextInt(3);
             int guns = 0;

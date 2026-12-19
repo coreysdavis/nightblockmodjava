@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.36.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.36.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.37.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.37.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.36.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.37.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.36.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.37.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -115,6 +115,9 @@ files in `shaderpack/Nightblock_PSX/shaders` (defaults in `settings.glsl`), then
 
 - **Day** - about 7.5 minutes (the morning starts at mid-morning, `dayStartTime` in `settings.json`; 0 is a full vanilla day).
   Mine the block. It moves through phases (Overgrowth, Quarry, Depths, Armory, Inferno, Endless Night). A phase needs both enough blocks mined and enough nights survived: Depths after night 1, Armory after night 3, Inferno after night 6, Endless Night after night 9 (`afterNight` in `phases.json`).
+  **Pick a phase (0.37.0):** right-click the block with an empty hand to choose any phase you have already reached, so
+  what an earlier one gave (clay, melons, copper, bookshelves) is never gone for good. When a new phase begins, the block
+  follows it again (`phaseChoice` in `settings.json` turns the menu off).
   Each phase opens with a chest holding the next station. Every phase still gives dirt and logs now and then, and the
   bench sells dirt, cobblestone and planks, so you never run out of building blocks.
   Break the block you are standing on and the next one is there at once: you stay on top, there is no bedrock under it.
@@ -241,7 +244,7 @@ this mod, with their own look):
 |---|---|---|
 | **Sparkcaster** (blue and yellow blaster) | 8 | a zap beam: 8 damage to up to three monsters in a line, 60 charges |
 | **Frostbloom** (ice-flower wand) | 6 | 5 damage to one monster, and everything within 3 blocks of it is slowed to a crawl for 4 s, 40 charges |
-| AA-12, AWP, M249, RPG-7, Minigun | 10 - 20 | rare TaCZ guns (only when TaCZ is installed) |
+| AA-12, AWP, M249, RPG-7, Minigun, RPK, M320, M107, M95, Golden Desert Eagle | 10 - 20 | rare TaCZ guns (only when TaCZ is installed) |
 
 Beams only hurt monsters: never players, pets, farm animals, golems or Sentry Guns. Their charges show as a bar under the
 item and refill at the Arsenal Bench like ammo; the bench's upgrade levels make them stronger like guns.
@@ -302,8 +305,15 @@ upgrades when there are no sky islands, or with `menuUpgrades: true`.
 
 **The Mystery Box** turns up on the first island. 15 emeralds a go (`mysteryCrateCost`): the lid opens and guns
 scroll above it, slowing down until it stops on yours. Press O on the box again to take it: it swaps with the gun in
-your hand (empty-handed, it goes into your pockets). Only the player who paid can take it, and if they do not within
-20 seconds (`boxTakeSeconds`) the box keeps it.
+your hand (empty-handed, it goes into your pockets). The gun traded is the one you held when you paid (0.37.0): switching
+to an empty slot before taking it still swaps that gun away, and if it is no longer in your pockets the box asks for it
+back. Only the player who paid can take it, and if they do not within 20 seconds (`boxTakeSeconds`) the box keeps it.
+
+**Emerald blocks count (0.37.0).** The counter in the corner, the shops, the machines and the box all count an emerald
+block as nine emeralds. Pay with one and the change comes back as emeralds.
+
+**Bookshelves (0.37.0)** drop as themselves when mined, with or without Silk Touch, and Mourner's Rest in the Cemetery
+sells four for 10 emeralds.
 
 The box is a trade-up on average. It rolls against the gun in your hand: 60% a better weapon (a higher tier), 30% one
 of the same tier, 10% a worse one (`boxUpChance`, `boxSameChance`, `boxDownChance`), and never the same gun back. With
@@ -349,6 +359,12 @@ number of boards it gets; `shuffleIslands: false` gives each island exactly its 
 (pistol, smg, shotgun, rifle, sniper, heavy, launcher). The Arsenal Bench no longer sells guns
 (`benchSellsGuns: true` brings that back; worlds without sky islands keep it). The rarest guns (Minigun, RPG-7, AA-12)
 stay in balloons, chests and the Mystery Box.
+
+**Every TaCZ gun (0.37.0).** All of TaCZ's built-in guns are in now. Besides the first sixteen: the P320, CZ-75 Auto,
+Beretta 93R, Timeless .50 and a Golden Desert Eagle (box only); the UMP45; a sawn-off and a double-barrel shotgun; the
+M16A1, M16A4, SPR-15, AUG, G36K, SCAR-L, SCAR-H, QBZ-95, Type 81, HK416D, G3 and Mk 14; the RPK; the M700, Springfield
+1873, M107 and M95 (box and balloons only); and the **M320 grenade launcher**. Any island's gun boards may be dealt
+them (`anyBoard` in `weapons.json`), so each run's walls differ more. TaCZ has no flamethrower and no thrown grenades.
 
 Older worlds: the Perk Shrine and Mystery Crate still work where they stand, but new runs no longer find them in the
 phase chests. Islands that arrived before 0.10.0 / 0.11.0 get their machines / gun boards the next morning.
@@ -459,6 +475,9 @@ nobody is near.
 | `gridRoomDelay` | 1 | islands come this many nights later than `islandNights` says, so the first road comes first |
 | `gateChance`, `maxGates` | 0.25, 3 | how often a new piece of road has a gate, and the most locked gates at one time. Gates lead to the zones of `zones.json` that are not open yet |
 | `sourceBlocks` | true | source blocks in structures and at zone entrances (see below) |
+| `phaseChoice` | true | right-click the home block with an empty hand to pick any phase already reached |
+| `maxSentries` | 3 | Sentry Guns per player at once |
+| `sentryDamageMax` | 9 | the most a Sentry Gun's shot can grow to over the nights (0: no limit) |
 | `zoneMonsterShare` | 0.5 | in a zone behind a gate, the share of the monsters sent at a player there that are the zone's own |
 | `bonusNights` | 2 | on nights when nothing else arrives, every so-manieth night brings a finished zone a bonus (0: never) |
 | `endlessIslands` | true | after the run's planned islands, more keep coming: designs left out first, then repeats ("Name II") |
@@ -508,7 +527,7 @@ stars instead.
 | Zone | Its paths | Its islands | Its structure and the way into its vault |
 |---|---|---|---|
 | **The Old Road** (home) | mossy stone brick | the islands of `islands.json` | **The Tollkeep**: dig through the cracked brick in the tower floor |
-| **The Cemetery** | dark deepslate, headstones, blue lanterns | *Mourner's Rest* (stall: lanterns, candles, deepslate bricks, iron bars, healing, golden apples, a Totem of Undying), *The Ossuary* (a nest of skeletons), *Gravedigger's Yard* (clay, bone and ore) | **The Hollow Chapel**: climb the belfry and ring the bell, and a carved slab in the chapel floor slides away |
+| **The Cemetery** | dark deepslate, headstones, blue lanterns | *Mourner's Rest* (stall: lanterns, candles, deepslate bricks, iron bars, healing, golden apples, a Totem of Undying, bookshelves), *The Ossuary* (a nest of skeletons), *Gravedigger's Yard* (clay, bone and ore) | **The Hollow Chapel**: climb the belfry and ring the bell, and a carved slab in the chapel floor slides away |
 | **The Sunken Garden** | mossy brick, mud brick and prismarine, azaleas and flowers | *The Lily Stall* (moss blocks, scaffolding, glow berries, bone meal, saplings, a water bucket, regeneration, an enchanted golden apple), *The Mire* (a nest of drowned, with a trident in its chest), *Beekeeper's Knoll* (bees, clay, ore) | **The Overgrown Glasshouse**: the way down is an open hole under the big azalea in the back corner; cut the leaves away |
 | **The Foundry** | blackstone and copper, chains and cauldrons | *The Tinker's Stall* (blackstone bricks, iron, an iron door, a shield, a crossbow, arrows, a diamond pickaxe), *The Slag Heap* (a nest), *The Ore Tip* (deepslate ores, a little diamond) | **The Great Furnace**: throw its three levers, one in the yard, one behind the barrels in the hall, one on the roof, and an iron plate drops out of the floor |
 
@@ -608,9 +627,11 @@ next to anything: a longer bridge that time, and the game says so.
 
 **Source blocks.** So that a far-off zone is not a long walk from the only block that gives blocks, there is a
 **source block** in the yard of every structure and on the first piece of every zone behind a gate, with its name over it. It
-grows back the moment it is mined, like the block at home, but only ever as the first phase's blocks (dirt, logs,
-stone and the like): no chests, no animals, and mining it does not move the home block's phases on. Monsters do not
-claw it.
+grows back the moment it is mined, like the block at home, as its zone's own blocks (0.37.0, `sourceBlocks` in
+`zones.json`): the Old Road logs, stone, coal, iron and hay; the Cemetery deepslate, bone, podzol, soul soil and
+bookshelves; the Sunken Garden moss, clay, mud, melons, pumpkins and lapis; the Foundry blackstone, basalt and deepslate
+ores, now and then a diamond. No chests, no animals, and mining it does not move the home block's phases on. Monsters
+do not claw it.
 
 Zones are `config/nightblock/zones.json`, created on first start. The first entry is the home zone; each of the others
 lies behind gates.
@@ -778,7 +799,7 @@ Later hordes are bigger than one gun can clear, so the Arsenal Bench has a **Def
 
 | For sale | Emeralds | From night | What it is |
 |---|---|---|---|
-| **Sentry Gun** | 70 | 4 | Nightblock's own turret. Use the kit on a block; it shoots the nearest night monster it can see within 14 blocks, twice a second. It only ever targets night monsters, your team cannot damage it, its kills pay like yours, and it hits harder every night (4 damage, +0.5 per night). Sneak + right-click packs it up again. Up to 3 at once. |
+| **Sentry Gun** | 70 | 4 | Nightblock's own turret. Use the kit on a block; it shoots the nearest night monster it can see within 14 blocks, twice a second. It only ever targets night monsters, your team cannot damage it, its kills pay like yours, and it hits harder every night (4 damage, +0.5 per night, at most 9: `sentryDamageMax`, 0.37.0), so late nights still need you. Sneak + right-click packs it up again. Up to 3 per player at once (`maxSentries`). |
 | **Iron Guard** | 60 | 5 | an iron golem that fights beside you |
 | **Snow Sentry** | 12 | 2 | a snow golem: pelts monsters with snowballs, a cheap distraction |
 | Dirt, Cobblestone, Oak Planks | 2 - 3 | 1 | 16 dirt, 32 cobblestone, 32 planks, for building |

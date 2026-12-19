@@ -152,7 +152,7 @@ public final class ClientFx {
             return;
         }
         if (mc.isPaused()) return;
-        if (p.tickCount % 5 == 0) emeralds = p.getInventory().countItem(Items.EMERALD);
+        if (p.tickCount % 5 == 0) emeralds = p.getInventory().countItem(Items.EMERALD) + 9 * p.getInventory().countItem(Items.EMERALD_BLOCK);
         if (flashLeft > 0) flashLeft--;
         for (Iterator<Burst> it = bursts.iterator(); it.hasNext(); ) {
             Burst b = it.next();

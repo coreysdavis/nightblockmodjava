@@ -270,6 +270,17 @@ public final class ModMobs {
             setPersistenceRequired();
         }
 
+        static double damage(int nights) {
+            NbConfig.Settings s = NbConfig.settings;
+            double d = s.sentryDamage + s.sentryDamagePerNight * Math.max(0, nights);
+            return s.sentryDamageMax > 0 ? Math.min(d, Math.max(s.sentryDamage, s.sentryDamageMax)) : d;
+        }
+
+        @Nullable
+        public UUID owner() {
+            return owner;
+        }
+
         public void setOwner(@Nullable UUID owner) {
             this.owner = owner;
         }
@@ -296,7 +307,7 @@ public final class ModMobs {
             Vec3 motion = t.getDeltaMovement();   // shots do not shove the target around
             t.invulnerableTime = 0;
             int nights = GameState.get(level.getServer()).round;
-            t.hurt(src, (float) (NbConfig.settings.sentryDamage + NbConfig.settings.sentryDamagePerNight * Math.max(0, nights)));
+            t.hurt(src, (float) damage(nights));
             t.setDeltaMovement(motion);
             Vec3 from = position().add(0, 1.0, 0);
             Vec3 to = t.position().add(0, t.getBbHeight() * 0.6, 0);
@@ -370,8 +381,8 @@ public final class ModMobs {
         public InteractionResult useOn(UseOnContext ctx) {
             if (!(ctx.getLevel() instanceof ServerLevel level) || !(ctx.getPlayer() instanceof ServerPlayer player)) return InteractionResult.SUCCESS;
             int cap = NbConfig.settings.maxSentries;
-            if (level.getEntities(SENTRY.get(), Entity::isAlive).size() >= cap) {
-                player.displayClientMessage(Component.literal("Only " + cap + " Sentry Guns can stand at once. Sneak + right-click one to pack it up.")
+            if (level.getEntities(SENTRY.get(), e -> e.isAlive() && player.getUUID().equals(e.owner())).size() >= cap) {
+                player.displayClientMessage(Component.literal("You can have " + cap + " Sentry Guns standing at once. Sneak + right-click one to pack it up.")
                         .withStyle(ChatFormatting.RED), true);
                 return InteractionResult.FAIL;
             }

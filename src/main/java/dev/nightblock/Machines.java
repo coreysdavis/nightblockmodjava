@@ -7,6 +7,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.shapes.Shapes;
+import java.util.Map;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -54,6 +57,60 @@ final class Machines {
     // ------------------------------------------------------------------ blocks
 
     private static final VoxelShape TALL_PART = Block.box(1, 0, 1, 15, 16, 15);
+
+    /**
+     * 0.37.0: each machine is solid only where its model is - a short star stand only as high as it is drawn, with the
+     * gaps round its statue open to shots - read from the model's boxes and turned with the machine. [half][facing]:
+     * half 0 the block itself, 1 the invisible top; facing as Direction.get2DDataValue. Falls back to TALL_PART.
+     */
+    private static final Map<String, VoxelShape[][]> SHAPES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    static VoxelShape shape(Block block, Direction facing, int half) {
+        ResourceLocation id = ForgeRegistries.BLOCKS.getKey(block);
+        if (id == null) return TALL_PART;
+        VoxelShape[][] s = SHAPES.computeIfAbsent(id.getPath(), Machines::readShapes);
+        return s == null ? TALL_PART : s[half][facing.get2DDataValue()];
+    }
+
+    private static VoxelShape[][] readShapes(String name) {
+        try (java.io.InputStream in = Machines.class.getResourceAsStream("/assets/nightblock/models/block/" + name + ".json")) {
+            if (in == null) return null;
+            com.google.gson.JsonObject m = com.google.gson.JsonParser.parseReader(
+                    new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            if (!m.has("elements")) return null;
+            VoxelShape[][] out = new VoxelShape[2][4];
+            for (int h = 0; h < 2; h++) for (int f = 0; f < 4; f++) out[h][f] = Shapes.empty();
+            for (com.google.gson.JsonElement el : m.getAsJsonArray("elements")) {
+                com.google.gson.JsonArray a = el.getAsJsonObject().getAsJsonArray("from"), b = el.getAsJsonObject().getAsJsonArray("to");
+                double x0 = Math.min(a.get(0).getAsDouble(), b.get(0).getAsDouble()), x1 = Math.max(a.get(0).getAsDouble(), b.get(0).getAsDouble());
+                double y0 = Math.min(a.get(1).getAsDouble(), b.get(1).getAsDouble()), y1 = Math.max(a.get(1).getAsDouble(), b.get(1).getAsDouble());
+                double z0 = Math.min(a.get(2).getAsDouble(), b.get(2).getAsDouble()), z1 = Math.max(a.get(2).getAsDouble(), b.get(2).getAsDouble());
+                x0 = Mth.clamp(x0, 0, 16); x1 = Mth.clamp(x1, 0, 16); z0 = Mth.clamp(z0, 0, 16); z1 = Mth.clamp(z1, 0, 16);
+                if (x1 - x0 < 0.5 || z1 - z0 < 0.5) continue; // flat decals and hairline bits
+                for (int h = 0; h < 2; h++) {
+                    double lo = Mth.clamp(y0 - 16 * h, 0, 16), hi = Mth.clamp(y1 - 16 * h, 0, 16);
+                    if (hi - lo < 0.5) continue;
+                    for (int f = 0; f < 4; f++) {
+                        // The blockstates turn the model y 0/90/180/270 for north/east/south/west: clockwise from above.
+                        int turns = Direction.from2DDataValue(f) == Direction.NORTH ? 0 : Direction.from2DDataValue(f) == Direction.EAST ? 1
+                                : Direction.from2DDataValue(f) == Direction.SOUTH ? 2 : 3;
+                        double ax = x0, az = z0, bx = x1, bz = z1;
+                        for (int t = 0; t < turns; t++) {
+                            double nax = 16 - bz, nbx = 16 - az, naz = ax, nbz = bx;
+                            ax = nax; bx = nbx; az = naz; bz = nbz;
+                        }
+                        out[h][f] = Shapes.or(out[h][f], Block.box(ax, lo, az, bx, hi, bz));
+                    }
+                }
+            }
+            for (int h = 0; h < 2; h++) for (int f = 0; f < 4; f++) out[h][f] = out[h][f].optimize();
+            if (out[0][0].isEmpty()) return null;
+            return out;
+        } catch (Exception e) {
+            Nightblock.LOG.warn("Nightblock: could not read the shape of {}: {}", name, e.toString());
+            return null;
+        }
+    }
     private static final VoxelShape BOX_SHAPE = Block.box(1, 0, 1, 15, 11, 15);
 
     /**
@@ -98,7 +155,7 @@ final class Machines {
         @Override
         @SuppressWarnings("deprecation")
         public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-            return TALL_PART;
+            return shape(this, state.getValue(FACING), 0);
         }
 
         @Override
@@ -130,6 +187,8 @@ final class Machines {
         @Override
         @SuppressWarnings("deprecation")
         public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+            BlockState below = level.getBlockState(pos.below());
+            if (below.getBlock() instanceof MachineBlock) return shape(below.getBlock(), below.getValue(MachineBlock.FACING), 1);
             return TALL_PART;
         }
 
@@ -496,6 +555,9 @@ final class Machines {
         int changes;
         long readyAt;   // 0 while still scrolling
         long expireAt;
+        /** The gun in hand when the box was paid for (0.37.0): it is the one traded away, wherever it is by then. */
+        NbConfig.WeaponDef stake;
+        int stakeTier;
     }
 
     private static Roll roll;
@@ -539,6 +601,8 @@ final class Machines {
         r.playerName = p.getGameProfile().getName();
         r.pick = pick;
         r.pool = pool;
+        r.stake = Weapons.of(p.getMainHandItem());
+        r.stakeTier = r.stake == null ? 0 : Weapons.tier(p.getMainHandItem());
         r.nextChange = level.getGameTime();
         ItemEntity it = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, Weapons.create(pool.get(0)));
         it.setNoGravity(true);
@@ -558,7 +622,17 @@ final class Machines {
     private static void take(ServerLevel level, GameState gs, ServerPlayer p) {
         Roll r = roll;
         ItemStack got = Weapons.create(r.pick);
-        ItemStack held = p.getMainHandItem();
+        // The gun rolled with is the one traded, so switching to an empty slot (or another gun) before taking does
+        // not keep it: it has to be in your pockets, and goes. Rolled with nothing in hand: the new gun is a gift.
+        int slot = -1;
+        if (r.stake != null) {
+            slot = stakeSlot(p, r);
+            if (slot < 0) {
+                Game.tell(p, "Bring back your " + r.stake.name + " to trade it for the " + r.pick.name + ".", ChatFormatting.GRAY);
+                return;
+            }
+        }
+        ItemStack held = slot >= 0 ? p.getInventory().getItem(slot) : ItemStack.EMPTY;
         if (Weapons.of(held) != null && NbConfig.settings.boxKeepsLevel && Weapons.tier(held) > 0) {
             // The Amplifier levels you paid for come with you, so a trade is not a step down.
             got.getOrCreateTag().putInt(Weapons.TAG_TIER, Weapons.tier(held));
@@ -567,7 +641,7 @@ final class Machines {
         }
         if (Weapons.of(held) != null) {
             Gunsmith.moveParts(p, held, got);
-            p.getInventory().setItem(p.getInventory().selected, got);
+            p.getInventory().setItem(slot, got);
             int lvl = Weapons.tier(got);
             Game.tell(p, "You swapped your " + Weapons.of(held).name + " for the " + r.pick.name
                     + (lvl > 0 ? ". It keeps your level " + lvl + "." : "."), tierColor(r.pick));
@@ -577,6 +651,19 @@ final class Machines {
         }
         level.playSound(null, gs.box, SoundEvents.ARMOR_EQUIP_NETHERITE, SoundSource.BLOCKS, 0.9F, 1.0F);
         finish(level, gs);
+    }
+
+    /** Where the gun rolled with is now: the hand first, then the rest of the pockets (same gun, the same level or more). */
+    private static int stakeSlot(ServerPlayer p, Roll r) {
+        var inv = p.getInventory();
+        if (matches(inv.getItem(inv.selected), r)) return inv.selected;
+        for (int i = 0; i < inv.items.size(); i++) if (matches(inv.items.get(i), r)) return i;
+        return -1;
+    }
+
+    private static boolean matches(ItemStack st, Roll r) {
+        NbConfig.WeaponDef d = Weapons.of(st);
+        return d != null && d.id.equals(r.stake.id) && Weapons.tier(st) >= r.stakeTier;
     }
 
     private static ChatFormatting tierColor(NbConfig.WeaponDef d) {

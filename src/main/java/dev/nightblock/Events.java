@@ -177,6 +177,10 @@ public class Events {
     @SubscribeEvent
     public void onUseBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
+        if (OneBlock.menu(p, e.getPos())) {
+            e.setCanceled(true);
+            return;
+        }
         GameState.Tile t = Grid.gate(GameState.get(p.server), e.getPos());
         if (t != null) Grid.use(p, t);
         else Structures.use(p, e.getPos());

@@ -46,6 +46,8 @@ public class GameState extends SavedData {
     public long placed;
     /** Index of the phase whose milestone chest has been given (-1 = none yet this run). */
     public int phaseIdx = -1;
+    /** The phase the players picked at the block (0.37.0): -1 follows the newest one reached. */
+    public int phaseChoice = -1;
     public long doubleUntil, instaUntil, lastPowerup;
     public final Map<UUID, RunPlayer> players = new HashMap<>();
 
@@ -167,6 +169,7 @@ public class GameState extends SavedData {
         g.roundTotal = t.getInt("roundTotal");
         g.placed = t.getLong("placed");
         g.phaseIdx = t.contains("phaseIdx") ? t.getInt("phaseIdx") : OneBlock.indexByBlocks(g.placed);
+        g.phaseChoice = t.contains("phaseChoice") ? t.getInt("phaseChoice") : -1;
         g.doubleUntil = t.getLong("doubleUntil");
         g.instaUntil = t.getLong("instaUntil");
         g.lastPowerup = t.getLong("lastPowerup");
@@ -263,6 +266,7 @@ public class GameState extends SavedData {
         t.putInt("roundTotal", roundTotal);
         t.putLong("placed", placed);
         t.putInt("phaseIdx", phaseIdx);
+        t.putInt("phaseChoice", phaseChoice);
         t.putLong("doubleUntil", doubleUntil);
         t.putLong("instaUntil", instaUntil);
         t.putLong("lastPowerup", lastPowerup);
