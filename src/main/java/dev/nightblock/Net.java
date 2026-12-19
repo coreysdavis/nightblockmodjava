@@ -18,9 +18,12 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "12";
+    private static final String VERSION = "13";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
+
+    /** Client -> server: shift + jump on a coffin board - let me drop through it (0.47.0). */
+    public record BoardDrop() {}
 
     /** Client -> server: the revive key went down or came up. */
     public record ReviveKey(boolean held) {}
@@ -83,6 +86,12 @@ public final class Net {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> Banner.show(m.kind(), m.name())));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(10, BoardDrop.class, (m, b) -> {}, b -> new BoardDrop(), (m, ctx) -> {
+            net.minecraft.server.level.ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> Coffinwright.drop(p));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
 
         CHANNEL.registerMessage(9, Bite.class, (m, b) -> {
             b.writeBlockPos(m.centre());

@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "nightblock:coffin_board"
+    "nightblock:coffin_board",
+    "nightblock:board_chair",
+    "nightblock:board_table",
+    "nightblock:board_bench"
   ]
 }

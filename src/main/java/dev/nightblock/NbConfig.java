@@ -471,6 +471,8 @@ public final class NbConfig {
         /** The Coffinwright (0.47.0): boards each one carries, and how long a board lasts before it rots away (ticks). */
         public int coffinwrightBoards = 40;
         public int coffinBoardLifeTicks = 6000;
+        /** Shift + jump drops a player through a coffin board only when there is ground at most this many blocks below it. */
+        public int boardDropMaxFall = 10;
         /**
          * The name of a zone across the screen when you walk into it, and of a structure when you step into it. On the
          * server false stops them for everybody; on a player's own computer false hides them for that player.

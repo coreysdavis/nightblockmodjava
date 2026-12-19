@@ -692,10 +692,43 @@ ROAD_PROPS = [milestone, signpost, wayshrine, broken_cart, cart_wheel, road_lamp
               weapon_rack]
 
 
+BOARD = (204, 196, 180)
+
+
+def board_chair():
+    m = Prop("board_chair", "Coffin-Board Chair", 401, 0)
+    for i, (x, z) in enumerate(((3, 3), (11, 3), (3, 11), (11, 11))):
+        m.plain(m.part("leg%d" % i, x, 0, z, 2, 7, 2), mul(BOARD, 0.85), 6, "wood")
+    m.plain(m.part("seat", 2, 7, 2, 12, 2, 12), BOARD, 6, "wood")
+    m.plain(m.part("back", 2, 9, 12, 12, 13, 2), BOARD, 6, "wood")
+    m.plain(m.part("rail", 4, 18, 11, 8, 2, 1), mul(BOARD, 0.9), 6, "wood")
+    return m
+
+
+def board_table():
+    m = Prop("board_table", "Coffin-Board Table", 402, 0)
+    for i, (x, z) in enumerate(((1, 1), (13, 1), (1, 13), (13, 13))):
+        m.plain(m.part("leg%d" % i, x, 0, z, 2, 13, 2), mul(BOARD, 0.85), 6, "wood")
+    m.plain(m.part("top", 0, 13, 0, 16, 2, 16), BOARD, 6, "wood")
+    m.plain(m.part("brace", 2, 5, 7, 12, 1, 2), mul(BOARD, 0.8), 6, "wood")
+    return m
+
+
+def board_bench():
+    m = Prop("board_bench", "Coffin-Board Bench", 403, 0)
+    for i, x in enumerate((1, 13)):
+        m.plain(m.part("leg%d" % i, x, 0, 4, 2, 6, 8), mul(BOARD, 0.85), 6, "wood")
+    m.plain(m.part("seat", 0, 6, 3, 16, 2, 10), BOARD, 6, "wood")
+    return m
+
+
+FURNITURE = [board_chair, board_table, board_bench]
+
+
 def build():
     props = [headstone_round(), headstone_cross(), headstone_broken(), headstone_leaning(), obelisk(), ring_cross(), sarcophagus(),
              coffin(), urn(), mourner(), gargoyle(), skull_pile(), ribcage(), grave_lantern(), votive_candles(), briar(),
-             grasping_hand(), raven_post(), iron_railing()] + [f() for f in ROAD_PROPS]
+             grasping_hand(), raven_post(), iron_railing()] + [f() for f in ROAD_PROPS] + [f() for f in FURNITURE]
     mm.OUT = OUT
     lang_path = os.path.join(OUT, "lang", "en_us.json")
     with open(lang_path, encoding="utf-8") as f:

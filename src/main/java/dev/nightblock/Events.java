@@ -169,7 +169,7 @@ public class Events {
     @SubscribeEvent
     public void onBreak(net.minecraftforge.event.level.BlockEvent.BreakEvent e) {
         if (!(e.getPlayer() instanceof ServerPlayer p) || p.isCreative()) return;
-        if (e.getState().getBlock() instanceof Props.PropBlock) {
+        if (e.getState().getBlock() instanceof Props.PropBlock pb && !Props.FURNITURE.contains(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(pb).getPath())) {
             Props.broken(p.serverLevel(), e.getPos(), p);
             return;
         }

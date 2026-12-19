@@ -235,23 +235,92 @@ public class Coffinwright extends Monster {
 
     // ---------------------------------------------------------------- the board
 
+    /** Players dropping through boards just now (shift + jump), until this game time. Both sides keep it. */
+    static final java.util.Map<java.util.UUID, Long> DROPPING = new java.util.concurrent.ConcurrentHashMap<>();
+
+    static boolean dropping(Player p) {
+        Long until = DROPPING.get(p.getUUID());
+        return until != null && p.level().getGameTime() <= until;
+    }
+
     /**
-     * A coffin board: pale, axe-cut, it will not burn, the horde claws through it in no time, and it rots away
-     * coffinBoardLifeTicks after it is laid. Breaking it gives nothing.
+     * Whether there is something to land on under the board at pos, close enough (boardDropMaxFall): dropping through
+     * over the void is never allowed - on a sky map that would be a fall nobody comes back from.
+     */
+    static boolean safeBelow(Level level, BlockPos pos) {
+        BlockPos.MutableBlockPos m = pos.below().mutable();
+        for (int i = 0; i < Math.max(1, NbConfig.settings.boardDropMaxFall); i++, m.move(0, -1, 0)) {
+            BlockState st = level.getBlockState(m);
+            if (st.getBlock() instanceof Board) continue;
+            if (!st.getCollisionShape(level, m).isEmpty() || !st.getFluidState().isEmpty()) return true;
+        }
+        return false;
+    }
+
+    /** The board a player stands on, or null. */
+    @javax.annotation.Nullable
+    static BlockPos boardUnder(Player p) {
+        BlockPos at = BlockPos.containing(p.getX(), p.getY() - 0.2, p.getZ());
+        return p.level().getBlockState(at).getBlock() instanceof Board ? at : null;
+    }
+
+    /** Server: a player asked to drop through the board under them. */
+    static void drop(net.minecraft.server.level.ServerPlayer p) {
+        BlockPos b = boardUnder(p);
+        if (b == null) return;
+        if (!safeBelow(p.level(), b)) {
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("Only the void under these boards - they hold you.")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+            return;
+        }
+        DROPPING.put(p.getUUID(), p.level().getGameTime() + 20);
+    }
+
+    /**
+     * A coffin board (0.47.0): pale, axe-cut, it will not burn, the horde claws through it in no time. The ones the
+     * Coffinwright lays rot away coffinBoardLifeTicks later; the ones players put down (PLACED) stay. A player breaking
+     * one gets it (loot table); claws and rot leave nothing. Players (only players) pass up through it from below, and
+     * shift + jump drops them through it - when there is ground under it to land on.
      */
     public static class Board extends Block {
+        public static final net.minecraft.world.level.block.state.properties.BooleanProperty PLACED =
+                net.minecraft.world.level.block.state.properties.BooleanProperty.create("placed");
+
         public Board(Properties props) {
             super(props);
+            registerDefaultState(stateDefinition.any().setValue(PLACED, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> b) {
+            b.add(PLACED);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext ctx) {
+            return defaultBlockState().setValue(PLACED, true);
+        }
+
+        @Override
+        public net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(BlockState st, net.minecraft.world.level.BlockGetter level, BlockPos pos,
+                                                                           net.minecraft.world.phys.shapes.CollisionContext ctx) {
+            if (ctx instanceof net.minecraft.world.phys.shapes.EntityCollisionContext ec && ec.getEntity() instanceof Player p) {
+                // From below, players pass up through; standing on it, shift + jump lets them down.
+                if (!ctx.isAbove(net.minecraft.world.phys.shapes.Shapes.block(), pos, true) || dropping(p))
+                    return net.minecraft.world.phys.shapes.Shapes.empty();
+            }
+            return super.getCollisionShape(st, level, pos, ctx);
         }
 
         @Override
         public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
             super.onPlace(state, level, pos, old, moving);
-            if (!level.isClientSide) level.scheduleTick(pos, this, Math.max(20, NbConfig.settings.coffinBoardLifeTicks));
+            if (!level.isClientSide && !state.getValue(PLACED)) level.scheduleTick(pos, this, Math.max(20, NbConfig.settings.coffinBoardLifeTicks));
         }
 
         @Override
         public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource rng) {
+            if (state.getValue(PLACED)) return;
             level.sendParticles(ParticleTypes.SOUL, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 4, 0.3, 0.2, 0.3, 0.01);
             level.playSound(null, pos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 0.6F, 0.6F);
             level.removeBlock(pos, false);

@@ -37,9 +37,10 @@ public final class ModContent {
     public static final RegistryObject<Block> MARKET_STALL = registerStation("market_stall", Station.MARKET_STALL,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).lightLevel(s -> 6).noLootTable());
 
-    /** The Coffinwright's boards (0.47.0): axe-cut, will not burn, weak, rot away; no item, no drops. */
+    /** The Coffinwright's boards (0.47.0): axe-cut, will not burn, weak; its own rot away, players' stay (see Coffinwright.Board). */
     public static final RegistryObject<Block> COFFIN_BOARD = BLOCKS.register("coffin_board", () -> new Coffinwright.Board(
-            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.6F, 1.0F).sound(SoundType.WOOD).noLootTable()));
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.6F, 1.0F).sound(SoundType.WOOD)));
+    public static final RegistryObject<Item> COFFIN_BOARD_ITEM = ITEMS.register("coffin_board", () -> new BlockItem(COFFIN_BOARD.get(), new Item.Properties()));
 
     /** Machines (see Machines): unbreakable, like the stall. Light levels follow the models' glowing parts. */
     public static final RegistryObject<Block> MACHINE_TOP = BLOCKS.register("machine_top", () -> new Machines.TopBlock(machineProps(MapColor.METAL, 0).dynamicShape()));

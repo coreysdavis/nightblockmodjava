@@ -59,6 +59,8 @@ final class Props {
     /** The wooden ones (and the cloth ones): they sound like wood. */
     private static final java.util.Set<String> SOFT = java.util.Set.of("briar", "coffin", "raven_post", "signpost", "broken_cart", "cart_wheel",
             "crates", "grain_sacks", "hitching_post", "toll_barrier", "inn_sign", "travelers_pack", "broken_fence", "weapon_rack");
+    /** Furniture players make from coffin boards (0.47.0): it is theirs, so breaking it gives it back, nothing else. */
+    static final java.util.Set<String> FURNITURE = java.util.Set.of("board_chair", "board_table", "board_bench");
     /** The Old Road's props (0.27.0), for the home islands' "roadside" decoration. */
     static final String[] ROAD = {"milestone", "signpost", "wayshrine", "broken_cart", "cart_wheel", "road_lamp", "crates", "grain_sacks",
             "old_well", "hitching_post", "toll_barrier", "inn_sign", "travelers_pack", "campfire_ring", "fallen_column", "knight_statue",
@@ -70,10 +72,13 @@ final class Props {
             int light = (Integer) row[1];
             float[] box = new float[6];
             for (int i = 0; i < 6; i++) box[i] = (Float) row[2 + i];
-            boolean soft = SOFT.contains(name);
-            RegistryObject<Block> b = ModContent.BLOCKS.register(name, () -> new PropBlock(BlockBehaviour.Properties.of()
-                    .mapColor(soft ? MapColor.WOOD : MapColor.STONE).strength(1.2F, 3.0F).sound(soft ? SoundType.WOOD : SoundType.STONE)
-                    .noOcclusion().noLootTable().lightLevel(s -> light).pushReaction(PushReaction.DESTROY), box));
+            boolean furniture = FURNITURE.contains(name), soft = furniture || SOFT.contains(name);
+            RegistryObject<Block> b = ModContent.BLOCKS.register(name, () -> {
+                BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
+                        .mapColor(soft ? MapColor.WOOD : MapColor.STONE).strength(1.2F, 3.0F).sound(soft ? SoundType.WOOD : SoundType.STONE)
+                        .noOcclusion().lightLevel(s -> light).pushReaction(PushReaction.DESTROY);
+                return new PropBlock(furniture ? props : props.noLootTable(), box);
+            });
             ModContent.ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
             ALL.put(name, b);
         }

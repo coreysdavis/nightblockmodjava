@@ -44,5 +44,8 @@ final class PropList {
             {"cairn", 0, 3F, 0F, 4F, 14F, 14F, 13F},
             {"broken_fence", 0, 1F, 0F, 3F, 15F, 12F, 9F},
             {"weapon_rack", 0, 2F, 0F, 6F, 14F, 23F, 10F},
+            {"board_chair", 0, 2F, 0F, 2F, 14F, 22F, 14F},
+            {"board_table", 0, 0F, 0F, 0F, 16F, 15F, 16F},
+            {"board_bench", 0, 0F, 0F, 3F, 16F, 8F, 13F},
     };
 }

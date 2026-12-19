@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB",
+    " B ",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "nightblock:coffin_board"
+    }
+  },
+  "result": {
+    "item": "nightblock:board_table",
+    "count": 1
+  }
+}

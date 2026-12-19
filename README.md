@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.47.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.47.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.48.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.48.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.47.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.48.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.47.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.48.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -872,9 +872,20 @@ so walking monsters can follow it; a diagonal step gets a corner board so the wa
 corner. It carries 40 boards (`coffinwrightBoards`); after that it simply drifts after you, cold hands first (its
 touch slows you).
 
-Coffin boards do not burn, the horde claws through them in no time, an axe takes them down quickly, breaking one gives
-nothing, and they rot away 5 minutes after they are laid (`coffinBoardLifeTicks`, 6000). It never lays them inside a
-shop's protected ground.
+Coffin boards do not burn, the horde claws through them in no time, and the ones it lays rot away 5 minutes later
+(`coffinBoardLifeTicks`, 6000). It never lays them inside a shop's protected ground.
+
+**Boards are yours to take** (0.48.0): break one yourself (an axe is quickest) and you keep it. Boards *you* put down
+never rot. Monsters clawing through them, and rot, leave nothing behind.
+
+- **Furniture:** craft them into a **Coffin-Board Chair** (`B..` / `BBB` / `B.B`), **Table** (`BBB` / `.B.` / `.B.`) or
+  **Bench** (`BBB` / `B.B`). Furniture is yours too: break it and you get it back.
+- **Players pass through boards.** Walk or jump up into one from below or the side and you go through it; land on top
+  and it holds you. **Shift + jump** while standing on a board drops you through it - **but only when there is ground
+  (or water) at most 10 blocks below** (`boardDropMaxFall`). Over the void the boards hold you, and you are told so: on
+  a sky map nobody learns this one the hard way. Monsters never pass through.
+
+![Coffin-board furniture](docs/board_furniture.png)
 
 Explosions never break blocks. All the numbers (fuse time, blast size, scream range, armour strength, how often
 pack nights come, ...) are in `settings.json`; `"packNightFirst": 0` turns pack nights off and `"specialHints": false`

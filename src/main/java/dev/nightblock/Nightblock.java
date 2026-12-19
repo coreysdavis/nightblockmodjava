@@ -32,6 +32,7 @@ public class Nightblock {
             Gloom.init();
             Colossus.init();
             DevourFx.init();
+            BoardDropClient.init();
             Banner.init();
             OwnAudio.init(bus);
             GroundMist.init();
