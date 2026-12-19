@@ -46,13 +46,69 @@ final class GunBoards {
 
     private static final VoxelShape NS = Block.box(0, 0, 6, 16, 16, 10);
     private static final VoxelShape EW = Block.box(6, 0, 0, 10, 16, 16);
+    /** Flat on a wall: against the side behind the board's face (by the way it faces). */
+    private static final VoxelShape[] FLAT = {
+            Block.box(0, 3, 13, 16, 16, 16),    // see flat()
+            Block.box(0, 3, 0, 16, 16, 3),
+            Block.box(13, 3, 0, 16, 16, 16),
+            Block.box(0, 3, 0, 3, 16, 16)};
+    private static final VoxelShape POSTS_NS = net.minecraft.world.phys.shapes.Shapes.or(Block.box(1, 0, 7, 3, 16, 9), Block.box(13, 0, 7, 15, 16, 9));
+    private static final VoxelShape POSTS_EW = net.minecraft.world.phys.shapes.Shapes.or(Block.box(7, 0, 1, 9, 16, 3), Block.box(7, 0, 13, 9, 16, 15));
+
+    /** The shape of a board flat on a wall, facing f (its face away from the wall). */
+    private static VoxelShape flat(Direction f) {
+        return switch (f) {
+            case NORTH -> FLAT[0];   // face north, wall to the south: z 13..16
+            case SOUTH -> FLAT[1];
+            case WEST -> FLAT[2];
+            default -> FLAT[3];
+        };
+    }
 
     public static class BoardBlock extends HorizontalDirectionalBlock {
+        /** Hung flat on the wall behind it (0.51.0), instead of standing on a post. */
+        public static final net.minecraft.world.level.block.state.properties.BooleanProperty WALL =
+                net.minecraft.world.level.block.state.properties.BooleanProperty.create("wall");
         final String kind;
 
         BoardBlock(String kind, Properties props) {
             super(props);
             this.kind = kind;
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WALL, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+            b.add(FACING, WALL);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+            // Put against the side of a block: flat on it. Otherwise standing, facing whoever put it there.
+            Direction side = ctx.getClickedFace();
+            if (side.getAxis().isHorizontal()) return defaultBlockState().setValue(FACING, side).setValue(WALL, true);
+            return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+            if (state.getValue(WALL)) return flat(state.getValue(FACING));
+            return state.getValue(FACING).getAxis() == Direction.Axis.Z ? NS : EW;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+            if (!level.isClientSide && player instanceof ServerPlayer sp && level instanceof ServerLevel sl) useBoard(sl, sp, pos);
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+    }
+
+    /** The legs a standing board sits on, so its face is at eye height (0.51.0). Using it uses the board above. */
+    public static class PostBlock extends HorizontalDirectionalBlock {
+        PostBlock(Properties props) {
+            super(props);
             registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
         }
 
@@ -69,13 +125,14 @@ final class GunBoards {
         @Override
         @SuppressWarnings("deprecation")
         public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-            return state.getValue(FACING).getAxis() == Direction.Axis.Z ? NS : EW;
+            return state.getValue(FACING).getAxis() == Direction.Axis.Z ? POSTS_NS : POSTS_EW;
         }
 
         @Override
         @SuppressWarnings("deprecation")
         public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-            if (!level.isClientSide && player instanceof ServerPlayer sp && level instanceof ServerLevel sl) useBoard(sl, sp, pos);
+            if (!(level.getBlockState(pos.above()).getBlock() instanceof BoardBlock)) return InteractionResult.PASS;
+            if (!level.isClientSide && player instanceof ServerPlayer sp && level instanceof ServerLevel sl) useBoard(sl, sp, pos.above());
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
     }
@@ -88,22 +145,37 @@ final class GunBoards {
         isl.guns = true;
         gs.setDirty();
         if (d.guns == null) return names;
+        // Where round the rim each board goes changes from run to run, as well as which guns are on them (IslandPlan).
+        List<int[]> slots = new ArrayList<>(java.util.Arrays.asList(SLOTS));
+        java.util.Collections.shuffle(slots, new java.util.Random(level.getSeed() * 31 + gs.run * 0x9E3779B97F4A7C15L + isl.center.asLong()));
         int slot = 0;
         for (String id : d.guns) {
             WeaponDef def = weapon(id);
             if (def == null || !Weapons.available(def)) continue;
             Block b = board(def);
-            while (slot < SLOTS.length) {
-                BlockPos at = isl.center.offset(SLOTS[slot][0], 1, SLOTS[slot][1]);
+            while (slot < slots.size()) {
+                BlockPos at = isl.center.offset(slots.get(slot)[0], 1, slots.get(slot)[1]);
                 slot++;
-                if (!level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty() && level.getBlockState(at).canBeReplaced()) {
-                    Direction face = towards(at, isl.center);
-                    Machines.put(level, at, b, face);
-                    gs.boards.put(at, def.id);
-                    label(level, at, def);
-                    names.add(def.name);
-                    break;
+                BlockPos face = at.above();
+                Direction dir = towards(at, isl.center);
+                if (!level.getBlockState(face).canBeReplaced()) continue;
+                BlockState wall = level.getBlockState(face.relative(dir.getOpposite()));
+                if (wall.isFaceSturdy(level, face.relative(dir.getOpposite()), dir) && !(wall.getBlock() instanceof BoardBlock)) {
+                    // A wall behind it at eye height: hung flat on that.
+                    level.setBlock(face, b.defaultBlockState().setValue(BoardBlock.FACING, dir).setValue(BoardBlock.WALL, true), 3);
+                } else if (!level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty() && level.getBlockState(at).canBeReplaced()) {
+                    level.setBlock(at, ModContent.GUN_BOARD_POST.get().defaultBlockState().setValue(PostBlock.FACING, dir), 3);
+                    level.setBlock(face, b.defaultBlockState().setValue(BoardBlock.FACING, dir), 3);
+                } else {
+                    continue;
                 }
+                level.sendParticles(ParticleTypes.CLOUD, face.getX() + 0.5, face.getY(), face.getZ() + 0.5, 12, 0.4, 0.8, 0.4, 0.02);
+                gs.boards.put(face, def.id);
+                label(level, face, def);
+                if (DebugBot.enabled()) Nightblock.LOG.info("BOARD {} at {} {} facing {}", def.id, face.toShortString(),
+                        level.getBlockState(face).getValue(BoardBlock.WALL) ? "on a wall" : "on a post", dir);
+                names.add(def.name);
+                break;
             }
         }
         return names;
@@ -136,7 +208,7 @@ final class GunBoards {
     private static void label(ServerLevel level, BlockPos at, WeaponDef def) {
         ArmorStand label = EntityType.ARMOR_STAND.create(level);
         if (label == null) return;
-        label.moveTo(at.getX() + 0.5, at.getY() + 0.75, at.getZ() + 0.5);
+        label.moveTo(at.getX() + 0.5, at.getY() + 0.85, at.getZ() + 0.5);
         label.setInvisible(true);
         label.setNoGravity(true);
         label.setInvulnerable(true);

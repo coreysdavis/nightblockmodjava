@@ -516,13 +516,16 @@ GUNS = {
 }
 
 
-def gunboard(name, title, seed, art):
+def gunboard(name, title, seed, art, wall=False):
+    """A board at eye height (0.51.0): the standing one sits on a gun_board_post; the wall one (wall=True) hangs flat
+    against the block behind it, with no legs."""
     m = Machine(name, title, seed, light=0)
     wood, slate, chalk = (112, 78, 50), (34, 38, 46), (232, 234, 226)
-    for x in (1, 13):
+    z = 14 if wall else 7
+    for x in (() if wall else (1, 13)):
         post = m.part("post", x, 0, 7, 2, 4, 2)
         m.skin(post, mul(wood, 0.8), 7)
-    board = m.part("board", 0, 4, 7, 16, 11, 2)
+    board = m.part("board", 0, 4, z, 16, 11, 2)
     m.skin(board, wood, 7)
     for face in ("north", "south"):
         r = board.rect(face)
@@ -535,9 +538,19 @@ def gunboard(name, title, seed, art):
                     m.put(r, 1 + i, 1 + j, (chalk[0] + n, chalk[1] + n, chalk[2] + n))
         for x in (2, 4, 6):                              # a chalk scribble where the price would be
             m.put(r, x if face == "north" else 15 - x, 9, mul(chalk, 0.75))
-    ledge = m.part("ledge", 2, 4, 6, 12, 1, 1)
+    ledge = m.part("ledge", 2, 4, z - 1, 12, 1, 1)
     m.skin(ledge, mul(wood, 1.15), 6)
     m.box(ledge.rect("up"), 2, 0, 3, 1, (240, 240, 236), 2)      # a stick of chalk
+    return m.save()
+
+
+def gunboard_post():
+    """The legs under a standing gun board (0.51.0): two tall posts and a brace, so the board above is at eye height."""
+    m = Machine("gun_board_post", "Gun board post", 39, light=0)
+    wood = (112, 78, 50)
+    for x in (1, 13):
+        m.skin(m.part("post", x, 0, 7, 2, 16, 2), mul(wood, 0.8), 7)
+    m.skin(m.part("brace", 3, 6, 7, 10, 2, 2), mul(wood, 0.9), 7)
     return m.save()
 
 
@@ -863,7 +876,9 @@ def build():
         amplifier("amplifier", "Amplifier (weapon upgrades)", 17, (74, 52, 114), (42, 38, 58), (255, 112, 240), (110, 236, 255)),
         mystery("mystery_box", "Mystery Box", 18, False),
         mystery("mystery_box_open", "Mystery Box (open)", 18, True),
-    ] + [gunboard("gun_board_" + k, "Gun board: " + k, 30 + i, art) for i, (k, art) in enumerate(GUNS.items())]
+    ] + [gunboard("gun_board_" + k, "Gun board: " + k, 30 + i, art) for i, (k, art) in enumerate(GUNS.items())] \
+      + [gunboard("gun_board_" + k + "_wall", "Gun board on a wall: " + k, 30 + i, art, True) for i, (k, art) in enumerate(GUNS.items())] \
+      + [gunboard_post()]
     for art in GUNS.values():
         assert all(len(row) == 14 for row in art) and len(art) == 8, art
     out += [

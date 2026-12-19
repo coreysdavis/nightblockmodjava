@@ -36,6 +36,7 @@ public class Nightblock {
             BoardDropClient.init();
             PostRunClient.init();
             WispField.init();
+            FKey.init();
             Banner.init();
             OwnAudio.init(bus);
             GroundMist.init();

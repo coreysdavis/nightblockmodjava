@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.50.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.50.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.51.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.51.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.50.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.51.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.50.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.51.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -254,6 +254,10 @@ Guns use TaCZ's reserve-ammo counter instead of ammo items, so there is no ammo 
 Look at a station or chest and press TaCZ's interact key (**F** in the Nightblock pack; the game shows `[F] to interact`. Swap to off-hand moves to **B**),
 or switch to a non-gun slot and right-click as usual. `/nb menu` always works.
 
+**F is Use, gun or no gun** (0.51.0). Without a gun in your main hand, F does whatever right-click does: open a chest
+or a station, place a block, eat, draw a bow; hold F to keep using. So whoever gets used to F with a gun is not thrown
+off when they put it away. Right-click still works as before. (F is free in the pack: swap to off-hand is on B.)
+
 ## Hints and tips
 
 Nobody should need this page to play (0.35.0).
@@ -424,9 +428,16 @@ Choices (in `settings.json` and `islands.json`):
 ![A gun board on Orchard Isle: "M1911 10 emeralds"](docs/gun_board.png)
 
 Guns are bought "off the wall": chalk boards on the islands' rims, each showing the outline of its kind of gun, with
-the gun's name and price floating above. Press O on a board (right-click with empty hands) to buy that gun. Use it again while you carry
+the gun's name and price floating above. Press F on a board (or right-click it) to buy that gun. Use it again while you carry
 it to refill its ammo (4 emeralds per weapon tier, `ammoRefillCost`). Everyone starts each run with their starting
 weapon, so nobody needs a board before the first island arrives.
+
+**At eye height** (0.51.0): a board stands on a pair of posts, so the gun outline is level with your eyes; where an
+island has a wall at eye height on its rim, the board hangs flat on the wall instead. Which spots round the rim the
+boards take changes from run to run, as well as which guns are on them. A board placed by hand against the side of a
+block hangs on it; placed on the ground it stands.
+
+![A gun board on its posts, and one hung on a wall](docs/gun_boards_eye_height.png)
 
 Each shop island has two boards (Gilded Isle three). Which guns hang on them changes from run to run, but cheap guns
 always come first and the dear ones last: the first island has a pistol-class gun and something light (M1911 10,

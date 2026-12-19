@@ -84,6 +84,9 @@ public final class ModContent {
                     .lightLevel(s -> s.getValue(Machines.BoxBlock.OPEN) ? 12 : 4)));
     /** Gun boards, in GunBoards.KINDS order: pistol, smg, shotgun, rifle, sniper, heavy, launcher. */
     public static final java.util.List<RegistryObject<Block>> BOARDS = new java.util.ArrayList<>();
+    public static final RegistryObject<Block> GUN_BOARD_POST = BLOCKS.register("gun_board_post", () -> new GunBoards.PostBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noLootTable().noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     static {
         for (String kind : GunBoards.KINDS) {
             RegistryObject<Block> b = BLOCKS.register("gun_board_" + kind, () -> new GunBoards.BoardBlock(kind,
