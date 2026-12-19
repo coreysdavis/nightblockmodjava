@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.34.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.34.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.35.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.35.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -201,6 +201,26 @@ Guns use TaCZ's reserve-ammo counter instead of ammo items, so there is no ammo 
 **Opening things with a gun in your hand:** in TaCZ, right-click with a gun aims, it does not use blocks.
 Look at a station or chest and press TaCZ's interact key (**F** in the Nightblock pack; the game shows `[F] to interact`. Swap to off-hand moves to **B**),
 or switch to a non-gun slot and right-click as usual. `/nb menu` always works.
+
+## Hints and tips
+
+Nobody should need this page to play (0.35.0).
+
+- **Hints** come as one line in chat ("Tip: ..."), to one player, at the moment they are of use: how to bring the
+  night on when you have stood about in daylight for half a minute, how to trade when you first walk up to a
+  shopkeeper, what a gun board is, where stars are spent, that roadside things can be broken, and when a night ends.
+  Each is said two or three times at most, never twice within ten minutes, and never again once you have done the
+  thing (used a bed or `/nb ready`, traded, bought an upgrade). What you have been told is kept with your stars, so
+  it carries over to new runs and worlds. `/nb hints` starts them over for you.
+- **Tips** show while you are down, waiting for a friend to pick you up: one line above the hotbar, a new one every
+  seven seconds. When a run is lost, everybody gets one in chat (alone, nobody is ever down for long).
+
+![A tip while down](docs/tip.png)
+
+The words are in `config/nightblock/hints.json` (`/nb reload` after editing): `hints` with an `id`, the `text`,
+`on` and `times` (how often it is said), and `tips`, a plain list you can add to. When a hint is due is decided by
+the mod, by its `id`: `ready`, `night`, `trade`, `gunboard`, `stars`, `props`. `hints: false` and `downTips: false`
+in settings.json switch the two off.
 
 ## Supply balloons
 
@@ -849,6 +869,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 |---|---|---|
 | `/nb` or `/nb menu` | all | upgrades, starting weapon, stats, ready-up |
 | `/nb ready` | all | vote to skip to nightfall |
+| `/nb hints` | all | show yourself the hints again from the start |
 | `/nb stats` | all | run and lifetime numbers |
 | `/nb assist [player] [0-8]` | host / op | assist slider |
 | `/nb give <weapon> [player]` | op | hand out a configured weapon |
@@ -961,6 +982,8 @@ All of this happens on each player's own computer, and each player sets it in th
 | `protectedAreas` | `true` | [protected areas](#protected-areas) are in force; `false` switches them all off without forgetting them |
 | `opsBuildInAreas` | `true` | an op in creative can still build inside a protected area |
 | `shopkeepers` | `true` | shop islands get a booth with a shopkeeper; `false`: the old Market Stall block |
+| `hints` | `true` | one-line hints in chat at the moment they are of use (see Hints and tips) |
+| `downTips` | `true` | tips on screen while you are down, and one in chat when a run is lost |
 | `boothModel` | `true` | a shopkeeper's booth is one modelled piece; `false`: built of blocks as in 0.31.0 |
 | `keeperLook` | `"peddler"` | what shopkeepers look like: `"peddler"` (Nightblock's own figure) or `"villager"` |
 | `soundtrack` | `true` | `false` gives the game's own music back |

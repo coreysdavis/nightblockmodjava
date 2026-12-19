@@ -189,6 +189,7 @@ public final class Game {
         }
         nightTick(level, gs, all, gt);
         if (gt % 10 == 0) updateBar(level, gs, all);
+        if (gt % 20 == 0) Hints.tick(level, gs, all);
     }
 
     // ================================================================ runs
@@ -787,12 +788,21 @@ public final class Game {
             sound(p, s.gameOverSound, 0.6F, 0.8F);
             tell(p, "Run over: " + nights + " nights survived. You have " + pr.shards + " stars to spend"
                     + (Machines.relicStands(gs) ? " on Star Isle." : " in /nb menu.") + " A new island awaits.", ChatFormatting.GOLD);
+            Hints.afterRun(p, pr.runs);
         }
         gs.run++;
         beginRun(level, gs);
         long t = level.getDayTime();
         level.setDayTime(t - (t % 24000L) + 24000L + morning());
         // join() runs for everyone on the next tick: fresh island, fresh kit.
+    }
+
+    static boolean isReady(UUID id) {
+        return ready.contains(id);
+    }
+
+    static boolean beingRevived(UUID id) {
+        return reviveProgress.containsKey(id);
     }
 
     /** Night is brought on by votes (settings.json nightfall "vote"), not by Moon Amulets. */
@@ -828,6 +838,7 @@ public final class Game {
         broadcast(level, p.getGameProfile().getName() + " raises a Moon Amulet. The sky goes dark...", ChatFormatting.LIGHT_PURPLE);
         level.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.BEACON_DEACTIVATE, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 0.6F);
         nightNow(level);
+        Hints.done(p, "amulet");
         return true;
     }
 
@@ -839,6 +850,7 @@ public final class Game {
             tell(p, "Night falls at dusk - or at once, with a Moon Amulet from a peddler.", ChatFormatting.GRAY);
             return;
         }
+        Hints.done(p, "ready");
         if (ready.add(p.getUUID())) {
             broadcast(level, p.getGameProfile().getName() + " is ready for nightfall. (Use a bed or /nb ready)" + votesNeeded(p.server.getPlayerList().getPlayers()), ChatFormatting.YELLOW);
         }

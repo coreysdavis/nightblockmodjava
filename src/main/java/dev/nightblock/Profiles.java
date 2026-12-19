@@ -31,6 +31,8 @@ public final class Profiles {
         public String loadout = "";
         public LinkedHashMap<String, Integer> upgrades = new LinkedHashMap<>();
         public LinkedHashSet<String> unlockedWeapons = new LinkedHashSet<>();
+        /** Hints this player has been shown, and how often (99: they have done the thing). */
+        public LinkedHashMap<String, Integer> hints = new LinkedHashMap<>();
 
         public int level(String upgrade) {
             Integer v = upgrades.get(upgrade);
@@ -63,6 +65,7 @@ public final class Profiles {
                     if (p.upgrades == null) p.upgrades = new LinkedHashMap<>();
                     if (p.unlockedWeapons == null) p.unlockedWeapons = new LinkedHashSet<>();
                     if (p.loadout == null) p.loadout = "";
+                    if (p.hints == null) p.hints = new LinkedHashMap<>();
                     return p;
                 }
             } catch (Exception e) {

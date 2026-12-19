@@ -441,6 +441,13 @@ public final class NbConfig {
          * the island's awning colour). false: it is built of planks, logs and wool, as in 0.31.0.
          */
         public boolean boothModel = true;
+        /**
+         * Hints: a line in chat to one player at the moment it is of use (how to bring the night on, how to trade...),
+         * a few times at most and never again once they have done it. The words are in hints.json.
+         */
+        public boolean hints = true;
+        /** Tips on the screen of a player who is down, one at a time, while they wait to be picked up. */
+        public boolean downTips = true;
         /** About how many minutes pass between sightings (they come a little oftener at night). Read on the server. */
         public double coilMinutes = 9.0;
         /** The mod's own music: one piece for the day, one for the night. false leaves the game's own music alone. */
@@ -769,6 +776,7 @@ public final class NbConfig {
         boolean islandsExisted = Files.exists(dir().resolve("islands.json"));
         islands = read("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), Defaults.islands());
         zones = read("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), Defaults.zones());
+        Hints.load();
         zones.removeIf(z -> z == null || z.name == null);
         if (zones.isEmpty()) zones = Defaults.zones();
         imported = read("imported.json", new TypeToken<java.util.LinkedHashSet<String>>() {}.getType(), new java.util.LinkedHashSet<String>());
@@ -1040,7 +1048,7 @@ public final class NbConfig {
         write("mobs.json", new TypeToken<List<MobEntry>>() {}.getType(), mobs);
     }
 
-    private static <T> T read(String file, Type type, T def) {
+    static <T> T read(String file, Type type, T def) {
         Path p = dir().resolve(file);
         if (Files.exists(p)) {
             try (Reader r = Files.newBufferedReader(p)) {

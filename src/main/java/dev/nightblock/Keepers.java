@@ -362,6 +362,7 @@ public final class Keepers {
             if (p instanceof ServerPlayer sp) {
                 NbConfig.IslandDef d = Islands.def(island);
                 playSound(SoundEvents.VILLAGER_TRADE, 0.8F, 0.9F);
+                Hints.done(sp, "trade");
                 if (d != null) Menus.islandShop(sp, d);
                 else Game.tell(sp, "\"Nothing to sell today, I'm afraid.\"", ChatFormatting.GRAY);
             }
