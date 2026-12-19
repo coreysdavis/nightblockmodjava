@@ -26,6 +26,11 @@ public final class ModContent {
 
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Nightblock.MODID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, Nightblock.MODID);
+    public static final DeferredRegister<net.minecraft.core.particles.ParticleType<?>> PARTICLES =
+            DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, Nightblock.MODID);
+    /** The green ghost-flames about coffin boards (0.49.0, BoardWisp). */
+    public static final RegistryObject<net.minecraft.core.particles.SimpleParticleType> BOARD_WISP =
+            PARTICLES.register("board_wisp", () -> new net.minecraft.core.particles.SimpleParticleType(false));
 
     public enum Station { MYSTERY_CRATE, ARSENAL_BENCH, PERK_SHRINE, RELIC_SHRINE, MARKET_STALL }
 

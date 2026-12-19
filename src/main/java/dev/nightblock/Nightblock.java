@@ -18,6 +18,7 @@ public class Nightblock {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ModContent.BLOCKS.register(bus);
         ModContent.ITEMS.register(bus);
+        ModContent.PARTICLES.register(bus);
         ModMobs.ENTITIES.register(bus);
         Sfx.SOUNDS.register(bus);
         bus.addListener(ModContent::creativeTab);
@@ -33,12 +34,14 @@ public class Nightblock {
             Colossus.init();
             DevourFx.init();
             BoardDropClient.init();
+            PostRunClient.init();
             Banner.init();
             OwnAudio.init(bus);
             GroundMist.init();
             bus.addListener(ClientModels::layers);
             bus.addListener(ClientModels::renderers);
             bus.addListener(ClientModels::colours);
+            bus.addListener(BoardWisp::providers);
             if (DebugBot.enabled()) {
                 // Dev-only test driver; the class is not in the released jar.
                 try {

@@ -18,9 +18,19 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "13";
+    private static final String VERSION = "14";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
+
+    /** One player's numbers for the look back after a run (0.49.0). */
+    public record PostRunRow(String name, int kills, int downs, int revives, int emeralds, boolean ready) {}
+
+    /** Server -> client: the look back after a run; open false ends it (the next run is starting). */
+    public record PostRun(boolean open, int nights, long blocks, int tiles, int seconds, java.util.List<PostRunRow> rows,
+                          java.util.List<BlockPos> sights) {}
+
+    /** Client -> server: Ready (or not) for the next run. */
+    public record PostRunReady(boolean ready) {}
 
     /** Client -> server: shift + jump on a coffin board - let me drop through it (0.47.0). */
     public record BoardDrop() {}
@@ -86,6 +96,46 @@ public final class Net {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> Banner.show(m.kind(), m.name())));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(11, PostRun.class, (m, b) -> {
+            b.writeBoolean(m.open());
+            b.writeVarInt(m.nights());
+            b.writeVarLong(m.blocks());
+            b.writeVarInt(m.tiles());
+            b.writeVarInt(m.seconds());
+            b.writeVarInt(m.rows().size());
+            for (PostRunRow r : m.rows()) {
+                b.writeUtf(r.name(), 64);
+                b.writeVarInt(r.kills());
+                b.writeVarInt(r.downs());
+                b.writeVarInt(r.revives());
+                b.writeVarInt(r.emeralds());
+                b.writeBoolean(r.ready());
+            }
+            b.writeVarInt(m.sights().size());
+            for (BlockPos p : m.sights()) b.writeBlockPos(p);
+        }, b -> {
+            boolean open = b.readBoolean();
+            int nights = b.readVarInt();
+            long blocks = b.readVarLong();
+            int tiles = b.readVarInt(), seconds = b.readVarInt();
+            int n = Math.min(b.readVarInt(), 64);
+            java.util.List<PostRunRow> rows = new java.util.ArrayList<>();
+            for (int i = 0; i < n; i++) rows.add(new PostRunRow(b.readUtf(64), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean()));
+            int k = Math.min(b.readVarInt(), 64);
+            java.util.List<BlockPos> sights = new java.util.ArrayList<>();
+            for (int i = 0; i < k; i++) sights.add(b.readBlockPos());
+            return new PostRun(open, nights, blocks, tiles, seconds, rows, sights);
+        }, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> PostRunClient.receive(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(12, PostRunReady.class, (m, b) -> b.writeBoolean(m.ready()), b -> new PostRunReady(b.readBoolean()), (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> dev.nightblock.PostRun.ready(p, m.ready()));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
 
         CHANNEL.registerMessage(10, BoardDrop.class, (m, b) -> {}, b -> new BoardDrop(), (m, ctx) -> {
             net.minecraft.server.level.ServerPlayer p = ctx.get().getSender();
@@ -172,6 +222,10 @@ public final class Net {
 
     static void sendSighting(ServerPlayer p, int kind, float azimuth, int seed, int ticks) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Sighting(kind, azimuth, seed, ticks));
+    }
+
+    static void sendPostRun(ServerPlayer p, PostRun m) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), m);
     }
 
     static void sendDevour(ServerPlayer p, BlockPos centre, int radius, int bottom, int top) {

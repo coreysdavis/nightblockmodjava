@@ -473,6 +473,12 @@ public final class NbConfig {
         public int coffinBoardLifeTicks = 6000;
         /** Shift + jump drops a player through a coffin board only when there is ground at most this many blocks below it. */
         public int boardDropMaxFall = 10;
+        /** How often green ghost-flames drift up from a coffin board, when the game looks at it (0 = never, 1 = every time). */
+        public double boardWispChance = 0.35;
+        /** After a run ends: everyone's numbers, a slow look over the map, and a Ready button before the next run (0.49.0). */
+        public boolean postRunScreen = true;
+        /** The next run starts after this long even if not everyone pressed Ready. */
+        public int postRunSeconds = 90;
         /**
          * The name of a zone across the screen when you walk into it, and of a structure when you step into it. On the
          * server false stops them for everybody; on a player's own computer false hides them for that player.

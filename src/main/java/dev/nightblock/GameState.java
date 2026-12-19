@@ -23,6 +23,9 @@ public class GameState extends SavedData {
         public int selfRevives;
         public int assistRevivesUsed;
         public int kills;
+        /** For the look back at the end of the run (0.49.0). */
+        public int downs, revives;
+        public double emeralds;
         public double emeraldCarry;
         public boolean downed;
         public BlockPos downPos = BlockPos.ZERO;
@@ -32,6 +35,8 @@ public class GameState extends SavedData {
     public boolean initialized;
     /** True when the island hangs over nothing; only then do drops float. */
     public boolean isVoid;
+    /** The run has ended and everyone is looking back over it (PostRun); the next one has not begun. */
+    public boolean over;
     public int run;
     public int baseX, baseZ;
     public BlockPos origin = new BlockPos(0, 64, 0);
@@ -159,6 +164,7 @@ public class GameState extends SavedData {
         GameState g = new GameState();
         g.initialized = t.getBoolean("init");
         g.isVoid = t.getBoolean("void");
+        g.over = t.getBoolean("over");
         g.run = t.getInt("run");
         g.baseX = t.getInt("baseX");
         g.baseZ = t.getInt("baseZ");
@@ -244,6 +250,9 @@ public class GameState extends SavedData {
             rp.selfRevives = pt.getInt("selfRevives");
             rp.assistRevivesUsed = pt.getInt("assistRevives");
             rp.kills = pt.getInt("kills");
+            rp.downs = pt.getInt("downs");
+            rp.revives = pt.getInt("revives");
+            rp.emeralds = pt.getDouble("emeralds");
             rp.emeraldCarry = pt.getDouble("carry");
             rp.downed = pt.getBoolean("downed");
             rp.downPos = BlockPos.of(pt.getLong("downPos"));
@@ -257,6 +266,7 @@ public class GameState extends SavedData {
     public CompoundTag save(CompoundTag t) {
         t.putBoolean("init", initialized);
         t.putBoolean("void", isVoid);
+        t.putBoolean("over", over);
         t.putInt("run", run);
         t.putInt("baseX", baseX);
         t.putInt("baseZ", baseZ);
@@ -353,6 +363,9 @@ public class GameState extends SavedData {
             pt.putInt("selfRevives", rp.selfRevives);
             pt.putInt("assistRevives", rp.assistRevivesUsed);
             pt.putInt("kills", rp.kills);
+            pt.putInt("downs", rp.downs);
+            pt.putInt("revives", rp.revives);
+            pt.putDouble("emeralds", rp.emeralds);
             pt.putDouble("carry", rp.emeraldCarry);
             pt.putBoolean("downed", rp.downed);
             pt.putLong("downPos", rp.downPos.asLong());

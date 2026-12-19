@@ -156,6 +156,11 @@ public final class Game {
             gs.baseZ = level.getSharedSpawnPos().getZ();
             beginRun(level, gs);
         }
+        if (gs.over) {
+            // The run is over and everyone is looking back at it: nothing else happens until they are ready.
+            PostRun.tick(level, gs, all);
+            return;
+        }
         long gt = level.getGameTime();
         OneBlock.tick(level, gs);
         Machines.tick(level, gs);
@@ -522,6 +527,8 @@ public final class Game {
             helper.displayClientMessage(Component.literal("Reviving " + d.getGameProfile().getName() + "... " + pct + "%").withStyle(ChatFormatting.YELLOW), true);
             d.displayClientMessage(Component.literal(helper.getGameProfile().getName() + " is reviving you... " + pct + "%").withStyle(ChatFormatting.YELLOW), true);
             if (prog >= s.reviveTicks) {
+                RunPlayer hr = gs.players.get(helper.getUUID());
+                if (hr != null) hr.revives++;
                 revive(d, gs, true);
                 broadcast(level, d.getGameProfile().getName() + " is back up!", ChatFormatting.GREEN);
             }
@@ -579,6 +586,7 @@ public final class Game {
         }
 
         rp.downed = true;
+        rp.downs++;
         boolean lost = p.level() != level || p.getY() < gs.origin.getY() - 8;
         rp.downPos = lost ? islandTop(level, gs) : p.blockPosition();
         if (s.losePerksOnDown) {
@@ -800,6 +808,13 @@ public final class Game {
                     + (Machines.relicStands(gs) ? " on Star Isle." : " in /nb menu.") + " A new island awaits.", ChatFormatting.GOLD);
             Hints.afterRun(p, pr.runs);
         }
+        // Everyone looks back over this run first (PostRun); it calls nextRun when they are ready.
+        if (PostRun.start(level, gs, all)) return;
+        nextRun(level, gs);
+    }
+
+    static void nextRun(ServerLevel level, GameState gs) {
+        gs.over = false;
         gs.run++;
         beginRun(level, gs);
         long t = level.getDayTime();
@@ -1218,6 +1233,7 @@ public final class Game {
         if (rp.perks.contains("scavenger")) mult *= 1.5;
         if (p.server.overworld().getGameTime() < gs.doubleUntil) mult *= 2;
         rp.emeraldCarry += base * mult;
+        rp.emeralds += base * mult;
         int whole = (int) rp.emeraldCarry;
         if (whole > 0) {
             rp.emeraldCarry -= whole;

@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.48.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.48.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.49.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.49.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.48.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.49.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.48.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.49.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -887,9 +887,26 @@ never rot. Monsters clawing through them, and rot, leave nothing behind.
 
 ![Coffin-board furniture](docs/board_furniture.png)
 
+Coffin boards are spectral (0.49.0): now and then a green ghost-flame drifts up out of the wood and wanders off, glowing
+in the dark (`boardWispChance`, 0.35; 0 turns them off).
+
+![Green ghost-flames over coffin boards](docs/board_wisps.png)
+
 Explosions never break blocks. All the numbers (fuse time, blast size, scream range, armour strength, how often
 pack nights come, ...) are in `settings.json`; `"packNightFirst": 0` turns pack nights off and `"specialHints": false`
 turns the tips off.
+
+
+#### After the run (0.49.0)
+
+When everyone is down, the next run no longer starts straight away. Everybody gets the **look back**: the camera
+drifts slowly around home and the tiles you opened, one shot after another, while a panel shows how long you held out,
+how much the one block gave and how many tiles you opened, and **everyone's kills, downs, revives and emeralds**. The
+best gets a title: *Slayer* (most kills), *Lifeline* (most revives), *Magpie* (most emeralds). Press **Ready**; the
+next run starts when everyone is ready, or after 90 seconds (`postRunSeconds`). T opens the chat, Esc the pause menu.
+Nothing in the world moves meanwhile. `postRunScreen: false` goes back to starting the next run at once.
+
+![The look back after a run](docs/post_run.png)
 
 ### Bosses
 
