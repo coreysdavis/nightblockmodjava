@@ -79,6 +79,7 @@ public final class ClientFx {
 
     private static final List<Burst> bursts = new ArrayList<>();
     private static int stars = -1;
+    private static int keys = -1;
     private static int emeralds;
     /** The wash of colour over the screen: how strong it started, its colour, and how many ticks of it are left. */
     private static float flashStart;
@@ -93,8 +94,9 @@ public final class ClientFx {
         MinecraftForge.EVENT_BUS.register(ClientFx.class);
     }
 
-    static void setStars(int value) {
+    static void setStars(int value, int keyCount) {
         stars = value;
+        keys = keyCount;
     }
 
     public static String debugState() {
@@ -133,6 +135,7 @@ public final class ClientFx {
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut e) {
         stars = -1;
+        keys = -1;
         bursts.clear();
         flashLeft = 0;
         auraLeft = 0;
@@ -262,5 +265,11 @@ public final class ClientFx {
         g.drawString(font, String.valueOf(emeralds), x + 19, y + 5, 0x55FF7F, true);
         g.renderItem(new ItemStack(Items.NETHER_STAR), x, y + 17);
         g.drawString(font, String.valueOf(stars), x + 19, y + 22, 0xFFE066, true);
+        // The team's keys, beside the emeralds once the run has gates to open (above them they would sit under the chat).
+        if (keys >= 0) {
+            int kx = x + 19 + Math.max(font.width(String.valueOf(emeralds)), font.width(String.valueOf(stars))) + 10;
+            g.renderItem(new ItemStack(Items.TRIPWIRE_HOOK), kx, y);
+            g.drawString(font, String.valueOf(keys), kx + 19, y + 5, keys > 0 ? 0xD8D8E0 : 0x8A8A96, true);
+        }
     }
 }

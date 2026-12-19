@@ -795,36 +795,78 @@ public final class Game {
         // join() runs for everyone on the next tick: fresh island, fresh kit.
     }
 
-    public static void voteReady(ServerPlayer p) {
-        ServerLevel level = p.server.overworld();
-        GameState gs = GameState.get(level);
+    /** Night is brought on by votes (settings.json nightfall "vote"), not by Moon Amulets. */
+    static boolean votes() {
+        return "vote".equalsIgnoreCase(NbConfig.settings.nightfall);
+    }
+
+    /** Whether the night can be brought on now; if not, tells the player why. */
+    private static boolean canBringNight(ServerPlayer p, ServerLevel level, GameState gs) {
         long dayTime = level.getDayTime() % 24000L;
         if (gs.roundActive) {
             tell(p, "The night is already here.", ChatFormatting.RED);
-            return;
+            return false;
         }
         if (dayTime >= NbConfig.settings.nightStartTime && dayTime < 23000) {
             tell(p, "Rest. Dawn is coming.", ChatFormatting.GRAY);
+            return false;
+        }
+        return true;
+    }
+
+    private static void nightNow(ServerLevel level) {
+        ready.clear();
+        long t = level.getDayTime();
+        level.setDayTime(t - (t % 24000L) + NbConfig.settings.nightStartTime);
+    }
+
+    /** A Moon Amulet was used: night falls at once. False (and nothing spent) when it could not. */
+    static boolean raiseMoon(ServerPlayer p) {
+        ServerLevel level = p.server.overworld();
+        GameState gs = GameState.get(level);
+        if (!gs.initialized || !canBringNight(p, level, gs)) return false;
+        broadcast(level, p.getGameProfile().getName() + " raises a Moon Amulet. The sky goes dark...", ChatFormatting.LIGHT_PURPLE);
+        level.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.BEACON_DEACTIVATE, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 0.6F);
+        nightNow(level);
+        return true;
+    }
+
+    public static void voteReady(ServerPlayer p) {
+        ServerLevel level = p.server.overworld();
+        GameState gs = GameState.get(level);
+        if (!canBringNight(p, level, gs)) return;
+        if (!votes()) {
+            tell(p, "Night falls at dusk - or at once, with a Moon Amulet from a peddler.", ChatFormatting.GRAY);
             return;
         }
         if (ready.add(p.getUUID())) {
-            broadcast(level, p.getGameProfile().getName() + " is ready for nightfall. (Use a bed or /nb ready)", ChatFormatting.YELLOW);
+            broadcast(level, p.getGameProfile().getName() + " is ready for nightfall. (Use a bed or /nb ready)" + votesNeeded(p.server.getPlayerList().getPlayers()), ChatFormatting.YELLOW);
         }
         checkReady(level, gs, new ArrayList<>(p.server.getPlayerList().getPlayers()));
     }
 
-    private static void checkReady(ServerLevel level, GameState gs, List<ServerPlayer> all) {
-        if (gs.roundActive) return;
-        boolean any = false;
+    /** How many votes bring the night, out of how many players (spectators aside). */
+    private static int[] tally(List<ServerPlayer> all) {
+        int players = 0, votes = 0;
         for (ServerPlayer p : all) {
             if (p.isSpectator()) continue;
-            any = true;
-            if (!ready.contains(p.getUUID())) return;
+            players++;
+            if (ready.contains(p.getUUID())) votes++;
         }
-        if (!any) return;
-        ready.clear();
-        long t = level.getDayTime();
-        level.setDayTime(t - (t % 24000L) + NbConfig.settings.nightStartTime);
+        double share = net.minecraft.util.Mth.clamp(NbConfig.settings.nightVoteShare, 0.01, 1.0);
+        return new int[]{votes, Math.max(1, (int) Math.ceil(players * share - 1e-9)), players};
+    }
+
+    private static String votesNeeded(List<ServerPlayer> all) {
+        int[] t = tally(all);
+        return t[2] <= 1 ? "" : " " + Math.min(t[0], t[1]) + "/" + t[1];
+    }
+
+    private static void checkReady(ServerLevel level, GameState gs, List<ServerPlayer> all) {
+        if (gs.roundActive || !votes()) return;
+        int[] t = tally(all);
+        if (t[2] == 0 || t[0] < t[1]) return;
+        nightNow(level);
     }
 
     // ================================================================ mobs
@@ -956,7 +998,7 @@ public final class Game {
         if (targets.isEmpty()) return false;
         // Who it is sent at is settled first: what comes depends on where they are.
         ServerPlayer anchor = targets.get(RNG.nextInt(targets.size()));
-        return spawnEntry(level, gs, targets, chooseEntry(night, boss, specials, Grid.zoneAt(gs, anchor.getX(), anchor.getZ())), boss, anchor);
+        return spawnEntry(level, gs, targets, chooseEntry(night, boss, specials, Grid.zoneAt(gs, anchor.getX(), anchor.getY(), anchor.getZ())), boss, anchor);
     }
 
     /** The mob entry with this name, for /nb spawn. */
@@ -1109,6 +1151,7 @@ public final class Game {
             reward(killer, gs, base);
         }
         Powerups.maybeDrop(level, gs, mob.position());
+        Gunsmith.maybeDropCase(level, mob);
         gs.setDirty();
     }
 
@@ -1207,10 +1250,14 @@ public final class Game {
         return 1;
     }
 
+    /** The tracker's stars, and the team's keys (-1 where a run has no gates to open: the key line stays hidden). */
     static void syncStars(ServerPlayer p, boolean always) {
         int stars = Profiles.get(p).shards;
-        Integer shown = starsShown.put(p.getUUID(), stars);
-        if (always || shown == null || shown != stars) Net.sendStars(p, stars);
+        GameState gs = GameState.get(p.server);
+        int keys = gs.grid && NbConfig.zones.size() > 1 ? Math.min(gs.keys, 999) : -1;
+        int both = stars * 1000 + keys + 1;
+        Integer shown = starsShown.put(p.getUUID(), both);
+        if (always || shown == null || shown != both) Net.sendStars(p, stars, keys);
     }
 
     static void onLogout(ServerPlayer p) {

@@ -54,6 +54,7 @@ public final class ModContent {
         machine("upgrade_stockpile", "workshop:stockpile", MapColor.COLOR_BROWN, 3);
         machine("upgrade_ember", "workshop:ember", MapColor.COLOR_ORANGE, 11);
         machine("upgrade_tempest", "workshop:tempest", MapColor.COLOR_CYAN, 12);
+        machine("gunsmith", "gunsmith:", MapColor.WOOD, 7);
     }
     public static final RegistryObject<Block> MYSTERY_BOX = BLOCKS.register("mystery_box", () -> new Machines.BoxBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noLootTable().noOcclusion()
@@ -89,6 +90,10 @@ public final class ModContent {
     public static final RegistryObject<Item> SURVEYORS_ROD = ITEMS.register("surveyors_rod", () -> new Areas.Rod(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> SPARKCASTER = ITEMS.register("sparkcaster", () -> new RayGun(RayGun.Kind.SPARK, new Item.Properties()));
     public static final RegistryObject<Item> FROSTBLOOM = ITEMS.register("frostbloom", () -> new RayGun(RayGun.Kind.FROST, new Item.Properties()));
+    /** Brings the night at once (see MoonAmulet). */
+    /** Opens to an attachment for one of your guns (see Gunsmith). */
+    public static final RegistryObject<Item> ATTACHMENT_CASE = ITEMS.register("attachment_case", () -> new Gunsmith.CaseItem(new Item.Properties().stacksTo(16)));
+    public static final RegistryObject<Item> MOON_AMULET = ITEMS.register("moon_amulet", () -> new MoonAmulet(new Item.Properties().stacksTo(16)));
 
     /** The power-up pickups (see Powerups): only ever seen lying in the world, large and spinning. */
     static {
@@ -116,6 +121,8 @@ public final class ModContent {
         if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             e.accept(MYSTERY_CRATE);
             e.accept(SURVEYORS_ROD);
+            e.accept(MOON_AMULET);
+            e.accept(ATTACHMENT_CASE);
             e.accept(ARSENAL_BENCH);
             e.accept(PERK_SHRINE);
             e.accept(RELIC_SHRINE);

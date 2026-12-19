@@ -526,6 +526,7 @@ final class Islands {
     /** Twice a second: a nest wakes when someone sets foot on its island, and pays out when its monsters are gone. */
     static void tick(ServerLevel level, GameState gs) {
         if (level.getGameTime() % 10 != 0) return;
+        if (level.getGameTime() % 100 == 0) Keepers.upgrade(level, gs);
         for (GameState.Island i : gs.islands) {
             if (i.nest == NEST_ASLEEP) {
                 int reach = Math.max(i.radius, i.reach);

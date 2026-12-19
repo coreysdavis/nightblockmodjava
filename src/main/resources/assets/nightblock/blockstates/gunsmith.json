@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "nightblock:block/gunsmith"
+  },
+  "facing=east": {
+   "model": "nightblock:block/gunsmith",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "nightblock:block/gunsmith",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "nightblock:block/gunsmith",
+   "y": 270
+  }
+ }
+}

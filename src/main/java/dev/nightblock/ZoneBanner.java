@@ -38,7 +38,7 @@ final class ZoneBanner {
         if (!gs.grid || gs.tiles.isEmpty()) return;
         for (ServerPlayer p : level.players()) {
             if (p.isSpectator()) continue;
-            Tile t = nearest(gs, p.getX(), p.getZ());
+            Tile t = Grid.tileAt(gs, p.getX(), p.getY(), p.getZ());
             if (t == null) continue;                              // out over the void: no change
             String zone = zoneName(t.in);
             String structure = t.kind.equals("structure") && inCell(gs, t, p.getX(), p.getZ()) ? t.island : "";
@@ -65,21 +65,6 @@ final class ZoneBanner {
     static String zoneName(String in) {
         String name = in == null || in.isEmpty() ? (NbConfig.zones.isEmpty() || NbConfig.zones.get(0) == null ? "" : NbConfig.zones.get(0).name) : in;
         return name.isEmpty() ? name : Character.toUpperCase(name.charAt(0)) + name.substring(1);
-    }
-
-    /** The piece of the map nearest that spot, within a cell and a half (as Grid.zoneAt), or null. */
-    private static Tile nearest(GameState gs, double x, double z) {
-        double cell = Grid.cell(), fx = (x - gs.origin.getX()) / cell, fz = (z - gs.origin.getZ()) / cell;
-        Tile best = null;
-        double near = 2.25;
-        for (Tile t : gs.tiles) {
-            double d = (t.cx - fx) * (t.cx - fx) + (t.cz - fz) * (t.cz - fz);
-            if (d < near) {
-                near = d;
-                best = t;
-            }
-        }
-        return best;
     }
 
     private static boolean inCell(GameState gs, Tile t, double x, double z) {

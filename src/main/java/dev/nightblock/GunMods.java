@@ -79,7 +79,7 @@ final class GunMods {
         ItemStack held = p.getMainHandItem();
         WeaponDef def = Weapons.of(held);
         if (def == null) {
-            Machines.refuse(p, "Hold the gun you want to fit and press O (interact) on the " + name(mod) + ".");
+            Machines.refuse(p, "Hold the gun you want to fit and press F (interact) on the " + name(mod) + ".");
             return;
         }
         if (has(held, mod)) {
@@ -98,9 +98,9 @@ final class GunMods {
 
     /** What the workshop would do to the gun in hand (the action-bar hint). */
     static String hint(String mod, ItemStack held, WeaponDef def) {
-        if (def == null) return name(mod) + ": hold a gun and press O (interact). " + desc(mod);
+        if (def == null) return name(mod) + ": hold a gun and press F (interact). " + desc(mod);
         if (has(held, mod)) return "Your " + def.name + " already has " + name(mod);
-        return name(mod) + " for your " + def.name + ": " + cost(mod) + " emeralds, press O. " + desc(mod);
+        return name(mod) + " for your " + def.name + ": " + cost(mod) + " emeralds, press F. " + desc(mod);
     }
 
     // ------------------------------------------------------------------ relic stands

@@ -60,6 +60,65 @@ public final class ClientHooks {
         MinecraftForge.EVENT_BUS.register(ClientHooks.class);
     }
 
+    private static boolean keysFreed;
+
+    /**
+     * Oculus (in the mod pack) binds R to "reload shaders" and O to the shader pack screen: the same keys as TaCZ's
+     * reload and interact. Holding R to reload a gun reloaded the shader pack over and over, which crashes some
+     * computers. Once per start, any shader key that shares its key with a TaCZ key is unbound and the options saved;
+     * a shader key moved to a free key in Options > Controls stays where it was put.
+     */
+    private static void freeGunKeys(Minecraft mc) {
+        keysFreed = true;
+        if (mc.options == null) return;
+        java.util.Set<InputConstants.Key> gunKeys = new java.util.HashSet<>();
+        for (net.minecraft.client.KeyMapping k : mc.options.keyMappings) {
+            if (!k.isUnbound() && (k.getName().contains("tacz") || k.getCategory().contains("tacz"))) gunKeys.add(k.getKey());
+        }
+        boolean changed = false;
+        for (net.minecraft.client.KeyMapping k : mc.options.keyMappings) {
+            String n = k.getName();
+            if (!(n.startsWith("iris.") || n.startsWith("oculus.")) || k.isUnbound() || !gunKeys.contains(k.getKey())) continue;
+            Nightblock.LOG.info("Nightblock: unbound the shader key {} ({}): TaCZ uses that key", n, k.getKey().getName());
+            k.setKey(InputConstants.UNKNOWN);
+            changed = true;
+        }
+        if (interactToF(mc)) changed = true;
+        if (changed) {
+            net.minecraft.client.KeyMapping.resetMapping();
+            mc.options.save();
+        }
+    }
+
+    /**
+     * Nightblock 0.36: TaCZ's interact key moves from O to F (next to the movement keys) and vanilla's swap-to-off-hand
+     * from F to B. Done once per install (a marker file in config/ says so), and only to keys still on their old
+     * defaults, so anyone who chose their own keys keeps them, and anyone who moves them back later is left alone.
+     */
+    private static boolean interactToF(Minecraft mc) {
+        java.nio.file.Path marker = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve("nightblock-keys-f.done");
+        if (java.nio.file.Files.exists(marker)) return false;
+        net.minecraft.client.KeyMapping interact = null;
+        for (net.minecraft.client.KeyMapping k : mc.options.keyMappings) if (k.getName().equals("key.tacz.interact.desc")) interact = k;
+        net.minecraft.client.KeyMapping swap = mc.options.keySwapOffhand;
+        InputConstants.Key o = InputConstants.getKey("key.keyboard.o"), f = InputConstants.getKey("key.keyboard.f"), b = InputConstants.getKey("key.keyboard.b");
+        boolean changed = false;
+        if (interact != null && interact.getKey().equals(o)) {
+            if (swap.getKey().equals(f)) swap.setKey(b);
+            if (!swap.getKey().equals(f)) {
+                interact.setKey(f);
+                changed = true;
+                Nightblock.LOG.info("Nightblock: TaCZ's interact key moved from O to F, swap to off-hand to {}", swap.getKey().getName());
+            }
+        }
+        try {
+            java.nio.file.Files.writeString(marker, "TaCZ interact moved to F once; delete this file to let Nightblock do it again.\n");
+        } catch (java.io.IOException e) {
+            Nightblock.LOG.warn("Nightblock: could not write {}", marker, e);
+        }
+        return changed;
+    }
+
     static void setNear(boolean value) {
         near = value;
     }
@@ -83,6 +142,7 @@ public final class ClientHooks {
             return;
         }
         digEnd(mc);
+        if (!keysFreed) freeGunKeys(mc);
         if (!mc.options.keyUse.isDown()) bridging = false;
         if (mc.player == null || mc.getConnection() == null) {
             near = false;

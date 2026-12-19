@@ -5,7 +5,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.player.Player;
@@ -196,12 +202,59 @@ public class Events {
     /** Drops from the one block pop gently, so they settle on it or hang just off its edge, within reach. */
     @SubscribeEvent
     public void onEntityJoin(EntityJoinLevelEvent e) {
+        if (e.getEntity() instanceof ExperienceOrb orb) {
+            if (e.getLevel() instanceof ServerLevel sl && !"vanilla".equals(NbConfig.settings.xpOrbs)) {
+                e.setCanceled(true);
+                if (!"off".equals(NbConfig.settings.xpOrbs)) giveXp(sl, orb);
+            }
+            return;
+        }
         if (e.loadedFromDisk() || !(e.getEntity() instanceof ItemEntity item) || !(e.getLevel() instanceof ServerLevel level)) return;
         if (level != level.getServer().overworld()) return;
         GameState gs = GameState.get(level);
         if (!gs.initialized || !item.blockPosition().equals(gs.origin)) return;
         Vec3 v = item.getDeltaMovement();
         item.setDeltaMovement(Math.max(-0.04, Math.min(0.04, v.x)), v.y, Math.max(-0.04, Math.min(0.04, v.z)));
+    }
+
+    /** Fractions of a point each player is still owed, so a split of small orbs loses nothing. */
+    private static final java.util.Map<java.util.UUID, Float> XP_OWED = new java.util.HashMap<>();
+
+    /**
+     * An orb that never appears: its points go to the players who are up - an equal share each ("split"), all of it
+     * to each ("full"), or all of it to whoever is nearest ("nearest") - through Mending first as an orb's would.
+     */
+    private static void giveXp(ServerLevel level, ExperienceOrb orb) {
+        int value = orb.getValue();
+        if (value <= 0) return;
+        String mode = NbConfig.settings.xpSharing;
+        java.util.List<ServerPlayer> to = new java.util.ArrayList<>();
+        if ("nearest".equals(mode)) {
+            if (level.getNearestPlayer(orb, 64) instanceof ServerPlayer near) to.add(near);
+        } else {
+            for (ServerPlayer p : level.players())
+                if (p.isAlive() && !p.isSpectator() && !p.getPersistentData().getBoolean(Game.DOWNED)) to.add(p);
+        }
+        if (to.isEmpty()) return;
+        float each = "split".equals(mode) ? (float) value / to.size() : value;
+        for (ServerPlayer p : to) {
+            float owed = XP_OWED.getOrDefault(p.getUUID(), 0F) + each;
+            int whole = (int) owed;
+            XP_OWED.put(p.getUUID(), owed - whole);
+            if (whole <= 0) continue;
+            var mend = EnchantmentHelper.getRandomItemWith(Enchantments.MENDING, p, ItemStack::isDamaged);
+            if (mend != null) {
+                ItemStack st = mend.getValue();
+                int repair = Math.min((int) (whole * st.getXpRepairRatio()), st.getDamageValue());
+                st.setDamageValue(st.getDamageValue() - repair);
+                whole -= repair / 2;
+            }
+            if (whole > 0) p.giveExperiencePoints(whole);
+            if (p.takeXpDelay == 0) { // one quiet chime however many orbs a kill would have been
+                p.takeXpDelay = 4;
+                p.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.1F, 0.9F + level.random.nextFloat() * 0.4F);
+            }
+        }
     }
 
     @SubscribeEvent

@@ -38,7 +38,13 @@ NB_PSX_DIR = os.path.join(ROOT, "shaderpack", "Nightblock_PSX")
 # list is on top) and the Nightblock PSX shader, and makes the loading screen dark; players can change all of it in
 # Options > Resource Packs, Options > Video Settings > Shader Packs and Options > Accessibility.
 OPTIONS = ('resourcePacks:["vanilla","mod_resources","file/%s","file/%s"]\n' % (ASHEN, LOOK)
-           + "incompatibleResourcePacks:[]\n" + "darkMojangStudiosBackground:true\n")
+           + "incompatibleResourcePacks:[]\n" + "darkMojangStudiosBackground:true\n"
+           # Oculus binds R (reload shaders) and O (shader packs), which are TaCZ's reload and interact keys: holding R
+           # to reload a gun reloaded the shaders over and over. The mod also frees them in game, for older installs.
+           + "key_iris.keybind.reload:key.keyboard.unknown\n" + "key_iris.keybind.shaderPackSelection:key.keyboard.unknown\n"
+           # TaCZ's interact (machines, the Mystery Box, chests with a gun in hand) on F, next to the movement keys;
+           # vanilla's swap-to-off-hand moves from F to B, which nothing else uses.
+           + "key_key.tacz.interact.desc:key.keyboard.f\n" + "key_key.swapOffhand:key.keyboard.b\n")
 OCULUS = "enableShaders=true\nshaderPack=%s\n" % NB_PSX
 
 PSX_NOTICE = """PSX Shader (PSX_Shader.zip) by serbernus, https://modrinth.com/shader/psx-shader

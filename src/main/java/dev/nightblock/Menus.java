@@ -43,7 +43,10 @@ public final class Menus {
                     "Earned by surviving nights.", "Stars are kept forever, across runs and worlds."), null);
             page.set(10, Gui.icon(Items.NETHER_STAR, "Permanent Upgrades", "Spend stars on upgrades that last forever."), Menus::meta);
             page.set(12, Gui.icon(Items.CROSSBOW, "Starting Weapon", "Unlock weapons with stars and pick", "which one you start each run with."), Menus::loadout);
-            page.set(14, Gui.icon(Items.CLOCK, "Ready for Nightfall", "Skip the rest of the day.", "Everyone has to agree."), pl -> {
+            page.set(14, Game.votes()
+                    ? Gui.icon(Items.CLOCK, "Ready for Nightfall", "Skip the rest of the day.",
+                            NbConfig.settings.nightVoteShare >= 1.0 ? "Everyone has to agree." : "Enough of you have to agree.")
+                    : Gui.icon(Items.CLOCK, "Nightfall", "Night falls at dusk.", "Use a Moon Amulet from a peddler", "to bring it on at once."), pl -> {
                 pl.closeContainer();
                 Game.voteReady(pl);
             });
@@ -408,6 +411,7 @@ public final class Menus {
             int slot = 9;
             for (NbConfig.ShopEntry e : d.shop) {
                 if (e == null || slot >= 27) continue;
+                if (Game.votes() && "nightblock:moon_amulet".equals(e.item)) continue;   // nights come by vote on this server
                 ItemStack stock = shopIcon(e);
                 if (stock.isEmpty()) continue;
                 page.set(slot++, Gui.decorate(stock.copy(), e.name, e.desc, "Cost: " + e.cost + " emeralds"), pl -> buy(pl, e));

@@ -201,6 +201,21 @@ public final class NbConfig {
     public static java.util.Set<String> imported = new java.util.LinkedHashSet<>();
 
     /** One thing for sale on the bench's Defences page: an item, or (with "summon") a helper that appears next to you. */
+    /** A Gunsmith price: attachments whose id contains match cost this, from that night on. */
+    public static class AttachmentPrice {
+        public String match = "";
+        public int cost = 10;
+        public int night = 1;
+
+        public AttachmentPrice() {}
+
+        AttachmentPrice(String match, int cost, int night) {
+            this.match = match;
+            this.cost = cost;
+            this.night = night;
+        }
+    }
+
     public static class ShopEntry {
         public String name = "";
         public String desc = "";
@@ -232,10 +247,15 @@ public final class NbConfig {
         public boolean floatDrops = true;
         /**
          * Experience orbs, which pile up by the hundred on a horde night and slow the game down: "direct" (the
-         * points go straight to the nearest player and no orb ever exists; Mending still repairs), "off" (no
+         * points go straight to the players and no orb ever exists; Mending still repairs), "off" (no
          * experience at all) or "vanilla" (orbs as usual).
          */
         public String xpOrbs = "direct";
+        /**
+         * Who gets "direct" experience: "split" (an equal share to every player who is up), "full" (all of it to
+         * every player who is up) or "nearest" (all of it to the nearest player within 64 blocks).
+         */
+        public String xpSharing = "split";
         /**
          * Where perk machines and the Amplifier come from: "islands" (built on the sky island that brings them) or
          * "items" (dropped on the home block for players to place). Worlds without islands always get items.
@@ -446,6 +466,25 @@ public final class NbConfig {
 
         // --- nights
         public int nightStartTime = 13000;
+        /**
+         * How players bring the night on early, before dusk: "amulet" (someone uses a Moon Amulet, sold by some of the
+         * island peddlers; beds and /nb ready only say so) or "vote" (beds, /nb ready and the menu's Ready for Nightfall
+         * count as votes, and night falls once nightVoteShare of the players have voted). Night still comes at dusk
+         * either way, and a Moon Amulet someone already has still works under "vote".
+         */
+        public String nightfall = "amulet";
+        // --- the Gunsmith (TaCZ attachments)
+        /** The Gunsmith machine sells attachments, and Attachment Cases drop. */
+        public boolean gunsmith = true;
+        /** Attachment prices in emeralds and the night each opens on: the first entry whose match the attachment's id contains. */
+        public List<AttachmentPrice> attachmentPrices = Defaults.attachmentPrices();
+        /** Attachments never sold or found (ids). Explosive and incendiary rounds by default. */
+        public List<String> attachmentBanned = new ArrayList<>(List.of("tacz:ammo_mod_he", "tacz:ammo_mod_i"));
+        /** The chance a special drops an Attachment Case, and a boss. */
+        public double attachmentCaseSpecialChance = 0.12;
+        public double attachmentCaseBossChance = 1.0;
+        /** Under nightfall "vote": the share of players (spectators aside) whose votes bring the night. 1.0 is everyone, 0.5 half. */
+        public double nightVoteShare = 1.0;
         /** Time of day the morning starts at after a night (vanilla dawn is 0). 4000 makes the day about 7.5 minutes. */
         public int dayStartTime = 4000;
         public boolean freezeNightUntilCleared = true;
@@ -946,6 +985,19 @@ public final class NbConfig {
                     }
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 14) {
+                // 0.36.0: the Gunsmith joins Smithy Crag's machines (and so a run's deal), and structure vaults hold an Attachment Case.
+                Defaults.gunsmith(islands, zones);
+                write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
+                write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 13) {
+                // 0.35.0: some peddlers sell Moon Amulets.
+                boolean a = Defaults.amulets(islands), b = false;
+                for (ZoneDef z : zones) if (z != null) b |= Defaults.amulets(z.rooms);
+                if (a) write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
+                if (b) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
             }
             if (settings.configVersion < 12) {
                 // 0.27.0: the Old Road's props stand beside its roads, and the home islands it came with get its look.

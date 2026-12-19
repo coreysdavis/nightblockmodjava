@@ -108,6 +108,7 @@ final class Machines {
                 if (perk == null) amplifier(sp);
                 else if (perk.startsWith("relic:")) GunMods.relic(sp, perk.substring(6));
                 else if (perk.startsWith("workshop:")) GunMods.workshop(sp, perk.substring(9));
+                else if (perk.equals("gunsmith:")) Gunsmith.open(sp);
                 else perkMachine(sp, perk);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -220,7 +221,7 @@ final class Machines {
         ItemStack held = p.getMainHandItem();
         NbConfig.WeaponDef def = Weapons.of(held);
         if (def == null) {
-            refuse(p, "Hold the gun you want to amplify and press O (interact) on the Amplifier.");
+            refuse(p, "Hold the gun you want to amplify and press F (interact) on the Amplifier.");
             return;
         }
         int tier = Weapons.tier(held);
@@ -282,12 +283,13 @@ final class Machines {
         if (st.getBlock() instanceof MachineBlock m) {
             String k = m.perk;
             if (k == null) {
-                if (def == null) return "Amplifier: hold a gun and press O (interact) to make it stronger";
+                if (def == null) return "Amplifier: hold a gun and press F (interact) to make it stronger";
                 int tier = Weapons.tier(held);
                 if (tier >= s.weaponTierCosts.length) return def.name + " is at the top level";
-                return "Amplifier: " + def.name + " level " + tier + " -> " + (tier + 1) + " for " + s.weaponTierCosts[tier] + " emeralds: press O" + have;
+                return "Amplifier: " + def.name + " level " + tier + " -> " + (tier + 1) + " for " + s.weaponTierCosts[tier] + " emeralds: press F" + have;
             }
             if (k.startsWith("workshop:")) return GunMods.hint(k.substring(9), held, def) + (def != null ? have : "");
+            if (k.equals("gunsmith:")) return Gunsmith.hint(held) + have;
             if (k.startsWith("relic:")) {
                 NbConfig.UpgradeDef u = s.metaUpgrades.get(k.substring(6));
                 if (u == null) return null;
@@ -564,6 +566,7 @@ final class Machines {
             Weapons.refill(got);
         }
         if (Weapons.of(held) != null) {
+            Gunsmith.moveParts(p, held, got);
             p.getInventory().setItem(p.getInventory().selected, got);
             int lvl = Weapons.tier(got);
             Game.tell(p, "You swapped your " + Weapons.of(held).name + " for the " + r.pick.name
@@ -622,7 +625,7 @@ final class Machines {
                 level.playSound(null, gs.box, r.pick.tier >= 3 ? SoundEvents.PLAYER_LEVELUP : SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.9F, 1.0F);
                 level.sendParticles(ParticleTypes.ENCHANT, gs.box.getX() + 0.5, gs.box.getY() + 1.2, gs.box.getZ() + 0.5, 30, 0.3, 0.4, 0.3, 0.5);
                 ServerPlayer p = level.getServer().getPlayerList().getPlayer(r.player);
-                if (p != null) Game.tell(p, "The box stopped on: " + r.pick.name + ". Press O (interact) on the box to take it: it swaps with the gun in your hand.", tierColor(r.pick));
+                if (p != null) Game.tell(p, "The box stopped on: " + r.pick.name + ". Press F (interact) on the box to take it: it swaps with the gun in your hand.", tierColor(r.pick));
             } else {
                 NbConfig.WeaponDef d = r.pool.get(Game.RNG.nextInt(r.pool.size()));
                 r.shown.setItem(Weapons.create(d));
@@ -640,11 +643,11 @@ final class Machines {
     private static String boxHint(ServerPlayer p) {
         NbConfig.Settings s = NbConfig.settings;
         Roll r = roll;
-        if (r == null) return "Mystery Box: a random weapon for " + s.mysteryCrateCost + " emeralds, press O  (you have " + Game.emeralds(p) + ")";
+        if (r == null) return "Mystery Box: a random weapon for " + s.mysteryCrateCost + " emeralds, press F  (you have " + Game.emeralds(p) + ")";
         if (r.readyAt == 0) return "Rolling...";
         if (!r.player.equals(p.getUUID())) return r.playerName + "'s roll: " + r.pick.name;
         NbConfig.WeaponDef held = Weapons.of(p.getMainHandItem());
-        return "Take the " + r.pick.name + (held != null ? " (swaps with your " + held.name + "): press O" : ": use the box");
+        return "Take the " + r.pick.name + (held != null ? " (swaps with your " + held.name + "): press F" : ": use the box");
     }
 
     /** At dusk: a box nobody used all day moves on. */

@@ -152,7 +152,7 @@ final class Props {
     /** What was under it: one of the monsters of the zone it stood in (mobs.json), a plain zombie where the zone has none. */
     private static void monster(ServerLevel level, BlockPos pos, ServerPlayer p) {
         GameState gs = GameState.get(level);
-        String zone = Grid.zoneAt(gs, pos.getX(), pos.getZ());
+        String zone = Grid.zoneAt(gs, pos.getX(), pos.getY(), pos.getZ());
         int night = gs.round + 1;
         List<MobEntry> pool = new ArrayList<>();
         for (MobEntry e : NbConfig.mobs) {

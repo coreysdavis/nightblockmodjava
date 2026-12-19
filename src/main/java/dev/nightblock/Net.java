@@ -18,7 +18,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "7";
+    private static final String VERSION = "8";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -31,8 +31,8 @@ public final class Net {
     /** Client -> server: place the held block at this spot, against the side of the block under the player. */
     public record ReachPlace(BlockPos target, Direction dir) {}
 
-    /** Server -> client: how many stars you have (the tracker in the corner of the screen). */
-    public record Stars(int stars) {}
+    /** Server -> client: how many stars you have and how many keys the team holds (the tracker in the corner of the screen; keys -1: none to show). */
+    public record Stars(int stars, int keys) {}
 
     /** Server -> client: a power-up went off there. kind is Powerups.Type's ordinal. */
     public record Fx(int kind, double x, double y, double z) {}
@@ -70,8 +70,11 @@ public final class Net {
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
-        CHANNEL.registerMessage(3, Stars.class, (m, b) -> b.writeVarInt(m.stars()), b -> new Stars(b.readVarInt()), (m, ctx) -> {
-            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientFx.setStars(m.stars())));
+        CHANNEL.registerMessage(3, Stars.class, (m, b) -> {
+            b.writeVarInt(m.stars());
+            b.writeVarInt(m.keys() + 1);
+        }, b -> new Stars(b.readVarInt(), b.readVarInt() - 1), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientFx.setStars(m.stars(), m.keys())));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
@@ -123,8 +126,8 @@ public final class Net {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Mood(phase));
     }
 
-    static void sendStars(ServerPlayer p, int stars) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Stars(stars));
+    static void sendStars(ServerPlayer p, int stars, int keys) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Stars(stars, keys));
     }
 
     static void sendFx(ServerPlayer p, int kind, net.minecraft.world.phys.Vec3 at) {

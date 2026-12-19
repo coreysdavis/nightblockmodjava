@@ -199,7 +199,7 @@ files in `shaderpack/Nightblock_PSX/shaders` (defaults in `settings.glsl`), then
 Guns use TaCZ's reserve-ammo counter instead of ammo items, so there is no ammo crafting: refill at the bench.
 
 **Opening things with a gun in your hand:** in TaCZ, right-click with a gun aims, it does not use blocks.
-Look at a station or chest and press TaCZ's interact key (**O** by default; the game shows `[O] to interact`),
+Look at a station or chest and press TaCZ's interact key (**F** in the Nightblock pack; the game shows `[F] to interact`. Swap to off-hand moves to **B**),
 or switch to a non-gun slot and right-click as usual. `/nb menu` always works.
 
 ## Supply balloons
@@ -232,10 +232,10 @@ Perks and weapon upgrades are bought at machines that arrive with the sky island
 towards. Machines cannot be mined. Models and textures are original, made by `tools/make_machines.py`.
 
 **How to use them:** look at a machine and the bar above your hotbar says what it does and what it costs, before you
-pay anything. A gun's Amplifier level shows in its name ("Glock 17 Lv 2": green, then purple, then gold). Empty-handed, right-click it. **Holding a TaCZ gun, press O** (TaCZ's "interact" key): with a gun in
+pay anything. A gun's Amplifier level shows in its name ("Glock 17 Lv 2": green, then purple, then gold). Empty-handed, right-click it. **Holding a TaCZ gun, press F** (TaCZ's "interact" key): with a gun in
 hand, right-click aims instead. Nothing opens a menu: a perk machine gives you its perk, a star stand its next level,
 at once if you can pay. The gun stations (the Amplifier, the workshops, the gun boards and the Mystery Box)
-work on the gun in your hand: walk up holding it, press O, and if you have the emeralds it happens at once. No menus.
+work on the gun in your hand: walk up holding it, press F, and if you have the emeralds it happens at once. No menus.
 If something is missing (no gun in hand, not enough emeralds, already at the top level) chat says so.
 
 The machines: **Vigor** (+4 hearts), **Swift** (move faster), **Ironskin** (take less damage), **Second Wind** (get
@@ -255,7 +255,7 @@ Until the Amplifier arrives, weapons cannot be upgraded (`benchUpgrades: true` l
 ![The Tempest Coil, the Ember Forge and the Stockpile](docs/workshops.png)
 
 Each fits the gun in your hand with one extra, once, for emeralds (it stays on that gun for the run). Hold the gun,
-press O on the workshop.
+press F on the workshop.
 
 | Workshop | Price | What it does to the weapon |
 |---|---|---|

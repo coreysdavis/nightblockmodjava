@@ -215,6 +215,75 @@ final class Defaults {
         return l;
     }
 
+    // ---------------------------------------------------------------- the Gunsmith
+
+    /**
+     * Attachment prices, cheapest help first: a sight or a laser is pocket money, a scope or a silencer a night's
+     * takings, the biggest magazines and special rounds come late and dear. First match wins, so longer matches go first.
+     */
+    static List<NbConfig.AttachmentPrice> attachmentPrices() {
+        List<NbConfig.AttachmentPrice> l = new ArrayList<>();
+        l.add(new NbConfig.AttachmentPrice("extended_mag_3", 28, 6));
+        l.add(new NbConfig.AttachmentPrice("extended_mag_2", 18, 3));
+        l.add(new NbConfig.AttachmentPrice("extended_mag_1", 10, 1));
+        l.add(new NbConfig.AttachmentPrice("ammo_mod_", 16, 4));
+        l.add(new NbConfig.AttachmentPrice("muzzle_silencer", 14, 2));
+        l.add(new NbConfig.AttachmentPrice("muzzle_", 10, 1));
+        l.add(new NbConfig.AttachmentPrice("scope_standard_8x", 18, 4));
+        l.add(new NbConfig.AttachmentPrice("scope_1873_6x", 16, 3));
+        l.add(new NbConfig.AttachmentPrice("scope_", 12, 2));
+        l.add(new NbConfig.AttachmentPrice("sight_", 6, 1));
+        l.add(new NbConfig.AttachmentPrice("laser_", 5, 1));
+        l.add(new NbConfig.AttachmentPrice("grip_", 8, 1));
+        l.add(new NbConfig.AttachmentPrice("oem_stock", 6, 1));
+        l.add(new NbConfig.AttachmentPrice("stock_", 10, 2));
+        l.add(new NbConfig.AttachmentPrice("bayonet_", 8, 1));
+        l.add(new NbConfig.AttachmentPrice("", 10, 1));
+        return l;
+    }
+
+    /** The Gunsmith on Smithy Crag (so every run deals it somewhere), and an Attachment Case in every structure vault. */
+    static void gunsmith(List<NbConfig.IslandDef> islands, List<NbConfig.ZoneDef> zones) {
+        for (NbConfig.IslandDef d : islands) {
+            if (d == null || !"Smithy Crag".equalsIgnoreCase(d.name)) continue;
+            if (d.machines == null) d.machines = new ArrayList<>();
+            if (!d.machines.contains("nightblock:gunsmith")) d.machines.add("nightblock:gunsmith");
+        }
+        for (NbConfig.ZoneDef z : zones) {
+            if (z == null) continue;
+            for (NbConfig.StructureDef st : new NbConfig.StructureDef[]{z.structure, z.second}) {
+                if (st == null) continue;
+                if (st.vaultLoot == null) st.vaultLoot = new ArrayList<>();
+                if (st.vaultLoot.stream().noneMatch(x -> x != null && "nightblock:attachment_case".equals(x.item))) {
+                    st.vaultLoot.add(loot("nightblock:attachment_case", 1, 2, 1));
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- moon amulets
+
+    /** The peddlers who sell Moon Amulets (settings.json nightfall "amulet"): the homely shops, and the one in the graveyard. */
+    static final List<String> MOON_PEDDLERS = List.of("Orchard Isle", "Baker's Bluff", "Painter's Isle", "Brewer's Perch", "Mourner's Rest");
+
+    static NbConfig.ShopEntry moonAmulet() {
+        return sale("Moon Amulet", "Hold it up and use it: night falls at once. Stacks to 16.", "nightblock:moon_amulet", 1, 6, 1);
+    }
+
+    /** Puts a Moon Amulet on the counter of every peddler named in MOON_PEDDLERS that has none yet. */
+    static boolean amulets(List<NbConfig.IslandDef> defs) {
+        boolean added = false;
+        if (defs == null) return false;
+        for (NbConfig.IslandDef d : defs) {
+            if (d == null || d.name == null || MOON_PEDDLERS.stream().noneMatch(n -> n.equalsIgnoreCase(d.name))) continue;
+            if (d.shop == null) d.shop = new ArrayList<>();
+            if (d.shop.stream().anyMatch(e -> e != null && "nightblock:moon_amulet".equals(e.item))) continue;
+            d.shop.add(moonAmulet());
+            added = true;
+        }
+        return added;
+    }
+
     // ---------------------------------------------------------------- sky islands
 
     private static NbConfig.IslandDef island(String name, String desc, int afterNight, int distance, int height, int radius,
@@ -554,6 +623,8 @@ final class Defaults {
         st.groundsLoot.add(loot("minecraft:coal", 8, 12, 1));
         z.structure = st;
         l.add(z);
+        for (NbConfig.ZoneDef zz : l) amulets(zz.rooms);
+        gunsmith(new ArrayList<>(), l);
         return l;
     }
 
@@ -707,6 +778,7 @@ final class Defaults {
         d.machines.add("nightblock:amplifier");
         d.machines.add("nightblock:perk_deadeye");
         d.machines.add("nightblock:upgrade_stockpile");
+        d.machines.add("nightblock:gunsmith");
         l.add(d);
 
         d = look(island("Brewer's Perch", "Potions: healing, strength, speed.", 5, 26, 4, 3,
@@ -795,11 +867,12 @@ final class Defaults {
         l.add(d);
         // 0.27.0: every home island has the Old Road's look - a worn stretch of the road across it, and its props beside it.
         for (NbConfig.IslandDef i : l) i.decor.add("roadside");
+        amulets(l);
         return l;
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 12;
+    static final int CONFIG_VERSION = 14;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 5;

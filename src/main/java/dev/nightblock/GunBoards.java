@@ -205,10 +205,10 @@ final class GunBoards {
         for (ItemStack st : p.getInventory().items) {
             WeaponDef w = Weapons.of(st);
             if (w != null && w.id.equals(def.id)) {
-                return full(st, def) ? "Your " + def.name + " is full" : "Refill your " + def.name + ": " + refillCost(def) + " emeralds, press O";
+                return full(st, def) ? "Your " + def.name + " is full" : "Refill your " + def.name + ": " + refillCost(def) + " emeralds, press F";
             }
         }
-        return "Buy the " + def.name + ": " + def.buyCost + " emeralds, press O (or right-click with empty hands)";
+        return "Buy the " + def.name + ": " + def.buyCost + " emeralds, press F (or right-click with empty hands)";
     }
 
     private static boolean full(ItemStack st, WeaponDef def) {

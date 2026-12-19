@@ -119,5 +119,8 @@
   "block.nightblock.weapon_rack": "Old Weapon Rack",
   "item.nightblock.surveyors_rod": "Surveyor's Rod",
   "entity.nightblock.keeper": "Shopkeeper",
-  "block.nightblock.shop_booth": "Shop Booth"
+  "block.nightblock.shop_booth": "Shop Booth",
+  "item.nightblock.moon_amulet": "Moon Amulet",
+  "block.nightblock.gunsmith": "Gunsmith",
+  "item.nightblock.attachment_case": "Attachment Case"
 }

@@ -158,6 +158,7 @@ final class IslandPlan {
     private static int late(String machine) {
         if (machine.contains("upgrade_tempest")) return 3;
         if (machine.contains("upgrade_ember")) return 2;
+        if (machine.contains("gunsmith")) return 1;
         if (machine.contains("upgrade_") || machine.contains("amplifier")) return 1;
         return 0;
     }

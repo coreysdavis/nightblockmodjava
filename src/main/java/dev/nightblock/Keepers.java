@@ -95,9 +95,9 @@ public final class Keepers {
         return at(s, front, -2, 0, 1);
     }
 
-    /** The booth's two corners, floor to ridge, counter and awning included: the protected area. */
+    /** The booth's two corners, floor to ridge, counter, awning and sign included: the protected area. */
     static BlockPos[] box(BlockPos s, Direction front) {
-        return new BlockPos[]{at(s, front, -1, -1, -1), at(s, front, 1, 3, 2)};
+        return new BlockPos[]{at(s, front, -1, -1, -1), at(s, front, 1, NbConfig.settings.boothModel ? 4 : 3, 2)};
     }
 
     /**
@@ -123,16 +123,21 @@ public final class Keepers {
     }
 
     /**
-     * The booth as one model (the Shop Booth block, at the keeper's head: its model reaches from the floor to the roof
-     * and a block to every side), with unseen barriers where its walls, posts, counter and roof are, so it is as solid
-     * as it looks.
+     * The booth as a model (the Shop Booth block: its lower half at the keeper's head, its upper half on the block
+     * above, the pub sign out in front of the left front post), with unseen barriers where its walls, posts, counter
+     * and roof are, so it is as solid as it looks. Three blocks tall inside since 0.34.0, so the keeper's face shows
+     * under the awning.
      */
     private static void model(ServerLevel level, BlockPos s, NbConfig.IslandDef d, Direction front) {
+        model(level, s, colour(d.awningBlock), front);
+    }
+
+    private static void model(ServerLevel level, BlockPos s, DyeColor colour, Direction front) {
         BlockState air = Blocks.AIR.defaultBlockState(), wall = Blocks.BARRIER.defaultBlockState();
         for (int x = -1; x <= 1; x++)
-            for (int y = 0; y <= 2; y++)
+            for (int y = 0; y <= 3; y++)
                 for (int f = -1; f <= 2; f++) level.setBlock(at(s, front, x, y, f), air, 3);
-        for (int y = 0; y <= 1; y++) {
+        for (int y = 0; y <= 2; y++) {
             for (int x = -1; x <= 1; x++) level.setBlock(at(s, front, x, y, -1), wall, 3);      // back
             for (int x = -1; x <= 1; x += 2) {
                 level.setBlock(at(s, front, x, y, 0), wall, 3);                               // sides
@@ -141,9 +146,46 @@ public final class Keepers {
         }
         level.setBlock(at(s, front, 0, 0, 1), wall, 3);                                       // the counter
         for (int x = -1; x <= 1; x++)
-            for (int f = -1; f <= 1; f++) level.setBlock(at(s, front, x, 2, f), wall, 3);       // the roof
-        level.setBlock(s.above(), BOOTH.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, front)
-                .setValue(BoothBlock.COLOR, colour(d.awningBlock)), 3);
+            for (int f = -1; f <= 1; f++) level.setBlock(at(s, front, x, 3, f), wall, 3);       // the roof
+        BlockState booth = BOOTH.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, front).setValue(BoothBlock.COLOR, colour);
+        level.setBlock(s.above(), booth, 3);
+        level.setBlock(s.above(2), booth.setValue(BoothBlock.PART, BoothPart.UPPER), 3);
+        level.setBlock(at(s, front, -1, 2, 2), booth.setValue(BoothBlock.PART, BoothPart.SIGN), 3);
+    }
+
+    /**
+     * Booths built before 0.34.0 were a block lower and had no upper half: rebuilt where they stand, keeper and all
+     * left as they are. Cheap to call often: it only looks at one block per island.
+     */
+    static void upgrade(ServerLevel level, GameState gs) {
+        if (!NbConfig.settings.boothModel) return;
+        for (GameState.Island i : gs.islands) {
+            BlockPos s = i.stall;
+            if (!level.isLoaded(s.above(2))) continue;
+            BlockState st = level.getBlockState(s.above());
+            if (!st.is(BOOTH.get()) || st.getValue(BoothBlock.PART) != BoothPart.LOWER || level.getBlockState(s.above(2)).is(BOOTH.get())) continue;
+            Direction front = st.getValue(HorizontalDirectionalBlock.FACING);
+            model(level, s, st.getValue(BoothBlock.COLOR), front);
+            BlockPos[] b = box(s, front);
+            Areas.addRun(level.getServer(), i.name + " shop", b[0], b[1]);
+            Nightblock.LOG.info("Nightblock: rebuilt the booth on {} at its 0.34.0 height", i.name);
+        }
+    }
+
+    /** Which piece of the booth a Shop Booth block carries. */
+    enum BoothPart implements net.minecraft.util.StringRepresentable {
+        LOWER("lower"), UPPER("upper"), SIGN("sign");
+
+        private final String name;
+
+        BoothPart(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
     }
 
     /** The dye a block id names ("minecraft:light_blue_wool"): red when it names none. */
@@ -158,22 +200,23 @@ public final class Keepers {
 
     static void register() {
         BOOTH = ModContent.BLOCKS.register("shop_booth", () -> new BoothBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-                .strength(-1.0F, 3600000.0F).noCollission().noOcclusion().noLootTable().lightLevel(st -> 12).pushReaction(PushReaction.BLOCK)));
+                .strength(-1.0F, 3600000.0F).noCollission().noOcclusion().noLootTable().lightLevel(st -> st.getValue(BoothBlock.PART) == BoothPart.SIGN ? 0 : 12).pushReaction(PushReaction.BLOCK)));
         ModContent.ITEMS.register("shop_booth", () -> new BlockItem(BOOTH.get(), new Item.Properties()));
     }
 
     /** Carries the booth's model. Nothing touches it: there is nothing to aim at, walk into or break. */
     static final class BoothBlock extends HorizontalDirectionalBlock {
         static final EnumProperty<DyeColor> COLOR = EnumProperty.create("color", DyeColor.class);
+        static final EnumProperty<BoothPart> PART = EnumProperty.create("part", BoothPart.class);
 
         BoothBlock(Properties p) {
             super(p);
-            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(COLOR, DyeColor.RED));
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(COLOR, DyeColor.RED).setValue(PART, BoothPart.LOWER));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-            b.add(FACING, COLOR);
+            b.add(FACING, COLOR, PART);
         }
 
         @Override

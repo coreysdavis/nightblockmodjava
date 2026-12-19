@@ -818,19 +818,33 @@ final class Grid {
     }
 
     /** The zone a place is in: that of the nearest piece of the map. "" for the zone round the home block, or far from everything. */
-    static String zoneAt(GameState gs, double x, double z) {
-        if (!gs.grid || gs.tiles.isEmpty()) return "";
+    static String zoneAt(GameState gs, double x, double y, double z) {
+        Tile t = tileAt(gs, x, y, z);
+        return t == null ? "" : t.in;
+    }
+
+    /**
+     * The piece of the map nearest a place, within a cell and a half, or null. Height counts too: where one zone's
+     * pieces were stacked over another's (stairs up), a place is in the one whose level it is on, not the one
+     * underneath. A level of height weighs as much as two cells across.
+     */
+    static Tile tileAt(GameState gs, double x, double y, double z) {
+        if (!gs.grid || gs.tiles.isEmpty()) return null;
         double cell = cell(), fx = (x - gs.origin.getX()) / cell, fz = (z - gs.origin.getZ()) / cell;
+        double fy = (y - gs.origin.getY()) / levelHeight();
         Tile best = null;
         double near = 2.25; // a cell and a half
         for (Tile t : gs.tiles) {
-            double d = (t.cx - fx) * (t.cx - fx) + (t.cz - fz) * (t.cz - fz);
+            // A piece reaches from a little under its level to a little above it; stairs and structures to the level above too.
+            double lo = t.level - 0.3, hi = t.level + ((t.up >= 0 || t.kind.equals("structure")) ? 1 : 0) + 0.9;
+            double dy = fy < lo ? lo - fy : fy > hi ? fy - hi : 0;
+            double d = (t.cx - fx) * (t.cx - fx) + (t.cz - fz) * (t.cz - fz) + 4 * dy * dy;
             if (d < near) {
                 near = d;
                 best = t;
             }
         }
-        return best == null ? "" : best.in;
+        return best;
     }
 
     // ---------------------------------------------------------------- building
