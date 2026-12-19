@@ -47,6 +47,10 @@ final class Commands {
                     Menus.main(c.getSource().getPlayerOrException());
                     return 1;
                 }))
+                .then(literal("hints").executes(c -> {
+                    Hints.reset(c.getSource().getPlayerOrException());
+                    return say(c, "Hints will be shown to you again from the start.");
+                }))
                 .then(literal("ready").executes(c -> {
                     Game.voteReady(c.getSource().getPlayerOrException());
                     return 1;
