@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.39.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.39.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.40.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.40.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.39.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.40.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.39.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.40.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -268,7 +268,8 @@ If something is missing (no gun in hand, not enough emeralds, already at the top
 The machines: **Vigor** (+4 hearts), **Swift** (move faster), **Ironskin** (take less damage), **Second Wind** (get
 back up by yourself, hold up to two), **Deadeye** (more damage), **Scavenger** (more emeralds from kills), the
 **Amplifier** (weapon upgrades: 3 levels, +50% damage each, full refill) and the three
-[gun workshops](#gun-workshops) (**Stockpile**, **Ember Forge**, **Tempest Coil**).
+[gun workshops](#gun-workshops) (**Stockpile**, **Ember Forge**, **Tempest Coil**), and the **Dream Engine**
+([wonder weapons](#wonder-weapons-the-dream-engine-0400), 0.40.0).
 
 Which island has which machine changes from run to run: they are dealt out over the run's shop islands, perk machines
 on the early ones, the workshops on the later ones, the Amplifier on the second or third. Every machine turns up
@@ -292,6 +293,39 @@ press F on the workshop.
 
 They work on the beam weapons too. Prices and strengths: `stockpileCost`, `stockpileMult`, `emberCost`,
 `emberSeconds`, `emberDamage`, `tempestCost`, `tempestFraction`, `tempestRange` in `settings.json`.
+
+### Wonder weapons: the Dream Engine (0.40.0)
+
+![The Dream Engine making a Glimmer Lance; a Dream Engine in a vault beside its chest; the Bubble Burster lifting a zombie; the Storm Singer](docs/wonders.png)
+
+The **Dream Engine** (a plum pedestal under a golden ring with a swirling dream orb in it) turns the gun in your hand
+into a **wonder weapon**, once, for 100 emeralds: hold the gun, press F on the engine. The gun becomes a different
+weapon altogether - its own look, its own sounds, its own glowing shots that fly, spread and pierce differently - and
+every hit does something no plain gun does. Which wonder weapon you get depends on the kind of gun you bring:
+
+| Bring a... | You get | How it shoots | What each hit does |
+|---|---|---|---|
+| pistol or sniper rifle | **Glimmer Lance** (gold and plum) | single bolts of starlight, 10 a magazine, each going through up to six monsters, no drop | bursts into starlight: every other monster within 2.5 blocks takes half the hit |
+| SMG or shotgun | **Bubble Burster** (sea-blue and pink) | sprays of four slow, glowing bubbles, fully automatic, 24 a magazine | the monster floats up in a bubble for 1.5 seconds and is slowed after; bosses are only slowed |
+| rifle, machine gun or launcher | **Storm Singer** (violet) | fast violet bolts, fully automatic, 40 a magazine, each going through two monsters | lightning leaps on to up to three more monsters within 6 blocks, 60% of the hit each |
+
+The wonder weapon keeps the gun's Amplifier level (more damage, as before) and any workshop extras (Stockpile, Ember
+Forge, Tempest Coil), and its spare ammo is refilled at the bench and by Max Ammo like any gun's. Its sights and laser
+stay on; other attachments that no longer fit come back to your pockets. Once a wonder weapon, it cannot be changed again.
+
+**Where to find a Dream Engine.** Every zone structure has one in its vault, beside the vault chest (`wonderEngineInVaults`),
+and chat says so when a structure drifts in and again when its guardian falls. One more arrives with an island late in
+the run (it is in Gilded Isle's machine list, so the deal puts it on one of the later islands). From 0.40.0 an island that
+brings a gun machine (the Amplifier, a workshop, the Gunsmith or a Dream Engine) also says so in a line of its own:
+"For your guns, on Painter's Isle (40 blocks north-east): Ember Forge. Hold a gun and press F on one."
+
+How it is made: each wonder weapon is a TaCZ gun of Nightblock's own that rides inside the Nightblock jar (TaCZ reads gun
+data and displays through Minecraft's data and resource packs, so nothing has to be put in the `tacz` folder). It borrows
+the shape and hand movements of one of TaCZ's own guns by name (the Desert Eagle, the P90 and the AUG) and nothing of
+TaCZ's is copied: the skins (painted on those models' layouts), the inventory pictures, the muzzle flashes, the shot and
+reload sounds and the shots' colours are all Nightblock's own, made by `tools/make_wonders.py` (sounds from sine waves
+and noise, like the rest of Nightblock's). Prices and what each makes: `wonderCost` and `wonders` in `settings.json`
+(each wonder's `boards`, `effect` and its numbers: `radius`, `fraction`, `jumps`, `seconds`).
 
 ### Star Isle (permanent upgrades)
 

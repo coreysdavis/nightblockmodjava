@@ -69,7 +69,9 @@ final class GunMods {
 
     /** Reserve ammo for a gun, counting Stockpile. */
     static int reserve(ItemStack st, WeaponDef def) {
-        return has(st, STOCKPILE) ? (int) Math.round(def.reserveAmmo * NbConfig.settings.stockpileMult) : def.reserveAmmo;
+        NbConfig.WonderDef w = Wonders.of(st);
+        int base = w != null ? w.reserve : def.reserveAmmo;
+        return has(st, STOCKPILE) ? (int) Math.round(base * NbConfig.settings.stockpileMult) : base;
     }
 
     // ------------------------------------------------------------------ workshop menu

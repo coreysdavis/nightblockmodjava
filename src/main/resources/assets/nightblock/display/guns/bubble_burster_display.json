@@ -1,0 +1,91 @@
+{
+  "model": "tacz:gun/p90_geo",
+  "texture": "nightblock:gun/uv/bubble_burster",
+  "hud": "nightblock:gun/hud/bubble_burster",
+  "slot": "nightblock:gun/slot/bubble_burster",
+  "animation": "tacz:p90",
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_bubble_burster",
+    "scale": 1.1
+  },
+  "ammo": {
+    "tracer_color": "#8FF6FF",
+    "particle": {
+      "name": "bubble_pop",
+      "count": 2,
+      "life_time": 12,
+      "delta": [
+        0.05,
+        0.05,
+        0.05
+      ]
+    }
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/bubble_burster_shoot",
+    "shoot_3p": "nightblock:wonder/bubble_burster_shoot_3p",
+    "silence": "nightblock:wonder/bubble_burster_shoot_3p",
+    "silence_3p": "nightblock:wonder/bubble_burster_shoot_3p",
+    "reload_empty": "nightblock:wonder/reload_long",
+    "reload_tactical": "nightblock:wonder/reload_short"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        1,
+        16,
+        -2
+      ],
+      "rotate": [
+        0,
+        0,
+        20
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "third_person_animation": "default"
+}

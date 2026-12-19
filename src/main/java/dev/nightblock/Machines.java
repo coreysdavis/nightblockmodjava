@@ -166,6 +166,7 @@ final class Machines {
                 else if (perk.startsWith("relic:")) GunMods.relic(sp, perk.substring(6));
                 else if (perk.startsWith("workshop:")) GunMods.workshop(sp, perk.substring(9));
                 else if (perk.equals("gunsmith:")) Gunsmith.open(sp);
+                else if (perk.equals("wonder:")) Wonders.engine(sp, pos);
                 else perkMachine(sp, perk);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -349,6 +350,7 @@ final class Machines {
             }
             if (k.startsWith("workshop:")) return GunMods.hint(k.substring(9), held, def) + (def != null ? have : "");
             if (k.equals("gunsmith:")) return Gunsmith.hint(held) + have;
+            if (k.equals("wonder:")) return Wonders.hint(held) + (def != null ? have : "");
             if (k.startsWith("relic:")) {
                 NbConfig.UpgradeDef u = s.metaUpgrades.get(k.substring(6));
                 if (u == null) return null;

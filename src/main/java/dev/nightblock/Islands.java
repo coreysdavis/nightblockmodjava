@@ -397,6 +397,19 @@ final class Islands {
                 + (guns.isEmpty() ? "" : " Guns on the wall: " + String.join(", ", guns) + ".")
                 + (animals > 0 ? " Animals live there." : "")
                 + (nest ? " Something is asleep on it." : ""), ChatFormatting.AQUA);
+        // 0.40.0: gun upgrades are easy to miss in that long line, so they get a line of their own.
+        List<String> forGuns = new ArrayList<>();
+        if (d.machines != null) for (String id : d.machines) {
+            if (id == null || !(id.contains("upgrade_") || id.contains("amplifier") || id.contains("gunsmith") || id.contains("wonder_engine"))) continue;
+            net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+            if (rl != null && net.minecraftforge.registries.ForgeRegistries.BLOCKS.containsKey(rl)) {
+                forGuns.add(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(rl).getName().getString());
+            }
+        }
+        if (!forGuns.isEmpty() && !machines.isEmpty()) {
+            Game.broadcast(level, "For your guns, on " + d.name + " (" + dist + " blocks " + COMPASS[octant] + "): " + String.join(", ", forGuns)
+                    + ". Hold a gun and press F on one.", ChatFormatting.LIGHT_PURPLE);
+        }
         Machines.placeBoxIfNone(level, gs);
         level.playSound(null, c, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 2.0F, 0.7F);
         level.sendParticles(ParticleTypes.CLOUD, c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 80, r, 1.5, r, 0.02);

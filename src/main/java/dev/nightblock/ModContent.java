@@ -56,6 +56,8 @@ public final class ModContent {
         machine("upgrade_tempest", "workshop:tempest", MapColor.COLOR_CYAN, 12);
         machine("gunsmith", "gunsmith:", MapColor.WOOD, 7);
     }
+    /** The Dream Engine (Wonders): in every structure vault, and on an island late in the run. */
+    public static final RegistryObject<Block> WONDER_ENGINE = machine("wonder_engine", "wonder:", MapColor.COLOR_MAGENTA, 13);
     public static final RegistryObject<Block> MYSTERY_BOX = BLOCKS.register("mystery_box", () -> new Machines.BoxBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noLootTable().noOcclusion()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)

@@ -86,6 +86,7 @@ final class Hints {
                 "Things standing about can be broken. Some hide loot.",
                 "Glowing things monsters drop are power-ups. Walk over them.",
                 "The Amplifier makes the gun in your hand stronger.",
+                "Every structure's vault has a Dream Engine: it turns your gun into a wonder weapon.",
                 "Second Wind, from Star Isle, gets you back up on your own.",
                 "Stay close together at night. It is easier to pick each other up.",
                 "Emeralds are for this run. Stars are for always."));

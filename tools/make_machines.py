@@ -7,7 +7,7 @@ Writes  out/models/block/<name>.json   Minecraft block models (front faces north
         out/textures/block/<name>.png  128x128 textures
         out/preview.json               the same boxes, for the Blender preview script
 """
-import json, os, random
+import json, math, os, random
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -799,6 +799,56 @@ def tempest(name, title, seed):
     return m.save()
 
 
+def wonder_engine(name, title, seed):
+    """The Dream Engine (wonder weapons): a plum pedestal with a gun tray, a golden ring and a swirling dream orb in it."""
+    m = Machine(name, title, seed, light=13)
+    plum, gold, deep = (88, 52, 120), (232, 190, 84), (40, 26, 60)
+    swirl = [(255, 140, 220), (140, 230, 255), (255, 236, 130), (180, 150, 255)]
+    base = m.part("base", 1, 0, 1, 14, 4, 14)
+    m.skin(base, deep, 5)
+    for f in ("north", "east", "west", "south"):
+        r = base.rect(f)
+        m.box(r, 0, 0, r[2], 1, mul(gold, SHADE[f]), 6)
+        for x in range(1, r[2] - 1, 3):                            # a row of little lit runes
+            m.put(r, x, 2, swirl[(x // 3) % len(swirl)])
+    column = m.part("column", 4, 4, 4, 8, 10, 8)
+    m.skin(column, plum, 6)
+    for f in ("north", "east", "west", "south"):                 # a window on every side, full of colour
+        r = column.rect(f)
+        for y in range(2, 8):
+            for x in range(2, 6):
+                c = swirl[(x + y + (y // 2)) % len(swirl)]
+                m.put(r, x, y, mix(c, (255, 255, 255), 0.15 if (x + y) % 3 else 0.5))
+        m.frame(r, 1, 1, 6, 8, gold)
+    tray = m.part("tray", 2, 14, 3, 12, 2, 10)
+    m.skin(tray, gold, 6)
+    r = tray.rect("up")
+    m.box(r, 2, 3, 8, 4, deep, 2)                                # where the gun lies
+    for x in range(3, 9):
+        m.put(r, x, 5, (255, 250, 210))
+    for side_x in (2, 12):
+        post = m.part("post", side_x, 16, 7, 2, 12, 2)
+        m.skin(post, gold, 6)
+        for f in ("north", "south", "east", "west"):
+            pr = post.rect(f)
+            for y in range(0, pr[3], 3):
+                m.put(pr, 0, y, mul(gold, 1.3))
+    top = m.part("arch", 2, 28, 7, 12, 2, 2)
+    m.skin(top, gold, 6)
+    orb = m.part("orb", 5, 19, 6, 6, 6, 4)
+    for f in SHADE:
+        r = orb.rect(f)
+        for y in range(r[3]):
+            for x in range(r[2]):
+                k = (math.sin(x * 1.3 + y * 0.7) + 1) / 2
+                c = mix(swirl[(x + 2 * y) % len(swirl)], (255, 255, 255), 0.25 + 0.4 * k)
+                m.put(r, x, y, c)
+    for x, y in ((3, 30), (12, 30), (7, 30)):
+        star = m.part("star", x, y, 7.5, 1, 1, 1)
+        m.skin(star, (255, 246, 190), 3)
+    return m.save()
+
+
 def build():
     out = [
         cabinet("perk_vigor", "Vigor", 11, (184, 46, 54), (238, 222, 204), (255, 128, 138), HEART,
@@ -827,6 +877,7 @@ def build():
         stockpile("upgrade_stockpile", "Stockpile (bigger ammo reserve)", 51),
         ember("upgrade_ember", "Ember Forge (shots set monsters alight)", 52),
         tempest("upgrade_tempest", "Tempest Coil (shots arc to a second monster)", 53),
+        wonder_engine("wonder_engine", "Dream Engine (wonder weapons)", 54),
     ]
     os.makedirs(PREVIEW, exist_ok=True)
     with open(os.path.join(PREVIEW, "preview.json"), "w", encoding="utf-8") as f:

@@ -341,6 +341,19 @@ final class Defaults {
         }
     }
 
+    /** 0.40.0: a Dream Engine on Gilded Isle, so every run with shuffled islands deals one onto an island too. */
+    static boolean wonderEngine(List<NbConfig.IslandDef> islands) {
+        for (NbConfig.IslandDef d : islands) {
+            if (d == null || !"Gilded Isle".equalsIgnoreCase(d.name)) continue;
+            if (d.machines == null) d.machines = new ArrayList<>();
+            if (!d.machines.contains("nightblock:wonder_engine")) {
+                d.machines.add("nightblock:wonder_engine");
+                return true;
+            }
+        }
+        return false;
+    }
+
     // ---------------------------------------------------------------- moon amulets
 
     /** The peddlers who sell Moon Amulets (settings.json nightfall "amulet"): the homely shops, and the one in the graveyard. */
@@ -895,6 +908,7 @@ final class Defaults {
         d.guns.add("p90");
         d.guns.add("m249");
         d.machines.add("nightblock:upgrade_tempest");
+        d.machines.add("nightblock:wonder_engine");
         l.add(d);
 
         // ------------------------------------------------------------ islands that are not shops (two a run)
@@ -956,8 +970,43 @@ final class Defaults {
         return l;
     }
 
+    /** The wonder weapons the Dream Engine makes (0.40.0), by the board of the gun brought to it. */
+    static List<NbConfig.WonderDef> wonders() {
+        List<NbConfig.WonderDef> l = new ArrayList<>();
+        l.add(wonder("glimmer_lance", "Glimmer Lance", "Bolts of starlight pierce a row of monsters and burst where they hit.", "gold",
+                "SEMI", 10, 80, List.of("pistol", "sniper"), "starburst"));
+        l.add(wonder("bubble_burster", "Bubble Burster", "Sprays slow bubbles that lift monsters off their feet.", "aqua",
+                "AUTO", 24, 240, List.of("smg", "shotgun"), "bubble"));
+        l.add(wonder("storm_singer", "Storm Singer", "Every hit throws lightning from monster to monster.", "light_purple",
+                "AUTO", 40, 320, List.of("rifle", "heavy", "launcher"), "chain"));
+        l.get(0).radius = 2.5;
+        l.get(0).fraction = 0.5;
+        l.get(1).seconds = 1.5;
+        l.get(1).radius = 0;
+        l.get(2).jumps = 3;
+        l.get(2).radius = 6.0;
+        l.get(2).fraction = 0.6;
+        return l;
+    }
+
+    private static NbConfig.WonderDef wonder(String id, String name, String desc, String color, String mode, int mag, int reserve,
+                                             List<String> boards, String effect) {
+        NbConfig.WonderDef w = new NbConfig.WonderDef();
+        w.id = id;
+        w.name = name;
+        w.desc = desc;
+        w.color = color;
+        w.gun = "nightblock:" + id;
+        w.fireMode = mode;
+        w.mag = mag;
+        w.reserve = reserve;
+        w.boards = new ArrayList<>(boards);
+        w.effect = effect;
+        return w;
+    }
+
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 17;
+    static final int CONFIG_VERSION = 18;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 6;

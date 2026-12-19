@@ -116,5 +116,29 @@
     "stream": true
    }
   ]
+ },
+ "wonder_burst": {
+  "subtitle": "subtitles.nightblock.wonder_burst",
+  "sounds": [
+   "nightblock:wonder_burst"
+  ]
+ },
+ "wonder_pop": {
+  "subtitle": "subtitles.nightblock.wonder_pop",
+  "sounds": [
+   "nightblock:wonder_pop"
+  ]
+ },
+ "wonder_zap": {
+  "subtitle": "subtitles.nightblock.wonder_zap",
+  "sounds": [
+   "nightblock:wonder_zap"
+  ]
+ },
+ "wonder_engine": {
+  "subtitle": "subtitles.nightblock.wonder_engine",
+  "sounds": [
+   "nightblock:wonder_engine"
+  ]
  }
 }

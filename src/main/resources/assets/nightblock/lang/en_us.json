@@ -128,5 +128,16 @@
   "item.nightblock.moon_amulet": "Moon Amulet",
   "item.nightblock.night_bone": "Night Bone",
   "block.nightblock.gunsmith": "Gunsmith",
-  "item.nightblock.attachment_case": "Attachment Case"
+  "item.nightblock.attachment_case": "Attachment Case",
+  "block.nightblock.wonder_engine": "Dream Engine",
+  "nightblock.gun.glimmer_lance.name": "Glimmer Lance",
+  "nightblock.gun.glimmer_lance.desc": "A wonder weapon: bolts of starlight pierce a row of monsters and burst where they hit.",
+  "nightblock.gun.bubble_burster.name": "Bubble Burster",
+  "nightblock.gun.bubble_burster.desc": "A wonder weapon: slow bubbles that lift monsters off their feet.",
+  "nightblock.gun.storm_singer.name": "Storm Singer",
+  "nightblock.gun.storm_singer.desc": "A wonder weapon: every hit throws lightning from monster to monster.",
+  "subtitles.nightblock.wonder_burst": "A starburst",
+  "subtitles.nightblock.wonder_pop": "A bubble pops",
+  "subtitles.nightblock.wonder_zap": "Lightning jumps",
+  "subtitles.nightblock.wonder_engine": "The Dream Engine hums"
 }

@@ -1,0 +1,243 @@
+package dev.nightblock;
+
+import dev.nightblock.NbConfig.Settings;
+import dev.nightblock.NbConfig.WeaponDef;
+import dev.nightblock.NbConfig.WonderDef;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Wonder weapons (0.40.0): the Dream Engine turns the gun in your hand into something else entirely, once.
+ *
+ * A wonder weapon is a TaCZ gun of Nightblock's own (shipped in the jar, made by tools/make_wonders.py): it borrows
+ * the shape and hand movements of one of TaCZ's guns but has its own skin, sounds, muzzle flash, glowing bolts and
+ * shooting (rate, magazine, bullet speed, spread, how many monsters a bolt goes through). The gun keeps its Nightblock
+ * identity (NbWeapon), its Amplifier level and its workshop installs; NbWonder says which wonder it became.
+ * On top of TaCZ's bolt, each hit does the wonder's own thing here: a starburst, a bubble, or chain lightning.
+ *
+ * Dream Engines stand in every zone structure's vault and arrive with an island late in a run.
+ */
+final class Wonders {
+    private Wonders() {}
+
+    static final String TAG = "NbWonder";
+
+    static WonderDef byId(String id) {
+        List<WonderDef> l = NbConfig.settings.wonders;
+        if (l == null || id == null || id.isEmpty()) return null;
+        for (WonderDef w : l) if (w != null && id.equals(w.id)) return w;
+        return null;
+    }
+
+    static WonderDef of(ItemStack st) {
+        return st.isEmpty() || !st.hasTag() || !st.getTag().contains(TAG) ? null : byId(st.getTag().getString(TAG));
+    }
+
+    /** The wonder weapon a gun from this board becomes, or null. */
+    static WonderDef forGun(WeaponDef def) {
+        List<WonderDef> l = NbConfig.settings.wonders;
+        if (def == null || l == null || def.board == null) return null;
+        for (WonderDef w : l) {
+            if (w == null || w.boards == null || w.gun == null || w.gun.isEmpty()) continue;
+            for (String b : w.boards) if (b != null && b.equalsIgnoreCase(def.board)) return w;
+        }
+        return null;
+    }
+
+    private static boolean isTaczGun(ItemStack st) {
+        return st.hasTag() && st.getTag().contains("GunId") && !st.getTag().getBoolean(Weapons.TAG_FALLBACK);
+    }
+
+    // ------------------------------------------------------------------ the Dream Engine
+
+    /** Used with a gun in hand: makes it a wonder weapon at once if you can pay. */
+    static void engine(ServerPlayer p, BlockPos at) {
+        Settings s = NbConfig.settings;
+        ItemStack held = p.getMainHandItem();
+        WeaponDef def = Weapons.of(held);
+        if (def == null) {
+            Machines.refuse(p, "Hold the gun you want to change and press F (interact) on the Dream Engine.");
+            return;
+        }
+        WonderDef have = of(held);
+        if (have != null) {
+            Machines.refuse(p, "Your " + have.name + " is already a wonder weapon.");
+            return;
+        }
+        WonderDef w = forGun(def);
+        if (w == null || !isTaczGun(held)) {
+            Machines.refuse(p, "The Dream Engine does not know what to make of your " + def.name + ".");
+            return;
+        }
+        if (!Game.pay(p, s.wonderCost)) {
+            Machines.refuse(p, "The Dream Engine costs " + s.wonderCost + " emeralds. You have " + Game.emeralds(p) + ".");
+            return;
+        }
+        CompoundTag tag = held.getOrCreateTag();
+        tag.putString("GunId", w.gun);
+        tag.remove("GunDisplayId");
+        tag.putString("GunFireMode", w.fireMode == null || w.fireMode.isEmpty() ? "SEMI" : w.fireMode.toUpperCase(java.util.Locale.ROOT));
+        tag.putInt("GunCurrentAmmoCount", Math.max(0, w.mag));
+        tag.putBoolean("HasBulletInBarrel", w.mag > 0);
+        tag.putString(TAG, w.id);
+        Weapons.refill(held);
+        Weapons.name(held);
+        int back = Gunsmith.dropUnfit(p, held);
+        Game.tell(p, "The Dream Engine hums... your " + def.name + " is now the " + w.name + "! " + w.desc
+                + (back > 0 ? " Its old attachments that no longer fit are in your pockets." : ""), ChatFormatting.LIGHT_PURPLE);
+        if (p.level() instanceof ServerLevel sl) {
+            Sfx.at(sl, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, "wonder_engine", 1.0F, 1.0F);
+            sl.sendParticles(ParticleTypes.END_ROD, at.getX() + 0.5, at.getY() + 1.6, at.getZ() + 0.5, 40, 0.3, 0.6, 0.3, 0.08);
+            sl.sendParticles(ParticleTypes.ENCHANT, p.getX(), p.getY() + 1.2, p.getZ(), 80, 0.5, 0.6, 0.5, 0.6);
+            for (ServerPlayer other : sl.players()) {
+                if (other != p && other.distanceToSqr(p) < 48 * 48) {
+                    Game.tell(other, p.getName().getString() + " made a " + w.name + " at the Dream Engine!", ChatFormatting.LIGHT_PURPLE);
+                }
+            }
+        }
+    }
+
+    /** What the Dream Engine would do to the gun in hand (the action-bar hint). */
+    static String hint(ItemStack held) {
+        WeaponDef def = Weapons.of(held);
+        int cost = NbConfig.settings.wonderCost;
+        if (def == null) return "Dream Engine: hold a gun and press F (interact) to make it a wonder weapon, " + cost + " emeralds";
+        WonderDef have = of(held);
+        if (have != null) return "Your " + have.name + " is already a wonder weapon";
+        WonderDef w = forGun(def);
+        if (w == null || !isTaczGun(held)) return "The Dream Engine cannot change your " + def.name;
+        return "Dream Engine: your " + def.name + " becomes the " + w.name + " for " + cost + " emeralds, press F. " + w.desc;
+    }
+
+    // ------------------------------------------------------------------ what each hit does
+
+    private static boolean busy;
+    private static final Map<UUID, Long> lastZap = new HashMap<>(), lastBurst = new HashMap<>();
+    private static final DustParticleOptions BUBBLE = new DustParticleOptions(new Vector3f(0.55F, 0.95F, 1.0F), 1.4F);
+    private static final DustParticleOptions STAR = new DustParticleOptions(new Vector3f(1.0F, 0.9F, 0.45F), 1.2F);
+
+    /** A player hit a wave monster: the wonder weapon in their hand adds its effect. */
+    static void onHit(ServerPlayer attacker, Mob target, float amount) {
+        if (busy) return;
+        WonderDef w = of(attacker.getMainHandItem());
+        if (w == null || w.effect == null || !(target.level() instanceof ServerLevel level)) return;
+        busy = true;
+        try {
+            switch (w.effect) {
+                case "starburst" -> starburst(level, attacker, target, amount, w);
+                case "bubble" -> bubble(level, target, w);
+                case "chain" -> chain(level, attacker, target, amount, w);
+                default -> { }
+            }
+        } finally {
+            busy = false;
+        }
+    }
+
+    private static void hurt(ServerLevel level, ServerPlayer by, Mob m, float damage) {
+        if (damage <= 0 || !m.isAlive()) return;
+        m.invulnerableTime = 0;
+        m.hurt(level.damageSources().playerAttack(by), damage);
+    }
+
+    /** Glimmer Lance: the bolt bursts into starlight where it lands, hurting every other monster close by. */
+    private static void starburst(ServerLevel level, ServerPlayer by, Mob target, float amount, WonderDef w) {
+        // One burst a tick for each player: a bolt that pierces a crowd bursts once, not once for every monster in it.
+        long now = level.getGameTime();
+        Long last = lastBurst.get(by.getUUID());
+        if (last != null && last == now) return;
+        lastBurst.put(by.getUUID(), now);
+        double x = target.getX(), y = target.getY() + target.getBbHeight() * 0.6, z = target.getZ();
+        double r = Math.max(0.5, w.radius);
+        for (Mob m : Game.waveMobs(level)) {
+            if (m == target || !m.isAlive() || m.distanceToSqr(x, y, z) > r * r) continue;
+            hurt(level, by, m, (float) (amount * w.fraction));
+        }
+        level.sendParticles(ParticleTypes.END_ROD, x, y, z, 18, 0.1, 0.1, 0.1, 0.18);
+        level.sendParticles(STAR, x, y, z, 24, r * 0.4, r * 0.3, r * 0.4, 0.0);
+        level.sendParticles(ParticleTypes.FLASH, x, y, z, 1, 0, 0, 0, 0);
+        Sfx.at(level, x, y, z, "wonder_burst", 0.7F, 0.9F + level.random.nextFloat() * 0.25F);
+    }
+
+    /** Bubble Burster: the monster is caught in a bubble and floats up, kicking, for a moment. Bosses are only slowed. */
+    private static void bubble(ServerLevel level, Mob target, WonderDef w) {
+        int ticks = (int) Math.round(Math.max(0.2, w.seconds) * 20);
+        boolean boss = target.getPersistentData().getBoolean(Game.BOSS);
+        if (!boss && !target.hasEffect(MobEffects.LEVITATION)) {
+            target.addEffect(new MobEffectInstance(MobEffects.LEVITATION, ticks, 0, false, false));
+        }
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks + 30, boss ? 1 : 3, false, false));
+        double x = target.getX(), y = target.getY() + target.getBbHeight() * 0.5, z = target.getZ();
+        double rad = Math.max(0.6, target.getBbWidth() * 0.9);
+        for (int i = 0; i < 20; i++) {
+            double a = level.random.nextDouble() * Math.PI * 2, b = Math.acos(2 * level.random.nextDouble() - 1);
+            level.sendParticles(BUBBLE, x + rad * Math.sin(b) * Math.cos(a), y + rad * Math.cos(b), z + rad * Math.sin(b) * Math.sin(a), 1, 0, 0, 0, 0);
+        }
+        level.sendParticles(ParticleTypes.BUBBLE_POP, x, y, z, 10, rad * 0.5, rad * 0.5, rad * 0.5, 0.05);
+        Sfx.at(level, x, y, z, "wonder_pop", 0.5F, 0.85F + level.random.nextFloat() * 0.4F);
+    }
+
+    /** Storm Singer: lightning leaps from the monster hit to the nearest others, one after another. */
+    private static void chain(ServerLevel level, ServerPlayer by, Mob target, float amount, WonderDef w) {
+        List<Mob> hit = new ArrayList<>();
+        hit.add(target);
+        Mob from = target;
+        double r2 = w.radius * w.radius;
+        List<? extends Mob> all = Game.waveMobs(level);
+        for (int jump = 0; jump < Math.max(0, w.jumps); jump++) {
+            Mob next = null;
+            double best = r2;
+            for (Mob m : all) {
+                if (hit.contains(m) || !m.isAlive()) continue;
+                double d = m.distanceToSqr(from);
+                if (d < best) {
+                    best = d;
+                    next = m;
+                }
+            }
+            if (next == null) break;
+            bolt(level, from, next);
+            hurt(level, by, next, (float) (amount * w.fraction));
+            hit.add(next);
+            from = next;
+        }
+        if (hit.size() > 1) {
+            long now = level.getGameTime();
+            Long last = lastZap.get(by.getUUID());
+            if (last == null || now - last >= 4) {
+                lastZap.put(by.getUUID(), now);
+                Sfx.at(level, target.getX(), target.getY() + 1, target.getZ(), "wonder_zap", 0.6F, 0.9F + level.random.nextFloat() * 0.3F);
+            }
+        }
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 6, 0.2, 0.3, 0.2, 0.1);
+    }
+
+    private static void bolt(ServerLevel level, Mob a, Mob b) {
+        double sx = a.getX(), sy = a.getY() + a.getBbHeight() * 0.6, sz = a.getZ();
+        double ex = b.getX(), ey = b.getY() + b.getBbHeight() * 0.6, ez = b.getZ();
+        int steps = 12;
+        for (int i = 0; i <= steps; i++) {
+            double t = i / (double) steps;
+            double jitter = i == 0 || i == steps ? 0 : 0.25;
+            double jx = (level.random.nextDouble() - 0.5) * jitter, jy = (level.random.nextDouble() - 0.5) * jitter, jz = (level.random.nextDouble() - 0.5) * jitter;
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, sx + (ex - sx) * t + jx, sy + (ey - sy) * t + jy, sz + (ez - sz) * t + jz, 1, 0, 0, 0, 0);
+            if (i % 3 == 0) level.sendParticles(ParticleTypes.END_ROD, sx + (ex - sx) * t, sy + (ey - sy) * t, sz + (ez - sz) * t, 1, 0, 0, 0, 0);
+        }
+    }
+}

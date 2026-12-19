@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.bubble_burster.name",
+  "display": "nightblock:bubble_burster_display",
+  "data": "nightblock:bubble_burster_data",
+  "tooltip": "nightblock.gun.bubble_burster.desc",
+  "type": "smg",
+  "sort": 90
+}

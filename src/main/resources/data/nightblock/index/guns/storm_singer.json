@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.storm_singer.name",
+  "display": "nightblock:storm_singer_display",
+  "data": "nightblock:storm_singer_data",
+  "tooltip": "nightblock.gun.storm_singer.desc",
+  "type": "rifle",
+  "sort": 90
+}

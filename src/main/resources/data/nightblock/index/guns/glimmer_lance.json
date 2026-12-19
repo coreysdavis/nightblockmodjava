@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.glimmer_lance.name",
+  "display": "nightblock:glimmer_lance_display",
+  "data": "nightblock:glimmer_lance_data",
+  "tooltip": "nightblock.gun.glimmer_lance.desc",
+  "type": "pistol",
+  "sort": 90
+}

@@ -1,0 +1,102 @@
+{
+  "ammo": "tacz:357mag",
+  "rpm": 320,
+  "bullet": {
+    "life": 1.2,
+    "bullet_amount": 1,
+    "damage": 14,
+    "speed": 180,
+    "gravity": 0.0,
+    "knockback": 0.2,
+    "friction": 0.0,
+    "pierce": 6,
+    "tracer_count_interval": 0,
+    "ignite": false,
+    "extra_damage": {
+      "armor_ignore": 0.5,
+      "head_shot_multiplier": 1.5,
+      "damage_adjust": [
+        {
+          "distance": 40,
+          "damage": 14
+        },
+        {
+          "distance": "infinite",
+          "damage": 11.2
+        }
+      ]
+    }
+  },
+  "ammo_amount": 10,
+  "bolt": "closed_bolt",
+  "reload": {
+    "type": "magazine",
+    "feed": {
+      "empty": 1.67,
+      "tactical": 1.2
+    },
+    "cooldown": {
+      "empty": 2.0,
+      "tactical": 1.64
+    }
+  },
+  "draw_time": 0.33,
+  "put_away_time": 0.33,
+  "aim_time": 0.2,
+  "sprint_time": 0.1,
+  "weight": 1.5,
+  "movement_speed": {
+    "base": 0.0,
+    "aim": -0.1,
+    "reload": 0
+  },
+  "crawl_recoil_multiplier": 0.6,
+  "fire_mode": [
+    "semi"
+  ],
+  "recoil": {
+    "pitch": [
+      {
+        "time": 0,
+        "value": [
+          0.6,
+          0.6
+        ]
+      },
+      {
+        "time": 0.3,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ],
+    "yaw": [
+      {
+        "time": 0,
+        "value": [
+          -0.25,
+          0.25
+        ]
+      },
+      {
+        "time": 0.3,
+        "value": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "inaccuracy": {
+    "stand": 1.2,
+    "move": 1.6,
+    "sneak": 0.8,
+    "lie": 0.6,
+    "aim": 0.05
+  },
+  "allow_attachment_types": [
+    "scope",
+    "laser"
+  ]
+}

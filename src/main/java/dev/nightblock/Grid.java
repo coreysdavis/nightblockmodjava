@@ -516,7 +516,9 @@ final class Grid {
             }
             gs.setDirty();
             Game.broadcast(level, sd.name + " has drifted in, " + where(gs, c, e.level) + ". " + sd.desc
-                    + (names.isEmpty() ? "" : " Its grounds run on beyond it: " + String.join(" and ", names) + "."), ChatFormatting.GOLD);
+                    + (names.isEmpty() ? "" : " Its grounds run on beyond it: " + String.join(" and ", names) + ".")
+                    + (NbConfig.settings.wonderEngineInVaults ? " A Dream Engine waits in its vault: it turns a gun into a wonder weapon." : ""),
+                    ChatFormatting.GOLD);
             return true;
         }
         Nightblock.LOG.warn("Nightblock: no free cell on the grid for {}", sd.name);

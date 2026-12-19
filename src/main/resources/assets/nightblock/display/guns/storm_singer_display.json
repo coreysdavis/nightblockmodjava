@@ -1,0 +1,91 @@
+{
+  "model": "tacz:gun/aug_geo",
+  "texture": "nightblock:gun/uv/storm_singer",
+  "hud": "nightblock:gun/hud/storm_singer",
+  "slot": "nightblock:gun/slot/storm_singer",
+  "animation": "tacz:aug",
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_storm_singer",
+    "scale": 1.0
+  },
+  "ammo": {
+    "tracer_color": "#C79BFF",
+    "particle": {
+      "name": "electric_spark",
+      "count": 2,
+      "life_time": 6,
+      "delta": [
+        0.04,
+        0.04,
+        0.04
+      ]
+    }
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/storm_singer_shoot",
+    "shoot_3p": "nightblock:wonder/storm_singer_shoot_3p",
+    "silence": "nightblock:wonder/storm_singer_shoot_3p",
+    "silence_3p": "nightblock:wonder/storm_singer_shoot_3p",
+    "reload_empty": "nightblock:wonder/reload_long",
+    "reload_tactical": "nightblock:wonder/reload_short"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        1,
+        16,
+        -2
+      ],
+      "rotate": [
+        0,
+        0,
+        20
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "third_person_animation": "default"
+}

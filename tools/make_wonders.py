@@ -1,0 +1,517 @@
+"""Nightblock's wonder weapons: what the Dream Engine turns a gun into.
+
+Each wonder weapon is a TaCZ gun of its own, shipped inside the Nightblock jar (TaCZ reads gun data and gun displays
+through Minecraft's resource and data packs, and a mod jar is both). It borrows the shape and the hand movements of one
+of TaCZ's built-in guns by naming them, nothing of TaCZ's is copied: everything this script writes is Nightblock's own.
+
+  data/nightblock/index/guns/<id>.json          the gun's index entry
+  data/nightblock/data/guns/<id>_data.json      how it shoots: rate, magazine, its bolt of light
+  assets/nightblock/display/guns/<id>_display.json   how it looks and sounds: model, our texture, our sounds, tracer
+  assets/nightblock/tacz_sounds/wonder/*.ogg    its sounds, made from arithmetic (sine waves, noise, envelopes)
+  assets/nightblock/textures/gun/uv/<id>.png    its skin, painted here on the borrowed model's UV layout
+  assets/nightblock/textures/gun/slot|hud/<id>.png   its inventory and HUD pictures, drawn from the model's boxes
+  assets/nightblock/textures/flash/wonder_<id>.png  its muzzle flash
+  assets/nightblock/sounds/wonder_*.ogg + sounds.json entries   the effects the server plays (bursts, pops, zaps)
+
+The skins need the borrowed models' UV layouts, read from a TaCZ default gun pack on this computer (never copied):
+  python tools/make_wonders.py [path to tacz_default_gun]
+default: run/tacz/tacz_default_gun. Without it the textures are left as they are and only the JSON and sounds are written.
+"""
+import json, math, os, sys
+import numpy as np
+import soundfile as sf
+from PIL import Image, ImageDraw, ImageFilter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import make_sounds as ms  # noqa: E402  (its helpers: sweeps, noise, envelopes)
+
+ROOT = os.path.join(HERE, "..")
+RES = os.path.join(ROOT, "src", "main", "resources")
+ASSETS = os.path.join(RES, "assets", "nightblock")
+DATA = os.path.join(RES, "data", "nightblock")
+SR = ms.SR
+rng = np.random.default_rng(20261219)
+
+# ---------------------------------------------------------------------------------------------------------- the guns
+# base: the TaCZ gun whose model and animations are borrowed (by id). Its reload timings are kept, so the hands match.
+WONDERS = {
+    "glimmer_lance": dict(
+        base="deagle", kind="pistol", state_machine="tacz:deagle_state_machine",
+        player_animator="tacz:pistol_default.player_animation",
+        reload=({"empty": 1.67, "tactical": 1.2}, {"empty": 2.0, "tactical": 1.64}),
+        draw=0.33, put_away=0.33, aim=0.2, sprint=0.1, weight=1.5,
+        rpm=320, modes=["semi"], mag=10, ammo="tacz:357mag",
+        bullet=dict(life=1.2, bullet_amount=1, damage=14, speed=180, gravity=0.0, knockback=0.2, friction=0.0, pierce=6),
+        inaccuracy=dict(stand=1.2, move=1.6, sneak=0.8, lie=0.6, aim=0.05), recoil=(0.6, 0.25),
+        palette=dict(body=(58, 52, 112), trim=(232, 196, 92), grip=(40, 34, 74), core=(255, 248, 196), glow=(255, 236, 130)),
+        tracer="#FFF1A6", particle=dict(name="end_rod", count=1, life_time=10), flash_scale=0.9,
+        attachments=["scope", "laser"], hotbar=([-5, 13, -2], [-90, -35, 90])),
+    "bubble_burster": dict(
+        base="p90", kind="smg",
+        reload=({"empty": 2.45, "tactical": 2.01}, {"empty": 3.04, "tactical": 2.71}),
+        draw=0.75, put_away=0.38, aim=0.12, sprint=0.15, weight=2.0,
+        rpm=260, modes=["auto", "semi"], mag=24, ammo="tacz:57x28",
+        bullet=dict(life=2.0, bullet_amount=4, damage=6, speed=38, gravity=0.04, knockback=0.6, friction=0.01, pierce=1),
+        inaccuracy=dict(stand=4.0, move=5.0, sneak=3.5, lie=3.0, aim=2.0), recoil=(0.35, 0.3),
+        palette=dict(body=(70, 196, 214), trim=(255, 140, 200), grip=(36, 92, 128), core=(220, 255, 255), glow=(150, 255, 250)),
+        tracer="#8FF6FF", particle=dict(name="bubble_pop", count=2, life_time=12, delta=[0.05, 0.05, 0.05]), flash_scale=1.1,
+        attachments=["scope", "laser"], hotbar=([1, 16, -2], [0, 0, 20]), reload_sounds=True),
+    "storm_singer": dict(
+        base="aug", kind="rifle",
+        reload=({"empty": 2.63, "tactical": 1.42}, {"empty": 3.0, "tactical": 2.25}),
+        draw=0.43, put_away=0.33, aim=0.2, sprint=0.2, weight=3.0,
+        rpm=600, modes=["auto", "semi"], mag=40, ammo="tacz:556x45",
+        bullet=dict(life=0.8, bullet_amount=1, damage=6, speed=260, gravity=0.0, knockback=0.05, friction=0.0, pierce=2),
+        inaccuracy=dict(stand=2.5, move=3.0, sneak=2.0, lie=1.5, aim=0.15), recoil=(0.3, 0.2),
+        palette=dict(body=(112, 92, 176), trim=(200, 156, 255), grip=(62, 50, 98), core=(220, 200, 255), glow=(190, 150, 255)),
+        tracer="#C79BFF", particle=dict(name="electric_spark", count=2, life_time=6, delta=[0.04, 0.04, 0.04]), flash_scale=1.0,
+        attachments=["scope", "laser"], hotbar=([1, 16, -2], [0, 0, 20]), reload_sounds=True),
+}
+
+
+def write_json(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(obj, f, indent=2)
+        f.write("\n")
+
+
+def gun_json(gid, w):
+    write_json(os.path.join(DATA, "index", "guns", gid + ".json"), {
+        "name": "nightblock.gun." + gid + ".name",
+        "display": "nightblock:" + gid + "_display",
+        "data": "nightblock:" + gid + "_data",
+        "tooltip": "nightblock.gun." + gid + ".desc",
+        "type": w["kind"],
+        "sort": 90,
+    })
+    b = dict(w["bullet"])
+    dmg = b["damage"]
+    b.update({
+        "tracer_count_interval": 0,
+        "ignite": False,
+        "extra_damage": {"armor_ignore": 0.5, "head_shot_multiplier": 1.5,
+                         "damage_adjust": [{"distance": 40, "damage": dmg}, {"distance": "infinite", "damage": round(dmg * 0.8, 2)}]},
+    })
+    pitch, yaw = w["recoil"]
+    write_json(os.path.join(DATA, "data", "guns", gid + "_data.json"), {
+        "ammo": w["ammo"],
+        "rpm": w["rpm"],
+        "bullet": b,
+        "ammo_amount": w["mag"],
+        "bolt": "closed_bolt",
+        "reload": {"type": "magazine", "feed": w["reload"][0], "cooldown": w["reload"][1]},
+        "draw_time": w["draw"], "put_away_time": w["put_away"], "aim_time": w["aim"], "sprint_time": w["sprint"],
+        "weight": w["weight"],
+        "movement_speed": {"base": 0.0, "aim": -0.1, "reload": 0},
+        "crawl_recoil_multiplier": 0.6,
+        "fire_mode": w["modes"],
+        "recoil": {"pitch": [{"time": 0, "value": [pitch, pitch]}, {"time": 0.3, "value": [0, 0]}],
+                   "yaw": [{"time": 0, "value": [-yaw, yaw]}, {"time": 0.3, "value": [0, 0]}]},
+        "inaccuracy": w["inaccuracy"],
+        "allow_attachment_types": w["attachments"],
+    })
+    sounds = {
+        "draw": "nightblock:wonder/draw", "put_away": "nightblock:wonder/put_away",
+        "shoot": "nightblock:wonder/" + gid + "_shoot", "shoot_3p": "nightblock:wonder/" + gid + "_shoot_3p",
+        "silence": "nightblock:wonder/" + gid + "_shoot_3p", "silence_3p": "nightblock:wonder/" + gid + "_shoot_3p",
+    }
+    if w.get("reload_sounds"):
+        sounds["reload_empty"] = "nightblock:wonder/reload_long"
+        sounds["reload_tactical"] = "nightblock:wonder/reload_short"
+    disp = {
+        "model": "tacz:gun/" + w["base"] + "_geo",
+        "texture": "nightblock:gun/uv/" + gid,
+        "hud": "nightblock:gun/hud/" + gid,
+        "slot": "nightblock:gun/slot/" + gid,
+        "animation": "tacz:" + w["base"],
+        "use_default_animation": "pistol" if w["kind"] == "pistol" else "rifle",
+        "transform": {"scale": {"thirdperson": [0.6, 0.6, 0.6], "ground": [0.6, 0.6, 0.6], "fixed": [1.2, 1.2, 1.2]}},
+        "muzzle_flash": {"texture": "nightblock:flash/wonder_" + gid, "scale": w["flash_scale"]},
+        "ammo": {"tracer_color": w["tracer"], "particle": w["particle"]},
+        "sounds": sounds,
+        "offhand_show": {"pos": [4, 13, -2], "rotate": [-90, -35, 90], "scale": [0.5, 0.5, 0.5]},
+        "hotbar_show": {"0": {"pos": w["hotbar"][0], "rotate": w["hotbar"][1], "scale": [0.5, 0.5, 0.5]}},
+    }
+    if "state_machine" in w:
+        disp["state_machine"] = w["state_machine"]
+    if "player_animator" in w:
+        disp["player_animator_3rd"] = w["player_animator"]
+    else:
+        disp["third_person_animation"] = "default"
+    write_json(os.path.join(ASSETS, "display", "guns", gid + "_display.json"), disp)
+
+
+# ---------------------------------------------------------------------------------------------------------- sounds
+t, decay, attack, sweep, noise, bell = ms.t, ms.decay, ms.attack, ms.sweep, ms.noise, ms.bell
+
+
+def fit(y, n):
+    out = np.zeros(n)
+    out[:min(n, len(y))] = y[:n]
+    return out
+
+
+def glimmer_shoot():
+    x = t(0.55)
+    pew = sweep(x, 2600, 520, 0.45) * decay(x, 0.07) * 0.8
+    ring = sum(bell(x, f, 0.18, 1.0) * g for f, g in ((1568, 0.35), (2093, 0.3), (3136, 0.2)))
+    sparkle = ms.highpass(noise(len(x)), 5000) * decay(x, 0.05) * 0.25
+    return pew + ring + sparkle
+
+
+def bubble_shoot():
+    x = t(0.5)
+    blo = sweep(x, 160, 620, 0.6) * decay(x, 0.12) * attack(x, 0.008)
+    wob = 1 + 0.25 * np.sin(2 * np.pi * 22 * x)
+    y = blo * wob
+    for at, f in ((0.06, 1400), (0.11, 1900), (0.17, 1100), (0.24, 2300)):
+        p = np.sin(2 * np.pi * f * t(0.04)) * decay(t(0.04), 0.008) * 0.45
+        ms.place(y, at, p)
+    return y
+
+
+def storm_shoot():
+    x = t(0.45)
+    buzz = np.sign(np.sin(2 * np.pi * 95 * x)) * 0.25 * decay(x, 0.06)
+    zap = sweep(x, 3800, 900, 0.3) * decay(x, 0.04) * 0.5
+    crack = ms.lowpass(noise(len(x)), 3500) * decay(x, 0.035) * 1.2
+    tail = ms.lowpass(noise(len(x)), 600) * decay(x, 0.15) * 0.5
+    return buzz + zap + crack + tail
+
+
+def third(y):
+    """The same sound heard from someone else's gun: softer at the top."""
+    return ms.lowpass(np.asarray(y, dtype=float), 2800)
+
+
+def draw_sound():
+    x = t(0.5)
+    return sum(bell(np.clip(x - d, 0, None), ms.note(n), 0.2, 0.8) * attack(np.clip(x - d, 0, None), 0.005) * (x >= d)
+               for d, n in ((0, 72), (0.06, 76), (0.12, 79), (0.18, 84))) * 0.6
+
+
+def put_away_sound():
+    x = t(0.4)
+    return sum(bell(np.clip(x - d, 0, None), ms.note(n), 0.15, 0.6) * (x >= d) for d, n in ((0, 84), (0.07, 79), (0.14, 72))) * 0.5
+
+
+def reload_whirr(seconds):
+    x = t(seconds)
+    saw = sweep(x, 90, 700, 0.8) * (1 + 0.4 * np.sin(2 * np.pi * 14 * x)) * 0.4
+    hum = np.sin(2 * np.pi * 55 * x) * 0.2
+    env = attack(x, 0.1) * np.clip((seconds - x) / 0.15, 0, 1)
+    y = (saw + hum) * env
+    ms.place(y, seconds - 0.12, bell(t(0.3), 1760, 0.12, 1.0), 0.5)
+    return y
+
+
+def burst_sfx():
+    """A starburst where a Glimmer Lance bolt lands."""
+    x = t(0.7)
+    thump = sweep(x, 220, 60, 0.5) * decay(x, 0.08)
+    chime = sum(bell(x, f, 0.25, 1.0) * g for f, g in ((1047, 0.4), (1319, 0.3), (1568, 0.3), (2637, 0.15)))
+    return thump + chime
+
+
+def pop_sfx():
+    x = t(0.3)
+    y = sweep(x, 700, 1800, 0.5) * decay(x, 0.03)
+    y += ms.highpass(noise(len(x)), 3000) * decay(x, 0.01) * 0.4
+    return y
+
+
+def zap_sfx():
+    x = t(0.35)
+    return storm_shoot()[:len(x)] * 0.7 + sweep(x, 5000, 1500, 0.4) * decay(x, 0.03) * 0.4
+
+
+def engine_sfx():
+    """The Dream Engine at work: a rising whirl of bells, then a bright landing."""
+    x = t(2.2)
+    whirl = sweep(x, 120, 900, 1.4) * (1 + 0.5 * np.sin(2 * np.pi * (4 + 10 * x) * x)) * 0.25 * attack(x, 0.3) * np.clip((1.6 - x) / 0.3, 0, 1)
+    y = whirl
+    for i, n in enumerate((60, 64, 67, 71, 72, 76, 79, 83)):
+        ms.place(y, 0.15 * i, bell(t(0.6), ms.note(n), 0.2, 0.9), 0.35)
+    ms.place(y, 1.55, sum(bell(t(0.65), ms.note(n), 0.3, 1.0) for n in (72, 76, 79, 84)), 0.5)
+    return y
+
+
+TACZ_SOUNDS = {
+    "glimmer_lance_shoot": glimmer_shoot,
+    "bubble_burster_shoot": bubble_shoot,
+    "storm_singer_shoot": storm_shoot,
+    "draw": draw_sound,
+    "put_away": put_away_sound,
+    "reload_long": lambda: reload_whirr(2.4),
+    "reload_short": lambda: reload_whirr(1.9),
+}
+SERVER_SOUNDS = {
+    "wonder_burst": (burst_sfx, "A starburst"),
+    "wonder_pop": (pop_sfx, "A bubble pops"),
+    "wonder_zap": (zap_sfx, "Lightning jumps"),
+    "wonder_engine": (engine_sfx, "The Dream Engine hums"),
+}
+
+
+def save_ogg(path, y, peak=0.8):
+    y = np.asarray(y, dtype=float)
+    fade = min(len(y), int(0.02 * SR))
+    y[-fade:] *= np.linspace(1, 0, fade)
+    y = y / max(1e-9, np.max(np.abs(y))) * peak
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    sf.write(path, y.astype(np.float32), SR, format="OGG", subtype="VORBIS")
+
+
+def sounds():
+    folder = os.path.join(ASSETS, "tacz_sounds", "wonder")
+    for name, make in TACZ_SOUNDS.items():
+        y = make()
+        save_ogg(os.path.join(folder, name + ".ogg"), y)
+        if name.endswith("_shoot"):
+            save_ogg(os.path.join(folder, name + "_3p.ogg"), third(y), 0.7)
+    index_path = os.path.join(ASSETS, "sounds.json")
+    with open(index_path, encoding="utf-8") as f:
+        index = json.load(f)
+    for name, (make, _) in SERVER_SOUNDS.items():
+        save_ogg(os.path.join(ASSETS, "sounds", name + ".ogg"), make())
+        index[name] = {"subtitle": "subtitles.nightblock." + name, "sounds": ["nightblock:" + name]}
+    with open(index_path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(index, f, indent=1)
+    print("sounds written")
+
+
+# ---------------------------------------------------------------------------------------------------------- textures
+def mul(c, k):
+    return tuple(max(0, min(255, int(v * k))) for v in c)
+
+
+def mix(a, b, k):
+    return tuple(int(a[i] + (b[i] - a[i]) * k) for i in range(3))
+
+
+SHADE = {"up": 1.15, "north": 1.0, "south": 0.9, "east": 0.95, "west": 0.95, "down": 0.6}
+SKIP_NAMES = {"lefthand", "righthand", "camera", "view", "positioning", "positioning2", "constraint", "shell", "muzzle_flash",
+              "ground", "fixed", "thirdperson_hand"}
+
+
+def skipped(chain):
+    """Hands, cameras and markers: bones that are not part of the gun itself."""
+    return any(c in SKIP_NAMES or c.endswith("_pos") or c.endswith("_view") for c in chain)
+
+
+def bones_of(pack, base):
+    path = os.path.join(pack, "assets", "tacz", "geo_models", "gun", base + "_geo.json")
+    geo = json.load(open(path, encoding="utf-8"))["minecraft:geometry"][0]
+    desc = geo["description"]
+    bones = {b["name"]: b for b in geo["bones"]}
+
+    def chain(b):
+        names = []
+        while b is not None:
+            names.append(b["name"].lower())
+            b = bones.get(b.get("parent"))
+        return names
+    return desc["texture_width"], desc["texture_height"], [(chain(b), b) for b in geo["bones"]]
+
+
+def role(chain):
+    name = chain[0]
+    if "illuminated" in name or "bullet" in name:
+        return "core"
+    if any(k in c for c in chain for k in ("mag", "bone6", "bone7", "bone10")):
+        return "core"
+    if any(k in c for c in chain for k in ("grip", "stock", "handle")):
+        return "grip"
+    if any(k in c for c in chain for k in ("barrel", "muzzle", "front", "sight", "rail", "trigger", "hammer", "safety", "switch", "release")):
+        return "trim"
+    return "body"
+
+
+def paint_uv(gid, w, pack):
+    tw, th, bones = bones_of(pack, w["base"])
+    K = 4                                            # texels per model UV unit
+    W, H = int(tw * K), int(th * K)
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    px = img.load()
+    pal = w["palette"]
+    r = np.random.default_rng(sum(map(ord, gid)))
+    for chain, b in bones:
+        if skipped(chain):
+            continue
+        part = role(chain)
+        for cube in b.get("cubes", []):
+            uv = cube.get("uv")
+            if not isinstance(uv, dict):
+                continue
+            for face, f in uv.items():
+                (u, v), (su, sv) = f["uv"], f["uv_size"]
+                x0, x1 = sorted((u * K, (u + su) * K))
+                y0, y1 = sorted((v * K, (v + sv) * K))
+                x0, y0, x1, y1 = int(math.floor(x0)), int(math.floor(y0)), int(math.ceil(x1)), int(math.ceil(y1))
+                fw, fh = max(1, x1 - x0), max(1, y1 - y0)
+                base = mul(pal[part], SHADE.get(face, 1.0))
+                long_side = fw >= fh
+                for yy in range(fh):
+                    for xx in range(fw):
+                        X, Y = x0 + xx, y0 + yy
+                        if not (0 <= X < W and 0 <= Y < H):
+                            continue
+                        c = base
+                        n = r.integers(-6, 7)
+                        if part == "core":
+                            # a glowing core: bright, with a slow shimmer across it
+                            k = 0.5 + 0.5 * math.sin((xx + yy * 0.7) * 0.9)
+                            c = mix(pal["glow"], pal["core"], k)
+                        elif part == "body":
+                            edge = xx == 0 or yy == 0 or xx == fw - 1 or yy == fh - 1
+                            if edge and fw > 3 and fh > 3:
+                                c = mix(base, pal["trim"], 0.55)
+                            # a thin glowing seam down the middle of long faces
+                            mid = (yy == fh // 2) if long_side else (xx == fw // 2)
+                            big = (fw > 8 and fh > 4) if long_side else (fh > 8 and fw > 4)
+                            if mid and big:
+                                c = pal["glow"]
+                            elif r.random() < 0.012:
+                                c = mix(pal["core"], base, 0.3)       # a speck of starlight
+                        elif part == "trim":
+                            k = (xx + yy) % 6 < 3
+                            c = mul(base, 1.1 if k else 0.9)
+                        elif part == "grip":
+                            if (xx + 2 * yy) % 5 == 0:
+                                c = mul(base, 0.7)
+                        c = tuple(max(0, min(255, int(ch + n))) for ch in c)
+                        px[X, Y] = c + (255,)
+    path = os.path.join(ASSETS, "textures", "gun", "uv", gid + ".png")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.save(path)
+    return bones
+
+
+def rotate(pts, pivot, rot):
+    """Bedrock rotation (degrees, x then y then z) of points about a pivot. Bedrock turns the other way round x and y."""
+    if not rot or not any(rot):
+        return pts
+    ax, ay, az = math.radians(-rot[0]), math.radians(-rot[1]), math.radians(rot[2])
+    rx = np.array([[1, 0, 0], [0, math.cos(ax), -math.sin(ax)], [0, math.sin(ax), math.cos(ax)]])
+    ry = np.array([[math.cos(ay), 0, math.sin(ay)], [0, 1, 0], [-math.sin(ay), 0, math.cos(ay)]])
+    rz = np.array([[math.cos(az), -math.sin(az), 0], [math.sin(az), math.cos(az), 0], [0, 0, 1]])
+    p = np.asarray(pivot, dtype=float)
+    return (pts - p) @ (rz @ ry @ rx).T + p
+
+
+def side_view(bones, pal, size):
+    """The gun seen from its side, drawn from the model's boxes: for the slot and HUD pictures."""
+    by_name = {b["name"].lower(): b for _, b in bones}
+    polys = []
+    for chain, b in bones:
+        if skipped(chain) or any("mag_extended" in c or "additional" in c for c in chain):
+            continue
+        for cube in b.get("cubes", []):
+            (x, y, z), (sx, sy, sz) = cube["origin"], cube["size"]
+            pts = np.array([[x + i * sx, y + j * sy, z + k * sz] for i in (0, 1) for j in (0, 1) for k in (0, 1)], dtype=float)
+            pts = rotate(pts, cube.get("pivot", [0, 0, 0]), cube.get("rotation"))
+            for name in chain:
+                bone = by_name.get(name)
+                if bone is not None:
+                    pts = rotate(pts, bone.get("pivot", [0, 0, 0]), bone.get("rotation"))
+            polys.append((pts[:, 2], pts[:, 1], role(chain), float(np.max(pts[:, 0]))))
+    if not polys:
+        return Image.new("RGBA", size, (0, 0, 0, 0))
+    z0 = min(float(p[0].min()) for p in polys)
+    z1 = max(float(p[0].max()) for p in polys)
+    y0 = min(float(p[1].min()) for p in polys)
+    y1 = max(float(p[1].max()) for p in polys)
+    W, H = size
+    pad = 2
+    k = min((W - 2 * pad) / (z1 - z0), (H - 2 * pad) / (y1 - y0))
+    ox = (W - (z1 - z0) * k) / 2
+    oy = (H - (y1 - y0) * k) / 2
+    big = Image.new("RGBA", (W * 4, H * 4), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    for zs, ys, part, depth in sorted(polys, key=lambda p: p[3]):
+        # the muzzle points left (TaCZ models point along -z)
+        pts = [((ox + (zz - z0) * k) * 4, (H - oy - (yy - y0) * k) * 4) for zz, yy in zip(zs, ys)]
+        hull = convex_hull(pts)
+        if len(hull) < 3:
+            continue
+        c = pal["glow"] if part == "core" else pal[part]
+        d.polygon(hull, fill=c + (255,), outline=mul(c, 0.6) + (255,))
+    img = big.resize(size, Image.LANCZOS)
+    # a soft glow round it
+    a = img.split()[3].filter(ImageFilter.GaussianBlur(2))
+    glow = Image.new("RGBA", size, pal["glow"] + (0,))
+    glow.putalpha(a.point(lambda v: int(v * 0.6)))
+    return Image.alpha_composite(glow, img)
+
+
+def convex_hull(pts):
+    pts = sorted(set((round(x, 3), round(y, 3)) for x, y in pts))
+    if len(pts) < 3:
+        return pts
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lower, upper = [], []
+    for p in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
+            lower.pop()
+        lower.append(p)
+    for p in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
+            upper.pop()
+        upper.append(p)
+    return lower[:-1] + upper[:-1]
+
+
+def flash(gid, w):
+    S = 128
+    pal = w["palette"]
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    px = img.load()
+    arms = {"glimmer_lance": 4, "bubble_burster": 0, "storm_singer": 7}[gid]
+    for y in range(S):
+        for x in range(S):
+            dx, dy = (x - S / 2) / (S / 2), (y - S / 2) / (S / 2)
+            rr = math.hypot(dx, dy)
+            if rr >= 1:
+                continue
+            ang = math.atan2(dy, dx)
+            if arms == 0:
+                ring = math.exp(-((rr - 0.6) ** 2) / 0.01)          # a bubble ring
+                v = max(ring, math.exp(-rr * rr / 0.03))
+            else:
+                star = abs(math.cos(ang * arms / 2)) ** 12
+                v = max(math.exp(-rr * rr / 0.04), star * (1 - rr) ** 1.5)
+            c = mix(pal["glow"], pal["core"], min(1, v))
+            px[x, y] = c + (int(255 * min(1, v)),)
+    path = os.path.join(ASSETS, "textures", "flash", "wonder_" + gid + ".png")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.save(path)
+
+
+def textures(pack):
+    for gid, w in WONDERS.items():
+        bones = paint_uv(gid, w, pack)
+        for kind, size in (("slot", (64, 64)), ("hud", (192, 64))):
+            p = os.path.join(ASSETS, "textures", "gun", kind, gid + ".png")
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            side_view(bones, w["palette"], size).save(p)
+        flash(gid, w)
+    print("textures written")
+
+
+def build():
+    pack = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "run", "tacz", "tacz_default_gun")
+    for gid, w in WONDERS.items():
+        gun_json(gid, w)
+    sounds()
+    if os.path.isdir(pack):
+        textures(pack)
+    else:
+        print("no TaCZ default gun pack at", pack, "- textures left as they are")
+
+
+if __name__ == "__main__":
+    build()

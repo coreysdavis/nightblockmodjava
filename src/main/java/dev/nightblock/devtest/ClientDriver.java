@@ -265,6 +265,26 @@ public final class ClientDriver {
                 log(String.format(Locale.ROOT, "  digging=%s progress=%.3f", mc.gameMode.isDestroying(), f.getFloat(mc.gameMode)));
             }
             case "focus" -> GLFW.glfwFocusWindow(mc.getWindow().getWindow());
+            // Turns to face the nearest monster (within 48 blocks), aiming at its middle.
+            case "aimnear" -> {
+                LivingEntity best = null;
+                for (Entity en : mc.level.entitiesForRendering()) {
+                    if (!(en instanceof LivingEntity le) || !(en instanceof net.minecraft.world.entity.monster.Enemy) || !le.isAlive()) continue;
+                    if (best == null || en.distanceToSqr(p) < best.distanceToSqr(p)) best = le;
+                }
+                if (best == null || best.distanceToSqr(p) > 48 * 48) {
+                    log("  no monster near");
+                } else {
+                    Vec3 to = best.position().add(0, best.getBbHeight() * 0.5, 0).subtract(p.getEyePosition());
+                    float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+                    float pitch = (float) -Math.toDegrees(Math.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)));
+                    p.setYRot(yaw);
+                    p.setXRot(pitch);
+                    p.yRotO = yaw;
+                    p.xRotO = pitch;
+                    log(String.format(Locale.ROOT, "  aiming at %s (hp %.0f) %.1f blocks away", best.getName().getString(), best.getHealth(), Math.sqrt(best.distanceToSqr(p))));
+                }
+            }
             case "tacz" -> {
                 Class<?> op = Class.forName("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");
                 Object o = op.getMethod("fromLocalPlayer", LocalPlayer.class).invoke(null, p);

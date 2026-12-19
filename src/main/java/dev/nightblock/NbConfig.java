@@ -281,6 +281,15 @@ public final class NbConfig {
         public int tempestCost = 60;
         public double tempestFraction = 0.5;
         public double tempestRange = 5.0;
+        /**
+         * Wonder weapons (0.40.0): the Dream Engine turns the gun in your hand into a wonder weapon, once, for
+         * wonderCost emeralds. Which one it becomes follows the gun's board (see "wonders"). The gun keeps its
+         * Amplifier level and its workshop installs. Dream Engines stand in every zone structure's vault
+         * (wonderEngineInVaults) and arrive with the islands that list nightblock:wonder_engine.
+         */
+        public int wonderCost = 100;
+        public boolean wonderEngineInVaults = true;
+        public List<WonderDef> wonders = Defaults.wonders();
         /** The Mystery Box: wanders between islands; costs mysteryCrateCost a go. */
         public boolean mysteryBox = true;
         /** Seconds the rolled weapon waits above the box for its roller; then the box keeps it. */
@@ -718,6 +727,31 @@ public final class NbConfig {
         public LinkedHashMap<String, PerkDef> perks = Defaults.perks();
     }
 
+    /**
+     * A wonder weapon: what the Dream Engine makes of a gun from one of "boards". "gun" is a TaCZ gun id (Nightblock's
+     * own wonder guns ship in its jar: nightblock:glimmer_lance, nightblock:bubble_burster, nightblock:storm_singer).
+     * "effect" is what each hit does as well: "starburst" (radius, fraction: part of the hit to every monster near it),
+     * "bubble" (seconds: monsters float up helplessly, bosses are only slowed) or "chain" (jumps, radius, fraction:
+     * lightning leaps from monster to monster).
+     */
+    public static class WonderDef {
+        public String id = "";
+        public String name = "";
+        public String desc = "";
+        /** A chat colour name for its name: gold, aqua, light_purple... */
+        public String color = "gold";
+        public String gun = "";
+        public String fireMode = "SEMI";
+        public int mag = 10;
+        public int reserve = 80;
+        public List<String> boards = new ArrayList<>();
+        public String effect = "";
+        public double radius = 3.0;
+        public double fraction = 0.5;
+        public int jumps = 3;
+        public double seconds = 1.5;
+    }
+
     public static class UpgradeDef {
         public String name = "";
         public String icon = "minecraft:nether_star";
@@ -1125,6 +1159,10 @@ public final class NbConfig {
                     }
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 18) {
+                // 0.40.0: wonder weapons - a Dream Engine joins Gilded Isle's machines (structure vaults have one anyway).
+                if (Defaults.wonderEngine(islands)) write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
             }
             if (settings.configVersion < 14) {
                 // 0.36.0: the Gunsmith joins Smithy Crag's machines (and so a run's deal), and structure vaults hold an Attachment Case.

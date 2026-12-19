@@ -1,0 +1,1 @@
+{ "variants": { "facing=north": { "model": "nightblock:block/wonder_engine" }, "facing=east": { "model": "nightblock:block/wonder_engine", "y": 90 }, "facing=south": { "model": "nightblock:block/wonder_engine", "y": 180 }, "facing=west": { "model": "nightblock:block/wonder_engine", "y": 270 } } }

@@ -163,6 +163,8 @@ final class Structures {
 
         chest(level, at(c, side, -1, -2, 1), sd.chestLoot);
         chest(level, at(c, side, -6, 0, -3), sd.vaultLoot);
+        // 0.40.0: a Dream Engine beside the vault chest, facing the room.
+        if (NbConfig.settings.wonderEngineInVaults) Machines.put(level, at(c, side, -6, 2, -3), ModContent.WONDER_ENGINE.get(), DIR[side]);
 
         Structure s = new Structure();
         s.name = sd.name;
@@ -729,6 +731,10 @@ final class Structures {
                 Profiles.save(p.getUUID());
                 Game.tell(p, "+" + stars + " star" + (stars == 1 ? "" : "s") + " for clearing " + s.name + ".", ChatFormatting.YELLOW);
             }
+        }
+        if (NbConfig.settings.wonderEngineInVaults) {
+            Game.broadcast(level, "The Dream Engine in the vault of " + s.name + " glows: hold a gun and press F on it to make a wonder weapon ("
+                    + NbConfig.settings.wonderCost + " emeralds).", ChatFormatting.LIGHT_PURPLE);
         }
         level.playSound(null, s.center, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 2.0F, 1.0F);
     }

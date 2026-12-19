@@ -328,8 +328,7 @@ final class Gunsmith {
 
     /** The gun's name as Nightblock knows it (TaCZ's own names are translated on the player's screen only). */
     private static String name(ItemStack gun) {
-        NbConfig.WeaponDef def = Weapons.of(gun);
-        return def != null ? def.name : "gun";
+        return Weapons.displayName(gun);
     }
 
     // ------------------------------------------------------------------ the Mystery Box keeps your parts
@@ -350,6 +349,19 @@ final class Gunsmith {
                 Game.tell(p, "Your old gun's attachments that do not fit the new one are in your pockets.", ChatFormatting.GRAY);
             }
         }
+    }
+
+    /** After a gun became something else (the Dream Engine): parts its new slots do not take go back to the player. */
+    static int dropUnfit(ServerPlayer p, ItemStack gunStack) {
+        Object g = gun(gunStack);
+        if (g == null) return 0;
+        int n = 0;
+        for (Slot s : slots()) {
+            if (Boolean.TRUE.equals(call(allowType, g, gunStack, s.type())) || fitted(g, gunStack, s.type()) == null) continue;
+            giveBack(p, g, gunStack, s.type());
+            n++;
+        }
+        return n;
     }
 
     // ------------------------------------------------------------------ the case

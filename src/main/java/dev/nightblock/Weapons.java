@@ -66,6 +66,11 @@ public final class Weapons {
     public static void name(ItemStack st) {
         WeaponDef def = of(st);
         if (def == null) return;
+        NbConfig.WonderDef w = Wonders.of(st);
+        if (w != null) {
+            wonderName(st, w);
+            return;
+        }
         int lvl = tier(st);
         boolean fallback = st.hasTag() && st.getTag().getBoolean(TAG_FALLBACK);
         if (lvl <= 0) {
@@ -75,6 +80,22 @@ public final class Weapons {
         }
         ChatFormatting c = lvl >= 3 ? ChatFormatting.GOLD : lvl == 2 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GREEN;
         st.setHoverName(Component.literal(def.name + " Lv " + lvl).withStyle(s -> s.withItalic(false).withColor(c)));
+    }
+
+    /** A wonder weapon's name, in its own colour, with its Amplifier level: "Glimmer Lance Lv 2". */
+    private static void wonderName(ItemStack st, NbConfig.WonderDef w) {
+        int lvl = tier(st);
+        ChatFormatting c = ChatFormatting.getByName(w.color);
+        ChatFormatting colour = c == null || !c.isColor() ? ChatFormatting.GOLD : c;
+        st.setHoverName(Component.literal(w.name + (lvl > 0 ? " Lv " + lvl : "")).withStyle(s -> s.withItalic(false).withBold(true).withColor(colour)));
+    }
+
+    /** What Nightblock calls the gun: its wonder weapon's name, or its own. */
+    public static String displayName(ItemStack st) {
+        NbConfig.WonderDef w = Wonders.of(st);
+        if (w != null) return w.name;
+        WeaponDef def = of(st);
+        return def != null ? def.name : "gun";
     }
 
     public static ItemStack create(WeaponDef def) {
