@@ -167,6 +167,10 @@ files in `shaderpack/Nightblock_PSX/shaders` (defaults in `settings.glsl`), then
   the air) gathers itself for a second - it stops dead, glows and growls - and leaps at you, up to 14 blocks. They
   come one after another, not all at once, and one stuck right underneath you goes round to a spot it can jump from.
   See [Clawing](#clawing) for the numbers.
+- **Keep moving** - a monster's hit is a swing: it lands a moment after the monster reaches you, and only if you are
+  still there. Step aside or run and it cuts air; stand still and it always connects. Nothing on legs outruns a sprint
+  except the hounds, and no single hit takes more than a set share of your health. The reasoning, the rules and every
+  monster measured against them are in [docs/movement.md](docs/movement.md); `/nb mobs audit` measures your own roster.
 
   ![Cracks spreading over a plank wall from the inside](docs/claw.png)
 - **A map that grows** - after each night something drifts in beside what is already there: a piece of old road, or an

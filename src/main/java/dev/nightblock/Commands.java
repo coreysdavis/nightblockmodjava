@@ -121,6 +121,14 @@ final class Commands {
                                     c.getSource().sendSuccess(() -> Component.literal(added.isEmpty() ? "Nothing new to add." : "Added: " + added), true);
                                     return added.size();
                                 })))
+                        .then(literal("audit").executes(c -> {
+                            java.util.List<String> lines = Movement.audit(c.getSource().getServer().overworld());
+                            for (String line : lines) {
+                                if (line.contains("FAIL") || line == lines.get(0) || line == lines.get(lines.size() - 1)) c.getSource().sendSuccess(() -> Component.literal(line), false);
+                            }
+                            c.getSource().sendSuccess(() -> Component.literal("The whole table is in config/nightblock/movement-audit.txt"), false);
+                            return 1;
+                        }))
                         .then(literal("plan").then(argument("mod", StringArgumentType.word()).executes(c -> {
                             String mod = StringArgumentType.getString(c, "mod");
                             java.util.List<String> lines = Balance.report(c.getSource().getServer().overworld(), mod);

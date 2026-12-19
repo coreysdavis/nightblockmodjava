@@ -802,17 +802,27 @@ final class Defaults {
     static final int CONFIG_VERSION = 12;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
-    static final int MOBS_VERSION = 5;
+    static final int MOBS_VERSION = 6;
+
+    /**
+     * Speeds that changed with the movement rules (0.35.0, docs/movement.md): name, the old speedMult, the new one. An
+     * older mobs.json gets the new value only where it still has the old one, so nobody's own tuning is undone.
+     */
+    static final Object[][] SPEED_RETUNES = {
+            {"Leaper", 1.15, 1.0},       // a common monster from night 2: its leap is what closes the distance, not its legs
+            {"Runner", 1.1, 1.0},        // was faster than a sprinting player; now just under
+            {"Sproutling", 1.05, 0.9},   // a common monster from night 2: no faster than a walk
+    };
 
     static List<MobEntry> mobs() {
         List<MobEntry> l = new ArrayList<>();
         l.add(mob("minecraft:zombie", "", 60, 1, 1.0, 1.0, 1.0, 1, false, false));
-        MobEntry leaper = mob("nightblock:leaper", "Leaper", 10, 2, 1.0, 1.0, 1.15, 1, false, false);
+        MobEntry leaper = mob("nightblock:leaper", "Leaper", 10, 2, 1.0, 1.0, 1.0, 1, false, false);
         leaper.ability = "pounce";
         l.add(leaper);
         l.add(mob("minecraft:husk", "Rotter", 15, 3, 1.3, 1.0, 1.0, 1, false, false));
         l.add(mob("minecraft:skeleton", "Marksman", 8, 4, 1.0, 0.8, 1.0, 2, true, false));
-        MobEntry runner = mob("minecraft:zombie", "Runner", 8, 4, 0.6, 0.8, 1.1, 2, true, false);
+        MobEntry runner = mob("minecraft:zombie", "Runner", 8, 4, 0.6, 0.8, 1.0, 2, true, false);
         runner.baby = true;
         l.add(runner);
         l.add(mob("minecraft:creeper", "Bloater", 5, 5, 1.0, 1.0, 1.0, 2, true, false));
@@ -854,7 +864,7 @@ final class Defaults {
         l.add(zoned(mob("minecraft:drowned", "Bog Walker", 14, 1, 1.2, 1.0, 1.0, 1, false, false), "the Sunken Garden", "{HandItems:[{},{}]}"));
         l.add(zoned(mob("minecraft:zombie", "Mossback", 6, 3, 1.8, 1.0, 0.85, 3, true, false), "the Sunken Garden",
                 "{ArmorItems:[{},{},{id:\"minecraft:leather_chestplate\",Count:1b,tag:{display:{color:5013401}}},{id:\"minecraft:moss_block\",Count:1b}]}"));
-        MobEntry sprout = zoned(mob("minecraft:zombie", "Sproutling", 8, 2, 0.5, 0.7, 1.05, 1, false, false), "the Sunken Garden",
+        MobEntry sprout = zoned(mob("minecraft:zombie", "Sproutling", 8, 2, 0.5, 0.7, 0.9, 1, false, false), "the Sunken Garden",
                 "{ArmorItems:[{},{},{},{id:\"minecraft:flowering_azalea\",Count:1b}]}");
         sprout.baby = true;
         l.add(sprout);

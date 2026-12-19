@@ -139,7 +139,7 @@ final class Specials {
                 double r2 = s.wailerRadius * s.wailerRadius;
                 for (Mob o : wave) {
                     if (o == m || !o.isAlive() || o.distanceToSqr(m) > r2) continue;
-                    o.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, s.wailerBuffTicks, 1, false, true));
+                    Movement.hurry(o, s.wailerBuffTicks);
                     o.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, s.wailerBuffTicks, 0, false, true));
                     level.sendParticles(ParticleTypes.ANGRY_VILLAGER, o.getX(), o.getY() + o.getBbHeight() + 0.2, o.getZ(), 1, 0, 0, 0, 0);
                 }
@@ -210,7 +210,7 @@ final class Specials {
         for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, new AABB(c, c).inflate(r, 2.5, r), x -> x.isAlive() && !x.isSpectator() && !x.isCreative())) {
             double dist = p.position().distanceTo(c);
             if (dist > r) continue;
-            p.hurt(level.damageSources().mobAttack(m), (float) s.slamDamage);
+            Movement.direct(() -> p.hurt(level.damageSources().mobAttack(m), (float) s.slamDamage));   // the slam was its own warning
             Vec3 push = p.position().subtract(c);
             push = push.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : push.normalize();
             p.push(push.x * s.slamKnockback, 0.45, push.z * s.slamKnockback);

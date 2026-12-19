@@ -497,6 +497,26 @@ public final class NbConfig {
         public double slamRadius = 4.5;
         public double slamDamage = 6.0;
         public double slamKnockback = 1.1;
+        /**
+         * Movement (docs/movement.md). A night monster's hit is a swing first: it lands this many ticks after the
+         * monster reaches you (20 is a second), and only if you are then no further off than you were plus swingGrace
+         * blocks - so a hit can be side-stepped or run from, and standing still always gets you hit. 0: hits land at once.
+         */
+        public int swingWindupTicks = 8;
+        public double swingGrace = 0.75;
+        /** Monsters swinging at a helped player take this many ticks longer per assist level. */
+        public double assistSwingTicksPerLevel = 2.0;
+        /**
+         * No ordinary hit takes more than its role's share of a player's health (planCommonMaxHit, planSpecialMaxHit,
+         * planBossMaxHit, growing with damagePerRound), whatever the monster is carrying. Slams and blasts are not hits.
+         */
+        public boolean hitCap = true;
+        /** A Wailer's scream never makes a monster faster than this many blocks a second (a player sprints at 5.6). */
+        public double wailerMaxPace = 5.0;
+        /** A monster turns to another player who is this many times the better catch (nearer, less helped). 0: never. */
+        public double retargetAdvantage = 1.6;
+        /** A monster left more than this many blocks behind its player turns up near them again after a few seconds. 0: never. */
+        public int farRespawnDistance = 40;
         /** How often a spawn is a special rather than a common monster (when one is allowed). */
         public double specialShare = 0.20;
         public double specialSharePerNight = 0.01;
@@ -761,6 +781,11 @@ public final class NbConfig {
                         same.speedMult = d.speedMult;
                         same.ability = d.ability;
                     }
+                }
+            }
+            for (Object[] t : Defaults.SPEED_RETUNES) {
+                for (MobEntry m : current) {
+                    if (m != null && t[0].equals(m.name) && Math.abs(m.speedMult - (Double) t[1]) < 1.0E-6) m.speedMult = (Double) t[2];
                 }
             }
             mobs = current;
