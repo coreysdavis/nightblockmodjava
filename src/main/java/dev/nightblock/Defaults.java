@@ -277,7 +277,7 @@ final class Defaults {
     /** The bench's Defences page. Entries whose mod is not installed are simply not shown. */
     static List<NbConfig.ShopEntry> shop() {
         List<NbConfig.ShopEntry> l = new ArrayList<>();
-        l.add(sale("Sentry Gun", "Put it on a block. It shoots the nearest monster.", "nightblock:sentry_kit", 1, 70, 4));
+        l.add(sale("Sentry Gun", "Put it on a block. It shoots the nearest monster. Keep it fed with emeralds and mended with iron.", "nightblock:sentry_kit", 1, 70, 4));
         l.add(stonewarden());
         l.add(frostwarden());
         l.add(sale("Night Bone", "Offer it to a Night Hound: it might become your pet.", "nightblock:night_bone", 1, 12, 3));
@@ -1010,7 +1010,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 18;
+    static final int CONFIG_VERSION = 19;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 6;

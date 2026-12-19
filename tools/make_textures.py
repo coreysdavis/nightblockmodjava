@@ -621,26 +621,44 @@ def reaper_king():
 
 # ---------------------------------------------------------------- Sentry Gun
 def sentry():
-    steel, darks, stripe, lens = (120, 128, 138), (52, 56, 64), (232, 190, 48), (90, 230, 255)
-    t = Tex(64, 32, 121)
-    base, post, head, barrel, ammo = Box(0, 0, 10, 2, 10), Box(0, 12, 3, 10, 3), Box(12, 12, 6, 5, 8), Box(40, 0, 2, 2, 6), Box(40, 8, 2, 4, 4)
-    t.box(base, darks, 6)
-    t.bands(base.top(), stripe, 4)
-    t.box(post, steel, 8)
-    t.box(head, steel, 8)
-    for s in head.sides():
-        t.fill((s[0], s[1] + 4, s[2], 1), stripe, 8)
+    """0.42.0: a tripod turret - three splayed legs, a dark gun head with a short barrel and an amber lamp, and a red
+    ammo drum on its back. The drum's two gauges (glow layer) shrink as the ammo runs down. UVs match ClientModels.sentry()."""
+    gun, steel, edge = (58, 61, 68), (98, 103, 112), (36, 38, 43)
+    red, rib, amber = (192, 54, 42), (128, 30, 30), (255, 186, 40)
+    t = Tex(64, 64, 121)
+    head, barrel, drum = Box(0, 0, 7, 7, 8), Box(32, 0, 3, 3, 5), Box(0, 16, 10, 7, 7)
+    column, leg, foot, gauge, hub = Box(36, 16, 3, 9, 3), Box(48, 16, 2, 13, 2), Box(48, 32, 3, 2, 4), Box(0, 32, 1, 5, 3), Box(0, 42, 5, 3, 5)
+    t.box(head, gun, 6)
+    for side in (head.right(), head.left()):
+        t.fill((side[0] + 2, side[1] + 1, side[2] - 3, side[3] - 2), rib, 6)   # red cheek panels
     hf = head.front()
-    t.stamp(hf, ["......",
-                 ".dddd.",
-                 ".dlld.",
-                 ".dddd.",
-                 "ssssss"], {"d": darks, "l": lens, "s": stripe})
-    spots = [(hf[0] + 2, hf[1] + 2, lens), (hf[0] + 3, hf[1] + 2, lens)]
-    t.box(barrel, darks, 5)
-    t.box(ammo, (74, 92, 60), 8)
+    t.fill((hf[0], hf[1] + hf[3] - 1, hf[2], 1), edge, 3)
+    t.dot(hf, 5, 4, amber)
+    t.dot(hf, 5, 5, dark(amber, 0.7))
+    t.box(barrel, edge, 4)
+    bf = barrel.front()
+    t.fill((bf[0] + 1, bf[1] + 1, 1, 1), (12, 12, 14), 0)                     # the bore
+    t.box(drum, red, 8)
+    for side in drum.sides():
+        t.bands(side, rib, 2, 1, vertical=True)
+    dt = drum.top()
+    t.fill(dt, (150, 154, 160), 6)
+    t.fill((dt[0] + 3, dt[1] + 2, 4, 3), (70, 72, 78), 3)                       # hatch
+    t.dot(dt, 5, 3, edge)
+    t.box(column, steel, 8)
+    t.box(hub, gun, 6)
+    t.box(leg, steel, 8)
+    for side in leg.sides():
+        t.fill((side[0], side[1] + 6, side[2], 1), edge, 3)                       # knee joint
+    t.box(foot, gun, 5)
+    t.box(gauge, amber, 4)
+    spots = [(hf[0] + 5, hf[1] + 4, amber), (hf[0] + 5, hf[1] + 5, dark(amber, 0.8))]
+    for f in gauge.faces():
+        for y in range(f[3]):
+            for x in range(f[2]):
+                spots.append((f[0] + x, f[1] + y, (255, 196 - 8 * y, 60)))
     t.save("sentry")
-    eyes("sentry", 64, 32, spots)
+    eyes("sentry", 64, 64, spots)
     # the kit's inventory icon
     global OUT
     keep = OUT
@@ -648,21 +666,21 @@ def sentry():
     os.makedirs(OUT, exist_ok=True)
     i = Tex(16, 16, 131)
     i.stamp((0, 0, 16, 16), ["                ",
+                             "      rrrr      ",
+                             "     rRrRrr     ",
+                             "  bbgggRrRrr    ",
+                             "  bbggaggrrr    ",
+                             "     ggggg      ",
+                             "       s        ",
+                             "      sss       ",
+                             "      sss       ",
+                             "     s s s      ",
+                             "    s  s  s     ",
+                             "    s  s  s     ",
+                             "   s   s   s    ",
+                             "  gg   gg  gg   ",
                              "                ",
-                             "     sssss      ",
-                             " dddsllssss     ",
-                             " dddsllssss gg  ",
-                             "    yyyyyyy gg  ",
-                             "      ss        ",
-                             "      ss        ",
-                             "      ss        ",
-                             "      ss        ",
-                             "     dssd       ",
-                             "    dd  dd      ",
-                             "   dd    dd     ",
-                             "  dd      dd    ",
-                             "                ",
-                             "                "], {"s": steel, "d": darks, "l": lens, "y": stripe, "g": (74, 92, 60)})
+                             "                "], {"s": steel, "g": gun, "b": edge, "r": red, "R": rib, "a": amber})
     i.save("sentry_kit")
     OUT = keep
 

@@ -96,7 +96,7 @@ public final class ModMobs {
     public static final RegistryObject<EntityType<Keepers.Keeper>> KEEPER = ENTITIES.register("keeper",
             () -> EntityType.Builder.<Keepers.Keeper>of(Keepers.Keeper::new, MobCategory.MISC).sized(0.6F, 1.95F).clientTrackingRange(10).build("nightblock:keeper"));
     public static final RegistryObject<EntityType<Sentry>> SENTRY = ENTITIES.register("sentry",
-            () -> EntityType.Builder.<Sentry>of(Sentry::new, MobCategory.MISC).sized(0.7F, 1.2F).clientTrackingRange(10).build("nightblock:sentry"));
+            () -> EntityType.Builder.<Sentry>of(Sentry::new, MobCategory.MISC).sized(0.8F, 1.6F).clientTrackingRange(10).build("nightblock:sentry"));
     public static final RegistryObject<EntityType<Balloons.SkyBalloon>> SKY_BALLOON = ENTITIES.register("sky_balloon",
             () -> EntityType.Builder.<Balloons.SkyBalloon>of(Balloons.SkyBalloon::new, MobCategory.MISC).sized(1.2F, 1.2F)
                     .clientTrackingRange(10).updateInterval(20).fireImmune().build("nightblock:sky_balloon"));
@@ -128,7 +128,7 @@ public final class ModMobs {
         e.put(TAMED_HOUND.get(), Wolf.createAttributes().build());
         e.put(LEAPER.get(), Spider.createAttributes().build());
         e.put(KEEPER.get(), Keepers.Keeper.attributes().build());
-        e.put(SENTRY.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 40.0).add(Attributes.MOVEMENT_SPEED, 0.0)
+        e.put(SENTRY.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 80.0).add(Attributes.MOVEMENT_SPEED, 0.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.FOLLOW_RANGE, 20.0).build());
         Wardens.attributes(e);
     }
@@ -268,12 +268,28 @@ public final class ModMobs {
 
     /**
      * The players' turret. It stands where it is put and shoots the nearest night monster it can see. Its kills count as
-     * its owner's, so they pay out like any other. Sneak and right-click to pack it up again.
+     * its owner's, so they pay out like any other. Since 0.42.0 it needs looking after: it runs out of ammo, monsters
+     * go for it while it fires, and it can be mended and upgraded (see the sentry* settings). Right-click with emeralds
+     * refills it, with iron ingots mends it, empty-handed opens its panel; sneak + right-click packs it up, upgrades and all.
      */
     public static class Sentry extends AbstractGolem {
+        private static final EntityDataAccessor<Byte> AMMO_PCT = SynchedEntityData.defineId(Sentry.class, EntityDataSerializers.BYTE);
+        /** Sent to watching clients on every shot, for the recoil. */
+        static final byte SHOT_EVENT = 101;
+        static final String DRAWN_BY = "NbSentryDrawnBy";
+        static final String DRAWN_UNTIL = "NbSentryDrawnUntil";
+        static final String[] UPGRADES = {"range", "rate", "frost", "drum"};
+        static final String[] UPGRADE_NAMES = {"Long Barrel", "Quick Feed", "Frost Rounds", "Bigger Drum"};
+
         @Nullable
         private UUID owner;
         private int cooldown;
+        private int ammo = -1;
+        private final int[] levels = new int[UPGRADES.length];
+        private boolean warnedEmpty;
+        private int dryClick;
+        /** Client only: when the last shot was fired (tickCount), for the recoil. */
+        private float shotAt = -100.0F;
 
         public Sentry(EntityType<? extends AbstractGolem> type, Level level) {
             super(type, level);
@@ -286,6 +302,12 @@ public final class ModMobs {
             return s.sentryDamageMax > 0 ? Math.min(d, Math.max(s.sentryDamage, s.sentryDamageMax)) : d;
         }
 
+        @Override
+        protected void defineSynchedData() {
+            super.defineSynchedData();
+            entityData.define(AMMO_PCT, (byte) 100);
+        }
+
         @Nullable
         public UUID owner() {
             return owner;
@@ -293,6 +315,66 @@ public final class ModMobs {
 
         public void setOwner(@Nullable UUID owner) {
             this.owner = owner;
+        }
+
+        int level(int i) {
+            return levels[i];
+        }
+
+        int maxAmmo() {
+            return Math.max(1, NbConfig.settings.sentryAmmo + levels[3] * NbConfig.settings.sentryAmmoPerDrum);
+        }
+
+        int ammo() {
+            if (ammo < 0) ammo = maxAmmo();
+            return ammo;
+        }
+
+        void setAmmo(int a) {
+            ammo = Math.max(0, Math.min(maxAmmo(), a));
+            if (ammo > 0) warnedEmpty = false;
+            entityData.set(AMMO_PCT, (byte) Math.round(100.0 * ammo / maxAmmo()));
+            label();
+        }
+
+        double range() {
+            return NbConfig.settings.sentryRange + levels[0] * NbConfig.settings.sentryRangePerLevel;
+        }
+
+        /** Client: how full the drum is, 0..1, for the gauges. */
+        public float ammoFraction() {
+            return entityData.get(AMMO_PCT) / 100.0F;
+        }
+
+        /** Client: how far into its kick the head is, 1 just after a shot down to 0. */
+        public float recoil(float ageInTicks) {
+            float t = ageInTicks - shotAt;
+            if (t < 0.0F || t > 6.0F) return 0.0F;
+            return t < 1.0F ? t : 1.0F - (t - 1.0F) / 5.0F;
+        }
+
+        @Override
+        public void handleEntityEvent(byte id) {
+            if (id == SHOT_EVENT) shotAt = tickCount;
+            else super.handleEntityEvent(id);
+        }
+
+        /** The name shows who it belongs to, its ammo and its health. */
+        void label() {
+            if (level().isClientSide) return;
+            String who = getPersistentData().getString("NbOwnerName");
+            int a = ammo();
+            ChatFormatting ammoColour = a == 0 ? ChatFormatting.RED : a * 4 < maxAmmo() ? ChatFormatting.GOLD : ChatFormatting.GRAY;
+            setCustomName(Component.literal((who.isEmpty() ? "" : who + "'s ") + "Sentry").withStyle(ChatFormatting.AQUA)
+                    .append(Component.literal("  " + (a == 0 ? "NO AMMO" : a + " ammo")).withStyle(ammoColour))
+                    .append(Component.literal("  " + (int) Math.ceil(getHealth()) + "/" + (int) getMaxHealth() + " hp").withStyle(ChatFormatting.GRAY)));
+        }
+
+        @Override
+        public void setHealth(float h) {
+            float before = getHealth();
+            super.setHealth(h);
+            if (levels != null && ammo >= 0 && (int) Math.ceil(before) != (int) Math.ceil(getHealth())) label();
         }
 
         @Override
@@ -307,11 +389,17 @@ public final class ModMobs {
             if (cooldown > 0) cooldown--;
             LivingEntity t = getTarget();
             if (t == null || !t.isAlive()) return;
-            double range = NbConfig.settings.sentryRange;
+            double range = range();
             if (distanceToSqr(t) > range * range || !hasLineOfSight(t)) return;
             getLookControl().setLookAt(t, 60.0F, 60.0F);
             if (cooldown > 0 || !(level() instanceof ServerLevel level)) return;
-            cooldown = Math.max(2, NbConfig.settings.sentryIntervalTicks);
+            if (ammo() <= 0) {
+                outOfAmmo(level);
+                return;
+            }
+            NbConfig.Settings s = NbConfig.settings;
+            cooldown = Math.max(2, s.sentryIntervalTicks - levels[1] * s.sentryIntervalPerLevel);
+            setAmmo(ammo() - 1);
             ServerPlayer shooter = owner == null ? null : level.getServer().getPlayerList().getPlayer(owner);
             DamageSource src = shooter != null ? level.damageSources().playerAttack(shooter) : level.damageSources().mobAttack(this);
             Vec3 motion = t.getDeltaMovement();   // shots do not shove the target around
@@ -319,32 +407,200 @@ public final class ModMobs {
             int nights = GameState.get(level.getServer()).round;
             t.hurt(src, (float) damage(nights));
             t.setDeltaMovement(motion);
-            Vec3 from = position().add(0, 1.0, 0);
+            if (levels[2] > 0 && t.isAlive()) {
+                t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, levels[2] * s.sentryFrostTicksPerLevel, levels[2] - 1, false, true));
+            }
+            level.broadcastEntityEvent(this, SHOT_EVENT);
+            Vec3 from = position().add(0, 1.3, 0);
             Vec3 to = t.position().add(0, t.getBbHeight() * 0.6, 0);
             Vec3 step = to.subtract(from);
             int n = Math.max(2, (int) (step.length() * 1.5));
             for (int i = 1; i <= n; i++) {
                 Vec3 p = from.add(step.scale(i / (double) n));
-                level.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+                level.sendParticles(levels[2] > 0 ? ParticleTypes.SNOWFLAKE : ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0);
             }
-            level.playSound(null, getX(), getY(), getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, 0.5F, 1.7F);
+            Vec3 muzzle = from.add(step.normalize().scale(0.7));
+            level.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 2, 0.05, 0.05, 0.05, 0.01);
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.NEUTRAL, 0.6F, 1.5F);
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_STEP, SoundSource.NEUTRAL, 0.35F, 1.8F);
+            if (tickCount % Math.max(1, s.sentryDrawTicks) < cooldown + 1) draw(level);
+        }
+
+        /** Calls a few nearby monsters onto itself: a firing turret is noticed. */
+        private void draw(ServerLevel level) {
+            NbConfig.Settings s = NbConfig.settings;
+            if (s.sentryDrawCount <= 0 || s.sentryDrawRadius <= 0) return;
+            long now = level.getGameTime();
+            List<Mob> near = level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(s.sentryDrawRadius),
+                    m -> m.isAlive() && m.getPersistentData().getBoolean(Game.WAVE) && !m.getPersistentData().getBoolean(Game.BOSS));
+            int already = 0;
+            for (Mob m : near) if (drawnTo(m, this)) already++;
+            near.sort(java.util.Comparator.comparingDouble(this::distanceToSqr));
+            for (Mob m : near) {
+                if (already >= s.sentryDrawCount) break;
+                if (m.getTarget() instanceof Sentry other && drawnTo(m, other)) continue;
+                m.getPersistentData().putUUID(DRAWN_BY, getUUID());
+                m.getPersistentData().putLong(DRAWN_UNTIL, now + s.sentryDrawSeconds * 20L);
+                m.setTarget(this);
+                already++;
+            }
+        }
+
+        /** True while a monster is set on this Sentry (Game.tend leaves it be). */
+        static boolean drawnTo(Mob m, @Nullable LivingEntity target) {
+            if (!(target instanceof Sentry st) || !st.isAlive()) return false;
+            var d = m.getPersistentData();
+            return d.hasUUID(DRAWN_BY) && d.getUUID(DRAWN_BY).equals(st.getUUID()) && m.level().getGameTime() <= d.getLong(DRAWN_UNTIL);
+        }
+
+        private void outOfAmmo(ServerLevel level) {
+            if (++dryClick % 30 == 1) {
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.NEUTRAL, 0.8F, 1.2F);
+                level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 1.4, getZ(), 4, 0.15, 0.1, 0.15, 0.01);
+            }
+            if (!warnedEmpty) {
+                warnedEmpty = true;
+                ServerPlayer p = owner == null ? null : level.getServer().getPlayerList().getPlayer(owner);
+                if (p != null) p.displayClientMessage(Component.literal("Your Sentry is out of ammo! Right-click it with emeralds to refill it.")
+                        .withStyle(ChatFormatting.GOLD), true);
+            }
+        }
+
+        int refillCost() {
+            int missing = maxAmmo() - ammo();
+            if (missing <= 0) return 0;
+            return Math.max(1, (int) Math.ceil(NbConfig.settings.sentryRefillCost * (double) missing / NbConfig.settings.sentryAmmo));
+        }
+
+        int repairCost() {
+            float missing = getMaxHealth() - getHealth();
+            if (missing < 0.5F) return 0;
+            return Math.max(1, (int) Math.ceil(NbConfig.settings.sentryRepairCost * missing / getMaxHealth()));
+        }
+
+        boolean refill(ServerPlayer p) {
+            int cost = refillCost();
+            if (cost == 0) {
+                p.displayClientMessage(Component.literal("This Sentry's drum is already full."), true);
+                return false;
+            }
+            if (!Game.pay(p, cost)) {
+                p.displayClientMessage(Component.literal("Refilling it costs " + cost + " emeralds.").withStyle(ChatFormatting.RED), true);
+                return false;
+            }
+            setAmmo(maxAmmo());
+            level().playSound(null, getX(), getY(), getZ(), SoundEvents.ARMOR_EQUIP_CHAIN, SoundSource.NEUTRAL, 1.0F, 0.8F);
+            p.displayClientMessage(Component.literal("Refilled: " + maxAmmo() + " shots, " + cost + " emeralds.").withStyle(ChatFormatting.GREEN), true);
+            return true;
+        }
+
+        boolean repair(ServerPlayer p) {
+            int cost = repairCost();
+            if (cost == 0) {
+                p.displayClientMessage(Component.literal("This Sentry is in one piece."), true);
+                return false;
+            }
+            if (!Game.pay(p, cost)) {
+                p.displayClientMessage(Component.literal("Mending it costs " + cost + " emeralds (or iron ingots).").withStyle(ChatFormatting.RED), true);
+                return false;
+            }
+            setHealth(getMaxHealth());
+            level().playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.NEUTRAL, 1.0F, 1.2F);
+            return true;
+        }
+
+        int upgradeCost(int i) {
+            List<Integer> costs = NbConfig.settings.sentryUpgradeCosts;
+            return levels[i] < costs.size() ? costs.get(levels[i]) : -1;
+        }
+
+        boolean upgrade(ServerPlayer p, int i) {
+            int cost = upgradeCost(i);
+            if (cost < 0) return false;
+            if (!Game.pay(p, cost)) {
+                p.displayClientMessage(Component.literal(UPGRADE_NAMES[i] + " costs " + cost + " emeralds.").withStyle(ChatFormatting.RED), true);
+                return false;
+            }
+            int before = maxAmmo(), a = ammo();
+            levels[i]++;
+            if (i == 3) a += maxAmmo() - before;   // the bigger drum comes loaded
+            setAmmo(a);
+            level().playSound(null, getX(), getY(), getZ(), SoundEvents.SMITHING_TABLE_USE, SoundSource.NEUTRAL, 1.0F, 1.0F);
+            return true;
         }
 
         @Override
         protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-            if (!player.isShiftKeyDown()) return InteractionResult.PASS;
-            if (!level().isClientSide) {
-                ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(SENTRY_KIT.get()));
+            if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+            if (!(player instanceof ServerPlayer p)) return InteractionResult.SUCCESS;
+            ItemStack held = player.getMainHandItem();
+            if (player.isShiftKeyDown()) {
+                ItemHandlerHelper.giveItemToPlayer(player, packed());
                 level().playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.NEUTRAL, 0.8F, 1.4F);
                 discard();
+            } else if (held.is(net.minecraft.world.item.Items.IRON_INGOT)) {
+                if (getHealth() >= getMaxHealth()) {
+                    p.displayClientMessage(Component.literal("This Sentry is in one piece."), true);
+                } else {
+                    heal((float) NbConfig.settings.sentryRepairPerIngot);
+                    if (!p.isCreative()) held.shrink(1);
+                    level().playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_REPAIR, SoundSource.NEUTRAL, 1.0F, 1.2F);
+                    label();
+                }
+            } else if (held.is(net.minecraft.world.item.Items.EMERALD) || held.is(net.minecraft.world.item.Items.EMERALD_BLOCK)) {
+                refill(p);
+            } else if (held.isEmpty()) {
+                SentryPanel.open(p, this);
+            } else {
+                return InteractionResult.PASS;
             }
-            return InteractionResult.sidedSuccess(level().isClientSide);
+            return InteractionResult.CONSUME;
+        }
+
+        /** Its kit, carrying its upgrades, ammo and health, for packing it up. */
+        ItemStack packed() {
+            ItemStack kit = new ItemStack(SENTRY_KIT.get());
+            CompoundTag t = new CompoundTag();
+            t.putIntArray("Levels", levels.clone());
+            t.putInt("Ammo", ammo());
+            t.putFloat("Health", getHealth());
+            boolean plain = ammo() >= maxAmmo() && getHealth() >= getMaxHealth() && java.util.Arrays.stream(levels).allMatch(l -> l == 0);
+            if (!plain) {
+                kit.getOrCreateTag().put("NbSentry", t);
+                List<String> parts = new ArrayList<>();
+                for (int i = 0; i < UPGRADES.length; i++) if (levels[i] > 0) parts.add(UPGRADE_NAMES[i] + " " + levels[i]);
+                kit.setHoverName(Component.literal("Sentry Gun" + (parts.isEmpty() ? "" : " (" + String.join(", ", parts) + ")"))
+                        .withStyle(net.minecraft.network.chat.Style.EMPTY.withItalic(false).withColor(ChatFormatting.AQUA)));
+            }
+            return kit;
+        }
+
+        void unpack(@Nullable CompoundTag t) {
+            getAttribute(Attributes.MAX_HEALTH).setBaseValue(NbConfig.settings.sentryHealth);
+            setHealth(getMaxHealth());
+            if (t != null) {
+                int[] l = t.getIntArray("Levels");
+                for (int i = 0; i < Math.min(l.length, levels.length); i++) levels[i] = l[i];
+                if (t.contains("Health")) setHealth(Math.max(1.0F, Math.min(getMaxHealth(), t.getFloat("Health"))));
+            }
+            setAmmo(t != null && t.contains("Ammo") ? t.getInt("Ammo") : maxAmmo());
+        }
+
+        @Override
+        public void die(DamageSource cause) {
+            super.die(cause);
+            if (level() instanceof ServerLevel level && owner != null) {
+                ServerPlayer p = level.getServer().getPlayerList().getPlayer(owner);
+                if (p != null) p.displayClientMessage(Component.literal("Your Sentry Gun was torn down!").withStyle(ChatFormatting.RED), true);
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 0.8, getZ(), 12, 0.3, 0.4, 0.3, 0.02);
+            }
         }
 
         @Override
         public boolean hurt(DamageSource source, float amount) {
-            // Teammates cannot shoot their own turret to bits by accident.
-            if (source.getEntity() instanceof Player) return false;
+            // Teammates cannot shoot their own turret to bits by accident; their helpers neither.
+            Entity by = source.getEntity();
+            if (by instanceof Player || by instanceof Sentry || by instanceof NightBone.TamedHound || by instanceof Wardens.Warden) return false;
             return super.hurt(source, amount);
         }
 
@@ -372,12 +628,22 @@ public final class ModMobs {
         public void addAdditionalSaveData(CompoundTag tag) {
             super.addAdditionalSaveData(tag);
             if (owner != null) tag.putUUID("NbOwner", owner);
+            tag.putInt("NbAmmo", ammo());
+            tag.putIntArray("NbLevels", levels.clone());
         }
 
         @Override
         public void readAdditionalSaveData(CompoundTag tag) {
             super.readAdditionalSaveData(tag);
             owner = tag.hasUUID("NbOwner") ? tag.getUUID("NbOwner") : null;
+            int[] l = tag.getIntArray("NbLevels");
+            for (int i = 0; i < Math.min(l.length, levels.length); i++) levels[i] = l[i];
+            if (!tag.contains("NbAmmo")) {
+                // A Sentry from before 0.42.0: full drum, and the new health.
+                getAttribute(Attributes.MAX_HEALTH).setBaseValue(NbConfig.settings.sentryHealth);
+                setHealth(getMaxHealth());
+            }
+            setAmmo(tag.contains("NbAmmo") ? tag.getInt("NbAmmo") : maxAmmo());
         }
     }
 
@@ -400,11 +666,14 @@ public final class ModMobs {
             Sentry sentry = SENTRY.get().create(level);
             if (sentry == null) return InteractionResult.FAIL;
             sentry.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, player.getYRot(), 0);
+            sentry.setYHeadRot(player.getYRot());
             sentry.setOwner(player.getUUID());
-            sentry.setCustomName(Component.literal(player.getGameProfile().getName() + "'s Sentry").withStyle(ChatFormatting.AQUA));
+            sentry.getPersistentData().putString("NbOwnerName", player.getGameProfile().getName());
+            ItemStack kit = ctx.getItemInHand();
+            sentry.unpack(kit.getTag() != null && kit.getTag().contains("NbSentry") ? kit.getTag().getCompound("NbSentry") : null);
             level.addFreshEntity(sentry);
             level.playSound(null, at, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.6F, 1.5F);
-            ctx.getItemInHand().shrink(1);
+            kit.shrink(1);
             return InteractionResult.CONSUME;
         }
     }

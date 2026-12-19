@@ -623,9 +623,38 @@ public final class NbConfig {
          * three Sentries cannot hold a night alone.
          */
         public double sentryDamagePerNight = 0.5;
-        public double sentryDamageMax = 9.0;
+        /** 0.42.0: back up from 9 - Sentries now need ammo and repairs, and monsters go for them. 0: no limit. */
+        public double sentryDamageMax = 16.0;
         public int sentryIntervalTicks = 10;
         public double sentryRange = 14.0;
+        /**
+         * Upkeep (0.42.0). A Sentry carries sentryAmmo shots (sentryAmmoPerDrum more per Bigger Drum level) and stops
+         * when it runs dry. Right-click it holding emeralds to refill it (sentryRefillCost for a full drum, less for a
+         * part-empty one), or holding iron ingots to mend sentryRepairPerIngot health each; empty-handed opens its panel.
+         */
+        public double sentryHealth = 80.0;
+        public int sentryAmmo = 200;
+        public int sentryAmmoPerDrum = 150;
+        public int sentryRefillCost = 8;
+        public int sentryRepairCost = 6;
+        public double sentryRepairPerIngot = 15.0;
+        /**
+         * While it fires, every sentryDrawTicks it draws up to sentryDrawCount monsters within sentryDrawRadius onto
+         * itself (bosses never), for sentryDrawSeconds. Left alone, a Sentry gets torn down. 0: monsters ignore them.
+         */
+        public int sentryDrawCount = 2;
+        public double sentryDrawRadius = 8.0;
+        public int sentryDrawTicks = 40;
+        public int sentryDrawSeconds = 6;
+        /**
+         * Upgrades bought at the Sentry's panel, each up to sentryUpgradeCosts.size() levels: Long Barrel (+sentryRangePerLevel
+         * range), Quick Feed (sentryIntervalPerLevel fewer ticks between shots), Frost Rounds (hits slow the monster for
+         * sentryFrostTicksPerLevel ticks a level), Bigger Drum (+sentryAmmoPerDrum shots). Packing a Sentry up keeps them.
+         */
+        public List<Integer> sentryUpgradeCosts = new ArrayList<>(List.of(30, 60));
+        public double sentryRangePerLevel = 4.0;
+        public int sentryIntervalPerLevel = 2;
+        public int sentryFrostTicksPerLevel = 30;
         /**
          * Stonewarden (0.38.0, was the vanilla "Iron Guard"): holds its spot, punches, slams the ground every
          * stonewardenSlamTicks to throw back what is within stonewardenSlamRadius, and calls the monsters within
@@ -1167,6 +1196,10 @@ public final class NbConfig {
                     }
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 19) {
+                // 0.42.0: Sentry upkeep (ammo, repairs, monsters attacking them) - their damage may grow further again.
+                if (Math.abs(settings.sentryDamageMax - 9.0) < 1.0E-6) settings.sentryDamageMax = 16.0;
             }
             if (settings.configVersion < 18) {
                 // 0.40.0: wonder weapons - a Dream Engine joins Gilded Isle's machines (structure vaults have one anyway).

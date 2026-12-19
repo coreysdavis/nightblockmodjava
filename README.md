@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.41.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.41.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.42.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.42.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.41.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.42.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.41.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.42.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -540,7 +540,12 @@ nobody is near.
 | `phaseChoice` | true | right-click the home block with an empty hand to pick any phase already reached |
 | `maxSentries` | 3 | Sentry Guns per player at once |
 | `maxTamedHounds` | 2 | tamed Night Hounds per player at once (0: no taming; see Night Bones) |
-| `sentryDamageMax` | 9 | the most a Sentry Gun's shot can grow to over the nights (0: no limit) |
+| `sentryDamageMax` | 16 | the most a Sentry Gun's shot can grow to over the nights (0: no limit; 9 in 0.37-0.41) |
+| `sentryAmmo`, `sentryRefillCost` | 200, 8 | shots in a Sentry's drum, and emeralds for a full refill |
+| `sentryHealth`, `sentryRepairPerIngot`, `sentryRepairCost` | 80, 15, 6 | a Sentry's health, what an iron ingot mends, emeralds for a full mend |
+| `sentryDrawCount`, `sentryDrawRadius`, `sentryDrawTicks`, `sentryDrawSeconds` | 2, 8, 40, 6 | monsters a firing Sentry draws onto itself (0: none) |
+| `sentryUpgradeCosts` | [30, 60] | emeralds for each level of a Sentry upgrade (the list's length is the top level) |
+| `sentryRangePerLevel`, `sentryIntervalPerLevel`, `sentryFrostTicksPerLevel`, `sentryAmmoPerDrum` | 4, 2, 30, 150 | what each upgrade level adds |
 | `zoneMonsterShare` | 0.5 | in a zone behind a gate, the share of the monsters sent at a player there that are the zone's own |
 | `bonusNights` | 2 | on nights when nothing else arrives, every so-manieth night brings a finished zone a bonus (0: never) |
 | `endlessIslands` | true | after the run's planned islands, more keep coming: designs left out first, then repeats ("Name II") |
@@ -863,7 +868,7 @@ Later hordes are bigger than one gun can clear, so the Arsenal Bench has a **Def
 
 | For sale | Emeralds | From night | What it is |
 |---|---|---|---|
-| **Sentry Gun** | 70 | 4 | Nightblock's own turret. Use the kit on a block; it shoots the nearest night monster it can see within 14 blocks, twice a second. It only ever targets night monsters, your team cannot damage it, its kills pay like yours, and it hits harder every night (4 damage, +0.5 per night, at most 9: `sentryDamageMax`, 0.37.0), so late nights still need you. Sneak + right-click packs it up again. Up to 3 per player at once (`maxSentries`). |
+| **Sentry Gun** | 70 | 4 | Nightblock's own turret: a tripod with a red ammo drum (0.42.0). Use the kit on a block; it shoots the nearest night monster it can see within 14 blocks, twice a second, and the head kicks back with every shot. It only ever targets night monsters, your team cannot damage it, its kills pay like yours, and it hits harder every night (4 damage, +0.5 per night, at most 16: `sentryDamageMax`). It needs looking after: see [below](#looking-after-a-sentry-gun-0420). Up to 3 per player at once (`maxSentries`). |
 | **Stonewarden** | 60 | 4 | a guardian of grave-stone and iron (0.38.0, [below](#the-wardens)): punches, slams the ground and draws the monsters around it off you |
 | **Frostwarden** | 30 | 2 | a hooded sentinel of ice (0.38.0, [below](#the-wardens)): frost bolts that slow monsters down, and a chill that slows everything close by |
 | **Night Bone** | 12 | 3 | offer it to a Night Hound and it might become your pet (see below) |
@@ -872,7 +877,23 @@ Later hordes are bigger than one gun can clear, so the Arsenal Bench has a **Def
 | Spike Traps, Barbed Wire, Slime Traps | 8 - 10 | 2 | only shown when **Simply Traps** is installed |
 | Basic Turret | 60 | 4 | only shown when **TACZ Turrets** is installed |
 
-![A placed Sentry Gun shooting a zombie](docs/sentry.png)
+![A Sentry Gun: three legs, a gun head with an amber lamp, and the red ammo drum with its glowing gauge](docs/sentry.png)
+
+### Looking after a Sentry Gun (0.42.0)
+
+A Sentry Gun is no longer bought once and forgotten. It hits hard enough to hold a corner on late nights, but only if
+someone keeps it going:
+
+- **Ammo.** It carries 200 shots (`sentryAmmo`) and stops when the drum runs dry: it clicks, smokes, and its owner is
+  told. The glowing gauges on the drum shrink as it empties, and its name shows the count. **Right-click it holding
+  emeralds** to refill it: 8 emeralds for a full drum (`sentryRefillCost`), less if it is only part empty.
+- **Monsters fight back.** A firing Sentry is noticed: every two seconds it draws up to two monsters near it onto itself
+  for a few seconds (`sentryDraw...`; never bosses). Left alone it gets torn down. It has 80 health (`sentryHealth`);
+  **right-click it holding an iron ingot** to mend 15 (`sentryRepairPerIngot`), or mend it fully for emeralds at its panel.
+- **Upgrades.** Right-click it **empty-handed** to open its panel: refill, mend, pack it up, and four upgrades of two
+  levels each (30 then 60 emeralds, `sentryUpgradeCosts`): **Long Barrel** (+4 range), **Quick Feed** (shoots faster),
+  **Frost Rounds** (its hits slow monsters down) and **Bigger Drum** (+150 shots). Packing a Sentry up (sneak +
+  right-click, or the panel) keeps its upgrades, ammo and damage in the kit, and the kit's name lists them.
 
 ### The wardens
 

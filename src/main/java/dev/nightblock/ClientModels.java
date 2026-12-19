@@ -146,7 +146,6 @@ public final class ClientModels {
         return LayerDefinition.create(mesh, 64, 64);
     }
 
-    /** The Sentry Gun: a base plate, a post, and a head with a barrel that turns to aim. */
     /**
      * Supply balloon (texture 128x192, painted by tools/make_balloon.py). Model space: y grows downwards and y=24 is the
      * entity's feet, as for mobs. Crate at the bottom, four ropes, a round striped balloon about three blocks up.
@@ -216,25 +215,49 @@ public final class ClientModels {
         }
     }
 
+    /**
+     * The Sentry Gun (0.42.0): three splayed legs on a hub, a short column, and a head - a dark gun body with a short
+     * barrel, an amber lamp and a red ammo drum on its back - that turns to aim and rocks back when it fires. Two gauges
+     * on the drum shrink as the ammo runs down. Texture 64x64, painted by tools/make_textures.py.
+     */
     private static LayerDefinition sentry() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-        root.addOrReplaceChild("base", CubeListBuilder.create().texOffs(0, 0).addBox(-5.0F, 22.0F, -5.0F, 10.0F, 2.0F, 10.0F), PartPose.ZERO);
-        root.addOrReplaceChild("post", CubeListBuilder.create().texOffs(0, 12).addBox(-1.5F, 12.0F, -1.5F, 3.0F, 10.0F, 3.0F), PartPose.ZERO);
-        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(12, 12).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 5.0F, 8.0F),
-                PartPose.offset(0.0F, 10.0F, 0.0F));
-        head.addOrReplaceChild("barrel", CubeListBuilder.create().texOffs(40, 0).addBox(-1.0F, -1.5F, -10.0F, 2.0F, 2.0F, 6.0F), PartPose.ZERO);
-        head.addOrReplaceChild("ammo", CubeListBuilder.create().texOffs(40, 8).addBox(3.0F, -2.0F, -2.0F, 2.0F, 4.0F, 4.0F), PartPose.ZERO);
-        return LayerDefinition.create(mesh, 64, 32);
+        root.addOrReplaceChild("hub", CubeListBuilder.create().texOffs(0, 42).addBox(-2.5F, -1.5F, -2.5F, 5.0F, 3.0F, 5.0F),
+                PartPose.offset(0.0F, 13.0F, 0.0F));
+        root.addOrReplaceChild("column", CubeListBuilder.create().texOffs(36, 16).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 7.0F, 3.0F),
+                PartPose.offset(0.0F, 6.0F, 0.0F));
+        for (int i = 0; i < 3; i++) {
+            float yaw = (float) (Math.PI / 3.0 + i * 2.0 * Math.PI / 3.0);
+            PartDefinition leg = root.addOrReplaceChild("leg" + i, CubeListBuilder.create().texOffs(48, 16).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 13.0F, 2.0F),
+                    PartPose.offsetAndRotation(0.0F, 13.0F, 0.0F, 0.55F, yaw, 0.0F));
+            leg.addOrReplaceChild("foot", CubeListBuilder.create().texOffs(48, 32).addBox(-1.5F, -1.0F, -1.0F, 3.0F, 2.0F, 4.0F),
+                    PartPose.offsetAndRotation(0.0F, 12.5F, 0.0F, -0.55F, 0.0F, 0.0F));
+        }
+        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-3.5F, -6.0F, -4.0F, 7.0F, 7.0F, 8.0F),
+                PartPose.offset(0.0F, 7.0F, 0.0F));
+        head.addOrReplaceChild("barrel", CubeListBuilder.create().texOffs(32, 0).addBox(-1.5F, -4.0F, -9.0F, 3.0F, 3.0F, 5.0F), PartPose.ZERO);
+        head.addOrReplaceChild("drum", CubeListBuilder.create().texOffs(0, 16).addBox(-5.0F, -9.0F, 1.0F, 10.0F, 7.0F, 7.0F), PartPose.ZERO);
+        head.addOrReplaceChild("gauge_l", CubeListBuilder.create().texOffs(0, 32).addBox(-0.5F, -5.0F, -1.5F, 1.0F, 5.0F, 3.0F),
+                PartPose.offset(5.2F, -3.0F, 4.5F));
+        head.addOrReplaceChild("gauge_r", CubeListBuilder.create().texOffs(0, 32).addBox(-0.5F, -5.0F, -1.5F, 1.0F, 5.0F, 3.0F),
+                PartPose.offset(-5.2F, -3.0F, 4.5F));
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
     private static final class SentryModel extends net.minecraft.client.model.HierarchicalModel<ModMobs.Sentry> {
         private final ModelPart root;
         private final ModelPart head;
+        private final ModelPart barrel;
+        private final ModelPart gaugeL;
+        private final ModelPart gaugeR;
 
         SentryModel(ModelPart root) {
             this.root = root;
             this.head = root.getChild("head");
+            this.barrel = head.getChild("barrel");
+            this.gaugeL = head.getChild("gauge_l");
+            this.gaugeR = head.getChild("gauge_r");
         }
 
         @Override
@@ -244,8 +267,18 @@ public final class ClientModels {
 
         @Override
         public void setupAnim(ModMobs.Sentry s, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch) {
+            root().getAllParts().forEach(ModelPart::resetPose);
+            // The shot kicks: the head snaps back and up, then settles over a quarter of a second.
+            float r = s.recoil(ageInTicks);
             this.head.yRot = headYaw * ((float) Math.PI / 180F);
-            this.head.xRot = headPitch * ((float) Math.PI / 180F);
+            this.head.xRot = headPitch * ((float) Math.PI / 180F) - r * 0.45F;
+            this.head.z += r * 1.6F;
+            this.barrel.z += r * 1.2F;
+            float fill = s.ammoFraction();
+            for (ModelPart g : new ModelPart[]{gaugeL, gaugeR}) {
+                g.visible = fill > 0.01F;
+                g.yScale = Math.max(0.01F, fill);
+            }
         }
     }
 

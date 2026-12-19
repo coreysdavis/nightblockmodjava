@@ -949,6 +949,8 @@ public final class Game {
             LivingEntity tgt = m.getTarget();
             if (Wardens.taunted(m, tgt)) {
                 // A Stonewarden called it onto itself: it stays on the Stonewarden for now.
+            } else if (ModMobs.Sentry.drawnTo(m, tgt)) {
+                // A firing Sentry Gun drew it in (0.42.0): it goes for the turret for a few seconds.
             } else if (!(tgt instanceof ServerPlayer sp) || !validTarget(sp, gs)) {
                 tgt = pickTarget(m.position(), targets);
                 m.setTarget(tgt);
