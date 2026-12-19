@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.51.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.51.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.52.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.52.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -1268,14 +1268,19 @@ Open Font License), Imperator by Paul Lloyd (listed as "100% Free" on dafont.com
 Something lives out in the haze, and it is far too big. Every so often the fog thins in one quarter of the sky and
 there it is, for a minute or so, before the fog takes it back:
 
-- **arches** - three loops of a body thicker than an island is wide, up out of the fog and back down into it, fins
-  sliding along its back as it goes by, each loop further off than the last;
+- **arches** - three loops of a body thicker than an island is wide, up out of the fog and back down into it, thin
+  dagger blades leaning back along its spine and sliding along as it goes by, each loop further off than the last;
 - **passing below** - a length of it sliding under the islands, down in the void. Look over the edge;
 - **the head** (mostly at night) - a neck comes up out of the fog, as high as the sky goes, and a head turns down
-  towards the islands: a long narrow skull with a pale, bony face, a jaw full of needle teeth that works slowly as it
-  moves (0.45.0). Partway through, **it turns its face to you and stares** - a long dark head, its mouth a great V
-  down the front edged with jagged white lips, two small white-ringed eyes at the V's corners - and then it looks
-  away again.
+  towards the islands: a long narrow skull, a grin of jagged white lips running from the snout back up under small
+  white-ringed eyes, needle teeth, a jaw that works slowly as it moves. Partway through, **it turns its face to you
+  and stares** - the long dark head end on, its mouth a great V down the front edged with those white lips - and
+  then it looks away again.
+
+Since 0.52.0 the head is a modelled 3D head (built in Blender: `tools/coil/make_coil.py` makes
+`tools/coil/coil_head.blend` and exports `assets/nightblock/coil/head.bin`), and it is **the same head** that comes up
+to eat islands (below): only its size and pose differ. Its neck carries a fan of thin dagger blades, and the blades
+along the arches are the same blade, side on.
 
 By day it is a darker shape in the haze. At night it is all but invisible - a shade paler than the dark - until
 silent sheet lightning goes off behind it and it stands there black against the flash. A long, low call comes with
@@ -1285,7 +1290,7 @@ it, from no direction in particular.
 
 ![The head, at night](docs/coil_head.png)
 
-![Its jaw, side on](docs/coil_jaw.png) ![Staring](docs/coil_stare.png)
+![Side on](docs/coil_jaw.png) ![Staring](docs/coil_stare.png)
 
 ![Lightning behind it](docs/coil_lightning.png)
 
@@ -1312,12 +1317,12 @@ off its edges and through it, a red haze thickening over it, a rumble from below
 together, the length of it sliding past underneath. At 30 seconds the chat says the clouds are churning; at 10 it says
 it is rising, and anyone standing there is told to get off.
 
-When the time is up (2:30) two enormous jaws come up from under the clouds - a dark head, the mouth a great V edged
-with jagged white lips and teeth, a white-ringed eye at each of its upper corners - open wide around the marked ground
-and **snap shut**: every block of it, and everything still standing on it, is gone, and
-the jaws sink away again. What is left is a gap to bridge, and room on the map for new pieces to drift into.
+When the time is up (2:30) its head comes up from under the clouds snout first - the same head that stares from the
+sky, now hundreds of blocks long: jagged white lips, needle teeth, a white-ringed eye, dagger blades down its neck -
+jaws gaping round the marked ground, and **snaps shut**: every block of it, and everything still standing on it, is
+gone, and the head sinks away again. It turns side on to whoever is watching, so the jaws open left and right. What is left is a gap to bridge, and room on the map for new pieces to drift into.
 
-![The bite](docs/coil_bite.png)
+![The bite: rising, jaws open round the ground](docs/coil_bite.png) ![Shut](docs/coil_bite_shut.png)
 
 - **Players caught on it are swallowed whole:** they go down, with no marker anyone could reach to revive them (they
   get up with everyone at dawn, or at once by day). **During a night they lose everything they carry.**

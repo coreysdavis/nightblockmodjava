@@ -22,6 +22,9 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11;
 
 import java.util.Random;
 
@@ -81,7 +84,7 @@ public final class Colossus {
     }
 
     static String debugState() {
-        return "coil=" + (kind < 0 ? "none" : kind + " age " + age + "/" + life);
+        return "coil=" + (kind < 0 ? "none" : kind + " age " + age + "/" + life) + " " + DevourFx.debugState();
     }
 
     @SubscribeEvent
@@ -172,10 +175,102 @@ public final class Colossus {
         else head(t, alpha, dark);
 
         BufferUploader.drawWithShader(bb.end());
+        if (headDue) {
+            // The head is a solid model in front of all that: drawn with depth so that it hides itself properly,
+            // then the depth is wiped again so that the world still draws over it - it is part of the sky.
+            headDue = false;
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthMask(true);
+            RenderSystem.disableBlend();
+            bb.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+            CoilHead.draw(bb, mat, headSkull, headJaw, null, headPalette, LIGHT, Mth.lerp(dark, 0.55F, 0.7F), fog, headA);
+            BufferUploader.drawWithShader(bb.end());
+            RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+            RenderSystem.depthMask(false);
+            RenderSystem.enableBlend();
+            if (eyesDue > 0) {
+                bb.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+                for (int i = 0; i < eyesDue; i++) eye(eyeAt[i][0], eyeAt[i][1], eyeAt[i][2], eyeAt[i][3]);
+                BufferUploader.drawWithShader(bb.end());
+            }
+        }
         RenderSystem.depthMask(true);
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
         bb = null;
+    }
+
+    // ---------------------------------------------------------------- the modelled head (0.51.0, CoilHead)
+
+    private static boolean headDue;
+    private static final Matrix4f headSkull = new Matrix4f(), headJaw = new Matrix4f();
+    private static final float[][] headPalette = new float[CoilHead.COLOURS][3];
+    private static float headA;
+    private static int eyesDue;
+    private static final float[][] eyeAt = new float[2][4];
+    private static final Vector3f LIGHT = new Vector3f(0.3F, 1.0F, 0.45F).normalize();
+
+    /** A point on the sky as a direction (length 1). */
+    private static Vector3f dir(float az, float el) {
+        float c = Mth.cos(el);
+        return new Vector3f(-Mth.sin(az) * c, Mth.sin(el), Mth.cos(az) * c);
+    }
+
+    /**
+     * The head, set up to be drawn after the rest: at the end of the neck (hx, hy: degrees round and up from az0),
+     * side on and tipped down at the islands, or, as stare goes to 1, turned to look straight at you.
+     */
+    private static void model(float hx, float hy, float jawDeg, float a, float stare, float still, float open, float dark, float t,
+                              float br, float bg, float bb2) {
+        float az = az0 + sign * hx * DEG, el = hy * DEG;
+        Vector3f out = dir(az, el);
+        Vector3f sx = new Vector3f(-Mth.cos(az), 0, -Mth.sin(az)).mul(sign);              // the way x runs on the sky
+        Vector3f sy = new Vector3f(0, 1, 0).sub(new Vector3f(out).mul(out.y)).normalize(); // and up
+        // Side on (as the old drawing): snout back over the way it came, tipped down at the islands.
+        float fx = -0.93F, fy = -0.37F, c = Mth.cos(6 * DEG), sn = Mth.sin(6 * DEG);
+        Vector3f px = new Vector3f(sx).mul(c * fx + sn * fy).add(new Vector3f(sy).mul(c * fy - sn * fx));
+        Vector3f py = new Vector3f(sx).mul(-sn * fx + c * fy).add(new Vector3f(sy).mul(-sn * fy - c * fx));
+        // Staring: its face to you, the snout tipped down past you so you see its brow, its eyes and the V of its grin.
+        float tip = 20 * DEG;
+        Vector3f qx = new Vector3f(out).mul(-Mth.cos(tip)).sub(new Vector3f(sy).mul(Mth.sin(tip)));
+        Vector3f qy = new Vector3f(sy).mul(Mth.cos(tip)).sub(new Vector3f(out).mul(Mth.sin(tip)));
+        Quaternionf turn = CoilHead.frame(px, py).slerp(CoilHead.frame(qx, qy), stare);
+        // A little longer than the old flat head (16 degrees), so its face still reads that far off; leaning in as it stares.
+        float len = R * 22.0F * DEG * size * (1 + 0.25F * stare);
+        headSkull.identity().translate(out.x * R, out.y * R, out.z * R).rotate(turn).scale(len).translate(0, -0.05F, 0);
+        headJaw.set(CoilHead.jaw(headSkull, jawDeg));
+        // Its colours here: the body as the haze shows it, pale lips and teeth, a dark red mouth.
+        float pr = Mth.lerp(dark, 0.93F, fog[0] + 0.42F), pg = Mth.lerp(dark, 0.91F, fog[1] + 0.40F), pb = Mth.lerp(dark, 0.86F, fog[2] + 0.40F);
+        set(CoilHead.BODY, br, bg, bb2);
+        set(CoilHead.BELLY, br * 1.12F, bg * 1.12F, bb2 * 1.12F);
+        set(CoilHead.LIP, pr, pg, pb);
+        set(CoilHead.TOOTH, pr * 0.95F, pg * 0.95F, pb * 0.95F);
+        set(CoilHead.MAW, br * 0.45F + 0.06F, bg * 0.15F, bb2 * 0.18F);
+        set(CoilHead.EYE_RING, pr, pg, pb);
+        set(CoilHead.PUPIL, 0.02F, 0.015F, 0.015F);
+        set(CoilHead.SPINE, br * 0.92F, bg * 0.92F, bb2 * 0.92F);
+        headA = Mth.clamp(a * 1.25F, 0, 1);         // it is what the eye goes to: a shade clearer through the haze than the body
+        headDue = true;
+        // The eyes' glow, at night: a pinprick now and then when side on, burning while it stares. Only the ones facing you.
+        eyesDue = 0;
+        float glowSide = open * (0.55F + 0.45F * dark) * still, glowStare = a * (0.35F + 0.15F * Mth.sin(t * 0.13F)) * dark * stare;
+        float g = Math.max(glowSide, glowStare);
+        if (g <= 0.01F) return;
+        Vector3f p = new Vector3f(), d = new Vector3f();
+        for (float[] e : CoilHead.eyes) {
+            if (eyesDue >= eyeAt.length) break;
+            headSkull.transformPosition(e[0], e[1], e[2], p);
+            headSkull.transformDirection(0.55F, 0.6F, Math.signum(e[2]) * 0.6F, d);
+            if (d.dot(p) > 0) continue;
+            float l = p.length();
+            eyeAt[eyesDue++] = new float[]{(float) Math.atan2(-p.x, p.z), (float) Math.asin(p.y / l), g * sink((float) Math.asin(p.y / l)), 0.8F + 0.1F * stare};
+        }
+    }
+
+    private static void set(int k, float r, float g, float b) {
+        headPalette[k][0] = r;
+        headPalette[k][1] = g;
+        headPalette[k][2] = b;
     }
 
     /** A point on the sky: so far round (radians, 0 south, a quarter turn is west), so far up. */
@@ -237,20 +332,63 @@ public final class Colossus {
             }
         }
         if (spineGap <= 0) return;
-        // Fins along its back, leaning the way they have come: they slide along the line, and that is how you see it move.
+        // Dagger blades along its back (0.51.0: the same blade as down the modelled neck), leaning the way they have
+        // come, a long one and a shorter one beside it: they slide along the line, and that is how you see it move.
         float first = ((spineShift % spineGap) + spineGap) % spineGap;
         for (float f = first; f < Math.min(n - 2, spineTo); f += spineGap) {
             int i = (int) f;
             float u = f - i;
             float a = Mth.lerp(u, al[i], al[i + 1]), w = Mth.lerp(u, hw[i], hw[i + 1]);
             if (a <= 0.01F) continue;
-            int b0 = Math.max(0, i - 2), b1 = Math.min(n - 1, i + 2), tip = Math.max(0, i - 2);
             float sa = Mth.lerp(u, az[i], az[i + 1]), se = Mth.lerp(u, el[i], el[i + 1]);
             float mx = Mth.lerp(u, nx[i], nx[i + 1]), my = Mth.lerp(u, ny[i], ny[i + 1]);
-            v(az[b0] + nx[b0] * hw[b0] * 0.72F, el[b0] + ny[b0] * hw[b0] * 0.72F, cr, cg, cb, a);
-            v(az[b1] + nx[b1] * hw[b1] * 0.72F, el[b1] + ny[b1] * hw[b1] * 0.72F, cr, cg, cb, a);
-            float tall = 1.28F + 0.3F * Mth.sin((f - spineShift) * 2.7F);
-            v(Mth.lerp(0.4F, sa, az[tip]) + mx * w * tall, Mth.lerp(0.4F, se, el[tip]) + my * w * tall, cr, cg, cb, a * 0.9F);
+            // Flat sky units here: round scaled by how high it is, and up.
+            float ce = Math.max(0.25F, Mth.cos(se));
+            float ox = mx * ce, oy = my, ol = Math.max(1.0e-6F, Mth.sqrt(ox * ox + oy * oy));
+            float tx = (az[i + 1] - az[i]) * ce, ty = el[i + 1] - el[i], tl = Math.max(1.0e-6F, Mth.sqrt(tx * tx + ty * ty));
+            ox /= ol;
+            oy /= ol;
+            tx /= tl;
+            ty /= tl;
+            float tall = 1.3F + 0.35F * Mth.sin((f - spineShift) * 2.7F);
+            float bAz = sa + mx * w * 0.6F, bEl = se + my * w * 0.6F;
+            dagger(bAz, bEl, ce, ox, oy, -tx, -ty, 0.75F, w * tall * 1.6F, a * 0.95F);
+            dagger(bAz - tx * w * 0.8F / ce, bEl - ty * w * 0.8F, ce, ox, oy, -tx, -ty, 1.1F, w * tall * 0.85F, a * 0.9F);
+        }
+    }
+
+    /**
+     * One blade, flat on the sky: from (az, el), out along (ox, oy) leaned back along (bx, by) by lean, so long (radians).
+     * The outline is CoilHead's, the same blade as down the modelled neck.
+     */
+    private static void dagger(float az, float el, float ce, float ox, float oy, float bx, float by, float lean, float len, float a) {
+        float ux = ox + bx * lean, uy = oy + by * lean, ul = Math.max(1.0e-6F, Mth.sqrt(ux * ux + uy * uy));
+        ux /= ul;
+        uy /= ul;
+        // Across the blade, towards the back, which it bends to.
+        float px = -uy, py = ux;
+        if (px * bx + py * by < 0) {
+            px = -px;
+            py = -py;
+        }
+        float[] o = CoilHead.blade;
+        int pts = o.length / 2, half = (pts - 1) / 2;
+        for (int k = 0; k < half; k++) {
+            int d0 = k, d1 = k + 1, u0 = pts - 1 - k, u1 = pts - 2 - k;
+            if (k == half - 1) {
+                // the last: up to the point
+                bladeTri(az, el, ce, ux, uy, px, py, len, o, d0, half, u0, a);
+                continue;
+            }
+            bladeTri(az, el, ce, ux, uy, px, py, len, o, d0, d1, u1, a);
+            bladeTri(az, el, ce, ux, uy, px, py, len, o, d0, u1, u0, a);
+        }
+    }
+
+    private static void bladeTri(float az, float el, float ce, float ux, float uy, float px, float py, float len, float[] o, int i, int j, int k, float a) {
+        for (int q : new int[]{i, j, k}) {
+            float x = o[q * 2] * len, y = o[q * 2 + 1] * len;
+            v(az + (ux * x + px * y) / ce, el + uy * x + py * y, cr, cg, cb, a);
         }
     }
 
@@ -344,12 +482,18 @@ public final class Colossus {
         float br = cr, bg = cg, bb2 = cb;
         // Its jaw works as it moves: slow, never quite shut, now and then a wide gape.
         float gape = 0.35F + 0.35F * (0.5F + 0.5F * Mth.sin(t * 0.021F)) + 0.3F * Math.max(0, Mth.sin(t * 0.0065F + 2.0F)) * 1.6F;
-        float jaw = Mth.lerp(stare, Mth.clamp(gape, 0, 1) * 26.0F, 7.0F + 4.0F * Mth.sin(t * 0.05F));
+        float jaw = Mth.lerp(stare, Mth.clamp(gape, 0, 1) * 26.0F, 15.0F + 5.0F * Mth.sin(t * 0.05F));
+        float open = Mth.clamp(Math.min((t - life * 0.2F) / 90.0F, (life * 0.85F - t) / 60.0F), 0, 1) * up * still;
+        if (CoilHead.ready()) {
+            // The modelled head (0.51.0): the same one that comes up to eat the islands.
+            if (ha > 0.01F) model(hx, hy, jaw, ha, stare, still, open / Math.max(0.01F, still), dark, t, br, bg, bb2);
+            return;
+        }
+        // Without it (the model failed to load), the old flat drawing.
         if (still > 0.01F) profile(hx, hy, jaw, ha * still, dark, br, bg, bb2);
         if (stare > 0.01F) face(hx, hy, jaw, ha * stare, dark, t, br, bg, bb2);
 
         // The eyes when it is not staring: a dim pinprick now and then, for the middle of its stay.
-        float open = Mth.clamp(Math.min((t - life * 0.2F) / 90.0F, (life * 0.85F - t) / 60.0F), 0, 1) * up * still;
         if (open > 0.01F) {
             float[] e = local(hx, hy, 5.6F, 2.5F, 0);
             eye(e[0], e[1], open * (0.55F + 0.45F * dark), 0.8F);
