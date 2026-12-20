@@ -1010,7 +1010,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 19;
+    static final int CONFIG_VERSION = 20;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 7;

@@ -1,0 +1,246 @@
+package dev.nightblock;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.ViewportEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import org.lwjgl.glfw.GLFW;
+
+/**
+ * Client side of melee (0.53.0, see Melee): reads the attack button while the knife is out - a tap is a light slash,
+ * a hold winds up a heavy, a press while blocking is a shove - draws the knife's moves in first person, the stamina
+ * pips under the crosshair, and the jolt of a blow landing (the hand stops dead for the hit-stop, the camera kicks).
+ * Looking at a block in reach, the knife mines like anything else.
+ */
+public final class MeleeClient {
+    private MeleeClient() {}
+
+    private static float stamina = -1, max = 100;
+    /** The knife's own clock: it stands still during a hit-stop, so the swing freezes on the hit. */
+    private static float anim;
+    private static int stop;
+    private static float kick, kickFull;
+    private static long ticks;
+    private static long pressAt = -1;
+    private static boolean consumed, rawPress, rawRelease, queuedLight;
+    private static long lastSwing = -100;
+    /** The move being drawn: 0 none, 1 light, 2 heavy, 3 shove; and when it began on the knife's clock. */
+    private static int move;
+    private static float moveAt;
+    private static int side = 1;
+
+    static void init() {
+        MinecraftForge.EVENT_BUS.register(MeleeClient.class);
+    }
+
+    static void stamina(float now, int m) {
+        stamina = now;
+        max = Math.max(1, m);
+    }
+
+    static void hitStop(int t, float strength) {
+        stop = Math.max(stop, t);
+        kick = kickFull = Math.max(kick, strength);
+    }
+
+    private static boolean knife(LocalPlayer p) {
+        return p != null && p.getMainHandItem().getItem() instanceof Melee.Knife;
+    }
+
+    private static boolean atBlock(Minecraft mc) {
+        return mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK;
+    }
+
+    /** The game's own attack with the knife: only for mining. Swings are ours. */
+    @SubscribeEvent
+    public static void onAttackKey(InputEvent.InteractionKeyMappingTriggered e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!e.isAttack() || !knife(mc.player) || atBlock(mc)) return;
+        e.setCanceled(true);
+        e.setSwingHand(false);
+    }
+
+    @SubscribeEvent
+    public static void onMouse(InputEvent.MouseButton.Pre e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen != null || !knife(mc.player) || !mc.options.keyAttack.matchesMouse(e.getButton())) return;
+        if (e.getAction() == GLFW.GLFW_PRESS) rawPress = true;
+        else if (e.getAction() == GLFW.GLFW_RELEASE) rawRelease = true;
+    }
+
+    @SubscribeEvent
+    public static void onTick(TickEvent.ClientTickEvent e) {
+        if (e.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer p = mc.player;
+        if (p == null || mc.isPaused()) return;
+        ticks++;
+        if (stop > 0) stop--;
+        else anim++;
+        kick *= 0.6F;
+        NbConfig.Settings s = NbConfig.settings;
+        if (!knife(p) || mc.screen != null) {
+            pressAt = -1;
+            consumed = rawPress = rawRelease = queuedLight = false;
+            return;
+        }
+        boolean down = mc.options.keyAttack.isDown();
+        if ((rawPress || (down && pressAt < 0 && !consumed)) && pressAt < 0 && !consumed) {
+            if (atBlock(mc)) {
+                consumed = true;
+            } else if (p.isUsingItem()) {
+                send(2, 0);
+                begin(3);
+                consumed = true;
+            } else {
+                pressAt = ticks;
+            }
+        }
+        rawPress = false;
+        if (rawRelease || !down) {
+            if (pressAt >= 0) {
+                long held = ticks - pressAt;
+                if (held < s.heavyHoldTicks) queuedLight = true;
+                else {
+                    send(1, charge());
+                    begin(2);
+                    lastSwing = ticks;
+                }
+            }
+            pressAt = -1;
+            consumed = false;
+            rawRelease = false;
+        }
+        if (queuedLight && ticks - lastSwing >= s.knifeLightCooldown) {
+            queuedLight = false;
+            if (!p.isUsingItem()) {
+                send(0, 0);
+                side = -side;
+                begin(1);
+                lastSwing = ticks;
+            }
+        }
+    }
+
+    private static float charge() {
+        NbConfig.Settings s = NbConfig.settings;
+        if (pressAt < 0) return 0;
+        return Mth.clamp((ticks - pressAt - s.heavyHoldTicks) / (float) Math.max(1, s.heavyChargeTicks), 0F, 1F);
+    }
+
+    private static boolean charging() {
+        return pressAt >= 0 && ticks - pressAt >= NbConfig.settings.heavyHoldTicks;
+    }
+
+    private static void send(int kind, float charge) {
+        Net.CHANNEL.sendToServer(new Net.MeleeSwing((byte) kind, charge));
+        Minecraft.getInstance().player.swing(InteractionHand.MAIN_HAND, false);
+    }
+
+    private static void begin(int m) {
+        move = m;
+        moveAt = anim;
+    }
+
+    // ---------------------------------------------------------------- first person
+
+    @SubscribeEvent
+    public static void onHand(RenderHandEvent e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (e.getHand() != InteractionHand.MAIN_HAND || !(e.getItemStack().getItem() instanceof Melee.Knife) || mc.player == null) return;
+        e.setCanceled(true);
+        boolean right = mc.player.getMainArm() == HumanoidArm.RIGHT;
+        float i = right ? 1 : -1;
+        float pt = stop > 0 ? 0 : e.getPartialTick();
+        float now = anim + pt;
+        PoseStack ps = e.getPoseStack();
+        ps.pushPose();
+        ps.translate(i * 0.56F, -0.52F + e.getEquipProgress() * -0.6F, -0.72F);
+        if (mc.player.isUsingItem() && mc.player.getUseItem().getItem() instanceof Melee.Knife) {
+            // Guard: the blade turned flat across the body.
+            float up = Math.min(1F, (mc.player.getTicksUsingItem() + pt) / 3F);
+            ps.translate(-i * 0.3F * up, 0.34F * up, 0.02F * up);
+            ps.mulPose(Axis.ZP.rotationDegrees(i * 72F * up));
+            ps.mulPose(Axis.YP.rotationDegrees(i * -20F * up));
+            ps.mulPose(Axis.XP.rotationDegrees(-12F * up));
+        } else if (charging()) {
+            float c = Mth.clamp((ticks - pressAt - NbConfig.settings.heavyHoldTicks + e.getPartialTick()) / (float) Math.max(1, NbConfig.settings.heavyChargeTicks), 0F, 1F);
+            float shake = c >= 1F ? Mth.sin((ticks + e.getPartialTick()) * 2.7F) * 1.2F : 0F;
+            ps.translate(i * 0.16F * c, 0.1F * c, 0.18F * c);
+            ps.mulPose(Axis.YP.rotationDegrees(i * (40F * c)));
+            ps.mulPose(Axis.ZP.rotationDegrees(i * (30F * c + shake)));
+            ps.mulPose(Axis.XP.rotationDegrees(-25F * c));
+        } else if (move != 0) {
+            float len = move == 2 ? 8F : move == 3 ? 6F : 6F;
+            float t = (now - moveAt) / len;
+            if (t >= 1F) move = 0;
+            else if (move == 2) {
+                // Heavy: a wide sweep from the right across to the left.
+                float k = 1F - (1F - t) * (1F - t);
+                ps.translate(i * (0.2F - 0.55F * k), 0.05F - 0.08F * k, -0.1F * Mth.sin(t * Mth.PI));
+                ps.mulPose(Axis.YP.rotationDegrees(i * (60F - 140F * k)));
+                ps.mulPose(Axis.ZP.rotationDegrees(i * -70F));
+            } else if (move == 3) {
+                // Shove: the guard punched forward.
+                float f = Mth.sin(t * Mth.PI);
+                ps.translate(-i * 0.3F, 0.34F, -0.3F * f);
+                ps.mulPose(Axis.ZP.rotationDegrees(i * 70F));
+            } else {
+                // Light: a quick slash, alternating sides.
+                float f = Mth.sin(Mth.sqrt(t) * Mth.PI);
+                ps.translate(-i * side * 0.18F * f, 0.06F * f, -0.28F * f);
+                ps.mulPose(Axis.ZP.rotationDegrees(i * side * -40F * f));
+                ps.mulPose(Axis.XP.rotationDegrees(-55F * f));
+            }
+        }
+        mc.getEntityRenderDispatcher().getItemInHandRenderer().renderItem(mc.player, e.getItemStack(),
+                right ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, !right, ps,
+                e.getMultiBufferSource(), e.getPackedLight());
+        ps.popPose();
+    }
+
+    @SubscribeEvent
+    public static void onCamera(ViewportEvent.ComputeCameraAngles e) {
+        if (kick < 0.02F) return;
+        float t = (float) ((ticks + e.getPartialTick()) * 3.1);
+        e.setPitch(e.getPitch() + Mth.sin(t) * kick * 0.9F);
+        e.setRoll(e.getRoll() + Mth.cos(t * 1.3F) * kick * 0.7F);
+    }
+
+    // ---------------------------------------------------------------- stamina pips
+
+    @SubscribeEvent
+    public static void onOverlay(RenderGuiOverlayEvent.Post e) {
+        if (!e.getOverlay().id().equals(VanillaGuiOverlay.CROSSHAIR.id())) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (!knife(mc.player) || stamina < 0 || mc.options.hideGui) return;
+        boolean blocking = mc.player.isUsingItem();
+        if (stamina >= max - 0.5F && !blocking) return;
+        GuiGraphics g = e.getGuiGraphics();
+        int pips = 5, w = 8, gap = 2;
+        int total = pips * w + (pips - 1) * gap;
+        int x0 = e.getWindow().getGuiScaledWidth() / 2 - total / 2;
+        int y = e.getWindow().getGuiScaledHeight() / 2 + 10;
+        float per = max / pips;
+        for (int k = 0; k < pips; k++) {
+            int x = x0 + k * (w + gap);
+            float fill = Mth.clamp((stamina - k * per) / per, 0F, 1F);
+            g.fill(x - 1, y - 1, x + w + 1, y + 4, 0x90000000);
+            if (fill > 0) g.fill(x, y, x + Math.max(1, Math.round(w * fill)), y + 3, fill >= 1F ? 0xFFE8E2D0 : 0xFFA09A88);
+        }
+    }
+}

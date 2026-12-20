@@ -279,6 +279,10 @@ public final class Game {
         gs.setDirty();
         tell(p, "Mine the block, build out, and get ready. They come at night.", ChatFormatting.GRAY);
         tell(p, "Type /nb menu for upgrades and your starting weapon.", ChatFormatting.DARK_GRAY);
+        if (NbConfig.settings.starterKnife)
+            tell(p, "Your knife: tap attack to slash, hold it for a heavy blow, hold use to block, attack while blocking to shove."
+                    + (Weapons.byId(NbConfig.settings.sidearm) != null ? " A pistol is " + NbConfig.settings.sidearmCost + " emeralds in /nb menu." : ""),
+                    ChatFormatting.DARK_GRAY);
     }
 
     private static final Item[][] ARMOR = {
@@ -288,6 +292,7 @@ public final class Game {
     private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     private static void giveKit(ServerPlayer p, Profile pr) {
+        if (NbConfig.settings.starterKnife) ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(ModContent.NIGHT_KNIFE.get()));
         WeaponDef w = Weapons.byId(pr.loadout);
         if (w == null || !pr.unlockedWeapons.contains(w.id) || !Weapons.available(w)) w = Weapons.byId(NbConfig.settings.starterWeapon);
         if (w != null) Weapons.give(p, w);
@@ -700,6 +705,8 @@ public final class Game {
         }
         if (gt % Math.max(1, s.spawnIntervalTicks) == 0 && !targets.isEmpty() && (gs.toSpawn > 0 || gs.bossToSpawn > 0)) {
             int cap = Math.min(s.maxAliveCap, s.maxAliveBase + s.maxAlivePerRound * (gs.round + 1) + s.maxAlivePerPlayer * targets.size());
+            // Night 1 is a knife fight: only so many at once (one more per extra player).
+            if (gs.round == 0 && s.firstNightMaxAlive > 0) cap = Math.min(cap, s.firstNightMaxAlive + Math.max(0, targets.size() - 1));
             if (alive < cap) {
                 boolean boss = gs.bossToSpawn > 0 && gs.toSpawn <= gs.roundTotal / 2;
                 if (spawnOne(level, gs, targets, boss)) alive++;
@@ -728,7 +735,8 @@ public final class Game {
         int n = gs.round + 1;
         int pc = Math.max(1, all.size());
         boolean pack = isPackNight(n);
-        int count = (int) Math.round((s.baseMobs + s.mobsPerRound * (n - 1)) * (1 + s.extraPlayerMult * (pc - 1)) * (pack ? s.packNightCountMult : 1.0));
+        int count = (int) Math.round((s.baseMobs + s.mobsPerRound * (n - 1)) * (1 + s.extraPlayerMult * (pc - 1)) * (pack ? s.packNightCountMult : 1.0)
+                * (n == 1 ? s.firstNightMobMult : 1.0));
         gs.toSpawn = Math.max(1, count);
         gs.bossToSpawn = (s.bossEvery > 0 && n % s.bossEvery == 0) ? 1 + n / (s.bossEvery * 3) : 0;
         gs.roundTotal = gs.toSpawn + gs.bossToSpawn;
@@ -1017,6 +1025,16 @@ public final class Game {
 
     /** zone: the zone the monster is being sent into ("" for the one round the home block). */
     private static MobEntry chooseEntry(int night, boolean boss, int specialsAlive, String zone) {
+        List<String> first = NbConfig.settings.firstNightMobs;
+        if (night == 1 && !boss && first != null && !first.isEmpty()) {
+            // Night 1: only the plain kinds named (a knife against a hound pack is no fair fight). None in the roster: anything.
+            MobEntry e = chooseEntry(night, false, specialsAlive, zone, first);
+            if (e != null) return e;
+        }
+        return chooseEntry(night, boss, specialsAlive, zone, null);
+    }
+
+    private static MobEntry chooseEntry(int night, boolean boss, int specialsAlive, String zone, List<String> only) {
         int maxSpecials = 1 + night / 4;
         boolean pack = !boss && isPackNight(night);
         List<MobEntry> commons = new ArrayList<>();
@@ -1027,6 +1045,7 @@ public final class Game {
             if (e == null || e.boss != boss || e.weight <= 0 || night < e.minRound || (e.maxRound > 0 && night > e.maxRound)) continue;
             if (e.pack != pack) continue;
             if (e.special && specialsAlive >= maxSpecials) continue;
+            if (only != null && (e.special || !only.contains(e.entity) || (e.zone != null && !e.zone.isEmpty()))) continue;
             boolean zoned = e.zone != null && !e.zone.isEmpty();
             if (zoned && !e.zone.equalsIgnoreCase(zone)) continue;
             ResourceLocation rl = ResourceLocation.tryParse(e.entity == null ? "" : e.entity);
@@ -1111,7 +1130,8 @@ public final class Game {
             }
         }
         int pc = Math.max(1, targets.size());
-        scale(mob, Attributes.MAX_HEALTH, e.healthMult * (1 + s.healthPerRound * (night - 1)) * (boss ? 1 + 0.5 * (pc - 1) : 1));
+        scale(mob, Attributes.MAX_HEALTH, e.healthMult * (1 + s.healthPerRound * (night - 1)) * (boss ? 1 + 0.5 * (pc - 1) : 1)
+                * (night == 1 ? s.firstNightHealthMult : 1));
         scale(mob, Attributes.ATTACK_DAMAGE, e.damageMult * (1 + s.damagePerRound * (night - 1)));
         scale(mob, Attributes.MOVEMENT_SPEED, e.speedMult);
         AttributeInstance follow = mob.getAttribute(Attributes.FOLLOW_RANGE);

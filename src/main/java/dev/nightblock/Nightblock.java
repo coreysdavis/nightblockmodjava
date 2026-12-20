@@ -25,6 +25,7 @@ public class Nightblock {
         bus.addListener(ModMobs::creativeTab);
         bus.addListener(ModMobs::attributes);
         MinecraftForge.EVENT_BUS.register(new Events());
+        MinecraftForge.EVENT_BUS.register(new Melee());
         Areas.init();
         Net.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {
@@ -37,6 +38,7 @@ public class Nightblock {
             PostRunClient.init();
             WispField.init();
             FKey.init();
+            MeleeClient.init();
             Banner.init();
             OwnAudio.init(bus);
             GroundMist.init();

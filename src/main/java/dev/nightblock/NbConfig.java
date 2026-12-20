@@ -257,7 +257,48 @@ public final class NbConfig {
         /** Each new run starts on a fresh island this many blocks further along +X. */
         public int runSpacing = 2048;
         public boolean clearInventoryOnNewRun = true;
-        public String starterWeapon = "glock";
+        public String starterWeapon = "";
+        /** 0.53.0: everyone starts each run with the Night Knife; the pistol is bought (sidearmCost, /nb menu). */
+        public boolean starterKnife = true;
+        public String sidearm = "glock";
+        public int sidearmCost = 5;
+        // Melee (0.53.0, Melee / MeleeClient). Damage in half-hearts; times in ticks; arcs in degrees.
+        public double knifeLightDamage = 5.0;
+        public int knifeLightCooldown = 8;
+        public int knifeLightCleave = 1;
+        public double knifeLightArc = 60;
+        public double knifeLightKnockback = 0.2;
+        /** Hold attack this long and it becomes a heavy; it is fully charged heavyChargeTicks later. */
+        public int heavyHoldTicks = 6;
+        public int heavyChargeTicks = 14;
+        public double knifeHeavyDamageMin = 7.0;
+        public double knifeHeavyDamage = 12.0;
+        public int knifeHeavyCleave = 3;
+        public double knifeHeavyArc = 120;
+        public double knifeHeavyKnockback = 0.6;
+        /** Each monster after the first in one swing takes this share of the one before. */
+        public double cleaveFalloff = 0.7;
+        public double knifeReach = 3.0;
+        public int staminaMax = 100;
+        public double staminaRegenPerSecond = 30;
+        public int staminaRegenDelayTicks = 20;
+        /** Stamina a blocked hit costs, per half-heart it would have done. */
+        public double blockStaminaPerDamage = 6;
+        public double blockArc = 120;
+        public int guardBreakTicks = 30;
+        public int pushStaminaCost = 25;
+        public double pushRange = 2.8;
+        public double pushArc = 110;
+        public double pushKnockback = 0.9;
+        public int pushStaggerTicks = 6;
+        /** Hit-stop: how long a struck monster is held still. */
+        public int hitstopLightTicks = 2;
+        public int hitstopHeavyTicks = 4;
+        /** Night 1 is for the knife: fewer monsters, fewer at once, a little weaker, only these kinds (empty: any). */
+        public double firstNightMobMult = 0.7;
+        public int firstNightMaxAlive = 3;
+        public double firstNightHealthMult = 0.85;
+        public List<String> firstNightMobs = new ArrayList<>(List.of("minecraft:zombie"));
         /** How far below the island a player may fall before it counts as falling off. */
         public int voidDepth = 24;
         public boolean voidRescueForEveryone = false;
@@ -1255,6 +1296,10 @@ public final class NbConfig {
                     }
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 20) {
+                // 0.53.0: runs start with the Night Knife; the free Glock becomes a 5-emerald buy (sidearm).
+                if ("glock".equals(settings.starterWeapon)) settings.starterWeapon = "";
             }
             if (settings.configVersion < 19) {
                 // 0.42.0: Sentry upkeep (ammo, repairs, monsters attacking them) - their damage may grow further again.

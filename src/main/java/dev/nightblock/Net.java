@@ -18,7 +18,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "14";
+    private static final String VERSION = "15";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -28,6 +28,15 @@ public final class Net {
     /** Server -> client: the look back after a run; open false ends it (the next run is starting). */
     public record PostRun(boolean open, int nights, long blocks, int tiles, int seconds, java.util.List<PostRunRow> rows,
                           java.util.List<BlockPos> sights) {}
+
+    /** Client -> server: a melee swing (0.53.0): heavy with its charge 0..1, or light; or a shove while blocking. */
+    public record MeleeSwing(byte kind, float charge) {}
+
+    /** Server -> client: your stamina (the pips under the crosshair). */
+    public record Stamina(float now, int max) {}
+
+    /** Server -> client: your blow landed - a jolt of the camera this strong for this many ticks. */
+    public record HitStop(int ticks, float strength) {}
 
     /** Client -> server: Ready (or not) for the next run. */
     public record PostRunReady(boolean ready) {}
@@ -137,6 +146,34 @@ public final class Net {
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
 
+        CHANNEL.registerMessage(13, MeleeSwing.class, (m, b) -> {
+            b.writeByte(m.kind());
+            b.writeFloat(m.charge());
+        }, b -> new MeleeSwing(b.readByte(), b.readFloat()), (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> {
+                if (m.kind() == 2) Melee.push(p);
+                else Melee.swing(p, m.kind() == 1, m.charge());
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+
+        CHANNEL.registerMessage(14, Stamina.class, (m, b) -> {
+            b.writeFloat(m.now());
+            b.writeVarInt(m.max());
+        }, b -> new Stamina(b.readFloat(), b.readVarInt()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MeleeClient.stamina(m.now(), m.max())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(15, HitStop.class, (m, b) -> {
+            b.writeVarInt(m.ticks());
+            b.writeFloat(m.strength());
+        }, b -> new HitStop(b.readVarInt(), b.readFloat()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MeleeClient.hitStop(m.ticks(), m.strength())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
         CHANNEL.registerMessage(10, BoardDrop.class, (m, b) -> {}, b -> new BoardDrop(), (m, ctx) -> {
             net.minecraft.server.level.ServerPlayer p = ctx.get().getSender();
             if (p != null) ctx.get().enqueueWork(() -> Coffinwright.drop(p));
@@ -222,6 +259,14 @@ public final class Net {
 
     static void sendSighting(ServerPlayer p, int kind, float azimuth, int seed, int ticks) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Sighting(kind, azimuth, seed, ticks));
+    }
+
+    static void sendStamina(ServerPlayer p, float now, int max) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Stamina(now, max));
+    }
+
+    static void sendHitStop(ServerPlayer p, int ticks, float strength) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new HitStop(ticks, strength));
     }
 
     static void sendPostRun(ServerPlayer p, PostRun m) {

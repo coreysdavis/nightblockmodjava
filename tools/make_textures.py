@@ -818,6 +818,37 @@ def coldfire():
     k.save(_os.path.join(base, "item", "psycoke.png"))
 
 
-for fn in (bomber, rotgut, wailer, brute, gravecaller, risen, hound, hound_tame, leaper, juggernaut, reaper_king, sentry, coffinwright, coldfire):
+def night_knife():
+    """The Night Knife (0.53.0): a pale, notched blade on a dark wrapped grip, drawn corner to corner for a handheld item."""
+    import os as _os
+    from PIL import Image as _Im
+    img = _Im.new("RGBA", (16, 16), (0, 0, 0, 0))
+    def put(x, y, c):
+        if 0 <= x < 16 and 0 <= y < 16:
+            img.putpixel((x, y), c + (255,))
+    # Blade: from (6, 9) up to the tip at (14, 1), two pixels wide, a bright edge on one side.
+    for k in range(9):
+        x, y = 6 + k, 9 - k
+        put(x, y, (196, 202, 210))
+        put(x, y + 1, (150, 156, 166) if k < 8 else (196, 202, 210))
+        if k % 3 == 1:
+            put(x + 1, y + 1, (110, 116, 126))           # a notch in the back
+    put(14, 1, (236, 240, 244))
+    for k in range(2, 8):
+        put(6 + k, 9 - k, (222, 228, 234))               # the edge catches the light
+    # Guard.
+    for (x, y) in ((4, 9), (5, 10), (6, 11), (5, 8), (7, 12)):
+        put(x, y, (70, 64, 60))
+    # Grip, wrapped, with a pommel.
+    for k in range(4):
+        x, y = 4 - k, 11 + k
+        put(x, y, (52, 40, 34) if k % 2 else (78, 58, 44))
+        put(x + 1, y, (40, 30, 26))
+    put(0, 15, (120, 116, 110))
+    put(1, 15, (90, 86, 80))
+    img.save(_os.path.join("src/main/resources/assets/nightblock/textures/item", "night_knife.png"))
+
+
+for fn in (bomber, rotgut, wailer, brute, gravecaller, risen, hound, hound_tame, leaper, juggernaut, reaper_king, sentry, coffinwright, coldfire, night_knife):
     fn()
 print("textures written to", OUT)

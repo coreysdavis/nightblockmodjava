@@ -50,6 +50,20 @@ public final class Menus {
                 pl.closeContainer();
                 Game.voteReady(pl);
             });
+            WeaponDef side = Weapons.byId(NbConfig.settings.sidearm);
+            if (side != null && Weapons.available(side) && NbConfig.settings.sidearmCost > 0) {
+                ItemStack icon = Weapons.create(side);
+                if (!icon.isEmpty()) page.set(18, Gui.decorate(icon, "Buy a " + side.name, "Cost: " + NbConfig.settings.sidearmCost + " emeralds",
+                        "Your knife is free; a pistol is cheap."), pl -> {
+                    if (!Game.pay(pl, NbConfig.settings.sidearmCost)) {
+                        Game.tell(pl, "A " + side.name + " costs " + NbConfig.settings.sidearmCost + " emeralds.", net.minecraft.ChatFormatting.RED);
+                        Gui.click(pl, false);
+                        return;
+                    }
+                    Weapons.give(pl, side);
+                    Gui.click(pl, true);
+                });
+            }
             if (!spareBenches(GameState.get(p.server)).isEmpty())
                 page.set(20, Gui.icon(Items.CRAFTING_TABLE, "Spare Workbenches", "Lost one, or want one more?",
                         "Buy another of any the block has given this run."), Menus::spares);

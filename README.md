@@ -7,8 +7,8 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.52.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.52.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
+2. Put `nightblock-0.53.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
+   Everyone who joins needs both, and the same Nightblock version as the host (a 0.53.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix for 1.20.1.
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -23,9 +23,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.52.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.53.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.52.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.53.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
@@ -184,6 +184,21 @@ Each player can turn it down or off on their own computer with `groundMist` in s
   so they are not in the way), and one that walks off the edge is put back on the island (`rescueAnimals`).
   Anything dropped over the void stops and hangs at the height of the one block, so nothing is lost off the edge:
   walk (or build) out to it.
+- **The knife (0.53.0)** - everybody starts every run with the **Night Knife** and no gun. A pistol (the Glock) is
+  5 emeralds in `/nb menu` (`sidearm`, `sidearmCost`); a starting weapon you unlocked with stars still comes with you.
+  - **Tap attack:** a quick slash (5 damage), left and right in turn.
+  - **Hold attack:** wind up a **heavy** - the longer you hold (about a second for full), the harder it lands
+    (7 to 12) - and let go: a wide sweep that **cleaves** through up to three monsters, a little less for each.
+  - **Hold use (right-click, or F):** **block**. Hits from in front cost stamina instead of health; the pips under the
+    crosshair are your stamina. Run out and the **guard breaks**: the hit gets through and your arms drop for a moment.
+  - **Attack while blocking:** **shove** everything close in front back and stagger it (a quarter of your stamina).
+  - Every blow that lands freezes the monster for an instant and jolts your view, so you feel it land.
+  - Looking at a block in reach, the knife mines like anything else.
+  - All the numbers are the knife and stamina lines in `settings.json`.
+
+  ![Blocking with the Night Knife: the pips under the crosshair are stamina](docs/knife_guard.png)
+- **Night 1 is a knife fight** - only plain zombies come (`firstNightMobs`), fewer of them (`firstNightMobMult` 0.7),
+  at most 3 at once plus one per extra player (`firstNightMaxAlive`), with a little less health (`firstNightHealthMult`).
 - **Night** - starts at dusk, or early when everyone uses a bed or types `/nb ready`. Monsters arrive anywhere on the island
   except the block itself.
   The night does not end until the wave is dead, then the sun comes straight up. Every 5th night has a boss (see below).

@@ -46,6 +46,8 @@ public final class ModContent {
     public static final RegistryObject<Block> COFFIN_BOARD = BLOCKS.register("coffin_board", () -> new Coffinwright.Board(
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.6F, 1.0F).sound(SoundType.WOOD)));
     /** Coldfire (0.50.0): Psycoke, what a furnace makes of a coffin board, and the green torches made from it. */
+    /** The Night Knife (0.53.0): everyone's first weapon. See Melee. */
+    public static final RegistryObject<Item> NIGHT_KNIFE = ITEMS.register("night_knife", () -> new Melee.Knife(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> PSYCOKE = ITEMS.register("psycoke", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Block> COLDFIRE_TORCH = BLOCKS.register("coldfire_torch", () -> new Coldfire.Torch(
             BlockBehaviour.Properties.of().noCollission().instabreak().lightLevel(s -> 12).sound(SoundType.WOOD)
@@ -157,6 +159,7 @@ public final class ModContent {
             e.accept(MARKET_STALL);
             e.accept(COFFIN_BOARD_ITEM);
             e.accept(PSYCOKE);
+            e.accept(NIGHT_KNIFE);
             e.accept(COLDFIRE_TORCH_ITEM);
             for (RegistryObject<Block> b : java.util.List.of(PERK_VIGOR, PERK_IRONSKIN, PERK_DEADEYE, PERK_SWIFT, PERK_SCAVENGER,
                     PERK_SECOND_WIND, AMPLIFIER, MYSTERY_BOX)) e.accept(b.get());
