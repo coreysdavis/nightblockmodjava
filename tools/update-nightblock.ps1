@@ -107,7 +107,7 @@ try {
         if ($rel -eq "options.txt") { continue }               # never overwrite the player's own settings
         if ($isServer -and -not $rel.StartsWith("mods/")) { continue }
         $to = Join-Path $dir ($rel -replace '/', '\')
-        if ($rel.StartsWith("config/") -and (Test-Path $to)) { continue }   # a setting the player may have changed
+        if ($rel.StartsWith("config/") -and (Test-Path $to)) { $installed.Add($rel); continue }   # keep the player's own setting
         New-Item -ItemType Directory -Force -Path (Split-Path $to) | Out-Null
         [IO.Compression.ZipFileExtensions]::ExtractToFile($e, $to, $true)
         $installed.Add($rel)
