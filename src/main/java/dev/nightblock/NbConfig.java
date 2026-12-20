@@ -756,6 +756,24 @@ public final class NbConfig {
         public int sentryIntervalPerLevel = 2;
         public int sentryFrostTicksPerLevel = 30;
         /**
+         * Night traps (0.59.0): plates put on the floor that go off when a monster steps on them, then reset after a
+         * cooldown in ticks. Each starts with trapUses uses. Right-click one holding emeralds to top it up
+         * (trapUsesPerEmerald uses an emerald); sneak + right-click packs it up with what it has left.
+         * Damage grows each night like the Sentry's, up to trapDamageMax. The Gnasher's spikes hit for the full
+         * amount; the Rime and Cinder plates hit everything near them for less; the Arc jumps on to more monsters.
+         */
+        public int maxTraps = 8;
+        public int trapUses = 30;
+        public int trapUsesPerEmerald = 3;
+        public double trapDamage = 5.0;
+        public double trapDamagePerNight = 0.5;
+        public double trapDamageMax = 15.0;
+        public int gnasherCooldown = 50;
+        public int rimeCooldown = 120;
+        public int arcCooldown = 100;
+        public int cinderCooldown = 90;
+        public int arcJumps = 3;
+        /**
          * Stonewarden (0.38.0, was the vanilla "Iron Guard"): holds its spot, punches, slams the ground every
          * stonewardenSlamTicks to throw back what is within stonewardenSlamRadius, and calls the monsters within
          * stonewardenTauntRadius onto itself. It fights monsters within stonewardenGuardRadius of its spot (or of the

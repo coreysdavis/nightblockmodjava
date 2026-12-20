@@ -802,6 +802,7 @@ public final class Game {
         for (Mob m : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Mob.class),
                 x -> x.getType() == ModMobs.SENTRY.get() || x.getType() == ModMobs.TAMED_HOUND.get() || x.getTags().contains(GUARD_TAG)
                         || x.getTags().contains(Islands.NEST_TAG))) m.discard();
+        for (NightTrap t : level.getEntities(NightTrap.TYPE.get(), x -> true)) t.discard();
         removeMarkers(level, null);
         Balloons.clear(level);
         for (ServerPlayer p : all) {

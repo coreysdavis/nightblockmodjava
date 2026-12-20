@@ -110,6 +110,7 @@ public final class ModMobs {
         egg("leaper", LEAPER, 0xCEC4AA, 0x8C1E1E);
         egg("coffinwright", COFFINWRIGHT, 0xC9C6BC, 0x1A1820);
         Wardens.init();
+        NightTrap.init();
     }
 
     private static RegistryObject<EntityType<SpecialZombie>> zombie(String name, float w, float h, int eggA, int eggB, Supplier<AttributeSupplier.Builder> attrs) {
@@ -142,7 +143,10 @@ public final class ModMobs {
         if (e.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             for (RegistryObject<Item> egg : EGGS) e.accept(egg);
         }
-        if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) e.accept(SENTRY_KIT);
+        if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            e.accept(SENTRY_KIT);
+            for (RegistryObject<Item> kit : NightTrap.KITS) e.accept(kit);
+        }
     }
 
     /** A zombie that keeps its hands empty, ignores daylight and water, and can wear plates that the client draws. */

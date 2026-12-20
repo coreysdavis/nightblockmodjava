@@ -323,6 +323,8 @@ public final class ClientDriver {
                 for (int k = 0; k + 1 < t.length && k < to.length; k++) to[k] = Float.parseFloat(t[k + 1]);
                 log("  tuned " + arg);
             }
+            // Window size for performance checks, e.g. "size 1920 1080".
+            case "size" -> { String[] wh = arg.split(" "); mc.tell(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), Integer.parseInt(wh[0]), Integer.parseInt(wh[1]))); }
             case "fps" -> log("  fps=" + mc.getFps() + " " + arg);
             // A client setting for this session only, e.g. "setting groundMist 0".
             case "setting" -> {

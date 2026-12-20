@@ -75,6 +75,7 @@ public final class ClientModels {
         zombie(e, ModMobs.JUGGERNAUT, "juggernaut", 2.0F, 2.0F);
         zombie(e, ModMobs.REAPER_KING, "reaper_king", 1.45F, 1.5F);
         e.registerEntityRenderer(ModMobs.SENTRY.get(), SentryRenderer::new);
+        e.registerEntityRenderer(NightTrap.TYPE.get(), TrapRenderer::new);
         e.registerEntityRenderer(ModMobs.SKY_BALLOON.get(), BalloonRenderer::new);
         e.registerEntityRenderer(ModMobs.NIGHT_HOUND.get(), ctx -> new HoundRenderer(ctx, "night_hound", false));
         e.registerEntityRenderer(ModMobs.TAMED_HOUND.get(), ctx -> new HoundRenderer(ctx, "night_hound_tame", true));

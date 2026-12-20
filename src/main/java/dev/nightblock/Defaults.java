@@ -280,6 +280,10 @@ final class Defaults {
         l.add(sale("Sentry Gun", "Put it on a block. It shoots the nearest monster. Keep it fed with emeralds and mended with iron.", "nightblock:sentry_kit", 1, 70, 4));
         l.add(stonewarden());
         l.add(frostwarden());
+        l.add(sale("Gnasher Plate", "A floor trap: spikes stab up at what steps on it. Resets itself; emeralds top up its uses.", "nightblock:gnasher_plate", 1, 20, 1));
+        l.add(sale("Rime Plate", "A floor trap that freezes everything close by.", "nightblock:rime_plate", 1, 30, 3));
+        l.add(sale("Arc Plate", "A floor trap whose bolt jumps from monster to monster.", "nightblock:arc_plate", 1, 40, 4));
+        l.add(sale("Cinder Plate", "A floor trap that sets everything close by alight.", "nightblock:cinder_plate", 1, 30, 3));
         l.add(sale("Night Bone", "Offer it to a Night Hound: it might become your pet.", "nightblock:night_bone", 1, 12, 3));
         l.add(sale("Basic Turret", "TACZ Turrets: place it, then load a gun and ammo.", "tacz_turrets:basic_turret", 1, 60, 4));
         l.add(sale("Dirt", "Sixteen dirt, to build out the island.", "minecraft:dirt", 16, 2, 1));
