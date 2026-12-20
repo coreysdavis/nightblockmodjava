@@ -1538,6 +1538,15 @@ is for. Each creature has its own names, so giving the Brute a new groan leaves 
 - It is all on your own computer: nothing is sent to the server or to friends, who hear their own files (or the game's).
   A dedicated server needs nothing.
 
+**The Sound Manager** (`tools/Nightblock-Sounds.bat`, with `nightblock-sounds.ps1` beside it) does the filing for you:
+pick a folder with your music and sounds (Ogg, MP3, WAV, FLAC, M4A), choose from a drop-down what each one plays as
+(files named like a slot, such as `night_bell02.ogg`, are matched for you; "(not used)" leaves the game's own sound), and
+*Install into the game*. With [ffmpeg](https://ffmpeg.org) installed it converts to Ogg and makes sounds in the world mono.
+Re-installing clears what it installed last time and keeps one copy of identical files, so updating a song never
+leaves the old one behind; files you put in the folders by hand are left alone. Your choices are saved in the folder
+(`nightblock-sounds.json`). *Export* packs the used files and your choices into one `.nbsounds` file; on another
+computer, *Import* it and it installs there in one go.
+
 Under the hood the folders become a resource pack the game always has on ("Your own sounds and music" in the resource
 pack list), so the volume sliders and subtitles work as usual. Timeless and Classics Zero's gun sounds come from its gun
 packs, not from here.
