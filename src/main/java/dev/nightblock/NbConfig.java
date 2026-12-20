@@ -632,6 +632,16 @@ public final class NbConfig {
         public int spawnIntervalTicks = 30;
         public int spawnRadius = 24;
         public int minSpawnDistance = 7;
+        /**
+         * Road arrivals (0.61.0): on the grid, this share of the night's monsters come in at the far end of a road -
+         * an arm that runs off into empty sky or up to a zone's gate - between roadArrivalMin and roadArrivalMax
+         * blocks from a player, and walk in along it. The rest arrive as before. One left far behind comes back down
+         * a road too; one stuck still turns up near its player, so a road nobody bridged cannot stall the night.
+         * 0: no road arrivals.
+         */
+        public double roadArrivalShare = 0.7;
+        public int roadArrivalMin = 12;
+        public int roadArrivalMax = 40;
         public int bossEvery = 5;
         /** Pack nights: only "pack" mobs, in a rush, and everyone gets full ammo for surviving. 0 turns them off. */
         public int packNightFirst = 3;

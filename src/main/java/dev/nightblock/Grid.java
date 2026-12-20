@@ -1428,6 +1428,36 @@ final class Grid {
         return false;
     }
 
+    /**
+     * Where monsters come in along the roads (0.61.0): two blocks in from the end of every road arm that runs off into
+     * empty sky (the cell it points at is free) or up to a zone's gate, on the road's own surface.
+     */
+    static List<BlockPos> arrivals(GameState gs) {
+        List<BlockPos> out = new ArrayList<>();
+        if (!gs.grid) return out;
+        for (Tile t : gs.tiles) {
+            if (!road(t)) continue;
+            for (int s = 0; s < 4; s++) {
+                if ((t.open & (1 << s)) == 0 || (t.joined & (1 << s)) != 0) continue;
+                int lv = exitLevel(t, s);
+                if (t.gate != s && !free(gs, t.cx + DX[s], t.cz + DZ[s], lv)) continue;
+                BlockPos c = centre(gs, t.cx, t.cz, t.level);
+                int px = s % 2 == 0 ? 1 : 0, pz = 1 - px;
+                if (t.seed != 0) {
+                    Paths.Shape sh = path(gs, t);
+                    if (sh.len[s] < 0) continue;
+                    int u = Math.max(sh.start[s], sh.len[s] - 2), i = u - sh.start[s];
+                    int a = (sh.lo[s][i] + sh.hi[s][i]) / 2;
+                    out.add(c.offset(DX[s] * u + px * a, sh.height[s][i] + 1, DZ[s] * u + pz * a));
+                } else {
+                    int u = armLength(t, s) - 2;
+                    out.add(centre(gs, t.cx, t.cz, lv).offset(DX[s] * u, 1, DZ[s] * u));
+                }
+            }
+        }
+        return out;
+    }
+
     /** Part of a road as it drifted in: monsters do not claw it away. Gates count too. */
     static boolean ground(GameState gs, BlockPos pos) {
         if (!gs.grid) return false;

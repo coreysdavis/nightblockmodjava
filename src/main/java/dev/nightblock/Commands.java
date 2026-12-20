@@ -407,7 +407,7 @@ final class Commands {
                     StringBuilder sb = new StringBuilder("run=" + gs.run + " origin=" + gs.origin.toShortString() + " nights=" + gs.round
                             + " active=" + gs.roundActive + " toSpawn=" + gs.toSpawn + " boss=" + gs.bossToSpawn + " alive=" + Game.waveMobs(level).size()
                             + " placed=" + gs.placed + " dayTime=" + (level.getDayTime() % 24000L) + " block=" + level.getBlockState(gs.origin).getBlock()
-                            + " | " + Claw.debug());
+                            + " | " + Claw.debug() + " roadSpawns=" + Game.roadSpawns + " openSpawns=" + Game.openSpawns);
                     for (GameState.Island i : gs.islands) sb.append(" | island ").append(i.name).append(" at ").append(i.center.toShortString())
                             .append(" stall=").append(level.getBlockState(i.stall).getBlock());
                     for (ServerPlayer p : c.getSource().getServer().getPlayerList().getPlayers()) {

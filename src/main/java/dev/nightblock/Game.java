@@ -1001,7 +1001,7 @@ public final class Game {
                 // Left far behind, it turns up again near the player it is after: running away buys a breather, not the night.
                 int left = m.distanceToSqr(tgt) > (double) s.farRespawnDistance * s.farRespawnDistance ? data.getInt(FAR) + 1 : 0;
                 if (left >= 3) {
-                    BlockPos np = findSpawn(level, gs, targets, runner);
+                    BlockPos np = findSpawn(level, gs, targets, runner, true);
                     m.teleportTo(np.getX() + 0.5, np.getY(), np.getZ() + 0.5);
                     level.sendParticles(ParticleTypes.SOUL, np.getX() + 0.5, np.getY() + 1.0, np.getZ() + 0.5, 10, 0.3, 0.5, 0.3, 0.02);
                     left = 0;
@@ -1115,7 +1115,7 @@ public final class Game {
             return false;
         }
         ServerPlayer anchor = near != null ? near : targets.get(RNG.nextInt(targets.size()));
-        BlockPos pos = findSpawn(level, gs, targets, anchor);
+        BlockPos pos = findSpawn(level, gs, targets, anchor, true);
         mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, RNG.nextFloat() * 360F, 0);
         // Zombies get fixed group data so one never arrives as a surprise baby riding a chicken.
         SpawnGroupData group = mob instanceof Zombie ? new Zombie.ZombieGroupData(e.baby, false) : null;
@@ -1175,8 +1175,24 @@ public final class Game {
     }
 
     /** Picks a standable top surface near the anchor player, preferring spots away from everyone. */
+    static int roadSpawns, openSpawns;
+
     static BlockPos findSpawn(ServerLevel level, GameState gs, List<ServerPlayer> targets, ServerPlayer anchor) {
+        return findSpawn(level, gs, targets, anchor, false);
+    }
+
+    /** With road: a share of the time, the far end of a road near the anchor (Grid.arrivals), if one is in range. */
+    static BlockPos findSpawn(ServerLevel level, GameState gs, List<ServerPlayer> targets, ServerPlayer anchor, boolean road) {
         Settings s = NbConfig.settings;
+        if (road && gs.grid && s.roadArrivalShare > 0 && RNG.nextDouble() < s.roadArrivalShare) {
+            BlockPos r = roadArrival(level, gs, targets, anchor);
+            if (r != null) {
+                roadSpawns++;
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, r.getX() + 0.5, r.getY() + 0.8, r.getZ() + 0.5, 8, 0.4, 0.6, 0.4, 0.01);
+                return r;
+            }
+        }
+        openSpawns++;
         int r = Math.max(4, s.spawnRadius);
         int ax = anchor.getBlockX(), ay = anchor.getBlockY(), az = anchor.getBlockZ();
         double minSq = (double) s.minSpawnDistance * s.minSpawnDistance;
@@ -1212,6 +1228,34 @@ public final class Game {
         if (!good.isEmpty()) return good.get(RNG.nextInt(good.size()));
         if (farthest != null) return farthest;
         return anchor.blockPosition();
+    }
+
+    private static BlockPos roadArrival(ServerLevel level, GameState gs, List<ServerPlayer> targets, ServerPlayer anchor) {
+        Settings s = NbConfig.settings;
+        double lo = (double) s.roadArrivalMin * s.roadArrivalMin, hi = (double) s.roadArrivalMax * s.roadArrivalMax;
+        double minSq = (double) s.minSpawnDistance * s.minSpawnDistance;
+        List<BlockPos> good = new ArrayList<>();
+        for (BlockPos a : Grid.arrivals(gs)) {
+            double d = anchor.distanceToSqr(a.getX() + 0.5, a.getY(), a.getZ() + 0.5);
+            if (d < lo || d > hi || !level.hasChunk(a.getX() >> 4, a.getZ() >> 4)) continue;
+            boolean clear = true;
+            for (ServerPlayer p : targets) if (p.distanceToSqr(a.getX() + 0.5, a.getY(), a.getZ() + 0.5) < minSq) clear = false;
+            BlockPos stand = clear ? standing(level, a) : null;
+            if (stand != null) good.add(stand);
+        }
+        return good.isEmpty() ? null : good.get(RNG.nextInt(good.size()));
+    }
+
+    /** Somewhere to stand at or near that spot: a solid block with two of air over it, a few blocks up or down. */
+    private static BlockPos standing(ServerLevel level, BlockPos at) {
+        for (int dy = 3; dy >= -4; dy--) {
+            BlockPos p = at.above(dy);
+            if (!level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()
+                    && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
+                    && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
+                    && level.getFluidState(p).isEmpty()) return p;
+        }
+        return null;
     }
 
     // ================================================================ rewards and damage
