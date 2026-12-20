@@ -170,10 +170,12 @@ public final class MeleeClient {
 
     // ---------------------------------------------------------------- first person
 
-    /** The rest pose: x, y, z, then turns about y, x and z (degrees), for the right hand (mirrored for the left). */
-    public static final float[] REST = {-0.08F, -0.03F, 0F, 20F, -60F, 40F, 0.8F};
+    /** The knife in the fist: x, y, z of the hand, turns about the grip (x, y, z, degrees), size; mirrored for the left hand. */
+    public static final float[] REST = {-0.38F, 0.27F, 0F, 0F, 100F, -50F, 0.75F};
+    /** The middle of the knife's grip on its 16 x 16 picture, from the picture's centre (x right, y up), in blocks. */
+    static final float[] GRIP = {-0.22F, -0.28F};
     /** Where the arm sits under the knife's grip: x, y, z, and turns about y, x and z. */
-    public static final float[] ARM = {0.08F, -0.08F, 0F, 0F, 0F, 0F, 1F};
+    public static final float[] ARM = {-0.22F, 0.1F, 0F, 0F, 0F, 0F, 1F};
 
     /** Your own arm holding the knife, as the empty hand is drawn, moved so the fist closes on the grip. */
     private static void arm(Minecraft mc, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, int light, boolean right, float i) {
@@ -238,24 +240,31 @@ public final class MeleeClient {
                 ps.translate(-i * 0.3F, 0.34F, -0.3F * f);
                 ps.mulPose(Axis.ZP.rotationDegrees(i * 70F));
             } else {
-                // Light: a quick slash, alternating sides.
-                float f = Mth.sin(Mth.sqrt(t) * Mth.PI);
-                ps.translate(-i * side * 0.18F * f, 0.06F * f, -0.28F * f);
-                ps.mulPose(Axis.ZP.rotationDegrees(i * side * -40F * f));
-                ps.mulPose(Axis.XP.rotationDegrees(-55F * f));
+                // Light (0.57.0): the fist swipes forward and across to the left, the reverse-gripped blade trailing
+                // out to the right; the next one comes back the other way.
+                float k = 1F - (1F - t) * (1F - t);
+                float f = Mth.sin(t * Mth.PI);
+                // side flips just before each swing, so the first one (side -1) goes to the left.
+                float x = side < 0 ? 0.1F - 0.5F * k : -0.4F + 0.5F * k;
+                ps.translate(i * x * f, 0.07F * f, -0.32F * f);
+                ps.mulPose(Axis.ZP.rotationDegrees(i * (side < 0 ? 10F : -10F) * f));
             }
         }
         arm(mc, ps, e.getMultiBufferSource(), e.getPackedLight(), right, i);
-        // In the fist (0.55.0): held low like a shooter's knife, the tip forward towards the middle of the screen.
-        // The moves above swing the arm and the knife together.
+        // In the fist (0.57.0): a reverse grip, the blade out of the bottom of the fist, as in the concept art. Vanilla's
+        // handheld first-person placement is done here rather than by the model, so the knife can be turned about
+        // its own grip (GRIP, in the item's centred space) and stay in the hand.
         ps.pushPose();
         ps.translate(i * REST[0], REST[1], REST[2]);
-        ps.mulPose(Axis.YP.rotationDegrees(i * REST[3]));
-        ps.mulPose(Axis.XP.rotationDegrees(REST[4]));
+        ps.translate(i * 1.13F / 16F, 3.2F / 16F, 1.13F / 16F);
+        ps.mulPose(new org.joml.Quaternionf().rotationXYZ(0F, i * -90F * Mth.DEG_TO_RAD, i * 25F * Mth.DEG_TO_RAD));
+        ps.scale(0.68F * REST[6], 0.68F * REST[6], 0.68F * REST[6]);
+        ps.translate(GRIP[0], GRIP[1], 0F);
+        ps.mulPose(Axis.XP.rotationDegrees(REST[3]));
+        ps.mulPose(Axis.YP.rotationDegrees(i * REST[4]));
         ps.mulPose(Axis.ZP.rotationDegrees(i * REST[5]));
-        ps.scale(REST[6], REST[6], REST[6]);
-        mc.getEntityRenderDispatcher().getItemInHandRenderer().renderItem(mc.player, e.getItemStack(),
-                right ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, !right, ps,
+        ps.translate(-GRIP[0], -GRIP[1], 0F);
+        mc.getEntityRenderDispatcher().getItemInHandRenderer().renderItem(mc.player, e.getItemStack(), ItemDisplayContext.NONE, !right, ps,
                 e.getMultiBufferSource(), e.getPackedLight());
         ps.popPose();
         ps.popPose();
