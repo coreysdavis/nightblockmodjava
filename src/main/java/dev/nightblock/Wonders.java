@@ -231,6 +231,8 @@ final class Wonders {
     private static void bolt(ServerLevel level, Mob a, Mob b) {
         double sx = a.getX(), sy = a.getY() + a.getBbHeight() * 0.6, sz = a.getZ();
         double ex = b.getX(), ey = b.getY() + b.getBbHeight() * 0.6, ez = b.getZ();
+        Net.bolt(level, new net.minecraft.world.phys.Vec3(sx, sy, sz), new net.minecraft.world.phys.Vec3(ex, ey, ez));
+        level.sendParticles(ParticleTypes.FLASH, ex, ey, ez, 1, 0, 0, 0, 0);
         int steps = 12;
         for (int i = 0; i <= steps; i++) {
             double t = i / (double) steps;

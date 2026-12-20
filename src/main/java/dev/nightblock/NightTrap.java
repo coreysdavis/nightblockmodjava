@@ -262,6 +262,8 @@ public class NightTrap extends Entity implements GeoEntity {
 
     private static void sparks(ServerLevel level, Vec3 from, LivingEntity to) {
         Vec3 end = to.position().add(0, to.getBbHeight() * 0.6, 0);
+        Net.bolt(level, from, end);
+        level.sendParticles(ParticleTypes.FLASH, end.x, end.y, end.z, 1, 0, 0, 0, 0);
         Vec3 step = end.subtract(from);
         int n = Math.max(4, (int) (step.length() * 4));
         for (int i = 0; i <= n; i++) {

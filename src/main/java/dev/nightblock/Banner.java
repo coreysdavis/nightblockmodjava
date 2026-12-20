@@ -66,7 +66,7 @@ public final class Banner {
         int gap = Fonts.on() ? -1 : GAP;     // -1: drawn whole (the typefaces carry their own spacing)
         int tw = width(font, text, style, gap);
         float scale = Math.min(kind == ZoneBanner.STRUCTURE ? 2.0F : 2.5F, (w * 0.8F) / Math.max(1, tw));
-        int cy = (int) (h * 0.36F);
+        int cy = (int) (h * 0.23F);   // 0.65.0: up near the top, under the night bar, out of the way (was 0.36)
         int bandH = (int) (font.lineHeight * scale) + 22;
 
         // The band: darkest in the middle, fading out to the sides and to its top and bottom edges. Columns of whole

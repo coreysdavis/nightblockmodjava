@@ -87,6 +87,7 @@ public final class Game {
     static final Random RNG = new Random();
 
     private static ServerBossEvent bar;
+    private static boolean powerupsShown;
     private static final Map<UUID, Integer> reviveProgress = new HashMap<>();
     private static final Map<UUID, Long> invulnUntil = new HashMap<>();
     private static final Set<UUID> ready = new HashSet<>();
@@ -1367,10 +1368,15 @@ public final class Game {
         for (ServerPlayer p : all) bar.addPlayer(p);
         for (ServerPlayer p : new ArrayList<>(bar.getPlayers())) if (!all.contains(p)) bar.removePlayer(p);
         long gt = level.getGameTime();
+        // The timed power-ups, for the spinning icons beside the bar (PowerupHud). Sent while one runs, and once at the end.
+        int dLeft = (int) Math.max(0, gs.doubleUntil - gt), iLeft = (int) Math.max(0, gs.instaUntil - gt);
+        if (dLeft > 0 || iLeft > 0 || powerupsShown) {
+            for (ServerPlayer p : all) Net.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), new Net.Powerups(dLeft, iLeft));
+            powerupsShown = dLeft > 0 || iLeft > 0;
+        }
         if (gs.roundActive) {
             int left = Math.max(0, gs.toSpawn) + Math.max(0, gs.bossToSpawn) + alive;
-            String extra = gt < gs.instaUntil ? "  [One-Shot]" : gt < gs.doubleUntil ? "  [Double Emeralds]" : "";
-            bar.setName(Component.literal("Night " + (gs.round + 1) + "  -  " + left + " left" + extra).withStyle(ChatFormatting.RED));
+            bar.setName(Component.literal("Night " + (gs.round + 1) + "  -  " + left + " left").withStyle(ChatFormatting.RED));
             bar.setColor(BossEvent.BossBarColor.RED);
             bar.setProgress(gs.roundTotal <= 0 ? 0 : Math.max(0F, Math.min(1F, left / (float) gs.roundTotal)));
         } else {

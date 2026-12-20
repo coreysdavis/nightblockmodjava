@@ -37,6 +37,13 @@ public final class Net {
 
     /** Server -> client: your blow landed - a jolt of the camera this strong for this many ticks. */
     public record HitStop(int ticks, float strength) {}
+    /** Server: a visible bolt from a to b for everyone within 64 blocks (Bolts draws it). */
+    static void bolt(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b) {
+        CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(a.x, a.y, a.z, 64, level.dimension())),
+                new Bolt((float) a.x, (float) a.y, (float) a.z, (float) b.x, (float) b.y, (float) b.z));
+    }
+    public record Powerups(int doubleLeft, int instaLeft) {}
+    public record Bolt(float ax, float ay, float az, float bx, float by, float bz) {}
     /** Client to server (0.54.0): the knife's heavy wind-up began (true) or was dropped without a swing (false). */
     public record MeleeCharge(boolean on) {}
     /** Server to everyone who can see the player (0.54.0): which knife move to show on the player's body. */
@@ -190,6 +197,22 @@ public final class Net {
             b.writeByte(m.move());
         }, b -> new MeleeAnim(b.readVarInt(), b.readByte()), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MeleeAnims.play(m.entity(), m.move())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(18, Bolt.class, (m, b) -> {
+            b.writeFloat(m.ax()); b.writeFloat(m.ay()); b.writeFloat(m.az());
+            b.writeFloat(m.bx()); b.writeFloat(m.by()); b.writeFloat(m.bz());
+        }, b -> new Bolt(b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> Bolts.add(m.ax(), m.ay(), m.az(), m.bx(), m.by(), m.bz())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(19, Powerups.class, (m, b) -> {
+            b.writeVarInt(m.doubleLeft());
+            b.writeVarInt(m.instaLeft());
+        }, b -> new Powerups(b.readVarInt(), b.readVarInt()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> PowerupHud.set(m.doubleLeft(), m.instaLeft())));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
