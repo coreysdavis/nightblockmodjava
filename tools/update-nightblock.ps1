@@ -31,7 +31,35 @@ if ($isServer) { $dir = $Server }
 elseif ($Instance -ne "") { $dir = $Instance }
 elseif ($Modrinth) { $dir = Join-Path $env:APPDATA "ModrinthApp\profiles\Nightblock" }
 else { $dir = Join-Path $env:USERPROFILE "curseforge\minecraft\Instances\Nightblock" }
-if (-not (Test-Path $dir)) { Say "Not found: $dir" Red; Say "Pass -Instance <folder> (or -Server <folder>) to say where Nightblock is." Red; exit 1 }
+
+# 1. What is on GitHub.
+$api = "https://api.github.com/repos/$Repo/contents/dist"
+$list = Invoke-RestMethod -Uri $api -Headers @{ "User-Agent" = "nightblock-updater" }
+
+# First time: no Nightblock instance yet. Fetch the pack to import once in the launcher; after that, this updates it.
+if (-not (Test-Path $dir)) {
+    if ($isServer -or $Instance -ne "") { Say "Not found: $dir" Red; exit 1 }
+    $want = if ($Modrinth) { "nightblock-pack-*.mrpack" } else { "nightblock-pack-*-curseforge.zip" }
+    $first = $list | Where-Object { $_.name -like $want } | Select-Object -First 1
+    $dl = Join-Path $env:USERPROFILE "Downloads"
+    New-Item -ItemType Directory -Force -Path $dl | Out-Null
+    $to = Join-Path $dl $first.name
+    Say "No Nightblock instance yet ($dir). Downloading $($first.name) to your Downloads folder..." Cyan
+    Invoke-WebRequest -Uri $first.download_url -OutFile $to -UseBasicParsing -Headers @{ "User-Agent" = "nightblock-updater" }
+    Say ""
+    if ($Modrinth) {
+        Say "First-time install, once:" Green
+        Say "  In the Modrinth App: + (Create instance) > From file > pick $to"
+        Say "  Name it exactly: Nightblock"
+    } else {
+        Say "First-time install, once:" Green
+        Say "  In CurseForge: Minecraft > Create Custom Profile > Import (top right) > pick $to"
+        Say "  Keep the name Nightblock."
+    }
+    Say "After that, just run this updater whenever there is a new version." Green
+    Start-Process explorer.exe "/select,`"$to`""
+    exit 0
+}
 Say "Updating: $dir" Cyan
 
 # Is it running? A game or server holding its files would make the copy fail half way.
@@ -39,9 +67,6 @@ $lock = Get-ChildItem -Path $dir -Recurse -Filter session.lock -ErrorAction Sile
     try { $s = [IO.File]::Open($_.FullName, 'Open', 'ReadWrite', 'None'); $s.Close(); $false } catch { $true } }
 if ($lock) { Say "Something is still running in that folder (a world is open). Close the game / stop the server and try again." Red; exit 1 }
 
-# 1. The newest pack on GitHub.
-$api = "https://api.github.com/repos/$Repo/contents/dist"
-$list = Invoke-RestMethod -Uri $api -Headers @{ "User-Agent" = "nightblock-updater" }
 $entry = $list | Where-Object { $_.name -like "nightblock-pack-*.mrpack" } | Select-Object -First 1
 if (-not $entry) { Say "No .mrpack in $api" Red; exit 1 }
 $tmp = Join-Path $env:TEMP "nightblock-update"

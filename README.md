@@ -4,6 +4,23 @@ A private co-op survival mode for Minecraft Java 1.20.1 (Forge). You start on on
 By day you mine it, and it keeps coming back as something new. At night the waves come.
 No store, no paid perks: everything is earned in play.
 
+
+## Playing: install and update with one file
+
+Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmodjava/raw/main/Nightblock-Updater.bat)**
+(right-click > Save link as), keep it anywhere, close Minecraft and double-click it.
+
+- **First time:** it downloads the pack into your Downloads folder and tells you how to import it into CurseForge once
+  (Create Custom Profile > Import). Keep the name *Nightblock*.
+- **Every time after:** double-click it again. It updates that instance in place, keeping your worlds, settings and
+  keys: new mods and textures come from Modrinth (checksum-checked), the old Nightblock jar goes, and the texture
+  packs are switched on, so there is no resource-pack prompt to answer.
+- **Modrinth App** instead of CurseForge: run `Nightblock-Updater.bat -Modrinth` (the instance must be named Nightblock).
+- **A server:** put it in the server folder (next to `server.properties`), stop the server, double-click it. It updates
+  the server-side mods only.
+- Windows may say "Windows protected your PC" the first time: *More info > Run anyway*. The file is a few lines you
+  can read in Notepad; it fetches `tools/update-nightblock.ps1` from this repository each time, so it never goes stale.
+
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
