@@ -1,0 +1,129 @@
+<#
+Nightblock updater. Double-click "Update Nightblock.bat" (next to this script), or run:
+  powershell -ExecutionPolicy Bypass -File update-nightblock.ps1 [-Modrinth] [-Instance <folder>] [-Server <folder>]
+
+It fetches the newest Nightblock .mrpack from GitHub (the repo's dist/ folder) and updates an EXISTING game folder in
+place - no importing in the launcher:
+  - every mod, texture pack and shader the pack lists is downloaded from Modrinth and checked against its sha512;
+    files already there with the right hash are left alone;
+  - the Nightblock jar and Nightblock's own packs come out of the .mrpack; older nightblock-*.jar files are removed,
+    and so is anything a previous run of this updater installed that the new pack no longer lists;
+  - a game folder gets its texture packs switched on in options.txt (only that line is touched), so the server's
+    "use this resource pack?" prompt is not needed.
+Default target: the CurseForge instance "Nightblock". -Modrinth: the Modrinth App profile "Nightblock" instead.
+-Instance: any game folder. -Server: a server folder (server-side files only; nothing client-only goes there).
+Close the game (or stop the server) first.
+#>
+param(
+    [switch]$Modrinth,
+    [string]$Instance = "",
+    [string]$Server = "",
+    [string]$Repo = "coreysdavis/nightblockmodjava"
+)
+$ErrorActionPreference = "Stop"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+function Say($t, $c = "Gray") { Write-Host $t -ForegroundColor $c }
+
+$isServer = $Server -ne ""
+if ($isServer) { $dir = $Server }
+elseif ($Instance -ne "") { $dir = $Instance }
+elseif ($Modrinth) { $dir = Join-Path $env:APPDATA "ModrinthApp\profiles\Nightblock" }
+else { $dir = Join-Path $env:USERPROFILE "curseforge\minecraft\Instances\Nightblock" }
+if (-not (Test-Path $dir)) { Say "Not found: $dir" Red; Say "Pass -Instance <folder> (or -Server <folder>) to say where Nightblock is." Red; exit 1 }
+Say "Updating: $dir" Cyan
+
+# Is it running? A game or server holding its files would make the copy fail half way.
+$lock = Get-ChildItem -Path $dir -Recurse -Filter session.lock -ErrorAction SilentlyContinue | Where-Object {
+    try { $s = [IO.File]::Open($_.FullName, 'Open', 'ReadWrite', 'None'); $s.Close(); $false } catch { $true } }
+if ($lock) { Say "Something is still running in that folder (a world is open). Close the game / stop the server and try again." Red; exit 1 }
+
+# 1. The newest pack on GitHub.
+$api = "https://api.github.com/repos/$Repo/contents/dist"
+$list = Invoke-RestMethod -Uri $api -Headers @{ "User-Agent" = "nightblock-updater" }
+$entry = $list | Where-Object { $_.name -like "nightblock-pack-*.mrpack" } | Select-Object -First 1
+if (-not $entry) { Say "No .mrpack in $api" Red; exit 1 }
+$tmp = Join-Path $env:TEMP "nightblock-update"
+New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+$pack = Join-Path $tmp $entry.name
+Say "Downloading $($entry.name)"
+Invoke-WebRequest -Uri $entry.download_url -OutFile $pack -UseBasicParsing -Headers @{ "User-Agent" = "nightblock-updater" }
+
+$zip = [IO.Compression.ZipFile]::OpenRead($pack)
+try {
+    $idxEntry = $zip.GetEntry("modrinth.index.json")
+    $r = New-Object IO.StreamReader($idxEntry.Open())
+    $index = $r.ReadToEnd() | ConvertFrom-Json
+    $r.Close()
+    Say "Pack: Nightblock $($index.versionId)" Cyan
+
+    function Sha512($path) { (Get-FileHash -Algorithm SHA512 -Path $path).Hash.ToLower() }
+    $installed = New-Object System.Collections.Generic.List[string]
+
+    # 2. Mods and packs from Modrinth.
+    foreach ($f in $index.files) {
+        $side = if ($isServer) { $f.env.server } else { $f.env.client }
+        if ($side -eq "unsupported") { continue }
+        $to = Join-Path $dir ($f.path -replace '/', '\')
+        $installed.Add($f.path)
+        if ((Test-Path $to) -and (Sha512 $to) -eq $f.hashes.sha512.ToLower()) { Say "  ok      $($f.path)"; continue }
+        New-Item -ItemType Directory -Force -Path (Split-Path $to) | Out-Null
+        Say "  get     $($f.path)" Yellow
+        Invoke-WebRequest -Uri $f.downloads[0] -OutFile "$to.part" -UseBasicParsing -Headers @{ "User-Agent" = "nightblock-updater" }
+        if ((Sha512 "$to.part") -ne $f.hashes.sha512.ToLower()) { Remove-Item "$to.part"; throw "Checksum mismatch for $($f.path)" }
+        Move-Item -Force "$to.part" $to
+    }
+
+    # 3. Nightblock's own files from the pack. A server only takes the mods.
+    foreach ($e in $zip.Entries) {
+        if (-not $e.FullName.StartsWith("overrides/") -or $e.FullName.EndsWith("/")) { continue }
+        $rel = $e.FullName.Substring("overrides/".Length)
+        if ($rel -eq "options.txt") { continue }               # never overwrite the player's own settings
+        if ($isServer -and -not $rel.StartsWith("mods/")) { continue }
+        $to = Join-Path $dir ($rel -replace '/', '\')
+        if ($rel.StartsWith("config/") -and (Test-Path $to)) { continue }   # a setting the player may have changed
+        New-Item -ItemType Directory -Force -Path (Split-Path $to) | Out-Null
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($e, $to, $true)
+        $installed.Add($rel)
+        Say "  put     $rel" Yellow
+    }
+
+    # 4. Out with the old: other Nightblock jars, and what the last update put in that this pack no longer has.
+    $jar = ($installed | Where-Object { $_ -like "mods/nightblock-*.jar" } | Select-Object -First 1)
+    Get-ChildItem (Join-Path $dir "mods") -Filter "nightblock-*.jar" | Where-Object { "mods/$($_.Name)" -ne $jar } | ForEach-Object {
+        Say "  remove  mods/$($_.Name)" DarkYellow; Remove-Item $_.FullName }
+    $record = Join-Path $dir ".nightblock-update.json"
+    if (Test-Path $record) {
+        foreach ($old in (Get-Content $record -Raw | ConvertFrom-Json)) {
+            if ($installed -contains $old) { continue }
+            $p = Join-Path $dir ($old -replace '/', '\')
+            if (Test-Path $p) { Say "  remove  $old" DarkYellow; Remove-Item $p }
+        }
+    }
+    ConvertTo-Json @($installed) | Set-Content -Encoding UTF8 $record
+
+    # 5. A game folder: switch the texture packs on (only the resourcePacks line), so no server prompt is needed.
+    if (-not $isServer) {
+        $want = $null
+        $oe = $zip.GetEntry("overrides/options.txt")
+        if ($oe) {
+            $r = New-Object IO.StreamReader($oe.Open())
+            $want = ($r.ReadToEnd() -split "`r?`n") | Where-Object { $_ -like "resourcePacks:*" } | Select-Object -First 1
+            $r.Close()
+        }
+        if ($want) {
+            $opt = Join-Path $dir "options.txt"
+            if (Test-Path $opt) {
+                $lines = Get-Content $opt
+                if ($lines -match '^resourcePacks:') { $lines = $lines -replace '^resourcePacks:.*$', $want } else { $lines += $want }
+                $lines | Set-Content -Encoding ASCII $opt
+            } else { $want | Set-Content -Encoding ASCII $opt }
+            Say "  options $want" Yellow
+        }
+    }
+} finally { $zip.Dispose() }
+
+Say ""
+Say "Nightblock $($index.versionId) is installed in $dir" Green
+if (-not $isServer) { Say "Start the game from the launcher as usual." Green }
