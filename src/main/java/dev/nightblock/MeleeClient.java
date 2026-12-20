@@ -210,11 +210,11 @@ public final class MeleeClient {
     // ---------------------------------------------------------------- first person
 
     /** The knife in the fist: x, y, z of the hand, turns about the grip (x, y, z, degrees), size; mirrored for the left hand. */
-    public static final float[] REST = {-0.4F, 0.19F, -0.25F, 0F, 100F, -50F, 0.75F};
+    public static final float[] REST = {-0.169F, 0.141F, -0.331F, 0F, 110.28F, -49.44F, 1.094F};   // the user's /knifepose tuning, 0.62.0
     /** The middle of the knife's grip on its 16 x 16 picture, from the picture's centre (x right, y up), in blocks. */
     static final float[] GRIP = {-0.22F, -0.28F};
     /** Where the arm sits under the knife's grip: x, y, z, and turns about y, x and z. */
-    public static final float[] ARM = {-0.22F, 0.1F, 0F, 0F, 0F, 0F, 1F};
+    public static final float[] ARM = {0.014F, 0.1F, 0F, 21.55F, -15.21F, 17.75F, 1F};
 
     /** Your own arm holding the knife, as the empty hand is drawn, moved so the fist closes on the grip. */
     private static void arm(Minecraft mc, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, int light, boolean right, float i) {
