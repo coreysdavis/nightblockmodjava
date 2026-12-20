@@ -446,7 +446,7 @@ back. Only the player who paid can take it, and if they do not within 20 seconds
 **Emerald blocks count (0.37.0).** The counter in the corner, the shops, the machines and the box all count an emerald
 block as nine emeralds. Pay with one and the change comes back as emeralds.
 
-**Bookshelves (0.37.0)** drop as themselves when mined, with or without Silk Touch, and Mourner's Rest in the Cemetery
+**Bookshelves (0.37.0)** drop as themselves when mined, with or without Silk Touch (and since 0.64.1 a book as well, for the enchanting table), and Mourner's Rest in the Cemetery
 sells four for 10 emeralds.
 
 The box is a trade-up on average. It rolls against the gun in your hand: 60% a better weapon (a higher tier), 30% one
