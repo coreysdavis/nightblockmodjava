@@ -408,7 +408,7 @@ final class Commands {
                             + " active=" + gs.roundActive + " toSpawn=" + gs.toSpawn + " boss=" + gs.bossToSpawn + " alive=" + Game.waveMobs(level).size()
                             + " placed=" + gs.placed + " dayTime=" + (level.getDayTime() % 24000L) + " block=" + level.getBlockState(gs.origin).getBlock()
                             + " | " + Claw.debug() + " roadSpawns=" + Game.roadSpawns + " openSpawns=" + Game.openSpawns
-                            + " barricades=" + gs.barricades.size() + " boards=" + gs.barricades.keySet().stream().mapToInt(p -> {
+                            + " placedBlocks=" + gs.placedBlocks.size() + " barricades=" + gs.barricades.size() + " boards=" + gs.barricades.keySet().stream().mapToInt(p -> {
                                 var st = level.getBlockState(p);
                                 return st.is(ModContent.BARRICADE.get()) ? st.getValue(Gates.BOARDS) : 0;
                             }).sum());

@@ -7,9 +7,9 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.63.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.64.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.63.0 game will not join a 0.6.0 one, for example). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.64.0 game will not join a 0.6.0 one, for example). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -24,9 +24,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.63.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.64.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.63.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.64.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -991,6 +991,14 @@ through. While one is pulling at a barricade it is not sent round it or past it,
 - **Right-click** a barricade block to nail a board back on (1 emerald, `barricadeBoardCost`).
 - **Sneak + right-click** to pull a board off yourself.
 - When the map grows past that end of the road, the barricade comes down by itself. Zone gates are never barricaded.
+
+### Bombers blow up what you built (0.64.0)
+
+Every block a player puts down is remembered for the run. A Bomber's blast tears out those blocks within 3 blocks of
+it (`bomberBlockRadius`): walls, towers, bridges. It never touches the islands, the roads, machines or barricades.
+And a Bomber stuck clawing at a wall you built lights its fuse right there (`bomberWallFuse`). So a thick wall only
+buys time until a Bomber turns up; a barricade, which only ever loses boards, is the defence that lasts. Blocks placed
+before 0.64.0 are not remembered, so they are safe. `bomberBlockRadius` 0 turns it all off.
 
 ## Tuning the knife in your hand (0.62.0)
 

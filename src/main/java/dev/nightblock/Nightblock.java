@@ -26,6 +26,7 @@ public class Nightblock {
         bus.addListener(ModMobs::attributes);
         MinecraftForge.EVENT_BUS.register(new Events());
         MinecraftForge.EVENT_BUS.register(new Melee());
+        Placed.init();
         Areas.init();
         Net.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {

@@ -79,6 +79,8 @@ public class GameState extends SavedData {
     public final java.util.Map<BlockPos, String> boards = new java.util.HashMap<>();
     /** Barricade blocks on the roads (0.63.0, see Gates): where each stands, and the road arm (Grid.Spot key) it blocks. */
     public final java.util.Map<BlockPos, String> barricades = new java.util.HashMap<>();
+    /** Blocks the players put down this run (0.64.0, see Placed): Bombers blow these up, never the islands themselves. */
+    public final it.unimi.dsi.fastutil.longs.LongOpenHashSet placedBlocks = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
 
     /** Where the Mystery Box stands (null: nowhere yet), whether anyone used it today, when its lid closes. */
     public BlockPos box;
@@ -188,6 +190,7 @@ public class GameState extends SavedData {
         g.boxCloseAt = t.getLong("boxCloseAt");
         ListTag bl = t.getList("boards", Tag.TAG_COMPOUND);
         for (int i = 0; i < bl.size(); i++) g.boards.put(BlockPos.of(bl.getCompound(i).getLong("pos")), bl.getCompound(i).getString("gun"));
+        for (long k : t.getLongArray("placedBlocks")) g.placedBlocks.add(k);
         ListTag bar = t.getList("barricades", Tag.TAG_COMPOUND);
         for (int i = 0; i < bar.size(); i++) g.barricades.put(BlockPos.of(bar.getCompound(i).getLong("pos")), bar.getCompound(i).getString("arm"));
         ListTag isl = t.getList("islands", Tag.TAG_COMPOUND);
@@ -306,6 +309,7 @@ public class GameState extends SavedData {
             bar.add(bt);
         }
         t.put("barricades", bar);
+        t.putLongArray("placedBlocks", placedBlocks.toLongArray());
         ListTag isl = new ListTag();
         for (Island x : islands) {
             CompoundTag it = new CompoundTag();

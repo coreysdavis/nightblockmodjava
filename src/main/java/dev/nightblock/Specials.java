@@ -122,6 +122,14 @@ final class Specials {
                 }
                 level.sendParticles(ParticleTypes.SMOKE, m.getX(), m.getY() + m.getBbHeight() + 0.2, m.getZ(), 2, 0.1, 0.1, 0.1, 0.0);
                 double trigger = s.bomberTriggerRange * s.bomberTriggerRange;
+                // Stuck at a wall the players built: it goes off there and blows a way through (Placed).
+                if (s.bomberBlockRadius > 0 && s.bomberWallFuse && Claw.busy(m) && Placed.near(level, GameState.get(level.getServer()), m.position(), 1.5)) {
+                    d.putInt(FUSE, 1);
+                    m.setGlowingTag(true);
+                    m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, s.bomberFuseTicks + 20, 2, false, false));
+                    level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.CREEPER_PRIMED, SoundSource.HOSTILE, 1.6F, 0.8F);
+                    return;
+                }
                 for (ServerPlayer p : targets) {
                     if (p.distanceToSqr(m) > trigger) continue;
                     d.putInt(FUSE, 1);
@@ -323,6 +331,7 @@ final class Specials {
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 1.0, c.z, 1, 0, 0, 0, 0);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 2.0F, 1.0F);
         double r = Math.max(1.0, s.bomberRadius);
+        if (s.bomberBlockRadius > 0) Placed.blast(level, c.add(0, 0.5, 0), s.bomberBlockRadius);
         for (LivingEntity le : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r), x -> x.isAlive() && x != m)) {
             double dist = le.position().distanceTo(c);
             if (dist > r) continue;

@@ -240,6 +240,7 @@ public final class Game {
         gs.grid = isVoid && "grid".equalsIgnoreCase(s.islandLayout);
         gs.boards.clear();
         gs.barricades.clear();
+        gs.placedBlocks.clear();
         ready.clear();
         reviveProgress.clear();
 

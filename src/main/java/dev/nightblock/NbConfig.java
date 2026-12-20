@@ -664,6 +664,13 @@ public final class NbConfig {
         public double bomberRadius = 4.0;
         public double bomberDamage = 10.0;
         public double bomberMobDamageMult = 3.6;
+        /**
+         * 0.64.0: a Bomber's blast tears out blocks the players placed within bomberBlockRadius (never the islands,
+         * roads, machines or barricades), and with bomberWallFuse one stuck clawing at a players' wall lights its fuse
+         * there. 0: Bombers break no blocks.
+         */
+        public double bomberBlockRadius = 3.0;
+        public boolean bomberWallFuse = true;
         public int wailerIntervalTicks = 160;
         public double wailerRadius = 10.0;
         public int wailerBuffTicks = 120;
