@@ -128,14 +128,21 @@ public final class GroundMist {
     private static void spawn(ClientLevel level, LocalPlayer p, float s) {
         double ang = rnd.nextDouble() * Math.PI * 2, dist = Math.sqrt(rnd.nextDouble()) * RANGE;
         double x = p.getX() + Math.cos(ang) * dist, z = p.getZ() + Math.sin(ang) * dist;
-        int bx = Mth.floor(x), bz = Mth.floor(z), top = Mth.floor(p.getY()) + 6;
+        // Only the ground (0.55.0): the first solid block down from the player's own feet, so never a roof, a pillar or
+        // anything standing higher than them; and only open ground - a full block under the sky, not a chest, a
+        // machine, a slab or the treetops.
+        double feet = p.getY();
+        int bx = Mth.floor(x), bz = Mth.floor(z), top = Mth.floor(feet + 0.5);
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        for (int y = top; y > top - 18; y--) {
+        for (int y = top; y > top - 14; y--) {
             at.set(bx, y, bz);
             BlockState st = level.getBlockState(at);
             if (st.isAir() || !st.getFluidState().isEmpty()) continue;
             VoxelShape sh = st.getCollisionShape(level, at);
             if (sh.isEmpty()) continue;
+            if (y + sh.max(net.minecraft.core.Direction.Axis.Y) > feet + 0.6) return;
+            if (sh.max(net.minecraft.core.Direction.Axis.Y) < 0.99 || st.hasBlockEntity() || st.is(net.minecraft.tags.BlockTags.LEAVES)
+                    || !level.canSeeSky(at.above())) return;
             BlockState above = level.getBlockState(at.above());
             if (!above.getCollisionShape(level, at.above()).isEmpty() && above.getCollisionShape(level, at.above()).max(net.minecraft.core.Direction.Axis.Y) > 0.2) return;
             var biome = level.getBiome(at.above());
@@ -265,7 +272,9 @@ public final class GroundMist {
                 // Two or three sheets, a little apart, so it has some depth and does not look like a decal on the floor.
                 sheet(bb, m, cam, x, q.y + 0.12, z, q.size, q.rot, q.variant, r, g, b, a * 0.6F, q);
                 sheet(bb, m, cam, x + sway, q.y + 0.45, z - sway, q.size * 0.9F, -q.rot * 0.7F + 1.3F, (q.variant + 1) % 4, r, g, b, a * 0.8F, q);
-                sheet(bb, m, cam, x - sway, q.y + 0.85, z + sway, q.size * 0.7F, q.rot * 1.4F + 2.1F, (q.variant + 2) % 4, r, g, b, a * 0.5F, q);
+                // The top sheet only near the player: far off it adds little but costs as much to draw.
+                if (dist < RANGE * 0.55F)
+                    sheet(bb, m, cam, x - sway, q.y + 0.85, z + sway, q.size * 0.7F, q.rot * 1.4F + 2.1F, (q.variant + 2) % 4, r, g, b, a * 0.5F, q);
             }
         }
         BufferUploader.drawWithShader(bb.end());

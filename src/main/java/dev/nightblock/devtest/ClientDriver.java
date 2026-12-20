@@ -310,6 +310,22 @@ public final class ClientDriver {
             }
             case "banner" -> { String[] b = arg.split(" ", 2); mc.tell(() -> dev.nightblock.Banner.show(Integer.parseInt(b[0]), b[1])); }
             case "state" -> state(mc);
+            // Frame rate, for performance checks: "uncap" lifts the frame limit and vsync, "fps" logs the last second's count.
+            case "uncap" -> mc.tell(() -> {
+                mc.options.framerateLimit().set(260);
+                mc.options.enableVsync().set(false);
+                mc.getWindow().updateVsync(false);
+            });
+            case "fps" -> log("  fps=" + mc.getFps() + " " + arg);
+            // A client setting for this session only, e.g. "setting groundMist 0".
+            case "setting" -> {
+                String[] kv = arg.split(" ", 2);
+                java.lang.reflect.Field f = dev.nightblock.NbConfig.Settings.class.getField(kv[0]);
+                Object v = f.getType() == double.class ? Double.parseDouble(kv[1]) : f.getType() == int.class ? Integer.parseInt(kv[1])
+                        : f.getType() == boolean.class ? Boolean.parseBoolean(kv[1]) : f.getType() == float.class ? Float.parseFloat(kv[1]) : kv[1];
+                f.set(dev.nightblock.NbConfig.settings, v);
+                log("  " + kv[0] + "=" + f.get(dev.nightblock.NbConfig.settings));
+            }
             default -> log("  unknown command");
         }
     }

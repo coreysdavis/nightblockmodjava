@@ -819,33 +819,47 @@ def coldfire():
 
 
 def night_knife():
-    """The Night Knife (0.53.0): a pale, notched blade on a dark wrapped grip, drawn corner to corner for a handheld item."""
+    """The Night Knife (0.55.0): a combat knife corner to corner for a handheld item - black grip with two rivets and a
+    ghost-green glint in the pommel, a crossguard, a steel blade with a dark fuller, a bright edge and a serrated spine,
+    all outlined so it reads in the hand. Drawn along the diagonal: a runs along the knife, d across it."""
     import os as _os
     from PIL import Image as _Im
     img = _Im.new("RGBA", (16, 16), (0, 0, 0, 0))
-    def put(x, y, c):
-        if 0 <= x < 16 and 0 <= y < 16:
-            img.putpixel((x, y), c + (255,))
-    # Blade: from (6, 9) up to the tip at (14, 1), two pixels wide, a bright edge on one side.
-    for k in range(9):
-        x, y = 6 + k, 9 - k
-        put(x, y, (196, 202, 210))
-        put(x, y + 1, (150, 156, 166) if k < 8 else (196, 202, 210))
-        if k % 3 == 1:
-            put(x + 1, y + 1, (110, 116, 126))           # a notch in the back
-    put(14, 1, (236, 240, 244))
-    for k in range(2, 8):
-        put(6 + k, 9 - k, (222, 228, 234))               # the edge catches the light
-    # Guard.
-    for (x, y) in ((4, 9), (5, 10), (6, 11), (5, 8), (7, 12)):
-        put(x, y, (70, 64, 60))
-    # Grip, wrapped, with a pommel.
-    for k in range(4):
-        x, y = 4 - k, 11 + k
-        put(x, y, (52, 40, 34) if k % 2 else (78, 58, 44))
-        put(x + 1, y, (40, 30, 26))
-    put(0, 15, (120, 116, 110))
-    put(1, 15, (90, 86, 80))
+    C = {"L": (232, 238, 244), "S": (176, 184, 196), "D": (124, 132, 146), "B": (150, 158, 172),
+         "G": (86, 86, 96), "g": (140, 140, 152), "H": (38, 38, 44), "h": (64, 64, 72), "R": (160, 160, 168),
+         "p": (30, 30, 36), "P": (120, 236, 160), "O": (18, 18, 22)}
+    def kind(a, d):
+        # a: along the knife (pommel -13 .. tip 12); d: across it (-2 the spine side, +1 the edge side).
+        # On a diagonal a pixel is where a + d is odd.
+        if -13 <= a <= -12 and -2 <= d <= 1:
+            return "P" if (a, d) == (-12, -1) else "p"
+        if -11 <= a <= -5 and -1 <= d <= 1:
+            if d == 0 and a in (-7, -11): return "R"
+            return "h" if d == -1 else "H"
+        if -4 <= a <= -3 and -3 <= d <= 3:
+            return "g" if d <= -2 else "G"
+        lo, hi = {9: (-1, 1), 10: (-1, 1), 11: (-1, 0), 12: (0, 0)}.get(a, (-2, 1))
+        if -2 <= a <= 12 and lo <= d <= hi:
+            if d == -2:
+                return "B" if a % 4 == 3 else None      # the serrated spine: a tooth on every other step
+            if d == 1: return "L"
+            if d == -1: return "D" if 0 <= a <= 8 else "S"           # the fuller
+            return "S"
+        return None
+    px = {}
+    for y in range(16):
+        for x in range(16):
+            a, d = x - y, x + y - 15
+            k = kind(a, d)
+            if k: px[(x, y)] = k
+    out = dict(px)
+    for (x, y) in px:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, y + dy)
+            if 0 <= q[0] < 16 and 0 <= q[1] < 16 and q not in px:
+                out[q] = "O"
+    for (x, y), k in out.items():
+        img.putpixel((x, y), C[k] + (255,))
     img.save(_os.path.join("src/main/resources/assets/nightblock/textures/item", "night_knife.png"))
 
 
