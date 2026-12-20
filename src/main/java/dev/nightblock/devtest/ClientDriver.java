@@ -317,6 +317,17 @@ public final class ClientDriver {
                 mc.getWindow().updateVsync(false);
             });
             // Tune the first-person knife: "tune rest 0 1 2 3 4 5" or "tune arm ..." (six numbers).
+            case "knifepose" -> mc.tell(dev.nightblock.KnifePose::open);
+            // Presses a button on the open screen by its label, e.g. "button Save".
+            case "button" -> mc.tell(() -> {
+                if (mc.screen == null) return;
+                for (var w : mc.screen.children()) {
+                    if (w instanceof net.minecraft.client.gui.components.AbstractButton b && b.getMessage().getString().equals(arg)) {
+                        b.onPress();
+                        log("  pressed " + arg);
+                    }
+                }
+            });
             case "tune" -> {
                 String[] t = arg.split(" ");
                 float[] to = t[0].equals("arm") ? dev.nightblock.MeleeClient.ARM : dev.nightblock.MeleeClient.REST;

@@ -40,6 +40,7 @@ public class Nightblock {
             FKey.init();
             MeleeClient.init();
             MeleeAnims.init();
+            KnifePose.init();
             Banner.init();
             OwnAudio.init(bus);
             GroundMist.init();
