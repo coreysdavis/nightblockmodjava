@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'dev.nightblock'
-version = '0.53.0'
+version = '0.54.0'
 
 base {
     archivesName = 'nightblock'
@@ -40,10 +40,21 @@ minecraft {
 
 repositories {
     flatDir { dirs 'libs' }
+    // Modrinth's own Maven (0.54.0): the same files the mod packs pin, by Modrinth version id.
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.0'
+
+    // Required libraries (0.54.0), both MIT: GeckoLib 4.8.6 (keyframed models and animations for monsters and items)
+    // and PlayerAnimator 1.0.2-rc1 (keyframed animations on the player's own body, seen by everyone).
+    implementation fg.deobf('maven.modrinth:geckolib:l8N3pwg6')
+    implementation fg.deobf('maven.modrinth:playeranimator:xe2EVE6q')
 
     // Dev runs only: every jar dropped into libs/ (TaCZ, monster mods to try out) is loaded in runClient / runServer.
     // The mod itself never compiles against them, and libs/ is not in the repository.

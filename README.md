@@ -7,9 +7,10 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.53.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ).
-   Everyone who joins needs both, and the same Nightblock version as the host (a 0.53.0 game will not join a 0.6.0 one, for example). TaCZ is not included here: get it from CurseForge or Modrinth.
-   Tested with TaCZ 1.1.6-hotfix for 1.20.1.
+2. Put `nightblock-0.54.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+   libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.54.0 game will not join a 0.6.0 one, for example). None of the three are included here: get them from CurseForge or Modrinth.
+   Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
 4. Recommended in TaCZ's config (`config/tacz-common.toml`, `[ammo]`): `ExplosiveAmmoDestroysBlock = false`.
@@ -18,19 +19,20 @@ Without TaCZ the mod still runs: every gun is swapped for a bow or crossbow so y
 
 ### The mod pack (easiest)
 
-The pack sets up everything in one go: Forge, Nightblock, TaCZ, the **Ashen** textures (dark medieval fantasy) with
+The pack sets up everything in one go: Forge, Nightblock, TaCZ, GeckoLib, PlayerAnimator, the **Ashen** textures (dark medieval fantasy) with
 Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Nightblock PSX** shader (old-console look,
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.53.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.54.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.53.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.54.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
-- TaCZ, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not inside the files: the launcher
-  fetches them from CurseForge or Modrinth, pinned to the tested versions (the same files on both sites).
-  Players' games need Oculus and Embeddium, the server does not.
+- TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
+  inside the files: the launcher fetches them from CurseForge or Modrinth, pinned to the tested versions (the same files
+  on both sites). Players' games need Oculus and Embeddium, the server does not. The server needs GeckoLib and
+  PlayerAnimator too.
 - Nightblock Look and Nightblock PSX are ours and ride inside both files. The original PSX Shader comes along too, for
   anyone who wants it instead (the CurseForge zip carries it, as it is not on CurseForge; MIT licensed, notice next to it).
 - Shader off or on: **K**. If the world turns blank grey after switching it on, press **R** (reloads the shader).
@@ -193,6 +195,11 @@ Each player can turn it down or off on their own computer with `groundMist` in s
     crosshair are your stamina. Run out and the **guard breaks**: the hit gets through and your arms drop for a moment.
   - **Attack while blocking:** **shove** everything close in front back and stagger it (a quarter of your stamina).
   - Every blow that lands freezes the monster for an instant and jolts your view, so you feel it land.
+  - **Everyone sees it (0.54.0):** the slashes, the wind-up held back, the sweep, the guard and the shove play on your
+    body for the other players (and for you in third person, F5), with PlayerAnimator. The moves are keyframes in
+    `assets/nightblock/player_animation/knife.json`. Holding a gun, TaCZ moves the arms as before.
+
+  ![The knife moves from the front: guard, wind-up, heavy, backhand](docs/knife_moves.png)
   - Looking at a block in reach, the knife mines like anything else.
   - All the numbers are the knife and stamina lines in `settings.json`.
 

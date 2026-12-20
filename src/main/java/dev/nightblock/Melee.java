@@ -158,6 +158,13 @@ public final class Melee {
         long last = SWUNG_AT.getOrDefault(p.getUUID(), -1000L);
         if (gt - last < Math.max(1, (heavy ? s.heavyHoldTicks : s.knifeLightCooldown) - 2)) return;
         SWUNG_AT.put(p.getUUID(), gt);
+        if (heavy) Net.sendMeleeAnim(p, MeleeAnims.HEAVY);
+        else {
+            boolean left = LEFT.contains(p.getUUID());
+            if (left) LEFT.remove(p.getUUID());
+            else LEFT.add(p.getUUID());
+            Net.sendMeleeAnim(p, left ? MeleeAnims.LIGHT_LEFT : MeleeAnims.LIGHT_RIGHT);
+        }
         charge = Math.max(0F, Math.min(1F, charge));
         double damage = heavy ? s.knifeHeavyDamageMin + (s.knifeHeavyDamage - s.knifeHeavyDamageMin) * charge : s.knifeLightDamage;
         int cleave = heavy ? s.knifeHeavyCleave : s.knifeLightCleave;
@@ -189,6 +196,15 @@ public final class Melee {
         }
     }
 
+    /** Which way the next light slash goes on the body, so the slashes alternate for everyone watching. */
+    private static final java.util.Set<UUID> LEFT = new java.util.HashSet<>();
+
+    /** The heavy wind-up began or was dropped: only shown on the player's body, for everyone. */
+    static void charge(ServerPlayer p, boolean on) {
+        if (on && (!holding(p) || p.isSpectator() || blocking(p))) return;
+        Net.sendMeleeAnim(p, on ? MeleeAnims.CHARGE : MeleeAnims.STOP);
+    }
+
     /** A shove while blocking: everything close in front is pushed back and staggered. Costs stamina. */
     static void push(ServerPlayer p) {
         NbConfig.Settings s = NbConfig.settings;
@@ -197,6 +213,7 @@ public final class Melee {
         if (gt - SWUNG_AT.getOrDefault(p.getUUID(), -1000L) < s.knifeLightCooldown) return;
         SWUNG_AT.put(p.getUUID(), gt);
         ServerLevel level = p.serverLevel();
+        Net.sendMeleeAnim(p, MeleeAnims.SHOVE);
         if (!spend(p, s.pushStaminaCost)) {
             level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.7F, 0.7F);
             return;

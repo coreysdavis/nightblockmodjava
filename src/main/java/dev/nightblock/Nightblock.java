@@ -39,6 +39,7 @@ public class Nightblock {
             WispField.init();
             FKey.init();
             MeleeClient.init();
+            MeleeAnims.init();
             Banner.init();
             OwnAudio.init(bus);
             GroundMist.init();

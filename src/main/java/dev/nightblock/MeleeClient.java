@@ -94,6 +94,7 @@ public final class MeleeClient {
         kick *= 0.6F;
         NbConfig.Settings s = NbConfig.settings;
         if (!knife(p) || mc.screen != null) {
+            chargeShown(false);
             pressAt = -1;
             consumed = rawPress = rawRelease = queuedLight = false;
             return;
@@ -111,12 +112,14 @@ public final class MeleeClient {
             }
         }
         rawPress = false;
+        if (charging()) chargeShown(true);
         if (rawRelease || !down) {
             if (pressAt >= 0) {
                 long held = ticks - pressAt;
                 if (held < s.heavyHoldTicks) queuedLight = true;
                 else {
                     send(1, charge());
+                    chargeOut = false;
                     begin(2);
                     lastSwing = ticks;
                 }
@@ -134,6 +137,15 @@ public final class MeleeClient {
                 lastSwing = ticks;
             }
         }
+    }
+
+    /** Whether the server has been told the heavy wind-up is showing on this player's body (MeleeAnims). */
+    private static boolean chargeOut;
+
+    private static void chargeShown(boolean on) {
+        if (on == chargeOut) return;
+        chargeOut = on;
+        Net.CHANNEL.sendToServer(new Net.MeleeCharge(on));
     }
 
     private static float charge() {

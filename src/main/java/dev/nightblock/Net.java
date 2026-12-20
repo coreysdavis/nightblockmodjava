@@ -18,7 +18,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "15";
+    private static final String VERSION = "16";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -37,6 +37,10 @@ public final class Net {
 
     /** Server -> client: your blow landed - a jolt of the camera this strong for this many ticks. */
     public record HitStop(int ticks, float strength) {}
+    /** Client to server (0.54.0): the knife's heavy wind-up began (true) or was dropped without a swing (false). */
+    public record MeleeCharge(boolean on) {}
+    /** Server to everyone who can see the player (0.54.0): which knife move to show on the player's body. */
+    public record MeleeAnim(int entity, byte move) {}
 
     /** Client -> server: Ready (or not) for the next run. */
     public record PostRunReady(boolean ready) {}
@@ -174,6 +178,20 @@ public final class Net {
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
+        CHANNEL.registerMessage(16, MeleeCharge.class, (m, b) -> b.writeBoolean(m.on()), b -> new MeleeCharge(b.readBoolean()), (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> Melee.charge(p, m.on()));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+
+        CHANNEL.registerMessage(17, MeleeAnim.class, (m, b) -> {
+            b.writeVarInt(m.entity());
+            b.writeByte(m.move());
+        }, b -> new MeleeAnim(b.readVarInt(), b.readByte()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MeleeAnims.play(m.entity(), m.move())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
         CHANNEL.registerMessage(10, BoardDrop.class, (m, b) -> {}, b -> new BoardDrop(), (m, ctx) -> {
             net.minecraft.server.level.ServerPlayer p = ctx.get().getSender();
             if (p != null) ctx.get().enqueueWork(() -> Coffinwright.drop(p));
@@ -263,6 +281,10 @@ public final class Net {
 
     static void sendStamina(ServerPlayer p, float now, int max) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Stamina(now, max));
+    }
+
+    static void sendMeleeAnim(ServerPlayer p, int move) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p), new MeleeAnim(p.getId(), (byte) move));
     }
 
     static void sendHitStop(ServerPlayer p, int ticks, float strength) {

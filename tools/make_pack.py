@@ -20,6 +20,8 @@ UA = {"User-Agent": "nightblock-pack-builder/1.0"}
 # The CurseForge files are the same files byte for byte (same name and size) as the Modrinth ones.
 PINNED = [
     ("quyywMZF", 1028108, 6654541, "mods", "TaCZ 1.1.6-hotfix (guns)", True),
+    ("l8N3pwg6", 388172, 9842853, "mods", "GeckoLib 4.8.6 (animated models, MIT)", True),
+    ("xe2EVE6q", 658587, 4587214, "mods", "PlayerAnimator 1.0.2-rc1 (player body animations, MIT)", True),
     ("iQ1SwGc3", 581495, 6020952, "mods", "Oculus 1.8.0 (loads shaders on Forge)", False),
     ("UTbfe5d1", 908741, 5681725, "mods", "Embeddium 0.3.31 (needed by Oculus)", False),
     ("VE50eCZT", 864112, 9240777, "resourcepacks", "Ashen 1.17.2 (dark medieval-fantasy textures)", False),

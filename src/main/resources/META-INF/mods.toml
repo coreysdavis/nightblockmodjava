@@ -25,6 +25,20 @@ One block. Long nights. A private co-op survival mode: mine the one block by day
     side="BOTH"
 
 [[dependencies.nightblock]]
+    modId="geckolib"
+    mandatory=true
+    versionRange="[4.8,5)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.nightblock]]
+    modId="playeranimator"
+    mandatory=true
+    versionRange="[1.0.2-rc1+1.20,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.nightblock]]
     modId="tacz"
     mandatory=false
     versionRange="[1.0,)"
