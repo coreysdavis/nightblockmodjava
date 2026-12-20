@@ -45,6 +45,10 @@ public final class ModContent {
     /** The Coffinwright's boards (0.47.0): axe-cut, will not burn, weak; its own rot away, players' stay (see Coffinwright.Board). */
     public static final RegistryObject<Block> COFFIN_BOARD = BLOCKS.register("coffin_board", () -> new Coffinwright.Board(
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.6F, 1.0F).sound(SoundType.WOOD)));
+    /** Road barricades (0.63.0): boards monsters pull off one by one, bullets fly through (see Gates). */
+    public static final RegistryObject<Block> BARRICADE = BLOCKS.register("night_barricade", () -> new Gates.Barricade(
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noOcclusion().noLootTable()
+                    .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false)));
     /** Coldfire (0.50.0): Psycoke, what a furnace makes of a coffin board, and the green torches made from it. */
     /** The Night Knife (0.53.0): everyone's first weapon. See Melee. */
     public static final RegistryObject<Item> NIGHT_KNIFE = ITEMS.register("night_knife", () -> new Melee.Knife(new Item.Properties().stacksTo(1)));

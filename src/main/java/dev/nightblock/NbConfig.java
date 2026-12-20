@@ -642,6 +642,15 @@ public final class NbConfig {
         public double roadArrivalShare = 0.7;
         public int roadArrivalMin = 12;
         public int roadArrivalMax = 40;
+        /**
+         * Barricades (0.63.0): this share of the road arms that run off into empty sky get a wall of boards across
+         * them, two high, verge to verge, three boards a block. Monsters pull a board off every barricadeTearTicks
+         * each; bullets go through. Right-click a block to nail a board back (barricadeBoardCost emeralds), sneak +
+         * right-click to pull one off. A barricade comes down when the map grows on past it. 0: none.
+         */
+        public double barricadeChance = 0.5;
+        public int barricadeTearTicks = 40;
+        public int barricadeBoardCost = 1;
         public int bossEvery = 5;
         /** Pack nights: only "pack" mobs, in a rush, and everyone gets full ammo for surviving. 0 turns them off. */
         public int packNightFirst = 3;

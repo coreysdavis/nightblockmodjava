@@ -167,6 +167,7 @@ public final class Game {
         Islands.tick(level, gs);
         Structures.tick(level, gs);
         Grid.tick(level, gs);
+        if (gt % 100 == 0) Gates.sync(level, gs);
         Devour.tick(level, gs);
         Powerups.tick(level);
         if (gt % 10 == 0) {
@@ -238,6 +239,7 @@ public final class Game {
         gs.zoneOpened.clear();
         gs.grid = isVoid && "grid".equalsIgnoreCase(s.islandLayout);
         gs.boards.clear();
+        gs.barricades.clear();
         ready.clear();
         reviveProgress.clear();
 
@@ -695,6 +697,7 @@ public final class Game {
                 gameOver(level, gs, all);
                 return;
             }
+            if (gt % 10 == 0) Gates.tear(level, gs, wave);
             if (gt % 40 == 0) tend(level, gs, wave, targets);
             if (gt % Claw.STEP == 0) Claw.tick(level, gs, wave, targets);
             Specials.tick(level, gs, wave, targets);
@@ -997,7 +1000,8 @@ public final class Game {
                     m.setTarget(better);
                 }
             }
-            if (tgt instanceof ServerPlayer runner && s.farRespawnDistance > 0 && !Claw.busy(m)) {
+            boolean held = Gates.held(level, gs, m);
+            if (tgt instanceof ServerPlayer runner && s.farRespawnDistance > 0 && !Claw.busy(m) && !held) {
                 // Left far behind, it turns up again near the player it is after: running away buys a breather, not the night.
                 int left = m.distanceToSqr(tgt) > (double) s.farRespawnDistance * s.farRespawnDistance ? data.getInt(FAR) + 1 : 0;
                 if (left >= 3) {
@@ -1011,7 +1015,7 @@ public final class Game {
             if (tgt != null && !(m instanceof FlyingMob) && !m.isNoGravity()) {
                 boolean far = m.distanceToSqr(tgt) > 36.0;
                 boolean shooting = m instanceof RangedAttackMob && m.hasLineOfSight(tgt);
-                int stuck = far && !shooting && !Claw.busy(m) && m.getNavigation().isDone() ? data.getInt(STUCK) + 1 : 0;
+                int stuck = far && !shooting && !Claw.busy(m) && !held && m.getNavigation().isDone() ? data.getInt(STUCK) + 1 : 0;
                 if (stuck >= 5 && tgt instanceof ServerPlayer anchor) {
                     BlockPos np = findSpawn(level, gs, targets, anchor);
                     m.teleportTo(np.getX() + 0.5, np.getY(), np.getZ() + 0.5);

@@ -1,0 +1,78 @@
+{
+ "parent": "block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "t": "nightblock:block/night_barricade",
+  "particle": "nightblock:block/night_barricade"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    6
+   ],
+   "to": [
+    16,
+    1,
+    10
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      13,
+      16,
+      14
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      0,
+      13,
+      16,
+      14
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      0,
+      13,
+      16,
+      14
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      0,
+      13,
+      16,
+      14
+     ],
+     "texture": "#t"
+    },
+    "up": {
+     "uv": [
+      0,
+      13,
+      16,
+      14
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      0,
+      13,
+      16,
+      14
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ]
+}

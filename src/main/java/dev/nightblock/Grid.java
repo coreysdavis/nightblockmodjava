@@ -1458,6 +1458,42 @@ final class Grid {
         return out;
     }
 
+    /** A road arm's barricade (0.63.0): its key, the side the arm runs off to, and the road's top block across it. */
+    record Spot(String key, int side, List<BlockPos> columns) {}
+
+    /**
+     * Where barricades stand (0.63.0): on some of the arms that run off into empty sky (Gates.chance of them, the same
+     * ones every time for a run), across the road five blocks in from its end, verge to verge - between where the
+     * monsters come in (arrivals) and the players.
+     */
+    static List<Spot> barricadeSpots(GameState gs, double chance) {
+        List<Spot> out = new ArrayList<>();
+        if (!gs.grid || chance <= 0) return out;
+        for (Tile t : gs.tiles) {
+            if (!road(t) || t.seed == 0) continue;
+            for (int s = 0; s < 4; s++) {
+                if ((t.open & (1 << s)) == 0 || (t.joined & (1 << s)) != 0 || t.gate == s) continue;
+                if (!free(gs, t.cx + DX[s], t.cz + DZ[s], exitLevel(t, s))) continue;
+                long h = gs.origin.asLong() * 31 + gs.run;
+                h = h * 31 + t.cx; h = h * 31 + t.cz; h = h * 31 + t.level; h = h * 31 + s;
+                if (new Random(h).nextDouble() >= chance) continue;
+                Paths.Shape sh = path(gs, t);
+                if (sh.len[s] < 0) continue;
+                int u = sh.len[s] - 5;
+                if (u <= sh.start[s] + 1) continue;
+                int i = u - sh.start[s];
+                int px = s % 2 == 0 ? 1 : 0, pz = 1 - px;
+                BlockPos c = centre(gs, t.cx, t.cz, t.level);
+                List<BlockPos> cols = new ArrayList<>();
+                for (int a = sh.lo[s][i] - 2; a <= sh.hi[s][i] + 2; a++) {
+                    cols.add(c.offset(DX[s] * u + px * a, sh.height[s][i], DZ[s] * u + pz * a));
+                }
+                out.add(new Spot(t.cx + "," + t.cz + "," + t.level + "," + s, s, cols));
+            }
+        }
+        return out;
+    }
+
     /** Part of a road as it drifted in: monsters do not claw it away. Gates count too. */
     static boolean ground(GameState gs, BlockPos pos) {
         if (!gs.grid) return false;

@@ -108,6 +108,13 @@ final class Claw {
             LivingEntity tgt = m.getTarget();
             if (!(tgt instanceof ServerPlayer) || !tgt.isAlive() || tgt.level() != level) continue;
             Track t = tracks.computeIfAbsent(m, k -> new Track());
+            if (Gates.held(level, gs, m)) {
+                // Pulling at a barricade (Gates): that is its way through, not a reason to leap or go round.
+                t.bestAt = gt;
+                t.movedAt = gt;
+                t.clawing = null;
+                continue;
+            }
             double d = m.distanceTo(tgt);
             if (t.best == Double.MAX_VALUE || tgt.position().distanceToSqr(t.targetAt) > 4.0) {
                 // The target moved on: the chase starts over.

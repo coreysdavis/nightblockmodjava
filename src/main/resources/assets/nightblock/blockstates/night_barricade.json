@@ -1,0 +1,32 @@
+{
+ "variants": {
+  "axis=x,boards=0": {
+   "model": "nightblock:block/night_barricade_0"
+  },
+  "axis=z,boards=0": {
+   "model": "nightblock:block/night_barricade_0",
+   "y": 90
+  },
+  "axis=x,boards=1": {
+   "model": "nightblock:block/night_barricade_1"
+  },
+  "axis=z,boards=1": {
+   "model": "nightblock:block/night_barricade_1",
+   "y": 90
+  },
+  "axis=x,boards=2": {
+   "model": "nightblock:block/night_barricade_2"
+  },
+  "axis=z,boards=2": {
+   "model": "nightblock:block/night_barricade_2",
+   "y": 90
+  },
+  "axis=x,boards=3": {
+   "model": "nightblock:block/night_barricade_3"
+  },
+  "axis=z,boards=3": {
+   "model": "nightblock:block/night_barricade_3",
+   "y": 90
+  }
+ }
+}
