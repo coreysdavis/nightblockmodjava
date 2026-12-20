@@ -152,8 +152,21 @@ public final class Melee {
 
     /** A swing from the client: heavy (with how far it was charged, 0..1) or light. */
     static void swing(ServerPlayer p, boolean heavy, float charge) {
+        swing(p, heavy, charge, false);
+    }
+
+    /** Whether the player carries a Night Knife anywhere: the quick slash on V (0.58.0) needs one. */
+    static boolean carries(Player p) {
+        if (holding(p)) return true;
+        for (net.minecraft.world.item.ItemStack st : p.getInventory().items) if (st.getItem() instanceof Knife) return true;
+        return p.getOffhandItem().getItem() instanceof Knife;
+    }
+
+    /** quick: the light slash on V with whatever is in hand (not a gun), the knife drawn from the belt. */
+    static void swing(ServerPlayer p, boolean heavy, float charge, boolean quick) {
         NbConfig.Settings s = NbConfig.settings;
-        if (!holding(p) || p.isSpectator() || blocking(p)) return;
+        if (quick ? heavy || !carries(p) : !holding(p)) return;
+        if (p.isSpectator() || blocking(p)) return;
         long gt = p.level().getGameTime();
         long last = SWUNG_AT.getOrDefault(p.getUUID(), -1000L);
         if (gt - last < Math.max(1, (heavy ? s.heavyHoldTicks : s.knifeLightCooldown) - 2)) return;

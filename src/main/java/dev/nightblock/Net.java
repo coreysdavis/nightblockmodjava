@@ -157,6 +157,7 @@ public final class Net {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) ctx.get().enqueueWork(() -> {
                 if (m.kind() == 2) Melee.push(p);
+                else if (m.kind() == 3) Melee.swing(p, false, 0F, true);
                 else Melee.swing(p, m.kind() == 1, m.charge());
             });
             ctx.get().setPacketHandled(true);

@@ -93,6 +93,7 @@ public final class MeleeClient {
         else anim++;
         kick *= 0.6F;
         NbConfig.Settings s = NbConfig.settings;
+        quickKey(mc, p, s);
         if (!knife(p) || mc.screen != null) {
             chargeShown(false);
             pressAt = -1;
@@ -158,6 +159,44 @@ public final class MeleeClient {
         return pressAt >= 0 && ticks - pressAt >= NbConfig.settings.heavyHoldTicks;
     }
 
+    /** TaCZ's Melee key (V): with a gun in hand it stays TaCZ's own bash; with anything else, a quick knife slash. */
+    private static net.minecraft.client.KeyMapping meleeKey;
+    private static boolean meleeLooked, meleeWas;
+    /** A quick slash is showing: the knife arm is drawn over whatever is in hand until this tick. */
+    private static long quickUntil = -1;
+
+    private static void quickKey(Minecraft mc, LocalPlayer p, NbConfig.Settings s) {
+        if (!meleeLooked) {
+            meleeLooked = true;
+            for (net.minecraft.client.KeyMapping k : mc.options.keyMappings) if (k.getName().equals("key.tacz.melee.desc")) meleeKey = k;
+        }
+        boolean down = meleeKey != null && !meleeKey.isUnbound() && meleeKey.isDown() && mc.screen == null;
+        boolean pressed = down && !meleeWas;
+        meleeWas = down;
+        if (!pressed || FKey.gunInHand(mc) || p.isSpectator()) return;
+        if (knife(p)) {
+            if (!p.isUsingItem()) queuedLight = true;
+            return;
+        }
+        if (!carries(p) || ticks - lastSwing < s.knifeLightCooldown || move != 0) return;
+        side = -side;
+        Net.CHANNEL.sendToServer(new Net.MeleeSwing((byte) 3, 0F));
+        begin(1);
+        lastSwing = ticks;
+        quickUntil = ticks + 8;
+    }
+
+    private static boolean carries(LocalPlayer p) {
+        for (net.minecraft.world.item.ItemStack st : p.getInventory().items) if (st.getItem() instanceof Melee.Knife) return true;
+        return p.getOffhandItem().getItem() instanceof Melee.Knife;
+    }
+
+    private static boolean quick() {
+        return ticks <= quickUntil;
+    }
+
+    private static net.minecraft.world.item.ItemStack knifeStack;
+
     private static void send(int kind, float charge) {
         Net.CHANNEL.sendToServer(new Net.MeleeSwing((byte) kind, charge));
         Minecraft.getInstance().player.swing(InteractionHand.MAIN_HAND, false);
@@ -171,7 +210,7 @@ public final class MeleeClient {
     // ---------------------------------------------------------------- first person
 
     /** The knife in the fist: x, y, z of the hand, turns about the grip (x, y, z, degrees), size; mirrored for the left hand. */
-    public static final float[] REST = {-0.38F, 0.27F, 0F, 0F, 100F, -50F, 0.75F};
+    public static final float[] REST = {-0.4F, 0.19F, -0.25F, 0F, 100F, -50F, 0.75F};
     /** The middle of the knife's grip on its 16 x 16 picture, from the picture's centre (x right, y up), in blocks. */
     static final float[] GRIP = {-0.22F, -0.28F};
     /** Where the arm sits under the knife's grip: x, y, z, and turns about y, x and z. */
@@ -201,7 +240,14 @@ public final class MeleeClient {
     @SubscribeEvent
     public static void onHand(RenderHandEvent e) {
         Minecraft mc = Minecraft.getInstance();
-        if (e.getHand() != InteractionHand.MAIN_HAND || !(e.getItemStack().getItem() instanceof Melee.Knife) || mc.player == null) return;
+        if (e.getHand() != InteractionHand.MAIN_HAND || mc.player == null) return;
+        net.minecraft.world.item.ItemStack stack = e.getItemStack();
+        if (!(stack.getItem() instanceof Melee.Knife)) {
+            // The quick slash on V: the knife comes out for the swing over whatever is held.
+            if (!quick()) return;
+            if (knifeStack == null) knifeStack = new net.minecraft.world.item.ItemStack(ModContent.NIGHT_KNIFE.get());
+            stack = knifeStack;
+        }
         e.setCanceled(true);
         boolean right = mc.player.getMainArm() == HumanoidArm.RIGHT;
         float i = right ? 1 : -1;
@@ -264,7 +310,7 @@ public final class MeleeClient {
         ps.mulPose(Axis.YP.rotationDegrees(i * REST[4]));
         ps.mulPose(Axis.ZP.rotationDegrees(i * REST[5]));
         ps.translate(-GRIP[0], -GRIP[1], 0F);
-        mc.getEntityRenderDispatcher().getItemInHandRenderer().renderItem(mc.player, e.getItemStack(), ItemDisplayContext.NONE, !right, ps,
+        mc.getEntityRenderDispatcher().getItemInHandRenderer().renderItem(mc.player, stack, ItemDisplayContext.NONE, !right, ps,
                 e.getMultiBufferSource(), e.getPackedLight());
         ps.popPose();
         ps.popPose();
