@@ -316,6 +316,13 @@ public final class ClientDriver {
                 mc.options.enableVsync().set(false);
                 mc.getWindow().updateVsync(false);
             });
+            // Tune the first-person knife: "tune rest 0 1 2 3 4 5" or "tune arm ..." (six numbers).
+            case "tune" -> {
+                String[] t = arg.split(" ");
+                float[] to = t[0].equals("arm") ? dev.nightblock.MeleeClient.ARM : dev.nightblock.MeleeClient.REST;
+                for (int k = 0; k + 1 < t.length && k < to.length; k++) to[k] = Float.parseFloat(t[k + 1]);
+                log("  tuned " + arg);
+            }
             case "fps" -> log("  fps=" + mc.getFps() + " " + arg);
             // A client setting for this session only, e.g. "setting groundMist 0".
             case "setting" -> {

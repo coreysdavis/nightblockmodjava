@@ -826,8 +826,8 @@ def night_knife():
     from PIL import Image as _Im
     img = _Im.new("RGBA", (16, 16), (0, 0, 0, 0))
     C = {"L": (232, 238, 244), "S": (176, 184, 196), "D": (124, 132, 146), "B": (150, 158, 172),
-         "G": (86, 86, 96), "g": (140, 140, 152), "H": (38, 38, 44), "h": (64, 64, 72), "R": (160, 160, 168),
-         "p": (30, 30, 36), "P": (120, 236, 160), "O": (18, 18, 22)}
+         "G": (86, 86, 96), "g": (140, 140, 152), "H": (52, 50, 56), "h": (80, 78, 86), "R": (160, 160, 168),
+         "p": (44, 42, 48), "P": (120, 236, 160), "O": (18, 18, 22)}
     def kind(a, d):
         # a: along the knife (pommel -13 .. tip 12); d: across it (-2 the spine side, +1 the edge side).
         # On a diagonal a pixel is where a + d is odd.
@@ -852,14 +852,19 @@ def night_knife():
             a, d = x - y, x + y - 15
             k = kind(a, d)
             if k: px[(x, y)] = k
-    out = dict(px)
+    for (x, y), k in px.items():
+        img.putpixel((x, y), C[k] + (255,))
+    # The outline is never black, as in vanilla's own items: each outline pixel is a dark shade of what it borders
+    # (dark steel along the blade, near-black on the grip, deep green by the pommel's glint).
+    ring = {}
     for (x, y) in px:
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             q = (x + dx, y + dy)
             if 0 <= q[0] < 16 and 0 <= q[1] < 16 and q not in px:
-                out[q] = "O"
-    for (x, y), k in out.items():
-        img.putpixel((x, y), C[k] + (255,))
+                ring.setdefault(q, []).append(C[px[(x, y)]])
+    for q, cols in ring.items():
+        r, g, b = (sum(c[i] for c in cols) / len(cols) for i in range(3))
+        img.putpixel(q, (int(r * 0.42), int(g * 0.42), int(b * 0.46), 255))
     img.save(_os.path.join("src/main/resources/assets/nightblock/textures/item", "night_knife.png"))
 
 

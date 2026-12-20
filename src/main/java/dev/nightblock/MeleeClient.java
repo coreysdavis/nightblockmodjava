@@ -170,6 +170,32 @@ public final class MeleeClient {
 
     // ---------------------------------------------------------------- first person
 
+    /** The rest pose: x, y, z, then turns about y, x and z (degrees), for the right hand (mirrored for the left). */
+    public static final float[] REST = {-0.08F, -0.03F, 0F, 20F, -60F, 40F, 0.8F};
+    /** Where the arm sits under the knife's grip: x, y, z, and turns about y, x and z. */
+    public static final float[] ARM = {0.08F, -0.08F, 0F, 0F, 0F, 0F, 1F};
+
+    /** Your own arm holding the knife, as the empty hand is drawn, moved so the fist closes on the grip. */
+    private static void arm(Minecraft mc, PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, int light, boolean right, float i) {
+        if (mc.player.isInvisible()) return;
+        if (!(mc.getEntityRenderDispatcher().getRenderer(mc.player) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer r)) return;
+        ps.pushPose();
+        ps.translate(i * ARM[0], ARM[1], ARM[2]);
+        ps.mulPose(Axis.YP.rotationDegrees(i * ARM[3]));
+        ps.mulPose(Axis.XP.rotationDegrees(ARM[4]));
+        ps.mulPose(Axis.ZP.rotationDegrees(i * ARM[5]));
+        // Vanilla's empty-hand arm, from ItemInHandRenderer.renderPlayerArm with no swing.
+        ps.mulPose(Axis.YP.rotationDegrees(i * 45F));
+        ps.translate(i * -1.0F, 3.6F, 3.5F);
+        ps.mulPose(Axis.ZP.rotationDegrees(i * 120F));
+        ps.mulPose(Axis.XP.rotationDegrees(200F));
+        ps.mulPose(Axis.YP.rotationDegrees(i * -135F));
+        ps.translate(i * 5.6F, 0F, 0F);
+        if (right) r.renderRightHand(ps, buf, light, mc.player);
+        else r.renderLeftHand(ps, buf, light, mc.player);
+        ps.popPose();
+    }
+
     @SubscribeEvent
     public static void onHand(RenderHandEvent e) {
         Minecraft mc = Minecraft.getInstance();
@@ -219,9 +245,19 @@ public final class MeleeClient {
                 ps.mulPose(Axis.XP.rotationDegrees(-55F * f));
             }
         }
+        arm(mc, ps, e.getMultiBufferSource(), e.getPackedLight(), right, i);
+        // In the fist (0.55.0): held low like a shooter's knife, the tip forward towards the middle of the screen.
+        // The moves above swing the arm and the knife together.
+        ps.pushPose();
+        ps.translate(i * REST[0], REST[1], REST[2]);
+        ps.mulPose(Axis.YP.rotationDegrees(i * REST[3]));
+        ps.mulPose(Axis.XP.rotationDegrees(REST[4]));
+        ps.mulPose(Axis.ZP.rotationDegrees(i * REST[5]));
+        ps.scale(REST[6], REST[6], REST[6]);
         mc.getEntityRenderDispatcher().getItemInHandRenderer().renderItem(mc.player, e.getItemStack(),
                 right ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, !right, ps,
                 e.getMultiBufferSource(), e.getPackedLight());
+        ps.popPose();
         ps.popPose();
     }
 
