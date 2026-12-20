@@ -53,7 +53,7 @@ import java.util.UUID;
  * cooldown. Animated with GeckoLib: while set, the blades sit sunk in the plate and the lamp pulses; when it goes off
  * the blades shoot up and the lamp goes dark; when it is set again the lamp pops back on with a click.
  * <ul>
- * <li>Gnasher Plate: a bed of spikes stabs up, hits hard and slows.</li>
+ * <li>Gnasher Plate (jaws since 0.60.0): two toothed halves snap shut, hit hard and hold the monster nearly still.</li>
  * <li>Rime Plate: ice bursts out and freezes everything close by, slowing it to a crawl.</li>
  * <li>Arc Plate: two rods spark and the bolt jumps from monster to monster.</li>
  * <li>Cinder Plate: vents breathe fire and set everything close by alight.</li>
@@ -190,13 +190,14 @@ public class NightTrap extends Entity implements GeoEntity {
             case GNASHER -> {
                 for (LivingEntity e : on) {
                     hit(level, e, by, d, false);
-                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, true));
-                    e.push(0, 0.25, 0);
+                    // the jaws hold it: nearly still until they open again
+                    e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 5, false, true));
+                    e.setDeltaMovement(0, Math.min(0, e.getDeltaMovement().y), 0);
                 }
                 level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState()),
                         at.x, at.y + 0.6, at.z, 18, 0.3, 0.3, 0.3, 0.1);
                 sound(level, SoundEvents.EVOKER_FANGS_ATTACK, 1.0F, 1.3F);
-                sound(level, SoundEvents.ANVIL_LAND, 0.25F, 1.8F);
+                sound(level, SoundEvents.CHAIN_BREAK, 1.0F, 0.6F);
             }
             case RIME -> {
                 for (LivingEntity e : around(level, 2.5)) {
@@ -375,7 +376,7 @@ public class NightTrap extends Entity implements GeoEntity {
         @Override
         public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tip, TooltipFlag flag) {
             tip.add(Component.literal(switch (kind) {
-                case GNASHER -> "Spikes stab up at what steps on it.";
+                case GNASHER -> "Iron jaws snap shut on what steps in, and hold it.";
                 case RIME -> "Freezes everything close by.";
                 case ARC -> "The bolt jumps from monster to monster.";
                 case CINDER -> "Sets everything close by alight.";

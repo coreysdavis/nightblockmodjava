@@ -7,9 +7,9 @@ No store, no paid perks: everything is earned in play.
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.59.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.60.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.59.0 game will not join a 0.6.0 one, for example). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.60.0 game will not join a 0.6.0 one, for example). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -24,9 +24,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.59.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.60.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.59.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.60.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -989,7 +989,7 @@ Later hordes are bigger than one gun can clear, so the Arsenal Bench has a **Def
 | **Sentry Gun** | 70 | 4 | Nightblock's own turret: a tripod with a red ammo drum (0.42.0). Use the kit on a block; it shoots the nearest night monster it can see within 14 blocks, twice a second, and the head kicks back with every shot. It only ever targets night monsters, your team cannot damage it, its kills pay like yours, and it hits harder every night (4 damage, +0.5 per night, at most 16: `sentryDamageMax`). It needs looking after: see [below](#looking-after-a-sentry-gun-0420). Up to 3 per player at once (`maxSentries`). |
 | **Stonewarden** | 60 | 4 | a guardian of grave-stone and iron (0.38.0, [below](#the-wardens)): punches, slams the ground and draws the monsters around it off you |
 | **Frostwarden** | 30 | 2 | a hooded sentinel of ice (0.38.0, [below](#the-wardens)): frost bolts that slow monsters down, and a chill that slows everything close by |
-| **Gnasher Plate** | 20 | 1 | a night trap (0.59.0, [below](#night-traps-0590)): spikes stab up at whatever steps on it |
+| **Gnasher Plate** | 20 | 1 | a night trap (0.59.0, [below](#night-traps-0590)): iron jaws snap shut on whatever steps in |
 | **Rime Plate** | 30 | 3 | a night trap: freezes everything close by |
 | **Arc Plate** | 40 | 4 | a night trap: its bolt jumps from monster to monster |
 | **Cinder Plate** | 30 | 3 | a night trap: sets everything close by alight |
@@ -1048,7 +1048,7 @@ Sentry Guns are cleared away when a run ends. The page is `shop.json`: any item 
 
 ### Night traps (0.59.0)
 
-![The four night traps set (top: lamps lit, blades sunk) and going off (bottom: Cinder, Arc, Rime, Gnasher)](docs/traps.png)
+![Night traps: the Cinder and Arc plates going off; the Rime Plate's ice needles; the Rime and Gnasher set; the Gnasher's jaws shut on a husk's legs](docs/traps.png)
 
 A night trap is an iron plate you put on top of any block. It goes off when a monster steps on it, then resets
 itself: the blades sink back, and a click and the lamp lighting up again tell you it is set. While it resets the lamp
@@ -1056,8 +1056,8 @@ is dark. Players, pets, wardens and Sentry Guns never set one off.
 
 | Trap | Resets in | What it does |
 |---|---|---|
-| **Gnasher Plate** | 2.5 s | a bed of spikes stabs up: full damage to everything on the plate, slows it and lifts it a little |
-| **Rime Plate** | 6 s | ice bursts out: everything within 2.5 blocks takes a little damage, is slowed to a crawl for 5 seconds and frosts over |
+| **Gnasher Plate** | 2.5 s | an open iron frame of two toothed jaws (0.60.0): they snap shut, deal full damage to everything standing in it, and hold it nearly still until they open again |
+| **Rime Plate** | 6 s | tall ice needles shoot out of the plate (0.60.0): everything within 2.5 blocks takes a little damage, is slowed to a crawl for 5 seconds and frosts over |
 | **Arc Plate** | 5 s | rods spring up and spark: a strong hit on the monster on the plate, then the bolt jumps on to 3 more within 6 blocks of each other |
 | **Cinder Plate** | 4.5 s | the vents breathe fire: everything within 1.8 blocks catches fire for 7 seconds |
 
@@ -1068,7 +1068,8 @@ top it up (3 uses an emerald); sneak + right-click to pack it up, uses and all. 
 `trapDamage`, `trapDamagePerNight`, `trapDamageMax`, `gnasherCooldown`, `rimeCooldown`, `arcCooldown`,
 `cinderCooldown` (in ticks) and `arcJumps`.
 
-These are the first Nightblock models made with GeckoLib. The models, animations and textures come from
+These are the first Nightblock models made with GeckoLib. In 0.60.0 the Gnasher (now an open jaw frame) and the Rime
+(ice needles from eight collars round a snowflake lamp) were redrawn, taking ideas from the reference art. The models, animations and textures come from
 `tools/make_traps.py`.
 
 ### Night Bones: a hound of your own (0.39.0)
