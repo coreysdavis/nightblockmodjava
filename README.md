@@ -1595,6 +1595,12 @@ leaves the old one behind; files you put in the folders by hand are left alone. 
 (`nightblock-sounds.json`). *Export* packs the used files and your choices into one `.nbsounds` file; on another
 computer, *Import* it and it installs there in one go.
 
+To compare before you choose, the second row plays sounds: *Play my file* plays the selected file (or double-click its
+name), and *Play the game's sound* plays what a slot sounds like now, the sound your file would replace (the Brute's
+hurt is Minecraft's zombie hurt, the night bell is Nightblock's own bell). The slot box follows the row you are on, or
+pick any slot in it to browse. Press again for the next variant when the game has several. It reads the sounds straight
+from Minecraft's assets and Nightblock's jar, and plays them with ffplay (part of ffmpeg) or Windows Media Player.
+
 Under the hood the folders become a resource pack the game always has on ("Your own sounds and music" in the resource
 pack list), so the volume sliders and subtitles work as usual. Timeless and Classics Zero's gun sounds come from its gun
 packs, not from here.
