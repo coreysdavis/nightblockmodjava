@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/strangled_pillar"}, "facing=east": {"model": "nightblock:block/strangled_pillar", "y": 90}, "facing=south": {"model": "nightblock:block/strangled_pillar", "y": 180}, "facing=west": {"model": "nightblock:block/strangled_pillar", "y": 270}}}

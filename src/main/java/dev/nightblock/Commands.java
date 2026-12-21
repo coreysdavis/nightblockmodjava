@@ -30,6 +30,20 @@ final class Commands {
         return src.getEntity() instanceof ServerPlayer sp && src.getServer().isSingleplayerOwner(sp.getGameProfile());
     }
 
+    /** Debug: puts a prop down (a big one with its parts) at a spot, turned one way. */
+    private static int propCmd(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, String facing) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        String name = StringArgumentType.getString(c, "name");
+        net.minecraft.core.BlockPos at = net.minecraft.commands.arguments.coordinates.BlockPosArgument.getLoadedBlockPos(c, "pos");
+        net.minecraft.core.Direction f = net.minecraft.core.Direction.byName(facing);
+        if (f == null || f.getAxis().isVertical()) f = net.minecraft.core.Direction.NORTH;
+        ServerLevel level = c.getSource().getLevel();
+        if (Props.big(name)) return say(c, Props.placeBig(level, at, name, f) ? "Placed " + name + "." : "No room for " + name + " there.");
+        net.minecraft.world.level.block.state.BlockState st = Props.state(name, f);
+        if (st == null) return say(c, "No prop called " + name + ".");
+        level.setBlock(at, st, 3);
+        return say(c, "Placed " + name + ".");
+    }
+
     private static int say(CommandContext<CommandSourceStack> c, String msg) {
         c.getSource().sendSuccess(() -> Component.literal(msg), false);
         return 1;
@@ -230,6 +244,11 @@ final class Commands {
                     if (!gs.initialized) return say(c, "No run yet.");
                     return say(c, Balloons.send(level, gs) ? "A supply balloon is on its way down." : "No weapon in weapons.json has a balloonShards price.");
                 }))
+                .then(literal("prop").requires(s -> s.hasPermission(2))
+                        .then(argument("name", StringArgumentType.word()).suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(Props.ALL.keySet(), b))
+                                .then(argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                                        .executes(c -> propCmd(c, "north"))
+                                        .then(argument("facing", StringArgumentType.word()).executes(c -> propCmd(c, StringArgumentType.getString(c, "facing")))))))
                 .then(literal("islands").requires(s -> s.hasPermission(2)).executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);
@@ -350,7 +369,10 @@ final class Commands {
                 .then(literal("grid").executes(c -> {
                     GameState gs = GameState.get(c.getSource().getServer());
                     if (!gs.grid) return say(c, "This run's islands are not on the grid (settings.json islandLayout, read when a run begins).");
-                    java.util.List<String> lines = Grid.map(gs);
+                    java.util.List<String> lines = new java.util.ArrayList<>(Grid.map(gs));
+                    // Where each piece of a zone beyond the gates stands (x z, level): for going to look at one.
+                    for (GameState.Tile t : gs.tiles) if (t.in != null && !t.in.isEmpty()) lines.add("  " + t.in + " " + t.kind + (t.island.isEmpty() ? "" : " " + t.island)
+                            + " at " + (gs.origin.getX() + t.cx * Grid.cell()) + " " + (gs.origin.getZ() + t.cz * Grid.cell()) + " level " + t.level);
                     Nightblock.LOG.info("GRID\n{}", String.join("\n", lines));
                     return say(c, String.join("\n", lines));
                 }))

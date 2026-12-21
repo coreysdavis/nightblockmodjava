@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.65.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.66.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.65.0 game will not join a 0.6.0 one, for example). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.66.0 game will not join a 0.6.0 one, for example). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -994,6 +994,26 @@ Both bosses have their own model, skin and entity (`nightblock:juggernaut`, `nig
 
 `slam` is an ability like the others, so the roster can give it to any monster, and abilities can be combined with a comma
 (the Juggernaut is `"armored,slam"`).
+
+## The Sunken Garden's props (0.66.0)
+
+![The Sunken Garden's one-block props](docs/garden-props.png)
+
+The Sunken Garden now looks like what it is: a garden that drowned and rotted with nobody left to tend it. Fifteen props,
+drawn by `tools/make_garden.py`, stand beside its walks (the one-block ones, in the zone's `clutter`) and on its islands
+(decor word `"garden"`: the Lily Stall, the Mire, Beekeeper's Knoll) and in the Walled Garden behind the Glasshouse.
+
+- **One block:** Wilted Pot, Drowned Trough, Thorn Trellis, Strangled Pillar, Waiting Bench, Overgrown Topiary,
+  Weeping Cherub, Corpse-Light Lamp (a dim, cold light), Drowned Basket, Abandoned Tools, Dead Skep (break it and one
+  cross bee may come out).
+- **Bigger than a block:** the Stagnant Fountain (3 x 3; use an empty bucket on it for a water bucket), the Bramble
+  Arch (3 wide, 2 tall, you can walk under it), the Tide-Marked Wall (3 wide, up to 2 tall) and the Cold Frame (2 x 1).
+  Break any part of one and the whole thing goes.
+
+Like the other props they never drop themselves, and there may be a little something under one, or somebody. Older
+`zones.json` files get the new props and decor word by themselves (config version 21).
+
+![The four big ones](docs/garden-props-big.png)
 
 ## Easier to read in a fight (0.65.0)
 

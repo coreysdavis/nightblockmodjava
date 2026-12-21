@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/tide_wall"}, "facing=east": {"model": "nightblock:block/tide_wall", "y": 90}, "facing=south": {"model": "nightblock:block/tide_wall", "y": 180}, "facing=west": {"model": "nightblock:block/tide_wall", "y": 270}}}

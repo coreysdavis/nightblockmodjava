@@ -433,6 +433,12 @@ final class Defaults {
             "minecraft:fern", "minecraft:fern", "minecraft:fern", "minecraft:fern", "minecraft:grass", "minecraft:grass", "minecraft:grass",
             "minecraft:grass", "minecraft:fern", "minecraft:mossy_cobblestone_wall", "minecraft:grass");
 
+    /** What stands beside the Sunken Garden's walks (0.66.0): its one-block props, the lamp and the trellis twice as often. */
+    static final List<String> GARDEN_CLUTTER = List.of("nightblock:wilted_pot", "nightblock:drowned_trough", "nightblock:thorn_trellis",
+            "nightblock:thorn_trellis", "nightblock:strangled_pillar", "nightblock:waiting_bench", "nightblock:overgrown_topiary",
+            "nightblock:weeping_cherub", "nightblock:corpse_light_lamp", "nightblock:corpse_light_lamp", "nightblock:drowned_basket",
+            "nightblock:abandoned_tools", "nightblock:dead_skep");
+
     /** The zone around the home block (the Old Road, with the Tollkeep), and the Cemetery behind its gates. */
     static List<NbConfig.ZoneDef> zones() {
         List<NbConfig.ZoneDef> l = new ArrayList<>();
@@ -596,13 +602,14 @@ final class Defaults {
         z.lamp = "minecraft:lantern";
         z.clutter.addAll(List.of("minecraft:azalea", "minecraft:flowering_azalea", "minecraft:fern", "minecraft:fern", "minecraft:blue_orchid",
                 "minecraft:allium", "minecraft:moss_carpet", "minecraft:mossy_stone_brick_wall"));
+        z.clutter.addAll(GARDEN_CLUTTER);
         z.ragged = 0.36;
         z.path = "smooth";
         z.wander = 4;
         z.relief = 1;
 
         d = look(island("The Lily Stall", "A stall under a striped awning, knee-deep in flowers.", 1, 22, 1, 4,
-                "minecraft:moss_block", "minecraft:mud", "minecraft:lime_wool", "minecraft:azalea_tree"), "", "rugged", "flowers", "bushes", "pond", "lanterns", "roots");
+                "minecraft:moss_block", "minecraft:mud", "minecraft:lime_wool", "minecraft:azalea_tree"), "", "rugged", "flowers", "bushes", "pond", "lanterns", "roots", "garden");
         d.shop.add(sale("Moss Blocks", "Thirty-two blocks of moss: soft, cheap, good for bridges.", "minecraft:moss_block", 32, 4, 1));
         d.shop.add(sale("Scaffolding", "Sixteen. Climb it, build out from it, knock it all down at once.", "minecraft:scaffolding", 16, 6, 1));
         d.shop.add(sale("Glow Berries", "Twelve. Food, and a light where you plant them.", "minecraft:glow_berries", 12, 4, 1));
@@ -616,7 +623,7 @@ final class Defaults {
         z.rooms.add(d);
 
         d = look(island("The Mire", "A bog with something lying in it. Clear it out for its treasure.", 1, 24, 0, 4,
-                "minecraft:mud", "minecraft:packed_mud", "minecraft:white_wool", ""), "", "crescent", "pond", "bushes", "bones", "roots");
+                "minecraft:mud", "minecraft:packed_mud", "minecraft:white_wool", ""), "", "crescent", "pond", "bushes", "bones", "roots", "garden");
         d.cells = 2;
         d.stall = false;
         for (String id : new String[]{"minecraft:drowned", "minecraft:drowned", "minecraft:drowned", "minecraft:husk"}) d.guards.add(id);
@@ -628,7 +635,7 @@ final class Defaults {
         z.rooms.add(d);
 
         d = look(island("Beekeeper's Knoll", "Bees, flowers, and clay under the moss.", 1, 26, 2, 5,
-                "minecraft:grass_block", "minecraft:clay", "minecraft:yellow_wool", "minecraft:azalea_tree"), "", "tiered", "flowers", "bushes", "hay", "lanterns", "roots");
+                "minecraft:grass_block", "minecraft:clay", "minecraft:yellow_wool", "minecraft:azalea_tree"), "", "tiered", "flowers", "bushes", "hay", "lanterns", "roots", "garden");
         d.stall = false;
         d.animals.add("minecraft:bee");
         d.animals.add("minecraft:bee");
@@ -1014,7 +1021,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 20;
+    static final int CONFIG_VERSION = 21;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 7;

@@ -160,5 +160,21 @@
   "block.nightblock.coldfire_torch": "Coldfire Torch",
   "block.nightblock.coldfire_wall_torch": "Coldfire Torch",
   "block.nightblock.gun_board_post": "Gun Board Post",
-  "item.nightblock.night_knife": "Night Knife"
+  "item.nightblock.night_knife": "Night Knife",
+  "block.nightblock.wilted_pot": "Wilted Pot",
+  "block.nightblock.drowned_trough": "Drowned Trough",
+  "block.nightblock.thorn_trellis": "Thorn Trellis",
+  "block.nightblock.strangled_pillar": "Strangled Pillar",
+  "block.nightblock.waiting_bench": "Waiting Bench",
+  "block.nightblock.overgrown_topiary": "Overgrown Topiary",
+  "block.nightblock.weeping_cherub": "Weeping Cherub",
+  "block.nightblock.corpse_light_lamp": "Corpse-Light Lamp",
+  "block.nightblock.drowned_basket": "Drowned Basket",
+  "block.nightblock.abandoned_tools": "Abandoned Tools",
+  "block.nightblock.dead_skep": "Dead Skep",
+  "block.nightblock.stagnant_fountain": "Stagnant Fountain",
+  "block.nightblock.bramble_arch": "Bramble Arch",
+  "block.nightblock.tide_wall": "Tide-Marked Wall",
+  "block.nightblock.cold_frame": "Cold Frame",
+  "block.nightblock.garden_part": "Garden Ruin"
 }

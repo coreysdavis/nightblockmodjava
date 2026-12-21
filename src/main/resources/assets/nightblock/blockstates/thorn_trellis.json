@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/thorn_trellis"}, "facing=east": {"model": "nightblock:block/thorn_trellis", "y": 90}, "facing=south": {"model": "nightblock:block/thorn_trellis", "y": 180}, "facing=west": {"model": "nightblock:block/thorn_trellis", "y": 270}}}

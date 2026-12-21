@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/stagnant_fountain"}, "facing=east": {"model": "nightblock:block/stagnant_fountain", "y": 90}, "facing=south": {"model": "nightblock:block/stagnant_fountain", "y": 180}, "facing=west": {"model": "nightblock:block/stagnant_fountain", "y": 270}}}

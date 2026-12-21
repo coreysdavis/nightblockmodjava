@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/abandoned_tools"}, "facing=east": {"model": "nightblock:block/abandoned_tools", "y": 90}, "facing=south": {"model": "nightblock:block/abandoned_tools", "y": 180}, "facing=west": {"model": "nightblock:block/abandoned_tools", "y": 270}}}

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/wilted_pot"}, "facing=east": {"model": "nightblock:block/wilted_pot", "y": 90}, "facing=south": {"model": "nightblock:block/wilted_pot", "y": 180}, "facing=west": {"model": "nightblock:block/wilted_pot", "y": 270}}}

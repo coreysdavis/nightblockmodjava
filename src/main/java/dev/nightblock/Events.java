@@ -1,5 +1,7 @@
 package dev.nightblock;
 
+import net.minecraft.core.BlockPos;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -171,6 +173,12 @@ public class Events {
         if (!(e.getPlayer() instanceof ServerPlayer p) || p.isCreative()) return;
         if (e.getState().getBlock() instanceof Props.PropBlock pb && !Props.FURNITURE.contains(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(pb).getPath())) {
             Props.broken(p.serverLevel(), e.getPos(), p);
+            return;
+        }
+        if (e.getState().getBlock() instanceof Props.GardenPart) {
+            // A cell of one of the garden's big props: it is the prop that breaks.
+            BlockPos m = Props.GardenPart.master(e.getPos(), e.getState());
+            if (p.serverLevel().getBlockState(m).getBlock() instanceof Props.BigProp) Props.broken(p.serverLevel(), m, p);
             return;
         }
         GameState.Tile t = Grid.gate(GameState.get(p.server), e.getPos());

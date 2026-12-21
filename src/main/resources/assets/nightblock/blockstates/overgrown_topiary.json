@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/overgrown_topiary"}, "facing=east": {"model": "nightblock:block/overgrown_topiary", "y": 90}, "facing=south": {"model": "nightblock:block/overgrown_topiary", "y": 180}, "facing=west": {"model": "nightblock:block/overgrown_topiary", "y": 270}}}

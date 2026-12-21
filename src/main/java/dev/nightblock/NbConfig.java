@@ -1341,6 +1341,30 @@ public final class NbConfig {
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
             }
+            if (settings.configVersion < 21) {
+                // 0.66.0: the Sunken Garden's props - beside its walks, and (decor "garden") on the islands it came with.
+                boolean changed = false;
+                for (ZoneDef u : zones) {
+                    if (u == null || !"the Sunken Garden".equalsIgnoreCase(u.name)) continue;
+                    if (u.clutter == null) u.clutter = new ArrayList<>();
+                    if (!u.clutter.contains("nightblock:wilted_pot")) {
+                        u.clutter.addAll(Defaults.GARDEN_CLUTTER);
+                        changed = true;
+                    }
+                    for (ZoneDef d : Defaults.zones()) {
+                        if (!d.name.equalsIgnoreCase(u.name) || u.rooms == null) continue;
+                        for (IslandDef dr : d.rooms) for (IslandDef ur : u.rooms) {
+                            if (ur == null || !dr.name.equalsIgnoreCase(ur.name) || dr.decor == null || !dr.decor.contains("garden")) continue;
+                            if (ur.decor == null) ur.decor = new ArrayList<>();
+                            if (!ur.decor.contains("garden")) {
+                                ur.decor.add("garden");
+                                changed = true;
+                            }
+                        }
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
             if (settings.configVersion < 20) {
                 // 0.53.0: runs start with the Night Knife; the free Glock becomes a 5-emerald buy (sidearm).
                 if ("glock".equals(settings.starterWeapon)) settings.starterWeapon = "";

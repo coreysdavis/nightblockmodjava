@@ -453,6 +453,22 @@ final class Grounds {
         }
         chest(-6, 0, loot);
         on(-6, -5, 1, Blocks.BEEHIVE);
+        // What the garden became (0.66.0): its props among the flowers, and one of its big pieces where there is room.
+        for (String name : Props.GARDEN) {
+            if (rng.nextInt(3) == 0) continue;
+            int[] s = spot(7);
+            if (s != null) prop(name, s[0], s[1], 1, rng.nextInt(4));
+        }
+        for (int tries = 0; tries < 12; tries++) {
+            int[] s = spot(6);
+            if (s == null || Math.abs(s[0]) < 4 && Math.abs(s[1]) < 4) continue;
+            int t = top(s[0], s[1]);
+            String big = Props.GARDEN_BIG[1 + rng.nextInt(Props.GARDEN_BIG.length - 1)];   // it has its fountain already
+            if (Props.placeBig(level, at(s[0], s[1], t + 1), big, DIR[(side + rng.nextInt(4)) & 3])) {
+                used[s[0] + HALF][s[1] + HALF] = true;
+                break;
+            }
+        }
         on(5, 6, 1, Blocks.COMPOSTER);
         rim(new Block[]{Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES, Blocks.OAK_LEAVES, Blocks.AZALEA_LEAVES}, 2, 0.85, false);
     }
