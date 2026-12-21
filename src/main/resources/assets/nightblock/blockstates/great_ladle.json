@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/great_ladle"}, "facing=east": {"model": "nightblock:block/great_ladle", "y": 90}, "facing=south": {"model": "nightblock:block/great_ladle", "y": 180}, "facing=west": {"model": "nightblock:block/great_ladle", "y": 270}}}

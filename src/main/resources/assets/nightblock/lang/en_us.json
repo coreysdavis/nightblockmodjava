@@ -176,5 +176,20 @@
   "block.nightblock.bramble_arch": "Bramble Arch",
   "block.nightblock.tide_wall": "Tide-Marked Wall",
   "block.nightblock.cold_frame": "Cold Frame",
-  "block.nightblock.garden_part": "Garden Ruin"
+  "block.nightblock.garden_part": "Garden Ruin",
+  "block.nightblock.spilled_crucible": "Spilled Crucible",
+  "block.nightblock.mould_tray": "Mould Tray",
+  "block.nightblock.struck_anvil": "Anvil Left Mid-Strike",
+  "block.nightblock.stokers_heap": "Stoker's Heap",
+  "block.nightblock.leaking_drum": "Leaking Drum",
+  "block.nightblock.pressure_valve": "Pressure Valve",
+  "block.nightblock.shift_clock": "Shift Clock",
+  "block.nightblock.empty_pegs": "Empty Pegs",
+  "block.nightblock.derailed_cart": "Derailed Ore Cart",
+  "block.nightblock.cage_lamp": "Cage Lamp",
+  "block.nightblock.breathing_bellows": "Breathing Bellows",
+  "block.nightblock.great_ladle": "Great Ladle",
+  "block.nightblock.ember_furnace": "Ember Furnace",
+  "block.nightblock.burst_pipe_run": "Burst Pipe Run",
+  "block.nightblock.shift_lockers": "Shift Lockers"
 }

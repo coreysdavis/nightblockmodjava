@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/shift_clock"}, "facing=east": {"model": "nightblock:block/shift_clock", "y": 90}, "facing=south": {"model": "nightblock:block/shift_clock", "y": 180}, "facing=west": {"model": "nightblock:block/shift_clock", "y": 270}}}

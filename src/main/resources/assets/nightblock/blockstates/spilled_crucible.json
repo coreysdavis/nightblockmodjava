@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/spilled_crucible"}, "facing=east": {"model": "nightblock:block/spilled_crucible", "y": 90}, "facing=south": {"model": "nightblock:block/spilled_crucible", "y": 180}, "facing=west": {"model": "nightblock:block/spilled_crucible", "y": 270}}}

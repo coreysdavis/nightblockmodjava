@@ -439,6 +439,11 @@ final class Defaults {
             "nightblock:weeping_cherub", "nightblock:corpse_light_lamp", "nightblock:corpse_light_lamp", "nightblock:drowned_basket",
             "nightblock:abandoned_tools", "nightblock:dead_skep");
 
+    /** What stands beside the Foundry's walks (0.67.0): its one-block props, the cage lamp twice as often. */
+    static final List<String> FOUNDRY_CLUTTER = List.of("nightblock:spilled_crucible", "nightblock:mould_tray", "nightblock:struck_anvil",
+            "nightblock:stokers_heap", "nightblock:leaking_drum", "nightblock:pressure_valve", "nightblock:shift_clock", "nightblock:empty_pegs",
+            "nightblock:derailed_cart", "nightblock:cage_lamp", "nightblock:cage_lamp", "nightblock:breathing_bellows");
+
     /** The zone around the home block (the Old Road, with the Tollkeep), and the Cemetery behind its gates. */
     static List<NbConfig.ZoneDef> zones() {
         List<NbConfig.ZoneDef> l = new ArrayList<>();
@@ -678,12 +683,13 @@ final class Defaults {
         z.lamp = "minecraft:lantern";
         z.clutter.addAll(List.of("minecraft:chain", "minecraft:chain", "minecraft:cauldron", "minecraft:polished_blackstone_wall",
                 "minecraft:lightning_rod", "minecraft:iron_bars"));
+        z.clutter.addAll(FOUNDRY_CLUTTER);
         z.ragged = 0.16;
         z.path = "dogleg";
         z.wander = 3;
 
         d = look(island("The Tinker's Stall", "Iron, tools and things that keep monsters out.", 1, 22, 1, 4,
-                "minecraft:smooth_basalt", "minecraft:blackstone", "minecraft:orange_wool", ""), "", "round", "barrels", "lanterns", "torches");
+                "minecraft:smooth_basalt", "minecraft:blackstone", "minecraft:orange_wool", ""), "", "round", "barrels", "lanterns", "torches", "foundry");
         d.coreBlock = "minecraft:deepslate";
         d.shop.add(sale("Blackstone Bricks", "Thirty-two bricks, as hard to claw through as anything.", "minecraft:polished_blackstone_bricks", 32, 6, 1));
         d.shop.add(sale("Iron Ingots", "Eight ingots.", "minecraft:iron_ingot", 8, 10, 1));
@@ -698,7 +704,7 @@ final class Defaults {
         z.rooms.add(d);
 
         d = look(island("The Slag Heap", "A heap of clinker with something asleep in the warm. Clear it out for its treasure.", 1, 24, 0, 4,
-                "minecraft:smooth_basalt", "minecraft:blackstone", "minecraft:white_wool", ""), "", "crescent", "ruins", "barrels", "torches", "dripstone");
+                "minecraft:smooth_basalt", "minecraft:blackstone", "minecraft:white_wool", ""), "", "crescent", "ruins", "barrels", "torches", "dripstone", "foundry");
         d.stall = false;
         d.coreBlock = "minecraft:deepslate";
         for (String id : new String[]{"minecraft:husk", "minecraft:husk", "minecraft:husk", "minecraft:vindicator"}) d.guards.add(id);
@@ -710,7 +716,7 @@ final class Defaults {
         z.rooms.add(d);
 
         d = look(island("The Ore Tip", "Where the carts were emptied. There is still ore in it.", 1, 26, 2, 5,
-                "minecraft:coarse_dirt", "minecraft:tuff", "minecraft:gray_wool", ""), "", "long", "barrels", "lanterns", "ruins");
+                "minecraft:coarse_dirt", "minecraft:tuff", "minecraft:gray_wool", ""), "", "long", "barrels", "lanterns", "ruins", "foundry");
         d.cells = 2;
         d.stall = false;
         d.coreBlock = "minecraft:deepslate";
@@ -1021,7 +1027,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 21;
+    static final int CONFIG_VERSION = 22;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 7;

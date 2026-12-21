@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/derailed_cart"}, "facing=east": {"model": "nightblock:block/derailed_cart", "y": 90}, "facing=south": {"model": "nightblock:block/derailed_cart", "y": 180}, "facing=west": {"model": "nightblock:block/derailed_cart", "y": 270}}}

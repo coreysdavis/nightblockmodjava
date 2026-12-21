@@ -509,6 +509,22 @@ final class Grounds {
                 for (int k = 1; k <= hh; k++) on(a, b, k, rng.nextInt(12) == 0 ? Blocks.MAGMA_BLOCK : rng.nextInt(25) == 0 ? Blocks.COAL_BLOCK : pick(SLAG));
             }
         }
+        // What the works left (0.67.0): its props about the yard, and one of its big pieces where there is room.
+        for (String name : Props.FOUNDRY) {
+            if (rng.nextInt(3) == 0) continue;
+            int[] s = spot(7);
+            if (s != null) prop(name, s[0], s[1], 1, rng.nextInt(4));
+        }
+        for (int tries = 0; tries < 12; tries++) {
+            int[] s = spot(6);
+            if (s == null || Math.abs(s[0]) < 3 && Math.abs(s[1]) < 3) continue;
+            int t = top(s[0], s[1]);
+            String big = Props.FOUNDRY_BIG[rng.nextInt(Props.FOUNDRY_BIG.length)];
+            if (Props.placeBig(level, at(s[0], s[1], t + 1), big, DIR[(side + rng.nextInt(4)) & 3])) {
+                used[s[0] + HALF][s[1] + HALF] = true;
+                break;
+            }
+        }
         rim(new Block[]{Blocks.IRON_BARS}, 1, 0.5, false);
     }
 
@@ -532,9 +548,10 @@ final class Grounds {
         if (t != null) deadTree(t[0], t[1]);
         int[] ch = spot(5);
         if (ch != null) chest(ch[0], ch[1], loot);
-        // Litter that goes with a place of the dead - where the zone has graves at all.
+        // Litter that goes with a place of the dead - where the zone has graves at all (its clutter has the Cemetery's
+        // own props; the garden's and the foundry's are props too, but no graves).
         boolean graves = false;
-        for (Block b : clutter) graves |= b instanceof Props.PropBlock;
+        for (Block b : clutter) graves |= b instanceof Props.PropBlock && Props.GRAVEYARD.contains(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(b).getPath());
         for (String name : graves ? new String[]{"obelisk", "ribcage", "skull_pile", "coffin", "briar", "raven_post", "grasping_hand"} : new String[0]) {
             int[] s = spot(6);
             if (s != null) prop(name, s[0], s[1], 1, rng.nextInt(4));

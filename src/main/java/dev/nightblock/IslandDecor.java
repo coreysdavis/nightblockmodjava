@@ -34,7 +34,7 @@ final class IslandDecor {
 
     /** Every word islands.json "decor" understands. */
     static final String[] WORDS = {"flowers", "bushes", "pond", "lanterns", "soul_lanterns", "ruins", "crystals", "hay", "pumpkins",
-            "barrels", "cake", "cobwebs", "bones", "torches", "targets", "carpets", "paint", "roots", "dripstone", "roadside", "garden"};
+            "barrels", "cake", "cobwebs", "bones", "torches", "targets", "carpets", "paint", "roots", "dripstone", "roadside", "garden", "foundry"};
 
     private static final Block[] FLOWERS = {Blocks.POPPY, Blocks.DANDELION, Blocks.CORNFLOWER, Blocks.OXEYE_DAISY, Blocks.ALLIUM,
             Blocks.AZURE_BLUET, Blocks.PINK_TULIP, Blocks.ORANGE_TULIP, Blocks.LILY_OF_THE_VALLEY};
@@ -239,7 +239,8 @@ final class IslandDecor {
                 }
                 case "roots", "dripstone" -> underside(level, c, sh, rng, word.equals("dripstone"));
                 case "roadside" -> roadside(level, c, sh, spots, rng);
-                case "garden" -> garden(level, c, spots, rng, area);
+                case "garden" -> props(level, c, spots, rng, area, Props.GARDEN, Props.GARDEN_BIG);
+                case "foundry" -> props(level, c, spots, rng, area, Props.FOUNDRY, Props.FOUNDRY_BIG);
                 default -> Nightblock.LOG.warn("Nightblock: islands.json decor \"{}\" on {} is not a word I know", word, d.name);
             }
         }
@@ -290,12 +291,12 @@ final class IslandDecor {
     }
 
     /**
-     * The Sunken Garden's props (0.66.0): a few of its one-block ones, and one of its big pieces - a fountain, an arch, a
-     * wall or a cold frame - where one fits, kept away from the middle (the stall, the chest, the Mystery Box's spot).
-     * Best last in an island's decor: anything put down later on one of the big piece's cells would break it.
+     * A zone's props: the Sunken Garden's (0.66.0, "garden") or the Foundry's (0.67.0, "foundry"). A few of its one-block
+     * ones, and one of its big pieces where one fits, kept away from the middle (the stall, the chest, the Mystery Box's
+     * spot). Best last in an island's decor: anything put down later on one of the big piece's cells would break it.
      */
-    private static void garden(ServerLevel level, BlockPos c, List<BlockPos> spots, Random rng, int area) {
-        List<String> names = new ArrayList<>(List.of(Props.GARDEN));
+    private static void props(ServerLevel level, BlockPos c, List<BlockPos> spots, Random rng, int area, String[] small, String[] bigs) {
+        List<String> names = new ArrayList<>(List.of(small));
         Collections.shuffle(names, rng);
         for (int i = 0, n = Math.min(names.size(), 3 + area / 16); i < n; i++) {
             BlockPos at = take(spots);
@@ -303,7 +304,7 @@ final class IslandDecor {
             BlockState st = Props.state(names.get(i), Direction.NORTH);
             if (st != null) put(level, at, Props.dress(st, rng));
         }
-        List<String> big = new ArrayList<>(List.of(Props.GARDEN_BIG));
+        List<String> big = new ArrayList<>(List.of(bigs));
         Collections.shuffle(big, rng);
         int want = area > 140 ? 2 : 1, placed = 0;
         for (int i = 0; i < spots.size() && placed < want; i++) {

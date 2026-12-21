@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.66.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.67.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.66.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.67.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -994,6 +994,34 @@ Both bosses have their own model, skin and entity (`nightblock:juggernaut`, `nig
 
 `slam` is an ability like the others, so the roster can give it to any monster, and abilities can be combined with a comma
 (the Juggernaut is `"armored,slam"`).
+
+## The Foundry's props (0.67.0)
+
+![The Foundry's one-block props, by day and by night](docs/foundry-props.png)
+
+The Foundry now looks like what it is: a works that killed its shift and kept running without them. Scorched, rusted,
+leaking, everything left mid-shift; furnace-orange light, and a sickly green where things leak. Fifteen props, drawn by
+`tools/make_foundry.py`, stand beside its walks (the one-block ones, in the zone's `clutter`), on its islands (decor
+word `"foundry"`: the Tinker's Stall, the Slag Heap, the Ore Tip) and in the Slag Yard behind the Great Furnace.
+
+- **One block:** Spilled Crucible (the pour froze where it fell, still glowing), Mould Tray (one ingot still hot),
+  Anvil Left Mid-Strike, Stoker's Heap (a shovel in the coal, the boots beside it), Leaking Drum (green seeping out),
+  Pressure Valve (it hisses steam now and then), Shift Clock (every card still in the rack), Empty Pegs (aprons and a
+  helmet hung up for the next shift), Derailed Ore Cart, Cage Lamp (a harsh amber light), Breathing Bellows (nobody
+  works them, but now and then they sigh).
+- **Bigger than a block:** the Great Ladle (3 x 2; its slag spill burns like a magma block - sneak across it), the
+  Ember Furnace (2 x 2, never went out: right-click it holding raw iron, copper or gold and you get the ingot), the Burst
+  Pipe Run (3 wide, dripping green) and the Shift Lockers (2 wide, one hanging open). Break any part of one and the
+  whole thing goes.
+
+Like the other props they never drop themselves, and there may be a little something under one, or somebody. Older
+`zones.json` files get the new props and decor word by themselves (config version 22). The wild grounds behind a
+structure only litter graves about in a zone that has the Cemetery's props (the Sunken Garden's wild ground had been
+getting obelisks and coffins since 0.66.0).
+
+![The four big ones, by day and by night](docs/foundry-props-big.png)
+
+![In a run, at dusk: the Slag Heap (a Burst Pipe Run and an Ember Furnace), the Ore Tip, the Tinker's Stall and a gantry](docs/foundry-props-run.png)
 
 ## The Sunken Garden's props (0.66.0)
 

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/mould_tray"}, "facing=east": {"model": "nightblock:block/mould_tray", "y": 90}, "facing=south": {"model": "nightblock:block/mould_tray", "y": 180}, "facing=west": {"model": "nightblock:block/mould_tray", "y": 270}}}

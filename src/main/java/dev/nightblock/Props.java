@@ -59,7 +59,8 @@ final class Props {
     /** The wooden ones (and the cloth ones): they sound like wood. */
     private static final java.util.Set<String> SOFT = java.util.Set.of("briar", "coffin", "raven_post", "signpost", "broken_cart", "cart_wheel",
             "crates", "grain_sacks", "hitching_post", "toll_barrier", "inn_sign", "travelers_pack", "broken_fence", "weapon_rack",
-            "thorn_trellis", "overgrown_topiary", "drowned_basket", "abandoned_tools", "dead_skep", "bramble_arch", "cold_frame");
+            "thorn_trellis", "overgrown_topiary", "drowned_basket", "abandoned_tools", "dead_skep", "bramble_arch", "cold_frame",
+            "empty_pegs", "breathing_bellows");
     /** Furniture players make from coffin boards (0.47.0): it is theirs, so breaking it gives it back, nothing else. */
     static final java.util.Set<String> FURNITURE = java.util.Set.of("board_chair", "board_table", "board_bench");
     /** The Old Road's props (0.27.0), for the home islands' "roadside" decoration. */
@@ -71,11 +72,20 @@ final class Props {
     static final String[] GARDEN = {"wilted_pot", "drowned_trough", "thorn_trellis", "strangled_pillar", "waiting_bench", "overgrown_topiary",
             "weeping_cherub", "corpse_light_lamp", "drowned_basket", "abandoned_tools", "dead_skep"};
     static final String[] GARDEN_BIG = {"stagnant_fountain", "bramble_arch", "tide_wall", "cold_frame"};
+    /** The Foundry's props (0.67.0, FoundryList): the one-block ones, and the ones bigger than a block. */
+    static final String[] FOUNDRY = {"spilled_crucible", "mould_tray", "struck_anvil", "stokers_heap", "leaking_drum", "pressure_valve",
+            "shift_clock", "empty_pegs", "derailed_cart", "cage_lamp", "breathing_bellows"};
+    static final String[] FOUNDRY_BIG = {"great_ladle", "ember_furnace", "burst_pipe_run", "shift_lockers"};
+    /** The Cemetery's own props: a zone whose clutter has any of these has graves (Grounds' wild cell litters them about). */
+    static final java.util.Set<String> GRAVEYARD = java.util.Set.of("headstone_round", "headstone_cross", "headstone_broken", "headstone_leaning",
+            "obelisk", "ring_cross", "sarcophagus", "coffin", "urn", "mourner_statue", "gargoyle", "skull_pile", "ribcage", "grave_lantern",
+            "votive_candles", "briar", "grasping_hand", "raven_post", "iron_railing");
     static RegistryObject<Block> PART;
 
     static void register() {
         List<Object[]> rows = new ArrayList<>(List.of(PropList.ALL));
         rows.addAll(List.of(GardenList.SMALL));
+        rows.addAll(List.of(FoundryList.SMALL));
         for (Object[] row : rows) {
             String name = (String) row[0];
             int light = (Integer) row[1];
@@ -91,7 +101,9 @@ final class Props {
             ModContent.ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
             ALL.put(name, b);
         }
-        for (Object[] row : GardenList.BIG) {
+        List<Object[]> bigRows = new ArrayList<>(List.of(GardenList.BIG));
+        bigRows.addAll(List.of(FoundryList.BIG));
+        for (Object[] row : bigRows) {
             String name = (String) row[0];
             int light = (Integer) row[1];
             int[][] cells = (int[][]) row[2];
@@ -164,9 +176,14 @@ final class Props {
         public VoxelShape getShape(BlockState st, BlockGetter level, BlockPos pos, CollisionContext ctx) {
             return shapes[st.getValue(FACING).get2DDataValue()];
         }
+
+        @Override
+        public void animateTick(BlockState st, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.util.RandomSource rng) {
+            Foundry.tick(this, st, level, pos, rng);
+        }
     }
 
-    private static Block block(String name) {
+    static Block block(String name) {
         RegistryObject<Block> b = ALL.get(name);
         return b == null ? null : b.get();
     }
@@ -274,6 +291,12 @@ final class Props {
         }
 
         @Override
+        public void stepOn(net.minecraft.world.level.Level level, BlockPos pos, BlockState st, Entity e) {
+            if (this == block("great_ladle")) Foundry.burn(level, pos, e);
+            super.stepOn(level, pos, st, e);
+        }
+
+        @Override
         @SuppressWarnings("deprecation")
         public void onRemove(BlockState st, net.minecraft.world.level.Level level, BlockPos pos, BlockState now, boolean moved) {
             if (!now.is(this) && !level.isClientSide) {
@@ -291,6 +314,7 @@ final class Props {
         @SuppressWarnings("deprecation")
         public net.minecraft.world.InteractionResult use(BlockState st, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player,
                                                          net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+            if (this == block("ember_furnace")) return Foundry.smelt(level, pos, player, hand);
             // The fountain's water is foul, but it is water: an empty bucket comes away full.
             if (this != block("stagnant_fountain")) return net.minecraft.world.InteractionResult.PASS;
             ItemStack held = player.getItemInHand(hand);
@@ -370,6 +394,12 @@ final class Props {
             BlockState ms = level.getBlockState(m);
             if (ms.getBlock() instanceof BigProp) return ms.use(level, player, hand, hit.withPosition(m));
             return net.minecraft.world.InteractionResult.PASS;
+        }
+
+        @Override
+        public void stepOn(net.minecraft.world.level.Level level, BlockPos pos, BlockState st, Entity e) {
+            if (level.getBlockState(master(pos, st)).getBlock() == block("great_ladle")) Foundry.burn(level, pos, e);
+            super.stepOn(level, pos, st, e);
         }
 
         @Override

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/stokers_heap"}, "facing=east": {"model": "nightblock:block/stokers_heap", "y": 90}, "facing=south": {"model": "nightblock:block/stokers_heap", "y": 180}, "facing=west": {"model": "nightblock:block/stokers_heap", "y": 270}}}

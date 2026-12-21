@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/breathing_bellows"}, "facing=east": {"model": "nightblock:block/breathing_bellows", "y": 90}, "facing=south": {"model": "nightblock:block/breathing_bellows", "y": 180}, "facing=west": {"model": "nightblock:block/breathing_bellows", "y": 270}}}

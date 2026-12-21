@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/burst_pipe_run"}, "facing=east": {"model": "nightblock:block/burst_pipe_run", "y": 90}, "facing=south": {"model": "nightblock:block/burst_pipe_run", "y": 180}, "facing=west": {"model": "nightblock:block/burst_pipe_run", "y": 270}}}

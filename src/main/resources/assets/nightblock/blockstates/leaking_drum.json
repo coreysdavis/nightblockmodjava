@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/leaking_drum"}, "facing=east": {"model": "nightblock:block/leaking_drum", "y": 90}, "facing=south": {"model": "nightblock:block/leaking_drum", "y": 180}, "facing=west": {"model": "nightblock:block/leaking_drum", "y": 270}}}

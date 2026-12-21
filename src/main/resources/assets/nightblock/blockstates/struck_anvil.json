@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/struck_anvil"}, "facing=east": {"model": "nightblock:block/struck_anvil", "y": 90}, "facing=south": {"model": "nightblock:block/struck_anvil", "y": 180}, "facing=west": {"model": "nightblock:block/struck_anvil", "y": 270}}}
