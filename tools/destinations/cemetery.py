@@ -13,7 +13,7 @@ def headstones(m, cells, names=("headstone_round", "headstone_cross", "headstone
         m.mark("prop", x, z, name=names[i % len(names)], facing=f)
 
 
-def sextons_lodge():
+def sextons_lodge(name="sextons_lodge"):
     """The Sexton's Lodge: where the gravedigger lived, at the edge of the new burial field, two cells long. The road
     comes in from the west through a lychgate in the old cemetery wall, past the grave bell and the crow tree, and runs
     on east; a path goes north between the grave rows. The sexton still sells to the living from the back of his lodge,
@@ -116,8 +116,14 @@ def sextons_lodge():
     m.mark("ambush", 14, 18)
     m.mark("ambush", 28, 17)
     m.mark("ambush", 47, 17)
-    m.save("sextons_lodge", {"cell": 28, "gap": 8})
+    m.save(name, {"cell": 28, "gap": 8})
 
+
+def gravediggers_cottage():
+    """The Gravedigger's Cottage: the Sexton's Lodge's layout under its own map name, so its workshop builds (the burnt-out
+    alternate, gravediggers_cottage~burnt.nbt) belong to it alone and never to the stone lodge. Defaults gives it
+    coffinwood walls through its palette."""
+    sextons_lodge("gravediggers_cottage")
 
 def tomb_walk():
     """The Tomb Walk: an avenue of family vaults, two cells long, north to south, with a raised green halfway where an
@@ -293,4 +299,4 @@ def chapel_of_rest():
     m.save("chapel_of_rest", {"cell": 28, "gap": 8})
 
 
-MAPS = [sextons_lodge, tomb_walk, chapel_of_rest]
+MAPS = [sextons_lodge, gravediggers_cottage, tomb_walk, chapel_of_rest]

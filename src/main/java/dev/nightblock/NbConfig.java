@@ -1189,6 +1189,16 @@ public final class NbConfig {
                 }
             }
         }
+        // 0.85.0: the Gravedigger's Cottage has its own map (for its burnt-out alternate); copies from 0.76.0-0.84.0 still
+        // name the Sexton's Lodge's, which is drawn the same. Only that exact old pairing is moved.
+        for (ZoneDef u : zones) {
+            if (u == null || u.destinations == null) continue;
+            for (DestinationDef dd : u.destinations)
+                if (dd != null && "The Gravedigger's Cottage".equals(dd.name) && "sextons_lodge".equals(dd.map)) {
+                    dd.map = "gravediggers_cottage";
+                    zonesChanged = true;
+                }
+        }
         if (zonesChanged) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
         if (offeredNew) write("settings.json", Settings.class, settings);
         Destinations.unpack(maps);

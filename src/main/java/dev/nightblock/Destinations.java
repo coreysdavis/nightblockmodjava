@@ -653,8 +653,12 @@ public final class Destinations {
 
     private static String rollAlternate(TMap m, DestinationDef d, Random rng) {
         List<String> alts = alternates(m);
-        if (alts.isEmpty() || rng.nextDouble() >= d.altOdds) return "";
-        return alts.get(rng.nextInt(alts.size()));
+        if (alts.isEmpty()) return "";
+        // 0.85.0: through SplittableRandom, which mixes its seed: Grid seeds java.util.Random from the run and the tile
+        // count, and the first draws of such near seeds are alike (7 arrivals of 8 in a row came burnt in a test).
+        java.util.SplittableRandom mix = new java.util.SplittableRandom(rng.nextLong());
+        if (mix.nextDouble() >= d.altOdds) return "";
+        return alts.get(mix.nextInt(alts.size()));
     }
 
     /** The map's build saved in the destination workshop, or null (none, unreadable, or not the map's size any more). */

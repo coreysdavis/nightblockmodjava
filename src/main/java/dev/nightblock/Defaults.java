@@ -323,14 +323,16 @@ final class Defaults {
     }
 
     /**
-     * The Gravedigger's Cottage: the Sexton's Lodge drawn again in timber (the same map, sextons_lodge.tmj; only the
-     * lodge is drawn as wall, so the palette turns just it to coffinwood, 0.82.0), with its own keeper, goods and guns.
+     * The Gravedigger's Cottage: the Sexton's Lodge drawn again in timber (the same layout; its own copy of the map,
+     * gravediggers_cottage.tmj, since 0.85.0; only the lodge is drawn as wall, so the palette turns just it to coffinwood,
+     * 0.82.0), with its own keeper, goods and guns. About a third of the time it arrives burnt out
+     * (gravediggers_cottage~burnt.nbt, 0.85.0).
      */
     static NbConfig.DestinationDef gravediggersCottage() {
         NbConfig.DestinationDef d = new NbConfig.DestinationDef();
         d.name = "The Gravedigger's Cottage";
         d.desc = "A timber cottage by a burial field, through the lychgate past the bell. The gravedigger sells from inside, among the coffin boards.";
-        d.map = "sextons_lodge";
+        d.map = "gravediggers_cottage"; // its own copy of the lodge's map since 0.85.0, for its burnt-out alternate
         d.afterNight = 4;
         d.palette.put("wall", "nightblock:coffinwood_planks");
         NbConfig.IslandDef s = new NbConfig.IslandDef();

@@ -166,6 +166,8 @@ final class Workshop {
         Block b = st.getBlock();
         if (b instanceof Props.PropBlock || b instanceof Props.Part) return false; // the big props' other blocks too
         if (Charred.is(b)) return false; // 0.81.0: charred wood is building stuff, kept in saved builds
+        if (b == ModContent.COFFINWOOD_PLANKS.get() || b == ModContent.COFFINWOOD_LOG.get() || b == ModContent.COFFINWOOD_SLAB.get()
+                || b == ModContent.COFFINWOOD_STAIRS.get()) return false; // 0.85.0: and so is coffinwood
         if (st.is(Blocks.BARRIER)) return true;     // a booth's unseen walls
         var id = ForgeRegistries.BLOCKS.getKey(b);
         return id != null && id.getNamespace().equals(Nightblock.MODID);
