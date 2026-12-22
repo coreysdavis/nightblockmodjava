@@ -246,6 +246,55 @@ final class Defaults {
         return d;
     }
 
+    /** 0.74.0: the Old Road's second destination, a camp in a hollow of rock (destinations/drovers_camp.tmj). */
+    static NbConfig.DestinationDef droversCamp() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Drovers' Camp";
+        d.desc = "Two wagons under a crag where the cattle drovers stopped and never went on. A peddler keeps a stall between them.";
+        d.map = "drovers_camp";
+        d.afterNight = 5;
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:leatherworker";
+        s.awningBlock = "minecraft:green_wool";
+        s.shop.add(sale("Cooked Mutton", "Five chops off the drovers' fire.", "minecraft:cooked_mutton", 5, 3, 1));
+        s.shop.add(sale("Leather Tunic", "Thick drover's leather.", "minecraft:leather_chestplate", 1, 5, 1));
+        s.shop.add(sale("Arrows", "Thirty-two arrows, fletched by the fire.", "minecraft:arrow", 32, 6, 1));
+        s.shop.add(sale("Hay Bales", "Eight bales to pile up and hide behind.", "minecraft:hay_block", 8, 4, 1));
+        s.shop.add(sale("Campfire", "A fire of your own, for light and a hot meal.", "minecraft:campfire", 1, 4, 1));
+        s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
+        d.stall = s;
+        d.vending.addAll(List.of("nightblock:perk_swift", "nightblock:perk_scavenger", "nightblock:perk_second_wind"));
+        d.guns.addAll(List.of("m1911", "sks", "uzi"));
+        d.chestLoot.add(loot("minecraft:emerald", 8, 14, 1));
+        return d;
+    }
+
+    /** 0.74.0: the Old Road's tavern, the merchant behind its bar (destinations/crooked_lantern.tmj). */
+    static NbConfig.DestinationDef crookedLantern() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Crooked Lantern";
+        d.desc = "A tavern with its barn and beer garden, its sign still swinging. The merchant keeps the bar now.";
+        d.map = "crooked_lantern";
+        d.afterNight = 7;
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:butcher";
+        s.awningBlock = "minecraft:red_wool";
+        s.shop.add(sale("Stew", "Three bowls of the house stew.", "minecraft:rabbit_stew", 3, 4, 1));
+        s.shop.add(sale("Pies", "Four pies from the kitchen.", "minecraft:pumpkin_pie", 4, 4, 1));
+        s.shop.add(sale("Barrels", "Four barrels to stack in a doorway.", "minecraft:barrel", 4, 5, 1));
+        s.shop.add(sale("Oak Doors", "Two good doors, for a place worth keeping.", "minecraft:oak_door", 2, 4, 1));
+        s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
+        s.shop.add(potion("Strength Potion", "The landlord's own brew. Hit harder for a while.", "minecraft:potion", "minecraft:strength", 14));
+        s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
+        d.stall = s;
+        d.vending.addAll(List.of("nightblock:perk_vigor", "nightblock:perk_ironskin", "nightblock:perk_deadeye"));
+        d.guns.addAll(List.of("m870", "mp5", "sks"));
+        d.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
+        d.chestLoot.add(loot("minecraft:bread", 3, 5, 1));
+        d.chestLoot.add(loot("minecraft:golden_carrot", 2, 4, 1));
+        return d;
+    }
+
     static NbConfig.ShopEntry bookshelves() {
         return sale("Bookshelves", "Four old bookshelves, for an enchanting table.", "minecraft:bookshelf", 4, 10, 1);
     }
@@ -545,6 +594,8 @@ final class Defaults {
         st.groundsLoot.add(loot("minecraft:candle", 2, 4, 1));
         z.second = st;
         z.destinations.add(waystation());
+        z.destinations.add(droversCamp());
+        z.destinations.add(crookedLantern());
         l.add(z);
 
         z = new NbConfig.ZoneDef();
