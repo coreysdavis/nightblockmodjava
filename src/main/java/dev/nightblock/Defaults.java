@@ -377,6 +377,37 @@ final class Defaults {
         return d;
     }
 
+    /**
+     * The Vigil Chapel: the Chapel of Rest drawn again in timber (the same map, chapel_of_rest.tmj; only the chapel is
+     * drawn as wall, its pews as low wall), where mourners sat up with the dead. Its own keeper, goods and guns.
+     */
+    static NbConfig.DestinationDef vigilChapel() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Vigil Chapel";
+        d.desc = "A wooden chapel where mourners sat up with the dead through the night. The vigil keeper still sits by the altar.";
+        d.map = "chapel_of_rest";
+        d.afterNight = 6;
+        d.palette.put("wall", "minecraft:dark_oak_planks");
+        d.palette.put("floor", "minecraft:spruce_planks");
+        d.palette.put("lowwall", "minecraft:dark_oak_slab[type=bottom]");
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:cleric";
+        s.awningBlock = "minecraft:blue_wool";
+        s.shop.add(sale("Candles", "Eight candles for the long night.", "minecraft:candle", 8, 3, 1));
+        s.shop.add(sale("Lanterns", "Four lanterns, for sitting up late.", "minecraft:lantern", 4, 4, 1));
+        s.shop.add(potion("Holy Water", "Throw it: it heals the living, and the risen hate it.", "minecraft:splash_potion", "minecraft:strong_healing", 10));
+        s.shop.add(potion("Night Vision", "See in the dark for a while.", "minecraft:potion", "minecraft:long_night_vision", 8));
+        s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
+        s.shop.add(sale("Totem of Undying", "Hold it in your other hand: it saves you once.", "minecraft:totem_of_undying", 1, 60, 1));
+        d.stall = s;
+        d.vending.addAll(List.of("nightblock:perk_vigor", "nightblock:perk_ironskin", "nightblock:perk_swift"));
+        d.guns.addAll(List.of("m4a1", "vector"));
+        d.chestLoot.add(loot("minecraft:emerald", 16, 22, 1));
+        d.chestLoot.add(loot("minecraft:candle", 4, 6, 1));
+        d.chestLoot.add(loot("minecraft:golden_apple", 1, 2, 1));
+        return d;
+    }
+
     /** The Tomb Walk: an avenue of family vaults; a candle-keeper sells from one whose gate was left open. */
     static NbConfig.DestinationDef tombWalk() {
         NbConfig.DestinationDef d = new NbConfig.DestinationDef();
@@ -969,6 +1000,7 @@ final class Defaults {
         z.destinations.add(chapelOfRest());
         z.destinations.add(gravediggersCottage());
         z.destinations.add(tombWalk());
+        z.destinations.add(vigilChapel());
         l.add(z);
 
         // ------------------------------------------------------------ the Sunken Garden
