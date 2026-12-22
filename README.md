@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.78.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.79.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.78.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.79.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.78.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.79.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.78.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.79.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1036,6 +1036,11 @@ The first one is **The Waystation** on the Old Road (from night 3): a coaching i
 * **The Kitchen Garden** (from night 1, 0.78.0: one cell, three ways in): a walled vegetable garden with cold frames, a dead willow and flooded beds behind a hedge; the merchant works from the potting shed against the north wall, looking down the middle walk.
 * **The Willow Mere** (from night 3, 0.78.0: two cells, three ways in): a drowned lake with a causeway to an island and its fallen gazebo, stepping stones to the far shore; the merchant sells from the quay inside the boathouse, looking out over the water.
 * **The Drowned Parterre** (from night 6, 0.78.0: four cells, four ways in): a formal garden of hedged walks round a drowned angel, with a little maze (the chest is in it), a flooded rose garden, a marsh under a willow and a gazebo in a ring of topiary; the merchant keeps the orangery on the terrace, looking out of its door down the walk to the angel.
+
+**The Foundry** (nights counted from when its gate opens)
+* **The Shift Canteen** (from night 1, 0.79.0: one cell, two ways in): a brick canteen with a clock-in yard of lockers and a raised coal bank; the cook sells through the serving hatch from the kitchen into the mess.
+* **The Casting Hall** (from night 3, 0.79.0: two cells, three ways in): the roofless pouring shed, with a catwalk along its north wall, the crane hook over the rail bed, the great ladle by the quench tank and the ember furnace on its pouring stage; the merchant works the window of the tool crib, an iron cage in the corner.
+* **The Goods Yard** (from night 5, 0.79.0: two cells, three ways in): two railway tracks, the yard road and a railed timber loading platform two blocks up; the foreman sells from his office window on the platform, looking out over the tracks.
 
 ### Drawing a destination
 

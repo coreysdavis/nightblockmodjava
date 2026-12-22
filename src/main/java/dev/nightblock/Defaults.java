@@ -731,6 +731,90 @@ final class Defaults {
             "nightblock:derailed_cart", "nightblock:smokestack_stump", "nightblock:crane_hook", "nightblock:crane_hook", "nightblock:half_buried_gear",
             "nightblock:half_buried_gear", "nightblock:burst_pipe_run", "nightblock:shift_lockers");
 
+    /** 0.79.0: the Foundry's destinations (destinations/shift_canteen.tmj): the cook sells through the canteen's serving hatch. */
+    static NbConfig.DestinationDef shiftCanteen() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Shift Canteen";
+        d.desc = "Where the shifts clocked in and ate. The clock stopped long ago, but there is a cook at the serving hatch.";
+        d.map = "shift_canteen";
+        d.afterNight = 1;
+        d.palette.put("wall", "minecraft:bricks");
+        d.palette.put("floor", "minecraft:dark_oak_planks");
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:farmer";
+        s.awningBlock = "minecraft:red_wool";
+        s.shop.add(sale("Stew", "Four bowls, hot.", "minecraft:mushroom_stew", 4, 4, 1));
+        s.shop.add(sale("Baked Potatoes", "Twelve, wrapped in a cloth.", "minecraft:baked_potato", 12, 4, 1));
+        s.shop.add(sale("Cooked Beef", "Eight steaks.", "minecraft:cooked_beef", 8, 6, 1));
+        s.shop.add(sale("Golden Carrots", "Eight. Good for the eyes at night.", "minecraft:golden_carrot", 8, 10, 1));
+        s.shop.add(sale("Cake", "A whole cake. Put it down and share it.", "minecraft:cake", 1, 6, 1));
+        s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
+        s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
+        d.stall = s;
+        d.vending.addAll(List.of("nightblock:perk_vigor", "nightblock:perk_swift", "nightblock:perk_second_wind"));
+        d.guns.addAll(List.of("mp5", "uzi"));
+        d.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
+        d.chestLoot.add(loot("minecraft:coal", 8, 12, 1));
+        d.chestLoot.add(loot("minecraft:bread", 4, 6, 1));
+        return d;
+    }
+
+    /** 0.79.0: destinations/casting_hall.tmj. The merchant works the tool crib's window, an iron cage in the shed's corner. */
+    static NbConfig.DestinationDef castingHall() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Casting Hall";
+        d.desc = "The long shed where the iron was poured. The roof is gone and the ladle lies tipped, but someone is minding the tool crib.";
+        d.map = "casting_hall";
+        d.afterNight = 3;
+        d.palette.put("floor", "minecraft:polished_deepslate");
+        d.palette.put("fence", "minecraft:iron_bars");
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:toolsmith";
+        s.awningBlock = "minecraft:gray_wool";
+        s.shop.add(sale("Iron Pickaxe", "From the crib, sharpened.", "minecraft:iron_pickaxe", 1, 12, 1));
+        s.shop.add(sale("Iron Axe", "From the crib, sharpened.", "minecraft:iron_axe", 1, 12, 1));
+        s.shop.add(sale("Iron Bars", "Sixteen bars. You can shoot through them.", "minecraft:iron_bars", 16, 8, 1));
+        s.shop.add(sale("Chains", "Eight lengths of chain.", "minecraft:chain", 8, 4, 1));
+        s.shop.add(sale("Anvil", "For mending what the night breaks.", "minecraft:anvil", 1, 18, 1));
+        s.shop.add(sale("Iron Ingots", "Eight ingots.", "minecraft:iron_ingot", 8, 10, 1));
+        s.shop.add(sale("Shield", "Hold it up and most things bounce off.", "minecraft:shield", 1, 12, 1));
+        s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
+        d.stall = s;
+        d.vending.addAll(List.of("nightblock:perk_ironskin", "nightblock:perk_second_wind", "nightblock:perk_scavenger"));
+        d.guns.addAll(List.of("m870", "sks"));
+        d.chestLoot.add(loot("minecraft:emerald", 16, 24, 1));
+        d.chestLoot.add(loot("minecraft:iron_ingot", 6, 10, 1));
+        d.chestLoot.add(loot("minecraft:diamond", 1, 2, 1));
+        return d;
+    }
+
+    /** 0.79.0: destinations/goods_yard.tmj. The foreman sells from his office window, up on the loading platform. */
+    static NbConfig.DestinationDef goodsYard() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Goods Yard";
+        d.desc = "Where the iron went out by rail. A cart lies off the tracks, and a light is on in the foreman's office.";
+        d.map = "goods_yard";
+        d.afterNight = 5;
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:mason";
+        s.awningBlock = "minecraft:yellow_wool";
+        s.shop.add(sale("Rails", "Thirty-two rails, off the old line.", "minecraft:rail", 32, 6, 1));
+        s.shop.add(sale("Minecart", "Put it on the rails and ride.", "minecraft:minecart", 1, 6, 1));
+        s.shop.add(sale("Scaffolding", "Thirty-two. Climb up, build out.", "minecraft:scaffolding", 32, 8, 1));
+        s.shop.add(sale("Ladders", "Sixteen ladders.", "minecraft:ladder", 16, 4, 1));
+        s.shop.add(sale("Crossbow", "Slow to load, hits hard.", "minecraft:crossbow", 1, 15, 1));
+        s.shop.add(sale("Arrows", "Thirty-two arrows.", "minecraft:arrow", 32, 8, 1));
+        s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
+        s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
+        d.stall = s;
+        d.vending.addAll(List.of("nightblock:perk_deadeye", "nightblock:perk_ironskin", "nightblock:perk_swift"));
+        d.guns.addAll(List.of("ak47", "m4a1"));
+        d.chestLoot.add(loot("minecraft:emerald", 18, 26, 1));
+        d.chestLoot.add(loot("minecraft:iron_block", 1, 2, 1));
+        d.chestLoot.add(loot("minecraft:golden_apple", 1, 1, 1));
+        return d;
+    }
+
     /** The zone around the home block (the Old Road, with the Tollkeep), and the Cemetery behind its gates. */
     static List<NbConfig.ZoneDef> zones() {
         List<NbConfig.ZoneDef> l = new ArrayList<>();
@@ -1042,6 +1126,9 @@ final class Defaults {
         st.groundsLoot.add(loot("minecraft:raw_iron", 6, 10, 1));
         st.groundsLoot.add(loot("minecraft:coal", 8, 12, 1));
         z.structure = st;
+        z.destinations.add(shiftCanteen());
+        z.destinations.add(castingHall());
+        z.destinations.add(goodsYard());
         l.add(z);
         for (NbConfig.ZoneDef zz : l) amulets(zz.rooms);
         gunsmith(new ArrayList<>(), l);
