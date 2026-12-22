@@ -404,6 +404,86 @@ final class Defaults {
         return d;
     }
 
+    /** The Kitchen Garden (0.78.0): a walled vegetable garden; the merchant works from the potting shed against the north wall. */
+    static NbConfig.DestinationDef kitchenGarden() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Kitchen Garden";
+        d.desc = "A walled vegetable garden, its lower beds drowned, the old potting shed still standing against the north wall.";
+        d.map = "kitchen_garden";
+        d.afterNight = 1;
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:farmer";
+        s.awningBlock = "minecraft:green_wool";
+        s.shop.add(sale("Baked Potatoes", "Eight, out of the shed's stove.", "minecraft:baked_potato", 8, 3, 1));
+        s.shop.add(sale("Pumpkin Pie", "Four slices of last year's pumpkins.", "minecraft:pumpkin_pie", 4, 4, 1));
+        s.shop.add(sale("Bone Meal", "Sixteen handfuls, to make things grow.", "minecraft:bone_meal", 16, 4, 1));
+        s.shop.add(sale("Hay Bales", "Eight bales. Land on one and the fall hurts less.", "minecraft:hay_block", 8, 5, 1));
+        s.shop.add(sale("Garden Fences", "Sixteen fences, for keeping things out of the beds.", "minecraft:oak_fence", 16, 5, 1));
+        s.shop.add(sale("Golden Carrots", "Six. Good food, and good for seeing in the dark.", "minecraft:golden_carrot", 6, 12, 1));
+        s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
+        d.stall = s;
+        d.vending.addAll(List.of("nightblock:perk_vigor", "nightblock:perk_scavenger", "nightblock:perk_second_wind"));
+        d.guns.addAll(List.of("m1911", "db_short"));
+        d.chestLoot.add(loot("minecraft:emerald", 8, 14, 1));
+        d.chestLoot.add(loot("minecraft:carrot", 4, 8, 1));
+        d.chestLoot.add(loot("minecraft:honey_bottle", 1, 3, 1));
+        return d;
+    }
+
+    /** The Willow Mere (0.78.0): a drowned ornamental lake; the merchant hires out of the boathouse on the north shore. */
+    static NbConfig.DestinationDef willowMere() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Willow Mere";
+        d.desc = "The garden's lake, risen over its lawns, with a fallen gazebo on its island and a boathouse on the north shore.";
+        d.map = "willow_mere";
+        d.afterNight = 3;
+        d.palette.put("floor", "minecraft:dark_oak_planks");
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:fisherman";
+        s.awningBlock = "minecraft:cyan_wool";
+        s.shop.add(sale("Cooked Cod", "Six, caught in the mere. Best not to ask what else is in it.", "minecraft:cooked_cod", 6, 3, 1));
+        s.shop.add(sale("Oak Boat", "The last one. Faster than wading.", "minecraft:oak_boat", 1, 4, 1));
+        s.shop.add(sale("Lily Pads", "Twelve. Put them on water and walk across.", "minecraft:lily_pad", 12, 3, 1));
+        s.shop.add(sale("Fishing Rod", "", "minecraft:fishing_rod", 1, 5, 1));
+        s.shop.add(sale("Lanterns", "Four lanterns for the jetty.", "minecraft:lantern", 4, 4, 1));
+        s.shop.add(potion("Water Breathing", "For a long look under the water.", "minecraft:potion", "minecraft:long_water_breathing", 8));
+        s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
+        d.stall = s;
+        d.vending.addAll(List.of("nightblock:perk_swift", "nightblock:perk_deadeye", "nightblock:perk_vigor"));
+        d.guns.addAll(List.of("m870", "sks"));
+        d.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
+        d.chestLoot.add(loot("minecraft:nautilus_shell", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:cooked_salmon", 3, 5, 1));
+        return d;
+    }
+
+    /** The Drowned Parterre (0.78.0): the great formal garden round a drowned angel; the merchant keeps the orangery on its terrace. */
+    static NbConfig.DestinationDef drownedParterre() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Drowned Parterre";
+        d.desc = "The great garden of a house that is gone: hedged walks, a little maze, an angel up to her knees in her pool, and the orangery above it all.";
+        d.map = "drowned_parterre";
+        d.afterNight = 6;
+        d.palette.put("hedge", "minecraft:azalea_leaves[persistent=true]");
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:cleric";
+        s.awningBlock = "minecraft:orange_wool";
+        s.shop.add(sale("Glow Berries", "Twelve. Food, and a light where you plant them.", "minecraft:glow_berries", 12, 4, 1));
+        s.shop.add(sale("Honey Bottles", "Four, from the orangery's bees.", "minecraft:honey_bottle", 4, 6, 1));
+        s.shop.add(potion("Regeneration Potion", "Heals you slowly for a while.", "minecraft:potion", "minecraft:regeneration", 12));
+        s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
+        s.shop.add(potion("Strength Potion", "Hit harder for a while.", "minecraft:potion", "minecraft:strength", 16));
+        s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
+        s.shop.add(sale("Enchanted Golden Apple", "The best thing there is to eat.", "minecraft:enchanted_golden_apple", 1, 80, 1));
+        d.stall = s;
+        d.vending.addAll(List.of("nightblock:perk_ironskin", "nightblock:perk_second_wind", "nightblock:perk_deadeye"));
+        d.guns.addAll(List.of("mp5", "m16a1"));
+        d.chestLoot.add(loot("minecraft:emerald", 18, 26, 1));
+        d.chestLoot.add(loot("minecraft:diamond", 1, 2, 1));
+        d.chestLoot.add(loot("minecraft:golden_carrot", 4, 6, 1));
+        return d;
+    }
+
     static NbConfig.ShopEntry bookshelves() {
         return sale("Bookshelves", "Four old bookshelves, for an enchanting table.", "minecraft:bookshelf", 4, 10, 1);
     }
@@ -881,6 +961,9 @@ final class Defaults {
         st.groundsLoot.add(loot("minecraft:bone_meal", 8, 12, 1));
         st.groundsLoot.add(loot("minecraft:glow_berries", 6, 10, 1));
         z.structure = st;
+        z.destinations.add(kitchenGarden());
+        z.destinations.add(willowMere());
+        z.destinations.add(drownedParterre());
         l.add(z);
 
         // ------------------------------------------------------------ the Foundry
