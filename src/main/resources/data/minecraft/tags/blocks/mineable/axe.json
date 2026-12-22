@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "nightblock:coffin_board",
+    "nightblock:coffinwood_planks",
+    "nightblock:coffinwood_log",
+    "nightblock:coffinwood_slab",
+    "nightblock:coffinwood_stairs",
     "nightblock:board_chair",
     "nightblock:board_table",
     "nightblock:board_bench",

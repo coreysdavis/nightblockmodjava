@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "building", "group": "wooden_stairs", "pattern": ["#  ", "## ", "###"], "key": {"#": {"item": "nightblock:coffinwood_planks"}}, "result": {"item": "nightblock:coffinwood_stairs", "count": 4}}

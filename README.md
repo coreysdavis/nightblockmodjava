@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.81.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.82.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.81.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.82.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.81.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.82.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.81.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.82.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1029,9 +1029,10 @@ The first one is **The Waystation** on the Old Road (from night 3): a coaching i
 **The Cemetery** (nights counted from when its gate opens)
 * **The Sexton's Lodge** (from night 1, 0.75.0: two cells, three ways in): through a lychgate past the grave bell and the crow tree to the gravedigger's lodge by the burial field; the sexton sells from the back of the lodge, between his coffins.
 * **The Chapel of Rest** (from night 3, 0.75.0: one cell, two ways in and a breach): a roofless mortuary chapel with pews and the crow tree behind it; a keeper sells candles and holy water from the altar end.
-* **The Gravedigger's Cottage** (from night 4, 0.76.0): the Sexton's Lodge's map again with the lodge in dark-oak timber instead of stone, and its own keeper, goods and guns.
+* **The Gravedigger's Cottage** (from night 4, 0.76.0): the Sexton's Lodge's map again with the lodge in timber instead of stone (coffinwood since 0.82.0, dark oak before), and its own keeper, goods and guns.
 * **The Tomb Walk** (from night 5, 0.75.0: two cells, three ways in): an avenue of family vaults with a raised green and an obelisk halfway; a candle-keeper sells from the one vault whose gate was left open.
-* **The Vigil Chapel** (from night 6, 0.80.0): the Chapel of Rest's map again in timber: dark-oak walls, a plank floor and slab pews, with its own keeper, goods and guns.
+* **The Vigil Chapel** (from night 6, 0.80.0): the Chapel of Rest's map again in timber: coffinwood walls and pews on a dark-oak floor (0.82.0; dark-oak walls and pews on spruce before), with its own keeper, goods and guns.
+* *Coffinwood (0.82.0):* the Cottage and the Vigil Chapel are built of it now. A zones.json written before 0.82.0 keeps its own copies of the two with their dark-oak palettes: to have the coffinwood, set their `palette` to `"wall": "nightblock:coffinwood_planks"` (and for the Vigil Chapel `"floor": "minecraft:dark_oak_planks"`, `"lowwall": "nightblock:coffinwood_slab[type=bottom]"`), or delete them from the Cemetery's `destinations` and they come back with the new ones.
 
 **The Sunken Garden** (nights counted from when its gate opens)
 * **The Kitchen Garden** (from night 1, 0.78.0: one cell, three ways in): a walled vegetable garden with cold frames, a dead willow and flooded beds behind a hedge; the merchant works from the potting shed against the north wall, looking down the middle walk.
@@ -1089,6 +1090,8 @@ A saved build can ship with the mod (0.77.0): a `<map>.nbt` next to the shipped 
 **Alternate builds (0.81.0).** A destination can arrive differently: `/nb destination alternate <alt> <name>` opens an alternate build of it in the workshop (`burnt`, say: it starts from the standing build if there is no such alternate yet), and `/nb destination save` keeps it as `<map>~<alt>.nbt`. Each arrival is then one of its alternates with the odds of the destination's `altOdds` (0.35; it says so in chat: "It has burnt out since anyone last saw it."), else its standing build. A shipped `<map>~burnt.nbt` is unpacked like the others.
 
 **Charred wood (0.81.0)** for burnt-out ruins: Charred Planks, Log, Stairs, Slab and Fence (`nightblock:charred_planks` and so on; Building Blocks tab). They are kept in saved workshop builds, and a destination's `palette` can name them, e.g. `"wall": "nightblock:charred_planks"`, `"fence": "nightblock:charred_fence"`.
+
+**Coffinwood (0.82.0)**: Coffinwood Planks, Log, Stairs and Slab (`nightblock:coffinwood_planks` and so on; Building Blocks tab), pale weathered boards that look like the Coffinwright's coffin boards but are ordinary building wood: they do not rot, you cannot climb up through them, they are as strong as planks, do not burn and make no Psycoke. The Cemetery's timber buildings use them.
 | `/nb destination leave` | back to where you were |
 
 - North is the top of the drawing. The yellow labels over the ground are the drawing's markers (ways in, shop,

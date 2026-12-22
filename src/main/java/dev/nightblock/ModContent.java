@@ -63,6 +63,27 @@ public final class ModContent {
             COLDFIRE_TORCH.get(), COLDFIRE_WALL_TORCH.get(), new Item.Properties(), net.minecraft.core.Direction.DOWN));
     public static final RegistryObject<Item> COFFIN_BOARD_ITEM = ITEMS.register("coffin_board", () -> new BlockItem(COFFIN_BOARD.get(), new Item.Properties()));
 
+    /**
+     * Coffinwood (0.82.0): plain building wood that looks like the coffin board, for the Cemetery's timber buildings.
+     * Unlike the board it does not rot, holds players up, is as strong as planks and makes no Psycoke; it does not burn.
+     */
+    private static BlockBehaviour.Properties coffinwood() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(2.0F, 3.0F).sound(SoundType.WOOD)
+                .instrument(net.minecraft.world.level.block.state.properties.NoteBlockInstrument.BASS);
+    }
+    public static final RegistryObject<Block> COFFINWOOD_PLANKS = BLOCKS.register("coffinwood_planks", () -> new Block(coffinwood()));
+    public static final RegistryObject<Block> COFFINWOOD_LOG = BLOCKS.register("coffinwood_log",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(coffinwood()));
+    public static final RegistryObject<Block> COFFINWOOD_SLAB = BLOCKS.register("coffinwood_slab",
+            () -> new net.minecraft.world.level.block.SlabBlock(coffinwood()));
+    public static final RegistryObject<Block> COFFINWOOD_STAIRS = BLOCKS.register("coffinwood_stairs",
+            () -> new net.minecraft.world.level.block.StairBlock(() -> COFFINWOOD_PLANKS.get().defaultBlockState(), coffinwood()));
+    public static final java.util.List<RegistryObject<Item>> COFFINWOOD_ITEMS = java.util.List.of(
+            ITEMS.register("coffinwood_planks", () -> new BlockItem(COFFINWOOD_PLANKS.get(), new Item.Properties())),
+            ITEMS.register("coffinwood_log", () -> new BlockItem(COFFINWOOD_LOG.get(), new Item.Properties())),
+            ITEMS.register("coffinwood_stairs", () -> new BlockItem(COFFINWOOD_STAIRS.get(), new Item.Properties())),
+            ITEMS.register("coffinwood_slab", () -> new BlockItem(COFFINWOOD_SLAB.get(), new Item.Properties())));
+
     /** Machines (see Machines): unbreakable, like the stall. Light levels follow the models' glowing parts. */
     public static final RegistryObject<Block> MACHINE_TOP = BLOCKS.register("machine_top", () -> new Machines.TopBlock(machineProps(MapColor.METAL, 0).dynamicShape()));
     public static final RegistryObject<Block> PERK_VIGOR = machine("perk_vigor", "vigor", MapColor.COLOR_RED, 7);
@@ -175,7 +196,10 @@ public final class ModContent {
                 if (p.startsWith("relic_") && !p.equals("relic_shrine") || p.startsWith("upgrade_")) e.accept(b.get());
             }
         }
-        if (e.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) for (RegistryObject<Block> b : Charred.ALL) e.accept(b.get());
+        if (e.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
+            for (RegistryObject<Block> b : Charred.ALL) e.accept(b.get());
+            for (RegistryObject<Item> i : COFFINWOOD_ITEMS) e.accept(i);
+        }
         if (e.getTabKey() == CreativeModeTabs.COMBAT) {
             e.accept(SPARKCASTER);
             e.accept(FROSTBLOOM);

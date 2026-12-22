@@ -324,7 +324,7 @@ final class Defaults {
 
     /**
      * The Gravedigger's Cottage: the Sexton's Lodge drawn again in timber (the same map, sextons_lodge.tmj; only the
-     * lodge is drawn as wall, so the palette turns just it to dark oak), with its own keeper, goods and guns.
+     * lodge is drawn as wall, so the palette turns just it to coffinwood, 0.82.0), with its own keeper, goods and guns.
      */
     static NbConfig.DestinationDef gravediggersCottage() {
         NbConfig.DestinationDef d = new NbConfig.DestinationDef();
@@ -332,7 +332,7 @@ final class Defaults {
         d.desc = "A timber cottage by a burial field, through the lychgate past the bell. The gravedigger sells from inside, among the coffin boards.";
         d.map = "sextons_lodge";
         d.afterNight = 4;
-        d.palette.put("wall", "minecraft:dark_oak_planks");
+        d.palette.put("wall", "nightblock:coffinwood_planks");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
         s.keeper = "minecraft:toolsmith";
         s.awningBlock = "minecraft:gray_wool";
@@ -379,7 +379,7 @@ final class Defaults {
 
     /**
      * The Vigil Chapel: the Chapel of Rest drawn again in timber (the same map, chapel_of_rest.tmj; only the chapel is
-     * drawn as wall, its pews as low wall), where mourners sat up with the dead. Its own keeper, goods and guns.
+     * drawn as wall, its pews as low wall; coffinwood since 0.82.0, on a dark oak floor), where mourners sat up with the dead. Its own keeper, goods and guns.
      */
     static NbConfig.DestinationDef vigilChapel() {
         NbConfig.DestinationDef d = new NbConfig.DestinationDef();
@@ -387,9 +387,9 @@ final class Defaults {
         d.desc = "A wooden chapel where mourners sat up with the dead through the night. The vigil keeper still sits by the altar.";
         d.map = "chapel_of_rest";
         d.afterNight = 6;
-        d.palette.put("wall", "minecraft:dark_oak_planks");
-        d.palette.put("floor", "minecraft:spruce_planks");
-        d.palette.put("lowwall", "minecraft:dark_oak_slab[type=bottom]");
+        d.palette.put("wall", "nightblock:coffinwood_planks");
+        d.palette.put("floor", "minecraft:dark_oak_planks");
+        d.palette.put("lowwall", "nightblock:coffinwood_slab[type=bottom]");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
         s.keeper = "minecraft:cleric";
         s.awningBlock = "minecraft:blue_wool";

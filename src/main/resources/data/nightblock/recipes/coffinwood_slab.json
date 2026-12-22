@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "building", "group": "wooden_slab", "pattern": ["###"], "key": {"#": {"item": "nightblock:coffinwood_planks"}}, "result": {"item": "nightblock:coffinwood_slab", "count": 6}}

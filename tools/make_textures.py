@@ -868,6 +868,74 @@ def night_knife():
     img.save(_os.path.join("src/main/resources/assets/nightblock/textures/item", "night_knife.png"))
 
 
-for fn in (bomber, rotgut, wailer, brute, gravecaller, risen, hound, hound_tame, leaper, juggernaut, reaper_king, sentry, coffinwright, coldfire, night_knife):
+def coffinwood():
+    """Coffinwood (0.82.0): plain building wood that matches the coffin board, for the Cemetery's timber buildings.
+    Planks: the board's pale, axe-cut boards with staggered end joints; log: grey weathered bark round a pale core."""
+    global OUT
+    keep = OUT
+    OUT = "src/main/resources/assets/nightblock/textures/block"
+    # Planks: four boards, as the coffin board, but each with an end joint, and a little greyer so a whole wall rests the eye.
+    p = Tex(16, 16, 4141)
+    p.fill((0, 0, 16, 16), (196, 188, 172), 7, 1.0)
+    for y in (3, 7, 11, 15):
+        for x in range(16):
+            p.put(x, y, (118, 108, 96))
+    for row, joint in enumerate((5, 12, 2, 9)):
+        y0 = row * 4
+        for y in range(y0, y0 + 3):
+            p.put(joint, y, (126, 116, 104))
+        p.put(joint + 1, y0, (214, 206, 192))
+        x = p.rng.randrange(1, 12)
+        if abs(x + 1 - joint) < 3:
+            x = (x + 6) % 12 + 1
+        for k in range(3):
+            p.put(x + k, y0 + 1 + (k % 2), (156, 146, 132))
+        for nx in (joint - 1, joint + 2):
+            if 0 <= nx < 16 and p.rng.random() < 0.6:
+                p.put(nx, y0 + 1, (72, 72, 78))
+    for y in range(16):
+        for x in range(16):
+            if (x * 5 + y * 3 + (y // 4) * 7) % 13 == 0:
+                c = p.px[x, y]
+                p.put(x, y, (c[0] - 12, c[1] - 12, c[2] - 10))
+    p.save("coffinwood_planks")
+    # Log side: grey weathered bark in long split strips, the pale wood showing through the cracks.
+    s = Tex(16, 16, 4242)
+    s.fill((0, 0, 16, 16), (150, 144, 134), 9, 1.0)
+    for x in range(16):
+        shade = s.rng.choice((-14, -6, 0, 6, 10))
+        for y in range(16):
+            c = s.px[x, y]
+            s.put(x, y, (c[0] + shade, c[1] + shade, c[2] + shade))
+    for x in (2, 6, 11, 14):
+        y0 = s.rng.randrange(16)
+        for k in range(s.rng.randrange(6, 12)):
+            s.put(x, (y0 + k) % 16, (92, 86, 80))
+    for x in (4, 9):
+        y0 = s.rng.randrange(16)
+        for k in range(4):
+            s.put(x, (y0 + k) % 16, (206, 198, 182))
+    s.put(8, 5, (70, 66, 64)); s.put(8, 6, (82, 76, 72)); s.put(13, 12, (72, 68, 66))
+    s.save("coffinwood_log")
+    # Log end: grey bark ring, pale wood with faint growth rings, a split from the heart.
+    t = Tex(16, 16, 4343)
+    t.fill((0, 0, 16, 16), (200, 192, 176), 6, 1.0)
+    for y in range(16):
+        for x in range(16):
+            if x in (0, 15) or y in (0, 15):
+                c = (124, 118, 110) if (x + y) % 3 else (104, 98, 92)
+                t.put(x, y, (c[0] + t.rng.randint(-6, 6), c[1] + t.rng.randint(-6, 6), c[2] + t.rng.randint(-6, 6)))
+                continue
+            r = max(abs(x - 7.5), abs(y - 7.5))
+            if int(r) in (2, 4, 6):
+                c = t.px[x, y]
+                t.put(x, y, (c[0] - 22, c[1] - 22, c[2] - 20))
+    for k in range(5):
+        t.put(8 + k, 7 - k // 2, (110, 102, 94))
+    t.save("coffinwood_log_top")
+    OUT = keep
+
+
+for fn in (bomber, rotgut, wailer, brute, gravecaller, risen, hound, hound_tame, leaper, juggernaut, reaper_king, sentry, coffinwright, coldfire, night_knife, coffinwood):
     fn()
 print("textures written to", OUT)
