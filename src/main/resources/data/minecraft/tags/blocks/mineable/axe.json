@@ -37,6 +37,11 @@
     "nightblock:cherry_bench",
     "nightblock:bamboo_bench",
     "nightblock:crimson_bench",
-    "nightblock:warped_bench"
+    "nightblock:warped_bench",
+    "nightblock:charred_planks",
+    "nightblock:charred_log",
+    "nightblock:charred_stairs",
+    "nightblock:charred_slab",
+    "nightblock:charred_fence"
   ]
 }

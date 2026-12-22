@@ -276,6 +276,8 @@ final class Commands {
                                 .executes(c -> say(c, DestinationWorkshop.edit(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "name"), false)))))
                         .then(literal("fresh").then(argument("name", StringArgumentType.greedyString()).suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(DestinationWorkshop.names(), b))
                                 .executes(c -> say(c, DestinationWorkshop.edit(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "name"), true)))))
+                        .then(literal("alternate").then(argument("alt", StringArgumentType.word()).then(argument("name", StringArgumentType.greedyString()).suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(DestinationWorkshop.names(), b))
+                                .executes(c -> say(c, DestinationWorkshop.edit(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "name"), false, StringArgumentType.getString(c, "alt")))))))
                         .then(literal("save").executes(c -> say(c, DestinationWorkshop.save(c.getSource().getPlayerOrException()))))
                         .then(literal("revert").then(argument("name", StringArgumentType.greedyString()).suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(DestinationWorkshop.names(), b))
                                 .executes(c -> say(c, DestinationWorkshop.revert(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "name"))))))

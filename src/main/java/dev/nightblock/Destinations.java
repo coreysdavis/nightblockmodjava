@@ -118,6 +118,7 @@ public final class Destinations {
                 // 0.77.0: a build finished in the destination workshop can ship too (<map>.nbt) - unless the player
                 // reverted it (<map>.reverted.nbt and no <map>.nbt): then the drawing stays.
                 if (!(Files.exists(folder().resolve(n + ".reverted.nbt")) && !Files.exists(folder().resolve(n + ".nbt")))) files.add(n + ".nbt");
+                files.add(n + "~burnt.nbt"); // 0.81.0: its burnt-out alternate, when it has one
             }
             files.add("nightblock_tiles.tsx");
             files.add("nightblock_tiles.png");
@@ -352,7 +353,16 @@ public final class Destinations {
         ZoneDef z = NbConfig.zone(zone);
         Palette pal = new Palette(level, z, d);
         int w = m.w, h = m.h;
-        net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate saved = useSaved ? saved(level, m) : null;
+        // 0.81.0: the saved build - the standing one, or now and then one of its alternates (a burnt-out shell).
+        String alt = "";
+        net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate saved = null;
+        if (useSaved) {
+            alt = forceSaved != null ? forceSaved : rollAlternate(m, d, rng);
+            saved = saved(level, m, alt);
+            if (saved == null && !alt.isEmpty()) saved = saved(level, m, alt = "");
+        }
+        if (saved == null) alt = "";
+        if (!alt.isEmpty()) Nightblock.LOG.info("Destination {} arrives as its alternate \"{}\"", d.name, alt);
         if (saved != null) placeSaved(level, saved, m, corner, r);
         // How far each block is from the edge of the ground, for the shape of the rock underneath.
         int[] edge = new int[w * h];
@@ -465,6 +475,10 @@ public final class Destinations {
             }
         }
         String shop = shop(level, gs, d, m, corner, r, shops, vend, walls, rng);
+        if (!alt.isEmpty()) {
+            String said = alt.equals("burnt") ? "It has burnt out since anyone last saw it." : "It is not as it was.";
+            shop = shop.isEmpty() ? said : said + " " + shop;
+        }
         return new Built(shop, chests);
     }
 
@@ -488,19 +502,55 @@ public final class Destinations {
         return folder().resolve(m.name + ".nbt");
     }
 
+    /**
+     * 0.81.0: an alternate build of the same map, &lt;map&gt;~&lt;alt&gt;.nbt ("crooked_lantern~burnt.nbt": the tavern burnt out).
+     * Each arrival is one of the alternates with the odds DestinationDef.altOdds, else the standing build.
+     */
+    static Path savedFile(TMap m, String alt) {
+        return alt == null || alt.isEmpty() ? savedFile(m) : folder().resolve(m.name + "~" + alt + ".nbt");
+    }
+
+    /** Which build the next one is: null rolls; "" the standing build; else that alternate. The workshop sets it. */
+    static String forceSaved = null;
+
+    /** The map's alternates in the destinations folder, by name ("burnt"). */
+    static List<String> alternates(TMap m) {
+        List<String> out = new ArrayList<>();
+        try (java.util.stream.Stream<Path> s = Files.list(folder())) {
+            s.forEach(p -> {
+                String f = p.getFileName().toString();
+                if (!f.startsWith(m.name + "~") || !f.endsWith(".nbt")) return;
+                String alt = f.substring(m.name.length() + 1, f.length() - 4);
+                if (!alt.isEmpty() && alt.indexOf('.') < 0) out.add(alt); // not a kept copy (~burnt.before.nbt)
+            });
+        } catch (Exception ignored) {}
+        Collections.sort(out);
+        return out;
+    }
+
+    private static String rollAlternate(TMap m, DestinationDef d, Random rng) {
+        List<String> alts = alternates(m);
+        if (alts.isEmpty() || rng.nextDouble() >= d.altOdds) return "";
+        return alts.get(rng.nextInt(alts.size()));
+    }
+
     /** The map's build saved in the destination workshop, or null (none, unreadable, or not the map's size any more). */
     static net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate saved(ServerLevel level, TMap m) {
-        Path f = savedFile(m);
+        return saved(level, m, "");
+    }
+
+    static net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate saved(ServerLevel level, TMap m, String alt) {
+        Path f = savedFile(m, alt);
         if (!Files.isRegularFile(f)) return null;
         try {
             long stamp = Files.getLastModifiedTime(f).toMillis();
-            Object[] hit = SAVED.get(m.name);
+            Object[] hit = SAVED.get(f.getFileName().toString());
             net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate t;
             if (hit != null && (Long) hit[0] == stamp) t = (net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate) hit[1];
             else {
                 t = new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate();
                 t.load(level.holderLookup(Registries.BLOCK), net.minecraft.nbt.NbtIo.readCompressed(f.toFile()));
-                SAVED.put(m.name, new Object[]{stamp, t});
+                SAVED.put(f.getFileName().toString(), new Object[]{stamp, t});
             }
             if (t.getSize().getX() != m.w || t.getSize().getZ() != m.h) {
                 Nightblock.LOG.warn("Nightblock: {} is {} by {}, but its map is {} by {}: drawn from the map instead", f.getFileName(),

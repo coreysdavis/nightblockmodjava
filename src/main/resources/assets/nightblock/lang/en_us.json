@@ -281,5 +281,10 @@
   "block.nightblock.cherry_bench": "Cherry Bench",
   "block.nightblock.bamboo_bench": "Bamboo Bench",
   "block.nightblock.crimson_bench": "Crimson Bench",
-  "block.nightblock.warped_bench": "Warped Bench"
+  "block.nightblock.warped_bench": "Warped Bench",
+  "block.nightblock.charred_planks": "Charred Planks",
+  "block.nightblock.charred_log": "Charred Log",
+  "block.nightblock.charred_stairs": "Charred Stairs",
+  "block.nightblock.charred_slab": "Charred Slab",
+  "block.nightblock.charred_fence": "Charred Fence"
 }

@@ -1027,6 +1027,11 @@ public final class NbConfig {
          * fence, lowwall. E.g. "hedge": "minecraft:azalea_leaves[persistent=true]".
          */
         public java.util.Map<String, String> palette = new java.util.LinkedHashMap<>();
+        /**
+         * 0.81.0: the odds of it arriving as one of its alternate builds (&lt;map&gt;~&lt;alt&gt;.nbt from the destination
+         * workshop, e.g. burnt out) instead of its standing one. Nothing changes for a map without alternates.
+         */
+        public double altOdds = 0.35;
     }
 
     public static class Loot {

@@ -148,6 +148,7 @@ public final class ModContent {
     static {
         Props.register();
         Keepers.register();
+        Charred.register();
     }
 
     static void creativeTab(BuildCreativeModeTabContentsEvent e) {
@@ -174,6 +175,7 @@ public final class ModContent {
                 if (p.startsWith("relic_") && !p.equals("relic_shrine") || p.startsWith("upgrade_")) e.accept(b.get());
             }
         }
+        if (e.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) for (RegistryObject<Block> b : Charred.ALL) e.accept(b.get());
         if (e.getTabKey() == CreativeModeTabs.COMBAT) {
             e.accept(SPARKCASTER);
             e.accept(FROSTBLOOM);

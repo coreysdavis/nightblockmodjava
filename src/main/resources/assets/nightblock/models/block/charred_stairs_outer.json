@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/outer_stairs", "textures": {"bottom": "nightblock:block/charred_planks", "top": "nightblock:block/charred_planks", "side": "nightblock:block/charred_planks"}}

@@ -41,6 +41,8 @@ final class DestinationWorkshop {
     private static final int ROOM = 64;
     private static final String LABEL = "nightblock_dest_label";
     private static String editing;
+    /** 0.81.0: the alternate being edited ("burnt"), or "" for the standing build. */
+    private static String editingAlt = "";
 
     /** The north-west corner of the map in the workshop: well away from the island workshop and every run. */
     static BlockPos corner(ServerLevel level) {
@@ -95,10 +97,13 @@ final class DestinationWorkshop {
         GameState.Site was = gs.sites.get(d.name);
         int shop = Destinations.forceShop;
         Destinations.forceShop = 3;
-        boolean saved = !fresh && Destinations.saved(level, m) != null;
+        boolean saved = !fresh && Destinations.saved(level, m, editingAlt) != null;
+        boolean standing = !fresh && !saved && !editingAlt.isEmpty() && Destinations.saved(level, m) != null;
+        Destinations.forceSaved = editingAlt;
         try {
             Destinations.build(level, gs, zone, d, m, c, 0, new Random(d.name.hashCode()), !fresh);
         } finally {
+            Destinations.forceSaved = null;
             Destinations.forceShop = shop;
             if (was != null) gs.sites.put(d.name, was);
             else gs.sites.remove(d.name);
@@ -133,10 +138,18 @@ final class DestinationWorkshop {
             a.addTag(LABEL);
             level.addFreshEntity(a);
         }
-        return saved ? "its saved build" : "built from its drawing (" + m.name + ".tmj)";
+        String which = editingAlt.isEmpty() ? "" : " - editing its alternate \"" + editingAlt + "\" (" + m.name + "~" + editingAlt + ".nbt)";
+        return (saved ? "its saved build" : standing ? "its standing build, to make the alternate from" : "built from its drawing (" + m.name + ".tmj)") + which;
     }
 
     static String edit(ServerPlayer p, String name, boolean fresh) {
+        return edit(p, name, fresh, "");
+    }
+
+    /** alt: an alternate build of it to edit ("burnt": /nb destination alternate burnt &lt;name&gt;), or "" for the standing one. */
+    static String edit(ServerPlayer p, String name, boolean fresh, String alt) {
+        if (!alt.isEmpty() && !alt.matches("[a-z0-9_]+")) return "An alternate's name is lower-case letters, digits and _ (e.g. burnt).";
+        editingAlt = alt;
         ServerLevel level = p.server.overworld();
         DestinationDef d = find(name);
         if (d == null) return "No destination called \"" + name + "\". There are: " + String.join(", ", names()) + ".";
@@ -184,12 +197,13 @@ final class DestinationWorkshop {
                     } else blocks++;
                 }
         if (blocks == 0) return "There is nothing between the posts to save.";
-        Path f = Destinations.savedFile(m);
+        Path f = Destinations.savedFile(m, editingAlt);
         try {
             StructureTemplate t = new StructureTemplate();
             t.fillFromWorld(level, c.offset(0, -down, 0), new Vec3i(m.w, down + up + 1, m.h), false, Blocks.AIR);
             Files.createDirectories(f.getParent());
-            if (Files.isRegularFile(f)) Files.copy(f, f.resolveSibling(m.name + ".before.nbt"), StandardCopyOption.REPLACE_EXISTING);
+            String stem = f.getFileName().toString().replaceAll("\\.nbt$", "");
+            if (Files.isRegularFile(f)) Files.copy(f, f.resolveSibling(stem + ".before.nbt"), StandardCopyOption.REPLACE_EXISTING);
             NbtIo.writeCompressed(t.save(new CompoundTag()), f.toFile());
         } catch (Exception e) {
             Nightblock.LOG.warn("Nightblock: saving destination {} failed", d.name, e);
