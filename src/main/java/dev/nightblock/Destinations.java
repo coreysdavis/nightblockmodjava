@@ -336,9 +336,19 @@ public final class Destinations {
      * cell's middle). The ground is a plate of the zone's rock, thick in the middle and thin at the rim.
      */
     static Built build(ServerLevel level, GameState gs, String zone, DestinationDef d, TMap m, BlockPos corner, int r, Random rng) {
+        return build(level, gs, zone, d, m, corner, r, rng, true);
+    }
+
+    /**
+     * useSaved: when the map has a build saved in the destination workshop (&lt;map&gt;.nbt, 0.73.0), that stands in for
+     * the ground, walls, lamps, props and trees the drawing would make; the drawing's other markers still count.
+     */
+    static Built build(ServerLevel level, GameState gs, String zone, DestinationDef d, TMap m, BlockPos corner, int r, Random rng, boolean useSaved) {
         ZoneDef z = NbConfig.zone(zone);
         Palette pal = new Palette(level, z, d);
         int w = m.w, h = m.h;
+        net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate saved = useSaved ? saved(level, m) : null;
+        if (saved != null) placeSaved(level, saved, m, corner, r);
         // How far each block is from the edge of the ground, for the shape of the rock underneath.
         int[] edge = new int[w * h];
         for (int i = 0; i < w * h; i++) edge[i] = solid(m, i % w, i / w) ? 99 : 0;
@@ -355,7 +365,7 @@ public final class Destinations {
                 edge[i] = best;
             }
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int x = 0; x < w; x++) {
+        for (int x = 0; x < w && saved == null; x++) {
             for (int zz = 0; zz < h; zz++) {
                 if (!solid(m, x, zz)) continue;
                 int[] t = turn(x, zz, r, w, h);
@@ -405,7 +415,7 @@ public final class Destinations {
                 for (int a = -2; a <= 2; a++) {
                     int x = ex + dx * f + (ns ? a : 0), zz = ez + dz * f + (ns ? 0 : a);
                     boolean inMap = x >= 0 && zz >= 0 && x < w && zz < h;
-                    if (inMap && (solid(m, x, zz) && m.at(m.walls, x, zz) < 0)) continue; // drawn ground stays as drawn
+                    if (inMap && (saved != null || (solid(m, x, zz) && m.at(m.walls, x, zz) < 0))) continue; // drawn (or built) ground stays as it is
                     int[] t = turnAny(x, zz, r, w, h);
                     boolean rim = Math.abs(a) == 2;
                     for (int y = -3; y <= 0; y++) {
@@ -441,19 +451,76 @@ public final class Destinations {
                     Islands.chest(level, at, stub);
                     chests++;
                 }
+                case "spawn" -> site.spawns.add(at);
+                case "ambush" -> site.ambushes.add(at);
+                case "lamp", "prop", "tree" -> {
+                    if (saved == null) dress(level, z, pal, k, at, f, rng);
+                }
+                default -> {}
+            }
+        }
+        String shop = shop(level, gs, d, m, corner, r, shops, vend, walls, rng);
+        return new Built(shop, chests);
+    }
+
+    private static void dress(ServerLevel level, ZoneDef z, Palette pal, Marker k, BlockPos at, Direction f, Random rng) {
+        switch (k.type()) {
                 case "lamp" -> {
                     level.setBlock(at, pal.pick("fence", rng), 3);
                     level.setBlock(at.above(), pal.pick("lamp", rng), 3);
                 }
                 case "prop" -> prop(level, z, k, at, f, rng);
                 case "tree" -> tree(level, k.prop("feature").isEmpty() ? "minecraft:oak" : k.prop("feature"), at);
-                case "spawn" -> site.spawns.add(at);
-                case "ambush" -> site.ambushes.add(at);
                 default -> {}
-            }
         }
-        String shop = shop(level, gs, d, m, corner, r, shops, vend, walls, rng);
-        return new Built(shop, chests);
+    }
+
+    /** How far a saved build reaches below and above the map's ground (0.73.0). */
+    static final int SAVED_DOWN = 14, SAVED_UP = 24;
+    private static final Map<String, Object[]> SAVED = new HashMap<>();
+
+    static Path savedFile(TMap m) {
+        return folder().resolve(m.name + ".nbt");
+    }
+
+    /** The map's build saved in the destination workshop, or null (none, unreadable, or not the map's size any more). */
+    static net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate saved(ServerLevel level, TMap m) {
+        Path f = savedFile(m);
+        if (!Files.isRegularFile(f)) return null;
+        try {
+            long stamp = Files.getLastModifiedTime(f).toMillis();
+            Object[] hit = SAVED.get(m.name);
+            net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate t;
+            if (hit != null && (Long) hit[0] == stamp) t = (net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate) hit[1];
+            else {
+                t = new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate();
+                t.load(level.holderLookup(Registries.BLOCK), net.minecraft.nbt.NbtIo.readCompressed(f.toFile()));
+                SAVED.put(m.name, new Object[]{stamp, t});
+            }
+            if (t.getSize().getX() != m.w || t.getSize().getZ() != m.h) {
+                Nightblock.LOG.warn("Nightblock: {} is {} by {}, but its map is {} by {}: drawn from the map instead", f.getFileName(),
+                        t.getSize().getX(), t.getSize().getZ(), m.w, m.h);
+                return null;
+            }
+            return t;
+        } catch (Exception e) {
+            Nightblock.LOG.warn("Nightblock: cannot read {}: {}", f, e.toString());
+            return null;
+        }
+    }
+
+    /** Sets the saved build down turned r quarter turns clockwise, lined up with the map turned the same way. */
+    static void placeSaved(ServerLevel level, net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate t, TMap m, BlockPos corner, int r) {
+        net.minecraft.world.level.block.Rotation rot = net.minecraft.world.level.block.Rotation.values()[r & 3];
+        int[] o = switch (r & 3) {
+            case 1 -> new int[]{m.h - 1, 0};
+            case 2 -> new int[]{m.w - 1, m.h - 1};
+            case 3 -> new int[]{0, m.w - 1};
+            default -> new int[]{0, 0};
+        };
+        BlockPos at = new BlockPos(corner.getX() + o[0], corner.getY() - SAVED_DOWN, corner.getZ() + o[1]);
+        t.placeInWorld(level, at, at, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings()
+                .setIgnoreEntities(true).setRotation(rot), level.random, 2);
     }
 
     private static boolean solid(TMap m, int x, int z) {

@@ -154,7 +154,7 @@ final class GunBoards {
             if (def == null || !Weapons.available(def)) continue;
             Block b = board(def);
             while (slot < slots.size()) {
-                BlockPos at = isl.center.offset(slots.get(slot)[0], 1, slots.get(slot)[1]);
+                BlockPos at = isl.center.offset(new BlockPos(slots.get(slot)[0], 1, slots.get(slot)[1]).rotate(isl.turn));
                 slot++;
                 if (isl.arena != null && Machines.inLane(isl.arena, slots.get(slot - 1)[0], slots.get(slot - 1)[1])) continue;
                 BlockPos face = at.above();

@@ -412,14 +412,14 @@ final class Machines {
             dropAtHome(level, gs, d.machines);
             return names;
         }
-        Direction face = facingTowards(isl.center, gs.origin);
+        Direction face = isl.faces != null ? isl.faces : facingTowards(isl.center, gs.origin);
         int[][] slots = isl.arena == null ? SLOTS : ARENA_SLOTS;
         int slot = 0;
         for (String id : d.machines) {
             Block b = block(id);
             if (b == null) continue;
             while (slot < slots.length) {
-                BlockPos at = isl.center.offset(slots[slot][0], 1, slots[slot][1]);
+                BlockPos at = isl.center.offset(new BlockPos(slots[slot][0], 1, slots[slot][1]).rotate(isl.turn));
                 slot++;
                 // In an arena (0.70.0): round the sides, facing the middle, never in the way from the road to the stall.
                 if (isl.arena != null && inLane(isl.arena, slots[slot - 1][0], slots[slot - 1][1])) continue;

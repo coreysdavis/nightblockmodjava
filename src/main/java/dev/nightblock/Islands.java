@@ -383,6 +383,11 @@ final class Islands {
         isl.nest = nest ? NEST_ASLEEP : 0;
         isl.stall = a.stall();
         isl.arena = a.middle() ? a.front() : null;
+        if (Workshop.template(level, d) != null) {
+            isl.turn = Workshop.turn(a.front());
+            isl.faces = a.front();
+            Nightblock.LOG.info("Saved island {} at {} turned {} to face {}", d.name, c.toShortString(), isl.turn, a.front());
+        }
         gs.islands.add(isl);
         // A shop booth is kept whole for the rest of the run.
         if (d.stall && NbConfig.settings.shopkeepers && Workshop.template(level, d) == null) {
@@ -481,7 +486,10 @@ final class Islands {
     }
 
     private static Arena arena(ServerLevel level, GameState gs, BlockPos c, IslandShape sh, int r, IslandDef d, BlockPos from) {
-        if (!NbConfig.settings.islandArenas || !d.stall || Workshop.template(level, d) != null || from == null) return plain(c, gs.origin);
+        // A saved build (0.73.0): its stall stays in the middle, and the whole build turns so that its front - the
+        // south side in the workshop, where the stall faces - looks down the road it hangs off.
+        if (Workshop.template(level, d) != null) return from == null ? plain(c, gs.origin) : new Arena(c.above(), Keepers.front(c, from), false, 0);
+        if (!NbConfig.settings.islandArenas || !d.stall || from == null) return plain(c, gs.origin);
         Direction front = Keepers.front(c, from), back = front.getOpposite(), right = front.getClockWise();
         for (int k = r - 1; k >= 2; k--) {
             boolean ok = true;
@@ -500,7 +508,7 @@ final class Islands {
     private static void build(ServerLevel level, BlockPos c, IslandShape sh, IslandDef d, Random rng, boolean chest, Arena a) {
         // A build saved in the island workshop stands in for the ground, the tree and (later) the decoration.
         StructureTemplate saved = Workshop.template(level, d);
-        if (saved != null) Workshop.place(level, d, saved, c);
+        if (saved != null) Workshop.place(level, d, saved, c, Workshop.turn(a.front()));
         else IslandDecor.ground(level, c, sh, d, rng);
         // The stall: the counter, two posts and an awning.
         BlockPos s = a.stall();
@@ -512,7 +520,8 @@ final class Islands {
         else level.setBlock(c, Blocks.GLOWSTONE.defaultBlockState(), 2); // a light at the centre instead
 
         // Beside a booth rather than in front of its counter.
-        if (chest) chest(level, booth ? Keepers.beside(s, front) : moved ? s.relative(front.getCounterClockWise(), 2) : c.offset(0, 1, 2), d);
+        if (chest) chest(level, booth ? Keepers.beside(s, front) : moved ? s.relative(front.getCounterClockWise(), 2)
+                : saved != null ? c.above().relative(front, 2) : c.offset(0, 1, 2), d);
         if (saved == null && d.tree != null && !d.tree.isEmpty()) {
             ResourceLocation id = ResourceLocation.tryParse(d.tree);
             // Clear of the stall: a tree needs free space around its trunk. In an arena it stands on the rim to the

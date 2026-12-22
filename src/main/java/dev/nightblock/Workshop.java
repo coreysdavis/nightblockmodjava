@@ -28,6 +28,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Rotation;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
@@ -49,7 +51,7 @@ final class Workshop {
     static final int HALF = 13, DOWN = 16, UP = 20;
 
     private static String editing;
-    private static final Map<java.util.UUID, Object[]> came = new HashMap<>();
+    static final Map<java.util.UUID, Object[]> came = new HashMap<>();
     private static final Map<String, Object[]> cache = new HashMap<>();
 
     /** The middle block of the workshop: the top of the island's ground, under where its stall stands. */
@@ -124,29 +126,45 @@ final class Workshop {
 
     /** True when the space the saved build needs, with its middle at c, is empty. */
     static boolean clear(ServerLevel level, IslandDef d, StructureTemplate t, BlockPos c) {
-        BlockPos min = c.subtract(anchor(d, t));
-        Vec3i s = t.getSize();
+        // Whichever way it turns (0.73.0), it stays within its reach of the middle on every side.
+        BlockPos a = anchor(d, t);
+        int reach = reach(d, t), y0 = c.getY() - a.getY(), y1 = y0 + t.getSize().getY();
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int x = -2; x < s.getX() + 2; x++)
-            for (int z = -2; z < s.getZ() + 2; z++)
-                for (int y = -1; y < s.getY() + 1; y++) {
-                    m.set(min.getX() + x, min.getY() + y, min.getZ() + z);
+        for (int x = -reach - 2; x <= reach + 2; x++)
+            for (int z = -reach - 2; z <= reach + 2; z++)
+                for (int y = y0 - 1; y <= y1; y++) {
+                    m.set(c.getX() + x, y, c.getZ() + z);
                     if (!level.getBlockState(m).isAir()) return false;
                 }
         return true;
     }
 
     static void place(ServerLevel level, IslandDef d, StructureTemplate t, BlockPos c) {
-        BlockPos min = c.subtract(anchor(d, t));
-        t.placeInWorld(level, min, min, new StructurePlaceSettings().setIgnoreEntities(true), level.random, 2);
+        place(level, d, t, c, Rotation.NONE);
+    }
+
+    /** Set down turned about its middle block (0.73.0): south in the workshop ends up facing "turn" of it. */
+    static void place(ServerLevel level, IslandDef d, StructureTemplate t, BlockPos c, Rotation turn) {
+        BlockPos a = anchor(d, t), min = c.subtract(a);
+        t.placeInWorld(level, min, min, new StructurePlaceSettings().setIgnoreEntities(true).setRotation(turn).setRotationPivot(a), level.random, 2);
+    }
+
+    /** The turn that brings the workshop's south (the way its stall faces there) round to "front". */
+    static Rotation turn(Direction front) {
+        return switch (front) {
+            case WEST -> Rotation.CLOCKWISE_90;
+            case NORTH -> Rotation.CLOCKWISE_180;
+            case EAST -> Rotation.COUNTERCLOCKWISE_90;
+            default -> Rotation.NONE;
+        };
     }
 
     // ---------------------------------------------------------------- the workshop
 
     /** Things the game puts on an island itself, every run: never part of a saved build. */
-    private static boolean games(BlockState st) {
+    static boolean games(BlockState st) {
         Block b = st.getBlock();
-        if (b instanceof Props.PropBlock) return false;
+        if (b instanceof Props.PropBlock || b instanceof Props.Part) return false; // the big props' other blocks too
         if (st.is(Blocks.BARRIER)) return true;     // a booth's unseen walls
         var id = ForgeRegistries.BLOCKS.getKey(b);
         return id != null && id.getNamespace().equals(Nightblock.MODID);

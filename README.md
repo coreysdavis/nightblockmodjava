@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.72.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.73.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.72.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.73.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.72.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.73.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.72.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.73.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -562,6 +562,9 @@ How it fits together:
 - A saved island ignores its recipe's `shape`, blocks, `tree` and `decor`; its shop, guns, machines, chest, guards
   and animals work as before. Islands already out in the current run do not change: `/nb newrun` to see it arrive.
 - It is on the server (or the host), so on a dedicated server the files live in the server's config folder.
+- **It turns to face the road (0.73.0).** In the workshop the stall faces south, towards you as you arrive. A saved
+  island is turned as it comes so that its south side faces the road it hangs off (or home); its machines' and boards'
+  places and its chest turn with it. So build the welcoming side to the south.
 
 ### The map: roads, rooms and gates
 
@@ -1043,6 +1046,27 @@ Destinations are drawn top-down in **Tiled**, a free map editor (https://www.map
 6. Try it: `/nb debug destination The Millpond` brings it in now, in its zone; `/nb debug destshop 0`-`3` forces a stall, a vending machine, weapon walls or nothing for the next ones (`-1` rolls again). The map is read again whenever the file changes, so you can draw, save and bring it in again without restarting.
 
 `python tools/make_destination_maps.py` rebuilds the tiles and the Waystation map from code.
+
+### Finishing a destination by hand: the destination workshop (0.73.0)
+
+Draw the layout in Tiled, then finish it in Minecraft: arches, roofs, ivy, broken stairs, anything a map of tiles
+cannot say. Ops only.
+
+| Command | What it does |
+|---|---|
+| `/nb destination edit <name>` | sets the destination down at full size in its own workshop (beside the island workshop) and takes you there in creative: from its saved build if it has one, else from its drawing |
+| `/nb destination fresh <name>` | the same, but always from the drawing (to start over after changing the map in Tiled) |
+| `/nb destination save` | keeps what stands between the four glass posts, from 14 below the ground to 24 above, as `config/nightblock/destinations/<map>.nbt` (the old one is kept as `<map>.before.nbt`) |
+| `/nb destination revert <name>` | back to the drawing (the saved build is kept as `<map>.reverted.nbt`) |
+| `/nb destination leave` | back to where you were |
+
+- North is the top of the drawing. The yellow labels over the ground are the drawing's markers (ways in, shop,
+  vending machine, weapon walls, chests, monster spawn and ambush points). The game puts its own things there every
+  run, so they are not saved; to move one, move its marker in Tiled.
+- From then on the saved build stands in for the ground, walls, lamps, props and trees the drawing makes, and is
+  turned to meet its road exactly as the drawing is. The markers still come from the drawing, so keep the two in step:
+  if the map's size changes, the saved build no longer fits and the drawing is used (the log says so).
+- Every destination drawn on the same map shares its saved build.
 
 ## Fair spawns, even out on a limb (0.68.0)
 

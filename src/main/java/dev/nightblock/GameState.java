@@ -73,6 +73,12 @@ public class GameState extends SavedData {
         public transient long nestAt;
         /** 0.70.0, while it is being built: the way its booth faces (towards the road in), when it is an arena. */
         public transient net.minecraft.core.Direction arena;
+        /**
+         * 0.73.0, while it is being built: an island saved in the workshop, turned to face the road - its machines'
+         * spots turn with it and they face that way ("faces").
+         */
+        public transient net.minecraft.world.level.block.Rotation turn = net.minecraft.world.level.block.Rotation.NONE;
+        public transient net.minecraft.core.Direction faces;
         /** The top blocks of its stepping stones. */
         public final java.util.List<Long> stones = new java.util.ArrayList<>();
     }
