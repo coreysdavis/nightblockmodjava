@@ -1045,7 +1045,7 @@ Destinations are drawn top-down in **Tiled**, a free map editor (https://www.map
 
 6. Try it: `/nb debug destination The Millpond` brings it in now, in its zone; `/nb debug destshop 0`-`3` forces a stall, a vending machine, weapon walls or nothing for the next ones (`-1` rolls again). The map is read again whenever the file changes, so you can draw, save and bring it in again without restarting.
 
-`python tools/make_destination_maps.py` rebuilds the tiles and the Waystation map from code.
+`python tools/make_destination_maps.py` rebuilds the tiles and the shipped maps from code: one file per zone in `tools/destinations/` (`old_road.py` has the Waystation), with the shared parts in `tools/destmap.py`. A destination added to a zone in `Defaults` is offered to existing `zones.json` files once, on the next start (`offeredDestinations` in settings.json keeps track, so one you take out stays out).
 
 ### Finishing a destination by hand: the destination workshop (0.73.0)
 

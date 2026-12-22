@@ -610,6 +610,11 @@ public final class NbConfig {
         public boolean rescueAnimals = true;
         /** Internal: which built-in phases/shop these config files have been brought up to. */
         public int configVersion = 0;
+        /**
+         * 0.74.0: the names of the destinations that ship with the mod and have been offered to zones.json already. A
+         * new one is added to its zone once, on the first start after an update; one you take out stays out.
+         */
+        public List<String> offeredDestinations = new ArrayList<>();
 
         // --- nights
         public int nightStartTime = 13000;
@@ -1158,7 +1163,30 @@ public final class NbConfig {
         zones = read("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), Defaults.zones());
         Hints.load();
         zones.removeIf(z -> z == null || z.name == null);
-        Destinations.unpack(List.of("waystation"));
+        boolean zonesChanged = false, offeredNew = false;
+        // Shipped destinations (0.74.0) - no config version needed per destination - and their maps.
+        List<String> maps = new ArrayList<>();
+        for (ZoneDef d : Defaults.zones()) {
+            if (d.destinations == null) continue;
+            for (DestinationDef dd : d.destinations) {
+                if (dd == null) continue;
+                if (dd.map != null && !dd.map.isBlank() && !maps.contains(dd.map)) maps.add(dd.map);
+                if (settings.offeredDestinations.contains(dd.name)) continue;
+                settings.offeredDestinations.add(dd.name);
+                offeredNew = true;
+                for (ZoneDef u : zones) {
+                    if (u == null || !d.name.equalsIgnoreCase(u.name)) continue;
+                    if (u.destinations == null) u.destinations = new ArrayList<>();
+                    if (u.destinations.stream().noneMatch(x -> x != null && dd.name.equalsIgnoreCase(x.name))) {
+                        u.destinations.add(dd);
+                        zonesChanged = true;
+                    }
+                }
+            }
+        }
+        if (zonesChanged) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+        if (offeredNew) write("settings.json", Settings.class, settings);
+        Destinations.unpack(maps);
         if (zones.isEmpty()) zones = Defaults.zones();
         imported = read("imported.json", new TypeToken<java.util.LinkedHashSet<String>>() {}.getType(), new java.util.LinkedHashSet<String>());
         if (settings.mobsVersion < Defaults.MOBS_VERSION) {
