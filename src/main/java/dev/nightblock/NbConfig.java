@@ -557,6 +557,14 @@ public final class NbConfig {
          */
         public boolean shopkeepers = true;
         /**
+         * 0.70.0: islands built as small arenas - the stall on the far rim facing the way in, machines and gun boards
+         * round the sides facing the middle, one set-piece in the middle, the rest of the decoration kept to the rim.
+         * False: the stall in the middle facing home, as before.
+         */
+        public boolean islandArenas = true;
+        /** 0.70.0: the smallest core radius of an arena island with a stall (2-6; 5 leaves room for its set-piece). */
+        public int arenaRadius = 5;
+        /**
          * What a shopkeeper looks like. "peddler": Nightblock's own figure, a hooded traveller under a great pack, in a
          * colour for its trade. "villager": a villager in its trade's clothes (and whatever a resource pack gives villagers).
          */

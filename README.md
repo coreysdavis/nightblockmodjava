@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.69.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.70.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.69.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.70.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.69.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.70.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.69.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.70.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -995,6 +995,12 @@ Both bosses have their own model, skin and entity (`nightblock:juggernaut`, `nig
 `slam` is an ability like the others, so the roster can give it to any monster, and abilities can be combined with a comma
 (the Juggernaut is `"armored,slam"`).
 
+
+## Islands as arenas (0.70.0)
+
+A sky island with a stall now arrives laid out like a small arena. The stall stands on the far rim, facing the way you come in (the road's end, or home), with the chest beside it. The machines and gun boards stand round the sides, facing the middle, and never in the way between the road and the counter. One set-piece stands in the middle, after the island's first decoration word: a fountain (pond), a crystal pillar (crystals), a tomb (graves), a broken column (ruins), a scarecrow (hay, pumpkins, targets), a milestone lamp (roadside, lanterns), a planter (flowers, bushes), one of the zone's big props (garden, foundry), or else a brazier. The rest of the decoration keeps to the rim. The tree grows on the rim to the stall's right.
+
+To make room, an island with a stall is at least radius 5 (`arenaRadius` in settings.json, 2-6). Set `islandArenas` to false for the old layout (stall in the middle, facing home). Islands saved in the island workshop keep their saved build. Islands already in a run stay as they were built.
 
 ## Destinations: places drawn in Tiled (0.69.0)
 

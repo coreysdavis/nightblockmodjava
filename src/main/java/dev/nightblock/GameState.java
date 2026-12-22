@@ -71,6 +71,8 @@ public class GameState extends SavedData {
         /** A nest island: 0 no, 1 asleep, 2 awake (its monsters are out), 3 cleared. */
         public int nest;
         public transient long nestAt;
+        /** 0.70.0, while it is being built: the way its booth faces (towards the road in), when it is an arena. */
+        public transient net.minecraft.core.Direction arena;
         /** The top blocks of its stepping stones. */
         public final java.util.List<Long> stones = new java.util.ArrayList<>();
     }

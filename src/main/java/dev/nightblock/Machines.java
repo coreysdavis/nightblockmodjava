@@ -52,6 +52,9 @@ final class Machines {
 
     /** Where machines go on an island, relative to its centre (one above the top). The stall is at (0, 0). */
     private static final int[][] SLOTS = {{2, -2}, {2, 2}, {-2, 2}, {0, -2}, {-3, 0}, {-2, -2}, {0, 3}, {3, 0}, {-3, -3}, {3, 3}};
+    /** In an arena the lane through the middle is kept clear, so the usual spots run on further round the rim. */
+    private static final int[][] ARENA_SLOTS = {{2, -2}, {2, 2}, {-2, 2}, {-3, 0}, {-2, -2}, {3, 0}, {-3, -3}, {3, 3}, {3, -3}, {-3, 3},
+            {4, 2}, {-4, 2}, {4, -2}, {-4, -2}, {2, 4}, {-2, 4}, {2, -4}, {-2, -4}, {4, 0}, {-4, 0}, {0, 4}, {0, -4}};
     private static final int[] BOX_SLOT = {2, 0}; // in the open: not under the tree at (-2, -2)
 
     // ------------------------------------------------------------------ blocks
@@ -410,15 +413,18 @@ final class Machines {
             return names;
         }
         Direction face = facingTowards(isl.center, gs.origin);
+        int[][] slots = isl.arena == null ? SLOTS : ARENA_SLOTS;
         int slot = 0;
         for (String id : d.machines) {
             Block b = block(id);
             if (b == null) continue;
-            while (slot < SLOTS.length) {
-                BlockPos at = isl.center.offset(SLOTS[slot][0], 1, SLOTS[slot][1]);
+            while (slot < slots.length) {
+                BlockPos at = isl.center.offset(slots[slot][0], 1, slots[slot][1]);
                 slot++;
+                // In an arena (0.70.0): round the sides, facing the middle, never in the way from the road to the stall.
+                if (isl.arena != null && inLane(isl.arena, slots[slot - 1][0], slots[slot - 1][1])) continue;
                 if (free(level, at, b instanceof MachineBlock ? 2 : 1)) {
-                    put(level, at, b, face);
+                    put(level, at, b, isl.arena != null ? facingTowards(at, isl.center) : face);
                     names.add(b.getName().getString());
                     break;
                 }
@@ -462,6 +468,12 @@ final class Machines {
         if (level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty()) return false;
         for (int i = 0; i < height; i++) if (!level.getBlockState(at.above(i)).canBeReplaced()) return false;
         return true;
+    }
+
+    /** True for a spot (from the island's middle) on the way between the road and an arena's stall. */
+    static boolean inLane(Direction front, int dx, int dz) {
+        int across = front.getAxis() == Direction.Axis.X ? dz : dx;
+        return Math.abs(across) <= 1;
     }
 
     static void put(ServerLevel level, BlockPos at, Block b, Direction face) {

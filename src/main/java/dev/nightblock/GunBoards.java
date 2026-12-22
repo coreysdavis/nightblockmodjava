@@ -156,6 +156,7 @@ final class GunBoards {
             while (slot < slots.size()) {
                 BlockPos at = isl.center.offset(slots.get(slot)[0], 1, slots.get(slot)[1]);
                 slot++;
+                if (isl.arena != null && Machines.inLane(isl.arena, slots.get(slot - 1)[0], slots.get(slot - 1)[1])) continue;
                 BlockPos face = at.above();
                 Direction dir = towards(at, isl.center);
                 if (!level.getBlockState(face).canBeReplaced()) continue;

@@ -281,7 +281,7 @@ final class Islands {
     static boolean spawnAt(ServerLevel level, GameState gs, IslandDef d, int index, BlockPos base, BlockPos from) {
         Devour.purgeNear(level, gs, base, Grid.cell() / 2 + 4);
         Random rng = seeded(level, gs, d);
-        int r = Math.max(2, Math.min(6, d.radius));
+        int r = radius(d);
         IslandShape sh = IslandShape.make(d.shape, r, rng);
         StructureTemplate saved = Workshop.template(level, d);
         int reach = saved != null ? Workshop.reach(d, saved) : reach(sh);
@@ -322,15 +322,22 @@ final class Islands {
                 }
             }
         }
-        IslandDecor.decorate(level, c, sh, d, rng);
+        IslandDecor.decorate(level, c, sh, d, rng, null, 0);
         level.sendParticles(ParticleTypes.CLOUD, c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 60, 4, 1.5, 4, 0.02);
     }
 
     /** How far this design's ground will reach from its centre this run. */
+    /** The island's core radius, 2-6; an arena with a stall is at least arenaRadius across (0.70.0), so it has a middle. */
+    static int radius(IslandDef d) {
+        int r = Math.max(2, Math.min(6, d.radius));
+        if (NbConfig.settings.islandArenas && d.stall) r = Math.max(r, Math.max(2, Math.min(6, NbConfig.settings.arenaRadius)));
+        return r;
+    }
+
     static int reachOf(ServerLevel level, GameState gs, IslandDef d) {
         StructureTemplate saved = Workshop.template(level, d);
         if (saved != null) return Workshop.reach(d, saved);
-        return reach(IslandShape.make(d.shape, Math.max(2, Math.min(6, d.radius)), seeded(level, gs, d)));
+        return reach(IslandShape.make(d.shape, radius(d), seeded(level, gs, d)));
     }
 
     /** index: the island's place in the run's plan (it sets the distance), or -1 for a design without a pool. */
@@ -338,7 +345,7 @@ final class Islands {
         NbConfig.Settings s = NbConfig.settings;
         BlockPos o = gs.origin;
         Random rng = seeded(level, gs, d);
-        int r = Math.max(2, Math.min(6, d.radius));
+        int r = radius(d);
         IslandShape sh = IslandShape.make(d.shape, r, rng);
         StructureTemplate saved = Workshop.template(level, d);
         int reach = saved != null ? Workshop.reach(d, saved) : reach(sh);
@@ -366,18 +373,20 @@ final class Islands {
         NbConfig.Settings s = NbConfig.settings;
         BlockPos o = gs.origin;
         boolean nest = d.guards != null && !d.guards.isEmpty();
-        build(level, c, sh, d, rng, !nest);
+        Arena a = arena(level, gs, c, sh, r, d, from);
+        build(level, c, sh, d, rng, !nest, a);
         GameState.Island isl = new GameState.Island();
         isl.name = d.name;
         isl.center = c;
         isl.radius = r;
         isl.reach = reach;
         isl.nest = nest ? NEST_ASLEEP : 0;
-        isl.stall = c.above();
+        isl.stall = a.stall();
+        isl.arena = a.middle() ? a.front() : null;
         gs.islands.add(isl);
         // A shop booth is kept whole for the rest of the run.
         if (d.stall && NbConfig.settings.shopkeepers && Workshop.template(level, d) == null) {
-            BlockPos[] b = Keepers.box(c.above(), Keepers.front(c, o));
+            BlockPos[] b = Keepers.box(a.stall(), a.front());
             Areas.addRun(level.getServer(), d.name + " shop", b[0], b[1]);
         }
         gs.setDirty();
@@ -389,7 +398,8 @@ final class Islands {
         }
         List<String> guns = GunBoards.build(level, gs, isl, d);
         // Decoration goes on last, into whatever room the stall, the machines and the boards left.
-        if (Workshop.template(level, d) == null) IslandDecor.decorate(level, c, sh, d, rng);
+        if (Workshop.template(level, d) == null) IslandDecor.decorate(level, c, sh, d, rng, isl.arena, a.room());
+        isl.arena = null;
         int animals = IslandDecor.creatures(level, c, sh, d.animals, rng).size();
         if (s.steppingStones) for (BlockPos stone : IslandDecor.stones(level, from, c, reach, d, rng)) isl.stones.add(stone.asLong());
 
@@ -427,15 +437,15 @@ final class Islands {
      */
     static String preview(ServerLevel level, GameState gs, IslandDef d, GameState.Island isl, BlockPos c) {
         Random rng = seeded(level, gs, d);
-        int r = Math.max(2, Math.min(6, d.radius));
+        int r = radius(d);
         IslandShape sh = IslandShape.make(d.shape, r, rng);
         StructureTemplate saved = Workshop.template(level, d);
         isl.radius = r;
         isl.reach = saved != null ? Workshop.reach(d, saved) : reach(sh);
-        build(level, c, sh, d, rng, d.guards == null || d.guards.isEmpty());
+        build(level, c, sh, d, rng, d.guards == null || d.guards.isEmpty(), plain(c, gs.origin));
         Machines.furnish(level, gs, isl, d);
         GunBoards.build(level, gs, isl, d);
-        if (saved == null) IslandDecor.decorate(level, c, sh, d, rng);
+        if (saved == null) IslandDecor.decorate(level, c, sh, d, rng, null, 0);
         return saved != null ? "its saved build" : "grown from its recipe (each run grows it a little differently; once saved it stays as it is)";
     }
 
@@ -459,24 +469,55 @@ final class Islands {
         return true;
     }
 
-    private static void build(ServerLevel level, BlockPos c, IslandShape sh, IslandDef d, Random rng, boolean chest) {
+    /**
+     * Where the stall goes and which way it faces. As an arena (0.70.0): on the rim across from the way in ("from", the
+     * road's end), facing it, as far back as the flat core allows; "room" is how far its counter stands from the middle,
+     * and "middle" is true when that leaves the middle free for a set-piece.
+     */
+    record Arena(BlockPos stall, Direction front, boolean middle, int room) {}
+
+    private static Arena plain(BlockPos c, BlockPos home) {
+        return new Arena(c.above(), Keepers.front(c, home), false, 0);
+    }
+
+    private static Arena arena(ServerLevel level, GameState gs, BlockPos c, IslandShape sh, int r, IslandDef d, BlockPos from) {
+        if (!NbConfig.settings.islandArenas || !d.stall || Workshop.template(level, d) != null || from == null) return plain(c, gs.origin);
+        Direction front = Keepers.front(c, from), back = front.getOpposite(), right = front.getClockWise();
+        for (int k = r - 1; k >= 2; k--) {
+            boolean ok = true;
+            // The booth (3 across, from a step behind to two in front), the chest to its left and a step round it.
+            for (int x = -2; x <= 2 && ok; x++)
+                for (int f = -1; f <= 2 && ok; f++) {
+                    int dx = back.getStepX() * k + right.getStepX() * x + front.getStepX() * f;
+                    int dz = back.getStepZ() * k + right.getStepZ() * x + front.getStepZ() * f;
+                    ok = sh.has(dx, dz) && sh.top(dx, dz) == 0;
+                }
+            if (ok) return new Arena(c.above().relative(back, k), front, k - 2 >= 2, k - 2);
+        }
+        return plain(c, gs.origin);
+    }
+
+    private static void build(ServerLevel level, BlockPos c, IslandShape sh, IslandDef d, Random rng, boolean chest, Arena a) {
         // A build saved in the island workshop stands in for the ground, the tree and (later) the decoration.
         StructureTemplate saved = Workshop.template(level, d);
         if (saved != null) Workshop.place(level, d, saved, c);
         else IslandDecor.ground(level, c, sh, d, rng);
         // The stall: the counter, two posts and an awning.
-        BlockPos s = c.above();
+        BlockPos s = a.stall();
         boolean booth = d.stall && saved == null && NbConfig.settings.shopkeepers;
-        Direction front = Keepers.front(c, GameState.get(level.getServer()).origin);
+        Direction front = a.front();
+        boolean moved = !s.equals(c.above());
         if (booth) Keepers.build(level, s, d, front);
         else if (d.stall) buildStall(level, s, d);
         else level.setBlock(c, Blocks.GLOWSTONE.defaultBlockState(), 2); // a light at the centre instead
 
         // Beside a booth rather than in front of its counter.
-        if (chest) chest(level, booth ? Keepers.beside(s, front) : c.offset(0, 1, 2), d);
+        if (chest) chest(level, booth ? Keepers.beside(s, front) : moved ? s.relative(front.getCounterClockWise(), 2) : c.offset(0, 1, 2), d);
         if (saved == null && d.tree != null && !d.tree.isEmpty()) {
             ResourceLocation id = ResourceLocation.tryParse(d.tree);
-            BlockPos at = c.offset(-2, 1, -2); // clear of the stall: a tree needs free space around its trunk
+            // Clear of the stall: a tree needs free space around its trunk. In an arena it stands on the rim to the
+            // stall's right, out of the middle.
+            BlockPos at = moved ? treeSpot(c, sh, front) : c.offset(-2, 1, -2);
             if (id != null) {
                 level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE)
                         .getHolder(ResourceKey.create(Registries.CONFIGURED_FEATURE, id))
@@ -513,6 +554,15 @@ final class Islands {
                 if (!st.isEmpty() && slot * 2 < cb.getContainerSize()) cb.setItem(slot++ * 2, st);
             }
         }
+    }
+
+    private static BlockPos treeSpot(BlockPos c, IslandShape sh, Direction front) {
+        Direction right = front.getClockWise();
+        for (int k = sh.r - 1; k >= 2; k--) {
+            int dx = right.getStepX() * k, dz = right.getStepZ() * k;
+            if (sh.has(dx, dz) && sh.top(dx, dz) == 0) return c.offset(dx, 1, dz);
+        }
+        return c.offset(-2, 1, -2);
     }
 
     private static void buildStall(ServerLevel level, BlockPos s, IslandDef d) {

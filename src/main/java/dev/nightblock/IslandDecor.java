@@ -99,9 +99,22 @@ final class IslandDecor {
         return lobes;
     }
 
-    static void decorate(ServerLevel level, BlockPos c, IslandShape sh, IslandDef d, Random rng) {
+    /**
+     * The island's decoration. As an arena (0.70.0, "arena" is the way its stall faces): only on the rim and never in
+     * the lane from the way in to the stall, with one set-piece in the middle when "room" (blocks from the middle to the
+     * stall's counter) leaves space for it.
+     */
+    static void decorate(ServerLevel level, BlockPos c, IslandShape sh, IslandDef d, Random rng, Direction arena, int room) {
+        if (arena != null && room >= 2) setPiece(level, c, d, arena, rng);
         if (d.decor == null || d.decor.isEmpty()) return;
         List<BlockPos> spots = standable(level, c, sh, rng);
+        if (arena != null) {
+            double rim = Math.max(2, sh.r - 1.5);
+            spots.removeIf(p -> {
+                int dx = p.getX() - c.getX(), dz = p.getZ() - c.getZ();
+                return Machines.inLane(arena, dx, dz) || dx * dx + dz * dz < rim * rim;
+            });
+        }
         int area = sh.columns();
         for (String word : d.decor) {
             if (word == null) continue;
@@ -315,6 +328,95 @@ final class IslandDecor {
             spots.removeIf(q -> Math.abs(q.getX() - at.getX()) <= 2 && Math.abs(q.getZ() - at.getZ()) <= 2 && Math.abs(q.getY() - at.getY()) <= 2);
             i = -1;
         }
+    }
+
+    /**
+     * The one thing in the middle of an arena, after the island's first decoration word it has a piece for: a fountain,
+     * a crystal pillar, a tomb, a broken column, a scarecrow, a milestone lamp, a planter, one of the zone's big props;
+     * otherwise a brazier. Low enough to shoot over at its edges, big enough to go round.
+     */
+    static void setPiece(ServerLevel level, BlockPos c, IslandDef d, Direction front, Random rng) {
+        BlockPos m = c.above();
+        Direction side = front.getClockWise();
+        if (d.decor != null) for (String raw : d.decor) {
+            String w = raw == null ? "" : raw.trim().toLowerCase(java.util.Locale.ROOT);
+            switch (w) {
+                case "pond" -> {
+                    for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+                        if (x == 0 && z == 0) continue;
+                        put(level, m.offset(x, 0, z), Blocks.STONE_BRICK_SLAB.defaultBlockState());
+                    }
+                    put(level, c, Blocks.WATER.defaultBlockState());
+                    put(level, m, Blocks.STONE_BRICK_WALL.defaultBlockState());
+                    put(level, m.above(), Blocks.WATER.defaultBlockState());
+                    return;
+                }
+                case "crystals" -> {
+                    for (int y = 0; y < 3; y++) put(level, m.above(y), (y == 1 ? Blocks.BUDDING_AMETHYST : Blocks.AMETHYST_BLOCK).defaultBlockState());
+                    put(level, m.above(3), Blocks.AMETHYST_CLUSTER.defaultBlockState());
+                    for (Direction dd : Direction.Plane.HORIZONTAL) if (rng.nextBoolean())
+                        put(level, m.relative(dd), Blocks.LARGE_AMETHYST_BUD.defaultBlockState());
+                    return;
+                }
+                case "graves", "bones", "cobwebs" -> {
+                    // A tomb lying across the lane: a slab of stone with a lantern at its head.
+                    for (int x = -1; x <= 1; x++) put(level, m.relative(side, x), Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState());
+                    put(level, m.relative(side, 2), Blocks.MOSSY_STONE_BRICK_WALL.defaultBlockState());
+                    put(level, m.relative(side, 2).above(), Blocks.SOUL_LANTERN.defaultBlockState());
+                    return;
+                }
+                case "ruins" -> {
+                    put(level, m, Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
+                    put(level, m.above(), Blocks.CRACKED_STONE_BRICKS.defaultBlockState());
+                    put(level, m.above(2), Blocks.STONE_BRICK_SLAB.defaultBlockState());
+                    put(level, m.relative(side), Blocks.COBBLESTONE_SLAB.defaultBlockState());
+                    put(level, m.relative(side.getOpposite(), 2), Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+                    return;
+                }
+                case "hay", "pumpkins", "targets", "barrels", "cake" -> {
+                    // A scarecrow.
+                    put(level, m, Blocks.OAK_FENCE.defaultBlockState());
+                    put(level, m.above(), Blocks.HAY_BLOCK.defaultBlockState());
+                    put(level, m.above(2), Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, front));
+                    put(level, m.above().relative(side), Blocks.OAK_FENCE.defaultBlockState());
+                    put(level, m.above().relative(side.getOpposite()), Blocks.OAK_FENCE.defaultBlockState());
+                    return;
+                }
+                case "roadside", "lanterns", "torches" -> {
+                    // A milestone with a lamp on it.
+                    put(level, m, Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
+                    put(level, m.above(), Blocks.STONE_BRICK_WALL.defaultBlockState());
+                    put(level, m.above(2), Blocks.LANTERN.defaultBlockState());
+                    return;
+                }
+                case "soul_lanterns" -> {
+                    put(level, m, Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+                    put(level, m.above(), Blocks.NETHER_BRICK_FENCE.defaultBlockState());
+                    put(level, m.above(2), Blocks.SOUL_LANTERN.defaultBlockState());
+                    return;
+                }
+                case "flowers", "bushes" -> {
+                    for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+                        BlockPos q = m.offset(x, 0, z);
+                        if (x == 0 && z == 0) {
+                            put(level, q, Blocks.FLOWERING_AZALEA.defaultBlockState());
+                        } else if (x != 0 && z != 0) put(level, q, Blocks.MOSSY_STONE_BRICK_WALL.defaultBlockState());
+                    }
+                    put(level, c, Blocks.MOSS_BLOCK.defaultBlockState());
+                    return;
+                }
+                case "garden", "foundry" -> {
+                    String[] big = w.equals("garden") ? Props.GARDEN_BIG : Props.FOUNDRY_BIG;
+                    List<String> l = new ArrayList<>(List.of(big));
+                    Collections.shuffle(l, rng);
+                    for (String n : l) if (Props.placeBig(level, m, n, front)) return;
+                }
+                default -> {}
+            }
+        }
+        // A brazier on a plinth.
+        put(level, m, Blocks.STONE_BRICKS.defaultBlockState());
+        put(level, m.above(), Blocks.CAMPFIRE.defaultBlockState());
     }
 
     private static BlockPos take(List<BlockPos> spots) {
