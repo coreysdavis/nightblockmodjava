@@ -101,6 +101,12 @@ def kitchen_garden():
     m.mark("prop", 11, 16, name="nightblock:waiting_bench", facing="w")
     m.mark("prop", 4, 15, name="nightblock:wilted_pot")
     m.mark("lamp", 8, 17)
+    # A stone planter in the middle of each walk, just past the strip the game keeps open inside every gate (5 wide,
+    # 4 deep): the walks stay straight, you pass it either side and can shoot over it, and a swarm shoving someone
+    # along a walk shoves them into it (0.86.0; since 0.83.0 the causeways outside have rails as well).
+    m.rect("walls", 6, 10, 7, 10, LOWWALL)
+    m.rect("walls", 12, 10, 13, 10, LOWWALL)
+    m.put("walls", 10, 14, LOWWALL)  # the south walk is two wide: the planter takes one, the other is the way past
     # Lamps at the gates and on the walk.
     m.mark("prop", 1, 8, name="nightblock:corpse_light_lamp")
     m.mark("prop", 18, 8, name="nightblock:corpse_light_lamp")
