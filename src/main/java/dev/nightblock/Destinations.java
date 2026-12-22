@@ -119,6 +119,7 @@ public final class Destinations {
                 // reverted it (<map>.reverted.nbt and no <map>.nbt): then the drawing stays.
                 if (!(Files.exists(folder().resolve(n + ".reverted.nbt")) && !Files.exists(folder().resolve(n + ".nbt")))) files.add(n + ".nbt");
                 files.add(n + "~burnt.nbt"); // 0.81.0: its burnt-out alternate, when it has one
+                files.add(n + "~ruined.nbt"); // 0.90.0: and its fallen-to-ruin one (stone places)
             }
             files.add("nightblock_tiles.tsx");
             files.add("nightblock_tiles.png");
@@ -494,7 +495,8 @@ public final class Destinations {
         }
         String shop = shop(level, gs, d, m, corner, r, shops, vend, walls, rng);
         if (!alt.isEmpty()) {
-            String said = alt.equals("burnt") ? "It has burnt out since anyone last saw it." : "It is not as it was.";
+            String said = alt.equals("burnt") ? "It has burnt out since anyone last saw it."
+                    : alt.equals("ruined") ? "It has fallen further into ruin since anyone last saw it." : "It is not as it was.";
             shop = shop.isEmpty() ? said : said + " " + shop;
         }
         return new Built(shop, chests);
