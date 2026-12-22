@@ -198,13 +198,17 @@ final class IslandDecor {
                     for (int i = 0, n = 4 + area / 12; i < n; i++) {
                         BlockPos at = take(spots);
                         if (at == null) break;
-                        put(level, at, stones[rng.nextInt(stones.length)].defaultBlockState());
+                        // 0.71.0: half of them the Cemetery's headstones.
+                        BlockState hs = rng.nextBoolean() ? Props.state(Props.CEMETERY[rng.nextInt(4)], Direction.NORTH) : null;
+                        put(level, at, hs != null ? Props.dress(hs, rng) : stones[rng.nextInt(stones.length)].defaultBlockState());
                         // Turned earth in front of the stone, where there is ground for it.
                         BlockPos plot = at.relative(Direction.Plane.HORIZONTAL.getRandomDirection(net.minecraft.util.RandomSource.create(rng.nextLong()))).below();
                         if (level.getBlockState(plot).is(BlockTags.DIRT) && level.getBlockState(plot.above()).isAir()) {
                             put(level, plot, (rng.nextBoolean() ? Blocks.COARSE_DIRT : Blocks.ROOTED_DIRT).defaultBlockState());
                         }
                     }
+                    // And one of its big things (0.71.0) - a tall stone, a tomb, the crow tree - kept off the middle.
+                    props(level, c, spots, rng, area, new String[0], Props.CEMETERY_BIG);
                 }
                 case "cobwebs" -> {
                     for (int i = 0, n = 3 + area / 40; i < n; i++) {
@@ -253,6 +257,7 @@ final class IslandDecor {
                 case "roots", "dripstone" -> underside(level, c, sh, rng, word.equals("dripstone"));
                 case "roadside" -> roadside(level, c, sh, spots, rng);
                 case "garden" -> props(level, c, spots, rng, area, Props.GARDEN, Props.GARDEN_BIG);
+                case "cemetery" -> props(level, c, spots, rng, area, Props.CEMETERY, Props.CEMETERY_BIG);
                 case "foundry" -> props(level, c, spots, rng, area, Props.FOUNDRY, Props.FOUNDRY_BIG);
                 default -> Nightblock.LOG.warn("Nightblock: islands.json decor \"{}\" on {} is not a word I know", word, d.name);
             }
@@ -284,10 +289,26 @@ final class IslandDecor {
         if (home != null && home.clutter != null) for (String id : home.clutter) {
             if (id != null && id.startsWith("nightblock:") && Props.ALL.containsKey(id.substring(11))) names.add(id.substring(11));
         }
+        names.removeIf(Props::big);
         if (names.isEmpty()) names.addAll(List.of(Props.ROAD));
         Collections.shuffle(names, rng);
-        names.remove("road_lamp");
-        names.add(0, "road_lamp");
+        // The lamp first (0.71.0: three blocks tall now, so it goes down as a big prop), beside the worn road.
+        for (int i = 0; i < spots.size(); i++) {
+            BlockPos at = spots.get(i);
+            long key = ((long) (at.getX() - c.getX()) << 32) ^ ((at.getZ() - c.getZ()) & 0xffffffffL);
+            if (road.contains(key) || Math.max(Math.abs(at.getX() - c.getX()), Math.abs(at.getZ() - c.getZ())) < 3) continue;
+            if (Props.placeBig(level, at, "road_lamp", Direction.from2DDataValue(rng.nextInt(4)))) {
+                spots.remove(i);
+                break;
+            }
+        }
+        // And on a big island, one of the road's big things out on its rim, where it takes nobody's building room.
+        if (sh.columns() > 140) {
+            List<String> big = Props.landmarks(home);
+            big.remove("road_lamp");
+            if (big.isEmpty()) big.addAll(List.of(Props.ROAD_BIG));
+            rim(level, c, sh, spots, rng, big, 1);
+        }
         int n = Math.min(names.size(), 3 + sh.columns() / 18);
         for (int i = 0, placed = 0; i < spots.size() && placed < n; ) {
             BlockPos at = spots.get(i);
@@ -300,6 +321,25 @@ final class IslandDecor {
             BlockState st = Props.state(names.get(placed % names.size()), Direction.NORTH);
             if (st != null) put(level, at, Props.dress(st, rng));
             placed++;
+        }
+    }
+
+    /**
+     * Up to n of those big props on the island's outer ring (0.71.0): at least four from the middle and from anything
+     * else big, where they fit. Spots under them are taken.
+     */
+    private static void rim(ServerLevel level, BlockPos c, IslandShape sh, List<BlockPos> spots, Random rng, List<String> names, int n) {
+        int reach = 0;
+        for (BlockPos q : spots) reach = Math.max(reach, Math.max(Math.abs(q.getX() - c.getX()), Math.abs(q.getZ() - c.getZ())));
+        List<BlockPos> ring = new ArrayList<>();
+        for (BlockPos q : spots) if (Math.max(Math.abs(q.getX() - c.getX()), Math.abs(q.getZ() - c.getZ())) >= Math.max(4, reach - 2)) ring.add(q);
+        Collections.shuffle(ring, rng);
+        int placed = 0;
+        for (BlockPos at : ring) {
+            if (placed >= n) break;
+            if (!Props.placeBig(level, at, names.get(rng.nextInt(names.size())), Direction.from2DDataValue(rng.nextInt(4)))) continue;
+            placed++;
+            spots.removeIf(q -> Math.abs(q.getX() - at.getX()) <= 3 && Math.abs(q.getZ() - at.getZ()) <= 3 && Math.abs(q.getY() - at.getY()) <= 3);
         }
     }
 
@@ -325,7 +365,7 @@ final class IslandDecor {
             if (Math.max(Math.abs(at.getX() - c.getX()), Math.abs(at.getZ() - c.getZ())) < 4) continue;
             if (!Props.placeBig(level, at, big.get(placed % big.size()), Direction.from2DDataValue(rng.nextInt(4)))) continue;
             placed++;
-            spots.removeIf(q -> Math.abs(q.getX() - at.getX()) <= 2 && Math.abs(q.getZ() - at.getZ()) <= 2 && Math.abs(q.getY() - at.getY()) <= 2);
+            spots.removeIf(q -> Math.abs(q.getX() - at.getX()) <= 3 && Math.abs(q.getZ() - at.getZ()) <= 3 && Math.abs(q.getY() - at.getY()) <= 3);
             i = -1;
         }
     }
@@ -358,7 +398,15 @@ final class IslandDecor {
                         put(level, m.relative(dd), Blocks.LARGE_AMETHYST_BUD.defaultBlockState());
                     return;
                 }
-                case "graves", "bones", "cobwebs" -> {
+                case "graves", "cemetery" -> {
+                    // 0.71.0: one of the Cemetery's big things - a mourner, a tomb, the crow tree, a giant's hand...
+                    if (bigPiece(level, m, front, rng, SET_CEMETERY)) return;
+                    for (int x = -1; x <= 1; x++) put(level, m.relative(side, x), Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState());
+                    put(level, m.relative(side, 2), Blocks.MOSSY_STONE_BRICK_WALL.defaultBlockState());
+                    put(level, m.relative(side, 2).above(), Blocks.SOUL_LANTERN.defaultBlockState());
+                    return;
+                }
+                case "bones", "cobwebs" -> {
                     // A tomb lying across the lane: a slab of stone with a lantern at its head.
                     for (int x = -1; x <= 1; x++) put(level, m.relative(side, x), Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState());
                     put(level, m.relative(side, 2), Blocks.MOSSY_STONE_BRICK_WALL.defaultBlockState());
@@ -374,7 +422,8 @@ final class IslandDecor {
                     return;
                 }
                 case "hay", "pumpkins", "targets", "barrels", "cake" -> {
-                    // A scarecrow.
+                    // A scarecrow (0.71.0: the Old Road's, whose head turns at night).
+                    if (bigPiece(level, m, front, rng, new String[]{"scarecrow"})) return;
                     put(level, m, Blocks.OAK_FENCE.defaultBlockState());
                     put(level, m.above(), Blocks.HAY_BLOCK.defaultBlockState());
                     put(level, m.above(2), Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, front));
@@ -382,7 +431,15 @@ final class IslandDecor {
                     put(level, m.above().relative(side.getOpposite()), Blocks.OAK_FENCE.defaultBlockState());
                     return;
                 }
-                case "roadside", "lanterns", "torches" -> {
+                case "roadside" -> {
+                    // 0.71.0: one of the Old Road's big things - a well, a wagon, the stone knight, a shrine...
+                    if (bigPiece(level, m, front, rng, SET_ROAD)) return;
+                    put(level, m, Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
+                    put(level, m.above(), Blocks.STONE_BRICK_WALL.defaultBlockState());
+                    put(level, m.above(2), Blocks.LANTERN.defaultBlockState());
+                    return;
+                }
+                case "lanterns", "torches" -> {
                     // A milestone with a lamp on it.
                     put(level, m, Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
                     put(level, m.above(), Blocks.STONE_BRICK_WALL.defaultBlockState());
@@ -417,6 +474,18 @@ final class IslandDecor {
         // A brazier on a plinth.
         put(level, m, Blocks.STONE_BRICKS.defaultBlockState());
         put(level, m.above(), Blocks.CAMPFIRE.defaultBlockState());
+    }
+
+    /** The big props that may stand in the middle of an arena (0.71.0): to fight round, and low enough at their edges. */
+    static final String[] SET_CEMETERY = {"mourner_statue", "sarcophagus", "buried_giant_hand", "hanging_tree", "obelisk", "grave_bell"};
+    static final String[] SET_ROAD = {"old_well", "covered_wagon", "knight_statue", "wayshrine", "scarecrow", "standing_stones"};
+
+    /** One of those, in the middle, facing the way in; false when none fits. */
+    private static boolean bigPiece(ServerLevel level, BlockPos m, Direction front, Random rng, String[] from) {
+        List<String> l = new ArrayList<>(List.of(from));
+        Collections.shuffle(l, rng);
+        for (String n : l) if (Props.placeBig(level, m, n, front)) return true;
+        return false;
     }
 
     private static BlockPos take(List<BlockPos> spots) {

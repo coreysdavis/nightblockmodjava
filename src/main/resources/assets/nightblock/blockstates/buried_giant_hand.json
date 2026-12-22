@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/buried_giant_hand"}, "facing=east": {"model": "nightblock:block/buried_giant_hand", "y": 90}, "facing=south": {"model": "nightblock:block/buried_giant_hand", "y": 180}, "facing=west": {"model": "nightblock:block/buried_giant_hand", "y": 270}}}

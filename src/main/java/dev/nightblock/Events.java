@@ -175,9 +175,9 @@ public class Events {
             Props.broken(p.serverLevel(), e.getPos(), p);
             return;
         }
-        if (e.getState().getBlock() instanceof Props.GardenPart) {
-            // A cell of one of the garden's big props: it is the prop that breaks.
-            BlockPos m = Props.GardenPart.master(e.getPos(), e.getState());
+        if (e.getState().getBlock() instanceof Props.Part part) {
+            // A cell of one of the big props: it is the prop that breaks.
+            BlockPos m = part.master(e.getPos(), e.getState());
             if (p.serverLevel().getBlockState(m).getBlock() instanceof Props.BigProp) Props.broken(p.serverLevel(), m, p);
             return;
         }

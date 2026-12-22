@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/scarecrow"}, "facing=east": {"model": "nightblock:block/scarecrow", "y": 90}, "facing=south": {"model": "nightblock:block/scarecrow", "y": 180}, "facing=west": {"model": "nightblock:block/scarecrow", "y": 270}}}

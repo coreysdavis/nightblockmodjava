@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/fallen_tree"}, "facing=east": {"model": "nightblock:block/fallen_tree", "y": 90}, "facing=south": {"model": "nightblock:block/fallen_tree", "y": 180}, "facing=west": {"model": "nightblock:block/fallen_tree", "y": 270}}}

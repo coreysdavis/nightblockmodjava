@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/mausoleum_front_0_4_0"}, "facing=east": {"model": "nightblock:block/mausoleum_front_0_4_0", "y": 90}, "facing=south": {"model": "nightblock:block/mausoleum_front_0_4_0", "y": 180}, "facing=west": {"model": "nightblock:block/mausoleum_front_0_4_0", "y": 270}}}

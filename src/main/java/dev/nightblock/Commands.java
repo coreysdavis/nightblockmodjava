@@ -438,7 +438,7 @@ final class Commands {
                     java.util.Map<String, Integer> n = new java.util.TreeMap<>();
                     for (net.minecraft.core.BlockPos q : net.minecraft.core.BlockPos.betweenClosed(at.offset(-r, -24, -r), at.offset(r, 24, r))) {
                         net.minecraft.world.level.block.Block b = level.getBlockState(q).getBlock();
-                        if (b instanceof Props.PropBlock || b instanceof Props.GardenPart)
+                        if (b instanceof Props.PropBlock || b instanceof Props.Part)
                             n.merge(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(b).getPath(), 1, Integer::sum);
                     }
                     Nightblock.LOG.info("PROPS {} r{}: {}", at.toShortString(), r, n);

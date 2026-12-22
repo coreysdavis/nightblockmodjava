@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/grave_bell"}, "facing=east": {"model": "nightblock:block/grave_bell", "y": 90}, "facing=south": {"model": "nightblock:block/grave_bell", "y": 180}, "facing=west": {"model": "nightblock:block/grave_bell", "y": 270}}}

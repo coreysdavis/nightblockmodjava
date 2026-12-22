@@ -45,6 +45,8 @@ final class Grounds {
     private final int side;
     private final Random rng;
     private final Block[] paving, verge, rock, clutter, wall;
+    /** The zone's big props (zones.json "landmarks", 0.71.0). */
+    private final List<String> landmarks;
     private final Block post, lamp;
     private final int[][] top = new int[2 * HALF + 1][2 * HALF + 1];
     private final boolean[][] used = new boolean[2 * HALF + 1][2 * HALF + 1];
@@ -59,7 +61,8 @@ final class Grounds {
         paving = Structures.blocks(z == null ? null : z.paving, new Block[]{Blocks.STONE_BRICKS});
         verge = Structures.blocks(z == null ? null : z.verge, new Block[]{Blocks.GRASS_BLOCK});
         rock = Structures.blocks(z == null ? null : z.rock, new Block[]{Blocks.STONE});
-        clutter = Structures.blocks(z == null ? null : z.clutter, new Block[0]);
+        clutter = Props.small(Structures.blocks(z == null ? null : z.clutter, new Block[0]));
+        landmarks = Props.landmarks(z);
         wall = paving;
         post = z == null ? Blocks.MOSSY_COBBLESTONE_WALL : IslandDecor.block(z.post, Blocks.MOSSY_COBBLESTONE_WALL);
         lamp = z == null ? Blocks.LANTERN : IslandDecor.block(z.lamp, Blocks.LANTERN);
@@ -274,7 +277,7 @@ final class Grounds {
         }
     }
 
-    private static final String[] GRAVES = {"headstone_round", "headstone_round", "headstone_leaning", "headstone_cross", "headstone_broken", "ring_cross", "obelisk"};
+    private static final String[] GRAVES = {"headstone_round", "headstone_round", "headstone_leaning", "headstone_cross", "headstone_broken"};
     private static final Direction[] DIR = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
 
     /** A grave's stone: a prop with its face towards the way in, or now and then a plain wall block. */
@@ -291,8 +294,35 @@ final class Grounds {
 
     /** A prop on the ground there, facing the way in (turned: 0 as is, 1 a quarter turn clockwise, ...). */
     private void prop(String name, int a, int b, int k, int turned) {
+        if (Props.big(name)) {
+            int t = top(a, b);
+            if (t != NONE && Props.placeBig(level, at(a, b, t + k), name, DIR[(side + turned) & 3])) {
+                for (int x = a - 2; x <= a + 2; x++) for (int y = b - 2; y <= b + 2; y++) {
+                    if (Math.abs(x) <= HALF && Math.abs(y) <= HALF) used[x + HALF][y + HALF] = true;
+                }
+            }
+            return;
+        }
         BlockState st = Props.state(name, DIR[(side + turned) & 3]);
         if (st != null) on(a, b, k, st);
+    }
+
+    /**
+     * Up to n of the zone's big props (0.71.0), on open ground within reach of the middle, kept off the middle itself.
+     * Where one does not fit (uneven ground, something in the way) it is left out.
+     */
+    private void landmarks(int n, int reach) {
+        if (landmarks.isEmpty()) return;
+        for (int tries = 0, placed = 0; tries < 16 && placed < n; tries++) {
+            int[] s = spot(reach);
+            if (s == null || Math.abs(s[0]) < 3 && Math.abs(s[1]) < 3) continue;
+            int t = top(s[0], s[1]);
+            if (!Props.placeBig(level, at(s[0], s[1], t + 1), landmarks.get(rng.nextInt(landmarks.size())), DIR[(side + rng.nextInt(4)) & 3])) continue;
+            placed++;
+            for (int a = s[0] - 2; a <= s[0] + 2; a++) for (int b = s[1] - 2; b <= s[1] + 2; b++) {
+                if (Math.abs(a) <= HALF && Math.abs(b) <= HALF) used[a + HALF][b + HALF] = true;
+            }
+        }
     }
 
     /** A wall, a hedge or a fence along the rim, broken here and there, with a gap where the neck comes in. */
@@ -337,8 +367,10 @@ final class Grounds {
         set(-5, 0, 3, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
         set(-6, -1, 3, Blocks.COBWEB);
         set(-4, 1, 3, Blocks.COBWEB);
-        BlockState tomb = Props.state("sarcophagus", DIR[(side + 1) & 3]);
-        set(-6, 1, 1, tomb != null ? tomb : Blocks.SKELETON_SKULL.defaultBlockState());
+        // The tomb in the crypt (0.71.0: two blocks long), lying whichever way it fits.
+        boolean tomb = false;
+        for (int k = 0; k < 4 && !tomb; k++) tomb = Props.placeBig(level, at(-5, 1, 1), "sarcophagus", DIR[(side + k) & 3]);
+        if (!tomb) set(-6, 1, 1, Blocks.SKELETON_SKULL.defaultBlockState());
         BlockState bones = Props.state("skull_pile", DIR[side]);
         if (bones != null) set(-4, -1, 1, bones);
         chest(-6, 0, loot);
@@ -347,7 +379,7 @@ final class Grounds {
             BlockState g = Props.state("gargoyle", DIR[side]);
             if (g != null) set(-3, b, 5, g);
         }
-        prop("mourner_statue", 0, -1, 1, 1);
+        prop("mourner_statue", 1, -4, 1, 1);     // 0.71.0: two blocks square and four tall, so beside the path now
         prop("votive_candles", 1, 1, 1, 0);
         prop("grave_lantern", 4, -1, 1, 1);
         prop("grave_lantern", 4, 1, 1, 3);
@@ -362,6 +394,7 @@ final class Grounds {
             on(a, b, 1, headstone());
             if (top(a + 1, b) == top(a, b) && !used[a + 1 + HALF][b + HALF]) floor(a + 1, b, pick(SOIL));
         }
+        landmarks(1, 6);
         for (int i = 0; i < 3; i++) {
             int[] s = spot(6);
             if (s != null) deadTree(s[0], s[1]);
@@ -544,6 +577,7 @@ final class Grounds {
             }
         }
         crags(5);
+        landmarks(1 + rng.nextInt(2), 5);
         int[] t = spot(5);
         if (t != null) deadTree(t[0], t[1]);
         int[] ch = spot(5);

@@ -469,7 +469,12 @@ public final class Destinations {
         String name = k.prop("name");
         if (name.isEmpty() && z != null && z.clutter != null && !z.clutter.isEmpty()) name = z.clutter.get(rng.nextInt(z.clutter.size()));
         if (name.isEmpty()) return;
-        if (Boolean.parseBoolean(k.prop("big")) && Props.placeBig(level, at, name, f)) return;
+        // A big prop (0.71.0: by its own name or its id) goes down whole or not at all - its master alone is half a thing.
+        String bare = name.startsWith("nightblock:") ? name.substring(11) : name;
+        if (Props.big(bare)) {
+            Props.placeBig(level, at, bare, f);
+            return;
+        }
         BlockState st = Props.state(name, f);
         if (st == null) st = state(level, name);
         if (st != null) level.setBlock(at, st, 3);

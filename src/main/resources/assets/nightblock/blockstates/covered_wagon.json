@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/covered_wagon"}, "facing=east": {"model": "nightblock:block/covered_wagon", "y": 90}, "facing=south": {"model": "nightblock:block/covered_wagon", "y": 180}, "facing=west": {"model": "nightblock:block/covered_wagon", "y": 270}}}

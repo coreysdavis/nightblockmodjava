@@ -975,7 +975,7 @@ final class Grid {
                     stairs,
                     z == null ? Blocks.MOSSY_COBBLESTONE_WALL : IslandDecor.block(z.post, Blocks.MOSSY_COBBLESTONE_WALL),
                     z == null ? Blocks.LANTERN : IslandDecor.block(z.lamp, Blocks.LANTERN),
-                    Structures.blocks(z == null ? null : z.clutter, new Block[0]),
+                    Props.small(Structures.blocks(z == null ? null : z.clutter, new Block[0])),
                     z == null ? 0.22 : Mth.clamp(z.ragged, 0, 0.9));
         }
     }
@@ -1182,6 +1182,44 @@ final class Grid {
         for (int[] p : posts) post(level, c.offset(p[0], 1, p[1]), p[2] == 1);
         // A lamp where roads meet, so a junction can be seen from the home block at night.
         if (arms >= 3) post(level, c.offset(sh.ox + 2, 1, sh.oz + 2), true);
+        if (t.gate < 0) landmark(level, t, c, cols, rng);
+    }
+
+    /**
+     * Now and then (zones.json landmarkChance) one of the zone's big things beside the road (0.71.0): on level verge,
+     * facing the road, never over the paving, nowhere it does not fit. Not on a gate's piece (the gateway is built after).
+     */
+    private static void landmark(ServerLevel level, Tile t, BlockPos c, Map<Long, Col> cols, Random rng) {
+        ZoneDef z = NbConfig.zone(t.in);
+        List<String> marks = Props.landmarks(z);
+        if (marks.isEmpty() || rng.nextDouble() >= Mth.clamp(z.landmarkChance, 0, 1)) return;
+        String name = marks.get(rng.nextInt(marks.size()));
+        List<Long> spots = new ArrayList<>();
+        for (Map.Entry<Long, Col> e : cols.entrySet()) if (e.getValue().type == VERGE) spots.add(e.getKey());
+        Collections.shuffle(spots, rng);
+        for (int i = 0; i < Math.min(40, spots.size()); i++) {
+            long k = spots.get(i);
+            int x = (int) (k >> 32), zz = (int) k, top = cols.get(k).top;
+            // Its front towards the nearest paving.
+            int face = -1, best = 99;
+            for (int d = 0; d < 4; d++) for (int step = 1; step <= 6 && step < best; step++) {
+                Col q = cols.get(key(x + DX[d] * step, zz + DZ[d] * step));
+                if (q != null && q.type == PAVED) {
+                    face = d;
+                    best = step;
+                }
+            }
+            Direction f = face < 0 ? DIR[rng.nextInt(4)] : DIR[face];
+            boolean ok = true;
+            for (int[] cell : Props.cells(name, f)) {
+                Col q = cols.get(key(x + cell[0], zz + cell[2]));
+                if (q != null && q.type != VERGE || cell[1] == 0 && (q == null || q.top != top)) {
+                    ok = false;
+                    break;
+                }
+            }
+            if (ok && Props.placeBig(level, c.offset(x, top + 1, zz), name, f)) return;
+        }
     }
 
     /**

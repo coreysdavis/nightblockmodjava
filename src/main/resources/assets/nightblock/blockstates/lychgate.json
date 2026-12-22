@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/lychgate"}, "facing=east": {"model": "nightblock:block/lychgate", "y": 90}, "facing=south": {"model": "nightblock:block/lychgate", "y": 180}, "facing=west": {"model": "nightblock:block/lychgate", "y": 270}}}

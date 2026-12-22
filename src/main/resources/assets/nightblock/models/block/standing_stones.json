@@ -1,0 +1,9 @@
+{
+ "credit": "Nightblock - made with tools/make_props.py",
+ "ambientocclusion": false,
+ "textures": {
+  "t": "nightblock:block/standing_stones",
+  "particle": "nightblock:block/standing_stones"
+ },
+ "elements": []
+}

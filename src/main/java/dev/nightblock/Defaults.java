@@ -449,14 +449,28 @@ final class Defaults {
      * What stands beside the Old Road (0.27.0): its props (Props.ROAD), milestones and lamps twice as often, with ferns
      * and long grass between them so that the verge is not crowded.
      */
-    static final List<String> OLD_ROAD_CLUTTER = List.of("nightblock:milestone", "nightblock:milestone", "nightblock:signpost",
-            "nightblock:wayshrine", "nightblock:broken_cart", "nightblock:cart_wheel", "nightblock:road_lamp", "nightblock:road_lamp",
-            "nightblock:crates", "nightblock:grain_sacks", "nightblock:old_well", "nightblock:hitching_post", "nightblock:toll_barrier",
-            "nightblock:inn_sign", "nightblock:travelers_pack", "nightblock:campfire_ring", "nightblock:fallen_column",
-            "nightblock:knight_statue", "nightblock:stone_bench", "nightblock:cairn", "nightblock:cairn", "nightblock:broken_fence",
-            "nightblock:broken_fence", "nightblock:weapon_rack",
+    static final List<String> OLD_ROAD_CLUTTER = List.of("nightblock:milestone", "nightblock:milestone", "nightblock:cart_wheel",
+            "nightblock:crates", "nightblock:grain_sacks", "nightblock:travelers_pack", "nightblock:campfire_ring",
+            "nightblock:cairn", "nightblock:cairn", "nightblock:broken_fence", "nightblock:broken_fence",
             "minecraft:fern", "minecraft:fern", "minecraft:fern", "minecraft:fern", "minecraft:grass", "minecraft:grass", "minecraft:grass",
             "minecraft:grass", "minecraft:fern", "minecraft:mossy_cobblestone_wall", "minecraft:grass");
+
+    /**
+     * The Old Road's big things (0.71.0), now and then beside its roads: lamps most often, then signposts and shrines,
+     * and once in a while a wagon nobody came back for, a scarecrow, a gibbet.
+     */
+    static final List<String> OLD_ROAD_LANDMARKS = List.of("nightblock:road_lamp", "nightblock:road_lamp", "nightblock:road_lamp",
+            "nightblock:signpost", "nightblock:signpost", "nightblock:wayshrine", "nightblock:wayshrine", "nightblock:broken_cart",
+            "nightblock:old_well", "nightblock:hitching_post", "nightblock:toll_barrier", "nightblock:inn_sign", "nightblock:fallen_column",
+            "nightblock:knight_statue", "nightblock:stone_bench", "nightblock:weapon_rack", "nightblock:covered_wagon", "nightblock:scarecrow",
+            "nightblock:scarecrow", "nightblock:gibbet", "nightblock:fallen_tree", "nightblock:standing_stones");
+
+    /** The Cemetery's big things (0.71.0): tall stones and tombs most often; a mausoleum, a gate, the crow tree now and then. */
+    static final List<String> CEMETERY_LANDMARKS = List.of("nightblock:obelisk", "nightblock:obelisk", "nightblock:ring_cross",
+            "nightblock:ring_cross", "nightblock:sarcophagus", "nightblock:sarcophagus", "nightblock:coffin", "nightblock:open_grave",
+            "nightblock:open_grave", "nightblock:grave_bell", "nightblock:grave_bell", "nightblock:gargoyle_pillar", "nightblock:mourner_statue",
+            "nightblock:buried_giant_hand", "nightblock:mausoleum_front", "nightblock:lychgate", "nightblock:hanging_tree",
+            "nightblock:hanging_tree", "nightblock:cemetery_gate");
 
     /** What stands beside the Sunken Garden's walks (0.66.0): its one-block props, the lamp and the trellis twice as often. */
     static final List<String> GARDEN_CLUTTER = List.of("nightblock:wilted_pot", "nightblock:drowned_trough", "nightblock:thorn_trellis",
@@ -485,6 +499,7 @@ final class Defaults {
                 "minecraft:podzol", "minecraft:rooted_dirt"));
         z.rock.addAll(List.of("minecraft:stone", "minecraft:stone", "minecraft:cobblestone", "minecraft:andesite", "minecraft:tuff", "minecraft:deepslate"));
         z.clutter.addAll(OLD_ROAD_CLUTTER);
+        z.landmarks.addAll(OLD_ROAD_LANDMARKS);
         NbConfig.StructureDef st = new NbConfig.StructureDef();
         st.name = "The Tollkeep";
         st.desc = "A ruined keep where the old road once paid its toll. They say the toll was never taken away.";
@@ -540,10 +555,11 @@ final class Defaults {
                 "minecraft:mossy_cobblestone_wall", "minecraft:dead_bush", "minecraft:dead_bush", "minecraft:cobweb"));
         // Graveyard props (Props): as common, together, as everything above.
         z.clutter.addAll(List.of("nightblock:headstone_round", "nightblock:headstone_round", "nightblock:headstone_leaning", "nightblock:headstone_leaning",
-                "nightblock:headstone_cross", "nightblock:headstone_broken", "nightblock:headstone_broken", "nightblock:ring_cross",
-                "nightblock:obelisk", "nightblock:urn", "nightblock:skull_pile", "nightblock:ribcage",
+                "nightblock:headstone_cross", "nightblock:headstone_broken", "nightblock:headstone_broken",
+                "nightblock:urn", "nightblock:skull_pile", "nightblock:ribcage",
                 "nightblock:grave_lantern", "nightblock:votive_candles", "nightblock:briar", "nightblock:briar",
-                "nightblock:grasping_hand", "nightblock:raven_post", "nightblock:iron_railing", "nightblock:coffin"));
+                "nightblock:grasping_hand", "nightblock:raven_post", "nightblock:iron_railing"));
+        z.landmarks.addAll(CEMETERY_LANDMARKS);
         z.ragged = 0.42;
         z.path = "jagged";
         z.wander = 4;
@@ -1053,7 +1069,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 23;
+    static final int CONFIG_VERSION = 24;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 7;

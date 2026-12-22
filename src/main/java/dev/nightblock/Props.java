@@ -60,13 +60,25 @@ final class Props {
     private static final java.util.Set<String> SOFT = java.util.Set.of("briar", "coffin", "raven_post", "signpost", "broken_cart", "cart_wheel",
             "crates", "grain_sacks", "hitching_post", "toll_barrier", "inn_sign", "travelers_pack", "broken_fence", "weapon_rack",
             "thorn_trellis", "overgrown_topiary", "drowned_basket", "abandoned_tools", "dead_skep", "bramble_arch", "cold_frame",
-            "empty_pegs", "breathing_bellows");
+            "empty_pegs", "breathing_bellows", "lychgate", "hanging_tree", "grave_bell", "open_grave", "covered_wagon", "scarecrow", "gibbet",
+            "fallen_tree");
     /** Furniture players make from coffin boards (0.47.0): it is theirs, so breaking it gives it back, nothing else. */
     static final java.util.Set<String> FURNITURE = java.util.Set.of("board_chair", "board_table", "board_bench");
-    /** The Old Road's props (0.27.0), for the home islands' "roadside" decoration. */
-    static final String[] ROAD = {"milestone", "signpost", "wayshrine", "broken_cart", "cart_wheel", "road_lamp", "crates", "grain_sacks",
-            "old_well", "hitching_post", "toll_barrier", "inn_sign", "travelers_pack", "campfire_ring", "fallen_column", "knight_statue",
-            "stone_bench", "cairn", "broken_fence", "weapon_rack"};
+    /** The Old Road's props (0.27.0), for the home islands' "roadside" decoration: the one-block ones. */
+    static final String[] ROAD = {"milestone", "cart_wheel", "crates", "grain_sacks", "travelers_pack", "campfire_ring", "cairn", "broken_fence"};
+    /**
+     * The Old Road's big things (0.71.0, PropList.BIG): what used to be squeezed onto one block (the signpost, the well,
+     * the stone knight...) at its own size, and the wagon, scarecrow, gibbet, fallen tree and standing stones.
+     */
+    static final String[] ROAD_BIG = {"signpost", "wayshrine", "broken_cart", "road_lamp", "old_well", "hitching_post", "toll_barrier",
+            "inn_sign", "fallen_column", "knight_statue", "stone_bench", "weapon_rack", "covered_wagon", "scarecrow", "gibbet",
+            "fallen_tree", "standing_stones"};
+    /** The Cemetery's big things (0.71.0): its statues, tombs and gates at their own size. */
+    static final String[] CEMETERY_BIG = {"obelisk", "ring_cross", "mourner_statue", "sarcophagus", "coffin", "gargoyle_pillar",
+            "buried_giant_hand", "mausoleum_front", "lychgate", "hanging_tree", "grave_bell", "open_grave", "cemetery_gate"};
+    /** The Cemetery's one-block props. */
+    static final String[] CEMETERY = {"headstone_round", "headstone_cross", "headstone_broken", "headstone_leaning", "urn", "gargoyle",
+            "skull_pile", "ribcage", "grave_lantern", "votive_candles", "briar", "grasping_hand", "raven_post", "iron_railing"};
 
     /** The Sunken Garden's props (0.66.0, GardenList): the one-block ones, and the ones bigger than a block. */
     static final String[] GARDEN = {"wilted_pot", "drowned_trough", "thorn_trellis", "strangled_pillar", "waiting_bench", "overgrown_topiary",
@@ -79,8 +91,11 @@ final class Props {
     /** The Cemetery's own props: a zone whose clutter has any of these has graves (Grounds' wild cell litters them about). */
     static final java.util.Set<String> GRAVEYARD = java.util.Set.of("headstone_round", "headstone_cross", "headstone_broken", "headstone_leaning",
             "obelisk", "ring_cross", "sarcophagus", "coffin", "urn", "mourner_statue", "gargoyle", "skull_pile", "ribcage", "grave_lantern",
-            "votive_candles", "briar", "grasping_hand", "raven_post", "iron_railing");
-    static RegistryObject<Block> PART;
+            "votive_candles", "briar", "grasping_hand", "raven_post", "iron_railing", "gargoyle_pillar", "buried_giant_hand",
+            "mausoleum_front", "lychgate", "hanging_tree", "grave_bell", "open_grave", "cemetery_gate");
+    static RegistryObject<Block> PART, WIDE_PART;
+    /** The hidden blocks that carry the upper slices of the biggest props (0.71.0), by name. */
+    static final Map<String, RegistryObject<Block>> PIECES = new LinkedHashMap<>();
 
     static void register() {
         List<Object[]> rows = new ArrayList<>(List.of(PropList.ALL));
@@ -101,22 +116,44 @@ final class Props {
             ModContent.ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
             ALL.put(name, b);
         }
-        List<Object[]> bigRows = new ArrayList<>(List.of(GardenList.BIG));
+        List<Object[]> bigRows = new ArrayList<>(List.of(PropList.BIG));
+        bigRows.addAll(List.of(GardenList.BIG));
         bigRows.addAll(List.of(FoundryList.BIG));
         for (Object[] row : bigRows) {
             String name = (String) row[0];
             int light = (Integer) row[1];
             int[][] cells = (int[][]) row[2];
             float[][] boxes = (float[][]) row[3];
+            int[][] pieces = row.length > 4 ? (int[][]) row[4] : new int[0][];
+            boolean watcher = row.length > 5 && (Boolean) row[5];
             boolean soft = SOFT.contains(name);
             RegistryObject<Block> b = ModContent.BLOCKS.register(name, () -> new BigProp(BlockBehaviour.Properties.of()
                     .mapColor(soft ? MapColor.WOOD : MapColor.STONE).strength(1.2F, 3.0F).sound(soft ? SoundType.WOOD : SoundType.STONE)
-                    .noOcclusion().noLootTable().lightLevel(s -> light).pushReaction(PushReaction.BLOCK), cells, boxes));
+                    .noOcclusion().noLootTable().lightLevel(s -> light).pushReaction(PushReaction.BLOCK), cells, boxes, pieces, name));
             ModContent.ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
             ALL.put(name, b);
+            // 0.71.0: the rest of its model, a 3x3x3 slice in each piece's cell.
+            for (int[] a : pieces) {
+                String pn = pieceName(name, a);
+                PIECES.put(pn, ModContent.BLOCKS.register(pn, () -> {
+                    BlockBehaviour.Properties pp = BlockBehaviour.Properties.of().mapColor(soft ? MapColor.WOOD : MapColor.STONE)
+                            .strength(1.2F, 3.0F).sound(soft ? SoundType.WOOD : SoundType.STONE).noOcclusion().noLootTable()
+                            .lightLevel(s -> light).pushReaction(PushReaction.BLOCK);
+                    return watcher ? new WatchPiece(pp, a) : new Piece(pp, a);
+                }));
+            }
         }
         PART = ModContent.BLOCKS.register("garden_part", () -> new GardenPart(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
                 .strength(1.2F, 3.0F).sound(SoundType.STONE).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)));
+        WIDE_PART = ModContent.BLOCKS.register("prop_part", () -> new WidePart(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
+                .strength(1.2F, 3.0F).sound(SoundType.STONE).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)));
+    }
+
+    /** A piece's block name: the prop's, then its cell ("mausoleum_front_0_4_0"; "n2" is -2). */
+    static String pieceName(String prop, int[] a) {
+        StringBuilder sb = new StringBuilder(prop);
+        for (int v : a) sb.append('_').append(v < 0 ? "n" + -v : String.valueOf(v));
+        return sb.toString();
     }
 
     /**
@@ -131,6 +168,34 @@ final class Props {
         level.setBlock(at, st, 3);
         big.parts(level, at, facing);
         return true;
+    }
+
+    /** Those blocks without the big props: clutter is one block each, and a big prop's master alone would be half a thing. */
+    static Block[] small(Block[] from) {
+        List<Block> l = new ArrayList<>();
+        for (Block b : from) if (!(b instanceof BigProp)) l.add(b);
+        return l.toArray(new Block[0]);
+    }
+
+    /** A zone's big props (zones.json "landmarks", 0.71.0), by name, as often as listed; only names there are. */
+    static List<String> landmarks(NbConfig.ZoneDef z) {
+        List<String> l = new ArrayList<>();
+        if (z != null && z.landmarks != null) for (String id : z.landmarks) {
+            if (id == null) continue;
+            String n = id.startsWith("nightblock:") ? id.substring(11) : id;
+            if (big(n)) l.add(n);
+        }
+        return l;
+    }
+
+    /** Every cell a big prop fills, its master's included, turned that way (x, y, z from the master); none for anything else. */
+    static List<int[]> cells(String name, Direction f) {
+        List<int[]> l = new ArrayList<>();
+        if (block(name) instanceof BigProp big) {
+            l.add(new int[]{0, 0, 0});
+            for (int[] c : big.cells) l.add(turn(c[0], c[1], c[2], f));
+        }
+        return l;
     }
 
     static boolean big(String name) {
@@ -180,6 +245,7 @@ final class Props {
         @Override
         public void animateTick(BlockState st, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.util.RandomSource rng) {
             Foundry.tick(this, st, level, pos, rng);
+            ambient(this, level, pos, rng);
         }
     }
 
@@ -205,12 +271,17 @@ final class Props {
      */
     static final class BigProp extends PropBlock {
         final int[][] cells;
+        /** The cells (north as drawn) that hold a Piece of its model, and its name (for the pieces' blocks). */
+        final int[][] pieces;
+        final String name;
         /** Per facing: cell offset (packed) to the shape in that cell. */
         private final List<Map<Long, VoxelShape>> shapes = new ArrayList<>();
 
-        BigProp(Properties p, int[][] cells, float[][] boxes) {
+        BigProp(Properties p, int[][] cells, float[][] boxes, int[][] pieces, String name) {
             super(p, new float[]{0, 0, 0, 16, 16, 16});
             this.cells = cells;
+            this.pieces = pieces;
+            this.name = name;
             for (int f = 0; f < 4; f++) {
                 Direction d = Direction.from2DDataValue(f);
                 Map<Long, VoxelShape> m = new java.util.HashMap<>();
@@ -265,18 +336,53 @@ final class Props {
         }
 
         void parts(net.minecraft.world.level.Level level, BlockPos at, Direction f) {
+            parts(level, at, f, false);
+        }
+
+        /** Its parts round it; with missing, only where one is missing and there is room (an old one-block prop grown up). */
+        void parts(net.minecraft.world.level.Level level, BlockPos at, Direction f, boolean missing) {
             for (int[] c : cells) {
                 if (c[0] == 0 && c[1] == 0 && c[2] == 0) continue;
                 int[] t = turn(c[0], c[1], c[2], f);
-                if (Math.abs(t[0]) > 1 || Math.abs(t[2]) > 1 || t[1] < 0 || t[1] > 1) continue;
-                level.setBlock(at.offset(t[0], t[1], t[2]), PART.get().defaultBlockState()
-                        .setValue(GardenPart.DX, t[0] + 1).setValue(GardenPart.DY, t[1]).setValue(GardenPart.DZ, t[2] + 1), 3);
+                BlockPos q = at.offset(t[0], t[1], t[2]);
+                if (missing) {
+                    BlockState there = level.getBlockState(q);
+                    if (there.getBlock() instanceof Part part && part.master(q, there).equals(at) || !there.canBeReplaced()) continue;
+                }
+                RegistryObject<Block> piece = null;
+                for (int[] a : pieces) if (a[0] == c[0] && a[1] == c[1] && a[2] == c[2]) piece = PIECES.get(pieceName(name, a));
+                if (piece != null) {
+                    BlockState ps = piece.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, f);
+                    if (ps.hasProperty(WatchPiece.LOOK)) ps = ps.setValue(WatchPiece.LOOK, f);
+                    level.setBlock(q, ps, 3);
+                } else if (Math.abs(t[0]) <= 1 && Math.abs(t[2]) <= 1 && t[1] >= 0 && t[1] <= 1) {
+                    level.setBlock(q, PART.get().defaultBlockState()
+                            .setValue(GardenPart.DX, t[0] + 1).setValue(GardenPart.DY, t[1]).setValue(GardenPart.DZ, t[2] + 1), 3);
+                } else if (Math.abs(t[0]) <= 3 && Math.abs(t[2]) <= 3 && t[1] >= 0 && t[1] <= 7) {
+                    level.setBlock(q, WIDE_PART.get().defaultBlockState()
+                            .setValue(WidePart.DX, t[0] + 3).setValue(WidePart.DY, t[1]).setValue(WidePart.DZ, t[2] + 3), 3);
+                }
             }
         }
 
         @Override
         public VoxelShape getShape(BlockState st, BlockGetter level, BlockPos pos, CollisionContext ctx) {
             return cellShape(st.getValue(FACING), 0, 0, 0);
+        }
+
+        /**
+         * 0.71.0: a world from before keeps its old one-block signposts, lamps and statues, now this prop's master alone.
+         * Now and then it grows the rest of itself where there is room.
+         */
+        @Override
+        public boolean isRandomlyTicking(BlockState st) {
+            return true;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public void randomTick(BlockState st, ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource rng) {
+            parts(level, pos, st.getValue(FACING), true);
         }
 
         @Override
@@ -304,7 +410,7 @@ final class Props {
                     int[] t = turn(c[0], c[1], c[2], st.getValue(FACING));
                     BlockPos q = pos.offset(t[0], t[1], t[2]);
                     BlockState there = level.getBlockState(q);
-                    if (there.getBlock() instanceof GardenPart && GardenPart.master(q, there).equals(pos)) level.removeBlock(q, false);
+                    if (there.getBlock() instanceof Part part && part.master(q, there).equals(pos)) level.removeBlock(q, false);
                 }
             }
             super.onRemove(st, level, pos, now, moved);
@@ -328,26 +434,29 @@ final class Props {
     }
 
     /** An invisible cell of a big prop: bumps like it, breaks it, passes clicks to it. Where its prop is gone, it is nothing. */
-    static final class GardenPart extends Block {
-        static final net.minecraft.world.level.block.state.properties.IntegerProperty DX =
-                net.minecraft.world.level.block.state.properties.IntegerProperty.create("dx", 0, 2);
-        static final net.minecraft.world.level.block.state.properties.IntegerProperty DY =
-                net.minecraft.world.level.block.state.properties.IntegerProperty.create("dy", 0, 1);
-        static final net.minecraft.world.level.block.state.properties.IntegerProperty DZ =
-                net.minecraft.world.level.block.state.properties.IntegerProperty.create("dz", 0, 2);
+    /** A cell of a big prop that is not its master: where the master is. */
+    interface Part {
+        BlockPos master(BlockPos pos, BlockState st);
+    }
 
-        GardenPart(Properties p) {
+    /** Whatever cell of a big prop this is (its master, or a part of it): the master; null when it is not one. */
+    static BlockPos masterOf(BlockGetter level, BlockPos pos) {
+        BlockState st = level.getBlockState(pos);
+        if (st.getBlock() instanceof BigProp) return pos;
+        if (st.getBlock() instanceof Part p) {
+            BlockPos m = p.master(pos, st);
+            return level.getBlockState(m).getBlock() instanceof BigProp ? m : null;
+        }
+        return null;
+    }
+
+    /**
+     * A cell of a big prop besides its master: bumps like that part of it, breaks all of it, passes clicks to it. Where
+     * its prop is gone, it is nothing.
+     */
+    abstract static class PartBlock extends Block implements Part {
+        PartBlock(Properties p) {
             super(p);
-            registerDefaultState(stateDefinition.any().setValue(DX, 1).setValue(DY, 0).setValue(DZ, 1));
-        }
-
-        @Override
-        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-            b.add(DX, DY, DZ);
-        }
-
-        static BlockPos master(BlockPos pos, BlockState st) {
-            return pos.offset(-(st.getValue(DX) - 1), -st.getValue(DY), -(st.getValue(DZ) - 1));
         }
 
         @Override
@@ -406,6 +515,158 @@ final class Props {
         public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState st) {
             BlockPos m = master(pos, st);
             return level.getBlockState(m).getBlock().getCloneItemStack(level, m, level.getBlockState(m));
+        }
+    }
+
+    /** An invisible cell of a big prop, next to its master (the Sunken Garden's and the Foundry's). */
+    static final class GardenPart extends PartBlock {
+        static final net.minecraft.world.level.block.state.properties.IntegerProperty DX =
+                net.minecraft.world.level.block.state.properties.IntegerProperty.create("dx", 0, 2);
+        static final net.minecraft.world.level.block.state.properties.IntegerProperty DY =
+                net.minecraft.world.level.block.state.properties.IntegerProperty.create("dy", 0, 1);
+        static final net.minecraft.world.level.block.state.properties.IntegerProperty DZ =
+                net.minecraft.world.level.block.state.properties.IntegerProperty.create("dz", 0, 2);
+
+        GardenPart(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(DX, 1).setValue(DY, 0).setValue(DZ, 1));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+            b.add(DX, DY, DZ);
+        }
+
+        @Override
+        public BlockPos master(BlockPos pos, BlockState st) {
+            return pos.offset(-(st.getValue(DX) - 1), -st.getValue(DY), -(st.getValue(DZ) - 1));
+        }
+    }
+
+    /** An invisible cell of one of the biggest props (0.71.0): up to three blocks to either side of its master, seven above. */
+    static final class WidePart extends PartBlock {
+        static final net.minecraft.world.level.block.state.properties.IntegerProperty DX =
+                net.minecraft.world.level.block.state.properties.IntegerProperty.create("dx", 0, 6);
+        static final net.minecraft.world.level.block.state.properties.IntegerProperty DY =
+                net.minecraft.world.level.block.state.properties.IntegerProperty.create("dy", 0, 7);
+        static final net.minecraft.world.level.block.state.properties.IntegerProperty DZ =
+                net.minecraft.world.level.block.state.properties.IntegerProperty.create("dz", 0, 6);
+
+        WidePart(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(DX, 3).setValue(DY, 0).setValue(DZ, 3));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+            b.add(DX, DY, DZ);
+        }
+
+        @Override
+        public BlockPos master(BlockPos pos, BlockState st) {
+            return pos.offset(-(st.getValue(DX) - 3), -st.getValue(DY), -(st.getValue(DZ) - 3));
+        }
+    }
+
+    /**
+     * A cell of one of the biggest props that carries a slice of its model (0.71.0): a block model can reach only one
+     * block past its own cell, so a mausoleum is drawn by its master and a piece or two above it. Turned with its prop.
+     */
+    static class Piece extends PartBlock {
+        /** Its cell, north as drawn. */
+        final int[] at;
+
+        Piece(Properties p, int[] at) {
+            super(p);
+            this.at = at;
+            registerDefaultState(stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+            b.add(HorizontalDirectionalBlock.FACING);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public net.minecraft.world.level.block.RenderShape getRenderShape(BlockState st) {
+            return net.minecraft.world.level.block.RenderShape.MODEL;
+        }
+
+        @Override
+        public BlockPos master(BlockPos pos, BlockState st) {
+            int[] t = turn(at[0], at[1], at[2], st.getValue(HorizontalDirectionalBlock.FACING));
+            return pos.offset(-t[0], -t[1], -t[2]);
+        }
+
+        @Override
+        public void animateTick(BlockState st, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.util.RandomSource rng) {
+            BlockPos m = master(pos, st);
+            if (level.getBlockState(m).getBlock() instanceof BigProp big) ambient(big, level, m, rng);
+        }
+    }
+
+    /**
+     * The scarecrow's head (0.71.0): by day it looks where its body faces; at night it turns to look at the nearest
+     * player, now and then. It never moves otherwise.
+     */
+    static final class WatchPiece extends Piece {
+        static final net.minecraft.world.level.block.state.properties.DirectionProperty LOOK =
+                net.minecraft.world.level.block.state.properties.DirectionProperty.create("look", Direction.Plane.HORIZONTAL);
+
+        WatchPiece(Properties p, int[] at) {
+            super(p, at);
+            registerDefaultState(defaultBlockState().setValue(LOOK, Direction.NORTH));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+            b.add(HorizontalDirectionalBlock.FACING, LOOK);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public void onPlace(BlockState st, net.minecraft.world.level.Level level, BlockPos pos, BlockState old, boolean moved) {
+            if (!level.isClientSide) level.scheduleTick(pos, this, 20);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public void tick(BlockState st, ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource rng) {
+            Direction look = st.getValue(HorizontalDirectionalBlock.FACING);
+            net.minecraft.world.entity.player.Player p = level.getNearestPlayer(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 20, false);
+            if (p != null && !level.isDay()) {
+                double dx = p.getX() - (pos.getX() + 0.5), dz = p.getZ() - (pos.getZ() + 0.5);
+                look = Direction.getNearest(dx, 0, dz);
+                if (look.getAxis().isVertical()) look = st.getValue(LOOK);
+            }
+            if (look != st.getValue(LOOK)) {
+                level.setBlock(pos, st.setValue(LOOK, look), 3);
+                level.playSound(null, pos, SoundEvents.WOOD_STEP, SoundSource.BLOCKS, 0.4F, 0.5F);
+            }
+            level.scheduleTick(pos, this, p == null ? 100 : 30 + rng.nextInt(40));
+        }
+    }
+
+    /**
+     * Small sounds about some of the big ones, heard only close by (0.71.0): the grave bell tolls once now and then at
+     * night, the gibbet's empty cage creaks, something drips far down the old well.
+     */
+    static void ambient(Block b, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.util.RandomSource rng) {
+        if (!(b instanceof BigProp big)) return;
+        boolean night = !level.dimensionType().hasFixedTime() && (level.getDayTime() % 24000L) > 13000L && (level.getDayTime() % 24000L) < 23000L;
+        double x = pos.getX() + 0.5, y = pos.getY() + 1.0, z = pos.getZ() + 0.5;
+        switch (big.name) {
+            case "grave_bell" -> {
+                if (night && rng.nextInt(60) == 0) level.playLocalSound(x, y + 1.5, z, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 0.35F, 0.5F, false);
+            }
+            case "gibbet" -> {
+                if (rng.nextInt(night ? 25 : 80) == 0) level.playLocalSound(x + 1, y + 1.5, z, SoundEvents.CHAIN_STEP, SoundSource.BLOCKS, 0.5F, 0.6F, false);
+            }
+            case "old_well" -> {
+                if (rng.nextInt(30) == 0) level.playLocalSound(x, y - 1, z, SoundEvents.POINTED_DRIPSTONE_DRIP_WATER, SoundSource.BLOCKS, 0.6F, 0.6F, false);
+            }
+            default -> {}
         }
     }
 

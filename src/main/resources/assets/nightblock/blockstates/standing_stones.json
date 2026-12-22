@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/standing_stones"}, "facing=east": {"model": "nightblock:block/standing_stones", "y": 90}, "facing=south": {"model": "nightblock:block/standing_stones", "y": 180}, "facing=west": {"model": "nightblock:block/standing_stones", "y": 270}}}

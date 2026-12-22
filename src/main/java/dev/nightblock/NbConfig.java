@@ -51,6 +51,13 @@ public final class NbConfig {
         public String lamp = "minecraft:lantern";
         /** Things standing on the rough edge here and there (wall blocks make gravestones), and how ragged the edge is (0 to 1). */
         public List<String> clutter = new ArrayList<>();
+        /**
+         * The zone's big props (0.71.0): a mausoleum, a dead tree, a well, a wagon... by id, as often as listed. Now and
+         * then one stands off its roads (landmarkChance: the chance for each piece of road, 0 to 1), and its wild grounds
+         * and islands get one or two. Things bigger than a block never come from clutter.
+         */
+        public List<String> landmarks = new ArrayList<>();
+        public double landmarkChance = 0.3;
         public double ragged = 0.22;
         /**
          * How its roads run from the middle of a piece to its ends: "smooth" (curves), "jagged" (sharp jogs, a ragged
@@ -1426,6 +1433,31 @@ public final class NbConfig {
                     if (u.destinations == null) u.destinations = new ArrayList<>();
                     if (u.destinations.stream().noneMatch(x -> x != null && "The Waystation".equals(x.name))) {
                         u.destinations.add(Defaults.waystation());
+                        changed = true;
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 24) {
+                // 0.71.0: the Cemetery's and the Old Road's big things are big now. Out of every zone's clutter (one block
+                // each) with them; the two zones they came with get them as landmarks instead.
+                boolean changed = false;
+                for (ZoneDef u : zones) {
+                    if (u == null) continue;
+                    if (u.landmarks == null) u.landmarks = new ArrayList<>();
+                    if (u.clutter != null) {
+                        for (java.util.Iterator<String> it = u.clutter.iterator(); it.hasNext(); ) {
+                            String id = it.next();
+                            if (id == null || !id.startsWith("nightblock:") || !java.util.Arrays.asList(Props.CEMETERY_BIG).contains(id.substring(11))
+                                    && !java.util.Arrays.asList(Props.ROAD_BIG).contains(id.substring(11))) continue;
+                            it.remove();
+                            changed = true;
+                        }
+                    }
+                    List<String> add = "the Old Road".equalsIgnoreCase(u.name) ? Defaults.OLD_ROAD_LANDMARKS
+                            : "the Cemetery".equalsIgnoreCase(u.name) ? Defaults.CEMETERY_LANDMARKS : List.of();
+                    if (!add.isEmpty() && u.landmarks.isEmpty()) {
+                        u.landmarks.addAll(add);
                         changed = true;
                     }
                 }
