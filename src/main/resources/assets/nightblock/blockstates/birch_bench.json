@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/birch_bench"}, "facing=east": {"model": "nightblock:block/birch_bench", "y": 90}, "facing=south": {"model": "nightblock:block/birch_bench", "y": 180}, "facing=west": {"model": "nightblock:block/birch_bench", "y": 270}}}

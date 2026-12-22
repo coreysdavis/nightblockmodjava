@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/crimson_chair"}, "facing=east": {"model": "nightblock:block/crimson_chair", "y": 90}, "facing=south": {"model": "nightblock:block/crimson_chair", "y": 180}, "facing=west": {"model": "nightblock:block/crimson_chair", "y": 270}}}

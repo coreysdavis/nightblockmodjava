@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B  ",
+    "BBB",
+    "B B"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:mangrove_planks"
+    }
+  },
+  "result": {
+    "item": "nightblock:mangrove_chair",
+    "count": 1
+  },
+  "group": "nightblock_chair"
+}

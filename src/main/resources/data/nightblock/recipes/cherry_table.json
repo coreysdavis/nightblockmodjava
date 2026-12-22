@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB",
+    " B ",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:cherry_planks"
+    }
+  },
+  "result": {
+    "item": "nightblock:cherry_table",
+    "count": 1
+  },
+  "group": "nightblock_table"
+}

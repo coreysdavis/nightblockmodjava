@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.76.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.77.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.76.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.77.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.76.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.77.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.76.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.77.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -945,6 +945,9 @@ never rot. Monsters clawing through them, and rot, leave nothing behind.
 
 - **Furniture:** craft them into a **Coffin-Board Chair** (`B..` / `BBB` / `B.B`), **Table** (`BBB` / `.B.` / `.B.`) or
   **Bench** (`BBB` / `B.B`). Furniture is yours too: break it and you get it back.
+  The same three in **every plank wood** (0.77.0): the same patterns with oak, spruce, birch, jungle, acacia, dark oak,
+  mangrove, cherry, bamboo, crimson or warped planks make an Oak Chair, a Cherry Table, a Warped Bench and so on, with the
+  wood's own look (and no coffin wisps).
 - **Players pass through boards.** Walk or jump up into one from below or the side and you go through it; land on top
   and it holds you. **Shift + jump** while standing on a board drops you through it - **but only when there is ground
   (or water) at most 10 blocks below** (`boardDropMaxFall`). Over the void the boards hold you, and you are told so: on
@@ -1021,7 +1024,7 @@ The first one is **The Waystation** on the Old Road (from night 3): a coaching i
 **The Old Road**
 * **The Waystation** (from night 3): the coaching inn above; the merchant at the back of its hall.
 * **The Drovers' Camp** (from night 5, 0.74.0): one cell, two wagons under a crag with a peddler's stall between them, a fire and a nook of stores; three ways in.
-* **The Crooked Lantern** (from night 7, 0.74.0): a tavern, two cells long, the merchant behind the bar at the end of the common room facing the door; a barn you walk through, a kitchen, a back yard and a beer garden round the well; three ways in.
+* **The Crooked Lantern** (from night 7, 0.74.0): a tavern, two cells long, the merchant behind the bar at the end of the common room facing the door; a barn you walk through, a kitchen, a back yard and a beer garden round the well; three ways in. Roofed in spruce since 0.77.0 (a build from the destination workshop), with a chimney and a corner fallen in.
 
 **The Cemetery** (nights counted from when its gate opens)
 * **The Sexton's Lodge** (from night 1, 0.75.0: two cells, three ways in): through a lychgate past the grave bell and the crow tree to the gravedigger's lodge by the burial field; the sexton sells from the back of the lodge, between his coffins.
@@ -1069,6 +1072,8 @@ cannot say. Ops only.
 | `/nb destination fresh <name>` | the same, but always from the drawing (to start over after changing the map in Tiled) |
 | `/nb destination save` | keeps what stands between the four glass posts, from 14 below the ground to 24 above, as `config/nightblock/destinations/<map>.nbt` (the old one is kept as `<map>.before.nbt`) |
 | `/nb destination revert <name>` | back to the drawing (the saved build is kept as `<map>.reverted.nbt`) |
+
+A saved build can ship with the mod (0.77.0): a `<map>.nbt` next to the shipped `.tmj` is unpacked into `config/nightblock/destinations/` like the maps (one you have changed is left alone; after `revert` it stays reverted). The Crooked Lantern ships with its roof this way.
 | `/nb destination leave` | back to where you were |
 
 - North is the top of the drawing. The yellow labels over the ground are the drawing's markers (ways in, shop,

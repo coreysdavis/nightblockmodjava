@@ -113,7 +113,12 @@ public final class Destinations {
         try {
             Files.createDirectories(folder());
             List<String> files = new ArrayList<>();
-            for (String n : names) files.add(n + ".tmj");
+            for (String n : names) {
+                files.add(n + ".tmj");
+                // 0.77.0: a build finished in the destination workshop can ship too (<map>.nbt) - unless the player
+                // reverted it (<map>.reverted.nbt and no <map>.nbt): then the drawing stays.
+                if (!(Files.exists(folder().resolve(n + ".reverted.nbt")) && !Files.exists(folder().resolve(n + ".nbt")))) files.add(n + ".nbt");
+            }
             files.add("nightblock_tiles.tsx");
             files.add("nightblock_tiles.png");
             files.add("README.txt");

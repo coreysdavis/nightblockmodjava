@@ -157,9 +157,9 @@ def crooked_lantern():
     m.mark("prop", 30, 2, name="minecraft:cobblestone")
     m.mark("prop", 32, 2, name="minecraft:cobblestone")
     for x, z in [(27, 8), (31, 5), (30, 11), (25, 12)]:
-        m.mark("prop", x, z, name="board_table")
+        m.mark("prop", x, z, name="spruce_table")
     for x, z, f in [(26, 8, "e"), (28, 8, "w"), (31, 6, "n"), (29, 11, "e"), (31, 11, "w"), (25, 11, "s")]:
-        m.mark("prop", x, z, name="board_chair", facing=f)
+        m.mark("prop", x, z, name="spruce_chair", facing=f)
     m.mark("lamp", 22, 13)
     m.mark("lamp", 34, 13)
     # Gun boards on the inside of the south wall, between the windows.
@@ -191,9 +191,9 @@ def crooked_lantern():
         m.put("walls", x, 13, None)
     m.mark("prop", 5, 16, name="old_well", big="true", facing="n")
     m.mark("prop", 12, 15, name="stone_bench", big="true", facing="s")
-    m.mark("prop", 14, 17, name="board_table")
-    m.mark("prop", 13, 17, name="board_chair", facing="e")
-    m.mark("prop", 15, 17, name="board_chair", facing="w")
+    m.mark("prop", 14, 17, name="oak_table")
+    m.mark("prop", 13, 17, name="oak_chair", facing="e")
+    m.mark("prop", 15, 17, name="oak_chair", facing="w")
     m.mark("tree", 18, 15)
     m.mark("lamp", 8, 14)
     # The sign at the yard, lamps along the road, odds and ends.

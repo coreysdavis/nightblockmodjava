@@ -64,6 +64,17 @@ final class Props {
             "fallen_tree", "dead_willow");
     /** Furniture players make from coffin boards (0.47.0): it is theirs, so breaking it gives it back, nothing else. */
     static final java.util.Set<String> FURNITURE = java.util.Set.of("board_chair", "board_table", "board_bench");
+    /**
+     * 0.77.0: the same chair, table and bench in every plank wood, with the game's plank textures ("spruce_chair"; made by
+     * tools/make_furniture.py, keep its WOODS the same). Furniture like the coffin-board ones, without their wisps.
+     */
+    static final String[] WOODS = {"oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo", "crimson", "warped"};
+    static final java.util.Set<String> WOOD_FURNITURE = new java.util.LinkedHashSet<>();
+
+    /** Furniture players make: it is theirs, so breaking it gives it back, nothing else. */
+    static boolean furniture(String name) {
+        return FURNITURE.contains(name) || WOOD_FURNITURE.contains(name);
+    }
     /** The Old Road's props (0.27.0), for the home islands' "roadside" decoration: the one-block ones. */
     static final String[] ROAD = {"milestone", "cart_wheel", "crates", "grain_sacks", "travelers_pack", "campfire_ring", "cairn", "broken_fence"};
     /**
@@ -105,12 +116,22 @@ final class Props {
         List<Object[]> rows = new ArrayList<>(List.of(PropList.ALL));
         rows.addAll(List.of(GardenList.SMALL));
         rows.addAll(List.of(FoundryList.SMALL));
+        for (Object[] row : PropList.ALL) {
+            String n = (String) row[0];
+            if (!n.startsWith("board_")) continue;
+            for (String w : WOODS) {
+                Object[] r = row.clone();
+                r[0] = w + n.substring(5);
+                WOOD_FURNITURE.add((String) r[0]);
+                rows.add(r);
+            }
+        }
         for (Object[] row : rows) {
             String name = (String) row[0];
             int light = (Integer) row[1];
             float[] box = new float[6];
             for (int i = 0; i < 6; i++) box[i] = (Float) row[2 + i];
-            boolean furniture = FURNITURE.contains(name), soft = furniture || SOFT.contains(name);
+            boolean furniture = furniture(name), soft = furniture || SOFT.contains(name);
             RegistryObject<Block> b = ModContent.BLOCKS.register(name, () -> {
                 BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
                         .mapColor(soft ? MapColor.WOOD : MapColor.STONE).strength(1.2F, 3.0F).sound(soft ? SoundType.WOOD : SoundType.STONE)

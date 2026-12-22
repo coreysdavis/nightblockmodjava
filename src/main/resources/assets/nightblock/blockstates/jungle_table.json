@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/jungle_table"}, "facing=east": {"model": "nightblock:block/jungle_table", "y": 90}, "facing=south": {"model": "nightblock:block/jungle_table", "y": 180}, "facing=west": {"model": "nightblock:block/jungle_table", "y": 270}}}

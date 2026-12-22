@@ -1,0 +1,496 @@
+{
+ "credit": "Nightblock - made with tools/make_furniture.py",
+ "ambientocclusion": false,
+ "textures": {
+  "t": "minecraft:block/dark_oak_planks",
+  "particle": "minecraft:block/dark_oak_planks"
+ },
+ "elements": [
+  {
+   "name": "leg0",
+   "from": [
+    1,
+    0,
+    1
+   ],
+   "to": [
+    3,
+    13,
+    3
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      1,
+      1,
+      3,
+      3
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      13,
+      3,
+      15,
+      16
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      13,
+      3,
+      15,
+      16
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      1,
+      3,
+      3,
+      16
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      1,
+      3,
+      3,
+      16
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      1,
+      13,
+      3,
+      15
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "leg1",
+   "from": [
+    13,
+    0,
+    1
+   ],
+   "to": [
+    15,
+    13,
+    3
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      13,
+      1,
+      15,
+      3
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      1,
+      3,
+      3,
+      16
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      13,
+      3,
+      15,
+      16
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      1,
+      3,
+      3,
+      16
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      13,
+      3,
+      15,
+      16
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      13,
+      13,
+      15,
+      15
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "leg2",
+   "from": [
+    1,
+    0,
+    13
+   ],
+   "to": [
+    3,
+    13,
+    15
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      1,
+      13,
+      3,
+      15
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      13,
+      3,
+      15,
+      16
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      1,
+      3,
+      3,
+      16
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      13,
+      3,
+      15,
+      16
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      1,
+      3,
+      3,
+      16
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      1,
+      1,
+      3,
+      3
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "leg3",
+   "from": [
+    13,
+    0,
+    13
+   ],
+   "to": [
+    15,
+    13,
+    15
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      13,
+      13,
+      15,
+      15
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      1,
+      3,
+      3,
+      16
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      1,
+      3,
+      3,
+      16
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      13,
+      3,
+      15,
+      16
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      13,
+      3,
+      15,
+      16
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      13,
+      1,
+      15,
+      3
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "top",
+   "from": [
+    0,
+    13,
+    0
+   ],
+   "to": [
+    16,
+    15,
+    16
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      0,
+      1,
+      16,
+      3
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      0,
+      1,
+      16,
+      3
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      0,
+      1,
+      16,
+      3
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      0,
+      1,
+      16,
+      3
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "brace",
+   "from": [
+    2,
+    5,
+    7
+   ],
+   "to": [
+    14,
+    6,
+    9
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      2,
+      7,
+      14,
+      9
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      2,
+      10,
+      14,
+      11
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      7,
+      10,
+      9,
+      11
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      7,
+      10,
+      9,
+      11
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      2,
+      10,
+      14,
+      11
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      2,
+      7,
+      14,
+      9
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ],
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    135,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  }
+ }
+}

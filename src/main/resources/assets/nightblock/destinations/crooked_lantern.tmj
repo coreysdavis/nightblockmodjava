@@ -4307,7 +4307,7 @@
       {
        "name": "name",
        "type": "string",
-       "value": "board_table"
+       "value": "spruce_table"
       }
      ]
     },
@@ -4326,7 +4326,7 @@
       {
        "name": "name",
        "type": "string",
-       "value": "board_table"
+       "value": "spruce_table"
       }
      ]
     },
@@ -4345,7 +4345,7 @@
       {
        "name": "name",
        "type": "string",
-       "value": "board_table"
+       "value": "spruce_table"
       }
      ]
     },
@@ -4364,7 +4364,7 @@
       {
        "name": "name",
        "type": "string",
-       "value": "board_table"
+       "value": "spruce_table"
       }
      ]
     },
@@ -4383,7 +4383,7 @@
       {
        "name": "name",
        "type": "string",
-       "value": "board_chair"
+       "value": "spruce_chair"
       },
       {
        "name": "facing",
@@ -4407,7 +4407,7 @@
       {
        "name": "name",
        "type": "string",
-       "value": "board_chair"
+       "value": "spruce_chair"
       },
       {
        "name": "facing",
@@ -4431,7 +4431,7 @@
       {
        "name": "name",
        "type": "string",
-       "value": "board_chair"
+       "value": "spruce_chair"
       },
       {
        "name": "facing",
@@ -4455,7 +4455,7 @@
       {
        "name": "name",
        "type": "string",
-       "value": "board_chair"
+       "value": "spruce_chair"
       },
       {
        "name": "facing",
@@ -4479,7 +4479,7 @@
       {
        "name": "name",
        "type": "string",
-       "value": "board_chair"
+       "value": "spruce_chair"
       },
       {
        "name": "facing",
@@ -4503,7 +4503,7 @@
       {
        "name": "name",
        "type": "string",
-       "value": "board_chair"
+       "value": "spruce_chair"
       },
       {
        "name": "facing",
@@ -4890,7 +4890,7 @@
       {
        "name": "name",
        "type": "string",
-       "value": "board_table"
+       "value": "oak_table"
       }
      ]
     },
@@ -4909,7 +4909,7 @@
       {
        "name": "name",
        "type": "string",
-       "value": "board_chair"
+       "value": "oak_chair"
       },
       {
        "name": "facing",
@@ -4933,7 +4933,7 @@
       {
        "name": "name",
        "type": "string",
-       "value": "board_chair"
+       "value": "oak_chair"
       },
       {
        "name": "facing",
