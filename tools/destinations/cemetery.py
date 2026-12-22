@@ -230,7 +230,7 @@ def tomb_walk():
     m.save("tomb_walk", {"cell": 28, "gap": 8})
 
 
-def chapel_of_rest():
+def chapel_of_rest(name="chapel_of_rest"):
     """The Chapel of Rest: a small mortuary chapel, one cell, roofless now, where the dead were laid out before burial.
     Pews either side of the aisle; a breach in its east wall; the crow tree behind it. A keeper sells candles and holy
     water from the altar end, facing the door."""
@@ -296,7 +296,15 @@ def chapel_of_rest():
     m.mark("ambush", 18, 8)
     m.mark("ambush", 3, 7)
     m.mark("ambush", 17, 18)
-    m.save("chapel_of_rest", {"cell": 28, "gap": 8})
+    m.save(name, {"cell": 28, "gap": 8})
 
 
-MAPS = [sextons_lodge, gravediggers_cottage, tomb_walk, chapel_of_rest]
+
+def vigil_chapel():
+    """The Vigil Chapel: the Chapel of Rest's layout under its own map name, so its workshop builds (the burnt-out
+    alternate, vigil_chapel~burnt.nbt) belong to it alone and never to the stone chapel. Defaults gives it coffinwood
+    walls and pews through its palette."""
+    chapel_of_rest("vigil_chapel")
+
+
+MAPS = [sextons_lodge, gravediggers_cottage, tomb_walk, chapel_of_rest, vigil_chapel]

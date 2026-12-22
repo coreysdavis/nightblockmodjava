@@ -380,14 +380,16 @@ final class Defaults {
     }
 
     /**
-     * The Vigil Chapel: the Chapel of Rest drawn again in timber (the same map, chapel_of_rest.tmj; only the chapel is
-     * drawn as wall, its pews as low wall; coffinwood since 0.82.0, on a dark oak floor), where mourners sat up with the dead. Its own keeper, goods and guns.
+     * The Vigil Chapel: the Chapel of Rest drawn again in timber (the same layout; its own copy of the map, vigil_chapel.tmj,
+     * since 0.88.0; only the chapel is drawn as wall, its pews as low wall; coffinwood since 0.82.0, on a dark oak floor),
+     * where mourners sat up with the dead. Its own keeper, goods and guns. About a third of the time it arrives burnt out
+     * (vigil_chapel~burnt.nbt, 0.88.0).
      */
     static NbConfig.DestinationDef vigilChapel() {
         NbConfig.DestinationDef d = new NbConfig.DestinationDef();
         d.name = "The Vigil Chapel";
         d.desc = "A wooden chapel where mourners sat up with the dead through the night. The vigil keeper still sits by the altar.";
-        d.map = "chapel_of_rest";
+        d.map = "vigil_chapel"; // its own copy of the chapel's map since 0.88.0, for its burnt-out alternate
         d.afterNight = 6;
         d.palette.put("wall", "nightblock:coffinwood_planks");
         d.palette.put("floor", "minecraft:dark_oak_planks");

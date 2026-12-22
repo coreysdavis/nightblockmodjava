@@ -1198,6 +1198,10 @@ public final class NbConfig {
                     dd.map = "gravediggers_cottage";
                     zonesChanged = true;
                 }
+                else if (dd != null && "The Vigil Chapel".equals(dd.name) && "chapel_of_rest".equals(dd.map)) {
+                    dd.map = "vigil_chapel"; // 0.88.0: the same for the Vigil Chapel (0.80.0-0.87.0 copies)
+                    zonesChanged = true;
+                }
         }
         if (zonesChanged) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
         if (offeredNew) write("settings.json", Settings.class, settings);
