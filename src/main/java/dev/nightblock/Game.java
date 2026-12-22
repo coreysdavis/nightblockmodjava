@@ -714,7 +714,11 @@ public final class Game {
             if (gs.round == 0 && s.firstNightMaxAlive > 0) cap = Math.min(cap, s.firstNightMaxAlive + Math.max(0, targets.size() - 1));
             if (alive < cap) {
                 boolean boss = gs.bossToSpawn > 0 && gs.toSpawn <= gs.roundTotal / 2;
-                if (spawnOne(level, gs, targets, boss)) alive++;
+                boolean made = spawnOne(level, gs, targets, boss);
+                if (made) alive++;
+                // Nowhere to put it: keep it for a later try rather than lose it (but never stall a night for good).
+                if (!made && noRoom && ++noRoomStreak < 40) return;
+                noRoomStreak = 0;
                 if (boss) gs.bossToSpawn--;
                 else gs.toSpawn--;
                 gs.setDirty();
@@ -1008,8 +1012,10 @@ public final class Game {
                 int left = m.distanceToSqr(tgt) > (double) s.farRespawnDistance * s.farRespawnDistance ? data.getInt(FAR) + 1 : 0;
                 if (left >= 3) {
                     BlockPos np = findSpawn(level, gs, targets, runner, true);
-                    m.teleportTo(np.getX() + 0.5, np.getY(), np.getZ() + 0.5);
-                    level.sendParticles(ParticleTypes.SOUL, np.getX() + 0.5, np.getY() + 1.0, np.getZ() + 0.5, 10, 0.3, 0.5, 0.3, 0.02);
+                    if (np != null) {
+                        m.teleportTo(np.getX() + 0.5, np.getY(), np.getZ() + 0.5);
+                        level.sendParticles(ParticleTypes.SOUL, np.getX() + 0.5, np.getY() + 1.0, np.getZ() + 0.5, 10, 0.3, 0.5, 0.3, 0.02);
+                    }
                     left = 0;
                 }
                 data.putInt(FAR, left);
@@ -1020,8 +1026,10 @@ public final class Game {
                 int stuck = far && !shooting && !Claw.busy(m) && !held && m.getNavigation().isDone() ? data.getInt(STUCK) + 1 : 0;
                 if (stuck >= 5 && tgt instanceof ServerPlayer anchor) {
                     BlockPos np = findSpawn(level, gs, targets, anchor);
-                    m.teleportTo(np.getX() + 0.5, np.getY(), np.getZ() + 0.5);
-                    level.sendParticles(ParticleTypes.SOUL, np.getX() + 0.5, np.getY() + 1.0, np.getZ() + 0.5, 10, 0.3, 0.5, 0.3, 0.02);
+                    if (np != null) {
+                        m.teleportTo(np.getX() + 0.5, np.getY(), np.getZ() + 0.5);
+                        level.sendParticles(ParticleTypes.SOUL, np.getX() + 0.5, np.getY() + 1.0, np.getZ() + 0.5, 10, 0.3, 0.5, 0.3, 0.02);
+                    }
                     stuck = 0;
                 }
                 data.putInt(STUCK, stuck);
@@ -1105,6 +1113,12 @@ public final class Game {
         return null;
     }
 
+    /** The last spawnEntry found nowhere at all to put it: the night loop keeps that one for later. */
+    static boolean noRoom;
+    /** Coffinwrights sent in place of a monster with no ground to arrive on (debug state). */
+    static int wrightSubstitutes;
+    private static int noRoomStreak;
+
     static boolean spawnEntry(ServerLevel level, GameState gs, List<ServerPlayer> targets, MobEntry e, boolean boss) {
         return spawnEntry(level, gs, targets, e, boss, null);
     }
@@ -1112,7 +1126,23 @@ public final class Game {
     static boolean spawnEntry(ServerLevel level, GameState gs, List<ServerPlayer> targets, MobEntry e, boolean boss, ServerPlayer near) {
         Settings s = NbConfig.settings;
         int night = gs.round + 1;
+        noRoom = false;
         if (e == null || targets.isEmpty()) return false;
+        ServerPlayer anchor = near != null ? near : targets.get(RNG.nextInt(targets.size()));
+        BlockPos pos = findSpawn(level, gs, targets, anchor, true);
+        if (pos == null) {
+            // Nowhere fair to stand (players out on a long bridge or up a tower): a Coffinwright floats in from the open
+            // air instead and builds its own way to them. No room even for that: nothing now, try again shortly.
+            MobEntry wright = entryByName("nightblock:coffinwright");
+            BlockPos air = wright != null && !boss ? airSpot(level, targets, anchor) : null;
+            if (air == null) {
+                noRoom = true;
+                return false;
+            }
+            e = wright;
+            pos = air;
+            wrightSubstitutes++;
+        }
         EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.tryParse(e.entity));
         if (type == null) return false;
         Entity ent = type.create(level);
@@ -1120,8 +1150,6 @@ public final class Game {
             if (ent != null) ent.discard();
             return false;
         }
-        ServerPlayer anchor = near != null ? near : targets.get(RNG.nextInt(targets.size()));
-        BlockPos pos = findSpawn(level, gs, targets, anchor, true);
         mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, RNG.nextFloat() * 360F, 0);
         // Zombies get fixed group data so one never arrives as a surprise baby riding a chicken.
         SpawnGroupData group = mob instanceof Zombie ? new Zombie.ZombieGroupData(e.baby, false) : null;
@@ -1200,45 +1228,71 @@ public final class Game {
         }
         openSpawns++;
         int r = Math.max(4, s.spawnRadius);
+        List<BlockPos> good = scan(level, gs, targets, anchor, r, 12);
+        // 0.68.0: never closer than minSpawnDistance to any player. Nothing fair in reach: look twice as far and high,
+        // then at any road end; failing that there is no spot (null), and the caller does without - a monster is not
+        // dropped beside the player as it used to be (the old farthest-even-if-close spot, or the player's own block).
+        if (good.isEmpty()) good = scan(level, gs, targets, anchor, r * 2, 24);
+        if (!good.isEmpty()) return good.get(RNG.nextInt(good.size()));
+        if (gs.grid) {
+            BlockPos far = roadArrival(level, gs, targets, anchor, s.minSpawnDistance, Math.max(s.roadArrivalMax, r) * 2);
+            if (far != null) return far;
+        }
+        noRoomSpawns++;
+        return null;
+    }
+
+    /** Spawns the search found no fair spot for (debug state). */
+    static int noRoomSpawns;
+
+    /** Ground within r across and dy up or down of the anchor, at least minSpawnDistance from every player. */
+    private static List<BlockPos> scan(ServerLevel level, GameState gs, List<ServerPlayer> targets, ServerPlayer anchor, int r, int dy) {
+        Settings s = NbConfig.settings;
         int ax = anchor.getBlockX(), ay = anchor.getBlockY(), az = anchor.getBlockZ();
         double minSq = (double) s.minSpawnDistance * s.minSpawnDistance;
         List<BlockPos> good = new ArrayList<>();
-        BlockPos farthest = null;
-        double farthestSq = -1;
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
         for (int dx = -r; dx <= r; dx++) {
             for (int dz = -r; dz <= r; dz++) {
                 int x = ax + dx, z = az + dz;
                 if (!level.hasChunk(x >> 4, z >> 4)) continue;
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-                if (y <= level.getMinBuildHeight() || Math.abs(y - ay) > 12) continue;
-                // The island's block is where everyone mines: monsters arrive anywhere else if they can.
-                boolean home = x == gs.origin.getX() && z == gs.origin.getZ();
+                if (y <= level.getMinBuildHeight() || Math.abs(y - ay) > dy) continue;
+                // The island's block is where everyone mines: monsters never arrive on it.
+                if (x == gs.origin.getX() && z == gs.origin.getZ()) continue;
                 if (Islands.idle(gs, x, z, targets)) continue;
-                if (home) {
-                    if (farthest == null) farthest = new BlockPos(x, y, z);
-                    continue;
-                }
                 m.set(x, y - 1, z);
                 if (level.getBlockState(m).getCollisionShape(level, m).isEmpty() || !level.getFluidState(m).isEmpty()) continue;
                 double nearest = Double.MAX_VALUE;
                 for (ServerPlayer p : targets) nearest = Math.min(nearest, p.distanceToSqr(x + 0.5, y, z + 0.5));
-                BlockPos pos = new BlockPos(x, y, z);
-                if (nearest >= minSq) good.add(pos);
-                if (nearest > farthestSq) {
-                    farthestSq = nearest;
-                    farthest = pos;
-                }
+                if (nearest >= minSq) good.add(new BlockPos(x, y, z));
             }
         }
-        if (!good.isEmpty()) return good.get(RNG.nextInt(good.size()));
-        if (farthest != null) return farthest;
-        return anchor.blockPosition();
+        return good;
+    }
+
+    /** Open air a fair way out from the anchor, about its height, clear of every player: for a Coffinwright to float in at. */
+    static BlockPos airSpot(ServerLevel level, List<ServerPlayer> targets, ServerPlayer anchor) {
+        double minSq = Math.pow(Math.max(12, NbConfig.settings.minSpawnDistance), 2);
+        for (int i = 0; i < 24; i++) {
+            double a = RNG.nextDouble() * Math.PI * 2, d = 16 + RNG.nextDouble() * 8;
+            BlockPos p = BlockPos.containing(anchor.getX() + Math.cos(a) * d, anchor.getY() + 1 + RNG.nextInt(4), anchor.getZ() + Math.sin(a) * d);
+            if (!level.hasChunk(p.getX() >> 4, p.getZ() >> 4)) continue;
+            boolean clear = true;
+            for (int k = -1; k <= 2 && clear; k++) clear = level.getBlockState(p.above(k)).getCollisionShape(level, p.above(k)).isEmpty();
+            for (ServerPlayer pl : targets) if (pl.distanceToSqr(p.getX() + 0.5, p.getY(), p.getZ() + 0.5) < minSq) clear = false;
+            if (clear) return p;
+        }
+        return null;
     }
 
     private static BlockPos roadArrival(ServerLevel level, GameState gs, List<ServerPlayer> targets, ServerPlayer anchor) {
+        return roadArrival(level, gs, targets, anchor, NbConfig.settings.roadArrivalMin, NbConfig.settings.roadArrivalMax);
+    }
+
+    private static BlockPos roadArrival(ServerLevel level, GameState gs, List<ServerPlayer> targets, ServerPlayer anchor, int min, int max) {
         Settings s = NbConfig.settings;
-        double lo = (double) s.roadArrivalMin * s.roadArrivalMin, hi = (double) s.roadArrivalMax * s.roadArrivalMax;
+        double lo = (double) min * min, hi = (double) max * max;
         double minSq = (double) s.minSpawnDistance * s.minSpawnDistance;
         List<BlockPos> good = new ArrayList<>();
         for (BlockPos a : Grid.arrivals(gs)) {

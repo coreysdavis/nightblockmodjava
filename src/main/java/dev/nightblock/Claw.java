@@ -186,6 +186,7 @@ final class Claw {
                     boolean launch = false;
                     for (int i = 0; s.leaping && rested && i < 10 && !launch; i++) {
                         BlockPos c = Game.findSpawn(level, gs, targets, sp);
+                        if (c == null) break;
                         Vec3 from = Vec3.atBottomCenterOf(c);
                         if (from.distanceTo(tgt.position()) <= s.leapRange && arc(level, m, from, tgt) != null) {
                             np = c;
@@ -193,6 +194,10 @@ final class Claw {
                         }
                     }
                     if (np == null) np = Game.findSpawn(level, gs, targets, sp);
+                    if (np == null) {
+                        t.arrivedAt = gt;      // nowhere fair to go round to: it keeps at it here
+                        continue;
+                    }
                     m.teleportTo(np.getX() + 0.5, np.getY(), np.getZ() + 0.5);
                     level.sendParticles(ParticleTypes.SOUL, np.getX() + 0.5, np.getY() + 1.0, np.getZ() + 0.5, 10, 0.3, 0.5, 0.3, 0.02);
                     t.arrivedAt = gt;
