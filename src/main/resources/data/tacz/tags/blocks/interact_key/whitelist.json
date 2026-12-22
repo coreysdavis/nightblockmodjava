@@ -32,6 +32,7 @@
     "nightblock:upgrade_stockpile",
     "nightblock:upgrade_ember",
     "nightblock:upgrade_tempest",
-    "nightblock:gunsmith"
+    "nightblock:gunsmith",
+    "nightblock:night_barricade"
   ]
 }

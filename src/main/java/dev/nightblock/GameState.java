@@ -87,6 +87,8 @@ public class GameState extends SavedData {
     public final java.util.Map<BlockPos, String> boards = new java.util.HashMap<>();
     /** Barricade blocks on the roads (0.63.0, see Gates): where each stands, and the road arm (Grid.Spot key) it blocks. */
     public final java.util.Map<BlockPos, String> barricades = new java.util.HashMap<>();
+    /** Those of a save from before 0.84.0, when each block had its own boards: Gates takes them down and builds a frame there. */
+    public final java.util.Map<BlockPos, String> oldBarricades = new java.util.HashMap<>();
     /**
      * 0.70.1: each destination's footprint (two corners) and where monsters come in there - its map's "spawn" markers
      * (used like a road's end) and "ambush" markers (only while a player is inside it).
@@ -226,8 +228,8 @@ public class GameState extends SavedData {
         ListTag bl = t.getList("boards", Tag.TAG_COMPOUND);
         for (int i = 0; i < bl.size(); i++) g.boards.put(BlockPos.of(bl.getCompound(i).getLong("pos")), bl.getCompound(i).getString("gun"));
         for (long k : t.getLongArray("placedBlocks")) g.placedBlocks.add(k);
-        ListTag bar = t.getList("barricades", Tag.TAG_COMPOUND);
-        for (int i = 0; i < bar.size(); i++) g.barricades.put(BlockPos.of(bar.getCompound(i).getLong("pos")), bar.getCompound(i).getString("arm"));
+        readBarricades(t, "barricades", g.oldBarricades);
+        readBarricades(t, "barricadeFrames", g.barricades);
         CompoundTag st = t.getCompound("sites");
         for (String k : st.getAllKeys()) {
             CompoundTag s = st.getCompound(k);
@@ -351,14 +353,8 @@ public class GameState extends SavedData {
             bl.add(bt);
         }
         t.put("boards", bl);
-        ListTag bar = new ListTag();
-        for (Map.Entry<BlockPos, String> e : barricades.entrySet()) {
-            CompoundTag bt = new CompoundTag();
-            bt.putLong("pos", e.getKey().asLong());
-            bt.putString("arm", e.getValue());
-            bar.add(bt);
-        }
-        t.put("barricades", bar);
+        writeBarricades(t, "barricades", oldBarricades);
+        writeBarricades(t, "barricadeFrames", barricades);
         CompoundTag st = new CompoundTag();
         for (Map.Entry<String, Site> e : sites.entrySet()) {
             CompoundTag s = new CompoundTag();
@@ -459,5 +455,21 @@ public class GameState extends SavedData {
         }
         t.put("players", list);
         return t;
+    }
+
+    private static void readBarricades(CompoundTag t, String key, Map<BlockPos, String> to) {
+        ListTag l = t.getList(key, Tag.TAG_COMPOUND);
+        for (int i = 0; i < l.size(); i++) to.put(BlockPos.of(l.getCompound(i).getLong("pos")), l.getCompound(i).getString("arm"));
+    }
+
+    private static void writeBarricades(CompoundTag t, String key, Map<BlockPos, String> from) {
+        ListTag l = new ListTag();
+        for (Map.Entry<BlockPos, String> e : from.entrySet()) {
+            CompoundTag b = new CompoundTag();
+            b.putLong("pos", e.getKey().asLong());
+            b.putString("arm", e.getValue());
+            l.add(b);
+        }
+        t.put(key, l);
     }
 }

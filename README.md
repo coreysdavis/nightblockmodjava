@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.83.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.84.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.83.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.84.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.83.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.84.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.83.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.84.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1166,26 +1166,30 @@ Like the other props they never drop themselves, and there may be a little somet
   monster, with a flash where it lands, instead of a few tiny sparks.
 - **The place-name banner** sits up under the night bar instead of across the middle of the screen.
 
-## Barricades on the roads (0.63.0)
+## Barricades on the roads (0.63.0, one frame since 0.84.0)
 
-![Shooting a husk through a barricade](docs/barricade.png)
+![A barricade, whole and broken open](docs/barricade.png)
 
 Half the road arms that run off into empty sky (`barricadeChance`, the same ones all run) have a barricade across
-them: a wall of boards two blocks high, from verge to verge, between where the monsters come in and you. Monsters at
-it pull off a board every two seconds each (`barricadeTearTicks`); once a block has no boards left they walk
-through. While one is pulling at a barricade it is not sent round it or past it, so a barricade really holds them up.
+them: one timber frame from verge to verge, boarded up with six planks, between where the monsters come in and you.
+Monsters at it pull a plank off the whole frame every two seconds (`barricadeTearTicks`; a crowd up to twice as fast),
+and it holds until the last plank is gone. While one is pulling at a barricade it is not sent round it or past it.
 
 - **Bullets go through.** A barricade is a place to shoot from: they stack up behind it while you pick them off.
-- **Right-click** a barricade block to nail a board back on (1 emerald, `barricadeBoardCost`).
-- **Sneak + right-click** to pull a board off yourself.
+- **Getting it back:** a broken frame stays standing, with splintered ends, a hanging sign and a label over it. Look at
+  any part of it and press **F** (or right-click without a gun) to nail a plank on: 1 emerald each
+  (`barricadeBoardCost`), 6 for all of it. Without a gun in your hand you can hold the button down. One plank already
+  holds monsters. Not while somebody stands in the opening.
+- **Sneak + right-click** to pull a plank off yourself.
 - When the map grows past that end of the road, the barricade comes down by itself. Zone gates are never barricaded.
+- Barricades of an older save are taken down and put up again as whole frames when you come near them.
 
 ### Bombers blow up what you built (0.64.0)
 
 Every block a player puts down is remembered for the run. A Bomber's blast tears out those blocks within 3 blocks of
 it (`bomberBlockRadius`): walls, towers, bridges. It never touches the islands, the roads, machines or barricades.
 And a Bomber stuck clawing at a wall you built lights its fuse right there (`bomberWallFuse`). So a thick wall only
-buys time until a Bomber turns up; a barricade, which only ever loses boards, is the defence that lasts. Blocks placed
+buys time until a Bomber turns up; a barricade, which only ever loses planks, is the defence that lasts. Blocks placed
 before 0.64.0 are not remembered, so they are safe. `bomberBlockRadius` 0 turns it all off.
 
 ## Tuning the knife in your hand (0.62.0)

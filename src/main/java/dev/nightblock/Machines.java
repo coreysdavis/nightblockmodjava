@@ -370,6 +370,7 @@ final class Machines {
             return perk.name + ": " + perk.desc + ", " + perk.cost + " emeralds" + have;
         }
         if (st.getBlock() instanceof BoxBlock) return boxHint(p);
+        if (st.getBlock() instanceof Gates.Barricade) return Gates.hint(level, gs, pos, have);
         if (st.getBlock() instanceof GunBoards.BoardBlock) return GunBoards.hint(gs, p, pos) + have;
         if (st.getBlock() instanceof GunBoards.PostBlock && gs.boards.containsKey(pos.above())) return GunBoards.hint(gs, p, pos.above()) + have;
         return null;

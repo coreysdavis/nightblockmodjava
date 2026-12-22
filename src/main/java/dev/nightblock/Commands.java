@@ -456,6 +456,13 @@ final class Commands {
                     Nightblock.LOG.info("PROPS {} r{}: {}", at.toShortString(), r, n);
                     return say(c, "Props near " + at.toShortString() + ": " + n);
                 }))))
+                .then(literal("barricade").executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    return say(c, Gates.debug(level, GameState.get(level), -1));
+                }).then(argument("planks", IntegerArgumentType.integer(0, Gates.PLANKS)).executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    return say(c, Gates.debug(level, GameState.get(level), IntegerArgumentType.getInteger(c, "planks")));
+                })))
                 .then(literal("isle").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     for (GameState.Island i : GameState.get(level).islands) Nightblock.LOG.info("ISLE {}", String.join("\n", Islands.map(level, i)));

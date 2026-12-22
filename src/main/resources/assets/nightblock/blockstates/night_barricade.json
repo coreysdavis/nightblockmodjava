@@ -1,32 +1,1267 @@
 {
- "variants": {
-  "axis=x,boards=0": {
-   "model": "nightblock:block/night_barricade_0"
+ "multipart": [
+  {
+   "when": {
+    "row": "0",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/sill"
+   }
   },
-  "axis=z,boards=0": {
-   "model": "nightblock:block/night_barricade_0",
-   "y": 90
+  {
+   "when": {
+    "row": "0",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/sill",
+    "y": 90
+   }
   },
-  "axis=x,boards=1": {
-   "model": "nightblock:block/night_barricade_1"
+  {
+   "when": {
+    "row": "2",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/header"
+   }
   },
-  "axis=z,boards=1": {
-   "model": "nightblock:block/night_barricade_1",
-   "y": 90
+  {
+   "when": {
+    "row": "2",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/header",
+    "y": 90
+   }
   },
-  "axis=x,boards=2": {
-   "model": "nightblock:block/night_barricade_2"
+  {
+   "when": {
+    "row": "2",
+    "part": "1|2",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/spike"
+   }
   },
-  "axis=z,boards=2": {
-   "model": "nightblock:block/night_barricade_2",
-   "y": 90
+  {
+   "when": {
+    "row": "2",
+    "part": "1|2",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/spike",
+    "y": 90
+   }
   },
-  "axis=x,boards=3": {
-   "model": "nightblock:block/night_barricade_3"
+  {
+   "when": {
+    "row": "3",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/footing"
+   }
   },
-  "axis=z,boards=3": {
-   "model": "nightblock:block/night_barricade_3",
-   "y": 90
+  {
+   "when": {
+    "row": "3",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/footing",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "0",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/post_left_0"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "0",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/post_left_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "part": "0",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/post_left_1"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "part": "0",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/post_left_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "2",
+    "part": "0",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/post_left_2"
+   }
+  },
+  {
+   "when": {
+    "row": "2",
+    "part": "0",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/post_left_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "3",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/post_right_0"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "3",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/post_right_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "part": "3",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/post_right_1"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "part": "3",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/post_right_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "2",
+    "part": "3",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/post_right_2"
+   }
+  },
+  {
+   "when": {
+    "row": "2",
+    "part": "3",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/post_right_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "0",
+    "boards": "1|2|3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_1_0"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "0",
+    "boards": "1|2|3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_1_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "1",
+    "part": "0|1|2",
+    "boards": "1|2|3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_1_1"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "1",
+    "part": "0|1|2",
+    "boards": "1|2|3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_1_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "1",
+    "boards": "1|2|3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_1_1"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "1",
+    "boards": "1|2|3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_1_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "2",
+    "boards": "1|2|3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_1_2"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "2",
+    "boards": "1|2|3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_1_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "3",
+    "part": "0|1|2",
+    "boards": "1|2|3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_1_3"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "3",
+    "part": "0|1|2",
+    "boards": "1|2|3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_1_3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "3",
+    "boards": "1|2|3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_1_3"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "3",
+    "boards": "1|2|3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_1_3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "0",
+    "boards": "0",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_1_left"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "0",
+    "boards": "0",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_1_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "3",
+    "boards": "0",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_1_right"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "3",
+    "boards": "0",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_1_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "0",
+    "part": "0|1|2",
+    "boards": "2|3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_2_0"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "0",
+    "part": "0|1|2",
+    "boards": "2|3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_2_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "0",
+    "boards": "2|3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_2_0"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "0",
+    "boards": "2|3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_2_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "1",
+    "boards": "2|3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_2_1"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "1",
+    "boards": "2|3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_2_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "2",
+    "part": "0|1|2",
+    "boards": "2|3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_2_2"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "2",
+    "part": "0|1|2",
+    "boards": "2|3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_2_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "2",
+    "boards": "2|3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_2_2"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "2",
+    "boards": "2|3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_2_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "3",
+    "boards": "2|3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_2_3"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "3",
+    "boards": "2|3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_2_3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "0",
+    "boards": "0|1",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_2_left"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "0",
+    "boards": "0|1",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_2_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "3",
+    "boards": "0|1",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_2_right"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "3",
+    "boards": "0|1",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_2_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "0",
+    "boards": "4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_3_0"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "0",
+    "boards": "4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_3_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "1",
+    "part": "0|1|2",
+    "boards": "4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_3_1"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "1",
+    "part": "0|1|2",
+    "boards": "4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_3_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "1",
+    "boards": "4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_3_1"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "1",
+    "boards": "4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_3_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "2",
+    "boards": "4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_3_2"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "2",
+    "boards": "4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_3_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "3",
+    "part": "0|1|2",
+    "boards": "4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_3_3"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "3",
+    "part": "0|1|2",
+    "boards": "4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_3_3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "3",
+    "boards": "4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_3_3"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "3",
+    "boards": "4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_3_3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "0",
+    "boards": "0|1|2|3",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_3_left"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "0",
+    "boards": "0|1|2|3",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_3_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "3",
+    "boards": "0|1|2|3",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_3_right"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "3",
+    "boards": "0|1|2|3",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_3_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "0",
+    "part": "0|1|2",
+    "boards": "3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_4_0"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "0",
+    "part": "0|1|2",
+    "boards": "3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_4_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "0",
+    "boards": "3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_4_0"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "0",
+    "boards": "3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_4_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "1",
+    "boards": "3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_4_1"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "1",
+    "boards": "3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_4_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "2",
+    "part": "0|1|2",
+    "boards": "3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_4_2"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "2",
+    "part": "0|1|2",
+    "boards": "3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_4_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "2",
+    "boards": "3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_4_2"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "2",
+    "boards": "3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_4_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "3",
+    "boards": "3|4|5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_4_3"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "3",
+    "boards": "3|4|5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_4_3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "part": "0",
+    "boards": "0|1|2",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_4_left"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "part": "0",
+    "boards": "0|1|2",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_4_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "part": "3",
+    "boards": "0|1|2",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_4_right"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "part": "3",
+    "boards": "0|1|2",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_4_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "0",
+    "boards": "5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_5_0"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "0",
+    "boards": "5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_5_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "1",
+    "part": "0|1|2",
+    "boards": "5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_5_1"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "1",
+    "part": "0|1|2",
+    "boards": "5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_5_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "1",
+    "boards": "5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_5_1"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "1",
+    "boards": "5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_5_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "2",
+    "boards": "5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_5_2"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "2",
+    "boards": "5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_5_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "3",
+    "part": "0|1|2",
+    "boards": "5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_5_3"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "3",
+    "part": "0|1|2",
+    "boards": "5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/strap_5_3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "3",
+    "boards": "5|6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_5_3"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "col": "3",
+    "boards": "5|6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/plank_5_3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "part": "0",
+    "boards": "0|1|2|3|4",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_5_left"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "part": "0",
+    "boards": "0|1|2|3|4",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_5_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "part": "3",
+    "boards": "0|1|2|3|4",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_5_right"
+   }
+  },
+  {
+   "when": {
+    "row": "1",
+    "part": "3",
+    "boards": "0|1|2|3|4",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/stub_5_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "1",
+    "part": "1|2",
+    "boards": "6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/brace_1"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "1",
+    "part": "1|2",
+    "boards": "6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/brace_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "3",
+    "part": "1|2",
+    "boards": "6",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/brace_3"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "col": "3",
+    "part": "1|2",
+    "boards": "6",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/brace_3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "2",
+    "part": "2",
+    "boards": "0",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/sign"
+   }
+  },
+  {
+   "when": {
+    "row": "2",
+    "part": "2",
+    "boards": "0",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/sign",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "2",
+    "boards": "0",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/debris"
+   }
+  },
+  {
+   "when": {
+    "row": "0",
+    "part": "2",
+    "boards": "0",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/debris",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "row": "2",
+    "part": "3",
+    "boards": "0",
+    "axis": "x"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/dangling"
+   }
+  },
+  {
+   "when": {
+    "row": "2",
+    "part": "3",
+    "boards": "0",
+    "axis": "z"
+   },
+   "apply": {
+    "model": "nightblock:block/barricade/dangling",
+    "y": 90
+   }
   }
- }
+ ]
 }
