@@ -174,6 +174,7 @@ public final class Colossus {
         else if (kind == DEEP) deep(t, alpha);
         else head(t, alpha, dark);
 
+        if (kind != DEEP) bank(t, env, dark);
         BufferUploader.drawWithShader(bb.end());
         if (headDue) {
             // The head is a solid model in front of all that: drawn with depth so that it hides itself properly,
@@ -300,6 +301,24 @@ public final class Colossus {
         }
     }
 
+    /** The haze's colour now, whoever set it: what the fog under the bite is made of (DevourFx). */
+    static float[] haze() {
+        return fog;
+    }
+
+    /** A bank of fog along the foot of it (0.87.0), slowly drifting: its body comes up out of this, not out of nothing. */
+    private static void bank(float t, float env, float dark) {
+        float k = 1 + 0.06F * (1 - dark), wide = kind == COILS ? 150 : 105, from = kind == COILS ? -36 : -22;
+        cr = Math.min(1, fog[0] * k);
+        cg = Math.min(1, fog[1] * k);
+        cb = Math.min(1, fog[2] * k);
+        int n = 9;
+        for (int i = 0; i < n; i++) {
+            float x = from + wide * i / (n - 1) + 4 * Mth.sin(t * 0.004F + i * 2.1F), y = -17 + 2.5F * Mth.sin(i * 1.7F + t * 0.003F);
+            glow(az0 + sign * x * DEG, y * DEG, 21 * DEG, 12 * DEG, (0.85F - 0.4F * dark) * env);
+        }
+    }
+
     /** It thins away downwards, into the thicker fog below the horizon. */
     private static float sink(float el) {
         float k = Mth.clamp((el / DEG + 24) / 22.0F, 0, 1);
@@ -413,7 +432,8 @@ public final class Colossus {
             el[i] = (base + lift + radius * Mth.sin(p)) * DEG;
             az[i] = centre - sign * radius * 1.22F * DEG * Mth.cos(p) / Math.max(0.3F, Mth.cos(el[i]));
             hw[i] = thick * DEG;
-            al[i] = alpha * sink(el[i]);
+            // Gone before either end, or the end shows as a cut (0.87.0).
+            al[i] = alpha * sink(el[i]) * Mth.clamp(Math.min(i, n - 1 - i) / 12.0F, 0, 1);
         }
         ribbon(n, az, el, hw, al, 4.6F, t * speed, sign < 0, n);
     }

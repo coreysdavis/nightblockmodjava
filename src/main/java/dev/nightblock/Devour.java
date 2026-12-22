@@ -70,9 +70,12 @@ final class Devour extends SavedData {
     /** Source blocks that grew back where it fed, still floating there: a new piece in that spot takes them away. */
     final List<Long> drift = new ArrayList<>();
     private final List<net.minecraft.world.item.ItemStack> spat = new ArrayList<>();
+    /** Its jaws have shut on what is marked: whoever stood there is swallowed, and the ground is going (0.87.0). */
+    private boolean snapped;
     // transient: the bite in progress
     private List<AABB> boxes = List.of();
-    private List<long[]> eatingLayers = new ArrayList<>();
+    @Nullable
+    private BiteShape shape;
     private boolean deepSent, warned30, warned10;
 
     static Devour get(ServerLevel level) {
@@ -95,6 +98,8 @@ final class Devour extends SavedData {
         d.tilesAfter = t.contains("tilesAfter") ? t.getInt("tilesAfter") : -1;
         d.homeBackAt = t.contains("homeBackAt") ? t.getLong("homeBackAt") : -1;
         for (long x : t.getLongArray("drift")) d.drift.add(x);
+        d.snapped = t.getBoolean("snapped");
+        for (Tag x : t.getList("spat", Tag.TAG_COMPOUND)) d.spat.add(net.minecraft.world.item.ItemStack.of((CompoundTag) x));
         return d;
     }
 
@@ -121,6 +126,10 @@ final class Devour extends SavedData {
         t.putInt("tilesAfter", tilesAfter);
         t.putLong("homeBackAt", homeBackAt);
         t.putLongArray("drift", drift.stream().mapToLong(Long::longValue).toArray());
+        t.putBoolean("snapped", snapped);
+        ListTag sp = new ListTag();
+        for (net.minecraft.world.item.ItemStack st : spat) sp.add(st.save(new CompoundTag()));
+        t.put("spat", sp);
         return t;
     }
 
@@ -139,7 +148,9 @@ final class Devour extends SavedData {
             d.homeBackAt = -1;
             d.drift.clear();
             d.boxes = List.of();
-            d.eatingLayers.clear();
+            d.shape = null;
+            d.snapped = false;
+            d.spat.clear();
             d.setDirty();
         }
         return d;
@@ -294,7 +305,8 @@ final class Devour extends SavedData {
         d.marked.clear();
         d.markAt = d.biteAt = -1;
         d.boxes = List.of();
-        d.eatingLayers.clear();
+        d.shape = null;
+        d.snapped = false;
         d.deepSent = d.warned30 = d.warned10 = false;
         d.setDirty();
     }
@@ -443,21 +455,67 @@ final class Devour extends SavedData {
     /** Everything that is the piece: its cell, and for an island the island and its stepping stones. */
     private static List<AABB> boxes(GameState gs, List<Tile> tiles) {
         List<AABB> out = new ArrayList<>();
-        int half = Grid.cell() / 2, lh = Grid.levelHeight();
+        // A piece that is not marked may hang right above or below a marked one, nearer than the boxes reach: it keeps
+        // what is its own, from 5 under its road to 7 over it (0.87.0).
         for (Tile t : tiles) {
             BlockPos c = Grid.centre(gs, t.cx, t.cz, t.level);
-            int top = c.getY() + lh * (t.kind.equals("stairs") ? 2 : 1) + 10;
-            out.add(new AABB(c.getX() - half, c.getY() - 16, c.getZ() - half, c.getX() + half, top, c.getZ() + half));
-            if (t.kind.equals("room")) {
-                GameState.Island isl = island(gs, t.island);
-                if (isl != null) {
-                    int r = isl.reach + 3;
-                    out.add(new AABB(isl.center.getX() - r, isl.center.getY() - isl.radius - 9, isl.center.getZ() - r,
-                            isl.center.getX() + r + 1, isl.center.getY() + 12, isl.center.getZ() + r + 1));
-                }
+            int lo = Integer.MIN_VALUE, hi = Integer.MAX_VALUE, lh = Grid.levelHeight();
+            for (Tile o : gs.tiles) {
+                if (o.cx != t.cx || o.cz != t.cz || o.level == t.level || tiles.contains(o)) continue;
+                int y = gs.origin.getY() + o.level * lh;
+                if (o.level > t.level) hi = Math.min(hi, y - 5);
+                else lo = Math.max(lo, y + lh * (o.up >= 0 || o.kind.equals("structure") ? 1 : 0) + 7);
+            }
+            for (AABB b : whole(gs, t)) {
+                double y0 = Math.max(b.minY, lo), y1 = Math.min(b.maxY, hi);
+                if (y0 <= c.getY() && y1 > c.getY()) out.add(new AABB(b.minX, y0, b.minZ, b.maxX, y1, b.maxZ));
             }
         }
         return out;
+    }
+
+    private static List<AABB> whole(GameState gs, Tile t) {
+        List<AABB> out = new ArrayList<>();
+        int half = Grid.cell() / 2, lh = Grid.levelHeight();
+        BlockPos c = Grid.centre(gs, t.cx, t.cz, t.level);
+        int top = c.getY() + lh * (t.kind.equals("stairs") ? 2 : 1) + 10;
+        out.add(new AABB(c.getX() - half, c.getY() - 16, c.getZ() - half, c.getX() + half, top, c.getZ() + half));
+        if (t.kind.equals("site")) {
+            // A way in that something meets runs on past its own cell, over the gap to where the next road's arm ends:
+            // five to walk on and a rail either side (Destinations.causeway), a block off the middle when it is turned.
+            for (int side = 0; side < 4; side++) {
+                int dx = Grid.DX[side], dz = Grid.DZ[side];
+                Tile next = Grid.at(gs, t.cx + dx, t.cz + dz, t.level);
+                if ((t.open & 1 << side) == 0 || next != null && (next.kind.equals("site") || (next.joined & 1 << (side + 2 & 3)) != 0)) continue;
+                // North and west the last of it lies where the next road's own arm ends, if there is one: that is the road's.
+                int gap = Grid.gap() / 2 - (dx + dz < 0 && next != null ? 1 : 0);
+                int ex = c.getX() + dx * half, ez = c.getZ() + dz * half;
+                GameState.Island isl = next != null && next.kind.equals("room") ? island(gs, next.island) : null;
+                if (isl != null) gap = Math.min(gap, Math.abs(dx != 0 ? isl.center.getX() - ex : isl.center.getZ() - ez) - isl.reach - 1);
+                if (gap <= 0) continue;
+                int x0 = dx == 0 ? ex - 4 : dx < 0 ? ex - gap : ex, z0 = dz == 0 ? ez - 4 : dz < 0 ? ez - gap : ez;
+                out.add(new AABB(x0, c.getY() - 4, z0, x0 + (dx == 0 ? 8 : gap), c.getY() + 3, z0 + (dz == 0 ? 8 : gap)));
+            }
+        }
+        if (t.kind.equals("room")) {
+            GameState.Island isl = island(gs, t.island);
+            if (isl != null) {
+                int r = isl.reach + 3;
+                out.add(new AABB(isl.center.getX() - r, isl.center.getY() - isl.radius - 9, isl.center.getZ() - r,
+                        isl.center.getX() + r + 1, isl.center.getY() + 12, isl.center.getZ() + r + 1));
+            }
+        }
+        return out;
+    }
+
+    /** The boxes of what is marked now (for the checks of SimRunBite). */
+    static List<AABB> boxesNow(ServerLevel level, GameState gs) {
+        return boxes(gs, tiles(gs, of(level, gs)));
+    }
+
+    /** Whether the bite takes what is there. */
+    static boolean eats(ServerLevel level, GameState gs, List<AABB> boxes, BlockPos p) {
+        return inside(boxes, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5);
     }
 
     @Nullable
@@ -533,8 +591,8 @@ final class Devour extends SavedData {
         BlockPos c = middle(gs, tiles);
         if (t == 0) {
             int radius = 0;
-            for (AABB b : d.boxes) radius = Math.max(radius, (int) Math.max(Math.abs(b.maxX - c.getX()), Math.abs(b.minX - c.getX())));
-            for (AABB b : d.boxes) radius = Math.max(radius, (int) Math.max(Math.abs(b.maxZ - c.getZ()), Math.abs(b.minZ - c.getZ())));
+            for (AABB b : d.boxes) if (b.getYsize() > 10) radius = Math.max(radius, (int) Math.max(Math.abs(b.maxX - c.getX()), Math.abs(b.minX - c.getX())));
+            for (AABB b : d.boxes) if (b.getYsize() > 10) radius = Math.max(radius, (int) Math.max(Math.abs(b.maxZ - c.getZ()), Math.abs(b.minZ - c.getZ())));
             int bottom = Integer.MAX_VALUE, top = Integer.MIN_VALUE;
             for (AABB b : d.boxes) {
                 bottom = Math.min(bottom, (int) b.minY);
@@ -543,47 +601,88 @@ final class Devour extends SavedData {
             for (ServerPlayer p : level.players()) Net.sendDevour(p, c, radius, bottom, top);
             level.playSound(null, c.below(10), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 10.0F, 0.5F);
         }
-        if (t == SNAP - 8) level.playSound(null, c, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 12.0F, 0.5F);
-        if (t == SNAP) {
+        if (t < SNAP) {
+            // Nobody need be near enough to keep the marked ground loaded: it is held ready, or the bite would miss it.
+            if (t % 40 == 0) hold(level, d);
+            if (t == SNAP - 8) level.playSound(null, c, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 12.0F, 0.5F);
+            return;
+        }
+        if (!d.snapped) {
+            d.snapped = true;
+            d.setDirty();
             level.playSound(null, c, SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.HOSTILE, 12.0F, 0.5F);
             level.playSound(null, c, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 8.0F, 0.6F);
             // Home is gone from this moment: nobody gets up there, and its block does not grow back mid-bite.
-            if (tiles.stream().anyMatch(Devour::isHome)) {
-                d.homeBackAt = level.getGameTime() + Math.max(20, NbConfig.settings.devourSourceReturnTicks);
-                d.setDirty();
-            }
+            if (tiles.stream().anyMatch(Devour::isHome)) d.homeBackAt = level.getGameTime() + Math.max(20, NbConfig.settings.devourSourceReturnTicks);
             swallow(level, gs, d);
-            // The blocks go in layers over the next ticks, top down, so no one tick has to do it all.
-            d.eatingLayers.clear();
-            for (AABB b : d.boxes) for (int y = (int) b.maxY; y >= (int) b.minY; y--) d.eatingLayers.add(new long[]{d.boxes.indexOf(b), y});
-            d.eatingLayers.sort((a, b) -> Long.compare(b[1], a[1]));
+            eatSources(level, gs, d);
         }
-        if (t >= SNAP && !d.eatingLayers.isEmpty()) {
-            int per = Math.max(1, d.eatingLayers.size() / 24 + 1);
-            for (int i = 0; i < per && !d.eatingLayers.isEmpty(); i++) {
-                long[] layer = d.eatingLayers.remove(0);
-                eatLayer(level, d, d.boxes.get((int) layer[0]), (int) layer[1]);
+        // The blocks go over the next ticks, first the mouthful, then the ragged rest of it (BiteShape), so no one tick
+        // has to do it all. After a restart mid-bite this starts over, and passes quickly over what is gone already.
+        if (d.shape == null) {
+            hold(level, d);
+            List<BlockPos> middles = new ArrayList<>();
+            for (Tile tile : tiles) middles.add(Grid.centre(gs, tile.cx, tile.cz, tile.level));
+            d.shape = new BiteShape(d.boxes, middles, Grid.cell(), d.markedAt);
+        }
+        if (!d.shape.done()) {
+            List<Net.Crumb> crumbs = new ArrayList<>();
+            d.shape.eat(t - SNAP, (x, z, y0, y1, all) -> eatColumn(level, d, x, z, y0, y1, all, crumbs));
+            if (!crumbs.isEmpty()) {
+                for (ServerPlayer p : level.players()) if (p.distanceToSqr(c.getX(), p.getY(), c.getZ()) < 200 * 200) Net.sendCrumbs(p, crumbs);
             }
+            // Breaking off, it cracks and rumbles.
+            if (t >= SNAP + BiteShape.HANG && t % 7 == 0) level.playSound(null, c, SoundEvents.DEEPSLATE_BREAK, SoundSource.HOSTILE, 5.0F, 0.5F + 0.2F * RNG.nextFloat());
         }
-        if (t >= GONE && d.eatingLayers.isEmpty()) finish(level, gs, d, tiles);
+        if (t >= GONE && d.shape.done()) finish(level, gs, d, tiles);
     }
 
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
+    /** At most so many blocks a tick are shown falling. */
+    private static final int CRUMBS = 48;
 
-    private static void eatLayer(ServerLevel level, Devour d, AABB b, int y) {
-        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int x = (int) Math.floor(b.minX); x < (int) Math.ceil(b.maxX); x++) {
-            for (int z = (int) Math.floor(b.minZ); z < (int) Math.ceil(b.maxZ); z++) {
-                p.set(x, y, z);
-                if (!level.isLoaded(p)) continue;
-                BlockState st = level.getBlockState(p);
-                if (st.isAir()) continue;
-                // Workbenches it cannot stomach: they come back out (0.45.1).
-                if (st.getBlock() instanceof ModContent.StationBlock && st.getBlock() != ModContent.MARKET_STALL.get())
-                    d.spat.add(new net.minecraft.world.item.ItemStack(st.getBlock()));
-                level.removeBlockEntity(p);
-                level.setBlock(p, AIR, 2 | 16);
+    /** Keeps the chunks under the marked pieces loaded for the bite (the tickets run out by themselves). */
+    private static void hold(ServerLevel level, Devour d) {
+        for (AABB b : d.boxes) {
+            for (int x = Mth.floor(b.minX) >> 4; x <= Mth.floor(b.maxX) >> 4; x++) {
+                for (int z = Mth.floor(b.minZ) >> 4; z <= Mth.floor(b.maxZ) >> 4; z++) {
+                    net.minecraft.world.level.ChunkPos cp = new net.minecraft.world.level.ChunkPos(x, z);
+                    level.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.PORTAL, cp, 2, cp.getWorldPosition());
+                }
             }
+        }
+    }
+
+    private static void eatColumn(ServerLevel level, Devour d, int x, int z, int y0, int y1, boolean all, List<Net.Crumb> crumbs) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int y = y1; y >= y0; y--) {
+            p.set(x, y, z);
+            BlockState st = level.getBlockState(p);
+            if (st.isAir() || !all && !d.shape.mouthful(x, y, z)) continue;
+            // Workbenches it cannot stomach: they come back out (0.45.1).
+            if (st.getBlock() instanceof ModContent.StationBlock && st.getBlock() != ModContent.MARKET_STALL.get()) {
+                d.spat.add(new net.minecraft.world.item.ItemStack(st.getBlock()));
+                d.setDirty();
+            }
+            // What breaks off is seen to fall, and a splinter here and there of what is torn out: only a picture on
+            // each player's computer (DevourFx), so nothing can come down on the islands below.
+            if (crumbs.size() < CRUMBS && st.getRenderShape() == net.minecraft.world.level.block.RenderShape.MODEL && (all ? RNG.nextInt(3) > 0 : RNG.nextInt(14) == 0))
+                crumbs.add(new Net.Crumb(p.immutable(), net.minecraft.world.level.block.Block.getId(st), !all));
+            level.removeBlockEntity(p);
+            level.setBlock(p, AIR, 2 | 16);
+        }
+    }
+
+    /** Source blocks go with the rest, or they would grow back at once in the middle of the bite; they return a day later. */
+    private static void eatSources(ServerLevel level, GameState gs, Devour d) {
+        for (int i = gs.sources.size() - 1; i >= 0; i--) {
+            BlockPos p = BlockPos.of(gs.sources.get(i));
+            if (!inside(d.boxes, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5)) continue;
+            gs.sources.remove(i);
+            level.setBlock(p, AIR, 2 | 16);
+            d.sourcesBack.add(new long[]{p.asLong(), level.getGameTime() + Math.max(20, NbConfig.settings.devourSourceReturnTicks)});
+            gs.setDirty();
+            d.setDirty();
         }
     }
 
@@ -646,12 +745,7 @@ final class Devour extends SavedData {
         }
         gs.boards.keySet().removeIf(p -> inside(d.boxes, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5));
         if (gs.box != null && inside(d.boxes, gs.box.getX() + 0.5, gs.box.getY() + 0.5, gs.box.getZ() + 0.5)) gs.box = null;
-        for (int i = gs.sources.size() - 1; i >= 0; i--) {
-            BlockPos p = BlockPos.of(gs.sources.get(i));
-            if (!inside(d.boxes, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5)) continue;
-            gs.sources.remove(i);
-            d.sourcesBack.add(new long[]{p.asLong(), level.getGameTime() + Math.max(20, s.devourSourceReturnTicks)});
-        }
+        eatSources(level, gs, d);
         d.drift.removeIf(x -> inside(d.boxes, BlockPos.of(x).getX() + 0.5, BlockPos.of(x).getY() + 0.5, BlockPos.of(x).getZ() + 0.5));
         gs.setDirty();
         d.lastRound = gs.round;

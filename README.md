@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.86.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.87.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.86.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.87.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.86.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.87.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.86.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.87.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1617,6 +1617,15 @@ When the time is up (2:30) its head comes up from under the clouds snout first -
 sky, now hundreds of blocks long: jagged white lips, needle teeth, a white-ringed eye, dagger blades down its neck -
 jaws gaping round the marked ground, and **snaps shut**: every block of it, and everything still standing on it, is
 gone, and the head sinks away again. It turns side on to whoever is watching, so the jaws open left and right. What is left is a gap to bridge, and room on the map for new pieces to drift into.
+
+**The bite looks bitten** (0.87.0): the mouthful it takes is a ragged hole ringed with tooth marks and dragged gouges, a
+torn crescent of ground hangs there as the head sinks, and then that breaks off in lumps and falls. By the time the chat
+says it is done, every block of the piece is gone, as before: nothing is left to stand on, and nothing beside, over or
+under it that was not marked is touched. The falling blocks are only a picture; they never land on anything. Its neck
+comes up out of a bank of fog low in the void, so you never see where it ends; the arches in the sky have one along
+their foot too. (The Nightblock PSX shader darkens the haze over it to match the void, so update the pack along with the mod.)
+
+![Bitten: a torn crescent of the Chapel of Rest left hanging, about to break off](docs/coil_bite_torn.png)
 
 ![The bite: rising, jaws open round the ground](docs/coil_bite.png) ![Shut](docs/coil_bite_shut.png)
 

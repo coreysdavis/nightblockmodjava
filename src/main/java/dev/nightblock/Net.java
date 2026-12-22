@@ -18,7 +18,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "17";
+    private static final String VERSION = "18";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -78,6 +78,12 @@ public final class Net {
 
     /** The Coil comes up under there and swallows it (0.45.0). */
     public record Bite(BlockPos centre, int radius, int bottom, int top) {}
+
+    /** A block the Coil's bite breaks loose: where, which, and whether its jaws flung it (or it just falls). */
+    public record Crumb(BlockPos at, int state, boolean flung) {}
+
+    /** Server -> client: blocks to show falling (0.87.0). */
+    public record Crumbs(java.util.List<Crumb> list) {}
 
     /** Server -> client: you have walked into a place. kind is ZoneBanner.ZONE or STRUCTURE. */
     public record Place(int kind, String name) {}
@@ -232,6 +238,15 @@ public final class Net {
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
+        CHANNEL.registerMessage(20, Crumbs.class, (m, b) -> b.writeCollection(m.list(), (o, c) -> {
+            o.writeBlockPos(c.at());
+            o.writeVarInt(c.state());
+            o.writeBoolean(c.flung());
+        }), b -> new Crumbs(b.readList(o -> new Crumb(o.readBlockPos(), o.readVarInt(), o.readBoolean()))), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> DevourFx.crumbs(m.list())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
         CHANNEL.registerMessage(6, Sighting.class, (m, b) -> {
             b.writeByte(m.kind());
             b.writeFloat(m.azimuth());
@@ -321,6 +336,10 @@ public final class Net {
 
     static void sendDevour(ServerPlayer p, BlockPos centre, int radius, int bottom, int top) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Bite(centre, radius, bottom, top));
+    }
+
+    static void sendCrumbs(ServerPlayer p, java.util.List<Crumb> list) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Crumbs(list));
     }
 
     static void sendMood(ServerPlayer p, int phase) {

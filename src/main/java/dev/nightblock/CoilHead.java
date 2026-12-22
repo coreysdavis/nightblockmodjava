@@ -91,6 +91,15 @@ final class CoilHead {
      */
     static void draw(BufferBuilder bb, Matrix4f pose, Matrix4f skull, Matrix4f jaw, Matrix4f neck, float[][] palette,
                      Vector3f light, float ambient, float[] haze, float a) {
+        draw(bb, pose, skull, jaw, neck, palette, light, ambient, haze, a, -2.0e6F, -1.0e6F, false);
+    }
+
+    /** The same, thinning away downwards (0.87.0): whole from height full up, nothing left of it at height none (camera at 0).
+     * ghost: only the faces that are thinning, else only the whole ones. The thinning ones must be drawn without depth: a
+     * shader takes whatever has depth for something solid, and would show its fading end pale against the dark void.
+     */
+    static void draw(BufferBuilder bb, Matrix4f pose, Matrix4f skull, Matrix4f jaw, Matrix4f neck, float[][] palette,
+                     Vector3f light, float ambient, float[] haze, float a, float none, float full, boolean ghost) {
         if (!ready()) return;
         Vector3f p0 = new Vector3f(), p1 = new Vector3f(), p2 = new Vector3f(), e1 = new Vector3f(), e2 = new Vector3f();
         int n = part.length;
@@ -101,6 +110,8 @@ final class CoilHead {
             m.transformPosition(pos[o], pos[o + 1], pos[o + 2], p0);
             m.transformPosition(pos[o + 3], pos[o + 4], pos[o + 5], p1);
             m.transformPosition(pos[o + 6], pos[o + 7], pos[o + 8], p2);
+            float high = Math.max(p0.y, Math.max(p1.y, p2.y));
+            if (high <= none || high < full != ghost) continue;
             // The face's slope, turned to whichever side faces the camera.
             p1.sub(p0, e1);
             p2.sub(p0, e2);
@@ -116,9 +127,14 @@ final class CoilHead {
             if (c == LIP || c == TOOTH || c == EYE_RING) lit = 0.55F + 0.45F * lit;      // the pale parts stay pale
             float[] col = palette[c];
             float r = haze[0] + (col[0] * lit - haze[0]) * a, g = haze[1] + (col[1] * lit - haze[1]) * a, b = haze[2] + (col[2] * lit - haze[2]) * a;
-            bb.vertex(pose, p0.x, p0.y, p0.z).color(r, g, b, 1.0F).endVertex();
-            bb.vertex(pose, p1.x, p1.y, p1.z).color(r, g, b, 1.0F).endVertex();
-            bb.vertex(pose, p2.x, p2.y, p2.z).color(r, g, b, 1.0F).endVertex();
+            bb.vertex(pose, p0.x, p0.y, p0.z).color(r, g, b, rise(p0.y, none, full)).endVertex();
+            bb.vertex(pose, p1.x, p1.y, p1.z).color(r, g, b, rise(p1.y, none, full)).endVertex();
+            bb.vertex(pose, p2.x, p2.y, p2.z).color(r, g, b, rise(p2.y, none, full)).endVertex();
         }
+    }
+
+    private static float rise(float y, float none, float full) {
+        float k = Mth.clamp((y - none) / (full - none), 0, 1);
+        return k * k * (3 - 2 * k);
     }
 }

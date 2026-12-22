@@ -207,6 +207,12 @@ public final class ClientDriver {
                 });
                 wait = 3;
             }
+            // Checks a bite of the Coil: "bite list", "bite mark cx,cz,level.. seconds", "bite snap", "bite diff".
+            case "bite" -> {
+                IntegratedServer s = mc.getSingleplayerServer();
+                if (s != null) s.execute(() -> log("  " + dev.nightblock.SimRunBite.run(s, arg)));
+                wait = 3;
+            }
             case "cmd" -> p.connection.sendCommand(arg);
             case "look" -> {
                 String[] v = arg.split(" ");

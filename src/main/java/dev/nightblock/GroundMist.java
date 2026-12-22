@@ -316,7 +316,7 @@ public final class GroundMist {
     }
 
     /** The mist and sand pictures, made once: four soft clouds over four streaky drifts, 256 x 128. */
-    private static ResourceLocation texture(Minecraft mc) {
+    static ResourceLocation texture(Minecraft mc) {
         if (tex != null) return tex;
         NativeImage img = new NativeImage(NativeImage.Format.RGBA, 256, 128, false);
         RandomSource r = RandomSource.create(9071);
