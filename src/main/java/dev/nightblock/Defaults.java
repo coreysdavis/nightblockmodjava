@@ -295,6 +295,86 @@ final class Defaults {
         return d;
     }
 
+    // ---------------------------------------------------------------- the Cemetery's destinations (tools/destinations/cemetery.py)
+
+    /** The Sexton's Lodge: the gravedigger's lodge by the burial field; he sells from the back of it, facing the door. */
+    static NbConfig.DestinationDef sextonsLodge() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Sexton's Lodge";
+        d.desc = "The gravedigger's lodge, through the lychgate past the bell. The sexton still sells to the living, between his coffins.";
+        d.map = "sextons_lodge";
+        d.afterNight = 1;
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:mason";
+        s.awningBlock = "minecraft:brown_wool";
+        s.shop.add(sale("Lanterns", "Four lanterns, for digging after dark.", "minecraft:lantern", 4, 4, 1));
+        s.shop.add(sale("Dark Oak Planks", "Sixty-four coffin boards. They board up a window just as well.", "minecraft:dark_oak_planks", 64, 5, 1));
+        s.shop.add(sale("Deepslate Walls", "Sixteen low walls you can shoot over.", "minecraft:cobbled_deepslate_wall", 16, 5, 1));
+        s.shop.add(sale("Iron Shovel", "The sexton's spare. Digs fast.", "minecraft:iron_shovel", 1, 6, 1));
+        s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
+        s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
+        d.stall = s;
+        d.vending.addAll(List.of("nightblock:perk_vigor", "nightblock:perk_ironskin", "nightblock:perk_scavenger"));
+        d.guns.addAll(List.of("m1911", "m870"));
+        d.chestLoot.add(loot("minecraft:emerald", 8, 14, 1));
+        d.chestLoot.add(loot("minecraft:bone", 4, 8, 1));
+        d.chestLoot.add(loot("minecraft:candle", 2, 4, 1));
+        return d;
+    }
+
+    /** The Chapel of Rest: a roofless mortuary chapel; a keeper sells candles and holy water from the altar end. */
+    static NbConfig.DestinationDef chapelOfRest() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Chapel of Rest";
+        d.desc = "A little chapel where the dead were laid out, its roof long gone. Someone keeps the candles lit at the altar.";
+        d.map = "chapel_of_rest";
+        d.afterNight = 3;
+        d.palette.put("floor", "minecraft:deepslate_tiles");
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:cleric";
+        s.awningBlock = "minecraft:purple_wool";
+        s.shop.add(sale("Candles", "Eight candles for the dark corners.", "minecraft:candle", 8, 3, 1));
+        s.shop.add(sale("Soul Lanterns", "Four blue lanterns.", "minecraft:soul_lantern", 4, 4, 1));
+        s.shop.add(potion("Holy Water", "Throw it: it heals the living, and the risen hate it.", "minecraft:splash_potion", "minecraft:strong_healing", 10));
+        s.shop.add(potion("Regeneration Potion", "Heals you slowly for a while.", "minecraft:potion", "minecraft:regeneration", 12));
+        s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
+        s.shop.add(bookshelves());
+        d.stall = s;
+        d.vending.addAll(List.of("nightblock:perk_vigor", "nightblock:perk_deadeye", "nightblock:perk_swift"));
+        d.guns.addAll(List.of("mp5", "sks"));
+        d.chestLoot.add(loot("minecraft:emerald", 10, 16, 1));
+        d.chestLoot.add(loot("minecraft:candle", 4, 6, 1));
+        d.chestLoot.add(loot("minecraft:golden_apple", 1, 1, 1));
+        return d;
+    }
+
+    /** The Tomb Walk: an avenue of family vaults; a candle-keeper sells from one whose gate was left open. */
+    static NbConfig.DestinationDef tombWalk() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Tomb Walk";
+        d.desc = "An avenue of old family vaults, with an obelisk on the green halfway. One vault's gate stands open, and a candle burns inside.";
+        d.map = "tomb_walk";
+        d.afterNight = 5;
+        d.palette.put("floor", "minecraft:polished_deepslate");
+        d.palette.put("hedge", "minecraft:spruce_leaves[persistent=true]");
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:cleric";
+        s.awningBlock = "minecraft:black_wool";
+        s.shop.add(sale("Soul Lanterns", "Four blue lanterns.", "minecraft:soul_lantern", 4, 4, 1));
+        s.shop.add(sale("Deepslate Bricks", "Thirty-two bricks, harder to claw through than stone.", "minecraft:deepslate_bricks", 32, 6, 1));
+        s.shop.add(sale("Iron Bars", "Sixteen bars. You can shoot through them.", "minecraft:iron_bars", 16, 8, 1));
+        s.shop.add(potion("Holy Water", "Throw it: it heals the living, and the risen hate it.", "minecraft:splash_potion", "minecraft:strong_healing", 10));
+        s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
+        s.shop.add(sale("Totem of Undying", "Hold it in your other hand: it saves you once.", "minecraft:totem_of_undying", 1, 60, 1));
+        d.stall = s;
+        d.vending.addAll(List.of("nightblock:perk_ironskin", "nightblock:perk_deadeye", "nightblock:perk_scavenger"));
+        d.guns.addAll(List.of("vector", "ak47"));
+        d.chestLoot.add(loot("minecraft:emerald", 16, 24, 1));
+        d.chestLoot.add(loot("minecraft:diamond", 1, 2, 1));
+        d.chestLoot.add(loot("minecraft:soul_lantern", 2, 3, 1));
+        return d;
+    }
+
     static NbConfig.ShopEntry bookshelves() {
         return sale("Bookshelves", "Four old bookshelves, for an enchanting table.", "minecraft:bookshelf", 4, 10, 1);
     }
@@ -692,6 +772,9 @@ final class Defaults {
         st.groundsLoot.add(loot("minecraft:arrow", 16, 24, 1));
         st.groundsLoot.add(loot("minecraft:iron_ingot", 4, 6, 1));
         z.second = st;
+        z.destinations.add(sextonsLodge());
+        z.destinations.add(chapelOfRest());
+        z.destinations.add(tombWalk());
         l.add(z);
 
         // ------------------------------------------------------------ the Sunken Garden
