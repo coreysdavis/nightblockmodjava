@@ -100,6 +100,21 @@ final class Grid {
         return t.gate >= 0 && t.opened && t.zone.isEmpty();
     }
 
+    /** Whether something on the map meets the end of a destination's causeway there (0.83.0): a road, an island, another site. */
+    static boolean met(GameState gs, String site, BlockPos end, int side) {
+        for (Tile t : gs.tiles) {
+            if (!t.kind.equals("site") || !site.equals(t.island) || (t.open & (1 << side)) == 0) continue;
+            BlockPos c = centre(gs, t.cx, t.cz, t.level);
+            // The end is in this cell (the middle of an even cell is a block off when turned).
+            if (Math.abs(end.getX() - c.getX()) > cell() / 2 || Math.abs(end.getZ() - c.getZ()) > cell() / 2) continue;
+            Tile n = at(gs, t.cx + DX[side], t.cz + DZ[side], t.level);
+            if (n == null) continue;
+            if (n.kind.equals("home") || n.kind.equals("structure")) return true;
+            if ((n.open & (1 << opp(side))) != 0 && exitLevel(n, opp(side)) == t.level) return true;
+        }
+        return false;
+    }
+
     /** The level a tile's opening on that side is at: its own, or one up at the high end of a stairway. */
     private static int exitLevel(Tile t, int side) {
         return t.level + (t.up == side ? 1 : 0);

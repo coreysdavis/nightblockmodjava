@@ -94,9 +94,23 @@ public class GameState extends SavedData {
     public static final class Site {
         public BlockPos min = BlockPos.ZERO, max = BlockPos.ZERO;
         public final java.util.List<BlockPos> spawns = new java.util.ArrayList<>(), ambushes = new java.util.ArrayList<>();
+        /** The ways out (0.83.0): where each causeway leaves the site's own cell. */
+        public final java.util.List<SiteEnd> ends = new java.util.ArrayList<>();
 
         public boolean inside(double x, double y, double z) {
             return x >= min.getX() && x < max.getX() + 1 && z >= min.getZ() && z < max.getZ() + 1 && y >= min.getY() - 2 && y <= max.getY() + 12;
+        }
+    }
+    /** A causeway's end: the middle ground block of its last row in the site's cell, the side it leaves by, whether a road meets it. */
+    public static final class SiteEnd {
+        public final BlockPos at;
+        public final int side;
+        public boolean open;
+
+        public SiteEnd(BlockPos at, int side, boolean open) {
+            this.at = at;
+            this.side = side;
+            this.open = open;
         }
     }
     public final java.util.Map<String, Site> sites = new java.util.LinkedHashMap<>();
@@ -222,6 +236,11 @@ public class GameState extends SavedData {
             x.max = BlockPos.of(s.getLong("max"));
             for (long p : s.getLongArray("spawns")) x.spawns.add(BlockPos.of(p));
             for (long p : s.getLongArray("ambushes")) x.ambushes.add(BlockPos.of(p));
+            ListTag en = s.getList("ends", Tag.TAG_COMPOUND);
+            for (int i = 0; i < en.size(); i++) {
+                CompoundTag n = en.getCompound(i);
+                x.ends.add(new SiteEnd(BlockPos.of(n.getLong("at")), n.getInt("side") & 3, n.getBoolean("open")));
+            }
             g.sites.put(k, x);
         }
         ListTag isl = t.getList("islands", Tag.TAG_COMPOUND);
@@ -347,6 +366,15 @@ public class GameState extends SavedData {
             s.putLong("max", e.getValue().max.asLong());
             s.putLongArray("spawns", e.getValue().spawns.stream().mapToLong(BlockPos::asLong).toArray());
             s.putLongArray("ambushes", e.getValue().ambushes.stream().mapToLong(BlockPos::asLong).toArray());
+            ListTag en = new ListTag();
+            for (SiteEnd x : e.getValue().ends) {
+                CompoundTag n = new CompoundTag();
+                n.putLong("at", x.at.asLong());
+                n.putInt("side", x.side);
+                n.putBoolean("open", x.open);
+                en.add(n);
+            }
+            s.put("ends", en);
             st.put(e.getKey(), s);
         }
         t.put("sites", st);

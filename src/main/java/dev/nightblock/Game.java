@@ -169,6 +169,7 @@ public final class Game {
         Structures.tick(level, gs);
         Grid.tick(level, gs);
         if (gt % 100 == 0) Gates.sync(level, gs);
+        if (gt % 20 == 0) Destinations.ends(level, gs);
         Devour.tick(level, gs);
         Powerups.tick(level);
         if (gt % 10 == 0) {

@@ -306,6 +306,14 @@ public final class Destinations {
             by.put(k, out);
         }
 
+        /** The rail of a causeway: the fence or low wall if it is a full block and a half high to walkers, else a wall. */
+        BlockState rail() {
+            for (String k : new String[]{"fence", "lowwall"})
+                for (BlockState s : by.getOrDefault(k, List.of()))
+                    if (s.getBlock() instanceof net.minecraft.world.level.block.FenceBlock || s.getBlock() instanceof net.minecraft.world.level.block.WallBlock) return s;
+            return Blocks.MOSSY_COBBLESTONE_WALL.defaultBlockState();
+        }
+
         BlockState pick(String k, Random rng) {
             List<BlockState> l = by.get(k);
             return l == null || l.isEmpty() ? Blocks.STONE.defaultBlockState() : l.get(rng.nextInt(l.size()));
@@ -420,10 +428,11 @@ public final class Destinations {
         // inside the map out across the gap to where a road's arm ends (Grid.arm: half a gap short of the cell's edge).
         int cell = Grid.cell(), half = Grid.gap() / 2;
         int ix = (m.cw * cell - w) / 2, iz = (m.ch * cell - h) / 2;
+        List<GameState.SiteEnd> ends = new ArrayList<>();
         for (Entrance en : m.entrances) {
             boolean ns = en.side() == 0 || en.side() == 2;
             int line = ns ? en.ci() * cell + cell / 2 - ix : en.cj() * cell + cell / 2 - iz;
-            int out = (ns ? iz : ix) + half;
+            int out = ns ? iz : ix; // to the edge of its own cell; the rest is laid when something meets it (ends)
             int dx = en.side() == 1 ? 1 : en.side() == 3 ? -1 : 0, dz = en.side() == 2 ? 1 : en.side() == 0 ? -1 : 0;
             int ex = en.side() == 1 ? w - 1 : en.side() == 3 ? 0 : line, ez = en.side() == 2 ? h - 1 : en.side() == 0 ? 0 : line;
             for (int f = -4; f <= out; f++)
@@ -432,22 +441,31 @@ public final class Destinations {
                     boolean inMap = x >= 0 && zz >= 0 && x < w && zz < h;
                     if (inMap && (saved != null || (solid(m, x, zz) && m.at(m.walls, x, zz) < 0))) continue; // drawn (or built) ground stays as it is
                     int[] t = turnAny(x, zz, r, w, h);
+                    if (f > 0) continue; // the causeway outside the map: below
                     boolean rim = Math.abs(a) == 2;
                     for (int y = -3; y <= 0; y++) {
                         p.set(corner.getX() + t[0], corner.getY() + y, corner.getZ() + t[1]);
-                        if (y == 0 && rim && f > 0 && rng.nextInt(3) == 0) continue; // a ragged rim on the causeway
                         BlockState st = y == 0 ? (rim ? pal.pick("ground", rng) : pal.pick("path", rng)) : pal.pick("rock", rng);
                         if (inMap) level.setBlock(p, st, 2);
                         else if (level.getBlockState(p).isAir()) level.setBlock(p, st, 2);
                     }
                     if (inMap) for (int y = 1; y <= 8; y++) level.setBlock(p.set(corner.getX() + t[0], corner.getY() + y, corner.getZ() + t[1]), Blocks.AIR.defaultBlockState(), 2);
                 }
+            int[] t = turnAny(ex + dx * out, ez + dz * out, r, w, h);
+            BlockPos end = new BlockPos(corner.getX() + t[0], corner.getY(), corner.getZ() + t[1]);
+            int side = (en.side() + r) & 3;
+            causeway(level, pal, end, side, 1 - out, 0, rng);
+            boolean met = Grid.met(gs, d.name, end, side);
+            if (met) causeway(level, pal, end, side, 1, half, rng);
+            else cap(level, pal, end, side, true);
+            ends.add(new GameState.SiteEnd(end, side, met));
         }
         // Markers. Where monsters come in is remembered for the night (GameState.sites, Game.findSpawn).
         GameState.Site site = new GameState.Site();
         int[] a0 = turn(0, 0, r, w, h), a1 = turn(w - 1, h - 1, r, w, h);
         site.min = new BlockPos(corner.getX() + Math.min(a0[0], a1[0]), corner.getY(), corner.getZ() + Math.min(a0[1], a1[1]));
         site.max = new BlockPos(corner.getX() + Math.max(a0[0], a1[0]), corner.getY() + 8, corner.getZ() + Math.max(a0[1], a1[1]));
+        site.ends.addAll(ends);
         gs.sites.put(d.name, site);
         List<Marker> shops = new ArrayList<>(), vend = new ArrayList<>(), walls = new ArrayList<>();
         int chests = 0;
@@ -480,6 +498,111 @@ public final class Destinations {
             shop = shop.isEmpty() ? said : said + " " + shop;
         }
         return new Built(shop, chests);
+    }
+
+    // ---------------------------------------------------------------- causeways (0.83.0)
+
+    /**
+     * Rows from..to of a causeway, counted outwards from its end row (0): five blocks to walk on and a rail either side
+     * that nothing jumps or gets shoved over, on ground of its own. Only ever into empty air.
+     */
+    private static void causeway(ServerLevel level, Palette pal, BlockPos end, int side, int from, int to, Random rng) {
+        int dx = Grid.DX[side], dz = Grid.DZ[side], px = side % 2 == 0 ? 1 : 0, pz = 1 - px;
+        List<BlockPos> rails = new ArrayList<>();
+        for (int f = from; f <= to; f++)
+            for (int a = -3; a <= 3; a++) {
+                BlockPos at = end.offset(dx * f + px * a, 0, dz * f + pz * a);
+                for (int y = Math.abs(a) == 3 ? -1 : -3; y <= 0; y++) {
+                    if (!level.getBlockState(at.above(y)).isAir()) continue;
+                    level.setBlock(at.above(y), pal.pick(y < 0 ? "rock" : Math.abs(a) >= 2 ? "ground" : "path", rng), 2);
+                }
+                if (Math.abs(a) == 3) rails.add(at.above());
+            }
+        rail(level, pal, rails);
+    }
+
+    /** The wall across a causeway that leads nowhere yet: put up, or taken down (only what is still that wall). */
+    private static void cap(ServerLevel level, Palette pal, BlockPos end, int side, boolean up) {
+        int px = side % 2 == 0 ? 1 : 0, pz = 1 - px;
+        List<BlockPos> row = new ArrayList<>();
+        for (int a = -2; a <= 2; a++) row.add(end.offset(px * a, 1, pz * a));
+        if (up) {
+            rail(level, pal, row);
+            return;
+        }
+        for (BlockPos p : row) if (level.getBlockState(p).is(pal.rail().getBlock())) level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+    }
+
+    private static void rail(ServerLevel level, Palette pal, List<BlockPos> row) {
+        List<BlockPos> mine = new ArrayList<>();
+        for (BlockPos p : row) if (level.getBlockState(p).isAir()) {
+            level.setBlock(p, pal.rail(), 3);
+            mine.add(p);
+        }
+        // Joined up once they all stand.
+        for (BlockPos p : mine) level.setBlock(p, Block.updateFromNeighbourShapes(level.getBlockState(p), level, p), 3);
+    }
+
+    /**
+     * Keeps the causeways' ends in step with the map: opened, and carried on across the gap, when a road or an island
+     * meets them; walled off again when the Coil has eaten what they led to.
+     */
+    static void ends(ServerLevel level, GameState gs) {
+        if (!gs.grid) return;
+        List<BlockPos> changed = new ArrayList<>();
+        for (Map.Entry<String, GameState.Site> e : gs.sites.entrySet()) {
+            if (e.getValue().ends.isEmpty() || !Grid.hasSite(gs, e.getKey())) continue;
+            for (GameState.SiteEnd n : e.getValue().ends) {
+                boolean met = Grid.met(gs, e.getKey(), n.at, n.side);
+                if (met == n.open || !level.isLoaded(n.at)) continue;
+                cap(level, palette(level, e.getKey()), n.at, n.side, !met);
+                n.open = met;
+                changed.add(n.at);
+                gs.setDirty();
+            }
+        }
+        if (changed.isEmpty()) return;
+        // The rows across the gap, once every wall that goes is gone: two destinations back to back can be a block out
+        // of line, and then one's wall stood in the other's rail.
+        for (Map.Entry<String, GameState.Site> e : gs.sites.entrySet())
+            for (GameState.SiteEnd n : e.getValue().ends)
+                if (n.open && level.isLoaded(n.at) && changed.stream().anyMatch(c -> c.closerThan(n.at, Grid.gap() + 4)))
+                    causeway(level, palette(level, e.getKey()), n.at, n.side, 0, Grid.gap() / 2, new Random(n.at.asLong()));
+    }
+
+    /** /nb debug destends: every causeway end, whether it is open, and any hole in its floor or its rails. */
+    static String checkEnds(ServerLevel level, GameState gs) {
+        StringBuilder out = new StringBuilder("causeway ends:");
+        for (Map.Entry<String, GameState.Site> e : gs.sites.entrySet())
+            for (GameState.SiteEnd n : e.getValue().ends) {
+                int dx = Grid.DX[n.side], dz = Grid.DZ[n.side], px = n.side % 2 == 0 ? 1 : 0, pz = 1 - px;
+                int floor = 0, rails = 0, wall = 0;
+                for (int f = 0; f <= (n.open ? Grid.gap() / 2 : 0); f++)
+                    for (int a = -3; a <= 3; a++) {
+                        BlockPos at = n.at.offset(dx * f + px * a, 0, dz * f + pz * a);
+                        boolean stands = level.getBlockState(at.above()).getCollisionShape(level, at.above()).max(Direction.Axis.Y) >= 1;
+                        if (level.getBlockState(at).isAir()) floor++;
+                        if (Math.abs(a) == 3 && !stands) {
+                            rails++;
+                            Nightblock.LOG.info("destends: rail {} is {}", at.above().toShortString(), level.getBlockState(at.above()));
+                        }
+                        if (Math.abs(a) < 3 && f == 0 && stands) wall++;
+                    }
+                String line = e.getKey() + " side " + n.side + " at " + n.at.toShortString() + (n.open ? " OPEN" : " walled") + ", holes in floor " + floor
+                        + ", in rails " + rails + ", wall " + wall + "/5";
+                Nightblock.LOG.info("destends: {}", line);
+                out.append("\n").append(line);
+            }
+        return out.toString();
+    }
+
+    /** The blocks of the destination of that name, in the zone that lists it. */
+    private static Palette palette(ServerLevel level, String name) {
+        for (ZoneDef z : NbConfig.zones) {
+            if (z.destinations == null) continue;
+            for (DestinationDef d : z.destinations) if (d != null && name.equals(d.name)) return new Palette(level, z, d);
+        }
+        return new Palette(level, null, new DestinationDef());
     }
 
     private static void dress(ServerLevel level, ZoneDef z, Palette pal, Marker k, BlockPos at, Direction f, Random rng) {

@@ -415,6 +415,7 @@ final class Commands {
                     if (!gs.grid) return say(c, "This run's islands are not on the grid.");
                     return say(c, Grid.forceDestination(level, gs, StringArgumentType.getString(c, "name")) ? "A destination drifts in." : "No destination of that name (or nowhere to put it).");
                 })))
+                .then(literal("destends").executes(c -> say(c, Destinations.checkEnds(c.getSource().getLevel(), GameState.get(c.getSource().getLevel())))))
                 .then(literal("destshop").then(argument("n", IntegerArgumentType.integer(-1, 3)).executes(c -> {
                     Destinations.forceShop = IntegerArgumentType.getInteger(c, "n");
                     return say(c, "Destinations' shops: " + new String[]{"rolled", "a stall", "a vending machine", "weapon walls", "none"}[Destinations.forceShop + 1] + ".");
