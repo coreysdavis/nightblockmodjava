@@ -653,6 +653,12 @@ public final class NbConfig {
         public int roadArrivalMin = 12;
         public int roadArrivalMax = 40;
         /**
+         * 0.70.1: while a player is inside a destination, this share of the monsters sent for them come in at its
+         * "ambush" markers (at least minSpawnDistance from every player). Its "spawn" markers work like road ends.
+         * 0: no ambushes.
+         */
+        public double destinationAmbushShare = 0.5;
+        /**
          * Barricades (0.63.0): this share of the road arms that run off into empty sky get a wall of boards across
          * them, two high, verge to verge, three boards a block. Monsters pull a board off every barricadeTearTicks
          * each; bullets go through. Right-click a block to nail a board back (barricadeBoardCost emeralds), sneak +

@@ -81,6 +81,19 @@ public class GameState extends SavedData {
     public final java.util.Map<BlockPos, String> boards = new java.util.HashMap<>();
     /** Barricade blocks on the roads (0.63.0, see Gates): where each stands, and the road arm (Grid.Spot key) it blocks. */
     public final java.util.Map<BlockPos, String> barricades = new java.util.HashMap<>();
+    /**
+     * 0.70.1: each destination's footprint (two corners) and where monsters come in there - its map's "spawn" markers
+     * (used like a road's end) and "ambush" markers (only while a player is inside it).
+     */
+    public static final class Site {
+        public BlockPos min = BlockPos.ZERO, max = BlockPos.ZERO;
+        public final java.util.List<BlockPos> spawns = new java.util.ArrayList<>(), ambushes = new java.util.ArrayList<>();
+
+        public boolean inside(double x, double y, double z) {
+            return x >= min.getX() && x < max.getX() + 1 && z >= min.getZ() && z < max.getZ() + 1 && y >= min.getY() - 2 && y <= max.getY() + 12;
+        }
+    }
+    public final java.util.Map<String, Site> sites = new java.util.LinkedHashMap<>();
     /** Blocks the players put down this run (0.64.0, see Placed): Bombers blow these up, never the islands themselves. */
     public final it.unimi.dsi.fastutil.longs.LongOpenHashSet placedBlocks = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
 
@@ -195,6 +208,16 @@ public class GameState extends SavedData {
         for (long k : t.getLongArray("placedBlocks")) g.placedBlocks.add(k);
         ListTag bar = t.getList("barricades", Tag.TAG_COMPOUND);
         for (int i = 0; i < bar.size(); i++) g.barricades.put(BlockPos.of(bar.getCompound(i).getLong("pos")), bar.getCompound(i).getString("arm"));
+        CompoundTag st = t.getCompound("sites");
+        for (String k : st.getAllKeys()) {
+            CompoundTag s = st.getCompound(k);
+            Site x = new Site();
+            x.min = BlockPos.of(s.getLong("min"));
+            x.max = BlockPos.of(s.getLong("max"));
+            for (long p : s.getLongArray("spawns")) x.spawns.add(BlockPos.of(p));
+            for (long p : s.getLongArray("ambushes")) x.ambushes.add(BlockPos.of(p));
+            g.sites.put(k, x);
+        }
         ListTag isl = t.getList("islands", Tag.TAG_COMPOUND);
         for (int i = 0; i < isl.size(); i++) {
             CompoundTag it = isl.getCompound(i);
@@ -311,6 +334,16 @@ public class GameState extends SavedData {
             bar.add(bt);
         }
         t.put("barricades", bar);
+        CompoundTag st = new CompoundTag();
+        for (Map.Entry<String, Site> e : sites.entrySet()) {
+            CompoundTag s = new CompoundTag();
+            s.putLong("min", e.getValue().min.asLong());
+            s.putLong("max", e.getValue().max.asLong());
+            s.putLongArray("spawns", e.getValue().spawns.stream().mapToLong(BlockPos::asLong).toArray());
+            s.putLongArray("ambushes", e.getValue().ambushes.stream().mapToLong(BlockPos::asLong).toArray());
+            st.put(e.getKey(), s);
+        }
+        t.put("sites", st);
         t.putLongArray("placedBlocks", placedBlocks.toLongArray());
         ListTag isl = new ListTag();
         for (Island x : islands) {

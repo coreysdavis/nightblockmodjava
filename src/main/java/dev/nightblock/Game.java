@@ -241,6 +241,7 @@ public final class Game {
         gs.grid = isVoid && "grid".equalsIgnoreCase(s.islandLayout);
         gs.boards.clear();
         gs.barricades.clear();
+        gs.sites.clear();
         gs.placedBlocks.clear();
         ready.clear();
         reviveProgress.clear();
@@ -1218,6 +1219,14 @@ public final class Game {
     /** With road: a share of the time, the far end of a road near the anchor (Grid.arrivals), if one is in range. */
     static BlockPos findSpawn(ServerLevel level, GameState gs, List<ServerPlayer> targets, ServerPlayer anchor, boolean road) {
         Settings s = NbConfig.settings;
+        if (road && gs.grid && s.destinationAmbushShare > 0 && !gs.sites.isEmpty() && RNG.nextDouble() < s.destinationAmbushShare) {
+            BlockPos a = ambush(level, gs, targets, anchor);
+            if (a != null) {
+                ambushSpawns++;
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, a.getX() + 0.5, a.getY() + 0.8, a.getZ() + 0.5, 8, 0.4, 0.6, 0.4, 0.01);
+                return a;
+            }
+        }
         if (road && gs.grid && s.roadArrivalShare > 0 && RNG.nextDouble() < s.roadArrivalShare) {
             BlockPos r = roadArrival(level, gs, targets, anchor);
             if (r != null) {
@@ -1302,6 +1311,26 @@ public final class Game {
             for (ServerPlayer p : targets) if (p.distanceToSqr(a.getX() + 0.5, a.getY(), a.getZ() + 0.5) < minSq) clear = false;
             BlockPos stand = clear ? standing(level, a) : null;
             if (stand != null) good.add(stand);
+        }
+        return good.isEmpty() ? null : good.get(RNG.nextInt(good.size()));
+    }
+
+    static int ambushSpawns;
+
+    /** An ambush marker of the destination the anchor is inside (0.70.1), clear of every player; null when none. */
+    private static BlockPos ambush(ServerLevel level, GameState gs, List<ServerPlayer> targets, ServerPlayer anchor) {
+        double minSq = (double) NbConfig.settings.minSpawnDistance * NbConfig.settings.minSpawnDistance;
+        List<BlockPos> good = new ArrayList<>();
+        for (Map.Entry<String, GameState.Site> e : gs.sites.entrySet()) {
+            GameState.Site site = e.getValue();
+            if (!site.inside(anchor.getX(), anchor.getY(), anchor.getZ()) || !Grid.hasSite(gs, e.getKey())) continue;
+            for (BlockPos a : site.ambushes) {
+                if (!level.hasChunk(a.getX() >> 4, a.getZ() >> 4)) continue;
+                boolean clear = true;
+                for (ServerPlayer p : targets) if (p.distanceToSqr(a.getX() + 0.5, a.getY(), a.getZ() + 0.5) < minSq) clear = false;
+                BlockPos stand = clear ? standing(level, a) : null;
+                if (stand != null) good.add(stand);
+            }
         }
         return good.isEmpty() ? null : good.get(RNG.nextInt(good.size()));
     }

@@ -1566,6 +1566,8 @@ final class Grid {
                 }
             }
         }
+        // 0.70.1: and the "spawn" markers of the destinations still standing.
+        for (Map.Entry<String, GameState.Site> e : gs.sites.entrySet()) if (hasSite(gs, e.getKey())) out.addAll(e.getValue().spawns);
         return out;
     }
 

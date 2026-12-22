@@ -192,9 +192,14 @@ def waystation():
     m.mark("entrance", 0, 10)
     m.mark("entrance", 47, 10)
     m.mark("entrance", 38, 19)
-    # Where monsters come from (not used yet: kept for later).
+    # Where monsters come in: "spawn" like a road's end, any time; "ambush" only while someone is inside the place -
+    # out of the garden's far corner, through the hole in the inn's end wall, from behind the terrace.
+    m.mark("spawn", 24, 0)
+    m.mark("spawn", 46, 17)
     m.mark("ambush", 2, 17)
-    m.mark("ambush", 46, 2)
+    m.mark("ambush", 46, 3)
+    m.mark("ambush", 24, 8)
+    m.mark("ambush", 33, 16)
     m.save("waystation", {"cell": 28, "gap": 8})
 
 

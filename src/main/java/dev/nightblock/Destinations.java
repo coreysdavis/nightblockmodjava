@@ -117,15 +117,43 @@ public final class Destinations {
             files.add("nightblock_tiles.tsx");
             files.add("nightblock_tiles.png");
             files.add("README.txt");
+            // What was copied last time is remembered (.shipped): a file still the same as then is refreshed with this
+            // version's; one the player has changed is left alone. (0.69.0 and 0.70.0 kept no record: their copies are
+            // taken as unchanged when they match the 0.69.0 map.)
+            Path record = folder().resolve(".shipped");
+            java.util.Properties shipped = new java.util.Properties();
+            if (Files.exists(record)) try (java.io.Reader rd = Files.newBufferedReader(record)) { shipped.load(rd); }
             for (String f : files) {
                 Path to = folder().resolve(f);
-                if (Files.exists(to)) continue;
+                byte[] now;
                 try (InputStream in = Destinations.class.getResourceAsStream("/assets/nightblock/destinations/" + f)) {
-                    if (in != null) Files.copy(in, to);
+                    if (in == null) continue;
+                    now = in.readAllBytes();
                 }
+                if (Files.exists(to)) {
+                    String have = sha(Files.readAllBytes(to)), was = shipped.getProperty(f, OLD.getOrDefault(f, ""));
+                    if (have.equals(sha(now)) || !have.equals(was)) {
+                        if (have.equals(sha(now))) shipped.setProperty(f, have);
+                        continue;
+                    }
+                }
+                Files.write(to, now);
+                shipped.setProperty(f, sha(now));
             }
+            try (java.io.Writer wr = Files.newBufferedWriter(record)) { shipped.store(wr, "Nightblock: the starter maps as last copied here"); }
         } catch (Exception e) {
             Nightblock.LOG.warn("Nightblock: could not unpack destination maps: {}", e.toString());
+        }
+    }
+
+    /** The 0.69.0 starter files, by SHA-1, for copies made before .shipped was kept. */
+    private static final Map<String, String> OLD = Map.of("waystation.tmj", "3c992cadb6c9faa5c6b6e2c499df3b87ffb576e7", "README.txt", "e1813e5b1f07ed47ebdfae3947bc88061e00eb41");
+
+    private static String sha(byte[] b) {
+        try {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-1").digest(b));
+        } catch (Exception e) {
+            return "";
         }
     }
 
@@ -390,7 +418,12 @@ public final class Destinations {
                     if (inMap) for (int y = 1; y <= 8; y++) level.setBlock(p.set(corner.getX() + t[0], corner.getY() + y, corner.getZ() + t[1]), Blocks.AIR.defaultBlockState(), 2);
                 }
         }
-        // Markers.
+        // Markers. Where monsters come in is remembered for the night (GameState.sites, Game.findSpawn).
+        GameState.Site site = new GameState.Site();
+        int[] a0 = turn(0, 0, r, w, h), a1 = turn(w - 1, h - 1, r, w, h);
+        site.min = new BlockPos(corner.getX() + Math.min(a0[0], a1[0]), corner.getY(), corner.getZ() + Math.min(a0[1], a1[1]));
+        site.max = new BlockPos(corner.getX() + Math.max(a0[0], a1[0]), corner.getY() + 8, corner.getZ() + Math.max(a0[1], a1[1]));
+        gs.sites.put(d.name, site);
         List<Marker> shops = new ArrayList<>(), vend = new ArrayList<>(), walls = new ArrayList<>();
         int chests = 0;
         for (Marker k : m.markers) {
@@ -414,6 +447,8 @@ public final class Destinations {
                 }
                 case "prop" -> prop(level, z, k, at, f, rng);
                 case "tree" -> tree(level, k.prop("feature").isEmpty() ? "minecraft:oak" : k.prop("feature"), at);
+                case "spawn" -> site.spawns.add(at);
+                case "ambush" -> site.ambushes.add(at);
                 default -> {}
             }
         }

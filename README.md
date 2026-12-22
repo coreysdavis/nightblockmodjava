@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.70.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.70.1.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.70.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.70.1 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.70.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.70.1-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.70.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.70.1.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1026,7 +1026,7 @@ Destinations are drawn top-down in **Tiled**, a free map editor (https://www.map
    * **walls**: wall (4 high), hedge (3), rock (3), fence (1), lowwall (1).
    * **height**: a number tile (1-8) over a wall square to set that wall's height.
    * **elevation**: a number tile (1-8) raises the floor there: a terrace, a stage, a platform.
-   * **markers** (an object layer; put a point and set its Class): `entrance`, `shop`, `vending`, `weapon_wall`, `chest`, `lamp`, `prop`, `tree`; `ambush` and `spawn` are kept for later. A `facing` property (n, e, s, w) turns a marker; otherwise it faces the middle of the map. A `prop` takes a `name` (any prop or block id; empty: one of the zone's props) and `big` = true for the large ones. A `tree` takes a `feature` (e.g. `minecraft:birch`).
+   * **markers** (an object layer; put a point and set its Class): `entrance`, `shop`, `vending`, `weapon_wall`, `chest`, `lamp`, `prop`, `tree`, `spawn`, `ambush`. At night monsters come in at `spawn` markers as they do at the far ends of roads, and at `ambush` markers while someone is inside the destination (half the monsters sent for that player, `destinationAmbushShare`). Hide ambushes behind walls, in doorways and dark corners, out of sight of the shop. A `facing` property (n, e, s, w) turns a marker; otherwise it faces the middle of the map. A `prop` takes a `name` (any prop or block id; empty: one of the zone's props) and `big` = true for the large ones. A `tree` takes a `feature` (e.g. `minecraft:birch`).
 4. Put each **entrance** on the middle of a cell's edge (10 squares in from the corner of that cell, in a 20-wide cell). The game lays a causeway from there out to where the road ends.
 5. Add it to a zone in `zones.json`, under `destinations`:
 

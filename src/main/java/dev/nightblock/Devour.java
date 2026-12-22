@@ -631,7 +631,10 @@ final class Devour extends SavedData {
         }
         gs.tiles.removeAll(gone);
         // An eaten destination rests like an island before it may come again (0.69.0).
-        for (Tile t : gone) if (t.kind.equals("site") && t.island != null && !t.island.isEmpty()) d.eaten.put(t.island, gs.round + Math.max(0, s.devourReturnNights));
+        for (Tile t : gone) if (t.kind.equals("site") && t.island != null && !t.island.isEmpty()) {
+            d.eaten.put(t.island, gs.round + Math.max(0, s.devourReturnNights));
+            gs.sites.remove(t.island);
+        }
         if (homeEaten && d.homeBackAt < 0) d.homeBackAt = level.getGameTime() + Math.max(20, s.devourSourceReturnTicks);
         gs.themed = Math.max(0, gs.themed - removedBefore);
         for (int i = gs.islands.size() - 1; i >= 0; i--) {

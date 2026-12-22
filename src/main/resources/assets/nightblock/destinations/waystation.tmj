@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 6,
- "nextobjectid": 31,
+ "nextobjectid": 35,
  "properties": [
   {
    "name": "cell",
@@ -4317,6 +4317,30 @@
     },
     {
      "id": 29,
+     "name": "spawn",
+     "type": "spawn",
+     "x": 392.0,
+     "y": 8.0,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 30,
+     "name": "spawn",
+     "type": "spawn",
+     "x": 744.0,
+     "y": 280.0,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 31,
      "name": "ambush",
      "type": "ambush",
      "x": 40.0,
@@ -4328,11 +4352,35 @@
      "point": true
     },
     {
-     "id": 30,
+     "id": 32,
      "name": "ambush",
      "type": "ambush",
      "x": 744.0,
-     "y": 40.0,
+     "y": 56.0,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 33,
+     "name": "ambush",
+     "type": "ambush",
+     "x": 392.0,
+     "y": 136.0,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true
+    },
+    {
+     "id": 34,
+     "name": "ambush",
+     "type": "ambush",
+     "x": 536.0,
+     "y": 264.0,
      "width": 0,
      "height": 0,
      "rotation": 0,
