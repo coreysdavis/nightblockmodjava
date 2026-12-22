@@ -322,6 +322,35 @@ final class Defaults {
         return d;
     }
 
+    /**
+     * The Gravedigger's Cottage: the Sexton's Lodge drawn again in timber (the same map, sextons_lodge.tmj; only the
+     * lodge is drawn as wall, so the palette turns just it to dark oak), with its own keeper, goods and guns.
+     */
+    static NbConfig.DestinationDef gravediggersCottage() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Gravedigger's Cottage";
+        d.desc = "A timber cottage by a burial field, through the lychgate past the bell. The gravedigger sells from inside, among the coffin boards.";
+        d.map = "sextons_lodge";
+        d.afterNight = 4;
+        d.palette.put("wall", "minecraft:dark_oak_planks");
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:toolsmith";
+        s.awningBlock = "minecraft:gray_wool";
+        s.shop.add(sale("Torches", "Sixteen torches. Light the rows before they wake.", "minecraft:torch", 16, 3, 1));
+        s.shop.add(sale("Spruce Logs", "Thirty-two logs, for whatever needs building in a hurry.", "minecraft:spruce_log", 32, 5, 1));
+        s.shop.add(sale("Iron Bars", "Sixteen bars. You can shoot through them.", "minecraft:iron_bars", 16, 8, 1));
+        s.shop.add(sale("Iron Shovel", "The gravedigger's spare. Digs fast.", "minecraft:iron_shovel", 1, 6, 1));
+        s.shop.add(potion("Regeneration Potion", "Heals you slowly for a while.", "minecraft:potion", "minecraft:regeneration", 12));
+        s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
+        d.stall = s;
+        d.vending.addAll(List.of("nightblock:perk_swift", "nightblock:perk_deadeye", "nightblock:perk_scavenger"));
+        d.guns.addAll(List.of("uzi", "m870"));
+        d.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
+        d.chestLoot.add(loot("minecraft:bone", 4, 8, 1));
+        d.chestLoot.add(loot("minecraft:lantern", 2, 3, 1));
+        return d;
+    }
+
     /** The Chapel of Rest: a roofless mortuary chapel; a keeper sells candles and holy water from the altar end. */
     static NbConfig.DestinationDef chapelOfRest() {
         NbConfig.DestinationDef d = new NbConfig.DestinationDef();
@@ -774,6 +803,7 @@ final class Defaults {
         z.second = st;
         z.destinations.add(sextonsLodge());
         z.destinations.add(chapelOfRest());
+        z.destinations.add(gravediggersCottage());
         z.destinations.add(tombWalk());
         l.add(z);
 
