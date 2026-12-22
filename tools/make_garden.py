@@ -399,8 +399,10 @@ def dead_skep():
     return m
 
 
-SMALL = [wilted_pot, drowned_trough, thorn_trellis, strangled_pillar, waiting_bench, overgrown_topiary, weeping_cherub,
+SMALL = [wilted_pot, drowned_trough, thorn_trellis, waiting_bench,
          corpse_light_lamp, drowned_basket, abandoned_tools, dead_skep]
+# 0.72.0: strangled_pillar, overgrown_topiary and weeping_cherub are drawn at full size below (XL); their one-block
+# drawings above are kept only for reference.
 
 
 # ---------------------------------------------------------------- bigger than a block
@@ -539,6 +541,227 @@ def cold_frame():
 BIG = [stagnant_fountain, bramble_arch, tide_wall, cold_frame]
 
 
+# ---------------------------------------------------------------- 0.72.0: full size (make_props.Big, any number of blocks)
+
+def shift(m, dx, dz):
+    """Moves a whole drawing over (model units), so it sits in fewer 3x3x3 slices."""
+    for p in m.parts:
+        p.x += dx
+        p.z += dz
+        if p.rot:
+            o = p.rot[0]
+            p.rot = ([o[0] + dx, o[1], o[2] + dz], p.rot[1], p.rot[2])
+    m.solid[:] = [(b[0] + dx, b[1], b[2] + dz, b[3] + dx, b[4], b[5] + dz) for b in m.solid]
+    return m
+
+
+class GBig(mp.Big):
+    """A Garden drawing at full size: make_props.Big with the Garden's materials."""
+    creepers = Garden.creepers
+    wood = Garden.wood
+    iron = Garden.iron
+    leafy = Garden.leafy
+    water = Garden.water
+    stained = Garden.stained
+
+
+def xl_strangled_pillar():
+    m = GBig("strangled_pillar", "Strangled Pillar", 704)
+    m.stained(m.part("base", 1, 0, 1, 14, 4, 14), GDARK, 4)
+    col = m.part("column", 3, 4, 3, 10, 30, 10)
+    m.stained(col, GSTONE, 12, 0.45)
+    m.carve(col, ["#.#.#.#", ".......", "#.#.#.#", "......."], "north", 6, 0.6)
+    m.stone(m.part("capital", 1, 34, 1, 14, 3, 14), GSTONE, 0.5, 0)
+    # the urn on top has split open, and a fist of root has burst up out of it
+    m.plain(m.part("urn_l", 2, 37, 3, 6, 6, 10), CLAY, 7, "earth")
+    m.plain(m.part("urn_r", 9, 37, 3, 5, 5, 10), CLAY, 7, "earth")
+    m.plain(m.part("shard", 13, 37, 1, 3, 2, 3), CLAY, 6, "earth")
+    m.plain(m.part("fist", 5, 39, 5, 6, 6, 6), ROOT, 7, "wood")
+    for i, (x, z) in enumerate(((5, 5), (7, 5), (9, 5), (5, 9))):
+        m.plain(m.part("knuckle%d" % i, x, 45, z, 2, 3, 2), ROOT, 6, "wood")
+    # roots strangling the column, all the way down into the ground
+    for i, (x, y, z, h) in enumerate(((2, 4, 6, 33), (6, 4, 2, 30), (13, 4, 9, 33), (9, 6, 13, 28), (2, 4, 11, 20), (11, 4, 2, 18))):
+        m.plain(m.part("root%d" % i, x, y, z, 1, h, 1), ROOT, 6, "wood")
+    for i, (y, z) in enumerate(((30, 2), (21, 13), (12, 2))):
+        m.plain(m.part("wrap%d" % i, 2, y, z, 12, 1, 1), ROOT, 6, "wood")
+    for i, (x, z) in enumerate(((-2, 4), (14, 6), (5, 14))):
+        m.plain(m.part("foot_root%d" % i, x, 0, z, 4, 1, 2), ROOT, 6, "wood")
+    c = m.card("ivy", 2.9, 6, 3, 10, 30, "z")
+    m.creepers(c, 4, STEM, DEADLEAF, droop=True)
+    return m
+
+
+def xl_overgrown_topiary():
+    """It was clipped into a person once. It has grown since, and it stoops, as if it were listening."""
+    m = GBig("overgrown_topiary", "Overgrown Topiary", 706)
+    tub = m.part("tub", 1, 0, 1, 14, 8, 14)
+    m.wood(tub, ROTWOOD)
+    for f in SHADE:
+        if f in ("up", "down"):
+            continue
+        r = tub.rect(f)
+        for x in range(r[2]):
+            m.put(r, x, 1, mul(IRONG, SHADE[f]))
+            m.put(r, x, 6, mul(IRONG, SHADE[f]))
+    m.leafy(m.part("legs", 4, 8, 5, 8, 10, 6))
+    m.leafy(m.part("body", 3, 18, 4, 10, 14, 8))
+    m.leafy(m.part("arm_l", 0, 16, 5, 3, 14, 5))
+    m.leafy(m.part("arm_r", 13, 16, 5, 3, 14, 5))
+    m.leafy(m.part("hand_l", 0, 13, 4, 3, 3, 4))
+    m.leafy(m.part("hand_r", 13, 13, 4, 3, 3, 4))
+    m.leafy(m.part("shoulders", 2, 30, 3, 12, 4, 9))
+    head = m.part("head", 4, 34, 1, 8, 8, 8)     # pushed forward over its chest: stooping
+    m.leafy(head)
+    r = head.rect("north")
+    for (x, y) in ((2, 3), (5, 3), (2, 4), (5, 4)):  # two dark hollows where a face would be
+        m.put(r, x, y, BLACK)
+    for i, (x, z, along, y, h) in enumerate(((3, 3.9, "x", 14, 20), (13.5, 5, "z", 10, 24), (2.5, 6, "z", 12, 22), (4, 0.9, "x", 30, 12))):
+        c = m.card("shag%d" % i, x, y, z, 10 if along == "x" else 8, h, along)
+        m.creepers(c, 3, STEM, DEADLEAF, droop=True, top_only=True)
+    return m
+
+
+def xl_weeping_cherub():
+    """A stone child on a tall plinth, hands over its face. Dark water runs from under its fingers."""
+    m = GBig("weeping_cherub", "Weeping Cherub", 707)
+    STONEP = mix(PALE, GSTONE, 0.55)
+    m.stained(m.part("foot", 1, 0, 1, 14, 3, 14), GDARK, 3)
+    plinth = m.part("plinth", 3, 3, 3, 10, 18, 10)
+    m.stained(plinth, GSTONE, 9)
+    m.carve(plinth, ["#####", "#...#", "#.#.#", "#...#", "#####"], "north", 5, 0.6)
+    m.stone(m.part("plinth_top", 2, 21, 2, 12, 2, 12), GSTONE, 0.5, 0)
+    m.stone(m.part("legs", 4, 23, 5, 8, 5, 6), STONEP, 0.35, 0)
+    body = m.part("body", 4, 28, 5, 8, 9, 6)
+    m.stone(body, STONEP, 0.35, 0)
+    m.stone(m.part("arm_l", 3, 31, 4, 2, 8, 3), STONEP, 0.3, 0)
+    m.stone(m.part("arm_r", 11, 31, 4, 2, 8, 3), STONEP, 0.3, 0)
+    m.stone(m.part("wing_l", -3, 30, 10, 7, 12, 2), STONEP, 0.45, 0)
+    m.stone(m.part("wing_r", 12, 30, 10, 7, 12, 2), STONEP, 0.45, 0)
+    m.stone(m.part("wingtip_l", -5, 36, 10, 2, 8, 2), STONEP, 0.45, 0)
+    m.stone(m.part("wingtip_r", 19, 36, 10, 2, 8, 2), STONEP, 0.45, 0)
+    head = m.part("head", 4, 37, 4, 8, 8, 8)
+    m.stone(head, STONEP, 0.25, 0)
+    hands = m.part("hands", 4, 38, 3, 8, 4, 1)
+    m.stone(hands, mul(STONEP, 0.95), 0.2, 0)
+    r = hands.rect("north")
+    for x in (1, 3, 5):
+        for y in range(r[3]):
+            m.put(r, x, y, mul(STONEP, 0.75))
+    # the water runs from under its hands down the body and the plinth
+    for x in (2, 5):
+        for y in range(r[3] - 1, r[3]):
+            m.put(r, x, y, mul(MURK, 0.9))
+        rb = body.rect("north")
+        for y in range(rb[3]):
+            m.put(rb, x + 1, y, mul(MURK, 0.85 + 0.1 * (y % 2)))
+        rp = plinth.rect("north")
+        for y in range(0, rp[3], 2):
+            m.put(rp, x + 2, y, mul(MURK, 0.8))
+    return m
+
+
+def drowned_angel():
+    """A great angel standing in black water to the knees. Its head is bowed so far you can't see its face."""
+    m = GBig("drowned_angel", "Drowned Angel", 725, size=512)
+    STONEP = mix(PALE, GSTONE, 0.4)
+    m.stained(m.part("pool_w", -6, 0, -6, 3, 5, 44), GSTONE, 4)
+    m.stained(m.part("pool_e", 35, 0, -6, 3, 5, 44), GSTONE, 4)
+    m.stained(m.part("pool_n", -3, 0, -6, 38, 5, 3), GSTONE, 4)
+    m.stained(m.part("pool_s", -3, 0, 35, 38, 5, 3), GSTONE, 4)
+    m.water(m.part("water", -3, 4, -3, 38, 0, 38))
+    for i, (x, z, sz) in enumerate(((-1, 2, 6), (24, 28, 5), (28, -1, 4))):
+        m.leafy(m.part("pad%d" % i, x, 4.2, z, sz, 0, sz), mul(SCUM, 0.8))
+    m.stained(m.part("plinth", 6, 0, 8, 20, 10, 16), GDARK, 10)
+    robe = m.part("robe", 8, 10, 11, 16, 26, 10)
+    m.stained(robe, STONEP, 14, 0.4)
+    for x in (2, 5, 9, 12):                                   # folds
+        rr = robe.rect("north")
+        for y in range(rr[3]):
+            m.put(rr, x, y, mul(STONEP, 0.82))
+    m.stone(m.part("chest", 9, 36, 12, 14, 12, 9), STONEP, 0.35, 1)
+    m.stone(m.part("shoulders", 7, 46, 12, 18, 4, 9), STONEP, 0.35, 0)
+    m.stone(m.part("arm_l", 6, 30, 13, 3, 17, 5), STONEP, 0.3, 0)
+    m.stone(m.part("arm_r", 23, 30, 13, 3, 17, 5), STONEP, 0.3, 0)
+    m.stone(m.part("hands", 11, 28, 10, 10, 4, 3), STONEP, 0.2, 0)   # clasped low, in front
+    m.stone(m.part("neck", 13, 48, 12, 6, 2, 5), mul(STONEP, 0.9), 0.2, 0)
+    head = m.part("head", 11, 44, 7, 10, 10, 9)                       # bowed: hung forward over the chest
+    m.stone(head, STONEP, 0.3, 0)
+    hood = m.part("hood", 10, 49, 7, 12, 7, 11)
+    m.stone(hood, mul(STONEP, 0.92), 0.4, 1)
+    rh = head.rect("north")
+    m.fill((rh[0] + 1, rh[1] + 2, rh[2] - 2, rh[3] - 2), mul(BLACK, 1.6), 3)
+    # wings: tall, folded half shut, one broken at the tip
+    for i, x in enumerate((2, 26)):
+        m.stone(m.part("wing%d" % i, x, 24, 20, 4, 44, 6), STONEP, 0.45, 1)
+        m.stone(m.part("wing_mid%d" % i, x + (3 if i == 0 else -2), 40, 19, 3, 30, 5), STONEP, 0.45, 0)
+    m.stone(m.part("wing_broken", 24, 2, 30, 6, 3, 9), STONEP, 0.45, 1)   # the fallen tip, at its feet
+    for i, (x, w) in enumerate(((7, 18),)):
+        c = m.card("weed%d" % i, x, 4, 10.9, w, 20, "x")
+        m.creepers(c, 6, SLIME, SCUM, droop=True)
+    m.solid[:] = [b for b in m.solid if b[4] - b[1] > 0.5]
+    return shift(m, -8, -8)
+
+
+def dead_willow():
+    """A willow that drowned standing. Its long strands still hang, grey, all the way to the ground."""
+    m = GBig("dead_willow", "Dead Willow", 726, size=512)
+    BARK = (58, 52, 44)
+    m.wood(m.part("trunk", 1, 0, 1, 14, 50, 14), BARK, 0.15)
+    m.wood(m.part("trunk_top", 2, 50, 2, 12, 12, 12), BARK, 0.15)
+    for i, (x, z, w, d) in enumerate(((-8, 4, 9, 6), (15, 6, 9, 5), (5, -7, 6, 8), (6, 15, 5, 9))):
+        m.wood(m.part("root%d" % i, x, 0, z, w, 4, d), mul(BARK, 0.9), 0.1)
+    # a knot that looks a little like a mouth, low on the trunk
+    r = m.parts[0].rect("north")
+    for (x, y) in ((5, 30), (6, 30), (7, 30), (8, 30), (6, 31), (7, 31), (5, 29), (8, 29), (6, 20), (9, 21)):
+        m.put(r, x, y, mul(BLACK, 1.3))
+    limbs = (("w", -16, 58, 4, 17, 4, 6), ("e", 15, 60, 6, 17, 4, 6), ("n", 5, 56, -16, 6, 4, 17), ("s", 4, 62, 15, 6, 4, 17),
+             ("up", 5, 62, 5, 5, 18, 5), ("nw", -12, 66, -10, 12, 3, 4), ("se", 14, 70, 12, 14, 3, 4))
+    for name, x, y, z, w, h, d in limbs:
+        m.wood(m.part("limb_" + name, x, y, z, w, h, d), BARK, 0.1)
+    m.wood(m.part("crown", -4, 78, -4, 24, 4, 24), mul(BARK, 0.95), 0.1)
+    # curtains of grey strands from the crown and the limbs nearly to the ground
+    strands = [(-16, 18, -15.9, 48, "x"), (-16, 12, 31.9, 48, "x"), (-15.9, 20, -16, 48, "z"), (31.9, 14, -16, 48, "z"),
+               (-6, 40, -6, 28, "x"), (-6, 34, 22, 28, "x"), (-6, 38, -6, 28, "z"), (22, 36, -6, 28, "z")]
+    for i, (x, y, z, w, along) in enumerate(strands):
+        top = 80
+        c = m.card("strands%d" % i, x, y, z, w, top - y, along)
+        m.creepers(c, 18, mul(GREYLEAF, 0.75), mul(GREYLEAF, 0.6), droop=True, start=list(range(0, w, 3)))
+    m.solid[:] = [b for b in m.solid if b[1] < 60 and b[4] - b[1] > 2]
+    return m
+
+
+def gazebo_ruin():
+    """A garden gazebo, half fallen in. You can walk inside it. The bench in there faces the wall."""
+    m = GBig("gazebo_ruin", "Gazebo Ruin", 727, size=512)
+    m.stained(m.part("floor", -14, 0, -14, 44, 3, 44), GSTONE, 2)
+    m.stone(m.part("step", 2, 0, -16, 12, 2, 2), GDARK, 0.5, 0)
+    pillars = ((-12, -12, 44), (26, -12, 44), (-12, 26, 44), (26, 26, 20))    # the last one snapped
+    for i, (x, z, h) in enumerate(pillars):
+        p = m.part("pillar%d" % i, x, 3, z, 4, h, 4)
+        m.stained(p, mul(PALE, 0.85), 10, 0.5)
+    m.stone(m.part("broken_top", 14, 3, 25, 10, 4, 4), mul(PALE, 0.85), 0.5, 1)     # its top lies where it fell
+    for i, (x, z, w, d) in enumerate(((-13, -13, 42, 6), (-13, -13, 6, 42), (-13, 23, 22, 6), (23, -13, 6, 22))):
+        m.stone(m.part("lintel%d" % i, x, 47, z, w, 3, d), GSTONE, 0.5, 1)
+    m.stone(m.part("roof0", -10, 50, -10, 36, 3, 20), GDARK, 0.7, 1)        # what is left of the roof: the north half
+    m.stone(m.part("roof1", -4, 53, -6, 24, 3, 14), GDARK, 0.7, 0)
+    m.stone(m.part("finial", 6, 56, 2, 4, 6, 4), GDARK, 0.5, 0)
+    m.stone(m.part("fallen_slab", 4, 3, 18, 16, 3, 10), GDARK, 0.7, 1)       # the south half lies on the floor
+    m.stone(m.part("fallen_slab2", 18, 3, 6, 8, 5, 9), GDARK, 0.7, 1)
+    # the bench, facing the wall
+    for i, x in enumerate((-8, 6)):
+        m.iron(m.part("bench_leg%d" % i, x, 3, -9, 2, 5, 6))
+    m.wood(m.part("bench_seat", -9, 8, -9, 18, 2, 6), DAMPWOOD, 0.4)
+    m.iron(m.part("bench_back", -9, 10, -9, 18, 6, 1))
+    for i, (x, z, along, w, h) in enumerate(((-12.1, -12, "z", 40, 40), (29.1, -12, "z", 22, 36), (-12, -12.1, "x", 40, 42))):
+        c = m.card("vines%d" % i, x, 50 - h, z, w, h, along)
+        m.creepers(c, 9, STEM, DEADLEAF, thorns=0.2, droop=True, flowers=mul(PALE, 0.8))
+    m.solid[:] = [b for b in m.solid if not (b[1] >= 50)]
+    return m
+
+
+XL = [xl_strangled_pillar, xl_overgrown_topiary, xl_weeping_cherub, drowned_angel, dead_willow, gazebo_ruin]
+
+
 def part_model():
     """The invisible Garden Part: nothing to draw, but breaking it shows the fountain's stone."""
     with open(os.path.join(OUT, "models", "block", "garden_part.json"), "w", encoding="utf-8", newline="\n") as f:
@@ -575,6 +798,8 @@ def build():
                 ", ".join("{" + ", ".join(num(v) for v in b) + "}" for b in boxes)))
         else:
             srows.append('            {"%s", %d, %s},' % (m.name, m.light, ", ".join(num(v) for v in m.box())))
+    for f in XL:
+        brows.append(mp.big_row(f(), lang))
     part_model()
     lang["block.nightblock.garden_part"] = "Garden Ruin"
     with open(lang_path, "w", encoding="utf-8", newline="\n") as f:
@@ -586,7 +811,7 @@ def build():
                 " * (x, y, z in blocks, front to the north; the master's own cell included), and its collision boxes in model units.\n */\n"
                 "final class GardenList {\n    private GardenList() {}\n\n    static final Object[][] SMALL = {\n" + "\n".join(srows) + "\n    };\n\n"
                 "    static final Object[][] BIG = {\n" + "\n".join(brows) + "\n    };\n}\n")
-    print("wrote", len(small), "small and", len(big), "big garden props")
+    print("wrote", len(small), "small,", len(big), "big and", len(XL), "full-size garden props")
 
 
 if __name__ == "__main__":

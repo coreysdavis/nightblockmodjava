@@ -1389,6 +1389,28 @@ def _state(model, y):
     return {"model": "nightblock:block/" + model, "y": y} if y else {"model": "nightblock:block/" + model}
 
 
+def big_row(m, lang, out=None):
+    """Writes a Big prop's texture, models and blockstates and its lang lines; returns its row for a BIG list in Java."""
+    out = out or OUT
+    cells, boxes, pieces = m.save_big(out)
+    for a in pieces:
+        pn = m.piece_name(a)
+        if m.watcher:
+            st = {"variants": {"facing=%s,look=%s" % (d, l): _state(pn, y) for d, _ in FACINGS for l, y in FACINGS}}
+        else:
+            st = {"variants": {"facing=" + d: _state(pn, y) for d, y in FACINGS}}
+        with open(os.path.join(out, "blockstates", pn + ".json"), "w", encoding="utf-8", newline="\n") as f:
+            json.dump(st, f)
+        lang["block.nightblock." + pn] = m.title
+    with open(os.path.join(out, "blockstates", m.name + ".json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"variants": {"facing=" + d: _state(m.name, y) for d, y in FACINGS}}, f)
+    lang["block.nightblock." + m.name] = m.title
+    return '            {"%s", %d, new int[][]{%s}, new float[][]{%s}, new int[][]{%s}, %s},' % (
+        m.name, m.light, ", ".join("{%d, %d, %d}" % c for c in cells),
+        ", ".join("{" + ", ".join("%sF" % _num(v) for v in b) + "}" for b in boxes),
+        ", ".join("{%d, %d, %d}" % c for c in pieces), "true" if m.watcher else "false")
+
+
 def build():
     small = [headstone_round(), headstone_cross(), headstone_broken(), headstone_leaning(), urn(), gargoyle(), skull_pile(), ribcage(),
              grave_lantern(), votive_candles(), briar(), grasping_hand(), raven_post(), iron_railing()] \
@@ -1401,20 +1423,7 @@ def build():
     rows, brows = [], []
     for m in small + big:
         if m in big:
-            cells, boxes, pieces = m.save_big(OUT)
-            brows.append('            {"%s", %d, new int[][]{%s}, new float[][]{%s}, new int[][]{%s}, %s},' % (
-                m.name, m.light, ", ".join("{%d, %d, %d}" % c for c in cells),
-                ", ".join("{" + ", ".join("%sF" % _num(v) for v in b) + "}" for b in boxes),
-                ", ".join("{%d, %d, %d}" % c for c in pieces), "true" if m.watcher else "false"))
-            for a in pieces:
-                pn = m.piece_name(a)
-                if m.watcher:
-                    st = {"variants": {"facing=%s,look=%s" % (d, l): _state(pn, y) for d, _ in FACINGS for l, y in FACINGS}}
-                else:
-                    st = {"variants": {"facing=" + d: _state(pn, y) for d, y in FACINGS}}
-                with open(os.path.join(OUT, "blockstates", pn + ".json"), "w", encoding="utf-8", newline="\n") as f:
-                    json.dump(st, f)
-                lang["block.nightblock." + pn] = m.title
+            brows.append(big_row(m, lang))
         else:
             m.save()
             with open(os.path.join(OUT, "models", "item", m.name + ".json"), "w", encoding="utf-8", newline="\n") as f:

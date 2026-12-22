@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/weeping_cherub_0_1_0"}, "facing=east": {"model": "nightblock:block/weeping_cherub_0_1_0", "y": 90}, "facing=south": {"model": "nightblock:block/weeping_cherub_0_1_0", "y": 180}, "facing=west": {"model": "nightblock:block/weeping_cherub_0_1_0", "y": 270}}}

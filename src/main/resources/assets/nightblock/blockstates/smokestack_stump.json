@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/smokestack_stump"}, "facing=east": {"model": "nightblock:block/smokestack_stump", "y": 90}, "facing=south": {"model": "nightblock:block/smokestack_stump", "y": 180}, "facing=west": {"model": "nightblock:block/smokestack_stump", "y": 270}}}

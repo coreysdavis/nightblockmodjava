@@ -401,7 +401,8 @@ def breathing_bellows():
 
 
 SMALL = [spilled_crucible, mould_tray, struck_anvil, stokers_heap, leaking_drum, pressure_valve, shift_clock,
-         empty_pegs, derailed_cart, cage_lamp, breathing_bellows]
+         empty_pegs, cage_lamp]
+# 0.72.0: derailed_cart and breathing_bellows are drawn at full size below (XL).
 
 
 # ---------------------------------------------------------------- bigger than a block
@@ -550,6 +551,161 @@ def shift_lockers():
 BIG = [great_ladle, ember_furnace, burst_pipe_run, shift_lockers]
 
 
+# ---------------------------------------------------------------- 0.72.0: full size (make_props.Big, any number of blocks)
+
+class FBig(mp.Big):
+    """A Foundry drawing at full size: make_props.Big with the Foundry's materials."""
+    creepers = mg.Garden.creepers
+    leafy = mg.Garden.leafy
+    metal = Foundry.metal
+    rivet_row = Foundry.rivet_row
+    band = Foundry.band
+    slag = Foundry.slag
+    acid = Foundry.acid
+    coal = Foundry.coal
+    charred = Foundry.charred
+    bricks = Foundry.bricks
+
+
+def xl_breathing_bellows():
+    """A forge bellows two blocks long. Nobody works it, and still, now and then, it breathes."""
+    m = FBig("breathing_bellows", "Breathing Bellows", 811, size=512)
+    for i, (x, z) in enumerate(((1, 2), (28, 2), (1, 12), (28, 12))):
+        m.charred(m.part("leg%d" % i, x, 0, z, 3, 7, 3), OLDWOOD)
+    m.charred(m.part("bed", 0, 7, 1, 32, 2, 15), OLDWOOD)
+    bag = m.part("bag", 4, 9, 2, 26, 7, 13)
+    m.plain(bag, LEATHER, 7, "earth")
+    for f in ("north", "east", "west", "south"):
+        r = bag.rect(f)
+        for x in range(r[2]):
+            for y in (1, 3, 5):
+                m.put(r, x, y, mul(LEATHER, SHADE[f] * 0.5))
+    rs = bag.rect("north")                          # patched where it split, more than once
+    for (x, y, w) in ((5, 2, 4), (14, 4, 5), (20, 1, 3)):
+        for k in range(w):
+            m.put(rs, x + k, y, mul(PAPER, 0.55))
+    m.charred(m.part("top_board", 3, 16, 1, 28, 2, 15), OLDWOOD)
+    m.charred(m.part("handle", 30, 17, 6, 2, 2, 5), OLDWOOD)
+    m.charred(m.part("handle_bar", 31, 17, 4, 1, 1, 9), OLDWOOD, 0)
+    m.metal(m.part("nozzle", -6, 10, 6, 10, 4, 4), IRONF, 0.4, 0.5)
+    m.metal(m.part("nozzle_tip", -9, 11, 7, 3, 2, 2), IRONL, 0.4, 0.6)
+    m.plain(m.part("ash", -12, 0, 2, 12, 1, 12), ASHG, 10, "earth")
+    for i, (x, z) in enumerate(((-10, 4), (-5, 9), (-8, 11))):
+        m.slag(m.part("ember%d" % i, x, 1, z, 1, 1, 1), 0.2)
+    return m
+
+
+def xl_derailed_cart():
+    """An ore cart off its rails at the end of a track that goes nowhere. Long scratches on its side, from inside."""
+    m = FBig("derailed_cart", "Derailed Ore Cart", 809, size=512)
+    for i, x in enumerate((2, 13)):
+        m.metal(m.part("rail%d" % i, x, 0, -10, 1, 1, 42), IRONL, 0.5, 0)
+    for z in range(-9, 32, 6):
+        m.charred(m.part("tie%d" % (z + 9), 0, 0, z, 16, 1, 2), OLDWOOD)
+    m.charred(m.part("buffer", 0, 1, 29, 16, 6, 3), OLDWOOD)       # the end of the line
+    rot = ([3, 1, 12], "z", 22.5)
+    body = m.part("body", 2, 3, 3, 14, 11, 20, rot)
+    m.metal(body, mix(RUSTF, IRONF, 0.75), 0.4, 0.35)
+    for y in (1, 8):
+        m.band(body, y, mul(IRONF, 0.7))
+    for f in ("east", "west"):
+        rb = body.rect(f)
+        for (x0, y0) in ((4, 2), (7, 3), (10, 2)):              # four long scratches, side by side
+            for k in range(6):
+                m.put(rb, x0 + k // 2, y0 + k, mul(IRONL, 1.3))
+    for f in ("north", "east", "south", "west"):
+        rb = body.rect(f)
+        for x in range(rb[2]):
+            m.put(rb, x, 0, mul(SOOT, 1.4))
+    m.coal(m.part("load", 3, 13, 4, 12, 1, 18, rot))
+    for i, z in enumerate((5, 17)):
+        m.metal(m.part("wheel_l%d" % i, 1, 1, z, 1, 5, 5), IRONF, 0.3, 0)
+    m.metal(m.part("wheel_r", 15, 6, 5, 1, 5, 5, rot), IRONF, 0.3, 0)
+    m.metal(m.part("lost_wheel", 16, 0, 22, 5, 1, 5), IRONF, 0.3, 0)
+    for i, (x, z, c) in enumerate(((17, 12, (150, 118, 96)), (20, 15, COAL), (18, 6, (160, 96, 70)), (22, 9, COAL), (19, 18, COAL))):
+        m.plain(m.part("ore%d" % i, x, 0, z, 3, 2, 3), c, 12, "earth")
+    return m
+
+
+def smokestack_stump():
+    """What is left of a great chimney: two blocks wide, six high, broken off. It is warm inside. Something glows down there."""
+    m = FBig("smokestack_stump", "Smokestack Stump", 823, light=6, size=512)
+    m.bricks(m.part("plinth", -2, 0, -2, 36, 6, 36), mul(BRICK, 0.85), 0.2)
+    for i, (x, z, w, d, h) in enumerate(((0, 0, 32, 5, 88), (0, 27, 32, 5, 80), (0, 5, 5, 22, 84), (27, 5, 5, 22, 70))):
+        m.bricks(m.part("wall%d" % i, x, 6, z, w, h, d), BRICK, 0.6)
+    m.bricks(m.part("jag0", 6, 90, 0, 10, 4, 5), BRICK, 0.9)        # broken teeth along the top
+    m.bricks(m.part("jag1", 0, 88, 5, 5, 6, 8), BRICK, 0.9)
+    m.metal(m.part("band0", -1, 30, -1, 34, 2, 34), IRONF, 0.6, 0.5)
+    m.metal(m.part("band1", -1, 62, -1, 34, 2, 34), IRONF, 0.6, 0.5)
+    m.slag(m.part("glow", 5, 6, 5, 22, 2, 22), 0.5)                 # embers at the bottom of the flue
+    m.metal(m.part("door", 10, 6, -1, 12, 12, 1), IRONF, 0.5, 0.6)  # the clean-out door, ajar
+    rd = m.parts[-1].rect("north")
+    m.fill((rd[0] + 3, rd[1] + 3, 6, 6), mul(SLAG, 0.55), 2)
+    for k, y in enumerate(range(10, 78, 8)):                        # a ladder up the side, rungs missing
+        if k in (3, 6):
+            continue
+        m.metal(m.part("rung%d" % k, 31, y, 12, 3, 1, 8), IRONL, 0.6, 0)
+    for i, z in enumerate((11, 20)):
+        m.metal(m.part("rail%d" % i, 33, 8, z, 1, 72, 1), IRONF, 0.6, 0)
+    m.plain(m.part("rubble", 34, 0, 20, 6, 3, 12), mul(BRICK, 0.8), 10, "earth")
+    return mg.shift(m, -8, -8)
+
+
+def crane_hook():
+    """A wall crane, its arm out over nothing, its hook hanging empty and very still."""
+    m = FBig("crane_hook", "Crane Hook", 824, size=512)
+    m.metal(m.part("foot", -14, 0, 2, 12, 3, 12), IRONF, 0.4, 0.4)
+    p = m.part("mast", -11, 3, 5, 6, 72, 6)
+    m.metal(p, IRONF, 0.35, 0.3)
+    m.rivet_row(p, ("north", "south"), 2, 3)
+    m.metal(m.part("jib", -12, 70, 6, 44, 4, 4), IRONF, 0.35, 0.2)
+    m.metal(m.part("brace", -8, 58, 7, 3, 12, 2), IRONF, 0.35, 0.2)
+    m.metal(m.part("brace2", -5, 62, 7, 10, 3, 2), IRONF, 0.35, 0.2)
+    m.metal(m.part("counter", -16, 64, 4, 5, 8, 8), mul(IRONF, 0.7), 0.5, 0.5)
+    m.metal(m.part("trolley", 22, 66, 5, 6, 4, 6), IRONF, 0.5, 0.4)
+    for y in range(24, 66, 3):
+        m.metal(m.part("chain%d" % y, 24, y, 7, 2, 2, 2), IRONL, 0.5, 0)
+    m.metal(m.part("block", 22, 18, 5, 6, 6, 6), IRONF, 0.5, 0.4)
+    m.metal(m.part("hook_shank", 24, 12, 7, 2, 6, 2), IRONL, 0.5, 0)
+    m.metal(m.part("hook_curve", 24, 9, 4, 2, 3, 5), IRONL, 0.5, 0)
+    m.metal(m.part("hook_tip", 24, 11, 3, 2, 4, 2), IRONL, 0.5, 0)
+    m.plain(m.part("helmet", 18, 0, 14, 6, 3, 6), HELMET, 6, "rust")     # dropped right under it
+    m.solid[:] = [b for b in m.solid if not (b[0] >= 18 and b[1] >= 6)]
+    return m
+
+
+def half_buried_gear():
+    """A cogwheel three blocks across, sunk to its axle in the ground, as if it had fallen out of the sky."""
+    m = FBig("half_buried_gear", "Half-Buried Gear", 825, size=512)
+    R, cx, w = 22, 8, 6
+    z = 5
+    for y in range(0, R, 4):                     # the wheel's visible half, in rows
+        half = int((R * R - (y + 2) ** 2) ** 0.5)
+        m.metal(m.part("rim%d" % y, cx - half, y, z, 2 * half, 4, w), mul(IRONF, 1.05), 0.55, 0.2)
+    # spokes cut through it: holes painted dark, and a hub
+    m.metal(m.part("hub", cx - 5, 0, z - 2, 10, 6, w + 4), IRONL, 0.4, 0)
+    for k in range(-3, 4):                       # teeth round the top
+        a = math.pi / 2 + k * math.pi / 8
+        tx, ty = cx + (R + 2) * math.cos(a), (R + 2) * math.sin(a)
+        if ty < 3:
+            continue
+        m.metal(m.part("tooth%d" % (k + 3), int(round(tx)) - 2, int(round(ty)) - 2, z, 4, 4, w), IRONF, 0.6, 0.2)
+    for f in ("north", "south"):
+        for p in m.parts:
+            if p.name.startswith("rim") and p.name != "rim0":
+                r = p.rect(f)
+                for x in range(r[2]):
+                    if (x // 5) % 3 == 1:
+                        for y in range(r[3]):
+                            m.put(r, x, y, mul(SOOT, 1.2))
+    m.plain(m.part("mound_n", -16, 0, 1, 48, 2, 4), ASHG, 10, "earth")
+    m.plain(m.part("mound_s", -16, 0, 11, 48, 2, 4), ASHG, 10, "earth")
+    return m
+
+
+XL = [xl_breathing_bellows, xl_derailed_cart, smokestack_stump, crane_hook, half_buried_gear]
+
+
 def num(v):
     return "%sF" % (int(v) if float(v).is_integer() else v)
 
@@ -582,6 +738,8 @@ def build():
                 ", ".join("{" + ", ".join(num(v) for v in b) + "}" for b in boxes)))
         else:
             srows.append('            {"%s", %d, %s},' % (m.name, m.light, ", ".join(num(v) for v in m.box())))
+    for f in XL:
+        brows.append(mp.big_row(f(), lang))
     with open(lang_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(lang, f, indent=2, ensure_ascii=False)
         f.write("\n")
@@ -591,7 +749,7 @@ def build():
                 " * blocks, front to the north), and its collision boxes in model units.\n */\n"
                 "final class FoundryList {\n    private FoundryList() {}\n\n    static final Object[][] SMALL = {\n" + "\n".join(srows) + "\n    };\n\n"
                 "    static final Object[][] BIG = {\n" + "\n".join(brows) + "\n    };\n}\n")
-    print("wrote", len(small), "small and", len(big), "big foundry props")
+    print("wrote", len(small), "small,", len(big), "big and", len(XL), "full-size foundry props")
 
 
 if __name__ == "__main__":

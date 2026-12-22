@@ -1,0 +1,10 @@
+{
+ "credit": "Nightblock - made with tools/make_props.py",
+ "ambientocclusion": false,
+ "textures": {
+  "t": "nightblock:block/dead_willow",
+  "particle": "nightblock:block/dead_willow"
+ },
+ "elements": [],
+ "render_type": "minecraft:cutout"
+}

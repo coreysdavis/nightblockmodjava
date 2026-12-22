@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/crane_hook"}, "facing=east": {"model": "nightblock:block/crane_hook", "y": 90}, "facing=south": {"model": "nightblock:block/crane_hook", "y": 180}, "facing=west": {"model": "nightblock:block/crane_hook", "y": 270}}}

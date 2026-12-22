@@ -61,7 +61,7 @@ final class Props {
             "crates", "grain_sacks", "hitching_post", "toll_barrier", "inn_sign", "travelers_pack", "broken_fence", "weapon_rack",
             "thorn_trellis", "overgrown_topiary", "drowned_basket", "abandoned_tools", "dead_skep", "bramble_arch", "cold_frame",
             "empty_pegs", "breathing_bellows", "lychgate", "hanging_tree", "grave_bell", "open_grave", "covered_wagon", "scarecrow", "gibbet",
-            "fallen_tree");
+            "fallen_tree", "dead_willow");
     /** Furniture players make from coffin boards (0.47.0): it is theirs, so breaking it gives it back, nothing else. */
     static final java.util.Set<String> FURNITURE = java.util.Set.of("board_chair", "board_table", "board_bench");
     /** The Old Road's props (0.27.0), for the home islands' "roadside" decoration: the one-block ones. */
@@ -81,13 +81,17 @@ final class Props {
             "skull_pile", "ribcage", "grave_lantern", "votive_candles", "briar", "grasping_hand", "raven_post", "iron_railing"};
 
     /** The Sunken Garden's props (0.66.0, GardenList): the one-block ones, and the ones bigger than a block. */
-    static final String[] GARDEN = {"wilted_pot", "drowned_trough", "thorn_trellis", "strangled_pillar", "waiting_bench", "overgrown_topiary",
-            "weeping_cherub", "corpse_light_lamp", "drowned_basket", "abandoned_tools", "dead_skep"};
-    static final String[] GARDEN_BIG = {"stagnant_fountain", "bramble_arch", "tide_wall", "cold_frame"};
+    static final String[] GARDEN = {"wilted_pot", "drowned_trough", "thorn_trellis", "waiting_bench", "corpse_light_lamp", "drowned_basket",
+            "abandoned_tools", "dead_skep"};
+    /** The fountain first (Grounds skips it: a garden ground has its own). 0.72.0: the pillar, topiary and cherub at full size, and the new XL ones. */
+    static final String[] GARDEN_BIG = {"stagnant_fountain", "bramble_arch", "tide_wall", "cold_frame", "strangled_pillar", "overgrown_topiary",
+            "weeping_cherub", "drowned_angel", "dead_willow", "gazebo_ruin"};
     /** The Foundry's props (0.67.0, FoundryList): the one-block ones, and the ones bigger than a block. */
     static final String[] FOUNDRY = {"spilled_crucible", "mould_tray", "struck_anvil", "stokers_heap", "leaking_drum", "pressure_valve",
-            "shift_clock", "empty_pegs", "derailed_cart", "cage_lamp", "breathing_bellows"};
-    static final String[] FOUNDRY_BIG = {"great_ladle", "ember_furnace", "burst_pipe_run", "shift_lockers"};
+            "shift_clock", "empty_pegs", "cage_lamp"};
+    /** 0.72.0: the bellows and the ore cart at full size, and the new XL ones. */
+    static final String[] FOUNDRY_BIG = {"great_ladle", "ember_furnace", "burst_pipe_run", "shift_lockers", "breathing_bellows", "derailed_cart",
+            "smokestack_stump", "crane_hook", "half_buried_gear"};
     /** The Cemetery's own props: a zone whose clutter has any of these has graves (Grounds' wild cell litters them about). */
     static final java.util.Set<String> GRAVEYARD = java.util.Set.of("headstone_round", "headstone_cross", "headstone_broken", "headstone_leaning",
             "obelisk", "ring_cross", "sarcophagus", "coffin", "urn", "mourner_statue", "gargoyle", "skull_pile", "ribcage", "grave_lantern",

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/gazebo_ruin"}, "facing=east": {"model": "nightblock:block/gazebo_ruin", "y": 90}, "facing=south": {"model": "nightblock:block/gazebo_ruin", "y": 180}, "facing=west": {"model": "nightblock:block/gazebo_ruin", "y": 270}}}

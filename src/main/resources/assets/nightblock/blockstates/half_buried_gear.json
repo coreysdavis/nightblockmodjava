@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/half_buried_gear"}, "facing=east": {"model": "nightblock:block/half_buried_gear", "y": 90}, "facing=south": {"model": "nightblock:block/half_buried_gear", "y": 180}, "facing=west": {"model": "nightblock:block/half_buried_gear", "y": 270}}}

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/dead_willow"}, "facing=east": {"model": "nightblock:block/dead_willow", "y": 90}, "facing=south": {"model": "nightblock:block/dead_willow", "y": 180}, "facing=west": {"model": "nightblock:block/dead_willow", "y": 270}}}

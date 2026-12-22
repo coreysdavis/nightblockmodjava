@@ -68,8 +68,14 @@ final class Foundry {
         } else if (b == Props.block("breathing_bellows")) {
             if (rng.nextInt(45) == 0) {
                 level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.HORSE_BREATHE, SoundSource.BLOCKS, 0.5F, 0.45F, false);
-                for (int i = 0; i < 6; i++) puff(level, st, pos, ParticleTypes.SMOKE, 8, 8, 0, 0, 0.01, -0.04 - rng.nextDouble() * 0.04);
+                for (int i = 0; i < 6; i++) puff(level, st, pos, ParticleTypes.SMOKE, -9, 12, 8, -0.04 - rng.nextDouble() * 0.04, 0.01, 0);
             }
+        } else if (b == Props.block("smokestack_stump")) {
+            // 0.72.0: still warm. A thin smoke from the broken top, and now and then the clean-out door ticks as it cools.
+            if (rng.nextInt(2) == 0) puff(level, st, pos, ParticleTypes.LARGE_SMOKE, -2 + rng.nextDouble() * 20, 94, -2 + rng.nextDouble() * 20, 0, 0.04, 0);
+            if (rng.nextInt(90) == 0) level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.2F, 0.6F, false);
+        } else if (b == Props.block("crane_hook")) {
+            if (rng.nextInt(70) == 0) level.playLocalSound(pos.getX() + 0.5, pos.getY() + 3, pos.getZ() + 0.5, SoundEvents.CHAIN_STEP, SoundSource.BLOCKS, 0.35F, 0.5F, false);
         } else if (b == Props.block("leaking_drum")) {
             if (rng.nextInt(4) == 0) puff(level, st, pos, ParticleTypes.ITEM_SLIME, 8.5, 5, 3.6, 0, 0, 0);
         } else if (b == Props.block("spilled_crucible")) {

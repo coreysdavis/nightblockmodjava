@@ -474,14 +474,24 @@ final class Defaults {
 
     /** What stands beside the Sunken Garden's walks (0.66.0): its one-block props, the lamp and the trellis twice as often. */
     static final List<String> GARDEN_CLUTTER = List.of("nightblock:wilted_pot", "nightblock:drowned_trough", "nightblock:thorn_trellis",
-            "nightblock:thorn_trellis", "nightblock:strangled_pillar", "nightblock:waiting_bench", "nightblock:overgrown_topiary",
-            "nightblock:weeping_cherub", "nightblock:corpse_light_lamp", "nightblock:corpse_light_lamp", "nightblock:drowned_basket",
-            "nightblock:abandoned_tools", "nightblock:dead_skep");
+            "nightblock:thorn_trellis", "nightblock:waiting_bench", "nightblock:corpse_light_lamp", "nightblock:corpse_light_lamp",
+            "nightblock:drowned_basket", "nightblock:abandoned_tools", "nightblock:dead_skep");
+
+    /** The Sunken Garden's big things beside its walks (0.72.0). */
+    static final List<String> GARDEN_LANDMARKS = List.of("nightblock:strangled_pillar", "nightblock:strangled_pillar", "nightblock:overgrown_topiary",
+            "nightblock:overgrown_topiary", "nightblock:weeping_cherub", "nightblock:weeping_cherub", "nightblock:drowned_angel",
+            "nightblock:dead_willow", "nightblock:dead_willow", "nightblock:gazebo_ruin", "nightblock:bramble_arch", "nightblock:tide_wall",
+            "nightblock:cold_frame");
 
     /** What stands beside the Foundry's walks (0.67.0): its one-block props, the cage lamp twice as often. */
     static final List<String> FOUNDRY_CLUTTER = List.of("nightblock:spilled_crucible", "nightblock:mould_tray", "nightblock:struck_anvil",
             "nightblock:stokers_heap", "nightblock:leaking_drum", "nightblock:pressure_valve", "nightblock:shift_clock", "nightblock:empty_pegs",
-            "nightblock:derailed_cart", "nightblock:cage_lamp", "nightblock:cage_lamp", "nightblock:breathing_bellows");
+            "nightblock:cage_lamp", "nightblock:cage_lamp");
+
+    /** The Foundry's big things beside its walks (0.72.0). */
+    static final List<String> FOUNDRY_LANDMARKS = List.of("nightblock:breathing_bellows", "nightblock:breathing_bellows", "nightblock:derailed_cart",
+            "nightblock:derailed_cart", "nightblock:smokestack_stump", "nightblock:crane_hook", "nightblock:crane_hook", "nightblock:half_buried_gear",
+            "nightblock:half_buried_gear", "nightblock:burst_pipe_run", "nightblock:shift_lockers");
 
     /** The zone around the home block (the Old Road, with the Tollkeep), and the Cemetery behind its gates. */
     static List<NbConfig.ZoneDef> zones() {
@@ -650,6 +660,7 @@ final class Defaults {
         z.clutter.addAll(List.of("minecraft:azalea", "minecraft:flowering_azalea", "minecraft:fern", "minecraft:fern", "minecraft:blue_orchid",
                 "minecraft:allium", "minecraft:moss_carpet", "minecraft:mossy_stone_brick_wall"));
         z.clutter.addAll(GARDEN_CLUTTER);
+        z.landmarks.addAll(GARDEN_LANDMARKS);
         z.ragged = 0.36;
         z.path = "smooth";
         z.wander = 4;
@@ -726,6 +737,7 @@ final class Defaults {
         z.clutter.addAll(List.of("minecraft:chain", "minecraft:chain", "minecraft:cauldron", "minecraft:polished_blackstone_wall",
                 "minecraft:lightning_rod", "minecraft:iron_bars"));
         z.clutter.addAll(FOUNDRY_CLUTTER);
+        z.landmarks.addAll(FOUNDRY_LANDMARKS);
         z.ragged = 0.16;
         z.path = "dogleg";
         z.wander = 3;
@@ -1069,7 +1081,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 24;
+    static final int CONFIG_VERSION = 25;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 7;

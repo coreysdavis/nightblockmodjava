@@ -1463,6 +1463,24 @@ public final class NbConfig {
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
             }
+            if (settings.configVersion < 25) {
+                // 0.72.0: the same for the Sunken Garden and the Foundry. Anything now bigger than a block leaves the clutter;
+                // the two zones get their landmarks.
+                boolean changed = false;
+                for (ZoneDef u : zones) {
+                    if (u == null) continue;
+                    if (u.landmarks == null) u.landmarks = new ArrayList<>();
+                    if (u.clutter != null && u.clutter.removeIf(id -> id != null && id.startsWith("nightblock:") && Props.big(id.substring(11))))
+                        changed = true;
+                    List<String> add = "the Sunken Garden".equalsIgnoreCase(u.name) ? Defaults.GARDEN_LANDMARKS
+                            : "the Foundry".equalsIgnoreCase(u.name) ? Defaults.FOUNDRY_LANDMARKS : List.of();
+                    if (!add.isEmpty() && u.landmarks.isEmpty()) {
+                        u.landmarks.addAll(add);
+                        changed = true;
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
             if (settings.configVersion < 22) {
                 // 0.67.0: the Foundry's props - beside its walks, and (decor "foundry") on the islands it came with.
                 if (zoneProps("the Foundry", "nightblock:spilled_crucible", Defaults.FOUNDRY_CLUTTER, "foundry"))
