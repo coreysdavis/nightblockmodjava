@@ -95,6 +95,8 @@ public final class NbConfig {
          * islands here, its first structure cleared). Its "afterNight" is not used.
          */
         public StructureDef second;
+        /** 0.69.0: the zone's destinations - places drawn as maps in Tiled (see DestinationDef). */
+        public List<DestinationDef> destinations = new ArrayList<>();
     }
 
     /** A zone's structure: a building with a hidden vault. Whoever clears the vault's guardian wins a key for the team. */
@@ -970,6 +972,37 @@ public final class NbConfig {
         }
     }
 
+    /**
+     * 0.69.0: a destination - a place in a zone laid out like a game level, drawn top-down in Tiled
+     * (config/nightblock/destinations/&lt;map&gt;.tmj; see the README). It takes one to four cells of the map, faces the road
+     * it arrives on and always has at least two ways in. What it sells is rolled each time: a stall, one vending
+     * machine, up to two weapon walls, or nothing, at the spots the map marks for them.
+     */
+    public static class DestinationDef {
+        public String name = "";
+        /** Said in chat when it arrives. */
+        public String desc = "";
+        /** The Tiled map, without .tmj. */
+        public String map = "";
+        /** Nights after its zone opened (the home zone: the night of the run) before it may come. */
+        public int afterNight = 2;
+        /** Odds of the shop being a stall, a vending machine, weapon walls, or none (they need not add up to 1). */
+        public double[] shopOdds = {0.4, 0.25, 0.25, 0.1};
+        /** The stall: keeper, goods, awning (its name is the destination's own). */
+        public IslandDef stall;
+        /** Machines a vending spot picks one of, e.g. nightblock:perk_vigor. */
+        public List<String> vending = new ArrayList<>();
+        /** Guns the weapon walls pick from (weapons.json ids). */
+        public List<String> guns = new ArrayList<>();
+        /** What a chest marked on the map holds. */
+        public List<Loot> chestLoot = new ArrayList<>();
+        /**
+         * The map's materials as blocks, over the zone's own: ground, path, floor, rubble, water, rock, wall, hedge,
+         * fence, lowwall. E.g. "hedge": "minecraft:azalea_leaves[persistent=true]".
+         */
+        public java.util.Map<String, String> palette = new java.util.LinkedHashMap<>();
+    }
+
     public static class Loot {
         public String item = "";
         /** Id from weapons.json; used instead of item when set. */
@@ -1104,6 +1137,7 @@ public final class NbConfig {
         zones = read("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), Defaults.zones());
         Hints.load();
         zones.removeIf(z -> z == null || z.name == null);
+        Destinations.unpack(List.of("waystation"));
         if (zones.isEmpty()) zones = Defaults.zones();
         imported = read("imported.json", new TypeToken<java.util.LinkedHashSet<String>>() {}.getType(), new java.util.LinkedHashSet<String>());
         if (settings.mobsVersion < Defaults.MOBS_VERSION) {
@@ -1366,6 +1400,19 @@ public final class NbConfig {
                             r.shop.add(Defaults.bookshelves());
                             changed = true;
                         }
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 23) {
+                // 0.69.0: destinations - the Old Road gets the Waystation.
+                boolean changed = false;
+                for (ZoneDef u : zones) {
+                    if (u == null || !"the Old Road".equalsIgnoreCase(u.name)) continue;
+                    if (u.destinations == null) u.destinations = new ArrayList<>();
+                    if (u.destinations.stream().noneMatch(x -> x != null && "The Waystation".equals(x.name))) {
+                        u.destinations.add(Defaults.waystation());
+                        changed = true;
                     }
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);

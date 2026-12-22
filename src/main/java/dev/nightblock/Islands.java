@@ -240,6 +240,10 @@ final class Islands {
         for (IslandDef d : NbConfig.islands) if (d != null && name.equals(d.name)) return d;
         for (NbConfig.ZoneDef z : NbConfig.zones) {
             if (z != null && z.rooms != null) for (IslandDef d : z.rooms) if (d != null && name.equals(d.name)) return d;
+            // A destination's stall goes by the destination's name (0.69.0).
+            if (z != null && z.destinations != null) for (NbConfig.DestinationDef dd : z.destinations) {
+                if (dd != null && dd.stall != null && name.equals(dd.name)) return Destinations.stallDef(dd);
+            }
         }
         return null;
     }
@@ -499,7 +503,7 @@ final class Islands {
         }
     }
 
-    private static void chest(ServerLevel level, BlockPos at, IslandDef d) {
+    static void chest(ServerLevel level, BlockPos at, IslandDef d) {
         if (d.chestLoot == null || d.chestLoot.isEmpty()) return;
         level.setBlock(at, Blocks.CHEST.defaultBlockState(), 3);
         if (level.getBlockEntity(at) instanceof ChestBlockEntity cb) {

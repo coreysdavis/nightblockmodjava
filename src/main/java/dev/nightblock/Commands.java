@@ -393,6 +393,21 @@ final class Commands {
                     if (!gs.grid) return say(c, "This run's islands are not on the grid.");
                     return say(c, Grid.forceStructure(level, gs) ? "A structure drifts in." : "No structure left to bring in (or nowhere to put it).");
                 }))
+                .then(literal("destination").executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    if (!gs.grid) return say(c, "This run's islands are not on the grid.");
+                    return say(c, Grid.forceDestination(level, gs, "") ? "A destination drifts in." : "No destination left to bring in (or nowhere to put it).");
+                }).then(argument("name", StringArgumentType.greedyString()).executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    if (!gs.grid) return say(c, "This run's islands are not on the grid.");
+                    return say(c, Grid.forceDestination(level, gs, StringArgumentType.getString(c, "name")) ? "A destination drifts in." : "No destination of that name (or nowhere to put it).");
+                })))
+                .then(literal("destshop").then(argument("n", IntegerArgumentType.integer(-1, 3)).executes(c -> {
+                    Destinations.forceShop = IntegerArgumentType.getInteger(c, "n");
+                    return say(c, "Destinations' shops: " + new String[]{"rolled", "a stall", "a vending machine", "weapon walls", "none"}[Destinations.forceShop + 1] + ".");
+                })))
                 .then(literal("bonus").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);

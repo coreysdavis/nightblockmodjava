@@ -181,6 +181,24 @@ final class GunBoards {
         return names;
     }
 
+    /** One board at a spot a destination's map marks (0.69.0): on the wall behind it if there is one, else on a post. */
+    static boolean hang(ServerLevel level, GameState gs, BlockPos at, Direction dir, WeaponDef def) {
+        Block b = board(def);
+        BlockPos face = at.above();
+        if (!level.getBlockState(face).canBeReplaced()) return false;
+        BlockState wall = level.getBlockState(face.relative(dir.getOpposite()));
+        if (wall.isFaceSturdy(level, face.relative(dir.getOpposite()), dir) && !(wall.getBlock() instanceof BoardBlock)) {
+            level.setBlock(face, b.defaultBlockState().setValue(BoardBlock.FACING, dir).setValue(BoardBlock.WALL, true), 3);
+        } else if (level.getBlockState(at).canBeReplaced()) {
+            level.setBlock(at, ModContent.GUN_BOARD_POST.get().defaultBlockState().setValue(PostBlock.FACING, dir), 3);
+            level.setBlock(face, b.defaultBlockState().setValue(BoardBlock.FACING, dir), 3);
+        } else return false;
+        gs.boards.put(face, def.id);
+        label(level, face, def);
+        gs.setDirty();
+        return true;
+    }
+
     static WeaponDef weapon(String id) {
         for (WeaponDef w : NbConfig.weapons) if (w != null && w.id.equals(id)) return w;
         return null;

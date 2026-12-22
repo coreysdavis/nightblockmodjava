@@ -221,6 +221,31 @@ final class Defaults {
     }
 
     /** Mourner's Rest sells bookshelves (0.37.0): the block only gives them in the Armory. */
+    /** 0.69.0: the first destination, drawn in Tiled (destinations/waystation.tmj). */
+    static NbConfig.DestinationDef waystation() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Waystation";
+        d.desc = "A coaching inn gone to ruin where the old road forks. Someone has set up shop in its broken hall.";
+        d.map = "waystation";
+        d.afterNight = 3;
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:butcher";
+        s.awningBlock = "minecraft:brown_wool";
+        s.shop.add(sale("Bread", "Six loaves, still warm somehow.", "minecraft:bread", 6, 3, 1));
+        s.shop.add(sale("Lanterns", "Four lanterns for the road.", "minecraft:lantern", 4, 4, 1));
+        s.shop.add(sale("Oak Planks", "Sixty-four planks for boarding up.", "minecraft:oak_planks", 64, 5, 1));
+        s.shop.add(sale("Cobblestone Walls", "Sixteen low walls you can shoot over.", "minecraft:cobblestone_wall", 16, 5, 1));
+        s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
+        s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
+        d.stall = s;
+        d.vending.addAll(List.of("nightblock:perk_vigor", "nightblock:perk_swift", "nightblock:perk_scavenger"));
+        d.guns.addAll(List.of("m1911", "uzi"));
+        d.chestLoot.add(loot("minecraft:emerald", 8, 14, 1));
+        d.chestLoot.add(loot("minecraft:cooked_beef", 3, 5, 1));
+        d.chestLoot.add(loot("minecraft:torch", 8, 12, 1));
+        return d;
+    }
+
     static NbConfig.ShopEntry bookshelves() {
         return sale("Bookshelves", "Four old bookshelves, for an enchanting table.", "minecraft:bookshelf", 4, 10, 1);
     }
@@ -494,6 +519,7 @@ final class Defaults {
         st.groundsLoot.add(loot("minecraft:bone", 4, 8, 1));
         st.groundsLoot.add(loot("minecraft:candle", 2, 4, 1));
         z.second = st;
+        z.destinations.add(waystation());
         l.add(z);
 
         z = new NbConfig.ZoneDef();
@@ -1027,7 +1053,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 22;
+    static final int CONFIG_VERSION = 23;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 7;

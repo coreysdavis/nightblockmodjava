@@ -87,7 +87,7 @@ final class Grid {
     }
 
     private static boolean road(Tile t) {
-        return !t.kind.equals("home") && !t.kind.equals("room") && !t.kind.equals("structure") && !t.kind.equals("annex");
+        return !t.kind.equals("home") && !t.kind.equals("room") && !t.kind.equals("structure") && !t.kind.equals("annex") && !t.kind.equals("site");
     }
 
     /** A gate that is still locked. */
@@ -132,8 +132,8 @@ final class Grid {
     private static List<End> ends(GameState gs, String zone, boolean roads, boolean home) {
         List<End> out = new ArrayList<>();
         for (Tile t : gs.tiles) {
-            boolean isHome = t.kind.equals("home");
-            if (!t.in.equals(zone) || (isHome ? !home : !roads || !road(t))) continue;
+            boolean isHome = t.kind.equals("home"), site = t.kind.equals("site");
+            if (!t.in.equals(zone) || (isHome ? !home : !roads || !(road(t) || site))) continue;
             for (int s = 0; s < 4; s++) {
                 if ((t.open & (1 << s)) == 0 || (t.gate == s && !plainArch(t))) continue;
                 int cx = t.cx + DX[s], cz = t.cz + DZ[s], lv = exitLevel(t, s);
@@ -249,6 +249,7 @@ final class Grid {
         }
         ZoneDef start = NbConfig.zone("");
         if (start != null) came |= structureDue(level, gs, "", start, gs.round);
+        if (start != null && !came) came |= destinationDue(level, gs, "", start, gs.round);
         // Endless islands: once the plan's islands are all here, one more every so many nights.
         if (Islands.endlessDue(level, gs)) {
             IslandDef e = Islands.endlessNext(level, gs, rng(level, gs));
@@ -312,6 +313,7 @@ final class Grid {
      */
     private static int zoneNight(ServerLevel level, GameState gs, ZoneDef z, int nights) {
         if (structureDue(level, gs, z.name, z, nights)) return 1;
+        if (destinationDue(level, gs, z.name, z, nights)) return 1;
         IslandDef next = nextRoom(gs, z);
         boolean has = z.structure != null && z.structure.name != null && !z.structure.name.isEmpty();
         GameState.Structure st = has ? Structures.byName(gs, z.structure.name) : null;
@@ -320,6 +322,114 @@ final class Grid {
             if (st != null) return 2;
         } else if (nights % 2 == 1) return room(level, gs, z.name, next, -1, false) ? 1 : 2;
         return road(level, gs, z.name, 1, null, true) != null ? 1 : 2;
+    }
+
+    /** The zone's next destination that has not come yet, once its night is here (one a night at most). */
+    private static boolean destinationDue(ServerLevel level, GameState gs, String zone, ZoneDef z, int nights) {
+        if (z.destinations == null) return false;
+        for (NbConfig.DestinationDef d : z.destinations) {
+            if (d == null || d.name == null || d.name.isEmpty() || nights < d.afterNight || hasSite(gs, d.name)) continue;
+            if (Devour.resting(gs, d.name)) continue;
+            return destination(level, gs, zone, d);
+        }
+        return false;
+    }
+
+    /** /nb debug destination [name]: the named one (or the first not here yet), in its zone, now. */
+    static boolean forceDestination(ServerLevel level, GameState gs, String name) {
+        for (ZoneDef z : NbConfig.zones) {
+            if (z == null || z.destinations == null) continue;
+            for (NbConfig.DestinationDef d : z.destinations) {
+                if (d == null || d.name == null) continue;
+                if (name.isEmpty() ? hasSite(gs, d.name) : !d.name.equalsIgnoreCase(name.trim())) continue;
+                String zone = z == NbConfig.zone("") ? "" : z.name;
+                return destination(level, gs, zone, d);
+            }
+        }
+        return false;
+    }
+
+    static boolean hasSite(GameState gs, String name) {
+        for (Tile t : gs.tiles) if (t.kind.equals("site") && name.equals(t.island)) return true;
+        return false;
+    }
+
+    /**
+     * A destination (0.69.0): its map turned every way and tried against every open road end, so that one of its
+     * entrances meets the road. All its cells are taken at once; its other entrances become ways on for later roads.
+     */
+    static boolean destination(ServerLevel level, GameState gs, String zone, NbConfig.DestinationDef dd) {
+        Destinations.TMap m = Destinations.map(dd.map);
+        if (m == null) {
+            Nightblock.LOG.warn("Nightblock: destination {} has no map \"{}\"", dd.name, dd.map);
+            return false;
+        }
+        Random rng = rng(level, gs);
+        List<End> ends = ends(gs, zone, true, false);
+        if (ends.size() < 2) {
+            road(level, gs, zone, 2, null, true);
+            ends = ends(gs, zone, true, false);
+        }
+        nearestFirst(gs, zone, ends, rng);
+        Map<String, Integer> before = room(gs);
+        int cell = cell(), gap = gap();
+        for (End e : ends) {
+            List<Integer> turns = new ArrayList<>(List.of(0, 1, 2, 3));
+            Collections.shuffle(turns, rng);
+            List<Destinations.Entrance> ins = new ArrayList<>(m.entrances);
+            Collections.shuffle(ins, rng);
+            for (int r : turns) {
+                int cw = r % 2 == 0 ? m.cw : m.ch, ch = r % 2 == 0 ? m.ch : m.cw;
+                int w = r % 2 == 0 ? m.w : m.h, h = r % 2 == 0 ? m.h : m.w;
+                for (Destinations.Entrance en : ins) {
+                    if (((en.side() + r) & 3) != opp(e.side)) continue;
+                    int[] ce = Destinations.turn(en.ci(), en.cj(), r, m.cw, m.ch);
+                    int bx = e.cx - ce[0], bz = e.cz - ce[1];
+                    boolean ok = true;
+                    for (int i = 0; i < cw && ok; i++) for (int j = 0; j < ch && ok; j++) ok = free(gs, bx + i, bz + j, e.level);
+                    if (!ok) continue;
+                    BlockPos c0 = centre(gs, bx, bz, e.level);
+                    BlockPos corner = new BlockPos(c0.getX() - cell / 2 + (cw * cell - w) / 2, c0.getY(), c0.getZ() - cell / 2 + (ch * cell - h) / 2);
+                    if (!Destinations.clear(level, corner, w, h)) continue;
+                    // Take the cells; each entrance opens its cell's side.
+                    List<Tile> mine = new ArrayList<>();
+                    for (int i = 0; i < cw; i++)
+                        for (int j = 0; j < ch; j++) {
+                            Tile t = new Tile();
+                            t.kind = "site";
+                            t.cx = bx + i;
+                            t.cz = bz + j;
+                            t.level = e.level;
+                            t.island = dd.name;
+                            t.in = zone;
+                            if (i > 0) t.joined |= 1 << 3;
+                            if (i < cw - 1) t.joined |= 1 << 1;
+                            if (j > 0) t.joined |= 1;
+                            if (j < ch - 1) t.joined |= 1 << 2;
+                            mine.add(t);
+                        }
+                    for (Destinations.Entrance x : m.entrances) {
+                        int[] cx = Destinations.turn(x.ci(), x.cj(), r, m.cw, m.ch);
+                        for (Tile t : mine) if (t.cx == bx + cx[0] && t.cz == bz + cx[1]) t.open |= 1 << ((x.side() + r) & 3);
+                    }
+                    gs.tiles.addAll(mine);
+                    if (starves(before, gs)) {
+                        gs.tiles.removeAll(mine);
+                        continue;
+                    }
+                    Destinations.Built b = Destinations.build(level, gs, zone, dd, m, corner, r, rng);
+                    gs.setDirty();
+                    BlockPos mid = corner.offset(w / 2, 0, h / 2);
+                    Game.broadcast(level, dd.name + " has drifted in, " + where(gs, mid, e.level) + ". " + dd.desc
+                            + (b.shop().isEmpty() ? "" : " " + b.shop())
+                            + (m.entrances.size() > 1 ? " It has " + m.entrances.size() + " ways in." : ""), ChatFormatting.GOLD);
+                    Nightblock.LOG.info("Destination {} ({}x{} cells, turned {}) at {} shop: {}", dd.name, cw, ch, r * 90, corner.toShortString(), b.shop());
+                    return true;
+                }
+            }
+        }
+        Nightblock.LOG.warn("Nightblock: no room on the grid for destination {}", dd.name);
+        return false;
     }
 
     private static boolean structureDue(ServerLevel level, GameState gs, String zone, ZoneDef z, int nights) {
@@ -1375,6 +1485,7 @@ final class Grid {
                         case "cross" -> t.in.isEmpty() ? '+' : 'x';
                         case "stairs" -> t.level == lv ? 'u' : 'S';
                         case "annex" -> t.in.isEmpty() ? 'A' : 'a';
+                        case "site" -> t.in.isEmpty() ? 'D' : 'd';
                         default -> '?';
                     };
                     sb.append(ch);

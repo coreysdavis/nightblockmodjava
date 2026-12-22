@@ -318,7 +318,7 @@ final class Devour extends SavedData {
     static boolean edible(GameState gs, Tile t) {
         if (isHome(t)) return false;                                         // home: only on its own (see mark)
         switch (t.kind) {
-            case "hall", "elbow", "tee", "cross", "stairs", "room" -> {}
+            case "hall", "elbow", "tee", "cross", "stairs", "room", "site" -> {}   // 0.69.0: destinations too
             default -> { return false; }                                    // home, structures and their grounds
         }
         if (t.gate >= 0 && !t.opened) return false;                          // a locked gate keeps a zone's way in
@@ -405,7 +405,7 @@ final class Devour extends SavedData {
         for (Tile t : tiles) if (isHome(t)) return "the home island";
         int roads = 0;
         for (Tile t : tiles) {
-            if (t.kind.equals("room") && t.island != null && !t.island.isEmpty()) {
+            if ((t.kind.equals("room") || t.kind.equals("site")) && t.island != null && !t.island.isEmpty()) {
                 if (!n.contains(t.island)) n.add(t.island);
             } else roads++;
         }
@@ -630,6 +630,8 @@ final class Devour extends SavedData {
             if (idx >= 0 && idx < gs.themed) removedBefore++;
         }
         gs.tiles.removeAll(gone);
+        // An eaten destination rests like an island before it may come again (0.69.0).
+        for (Tile t : gone) if (t.kind.equals("site") && t.island != null && !t.island.isEmpty()) d.eaten.put(t.island, gs.round + Math.max(0, s.devourReturnNights));
         if (homeEaten && d.homeBackAt < 0) d.homeBackAt = level.getGameTime() + Math.max(20, s.devourSourceReturnTicks);
         gs.themed = Math.max(0, gs.themed - removedBefore);
         for (int i = gs.islands.size() - 1; i >= 0; i--) {
