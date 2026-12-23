@@ -388,8 +388,8 @@ final class Devour extends SavedData {
         d.deepSent = d.warned30 = d.warned10 = false;
         d.setDirty();
         BlockPos c = middle(gs, pick);
-        Game.broadcast(level, "The Coil has marked " + names(gs, pick) + " " + where(gs, c) + "! It is diving under the clouds. "
-                + "Get off before it rises: in " + s.devourWarnSeconds / 60 + ":" + String.format("%02d", s.devourWarnSeconds % 60) + ".", ChatFormatting.DARK_RED);
+        Game.broadcastMap(level, "The Coil has marked " + names(gs, pick) + "! It is diving under the clouds. "
+                + "Get off before it rises: in " + s.devourWarnSeconds / 60 + ":" + String.format("%02d", s.devourWarnSeconds % 60) + ". It is red on the map.", ChatFormatting.DARK_RED);
         // Everybody looks up: its head, in that quarter of the sky, turned to stare.
         Game.sighting(level.getServer(), 2, bearing(gs, c));
         level.playSound(null, c, SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 8.0F, 0.5F);
@@ -423,14 +423,6 @@ final class Devour extends SavedData {
         }
         if (roads > 0) n.add(roads == 1 ? "a piece of road" : roads + " pieces of road");
         return String.join(" and ", n);
-    }
-
-    private static String where(GameState gs, BlockPos c) {
-        int dx = c.getX() - gs.origin.getX(), dz = c.getZ() - gs.origin.getZ();
-        int dist = (int) Math.sqrt((double) dx * dx + (double) dz * dz);
-        String ns = dz < -dist / 3 ? "north" : dz > dist / 3 ? "south" : "", ew = dx > dist / 3 ? "east" : dx < -dist / 3 ? "west" : "";
-        String dir = ns.isEmpty() ? ew : ew.isEmpty() ? ns : ns + "-" + ew;
-        return "(" + dist + " blocks " + (dir.isEmpty() ? "away" : "to the " + dir) + " of home)";
     }
 
     /** Compass bearing from home, as /nb coil takes it (0 south, 90 west, 180 north, 270 east). */

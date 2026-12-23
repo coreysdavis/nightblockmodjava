@@ -43,7 +43,7 @@ final class Islands {
     /** On the monsters guarding a nest island; their island's name is in their data under NEST_OF. */
     static final String NEST_TAG = "nightblock_nest";
     private static final String NEST_OF = "NbNest";
-    private static final int NEST_ASLEEP = 1, NEST_AWAKE = 2, NEST_CLEARED = 3;
+    static final int NEST_ASLEEP = 1, NEST_AWAKE = 2, NEST_CLEARED = 3;
     static final String[] COMPASS = {"east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"};
 
     static IslandPlan plan(ServerLevel level, GameState gs) {
@@ -412,7 +412,11 @@ final class Islands {
         int octant = Math.floorMod((int) Math.round(Math.atan2(dz, dx) / (Math.PI / 4)), 8);
         int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
         int up = c.getY() - o.getY();
-        Game.broadcast(level, d.name + " has drifted in, " + dist + " blocks to the " + COMPASS[octant]
+        WorldMap.note(gs, d.name, d.desc, machines.isEmpty() ? "" : "Machines: " + String.join(", ", machines) + ".",
+                animals > 0 ? "Animals live there." : "");
+        // 0.92.0: with the map there, chat only says that it came. Runs from before the grid have no map.
+        if (gs.grid) Game.broadcastMap(level, d.name + " has drifted in. " + d.desc, ChatFormatting.AQUA);
+        else Game.broadcast(level, d.name + " has drifted in, " + dist + " blocks to the " + COMPASS[octant]
                 + (up >= 6 ? ", high above" : up <= -6 ? ", down below" : "") + ". " + d.desc
                 + (machines.isEmpty() ? "" : " Machines: " + String.join(", ", machines) + ".")
                 + (guns.isEmpty() ? "" : " Guns on the wall: " + String.join(", ", guns) + ".")
@@ -428,7 +432,7 @@ final class Islands {
             }
         }
         if (!forGuns.isEmpty() && !machines.isEmpty()) {
-            Game.broadcast(level, "For your guns, on " + d.name + " (" + dist + " blocks " + COMPASS[octant] + "): " + String.join(", ", forGuns)
+            Game.broadcast(level, "For your guns, on " + d.name + (gs.grid ? "" : " (" + dist + " blocks " + COMPASS[octant] + ")") + ": " + String.join(", ", forGuns)
                     + ". Hold a gun and press F on one.", ChatFormatting.LIGHT_PURPLE);
         }
         Machines.placeBoxIfNone(level, gs);

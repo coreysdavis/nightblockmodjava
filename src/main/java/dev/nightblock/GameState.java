@@ -160,6 +160,8 @@ public class GameState extends SavedData {
         public int wander, relief, crags;
         /** The sides on which it runs on, with no gap, into the next piece: they drifted in as one. */
         public int joined;
+        /** Nobody has set foot on it since it drifted in (0.92.0, for the map). */
+        public boolean fresh = true;
         /** Worked out from the above when first asked for. */
         public transient Object shape;
     }
@@ -184,6 +186,8 @@ public class GameState extends SavedData {
     public final java.util.List<Structure> structures = new java.util.ArrayList<>();
     /** Source blocks: they grow back like the home block, but only ever as the first phase's blocks. */
     public final java.util.List<Long> sources = new java.util.ArrayList<>();
+    /** What the map says of each place, by name (0.92.0, see WorldMap). */
+    public final java.util.Map<String, java.util.List<String>> placeNotes = new java.util.LinkedHashMap<>();
     /** Keys the team holds: each opens one gate. */
     public int keys;
     /** The zones behind gates that have been opened, and the night count when each was. */
@@ -283,6 +287,7 @@ public class GameState extends SavedData {
             x.relief = it.getInt("relief");
             x.crags = it.getInt("crags");
             x.joined = it.getInt("joined");
+            x.fresh = it.getBoolean("fresh");
             g.tiles.add(x);
         }
         ListTag sl = t.getList("structures", Tag.TAG_COMPOUND);
@@ -298,6 +303,12 @@ public class GameState extends SavedData {
         }
         for (long src : t.getLongArray("sources")) g.sources.add(src);
         g.keys = t.getInt("keys");
+        CompoundTag pn = t.getCompound("placeNotes");
+        for (String k : pn.getAllKeys()) {
+            java.util.List<String> l = new java.util.ArrayList<>();
+            for (Tag x : pn.getList(k, Tag.TAG_STRING)) l.add(x.getAsString());
+            g.placeNotes.put(k, l);
+        }
         CompoundTag zo = t.getCompound("zoneOpened");
         for (String k : zo.getAllKeys()) g.zoneOpened.put(k, zo.getInt(k));
         ListTag list = t.getList("players", Tag.TAG_COMPOUND);
@@ -414,6 +425,7 @@ public class GameState extends SavedData {
                 it.putInt("crags", x.crags);
             }
             if (x.joined != 0) it.putInt("joined", x.joined);
+            if (x.fresh) it.putBoolean("fresh", true);
             tl.add(it);
         }
         t.put("tiles", tl);
@@ -430,6 +442,13 @@ public class GameState extends SavedData {
         t.put("structures", sl);
         t.putLongArray("sources", sources);
         t.putInt("keys", keys);
+        CompoundTag pn = new CompoundTag();
+        placeNotes.forEach((k, v) -> {
+            ListTag l = new ListTag();
+            for (String x : v) l.add(StringTag.valueOf(x));
+            pn.put(k, l);
+        });
+        t.put("placeNotes", pn);
         CompoundTag zo = new CompoundTag();
         for (java.util.Map.Entry<String, Integer> e : zoneOpened.entrySet()) zo.putInt(e.getKey(), e.getValue());
         t.put("zoneOpened", zo);

@@ -37,6 +37,8 @@ public class Nightblock {
             DevourFx.init();
             BoardDropClient.init();
             PostRunClient.init();
+            MapClient.init();
+            bus.addListener(MapClient::keys);
             WispField.init();
             FKey.init();
             MeleeClient.init();

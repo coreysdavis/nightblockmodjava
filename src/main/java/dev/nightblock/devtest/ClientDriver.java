@@ -258,6 +258,18 @@ public final class ClientDriver {
                     }
                 });
             }
+            // Tells the game the cursor is there (in window pixels) without touching the real one; "scroll <n>" turns the wheel.
+            case "cursor" -> {
+                String[] v = arg.split(" ");
+                for (int i = 0; i < 2; i++) {
+                    java.lang.reflect.Field f = MouseHandler.class.getDeclaredField(i == 0 ? "xpos" : "ypos");
+                    f.setAccessible(true);
+                    f.setDouble(mc.mouseHandler, Double.parseDouble(v[i]));
+                }
+            }
+            case "scroll" -> {
+                if (mc.screen != null) mc.screen.mouseScrolled(mc.screen.width / 2.0, mc.screen.height / 2.0, Double.parseDouble(arg));
+            }
             case "grab" -> mc.mouseHandler.grabMouse();
             // The window of a driven client never has focus, so the game would not let a held attack key dig.
             case "fakegrab" -> {

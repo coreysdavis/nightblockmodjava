@@ -435,9 +435,8 @@ final class Grid {
                     Destinations.Built b = Destinations.build(level, gs, zone, dd, m, corner, r, rng);
                     gs.setDirty();
                     BlockPos mid = corner.offset(w / 2, 0, h / 2);
-                    Game.broadcast(level, dd.name + " has drifted in, " + where(gs, mid, e.level) + ". " + dd.desc
-                            + (b.shop().isEmpty() ? "" : " " + b.shop())
-                            + (m.entrances.size() > 1 ? " It has " + m.entrances.size() + " ways in." : ""), ChatFormatting.GOLD);
+                    WorldMap.note(gs, dd.name, dd.desc, b.shop(), m.entrances.size() > 1 ? "It has " + m.entrances.size() + " ways in." : "");
+                    Game.broadcastMap(level, dd.name + " has drifted in. " + dd.desc + (b.shop().isEmpty() ? "" : " " + b.shop()), ChatFormatting.GOLD);
                     Nightblock.LOG.info("Destination {} ({}x{} cells, turned {}) at {} shop: {}", dd.name, cw, ch, r * 90, corner.toShortString(), b.shop());
                     return true;
                 }
@@ -640,8 +639,9 @@ final class Grid {
                 }
             }
             gs.setDirty();
-            Game.broadcast(level, sd.name + " has drifted in, " + where(gs, c, e.level) + ". " + sd.desc
-                    + (names.isEmpty() ? "" : " Its grounds run on beyond it: " + String.join(" and ", names) + ".")
+            WorldMap.note(gs, sd.name, sd.desc, names.isEmpty() ? "" : "Its grounds: " + String.join(" and ", names) + ".",
+                    NbConfig.settings.wonderEngineInVaults ? "A Dream Engine waits in its vault." : "");
+            Game.broadcastMap(level, sd.name + " has drifted in. " + sd.desc
                     + (NbConfig.settings.wonderEngineInVaults ? " A Dream Engine waits in its vault: it turns a gun into a wonder weapon." : ""),
                     ChatFormatting.GOLD);
             return true;
@@ -1457,20 +1457,10 @@ final class Grid {
             // In the middle of the junction: what it drops when mined lands on the paving, not in the void.
             Structures.source(level, gs, c.above());
         }
-        Game.broadcast(level, "The first of " + zone + " has drifted in behind the gate, " + where(gs, c, best.level)
-                + ". Something will come there every night now. There is a source block on it: it grows back like the block at home.", ChatFormatting.AQUA);
+        Game.broadcastMap(level, "The first of " + zone + " has drifted in behind the gate. Something will come there every night now. There is a source block on it: it grows back like the block at home.", ChatFormatting.AQUA);
     }
 
     // ---------------------------------------------------------------- telling the players
-
-    /** "40 blocks to the north-west, up above". */
-    private static String where(GameState gs, BlockPos c, int level) {
-        BlockPos o = gs.origin;
-        int dx = c.getX() - o.getX(), dz = c.getZ() - o.getZ();
-        int octant = Math.floorMod((int) Math.round(Math.atan2(dz, dx) / (Math.PI / 4)), 8);
-        int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
-        return dist + " blocks to the " + Islands.COMPASS[octant] + (level > 0 ? ", up above" : level < 0 ? ", down below" : "");
-    }
 
     /** A piece of one cell, or a long one of two or three. */
     private static void announce(ServerLevel level, GameState gs, List<Tile> piece) {
@@ -1487,12 +1477,10 @@ final class Grid {
             bend |= p.kind.equals("elbow");
             if (locked(p)) more.append(" One way ends at a locked gate: ").append(p.zone).append('.');
         }
-        Game.broadcast(level, "A long stretch of " + road + (bend ? ", with a bend in it," : "") + " has drifted " + (t.in.isEmpty() ? "in, " : "into " + t.in + ", ")
-                + where(gs, centre(gs, t.cx, t.cz, t.level), t.level) + ": " + piece.size() + " pieces in one." + more + " Build a bridge out to it.", ChatFormatting.AQUA);
+        Game.broadcastMap(level, "A long stretch of " + road + (bend ? ", with a bend in it," : "") + " has drifted in" + (t.in.isEmpty() ? "" : "to " + t.in) + "." + more + " Build a bridge out to it.", ChatFormatting.AQUA);
     }
 
     private static void announce(ServerLevel level, GameState gs, Tile t, boolean withRoom) {
-        BlockPos c = centre(gs, t.cx, t.cz, t.level);
         ZoneDef z = NbConfig.zone(t.in);
         String road = z == null || z.road == null || z.road.isEmpty() ? "road" : z.road;
         String what = switch (t.kind) {
@@ -1503,10 +1491,10 @@ final class Grid {
             case "stairs" -> "A stairway of " + road;
             default -> "A piece of " + road;
         };
-        String more = t.kind.equals("stairs") ? " It climbs to the " + SIDE[t.up] + "." : "";
+        String more = "";
         if (locked(t)) more += " One way ends at a locked gate: " + t.zone + ".";
         if (!withRoom) more += " Build a bridge out to it.";
-        Game.broadcast(level, what + (t.in.isEmpty() ? " has drifted in, " : " has drifted into " + t.in + ", ") + where(gs, c, t.level) + "." + more, ChatFormatting.AQUA);
+        Game.broadcastMap(level, what + " has drifted in" + (t.in.isEmpty() ? "" : "to " + t.in) + "." + more, ChatFormatting.AQUA);
     }
 
     /** For /nb debug grid: each level seen from above, north at the top. */

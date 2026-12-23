@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.91.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.92.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.91.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.92.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.91.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.92.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.91.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.92.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -275,6 +275,8 @@ Each player can turn it down or off on their own computer with `groundMist` in s
 - **A map that grows** - after each night something drifts in beside what is already there: a piece of old road, or an
   island at the end of one. Nothing touches, so each arrival is a bridge to build. Some roads end at a locked gate.
   See [the map](#the-map-roads-rooms-and-gates).
+- **A map that fills itself in** (0.92.0) - press M: every piece of the run in its zone's colour, what is on it, what
+  nobody has been to yet, where everybody is, and what the Coil will swallow next. See [the map screen](#the-map-screen-0920).
 - **Structures, keys, new zones** - after night 5 the Tollkeep drifts in. Find the vault under its tower, beat the
   Tollkeeper, and the team has a key that opens one gate: the Cemetery, the Sunken Garden or the Foundry, each with its
   own paths, islands, monsters and a structure whose secret gives the next key.
@@ -566,6 +568,29 @@ How it fits together:
   island is turned as it comes so that its south side faces the road it hangs off (or home); its machines' and boards'
   places and its chest turn with it. So build the welcoming side to the south.
 
+### The map screen (0.92.0)
+
+![The map: two zones, new places in gold, a piece of road the Coil has marked](docs/map-screen.png)
+
+**M** opens it (Options > Controls > Nightblock to change the key); M, E or Esc closes it. Nobody has to carry or fill in
+anything: every piece is on it from the moment it drifts in. North is at the top. The game goes on while you look.
+
+- **Colours** are the zones, named in the corner. Roads are darker, places lighter.
+- **Pictures** say what a place has: an emerald is a shop, a crossbow guns, a red machine a machine, a star the star
+  stands, a zombie's head a nest not cleared yet, a hook a vault not cleared yet, a chest the Mystery Box. Point at a
+  place for its story, its machines, and its guns with their prices.
+- **Gold and "NEW"**: nobody on the team has set foot there yet.
+- **Red with a clock**: the Coil has marked it, and that is the time left. A line at the top says so too, and warns you
+  if you are standing on it.
+- **An iron door** is a locked gate, with the zone behind it.
+- You are the blue arrow; the others are their faces, wherever they are, with a red edge when down.
+- Drag to move it, the wheel zooms, "Find me" goes back to you. When the run has more than one storey, the arrows (or
+  Page Up and Page Down) change which one is bright.
+
+Chat no longer gives compass directions and distances, or an island's list of machines and guns: the map has them. A run
+from before the grid has no map and keeps its directions. In a run begun before 0.92.0 everything already there counts
+as visited, and the machines of its islands are not listed.
+
 ### The map: roads, rooms and gates
 
 ![A run after four nights: the home block, pieces of old road, islands hanging off their ends](docs/grid.png)
@@ -581,15 +606,15 @@ cell next to something that is already there:
 - On nights with no island, another piece of road arrives by itself.
 
 **Nothing touches.** There are 8 blocks of nothing between every piece and the next (`gridGap`), so every new arrival
-is a bridge to build - blocks from the home block are what the map costs. The chat says what came and where
-("A fork in the road has drifted in, 28 blocks to the north"), and junctions carry a lantern you can see at night.
+is a bridge to build - blocks from the home block are what the map costs. The chat says what came,
+[the map](#the-map-screen-0920) (M) shows where, and junctions carry a lantern you can see at night.
 
 **Not a chequerboard.** Roads do not run ruler-straight from the middle of a cell to its edge: each zone has its own
 way of winding (below), the place where a piece's arms meet sits off-centre, and only the ends are where you expect
 them, so bridges still line up. And some things are bigger than a cell:
 
 - **Long roads** - about one straight or bend in three arrives as two or three cells in one piece, in a row or round
-  a corner, with no gap inside it ("A long stretch of old road, with a bend in it ... 3 pieces in one").
+  a corner, with no gap inside it ("A long stretch of old road, with a bend in it").
 - **Grounds** - structures have one or two more cells behind or beside them, joined on by a neck of land: see
   [zones](#zones-structures-keys-and-what-lies-behind-the-gates).
 - **Big islands** - a few islands (Meadow Isle, Miner's Tooth, Gravedigger's Yard, The Mire, The Ore Tip) have an
@@ -858,7 +883,7 @@ island with a build saved in the workshop keeps the stall too.
 
 ![Crystal Garden](docs/island_crystal.png)
 
-At most one island arrives per night; chat says where ("14 blocks to the east") and what it brought. Monsters do not
+At most one island arrives per night; chat names it, and the map (M) shows where it is and what it brought. Monsters do not
 appear on an island or stepping stone nobody is standing on, so a night never ends with a monster stuck out of reach.
 A new run starts with only Star Isle.
 

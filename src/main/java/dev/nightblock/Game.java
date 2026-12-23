@@ -185,6 +185,7 @@ public final class Game {
         Movement.tick(level);
         Machines.hints(level, gs);
         ZoneBanner.tick(level, gs);
+        WorldMap.tick(level, gs);
         ZoneBiomes.tick(level, gs);
         if (gs.isVoid && NbConfig.settings.floatDrops) floatDrops(level, gs);
         if (gs.isVoid && NbConfig.settings.rescueAnimals && gt % 10 == 0) rescueAnimals(level, gs);
@@ -234,6 +235,7 @@ public final class Game {
         gs.players.clear();
         gs.islands.clear();
         gs.tiles.clear();
+        gs.placeNotes.clear();
         gs.themed = 0;
         gs.structures.clear();
         gs.sources.clear();
@@ -1518,6 +1520,7 @@ public final class Game {
 
     static void onLogin(ServerPlayer p) {
         syncStars(p, true);
+        WorldMap.forget(p);
         GameState gs = GameState.get(p.server);
         RunPlayer rp = gs.players.get(p.getUUID());
         if (rp == null) return;
@@ -1542,6 +1545,12 @@ public final class Game {
 
     static void tell(ServerPlayer p, String msg, ChatFormatting color) {
         p.sendSystemMessage(Component.literal(msg).withStyle(color));
+    }
+
+    /** With "M: map" after it, M being whatever key the reader opens the map with. */
+    static void broadcastMap(ServerLevel level, String msg, ChatFormatting color) {
+        level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(msg).withStyle(color)
+                .append(Component.literal(" [").append(Component.keybind("key.nightblock.map")).append(": map]").withStyle(ChatFormatting.YELLOW)), false);
     }
 
     static void broadcast(ServerLevel level, String msg, ChatFormatting color) {

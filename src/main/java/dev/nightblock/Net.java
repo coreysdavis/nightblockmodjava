@@ -18,7 +18,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "18";
+    private static final String VERSION = "19";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -97,6 +97,16 @@ public final class Net {
     public record Ground(java.util.Map<ResourceLocation, GroundEffect> effects) {}
 
     static void register() {
+        CHANNEL.registerMessage(21, WorldMap.Data.class, WorldMap.Data::write, WorldMap.Data::read, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MapClient.data = m));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(22, WorldMap.Mates.class, WorldMap.Mates::write, WorldMap.Mates::read, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MapClient.mates = m.list()));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
         CHANNEL.registerMessage(8, Ground.class, (m, b) -> {
             b.writeVarInt(m.effects().size());
             m.effects().forEach((k, v) -> {
@@ -303,6 +313,14 @@ public final class Net {
             });
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    static void sendMap(ServerPlayer p, WorldMap.Data m) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), m);
+    }
+
+    static void sendMates(ServerPlayer p, WorldMap.Mates m) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), m);
     }
 
     static void sendGround(ServerPlayer p, java.util.Map<ResourceLocation, GroundEffect> effects) {
