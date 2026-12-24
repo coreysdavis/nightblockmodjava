@@ -26,6 +26,27 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 function Say($t, $c = "Gray") { Write-Host $t -ForegroundColor $c }
 
+# Launchers and virus scanners open a jar for a few seconds when the folder changes. Wait for that instead of failing.
+$patience = 20
+function Retry([scriptblock]$do, $name) {
+    $until = (Get-Date).AddSeconds($patience); $told = $false
+    while ($true) {
+        try { & $do; return } catch {
+            $x = $_.Exception
+            while ($x.InnerException) { $x = $x.InnerException }
+            if (-not ($x -is [IO.IOException] -or $x -is [UnauthorizedAccessException])) { throw }
+            if ((Get-Date) -gt $until) {
+                Say ""
+                Say "Another program is still using $name, so the update is NOT finished." Red
+                Say "Close Minecraft and the CurseForge / Modrinth app (or stop the server), then run this updater again." Red
+                exit 1
+            }
+            if (-not $told) { Say "  wait    $name is in use, trying again for up to $patience seconds..." DarkYellow; $told = $true }
+            Start-Sleep -Milliseconds 500
+        }
+    }
+}
+
 $isServer = $Server -ne ""
 if ($isServer) { $dir = $Server }
 elseif ($Instance -ne "") { $dir = $Instance }
@@ -67,6 +88,12 @@ $lock = Get-ChildItem -Path $dir -Recurse -Filter session.lock -ErrorAction Sile
     try { $s = [IO.File]::Open($_.FullName, 'Open', 'ReadWrite', 'None'); $s.Close(); $false } catch { $true } }
 if ($lock) { Say "Something is still running in that folder (a world is open). Close the game / stop the server and try again." Red; exit 1 }
 
+# The same for the mods themselves: a game at its title screen has no world open but does hold its jars. Checked before
+# anything is changed, so a refusal here leaves the folder as it was.
+Get-ChildItem -Path (Join-Path $dir "mods") -Filter *.jar -ErrorAction SilentlyContinue | ForEach-Object {
+    $jarFile = $_.FullName
+    Retry { ([IO.File]::Open($jarFile, 'Open', 'Read', 'None')).Close() } "mods/$($_.Name)" }
+
 $entry = $list | Where-Object { $_.name -like "nightblock-pack-*.mrpack" } | Select-Object -First 1
 if (-not $entry) { Say "No .mrpack in $api" Red; exit 1 }
 $tmp = Join-Path $env:TEMP "nightblock-update"
@@ -97,7 +124,7 @@ try {
         Say "  get     $($f.path)" Yellow
         Invoke-WebRequest -Uri $f.downloads[0] -OutFile "$to.part" -UseBasicParsing -Headers @{ "User-Agent" = "nightblock-updater" }
         if ((Sha512 "$to.part") -ne $f.hashes.sha512.ToLower()) { Remove-Item "$to.part"; throw "Checksum mismatch for $($f.path)" }
-        Move-Item -Force "$to.part" $to
+        Retry { Move-Item -Force "$to.part" $to } $f.path
     }
 
     # 3. Nightblock's own files from the pack. A server only takes the mods.
@@ -109,7 +136,7 @@ try {
         $to = Join-Path $dir ($rel -replace '/', '\')
         if ($rel.StartsWith("config/") -and (Test-Path $to)) { $installed.Add($rel); continue }   # keep the player's own setting
         New-Item -ItemType Directory -Force -Path (Split-Path $to) | Out-Null
-        [IO.Compression.ZipFileExtensions]::ExtractToFile($e, $to, $true)
+        Retry { [IO.Compression.ZipFileExtensions]::ExtractToFile($e, $to, $true) } $rel
         $installed.Add($rel)
         Say "  put     $rel" Yellow
     }
@@ -117,13 +144,14 @@ try {
     # 4. Out with the old: other Nightblock jars, and what the last update put in that this pack no longer has.
     $jar = ($installed | Where-Object { $_ -like "mods/nightblock-*.jar" } | Select-Object -First 1)
     Get-ChildItem (Join-Path $dir "mods") -Filter "nightblock-*.jar" | Where-Object { "mods/$($_.Name)" -ne $jar } | ForEach-Object {
-        Say "  remove  mods/$($_.Name)" DarkYellow; Remove-Item $_.FullName }
+        Say "  remove  mods/$($_.Name)" DarkYellow
+        $gone = $_.FullName; Retry { Remove-Item $gone } "mods/$($_.Name)" }
     $record = Join-Path $dir ".nightblock-update.json"
     if (Test-Path $record) {
         foreach ($old in (Get-Content $record -Raw | ConvertFrom-Json)) {
             if ($installed -contains $old) { continue }
             $p = Join-Path $dir ($old -replace '/', '\')
-            if (Test-Path $p) { Say "  remove  $old" DarkYellow; Remove-Item $p }
+            if (Test-Path $p) { Say "  remove  $old" DarkYellow; Retry { Remove-Item $p } $old }
         }
     }
     ConvertTo-Json @($installed) | Set-Content -Encoding UTF8 $record
