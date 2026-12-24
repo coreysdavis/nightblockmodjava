@@ -33,6 +33,7 @@ public class Nightblock {
         Placed.init();
         Areas.init();
         WonderForms.init();
+        WonderShots.init();
         Net.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientHooks.init();
@@ -60,6 +61,7 @@ public class Nightblock {
             bus.addListener(ZoneGateRenderer::models);
             bus.addListener(WonderParts::models);
             WonderParts.init();
+            ShotFx.init();
             bus.addListener(BoardWisp::providers);
             if (DebugBot.enabled()) {
                 // Dev-only test driver; the class is not in the released jar.

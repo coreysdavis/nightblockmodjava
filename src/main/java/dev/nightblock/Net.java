@@ -18,7 +18,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "24";
+    private static final String VERSION = "25";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -47,6 +47,29 @@ public final class Net {
         CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(a.x, a.y, a.z, 64, level.dimension())),
                 new Bolt((float) a.x, (float) a.y, (float) a.z, (float) b.x, (float) b.y, (float) b.z, rgb));
     }
+    private static PacketDistributor.PacketTarget near(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 at) {
+        return PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(at.x, at.y, at.z, 80, level.dimension()));
+    }
+    /** Server: a bullet of the Double Helix's set out, or has chosen another monster (0.102.0, ShotFx draws it). */
+    static void dart(net.minecraft.server.level.ServerLevel level, int id, net.minecraft.world.entity.Entity target, net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 going) {
+        CHANNEL.send(near(level, at), new Dart(id, target == null ? -1 : target.getId(), at.toVector3f(), going.toVector3f()));
+    }
+    /** Server: pellets of this player's have come to rest there. */
+    static void shards(net.minecraft.server.level.ServerLevel level, ServerPlayer p, java.util.List<net.minecraft.world.phys.Vec3> at) {
+        CHANNEL.send(near(level, p.position()), new Shards(p.getId(), at.stream().map(net.minecraft.world.phys.Vec3::toVector3f).toList()));
+    }
+    /** Server: they are called back, or (false) gone. */
+    static void recall(net.minecraft.server.level.ServerLevel level, ServerPlayer p, boolean home) {
+        CHANNEL.send(near(level, p.position()), new Recall(p.getId(), home));
+    }
+    /** Server: a star of this player's, joined to the one before (-1: to none); no ticks: it goes out. */
+    static void star(net.minecraft.server.level.ServerLevel level, ServerPlayer p, int id, net.minecraft.world.phys.Vec3 at, int before, int ticks) {
+        CHANNEL.send(near(level, at), new Star(id, p.getId(), at.toVector3f(), before, ticks));
+    }
+    public record Dart(int id, int target, org.joml.Vector3f at, org.joml.Vector3f going) {}
+    public record Shards(int owner, java.util.List<org.joml.Vector3f> at) {}
+    public record Recall(int owner, boolean home) {}
+    public record Star(int id, int owner, org.joml.Vector3f at, int before, int ticks) {}
     public record Powerups(int doubleLeft, int instaLeft) {}
     public record Bolt(float ax, float ay, float az, float bx, float by, float bz, int straight) {}
     /** Client to server (0.54.0): the knife's heavy wind-up began (true) or was dropped without a swing (false). */
@@ -242,6 +265,43 @@ public final class Net {
             b.writeFloat(m.bx()); b.writeFloat(m.by()); b.writeFloat(m.bz()); b.writeInt(m.straight());
         }, b -> new Bolt(b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readInt()), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> Bolts.add(m.ax(), m.ay(), m.az(), m.bx(), m.by(), m.bz(), m.straight())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(26, Dart.class, (m, b) -> {
+            b.writeVarInt(m.id());
+            b.writeVarInt(m.target() + 1);
+            b.writeVector3f(m.at());
+            b.writeVector3f(m.going());
+        }, b -> new Dart(b.readVarInt(), b.readVarInt() - 1, b.readVector3f(), b.readVector3f()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ShotFx.dart(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(27, Shards.class, (m, b) -> {
+            b.writeVarInt(m.owner());
+            b.writeCollection(m.at(), net.minecraft.network.FriendlyByteBuf::writeVector3f);
+        }, b -> new Shards(b.readVarInt(), b.readList(net.minecraft.network.FriendlyByteBuf::readVector3f)), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ShotFx.shards(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(28, Recall.class, (m, b) -> {
+            b.writeVarInt(m.owner());
+            b.writeBoolean(m.home());
+        }, b -> new Recall(b.readVarInt(), b.readBoolean()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ShotFx.recall(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(29, Star.class, (m, b) -> {
+            b.writeVarInt(m.id());
+            b.writeVarInt(m.owner());
+            b.writeVector3f(m.at());
+            b.writeVarInt(m.before() + 1);
+            b.writeVarInt(m.ticks());
+        }, b -> new Star(b.readVarInt(), b.readVarInt(), b.readVector3f(), b.readVarInt() - 1, b.readVarInt()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ShotFx.star(m)));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 

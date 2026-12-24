@@ -1,0 +1,85 @@
+{
+  "model": "tacz:gun/spr15hb_geo",
+  "texture": "nightblock:gun/uv/constellation",
+  "hud": "nightblock:gun/hud/constellation",
+  "slot": "nightblock:gun/slot/constellation",
+  "animation": "tacz:spr15hb",
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_constellation",
+    "scale": 0.8
+  },
+  "ammo": {
+    "tracer_color": "#A8C0FF",
+    "particle": {
+      "name": "end_rod",
+      "count": 1,
+      "life_time": 8
+    }
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/constellation_draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/constellation_shoot",
+    "shoot_3p": "nightblock:wonder/constellation_shoot_3p",
+    "silence": "nightblock:wonder/constellation_shoot_3p",
+    "silence_3p": "nightblock:wonder/constellation_shoot_3p"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -1,
+        19,
+        3
+      ],
+      "rotate": [
+        -180,
+        0,
+        130
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "state_machine": "tacz:spr15hb_state_machine",
+  "third_person_animation": "default"
+}

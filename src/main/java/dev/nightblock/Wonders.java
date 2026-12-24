@@ -146,6 +146,7 @@ final class Wonders {
                 case "starburst" -> starburst(level, attacker, target, amount, w);
                 case "bubble" -> bubble(level, target, w);
                 case "chain" -> chain(level, attacker, target, amount, w);
+                case "stars" -> WonderShots.onHit(attacker, target, w);
                 default -> { }
             }
         } finally {

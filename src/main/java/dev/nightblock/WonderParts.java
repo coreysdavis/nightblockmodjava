@@ -52,7 +52,10 @@ final class WonderParts {
     private static final String[] MODELS = {"last_rites/slide", "last_rites/frame", "last_rites/bell", "last_rites/skull", "last_rites/eyes",
             "last_rites/eyes_last", "last_rites/mag", "last_rites/flame", "last_rites/flame_last",
             "backblast/front", "backblast/coils", "backblast/throat", "backblast/rear", "backblast/needle",
-            "quartermaster/frame", "quartermaster/glass", "quartermaster/wires", "quartermaster/lamp", "quartermaster/mag"};
+            "quartermaster/frame", "quartermaster/glass", "quartermaster/wires", "quartermaster/lamp", "quartermaster/mag",
+            "double_helix/frame", "double_helix/strands", "double_helix/specimen", "double_helix/glass", "double_helix/glow", "double_helix/mag",
+            "rebound/magnet", "rebound/tips", "rebound/frame", "rebound/shell0", "rebound/shell1", "rebound/shell2", "rebound/shell3", "rebound/shell4", "rebound/pump",
+            "constellation/ring", "constellation/ring2", "constellation/moon", "constellation/frame", "constellation/lights", "constellation/mag"};
 
     static void init() {
         if (!ModList.get().isLoaded("tacz")) return;
@@ -63,6 +66,9 @@ final class WonderParts {
                 "magazine", LastRites::magazine));
         LOOKS.put("backblast", Map.of("front_part", Backblast::front, "rear_part", Backblast::rear));
         LOOKS.put("quartermaster", Map.of("akm_default", Quartermaster::frame, "magazine", Quartermaster::magazine));
+        LOOKS.put("double_helix", Map.of("Mp5", DoubleHelix::frame, "magazine", DoubleHelix::magazine));
+        LOOKS.put("rebound", Map.of("m870", Rebound::frame, "slide2", Rebound::pump));
+        LOOKS.put("constellation", Map.of("spr15", Constellation::frame, "magazine", Constellation::magazine));
         try {
             Hooks.find();
         } catch (ReflectiveOperationException | LinkageError e) {
@@ -369,6 +375,176 @@ final class WonderParts {
                 v.vertex(m, (-x + (left ? -w : w)) / 16, (low ? y : y + h) / 16, z / 16).color(red, green, blue, 1).uv((d + (left ? 0 : 1)) / 10F, low ? 1 : 0)
                         .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(0, 1, 0).endVertex();
             }
+        }
+    }
+
+    /** MP5. Two strands turn round the barrel, fast after a shot, and a specimen in a glass tube; the culture runs low with the magazine. */
+    private static final class DoubleHelix {
+        private static int had = -1;
+        private static float shot = -1000, turned, before;
+
+        static void frame(ItemStack gun, PoseStack pose, MultiBufferSource buf, int light, ItemDisplayContext where) {
+            boolean mine = where.firstPerson();
+            int n = rounds(gun);
+            float now = time(), turn = now * 3;
+            if (mine) {
+                if (n < had) shot = now;
+                had = n;
+                float passed = Mth.clamp(now - before, 0, 5), since = now - shot;
+                before = now;
+                turned = (turned + passed * (3 + (since >= 0 ? 55 * (float) Math.exp(-since / 6) : 0))) % 360;
+                turn = turned;
+            }
+            float kick = mine && now >= shot ? (float) Math.exp(-(now - shot) / 5) : 0;
+            part("double_helix/frame", pose, buf, light, false);
+            part("double_helix/glow", pose, buf, light, true);
+            pose.pushPose();
+            pose.translate(0, 10.9F / 16, -12.4F / 16);
+            pose.mulPose(Axis.ZP.rotationDegrees(turn));
+            part("double_helix/strands", pose, buf, light, true);
+            for (int i = 0; i < 5; i++) for (int k = 0; k < 2; k++) {
+                double a = Math.toRadians(i * 45 + k * 180);
+                puff(at(pose, (float) Math.cos(a) * 1.5F, (float) Math.sin(a) * 1.5F, -2.6F + i * 1.2F), pose.last().pose(), GLOW, buf, 0.75F + 0.5F * kick, k == 0 ? 0x7CFF4A : 0xFF3FC8, 0.35F + 0.4F * kick);
+            }
+            pose.popPose();
+            pose.pushPose();
+            pose.translate(-1.95F / 16, 11.0F / 16, 2.9F / 16);
+            pose.mulPose(Axis.ZP.rotationDegrees(-now * 4 % 360));
+            part("double_helix/specimen", pose, buf, light, true);
+            pose.popPose();
+            for (int i = 0; i < 3; i++) puff(at(pose, 1.95F, 11, 0.6F + i * 2.3F), pose.last().pose(), GLOW, buf, 1.7F, i % 2 == 0 ? 0x7CFF4A : 0xFF3FC8, 0.16F + 0.04F * Mth.sin(now * 0.3F + i));
+            part("double_helix/glass", pose, buf, light, RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS), 1, 1, 1, false);
+        }
+
+        static void magazine(ItemStack gun, PoseStack pose, MultiBufferSource buf, int light, ItemDisplayContext where) {
+            part("double_helix/mag", pose, buf, light, false);
+        }
+    }
+
+    /** The player who holds the gun being drawn, as far as it can be told: in first person, you. */
+    private static int holder(ItemStack gun, ItemDisplayContext where) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return -1;
+        if (where.firstPerson() || mc.level == null) return mc.player.getId();
+        for (var p : mc.level.players()) if (p.getMainHandItem() == gun) return p.getId();
+        return -1;
+    }
+
+    /** M870. A lamp for each pellet that is out; the magnet lights up when they are, and hums them home. */
+    private static final class Rebound {
+        private static int had = -1;
+        private static float shot = -1000;
+
+        static void frame(ItemStack gun, PoseStack pose, MultiBufferSource buf, int light, ItemDisplayContext where) {
+            int n = rounds(gun), out = ShotFx.out(holder(gun, where));
+            if (where.firstPerson()) {
+                if (n < had) shot = time();
+                had = n;
+            }
+            float since = where.firstPerson() ? time() - shot : 1000, hot = since >= 0 && since < 40 ? (float) Math.exp(-since / 5) : 0;
+            part("rebound/frame", pose, buf, light, false);
+            for (int i = 0; i < Math.min(5, n); i++) part("rebound/shell" + i, pose, buf, light, false);
+            for (int i = 0; i < 9; i++) {
+                // more than nine out: each lamp stands for more, brighter
+                int more = (out + 8 - i) / 9;
+                if (more > 0) puff(at(pose, 1.76F + i % 3 * 0.69F, 8.16F + i / 3 * 0.69F, -0.1F), pose.last().pose(), GLOW, buf, 0.5F + 0.1F * Math.min(3, more), 0x35E4FF, 1);
+            }
+            pose.pushPose();
+            pose.translate(0, 0, -12F / 16);
+            part("rebound/magnet", pose, buf, light, false);
+            if (hot > 0.05F) part("rebound/tips", pose, buf, light, true);
+            float pull = out > 0 ? 0.55F + 0.2F * Mth.sin(time() * 0.8F) : 0.12F;
+            for (int side = -1; side <= 1; side += 2) {
+                puff(at(pose, side * 3.25F, 8.7F, -14.6F), pose.last().pose(), GLOW, buf, 1.7F + 1.6F * hot, hot > 0.15F ? 0xFF8A20 : 0x35E4FF, Math.max(pull, hot));
+                if (out > 0) puff(at(pose, side * 3.25F, 8.7F, -11.3F), pose.last().pose(), GLOW, buf, 2.0F, 0x35E4FF, pull * 0.6F);
+            }
+            pose.popPose();
+        }
+
+        static void pump(ItemStack gun, PoseStack pose, MultiBufferSource buf, int light, ItemDisplayContext where) {
+            part("rebound/pump", pose, buf, light, false);
+        }
+    }
+
+    /** SPR-15. Rings turn round the barrel with a moon among them, and a chart shows the stars you have put up, as they stand. */
+    private static final class Constellation {
+        private static final float X = 2.75F, Y = 9.6F, Z = 1.4F;       // the middle of the chart (CHART in the tool)
+        private static int had = -1;
+        private static float shot = -1000, turned, before;
+
+        static void frame(ItemStack gun, PoseStack pose, MultiBufferSource buf, int light, ItemDisplayContext where) {
+            boolean mine = where.firstPerson();
+            int n = rounds(gun);
+            float now = time(), turn = now * 1.5F;
+            if (mine) {
+                if (n < had) shot = now;
+                had = n;
+                float since = now - shot;
+                turned = (turned + Mth.clamp(now - before, 0, 5) * (1.5F + (since >= 0 ? 26 * (float) Math.exp(-since / 8) : 0))) % 3600;
+                before = now;
+                turn = turned;
+            }
+            float kick = mine && now >= shot ? (float) Math.exp(-(now - shot) / 6) : 0;
+            part("constellation/frame", pose, buf, light, false);
+            part("constellation/lights", pose, buf, light, true);
+            pose.pushPose();
+            pose.translate(0, 9.5F / 16, -20.6F / 16);
+            pose.pushPose();
+            pose.mulPose(Axis.ZP.rotationDegrees(turn));
+            pose.mulPose(Axis.XP.rotationDegrees(24));
+            part("constellation/ring", pose, buf, light, false);
+            for (int i = 0; i < 4; i++) puff(at(pose, 2.1F * Mth.cos(i * Mth.HALF_PI), 2.1F * Mth.sin(i * Mth.HALF_PI), 0), pose.last().pose(), GLOW, buf, 0.6F + 0.7F * kick, 0x7C9CFF, 0.6F + 0.4F * kick);
+            pose.popPose();
+            pose.pushPose();
+            pose.mulPose(Axis.ZP.rotationDegrees(-turn * 1.6F));
+            pose.mulPose(Axis.YP.rotationDegrees(28));
+            part("constellation/ring2", pose, buf, light, false);
+            pose.popPose();
+            pose.pushPose();
+            pose.mulPose(Axis.ZP.rotationDegrees(turn * 0.7F));
+            pose.translate(1.85F / 16, 0, 1.2F / 16);
+            part("constellation/moon", pose, buf, Math.max(light, LightTexture.pack(11, 0)), false);
+            puff(GLOW, pose, buf, 1.1F, 0xDCE4FF, 0.35F);
+            pose.popPose();
+            pose.popPose();
+            chart(pose, buf, holder(gun, where), now);
+        }
+
+        /** The stars as seen from above, ahead of you at the top. */
+        private static void chart(PoseStack pose, MultiBufferSource buf, int owner, float now) {
+            Minecraft mc = Minecraft.getInstance();
+            var who = mc.level == null ? null : mc.level.getEntity(owner);
+            if (who == null) return;
+            double far = 10;
+            for (ShotFx.Star s : ShotFx.stars()) if (s.owner == owner) far = Math.max(far, Math.hypot(s.at.x - who.getX(), s.at.z - who.getZ()));
+            float yaw = who.getViewYRot(mc.getFrameTime()) * Mth.DEG_TO_RAD;
+            Map<Integer, float[]> at = new HashMap<>();
+            for (ShotFx.Star s : ShotFx.stars()) {
+                if (s.owner != owner) continue;
+                double dx = (s.at.x - who.getX()) / far * 1.25, dz = (s.at.z - who.getZ()) / far * 1.25;
+                float left = (float) (dx * Mth.cos(yaw) + dz * Mth.sin(yaw)), ahead = (float) (-dx * Mth.sin(yaw) + dz * Mth.cos(yaw));
+                at.put(s.id, new float[] {X + left, Y + ahead});
+            }
+            // you, a small warm spot in the middle
+            puff(at(pose, X, Y, Z + 0.05F), pose.last().pose(), GLOW, buf, 0.2F, 0xFFC86A, 0.7F);
+            VertexConsumer v = buf.getBuffer(GLOW);
+            Matrix4f m = pose.last().pose();
+            for (ShotFx.Star s : ShotFx.stars()) {
+                float[] a = at.get(s.id), b = at.get(s.before);
+                if (a == null || b == null) continue;
+                float dx = b[0] - a[0], dy = b[1] - a[1], l = Math.max(0.01F, Mth.sqrt(dx * dx + dy * dy)), w = 0.09F;
+                float[][] c = {{a[0] - dy / l * w, a[1] + dx / l * w, 0}, {a[0] + dy / l * w, a[1] - dx / l * w, 1}, {b[0] + dy / l * w, b[1] - dx / l * w, 1}, {b[0] - dy / l * w, b[1] + dx / l * w, 0}};
+                for (int side = 0; side < 2; side++) for (int i = 0; i < 4; i++) {
+                    float[] p = c[side == 0 ? i : 3 - i];
+                    v.vertex(m, -p[0] / 16, p[1] / 16, (Z + 0.04F) / 16).color(0.6F, 0.72F, 1, 1).uv(0.2F + 0.6F * p[2], 0.5F)
+                            .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(0, 1, 0).endVertex();
+                }
+            }
+            for (Map.Entry<Integer, float[]> s : at.entrySet()) puff(at(pose, s.getValue()[0], s.getValue()[1], Z + 0.05F), m, GLOW, buf, 0.36F + 0.05F * Mth.sin(now * 0.4F + s.getKey()), 0xCFE0FF, 1);
+        }
+
+        static void magazine(ItemStack gun, PoseStack pose, MultiBufferSource buf, int light, ItemDisplayContext where) {
+            part("constellation/mag", pose, buf, light, false);
         }
     }
 

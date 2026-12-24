@@ -278,6 +278,176 @@ def quartermaster():
     g.write()
 
 
+def strands(g, part, z0, steps, r, dz, thick, cx=0.0, cy=0.0, rungs=False):
+    """Two strands wound round an axis along z, a sixteenth of a turn at a time."""
+    for i in range(steps):
+        a, z = math.radians(i * 22.5), z0 + i * dz
+        for k, m in ((0, "green"), (1, "pink")):
+            x, y = cx + math.cos(a + k * math.pi) * r, cy + math.sin(a + k * math.pi) * r
+            g.box(part, m, x - thick, y - thick, z, x + thick, y + thick, z + dz * 1.15)
+        if rungs and i % 3 == 0:
+            deg = (i * 22.5 + 45) % 180 - 45        # lying (up to 45 degrees off) or standing
+            w, h, t = (r, thick * 0.6, deg) if deg <= 45 else (thick * 0.6, r, deg - 90)
+            g.box(part, "rung", cx - w, cy - h, z + dz * 0.3, cx + w, cy + h, z + dz * 0.75, ("z", t, (cx, cy, z)) if t else None)
+
+
+def double_helix():
+    """MP5: out of a laboratory. White enamel, a specimen in a glass tube on its side, two glowing strands turning round the barrel."""
+    g = Gun("double_helix", 55)
+    g.mat("white", g.speck((224, 228, 226), 0.04))
+    g.mat("grey", g.speck((120, 128, 132), 0.08))
+    g.mat("dark", g.speck((34, 38, 42), 0.1))
+    g.mat("green", g.glow((236, 255, 214), (112, 246, 60)))
+    g.mat("pink", g.glow((255, 226, 246), (250, 54, 190)))
+    g.mat("rung", g.speck((206, 226, 236), 0.05))
+    g.mat("glass", lambda x, y: (196, 236, 226) if x % 16 > 3 else (250, 255, 252), 52)
+    F = "frame"
+    # --- round the barrel: two rings on three struts (the strands between them turn: WonderParts, about x 0, y 10.9)
+    for z in (-9.7, -15.7):
+        for a, b in ((2.0, 1.4), (1.4, 2.0)):
+            for x0, y0, x1, y1 in ((-a, b - 0.3, a, b), (-a, -b, a, -b + 0.3)):
+                g.box(F, "white", x0, 10.9 + y0, z, x1, 10.9 + y1, z + 0.55)
+            for s in (-1, 1):
+                g.box(F, "white", min(s * a, s * (a - 0.3)), 10.9 - b, z, max(s * a, s * (a - 0.3)), 10.9 + b, z + 0.55)
+        g.box(F, "dark", -2.06, 10.7, z + 0.1, 2.06, 11.1, z + 0.45)
+    g.both(F, "grey", 1.86, 10.76, -15.5, 2.02, 11.04, -9.5)
+    g.box(F, "grey", -0.18, 8.9, -15.5, 0.18, 9.1, -9.5)
+    strands(g, "strands", -3.05, 10, 1.5, 0.6, 0.17)
+    # --- the specimen: a glass tube on the left of the receiver, on two white cradles
+    for z in (-1.0, 5.6):
+        g.box(F, "white", 0.95, 9.5, z, 2.95, 10.5, z + 0.5)
+        g.box(F, "dark", 1.0, 9.4, z + 0.1, 2.9, 9.52, z + 0.4)
+    g.box(F, "white", 1.05, 9.95, -1.0, 2.85, 12.05, -0.5)
+    g.box(F, "grey", 0.9, 9.6, -0.6, 1.15, 10.0, 6.6)
+    g.box("glass", "glass", 1.2, 10.1, -0.5, 2.7, 11.9, 6.3)
+    strands(g, "specimen", -3.3, 12, 0.56, 0.55, 0.1, rungs=True)
+    # --- a badge with the two colours, a pipette for a front sight guard, a hose to the barrel
+    g.box(F, "white", 1.0, 8.2, 2.6, 1.3, 9.5, 5.4)
+    g.box("glow", "green", 1.28, 8.5, 2.9, 1.36, 9.2, 3.9)
+    g.box("glow", "pink", 1.28, 8.5, 4.1, 1.36, 9.2, 5.1)
+    g.box(F, "dark", 1.6, 9.9, -9.4, 1.95, 10.25, -1.1)
+    g.both(F, "white", 0.98, 9.6, -7.6, 1.3, 11.4, -2.0)
+    g.both(F, "grey", 1.26, 10.3, -7.2, 1.36, 10.6, -2.4)
+    # --- magazine: a window down its side, the culture in it
+    g.both("mag", "white", 0.5, 1.4, -1.5, 0.66, 5.2, 1.5)
+    g.both("mag", "green", 0.6, 1.9, -0.5, 0.7, 4.7, 0.2)
+    g.write()
+
+
+def rebound():
+    """M870: a scrapyard crane. Safety yellow, a big blue horseshoe magnet round the muzzle, nine lamps for nine pellets."""
+    g = Gun("rebound", 870)
+    g.mat("yellow", g.speck((236, 180, 28), 0.09))
+    g.mat("black", g.speck((34, 32, 30), 0.12))
+    g.mat("blue", g.speck((34, 74, 196), 0.09))
+    g.mat("silver", g.speck((206, 212, 220), 0.07))
+    g.mat("stripe", lambda x, y: (238, 184, 30) if (x + y) // 5 % 2 else (30, 28, 28))
+    g.mat("wire", g.speck((198, 108, 54), 0.1, True))
+    g.mat("rubber", g.speck((52, 50, 52), 0.1, True))
+    g.mat("shell", g.speck((206, 60, 40), 0.07))
+    g.mat("brass", g.speck((214, 172, 82), 0.08))
+    g.mat("hot", g.glow((255, 250, 220), (255, 146, 40)))
+    # --- the magnet, drawn 12 further forward (models end at -16): a horseshoe open to the front
+    M = "magnet"
+    g.box(M, "blue", -1.7, 7.5, -8.4, 1.7, 9.85, -7.2)
+    for a in (1, -1):
+        g.box(M, "blue", *sorted3(a * 1.4, 7.6, -9.6, a * 3.2, 9.75, -7.9))
+        g.box(M, "blue", *sorted3(a * 2.5, 7.6, -13.2, a * 4.0, 9.75, -9.0))
+        g.box(M, "silver", *sorted3(a * 2.47, 7.57, -15.2, a * 4.03, 9.78, -13.2))
+        g.box(M, "wire", *sorted3(a * 2.41, 7.5, -12.4, a * 4.1, 9.86, -10.2))
+        for z in (-12.2, -11.5, -10.8):
+            g.box(M, "brass", *sorted3(a * 2.37, 7.46, z, a * 4.14, 9.9, z + 0.22))
+        g.box("tips", "hot", *sorted3(a * 2.6, 7.7, -15.3, a * 3.9, 9.65, -15.18))
+    g.box(M, "black", -1.0, 7.3, -7.4, 1.0, 9.7, -6.4)
+    # --- striped collar and jib along the barrel, below the line of sight
+    F = "frame"
+    g.both(F, "stripe", 0.95, 8.3, -15.6, 1.2, 9.6, -2.2)
+    g.both(F, "black", 1.15, 8.75, -15.4, 1.3, 9.15, -2.4)
+    # --- five shells in a rack on the left, and the lamps, facing whoever shoots
+    g.box(F, "black", 0.8, 6.9, 1.4, 1.02, 8.4, 6.6)
+    for i in range(5):
+        z = 1.65 + i * 0.96
+        g.box("shell%d" % i, "shell", 1.0, 7.3, z, 1.5, 8.6, z + 0.6)
+        g.box("shell%d" % i, "brass", 0.98, 6.8, z - 0.03, 1.54, 7.35, z + 0.63)
+    g.box(F, "yellow", 1.2, 7.6, -1.2, 3.7, 10.1, -0.4)
+    g.box(F, "black", 1.36, 7.76, -0.42, 3.54, 9.94, -0.3)
+    g.box(F, "yellow", 0.8, 8.2, -1.1, 1.3, 9.2, -0.5)
+    for i in range(9):
+        x, y = 1.76 + i % 3 * 0.69, 8.16 + i // 3 * 0.69
+        g.box(F, "silver", x - 0.25, y - 0.25, -0.32, x + 0.25, y + 0.25, -0.26)
+        g.box(F, "black", x - 0.19, y - 0.19, -0.27, x + 0.19, y + 0.19, -0.22)
+    # --- the pump: a bellows that goes with the hand, with a bright handle under it
+    for i in range(6):
+        z = -14.0 + i * 1.3
+        g.box("pump", "rubber" if i % 2 else "yellow", -1.2, 6.45, z, 1.2, 8.25, z + 0.95)
+    g.box("pump", "silver", -0.9, 6.2, -14.3, 0.9, 6.5, -6.4)
+    # --- stock: warning stripes
+    g.both(F, "stripe", 0.72, 3.4, 19.2, 0.95, 6.9, 21.4)
+    g.write()
+
+
+def constellation():
+    """SPR-15: an observatory. Night blue and silver, two rings turning round the barrel, a chart that shows your own stars."""
+    g = Gun("constellation", 15)
+    stars = random.Random(3)
+    g.mat("night", lambda x, y: (232, 238, 255) if stars.random() < 0.012 else (22 + y // 6, 26 + y // 5, 66 + y))
+    g.mat("silver", g.speck((198, 206, 226), 0.07))
+    g.mat("dark", g.speck((18, 20, 38), 0.1))
+    g.mat("brass", g.speck((214, 180, 104), 0.08))
+    g.mat("moon", g.speck((238, 236, 222), 0.07))
+    g.mat("blue", g.glow((236, 242, 255), (96, 136, 255)))
+    F = "frame"
+    # --- a ring round the origin (WonderParts turns two of them, one inside the other, about the barrel)
+    for name, r, m in (("ring", 2.1, "silver"), ("ring2", 1.6, "brass")):
+        s = r * math.tan(math.radians(22.5))
+        for k in range(8):                        # eight sides: four straight, four at 45 degrees
+            deg = k * 45
+            c = (math.cos(math.radians(deg // 90 * 90)), math.sin(math.radians(deg // 90 * 90)))
+            x, y = c[0] * r, c[1] * r
+            w, h = (0.1, s) if abs(c[0]) > 0.5 else (s, 0.1)
+            g.box(name, m, x - w, y - h, -0.13, x + w, y + h, 0.13, ("z", 45, (0, 0, 0)) if deg % 90 else None)
+        for x, y in ((r, 0), (-r, 0), (0, r), (0, -r)):
+            g.box(name, "blue", x - 0.17, y - 0.17, -0.17, x + 0.17, y + 0.17, 0.17)
+    g.box("moon", "moon", -0.34, -0.34, -0.34, 0.34, 0.34, 0.34)
+    g.box("moon", "moon", -0.42, -0.24, -0.24, 0.42, 0.24, 0.24)
+    g.box("moon", "moon", -0.24, -0.42, -0.24, 0.24, 0.42, 0.24)
+    g.box("moon", "moon", -0.24, -0.24, -0.42, 0.24, 0.24, 0.42)
+    # --- the chart on the left: a dark disc in a silver rim, facing whoever shoots
+    cx, cy, z = CHART
+    for a, b in ((1.5, 0.62), (0.62, 1.5), (1.12, 1.12)):
+        g.box(F, "silver", cx - a - 0.12, cy - b - 0.12, z - 0.34, cx + a + 0.12, cy + b + 0.12, z - 0.12)
+        g.box(F, "dark", cx - a, cy - b, z - 0.2, cx + a, cy + b, z - 0.04)
+    g.box(F, "silver", 0.9, 8.9, z - 0.3, cx - 1.0, 9.5, z - 0.14)
+    for x, y in ((0, 1.7), (0, -1.7), (1.7, 0), (-1.7, 0)):
+        g.box(F, "brass", cx + x - 0.12, cy + y - 0.12, z - 0.3, cx + x + 0.12, cy + y + 0.12, z)
+    # --- night-blue plates with silver edges, crescents on the stock
+    for z0, z1 in ((-15.6, -10.6), (-9.8, -4.4)):
+        g.both(F, "night", 1.35, 8.5, z0, 1.62, 10.4, z1)
+        g.both(F, "silver", 1.4, 10.3, z0 - 0.1, 1.68, 10.5, z1 + 0.1)
+        g.both(F, "silver", 1.4, 8.4, z0 - 0.1, 1.68, 8.6, z1 + 0.1)
+    for s, (y, zz) in enumerate(((9.9, -14.6), (9.1, -13.0), (9.7, -11.6), (9.2, -8.6), (9.9, -7.0), (8.95, -5.5))):
+        g.box("lights", "blue", 1.6, y - 0.12, zz - 0.12, 1.7, y + 0.12, zz + 0.12)
+    g.both(F, "night", 0.95, 6.9, 14.6, 1.25, 9.4, 19.4)
+    for x0, y0, z0, x1, y1, z1 in ((1.2, 7.4, 16.4, 1.32, 9.0, 16.8), (1.2, 8.7, 16.8, 1.32, 9.05, 17.6), (1.2, 7.35, 16.8, 1.32, 7.7, 17.6)):
+        g.both(F, "silver", x0, y0, z0, x1, y1, z1)
+    # --- a small telescope on the right
+    g.box(F, "silver", -2.3, 9.2, 0.4, -1.3, 10.2, 6.4)
+    g.box(F, "brass", -2.42, 9.08, -0.4, -1.18, 10.32, 0.6)
+    g.box(F, "brass", -2.2, 9.3, 6.4, -1.4, 10.1, 7.1)
+    g.box("lights", "blue", -2.2, 9.3, -0.45, -1.4, 10.1, -0.38)
+    # --- magazine: a comet
+    g.both("mag", "silver", 0.8, 5.0, 1.7, 0.98, 5.6, 3.7)
+    g.both("mag", "blue", 0.84, 5.15, 1.5, 1.02, 5.45, 2.0)
+    g.write()
+
+
+def sorted3(x0, y0, z0, x1, y1, z1):
+    return min(x0, x1), y0, z0, max(x0, x1), y1, z1
+
+
+CHART = (2.75, 9.6, 1.4)        # the middle of Constellation's chart; WonderParts draws the stars on it
+
+
 def candle(i):
     """Where candle i (0 at the muzzle) stands, and how high it still is. WonderParts has the same."""
     return -5.45 + i * 1.12, 5.42 - (i * 5 % 7) * 0.075
@@ -332,3 +502,6 @@ if __name__ == "__main__":
     last_rites()
     backblast()
     quartermaster()
+    double_helix()
+    rebound()
+    constellation()

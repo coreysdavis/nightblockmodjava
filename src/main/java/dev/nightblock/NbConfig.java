@@ -980,7 +980,10 @@ public final class NbConfig {
      * "bubble" (seconds: monsters float up helplessly, bosses are only slowed) or "chain" (jumps, radius, fraction:
      * lightning leaps from monster to monster). By shot or kill (WonderForms): "repeat" (damage, radius: the last round
      * fires the magazine's other shots again, this far), "backblast" (damage, radius, fraction: how much weaker it is at
-     * the rim) and "supply" (fraction: a kill puts this part of a magazine into your other gun).
+     * the rim) and "supply" (fraction: a kill puts this part of a magazine into your other gun). By where the bullets go
+     * (WonderShots): "seek" (radius: how far they look for monsters), "recall" (damage: of each pellet on its way back;
+     * seconds: how long they lie waiting) and "stars" (damage: of a line, each half second; radius: how long a line may be;
+     * jumps: how many stars at once; seconds: how long they burn).
      */
     public static class WonderDef {
         public String id = "";
@@ -1651,8 +1654,8 @@ public final class NbConfig {
                 shop.add(Defaults.frag());       // 0.99.0
                 write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
             }
-            if (settings.configVersion < 28 && settings.wonders != null) {
-                // 0.101.0: the first wonder weapons made from one gun in particular
+            if (settings.configVersion < 29 && settings.wonders != null) {
+                // 0.101.0, 0.102.0: the wonder weapons made from one gun in particular
                 for (WonderDef w : Defaults.wonders()) {
                     if (!w.guns.isEmpty() && settings.wonders.stream().noneMatch(o -> o != null && w.id.equals(o.id))) settings.wonders.add(w);
                 }

@@ -1,0 +1,84 @@
+{
+  "model": "tacz:gun/m870_geo",
+  "texture": "nightblock:gun/uv/rebound",
+  "hud": "nightblock:gun/hud/rebound",
+  "slot": "nightblock:gun/slot/rebound",
+  "animation": "tacz:m870",
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_rebound",
+    "scale": 1.5
+  },
+  "ammo": {
+    "tracer_color": "#FF8A20"
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/rebound_draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/rebound_shoot",
+    "shoot_3p": "nightblock:wonder/rebound_shoot_3p",
+    "silence": "nightblock:wonder/rebound_shoot_3p",
+    "silence_3p": "nightblock:wonder/rebound_shoot_3p"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -1,
+        20,
+        3
+      ],
+      "rotate": [
+        -180,
+        0,
+        120
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "state_machine_param": {
+    "bolt_shell_ejecting_time": 0.17,
+    "intro_shell_ejecting_time": 0.4
+  },
+  "state_machine": "tacz:m870_state_machine",
+  "player_animator_3rd": "tacz:rifle_default.player_animation"
+}

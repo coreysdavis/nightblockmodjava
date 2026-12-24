@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.double_helix.name",
+  "display": "nightblock:double_helix_display",
+  "data": "nightblock:double_helix_data",
+  "tooltip": "nightblock.gun.double_helix.desc",
+  "type": "smg",
+  "sort": 90
+}

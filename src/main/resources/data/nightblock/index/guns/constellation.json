@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.constellation.name",
+  "display": "nightblock:constellation_display",
+  "data": "nightblock:constellation_data",
+  "tooltip": "nightblock.gun.constellation.desc",
+  "type": "rifle",
+  "sort": 90
+}

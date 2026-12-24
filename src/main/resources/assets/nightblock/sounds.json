@@ -152,5 +152,35 @@
   "sounds": [
    "nightblock:wonder_supply"
   ]
+ },
+ "wonder_lock": {
+  "subtitle": "subtitles.nightblock.wonder_lock",
+  "sounds": [
+   "nightblock:wonder_lock"
+  ]
+ },
+ "wonder_recall": {
+  "subtitle": "subtitles.nightblock.wonder_recall",
+  "sounds": [
+   "nightblock:wonder_recall"
+  ]
+ },
+ "wonder_catch": {
+  "subtitle": "subtitles.nightblock.wonder_catch",
+  "sounds": [
+   "nightblock:wonder_catch"
+  ]
+ },
+ "wonder_star": {
+  "subtitle": "subtitles.nightblock.wonder_star",
+  "sounds": [
+   "nightblock:wonder_star"
+  ]
+ },
+ "wonder_wire": {
+  "subtitle": "subtitles.nightblock.wonder_wire",
+  "sounds": [
+   "nightblock:wonder_wire"
+  ]
  }
 }

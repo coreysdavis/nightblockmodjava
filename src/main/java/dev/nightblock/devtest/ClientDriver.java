@@ -281,6 +281,7 @@ public final class ClientDriver {
                 if (mc.screen != null) mc.screen.mouseScrolled(mc.screen.width / 2.0, mc.screen.height / 2.0, Double.parseDouble(arg));
             }
             case "grab" -> mc.mouseHandler.grabMouse();
+            case "ungrab" -> mc.mouseHandler.releaseMouse();
             // The window of a driven client never has focus, so the game would not let a held attack key dig.
             case "fakegrab" -> {
                 java.lang.reflect.Field f = MouseHandler.class.getDeclaredField("mouseGrabbed");

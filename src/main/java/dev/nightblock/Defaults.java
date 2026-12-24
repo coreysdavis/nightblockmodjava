@@ -1452,6 +1452,24 @@ final class Defaults {
         w.guns.add("ak47");
         w.fraction = 0.2;
         l.add(w);
+        w = wonder("double_helix", "Double Helix", "Its bullets seek out the monsters in the green window.", "green", "AUTO", 40, 320, List.of(), "seek");
+        w.guns.add("mp5");
+        w.radius = 32;
+        l.add(w);
+        w = wonder("rebound", "Rebound", "The pump calls your pellets back, through whatever is in the way. Crouch to leave them out.", "yellow",
+                "SEMI", 5, 60, List.of(), "recall");
+        w.guns.add("m870");
+        w.damage = 5;
+        w.seconds = 30;
+        l.add(w);
+        w = wonder("constellation", "Constellation", "Every shot leaves a star. Lines between the stars hurt what crosses them.", "blue",
+                "SEMI", 15, 150, List.of(), "stars");
+        w.guns.add("spr15hb");
+        w.damage = 8;
+        w.radius = 12;
+        w.jumps = 6;
+        w.seconds = 15;
+        l.add(w);
         return l;
     }
 
@@ -1472,7 +1490,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 28;
+    static final int CONFIG_VERSION = 29;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 7;

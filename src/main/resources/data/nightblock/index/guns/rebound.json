@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.rebound.name",
+  "display": "nightblock:rebound_display",
+  "data": "nightblock:rebound_data",
+  "tooltip": "nightblock.gun.rebound.desc",
+  "type": "shotgun",
+  "sort": 90
+}

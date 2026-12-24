@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.101.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.102.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.101.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.102.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.101.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.102.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.101.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.102.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -418,7 +418,7 @@ every hit does something no plain gun does. Which wonder weapon you get depends 
 | SMG or shotgun | **Bubble Burster** (sea-blue and pink) | sprays of four slow, glowing bubbles, fully automatic, 24 a magazine | the monster floats up in a bubble for 1.5 seconds and is slowed after; bosses are only slowed |
 | rifle, machine gun or launcher | **Storm Singer** (violet) | fast violet bolts, fully automatic, 40 a magazine, each going through two monsters | lightning leaps on to up to three more monsters within 6 blocks, 60% of the hit each |
 
-**Three guns have a wonder weapon of their own** (0.101.0), whatever their board would give. Their moving parts are drawn
+**Six guns have a wonder weapon of their own** (three from 0.101.0, three from 0.102.0), whatever their board would give. Their moving parts are drawn
 over the gun and follow its slide, barrels and magazine:
 
 | Bring the... | You get | How it looks and handles | What it does |
@@ -426,6 +426,9 @@ over the gun and follow its slide, barrels and magazine:
 | M1911 | **Last Rites** | a funeral pistol: seven candles along the slide (one goes out with each shot), a skull on the hammer, a bell under the barrel; slow, heavy single shots, 7 a magazine | the candles burn blue for the last round, and **that round fires every other shot of the magazine again**, wherever you are aiming by then, bending to a monster close to your aim. Reload early and you lose it |
 | Sawn-off Shotgun | **Backblast** | two rocket nozzles, fins and a pressure gauge; the barrels glow after a shot and cool down; 2 shots | a blast that hurts everything within 7 blocks in front and **throws you backward**. Crouch to stay put. It never throws you where there is nothing to land on, and if you still miss every island you are put back |
 | AK-47 | **Quartermaster** | an ammunition box with two glowing nixie tubes that count its rounds, valves, wire and an aerial; a slow, steady automatic, 30 a magazine | **every kill puts a fifth of a magazine into your other gun** (the emptiest one you carry); the tubes turn green and show that gun's rounds |
+| MP5 | **Double Helix** | out of a laboratory: white enamel, two glowing strands that turn round the barrel, a specimen in a glass tube; fast, light, 40 a magazine | a **green window** on the screen: its spiralling bullets turn towards the monsters inside it, each bullet to another one, so it wears down a whole crowd. Outside the window it is an ordinary gun |
+| M870 Shotgun | **Rebound** | a scrapyard crane: a big blue magnet round the muzzle, nine lamps for nine pellets; 5 shells, pumped by hand | the pellets stay where they land, and **the pump calls them back to you through whatever stands between**. Move first and they come another way. Crouch to leave them out (up to 45) and stand up to call them all. After the last shell they wait for the reload |
+| SPR-15 | **Constellation** | an observatory: rings and a moon turning round the barrel, and a chart that shows your own stars; single shots, 15 a magazine | **every shot leaves a star** (up to six, for 15 seconds). Stars shot one after another within 12 blocks are joined by a line that hurts and trips monsters crossing it. Shoot the same spot again and the whole figure burns on |
 
 The wonder weapon keeps the gun's Amplifier level (more damage, as before) and any workshop extras (Stockpile, Ember
 Forge, Tempest Coil), and its spare ammo is refilled at its gun's board and by Full Ammo like any gun's. Attachments
@@ -439,12 +442,12 @@ brings a gun machine (the Amplifier, a workshop, the Gunsmith or a Dream Engine)
 
 How it is made: each wonder weapon is a TaCZ gun of Nightblock's own that rides inside the Nightblock jar (TaCZ reads gun
 data and displays through Minecraft's data and resource packs, so nothing has to be put in the `tacz` folder). It borrows
-the shape and hand movements of one of TaCZ's own guns by name (the Desert Eagle, the P90, the AUG, the M1911, the short double-barrel and the AK-47) and nothing of
+the shape and hand movements of one of TaCZ's own guns by name (the Desert Eagle, the P90, the AUG, the M1911, the short double-barrel, the AK-47, the MP5, the M870 and the SPR-15) and nothing of
 TaCZ's is copied: the skins (painted on those models' layouts), the inventory pictures, the muzzle flashes, the shot and
 reload sounds and the shots' colours are all Nightblock's own, made by `tools/make_wonders.py` (sounds from sine waves
 and noise, like the rest of Nightblock's). Prices and what each makes: `wonderCost` and `wonders` in `settings.json`
 (each wonder's `boards` or `guns`, `effect` and its numbers: `damage`, `radius`, `fraction`, `jumps`, `seconds`). The parts drawn
-over the three newest are made by `tools/make_wonder_parts.py`.
+over these six are made by `tools/make_wonder_parts.py`.
 
 ### Star Isle (permanent upgrades)
 
