@@ -9,8 +9,9 @@ grin of jagged white lips running from the snout tip back up under the eyes, nee
 a lower jaw on a hinge, and thin dagger blades down the back of the neck.
 
 Run (no other Blender needs to be open):
-    "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" --background --factory-startup --python tools/coil/make_coil.py -- <repo> [--export-only] [--previews <dir>]
+    "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" --background --factory-startup --python tools/coil/make_coil.py -- <repo> [--export-only | --rebuild] [--previews <dir>]
 --export-only skips the build and exports whatever is in coil_head.blend (so it can be hand-edited in Blender first).
+Since 0.94.0 coil_head.blend is hand-finished, so a build refuses to overwrite it unless --rebuild is given.
 
 Model space (Blender): +X forward to the snout tip, +Z up, Y sideways; the head is 1.0 long, back of skull at x=0.
 Exported (Java): x forward, y up, z sideways. Each object carries a custom property "part": 0 skull, 1 lower jaw,
@@ -482,6 +483,10 @@ def main():
         bpy.ops.wm.open_mainfile(filepath=blend)
         coll = bpy.data.collections["Coil"]
     else:
+        if os.path.exists(blend) and "--rebuild" not in argv:
+            # Since 0.94.0 coil_head.blend holds the hand-finished head; a rebuild would replace it with this script's.
+            print("COIL: coil_head.blend is hand-edited - use --export-only, or --rebuild to replace it with the script's head")
+            sys.exit(1)
         bpy.ops.wm.read_factory_settings(use_empty=True)
         coll = bpy.data.collections.new("Coil")
         bpy.context.scene.collection.children.link(coll)
@@ -498,4 +503,5 @@ def main():
     print("COIL: wrote", n, "triangles to", out)
 
 
-main()
+if __name__ == "__main__":
+    main()

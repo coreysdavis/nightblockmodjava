@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.93.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.94.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.93.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.94.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.93.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.94.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.93.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.94.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1624,6 +1624,13 @@ Since 0.52.0 the head is a modelled 3D head (built in Blender: `tools/coil/make_
 `tools/coil/coil_head.blend` and exports `assets/nightblock/coil/head.bin`), and it is **the same head** that comes up
 to eat islands (below): only its size and pose differ. Its neck carries a fan of thin dagger blades, and the blades
 along the arches are the same blade, side on.
+
+Since 0.94.0 the head is hand-finished in Blender: a new skull, jaw and eyes, with the teeth, lips and mouth painted by
+hand, and a row of spikes down the neck. `coil_head.blend` now holds that hand-made head, so **don't run
+`make_coil.py` without `--export-only`**: that rebuilds the old script-made head over it. To change the head, edit the
+.blend, keeping each object's `part` property (0 skull, 1 jaw, 2 neck), the `coil_*` material names, the jaw's origin
+on its hinge, and the two `coil_eye_L`/`coil_eye_R` empties at the eyes. Then export with
+`blender --background --python tools/coil/make_coil.py -- <repo> --export-only`.
 
 By day it is a darker shape in the haze. At night it is all but invisible - a shade paler than the dark - until
 silent sheet lightning goes off behind it and it stands there black against the flash. A long, low call comes with
