@@ -67,6 +67,19 @@ WONDERS = {
         palette=dict(body=(112, 92, 176), trim=(200, 156, 255), grip=(62, 50, 98), core=(220, 200, 255), glow=(190, 150, 255)),
         tracer="#C79BFF", particle=dict(name="electric_spark", count=2, life_time=6, delta=[0.04, 0.04, 0.04]), flash_scale=1.0,
         attachments=["scope", "laser"], hotbar=([1, 16, -2], [0, 0, 20]), reload_sounds=True),
+    # its candles, bell and skull are drawn over it: WonderParts.java, make_wonder_parts.py
+    "last_rites": dict(
+        base="m1911", kind="pistol",
+        player_animator="tacz:pistol_default.player_animation",
+        reload=({"empty": 1.96, "tactical": 1.16}, {"empty": 2.48, "tactical": 1.98}),
+        draw=0.49, put_away=0.28, aim=0.12, sprint=0.05, weight=1.6,
+        rpm=240, modes=["semi"], mag=7, ammo="tacz:45acp",
+        bullet=dict(life=1.0, bullet_amount=1, damage=16, speed=150, gravity=0.0, knockback=0.3, friction=0.0, pierce=2),
+        inaccuracy=dict(stand=1.4, move=1.8, sneak=0.9, lie=0.7, aim=0.08), recoil=(2.6, 0.5),
+        palette=dict(body=(40, 38, 48), trim=(96, 94, 108), grip=(74, 26, 30), core=(226, 212, 178), glow=(255, 150, 60)),
+        worn=True, arms=6, plain_mag=True,
+        tracer="#FFB060", particle=dict(name="small_flame", count=1, life_time=8), flash_scale=0.9,
+        attachments=["extended_mag"], hotbar=([-5, 13, -1], [-90, -35, 90])),
 }
 
 
@@ -181,6 +194,16 @@ def storm_shoot():
     return buzz + zap + crack + tail
 
 
+def last_rites_shoot():
+    """A heavy, close thump with a small funeral bell struck by it."""
+    x = t(0.95)
+    thump = sweep(x, 190, 42, 0.25) * decay(x, 0.09) * 1.1
+    crack = ms.lowpass(noise(len(x)), 2200) * decay(x, 0.022) * 1.3
+    toll = sum(np.sin(2 * np.pi * 392 * r * x) * decay(x, d) * g
+               for r, d, g in ((0.5, 0.45, 0.22), (1.0, 0.32, 0.3), (1.19, 0.25, 0.2), (1.5, 0.18, 0.12), (2.0, 0.14, 0.16), (2.74, 0.07, 0.1)))
+    return thump + crack + toll * attack(x, 0.004)
+
+
 def third(y):
     """The same sound heard from someone else's gun: softer at the top."""
     return ms.lowpass(np.asarray(y, dtype=float), 2800)
@@ -242,6 +265,7 @@ TACZ_SOUNDS = {
     "glimmer_lance_shoot": glimmer_shoot,
     "bubble_burster_shoot": bubble_shoot,
     "storm_singer_shoot": storm_shoot,
+    "last_rites_shoot": last_rites_shoot,
     "draw": draw_sound,
     "put_away": put_away_sound,
     "reload_long": lambda: reload_whirr(2.4),
@@ -360,10 +384,19 @@ def paint_uv(gid, w, pack):
                             continue
                         c = base
                         n = r.integers(-6, 7)
-                        if part == "core":
+                        if part == "core" and w.get("plain_mag"):
+                            c = mul(pal["core"], 0.85 if yy % 4 == 0 else 1.0)
+                        elif part == "core":
                             # a glowing core: bright, with a slow shimmer across it
                             k = 0.5 + 0.5 * math.sin((xx + yy * 0.7) * 0.9)
                             c = mix(pal["glow"], pal["core"], k)
+                        elif w.get("worn") and part in ("body", "trim"):
+                            # old blued steel: silver where hands and holster rubbed it, no light of its own
+                            edge = (yy == 0 or yy == fh - 1) if long_side else (xx == 0 or xx == fw - 1)
+                            if edge and min(fw, fh) > 2 and r.random() < 0.75:
+                                c = mix(base, (150, 148, 160), 0.6)
+                            elif r.random() < 0.06:
+                                c = mul(base, 1.25)
                         elif part == "body":
                             edge = xx == 0 or yy == 0 or xx == fw - 1 or yy == fh - 1
                             if edge and fw > 3 and fh > 3:
@@ -470,7 +503,7 @@ def flash(gid, w):
     pal = w["palette"]
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     px = img.load()
-    arms = {"glimmer_lance": 4, "bubble_burster": 0, "storm_singer": 7}[gid]
+    arms = {"glimmer_lance": 4, "bubble_burster": 0, "storm_singer": 7}.get(gid, w.get("arms", 5))
     for y in range(S):
         for x in range(S):
             dx, dy = (x - S / 2) / (S / 2), (y - S / 2) / (S / 2)

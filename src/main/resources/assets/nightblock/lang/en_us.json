@@ -142,6 +142,8 @@
   "block.nightblock.gunsmith": "Gunsmith",
   "item.nightblock.attachment_case": "Attachment Case",
   "block.nightblock.wonder_engine": "Dream Engine",
+  "nightblock.gun.last_rites.name": "Last Rites",
+  "nightblock.gun.last_rites.desc": "A wonder weapon: the last round fires every shot of the magazine again.",
   "nightblock.gun.glimmer_lance.name": "Glimmer Lance",
   "nightblock.gun.glimmer_lance.desc": "A wonder weapon: bolts of starlight pierce a row of monsters and burst where they hit.",
   "nightblock.gun.bubble_burster.name": "Bubble Burster",

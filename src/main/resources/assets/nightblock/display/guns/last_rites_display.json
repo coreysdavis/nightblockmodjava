@@ -1,0 +1,84 @@
+{
+  "model": "tacz:gun/m1911_geo",
+  "texture": "nightblock:gun/uv/last_rites",
+  "hud": "nightblock:gun/hud/last_rites",
+  "slot": "nightblock:gun/slot/last_rites",
+  "animation": "tacz:m1911",
+  "use_default_animation": "pistol",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_last_rites",
+    "scale": 0.9
+  },
+  "ammo": {
+    "tracer_color": "#FFB060",
+    "particle": {
+      "name": "small_flame",
+      "count": 1,
+      "life_time": 8
+    }
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/last_rites_shoot",
+    "shoot_3p": "nightblock:wonder/last_rites_shoot_3p",
+    "silence": "nightblock:wonder/last_rites_shoot_3p",
+    "silence_3p": "nightblock:wonder/last_rites_shoot_3p"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -5,
+        13,
+        -1
+      ],
+      "rotate": [
+        -90,
+        -35,
+        90
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "player_animator_3rd": "tacz:pistol_default.player_animation"
+}

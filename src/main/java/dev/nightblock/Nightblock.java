@@ -57,6 +57,8 @@ public class Nightblock {
             bus.addListener(ClientModels::renderers);
             bus.addListener(ClientModels::colours);
             bus.addListener(ZoneGateRenderer::models);
+            bus.addListener(WonderParts::models);
+            WonderParts.init();
             bus.addListener(BoardWisp::providers);
             if (DebugBot.enabled()) {
                 // Dev-only test driver; the class is not in the released jar.

@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.last_rites.name",
+  "display": "nightblock:last_rites_display",
+  "data": "nightblock:last_rites_data",
+  "tooltip": "nightblock.gun.last_rites.desc",
+  "type": "pistol",
+  "sort": 90
+}
