@@ -366,7 +366,7 @@ public final class Keepers {
         protected InteractionResult mobInteract(Player p, InteractionHand hand) {
             if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
             if (p instanceof ServerPlayer sp) {
-                NbConfig.IslandDef d = Islands.def(island);
+                NbConfig.IslandDef d = Islands.selling(sp, island);
                 playSound(SoundEvents.VILLAGER_TRADE, 0.8F, 0.9F);
                 Hints.done(sp, "trade");
                 if (d != null) Menus.islandShop(sp, d);

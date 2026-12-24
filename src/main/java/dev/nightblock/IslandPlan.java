@@ -96,11 +96,10 @@ final class IslandPlan {
             if (d.machines != null) machinePool.addAll(d.machines);
         }
         for (WeaponDef w : NbConfig.weapons) if (w != null && w.anyBoard && w.buyCost > 0 && Weapons.available(w)) gunPool.add(w.id);
-        List<Integer> gunSlots = new ArrayList<>(), machineSlots = new ArrayList<>();   // one entry per slot: the island's index
+        List<Integer> gunSlots = new ArrayList<>();   // one entry per slot: the island's index
         for (int i = 0; i < order.size(); i++) {
             IslandDef d = order.get(i);
             for (int k = 0; d.guns != null && k < d.guns.size(); k++) gunSlots.add(i);
-            for (int k = 0; d.machines != null && k < d.machines.size(); k++) machineSlots.add(i);
         }
         List<String> byPrice = new ArrayList<>(gunPool);
         byPrice.sort((a, b) -> Double.compare(price(a), price(b)));
@@ -116,44 +115,31 @@ final class IslandPlan {
         for (int k = 0; k < dealt.size(); k++) guns.computeIfAbsent(order.get(gunSlots.get(k)).name, x -> new ArrayList<>()).add(dealt.get(k));
         for (IslandDef d : order) guns.putIfAbsent(d.name, new ArrayList<>());
 
-        // 4. Machines: every machine any design lists gets a place, whichever islands came.
-        List<String> all = new ArrayList<>(machinePool);
-        Collections.shuffle(all, rng);
-        // Loosely in order of strength: perk machines early, the gun workshops later.
-        Map<String, Double> when = new HashMap<>();
-        for (String id : all) when.put(id, late(id) + rng.nextDouble() * 1.5);
-        all.sort((a, b) -> Double.compare(when.get(a), when.get(b)));
-        List<Integer> hosts = new ArrayList<>();
-        for (int i = 0; i < order.size(); i++) if (order.get(i).machines != null && !order.get(i).machines.isEmpty()) hosts.add(i);
-        for (int k = 0; machineSlots.size() < all.size() && !hosts.isEmpty(); k++) machineSlots.add(hosts.get(k % hosts.size()));
-        // More places than machines: the islands with the most places give one up, so none goes without.
-        while (machineSlots.size() > all.size()) {
-            int most = -1, n = 0;
-            for (int host : hosts) {
-                int have = Collections.frequency(machineSlots, host);
-                if (have > n || (have == n && have > 0 && rng.nextBoolean())) {
-                    most = host;
-                    n = have;
-                }
-            }
-            if (most < 0) break;
-            machineSlots.remove(Integer.valueOf(most));
+        // 4. Machines (0.98.0): so many to an island (one, unless settings say otherwise), on every island of the plan.
+        // The first island has a perk, the second or third the Amplifier, and the rest take turns: a perk, a gun
+        // workshop. What is left over waits for the endless islands, which bring the designs this run did not pick.
+        int each = Math.max(0, s.machinesPerIsland);
+        List<String> perks = new ArrayList<>(), shops = new ArrayList<>(), all = new ArrayList<>();
+        for (String id : machinePool) (id.contains("perk_") ? perks : shops).add(id);
+        Collections.shuffle(perks, rng);
+        Collections.shuffle(shops, rng);
+        shops.sort((a, b) -> Integer.compare(late(a), late(b)));
+        boolean amplifier = shops.remove("nightblock:amplifier");
+        while (!perks.isEmpty() || !shops.isEmpty()) {
+            if (!perks.isEmpty()) all.add(perks.remove(0));
+            if (!shops.isEmpty()) all.add(shops.remove(0));
         }
-        Collections.sort(machineSlots);
-        // The Amplifier is the one machine a run should not wait long for: the second or third island that has machines.
-        int amp = all.indexOf("nightblock:amplifier");
-        if (amp >= 0 && hosts.size() > 1) {
-            List<Integer> early = new ArrayList<>();
-            for (int k = 0; k < machineSlots.size() && k < all.size(); k++) {
-                int host = hosts.indexOf(machineSlots.get(k));
-                if (host == 1 || host == 2) early.add(k);
-            }
-            if (!early.isEmpty()) Collections.swap(all, amp, early.get(rng.nextInt(early.size())));
+        if (amplifier) all.add(Math.min(all.size(), each * (1 + rng.nextInt(2))), "nightblock:amplifier");
+        List<IslandDef> later = new ArrayList<>();
+        for (IslandDef d : NbConfig.islands) if (pooled(d) && d.name != null && !order.contains(d)) later.add(d);
+        Collections.shuffle(later, rng);
+        List<IslandDef> hosts = new ArrayList<>(order);
+        hosts.addAll(later);
+        int next = 0;
+        for (IslandDef d : hosts) {
+            List<String> here = machines.computeIfAbsent(d.name, x -> new ArrayList<>());
+            while (here.size() < each && next < all.size()) here.add(all.get(next++));
         }
-        for (int k = 0; k < all.size() && k < machineSlots.size(); k++) {
-            machines.computeIfAbsent(order.get(machineSlots.get(k)).name, x -> new ArrayList<>()).add(all.get(k));
-        }
-        for (IslandDef d : order) machines.putIfAbsent(d.name, new ArrayList<>());
     }
 
     private static int late(String machine) {
@@ -171,6 +157,8 @@ final class IslandPlan {
 
     /** The night after which the i-th pool island arrives. */
     int night(int i) {
+        // The first shop is there from the start (0.98.0), and the rest take the listed nights in order.
+        if (NbConfig.settings.startShop && --i < 0) return 0;
         if (nights.isEmpty()) return i + 1;
         if (i < nights.size()) return nights.get(i);
         return nights.get(nights.size() - 1) + 2 * (i - nights.size() + 1);
@@ -198,6 +186,7 @@ final class IslandPlan {
     IslandDef dressed(IslandDef d) {
         if (!pooled(d)) return d;
         IslandDef c = NbConfig.copy(d);
+        c.shop = counter(d);
         if (repeatOf(d.name) > 0 && !guns.containsKey(d.name)) {
             int slots = d.guns == null ? 0 : d.guns.size();
             List<String> from = new ArrayList<>(gunsByPrice);
@@ -208,7 +197,20 @@ final class IslandPlan {
         }
         c.guns = new ArrayList<>(guns(d));
         c.machines = new ArrayList<>(machines(d));
+        int most = Math.max(0, NbConfig.settings.machinesPerIsland);
+        if (c.machines.size() > most) c.machines = new ArrayList<>(c.machines.subList(0, most));
         return c;
+    }
+
+    /** What an island sells: the shop a run starts with always has a Moon Amulet, first on the counter (0.98.0). */
+    List<NbConfig.ShopEntry> counter(IslandDef d) {
+        List<NbConfig.ShopEntry> l = d.shop == null ? new ArrayList<>() : new ArrayList<>(d.shop);
+        if (!NbConfig.settings.startShop || order.isEmpty() || !order.get(0).name.equals(d.name)) return l;
+        NbConfig.ShopEntry amulet = null;
+        for (NbConfig.ShopEntry e : l) if (e != null && "nightblock:moon_amulet".equals(e.item)) amulet = e;
+        l.remove(amulet);
+        l.add(0, amulet == null ? Defaults.moonAmulet() : amulet);
+        return l;
     }
 
     // ---------------------------------------------------------------- endless islands (0.34.0)

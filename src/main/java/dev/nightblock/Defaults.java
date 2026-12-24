@@ -1200,8 +1200,8 @@ final class Defaults {
      */
     static List<NbConfig.IslandDef> islands() {
         List<NbConfig.IslandDef> l = new ArrayList<>();
-        // Star Isle drifts in at the start of every run, close by: the star stands, where stars buy permanent upgrades.
-        NbConfig.IslandDef d = look(island("Star Isle", "Spend your stars on upgrades that last forever.", 0, 11, 0, 4,
+        // Star Isle comes after night 5 (0.98.0; until then the stars are spent in /nb menu): the star stands.
+        NbConfig.IslandDef d = look(island("Star Isle", "Spend your stars on upgrades that last forever.", 5, 11, 0, 4,
                 "minecraft:calcite", "minecraft:smooth_basalt", "minecraft:yellow_wool", ""), "", "rugged", "crystals", "lanterns");
         d.stall = false;
         for (String id : new String[]{"fortune", "vitality", "second_wind", "head_start", "provisions", "armorer", "lucky"}) {
@@ -1451,7 +1451,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 25;
+    static final int CONFIG_VERSION = 26;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 7;
@@ -1573,6 +1573,7 @@ final class Defaults {
         p.chestLoot.add(loot("minecraft:leather_chestplate", 1, 1, 3));
         p.chestLoot.add(weapon("m1911", 1));
         p.milestoneLoot.add(loot("nightblock:arsenal_bench", 1, 1, 1));
+        p.milestoneLoot.add(loot("minecraft:stone_pickaxe", 1, 1, 1));
         p.milestoneLoot.add(loot("minecraft:water_bucket", 1, 1, 1));
         p.milestoneLoot.add(loot("minecraft:oak_sapling", 2, 2, 1));
         p.milestoneLoot.add(loot("minecraft:bone_meal", 8, 8, 1));
@@ -1720,7 +1721,7 @@ final class Defaults {
         return l;
     }
 
-    private static Loot loot(String item, int min, int max, int weight) {
+    static Loot loot(String item, int min, int max, int weight) {
         Loot x = new Loot();
         x.item = item;
         x.min = min;

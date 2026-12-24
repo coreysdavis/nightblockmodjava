@@ -41,7 +41,7 @@ final class GunMods {
         return st.hasTag() && st.getTag().getBoolean(tag(mod));
     }
 
-    private static String name(String mod) {
+    static String name(String mod) {
         return switch (mod) {
             case STOCKPILE -> "Stockpile";
             case EMBER -> "Ember Forge";
@@ -49,7 +49,7 @@ final class GunMods {
         };
     }
 
-    private static String desc(String mod) {
+    static String desc(String mod) {
         Settings s = NbConfig.settings;
         return switch (mod) {
             case STOCKPILE -> "Carries " + Math.round(s.stockpileMult * 100 - 100) + "% more spare ammo.";

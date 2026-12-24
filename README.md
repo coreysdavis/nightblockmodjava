@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.97.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.98.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.97.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.98.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.97.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.98.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.97.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.98.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -205,19 +205,16 @@ Each player can turn it down or off on their own computer with `groundMist` in s
   so they are not in the way), and one that walks off the edge is put back on the island (`rescueAnimals`).
   Anything dropped over the void stops and hangs at the height of the one block, so nothing is lost off the edge:
   walk (or build) out to it.
-- **The knife (0.53.0)** - everybody starts every run with the **Night Knife** (redrawn in 0.55.0 as a combat knife:
-  black grip, crossguard, serrated spine, a ghost-green glint in the pommel; outlined in darker shades of its own
-  colours, as Minecraft's items are, since 0.56.0) and no gun. In first person you see your own arm holding it in a
-  reverse grip (0.57.0): the fist low in front of you, the blade out of the bottom of it pointing off to the right. A
-  quick slash swipes the fist forward and across to the left, the next one back out to the right; every move swings
-  the arm and the knife together.
+- **The pistol and the swipe (0.98.0)** - everybody starts every run with a Glock (`starterWeapon`) or the starting weapon
+  they unlocked with stars. That gun's spare ammo fills up again every dawn, as nothing sells ammo for it.
+  **V swipes with your knife**, whatever is in your hand, guns too: 8 damage, up to two monsters, about once in 0.7
+  seconds (the `melee` lines in `settings.json`). The knife comes up in place of the gun for the swing, and the gun
+  holds its fire until it is down. V is TaCZ's Melee key, so rebind it under TaCZ in Controls. A gun with a
+  bayonet keeps TaCZ's stab.
 
-  ![Holding the Night Knife at rest](docs/knife_rest.png) A pistol (the Glock) is
-  5 emeralds in `/nb menu` (`sidearm`, `sidearmCost`); a starting weapon you unlocked with stars still comes with you.
+  ![The swipe on V](docs/swipe.png)
+- **The Night Knife as an item (0.53.0)** - no longer handed out; `starterKnife: true` brings it back. With it in hand:
   - **Tap attack:** a quick slash (5 damage), left and right in turn.
-  - **V, with anything but a gun in hand (0.58.0):** the same quick slash, without switching to the knife - blocks, a
-    pickaxe or an empty hand - as long as you carry the knife somewhere. V is TaCZ's Melee key: with a gun in hand
-    it stays TaCZ's own stock bash (or bayonet stab, with a bayonet fitted). Rebind it in Controls (TaCZ) if you like.
   - **Hold attack:** wind up a **heavy** - the longer you hold (about a second for full), the harder it lands
     (7 to 12) - and let go: a wide sweep that **cleaves** through up to three monsters, a little less for each.
   - **Hold use (right-click, or F):** **block**. Hits from in front cost stamina instead of health; the pips under the
@@ -233,7 +230,7 @@ Each player can turn it down or off on their own computer with `groundMist` in s
   - All the numbers are the knife and stamina lines in `settings.json`.
 
   ![Blocking with the Night Knife: the pips under the crosshair are stamina](docs/knife_guard.png)
-- **Night 1 is a knife fight** - only plain zombies come (`firstNightMobs`), fewer of them (`firstNightMobMult` 0.7),
+- **Night 1 is a gentle one** - only plain zombies come (`firstNightMobs`), fewer of them (`firstNightMobMult` 0.7),
   at most 3 at once plus one per extra player (`firstNightMaxAlive`), with a little less health (`firstNightHealthMult`).
 - **Night** - starts at dusk, or early when everyone uses a bed or types `/nb ready`. Monsters arrive anywhere on the island
   except the block itself.
@@ -242,11 +239,14 @@ Each player can turn it down or off on their own computer with `groundMist` in s
 - **Pack nights** - night 3, 7, 11, ... nothing but Night Hounds arriving on lightning strikes.
   Survive it and everyone's weapons are refilled.
 - **Emeralds** - paid for kills (to everyone standing, by default). Spend them at:
-  - **Arsenal Bench** - the weapons you carry: refill or sell them (3 emeralds per weapon tier, `weaponSellPerTier`),
-    and Refill All Ammo. The iron bars on the right open **Defences**: Sentry Guns, guards, barricades and traps.
+  - **Arsenal Bench** - its own screen (0.98.0): the guns you carry, to look over or sell (3 emeralds per weapon tier,
+    `weaponSellPerTier`), and helpers, traps, building blocks and supplies to buy. It sells no ammo. See
+    [the arsenal](#the-arsenal-0980).
   - **Gun boards** on the sky islands: buy a gun off the wall, refill it there later. See [Gun boards](#gun-boards).
   - **Machines** on the sky islands: one vending machine per perk, the **Amplifier** for weapon upgrades, and the
     wandering **Mystery Box**. See [Machines](#machines).
+  Nine loose emeralds in your pockets turn into an emerald block by themselves (`emeraldsToBlocks`). Everything that takes
+  emeralds takes blocks too and gives change.
 - **Pickups** - night mobs sometimes drop Full Ammo, Double Emeralds, One-Shot, Shockwave or Medic.
   Each lies there large and spinning as its own model (an ammunition box, two emeralds, a target, a burning core in
   rings, a heart), and goes off with its own sound, a ring of light rolling out from where it was picked up, sparks
@@ -277,6 +277,7 @@ Each player can turn it down or off on their own computer with `groundMist` in s
   See [the map](#the-map-roads-rooms-and-gates).
 - **A map that fills itself in** (0.92.0) - press M: every piece of the run in its zone's colour, what is on it, what
   nobody has been to yet, where everybody is, and what the Coil will swallow next. See [the map screen](#the-map-screen-0920).
+- **The arsenal's own screen** (0.98.0) - see [the arsenal](#the-arsenal-0980).
 - **The test map** (0.97.0, for ops) - every island, destination, structure, road piece, prop and machine side by side on a
   grid, to fly round and inspect; a sign opens an island or a destination in its workshop.
 - **A quiet chat** (0.93.0) - news comes on small picture cards, danger stands at the top of the screen until it is over, and
@@ -305,7 +306,8 @@ Each player can turn it down or off on their own computer with `groundMist` in s
   Spend them on permanent upgrades at the star stands on **Star Isle**, and on unlocking a better starting weapon in
   `/nb menu`. See [Star Isle](#star-isle-permanent-upgrades).
 
-Guns use TaCZ's reserve-ammo counter instead of ammo items, so there is no ammo crafting: refill at the bench.
+Guns use TaCZ's reserve-ammo counter instead of ammo items, so there is no ammo crafting. More ammo comes from the gun's own board,
+Full Ammo drops and pack nights; the gun you started with fills up every dawn.
 
 **Opening things with a gun in your hand:** in TaCZ, right-click with a gun aims, it does not use blocks.
 Look at a station or chest and press TaCZ's interact key (**F** in the Nightblock pack; the game shows `[F] to interact`. Swap to off-hand moves to **B**),
@@ -353,7 +355,7 @@ this mod, with their own look):
 | AA-12, AWP, M249, RPG-7, Minigun, RPK, M320, M107, M95, Golden Desert Eagle | 10 - 20 | rare TaCZ guns (only when TaCZ is installed) |
 
 Beams only hurt monsters: never players, pets, farm animals, golems or Sentry Guns. Their charges show as a bar under the
-item and refill at the Arsenal Bench like ammo; the bench's upgrade levels make them stronger like guns.
+item and fill up again with a Full Ammo drop or a pack night, like ammo; upgrade levels make them stronger like guns.
 Settings: `balloonFirstNight` (0 = no balloons), `balloonEvery`, `balloonOffers`; prices are `balloonShards` in
 `weapons.json` (0 = balloons never carry it). `/nb balloon` sends one now.
 
@@ -378,8 +380,9 @@ back up by yourself, hold up to two), **Deadeye** (more damage), **Scavenger** (
 ([wonder weapons](#wonder-weapons-the-dream-engine-0400), 0.40.0).
 
 Which island has which machine changes from run to run: they are dealt out over the run's shop islands, perk machines
-on the early ones, the workshops on the later ones, the Amplifier on the second or third. Every machine turns up
-somewhere each run. Chat says what an island brought when it arrives, and `/nb islands` (op) lists the whole run.
+on the early ones, the workshops on the later ones, the Amplifier on the second or third. An island has one machine
+at most (0.98.0, `machinesPerIsland`), so a run's planned islands bring about half of them; the rest come with the
+islands after those. Chat says what an island brought when it arrives, and `/nb islands` (op) lists the whole run.
 
 Perk prices and effects are as before (`perks` in `settings.json`); upgrade prices are `weaponTierCosts`.
 Until the Amplifier arrives, weapons cannot be upgraded (`benchUpgrades: true` lets the Arsenal Bench upgrade too).
@@ -416,7 +419,7 @@ every hit does something no plain gun does. Which wonder weapon you get depends 
 | rifle, machine gun or launcher | **Storm Singer** (violet) | fast violet bolts, fully automatic, 40 a magazine, each going through two monsters | lightning leaps on to up to three more monsters within 6 blocks, 60% of the hit each |
 
 The wonder weapon keeps the gun's Amplifier level (more damage, as before) and any workshop extras (Stockpile, Ember
-Forge, Tempest Coil), and its spare ammo is refilled at the bench and by Max Ammo like any gun's. Its sights and laser
+Forge, Tempest Coil), and its spare ammo is refilled at its gun's board and by Full Ammo like any gun's. Its sights and laser
 stay on; other attachments that no longer fit come back to your pockets. Once a wonder weapon, it cannot be changed again.
 
 **Where to find a Dream Engine.** Every zone structure has one in its vault, beside the vault chest (`wonderEngineInVaults`),
@@ -437,13 +440,14 @@ and noise, like the rest of Nightblock's). Prices and what each makes: `wonderCo
 
 ![Star Isle and its star stands](docs/star_isle.png)
 
-At the start of every run Star Isle drifts in about 13 blocks from the block: seven star stands, one for each permanent
+Star Isle drifts in after night 5 (`afterNight` in `islands.json`; until 0.97.0 it was there from the start): seven star stands, one for each permanent
 upgrade (Fortune, Vitality, Second Wind, Head Start, Provisions, Armorer, Lucky). Right-click a stand to buy its next
 level with stars (shards). Prices and levels are as before (`metaUpgrades` in `settings.json`). `/nb menu` still shows
-your levels, and still has the starting weapon, Ready for Nightfall, stats and the host's pages; it only sells
-upgrades when there are no sky islands, or with `menuUpgrades: true`.
+your levels, and still has the starting weapon, Ready for Nightfall, stats and the host's pages; it
+sells the upgrades as well until Star Isle has come (so a short run can still spend its stars), when there are no sky
+islands, or with `menuUpgrades: true`.
 
-**The Mystery Box** turns up on the first island. 15 emeralds a go (`mysteryCrateCost`): the lid opens and guns
+**The Mystery Box** turns up after night 5 (`boxAfterNight`). 15 emeralds a go (`mysteryCrateCost`): the lid opens and guns
 scroll above it, slowing down until it stops on yours. Press O on the box again to take it: it swaps with the gun in
 your hand (empty-handed, it goes into your pockets). The gun traded is the one you held when you paid (0.37.0): switching
 to an empty slot before taking it still swaps that gun away, and if it is no longer in your pockets the box asks for it
@@ -487,7 +491,7 @@ Choices (in `settings.json` and `islands.json`):
 Guns are bought "off the wall": chalk boards on the islands' rims, each showing the outline of its kind of gun, with
 the gun's name and price floating above. Press F on a board (or right-click it) to buy that gun. Use it again while you carry
 it to refill its ammo (4 emeralds per weapon tier, `ammoRefillCost`). Everyone starts each run with their starting
-weapon, so nobody needs a board before the first island arrives.
+weapon, and the first shop, with its boards, stands beside the block from the start.
 
 **At eye height** (0.51.0): a board stands on a pair of posts, so the gun outline is level with your eyes; where an
 island has a wall at eye height on its rim, the board hangs flat on the wall instead. Which spots round the rim the
@@ -528,10 +532,24 @@ Where islands turn up is [the map](#the-map-roads-rooms-and-gates) below.
 
 **No two runs get the same islands.** There are thirteen designs and a run gets six of them (four shops and two that
 are something else), in a different order, with different guns and machines on them (see [Machines](#machines) and
-[Gun boards](#gun-boards)). They arrive after nights 2, 3, 4, 6, 8 and 10 (the first piece of road comes after
-night 1); the first one always sells guns. Each has its
+[Gun boards](#gun-boards)). The first is always a shop with guns and a **Moon Amulet** for sale, and stands beside
+the block from the start (0.98.0, `startShop`); the others arrive after nights 2, 3, 4, 6 and 8 (the first piece of road
+comes after night 1). Each has at most **one machine** on it (`machinesPerIsland`). Each has its
 own outline (rugged, long, crescent, two lobes, terraces), its own ground and its own decoration, and the outline is
-different every time. Star Isle is always there from the start.
+different every time. Star Isle comes after night 5.
+
+### The arsenal (0.98.0)
+
+![The arsenal: the guns you carry, and the traps](docs/arsenal.png)
+
+Right-click the Arsenal Bench. Down the left are the pages: **My guns**, **Helpers**, **Traps**, **Building**, **Supplies**
+(and **Buy guns** with `benchSellsGuns`). In the middle is what is on the page: a green price you can pay, a red one you
+cannot, grey for what comes on a later night. On the right is the one you picked, large, with what it does and one button.
+For a gun that is its level, its extras, its spare ammo, where more ammo comes from and where the Amplifier is; selling
+asks a second time. A double click buys; the arrow keys, Tab and Enter work too.
+
+A page is worked out from the item. To put something elsewhere, give its entry in `shop.json` a `category`: `helpers`,
+`traps`, `building` or `supplies`.
 
 ### The test map: everything on a grid (0.97.0)
 
@@ -652,7 +670,7 @@ cell next to something that is already there:
 - **Pieces of old road** - a straight, a bend, a fork, a crossroads, or a stairway up or down a level. They are the
   corridors. The first one comes after night 1: a fork with one arm reaching towards home, one pointing off into the
   void, and one ending at a gate.
-- **Islands** are the rooms. Each hangs off the end of a road (Star Isle off the home block itself). When there is no
+- **Islands** are the rooms. Each hangs off the end of a road (the first shop off the home block itself). When there is no
   road end to spare, a junction arrives together with the island.
 - On nights with no island, another piece of road arrives by itself.
 
@@ -692,6 +710,9 @@ nobody is near.
 | `gridCell` | 28 | size of a cell in blocks |
 | `gridGap` | 8 | blocks of nothing between one piece and the next (4 to 12) |
 | `gridLevel` | 12 | how far one level is above the next |
+| `startShop` | true | the first shop stands beside the block from the start, with a Moon Amulet for sale |
+| `machinesPerIsland` | 1 | the most machines an island brings (Star Isle's stands do not count) |
+| `boxAfterNight` | 5 | the Mystery Box turns up after this night |
 | `gridRoomDelay` | 1 | islands come this many nights later than `islandNights` says, so the first road comes first |
 | `gateChance`, `maxGates` | 0.25, 3 | how often a new piece of road has a gate, and the most locked gates at one time. Gates lead to the zones of `zones.json` that are not open yet |
 | `sourceBlocks` | true | source blocks in structures and at zone entrances (see below) |
@@ -936,7 +957,7 @@ island with a build saved in the workshop keeps the stall too.
 
 At most one island arrives per night; chat names it, and the map (M) shows where it is and what it brought. Monsters do not
 appear on an island or stepping stone nobody is standing on, so a night never ends with a monster stuck out of reach.
-A new run starts with only Star Isle.
+A new run starts with one shop.
 
 **Islands never stop coming (0.34.0).** Once the run's six planned islands are all here, one more arrives every
 second night for as long as the run lasts: first the designs this run left out, then designs again, as
@@ -1288,9 +1309,7 @@ the roads: knowing where the horde comes from is what makes a gate, a trap or a 
 
 ## Late nights: Defences
 
-![The Defences page](docs/defences.png)
-
-Later hordes are bigger than one gun can clear, so the Arsenal Bench has a **Defences** page:
+Later hordes are bigger than one gun can clear, so the Arsenal Bench sells helpers, traps and building blocks:
 
 | For sale | Emeralds | From night | What it is |
 |---|---|---|---|

@@ -91,6 +91,7 @@ public final class MeleeClient {
         ticks++;
         if (stop > 0) stop--;
         else anim++;
+        if (move == 4 && anim - moveAt >= SWIPE) move = 0;
         kick *= 0.6F;
         NbConfig.Settings s = NbConfig.settings;
         quickKey(mc, p, s);
@@ -159,11 +160,11 @@ public final class MeleeClient {
         return pressAt >= 0 && ticks - pressAt >= NbConfig.settings.heavyHoldTicks;
     }
 
-    /** TaCZ's Melee key (V): with a gun in hand it stays TaCZ's own bash; with anything else, a quick knife slash. */
+    /** TaCZ's Melee key (V): a swipe with the knife, whatever is in hand. TaCZ's own bash is held back (TaczMelee), but for a bayonet's stab. */
     private static net.minecraft.client.KeyMapping meleeKey;
     private static boolean meleeLooked, meleeWas;
-    /** A quick slash is showing: the knife arm is drawn over whatever is in hand until this tick. */
-    private static long quickUntil = -1;
+    /** How long the swipe on V is drawn, on the knife's clock. */
+    private static final float SWIPE = 8F;
 
     private static void quickKey(Minecraft mc, LocalPlayer p, NbConfig.Settings s) {
         if (!meleeLooked) {
@@ -173,26 +174,21 @@ public final class MeleeClient {
         boolean down = meleeKey != null && !meleeKey.isUnbound() && meleeKey.isDown() && mc.screen == null;
         boolean pressed = down && !meleeWas;
         meleeWas = down;
-        if (!pressed || FKey.gunInHand(mc) || p.isSpectator()) return;
+        if (!pressed || p.isSpectator() || FKey.gunInHand(mc) && TaczMelee.bayonet(p.getMainHandItem())) return;
         if (knife(p)) {
             if (!p.isUsingItem()) queuedLight = true;
             return;
         }
-        if (!carries(p) || ticks - lastSwing < s.knifeLightCooldown || move != 0) return;
+        if (p.isUsingItem() || ticks - lastSwing < s.meleeCooldown || move != 0) return;
         side = -side;
         Net.CHANNEL.sendToServer(new Net.MeleeSwing((byte) 3, 0F));
-        begin(1);
+        begin(4);
         lastSwing = ticks;
-        quickUntil = ticks + 8;
     }
 
-    private static boolean carries(LocalPlayer p) {
-        for (net.minecraft.world.item.ItemStack st : p.getInventory().items) if (st.getItem() instanceof Melee.Knife) return true;
-        return p.getOffhandItem().getItem() instanceof Melee.Knife;
-    }
-
-    private static boolean quick() {
-        return ticks <= quickUntil;
+    /** The swipe on V is under way: the knife is drawn in place of what is in hand, and guns hold their fire. */
+    static boolean quick() {
+        return move == 4;
     }
 
     private static net.minecraft.world.item.ItemStack knifeStack;
@@ -237,10 +233,15 @@ public final class MeleeClient {
         ps.popPose();
     }
 
-    @SubscribeEvent
+    /** Before TaCZ draws its gun: the swipe takes the gun's place for a moment. */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
     public static void onHand(RenderHandEvent e) {
         Minecraft mc = Minecraft.getInstance();
-        if (e.getHand() != InteractionHand.MAIN_HAND || mc.player == null) return;
+        if (mc.player == null) return;
+        if (e.getHand() != InteractionHand.MAIN_HAND) {
+            if (quick()) e.setCanceled(true);
+            return;
+        }
         net.minecraft.world.item.ItemStack stack = e.getItemStack();
         if (!(stack.getItem() instanceof Melee.Knife)) {
             // The quick slash on V: the knife comes out for the swing over whatever is held.
@@ -255,7 +256,7 @@ public final class MeleeClient {
         float now = anim + pt;
         PoseStack ps = e.getPoseStack();
         ps.pushPose();
-        ps.translate(i * 0.56F, -0.52F + e.getEquipProgress() * -0.6F, -0.72F);
+        ps.translate(i * 0.56F, -0.52F + (quick() ? 0F : e.getEquipProgress() * -0.6F), -0.72F);
         if (mc.player.isUsingItem() && mc.player.getUseItem().getItem() instanceof Melee.Knife) {
             // Guard: the blade turned flat across the body.
             float up = Math.min(1F, (mc.player.getTicksUsingItem() + pt) / 3F);
@@ -271,7 +272,7 @@ public final class MeleeClient {
             ps.mulPose(Axis.ZP.rotationDegrees(i * (30F * c + shake)));
             ps.mulPose(Axis.XP.rotationDegrees(-25F * c));
         } else if (move != 0) {
-            float len = move == 2 ? 8F : move == 3 ? 6F : 6F;
+            float len = move == 2 ? 8F : move == 4 ? SWIPE : 6F;
             float t = (now - moveAt) / len;
             if (t >= 1F) move = 0;
             else if (move == 2) {
@@ -280,6 +281,16 @@ public final class MeleeClient {
                 ps.translate(i * (0.2F - 0.55F * k), 0.05F - 0.08F * k, -0.1F * Mth.sin(t * Mth.PI));
                 ps.mulPose(Axis.YP.rotationDegrees(i * (60F - 140F * k)));
                 ps.mulPose(Axis.ZP.rotationDegrees(i * -70F));
+            } else if (move == 4) {
+                // The swipe on V: up from the belt, hard across the middle of the screen, and down out of sight. Every
+                // other one comes back the other way.
+                float out = Mth.clamp(t / 0.22F, 0F, 1F), away = Mth.clamp((t - 0.72F) / 0.28F, 0F, 1F);
+                float k = Mth.clamp((t - 0.12F) / 0.55F, 0F, 1F);
+                k = k * k * (3F - 2F * k);
+                float from = side < 0 ? 0.28F : -0.78F, to = side < 0 ? -0.78F : 0.28F;
+                ps.translate(i * (from + (to - from) * k), -0.55F * (1F - out) - 0.6F * away * away + 0.16F, -0.3F * Mth.sin(k * Mth.PI) - 0.05F);
+                ps.mulPose(Axis.YP.rotationDegrees(i * (side < 0 ? 35F - 75F * k : -40F + 75F * k)));
+                ps.mulPose(Axis.ZP.rotationDegrees(i * (side < 0 ? -12F + 34F * k : 22F - 34F * k)));
             } else if (move == 3) {
                 // Shove: the guard punched forward.
                 float f = Mth.sin(t * Mth.PI);

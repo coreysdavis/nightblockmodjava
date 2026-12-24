@@ -55,7 +55,7 @@ public class RayGun extends Item {
         boolean metered = tag != null && tag.contains(MAX);
         if (metered && tag.getInt(AMMO) <= 0) {
             if (!level.isClientSide) {
-                player.displayClientMessage(Component.literal("Out of charge - refill it at the Arsenal Bench.").withStyle(ChatFormatting.RED), true);
+                player.displayClientMessage(Component.literal("Out of charge - a Full Ammo drop fills it.").withStyle(ChatFormatting.RED), true);
                 level.playSound(null, player, SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.6F, 1.4F);
             }
             return InteractionResultHolder.fail(stack);

@@ -18,7 +18,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "20";
+    private static final String VERSION = "21";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -111,6 +111,17 @@ public final class Net {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> NoticeHud.receive(m)));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(24, Arsenal.View.class, Arsenal.View::write, Arsenal.View::read, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ArsenalScreen.receive(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(25, Arsenal.Act.class, Arsenal.Act::write, Arsenal.Act::read, (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> Arsenal.act(p, m));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
 
         CHANNEL.registerMessage(8, Ground.class, (m, b) -> {
             b.writeVarInt(m.effects().size());
@@ -322,6 +333,10 @@ public final class Net {
 
     static void sendNotice(ServerPlayer p, Notices.Notice n) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), n);
+    }
+
+    static void sendArsenal(ServerPlayer p, Arsenal.View v) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), v);
     }
 
     static void sendMap(ServerPlayer p, WorldMap.Data m) {

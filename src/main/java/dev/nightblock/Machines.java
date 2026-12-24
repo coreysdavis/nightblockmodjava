@@ -382,7 +382,8 @@ final class Machines {
         if (s.menuUpgrades || !gs.isVoid || !s.skyIslands) return false;
         for (IslandDef d : NbConfig.islands) {
             if (d == null || d.machines == null) continue;
-            for (String m : d.machines) if (m != null && m.startsWith("nightblock:relic_")) return true;
+            // 0.98.0: it comes some nights in, so until it is here the menu sells them (or a short run could not spend any).
+            for (String m : d.machines) if (m != null && m.startsWith("nightblock:relic_") && Islands.has(gs, d.name)) return true;
         }
         return false;
     }
@@ -514,7 +515,7 @@ final class Machines {
     }
 
     static void placeBoxIfNone(ServerLevel level, GameState gs) {
-        if (!NbConfig.settings.mysteryBox || boxHere(level, gs)) return;
+        if (!NbConfig.settings.mysteryBox || gs.round < NbConfig.settings.boxAfterNight || boxHere(level, gs)) return;
         gs.box = null;
         List<Place> places = places(level, gs);
         if (places.isEmpty()) return;

@@ -26,6 +26,7 @@ public class Nightblock {
         bus.addListener(ModMobs::attributes);
         MinecraftForge.EVENT_BUS.register(new Events());
         MinecraftForge.EVENT_BUS.register(new Melee());
+        MinecraftForge.EVENT_BUS.register(new Purse());
         Placed.init();
         Areas.init();
         Net.register();
@@ -43,6 +44,7 @@ public class Nightblock {
             WispField.init();
             FKey.init();
             MeleeClient.init();
+            TaczMelee.init();
             MeleeAnims.init();
             KnifePose.init();
             Banner.init();

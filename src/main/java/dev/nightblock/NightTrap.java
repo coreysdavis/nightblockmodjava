@@ -301,7 +301,7 @@ public class NightTrap extends Entity implements GeoEntity {
             ItemHandlerHelper.giveItemToPlayer(p, packed());
             sound((ServerLevel) level(), SoundEvents.ARMOR_EQUIP_IRON, 0.8F, 1.3F);
             discard();
-        } else if (held.is(Items.EMERALD) && uses < max) {
+        } else if ((held.is(Items.EMERALD) || held.is(Items.EMERALD_BLOCK)) && uses < max) {
             int per = Math.max(1, NbConfig.settings.trapUsesPerEmerald);
             int cost = (max - uses + per - 1) / per;
             if (!Game.pay(p, cost)) {

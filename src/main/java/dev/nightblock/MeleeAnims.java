@@ -68,10 +68,12 @@ public final class MeleeAnims {
         KeyframeAnimation a = anim(NAMES[move]);
         if (a == null) return;
         // The heavy goes straight on from the wind-up; everything else blends in over a couple of ticks.
+        SWIPING.put(p, move == LIGHT_LEFT || move == LIGHT_RIGHT);
         int fade = move == HEAVY ? 1 : 2;
         layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(fade, Ease.INOUTSINE), new KeyframeAnimationPlayer(a));
     }
 
+    private static final java.util.Map<Player, Boolean> SWIPING = new java.util.WeakHashMap<>();
     private static final java.util.Map<Player, Boolean> GUARDING = new java.util.WeakHashMap<>();
 
     /** The guard: on while a player is blocking with the knife, for every player this client can see. */
@@ -95,7 +97,8 @@ public final class MeleeAnims {
                 layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(4, Ease.INOUTSINE), null);
             }
             // Put the knife away (or pick up a gun) mid-wind-up and the wind-up stops: TaCZ animates the arms then.
-            if (!(p.getMainHandItem().getItem() instanceof Melee.Knife)) {
+            // The swipe on V (0.98.0) is made with anything in hand, so that one is left to finish.
+            if (!(p.getMainHandItem().getItem() instanceof Melee.Knife) && !SWIPING.getOrDefault(p, false)) {
                 ModifierLayer<IAnimation> moves = layer(p, MOVES);
                 if (moves != null && moves.isActive()) moves.setAnimation(null);
             }

@@ -387,7 +387,7 @@ final class Commands {
                         case "perks" -> Menus.perks(p);
                         case "assist" -> Menus.assistList(p);
                         case "roster" -> Menus.roster(p, 0);
-                        case "defences" -> Menus.defences(p);
+                        case "defences" -> Menus.arsenal(p);
                         case "spares" -> Menus.spares(p);
                         case "crate" -> Menus.mysteryCrate(p, p.blockPosition());
                         default -> Menus.main(p);

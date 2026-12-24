@@ -141,7 +141,7 @@ public class Events {
         }
         if (target instanceof Mob mob && mob.getPersistentData().getBoolean(Game.WAVE)) {
             amount = Specials.onHurt(mob, e.getSource(), amount);
-            if (e.getSource().getEntity() instanceof ServerPlayer attacker) {
+            if (!Melee.swiping && e.getSource().getEntity() instanceof ServerPlayer attacker) {
                 GunMods.onHit(attacker, mob, amount);
                 Wonders.onHit(attacker, mob, amount);
             }

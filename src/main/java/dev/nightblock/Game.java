@@ -291,7 +291,12 @@ public final class Game {
         Notices.Notice begin = Notices.card(Items.GRASS_BLOCK, ChatFormatting.GREEN, "Mine the block", "Build out and get ready: they come at night.  /nb menu: upgrades and your first weapon.",
                 "Mine the block, build out, and get ready. They come at night. Type /nb menu for upgrades and your starting weapon.");
         Notices.to(p, pr.runs < 3 ? begin : begin.logOnly());
-        if (NbConfig.settings.starterKnife) {
+        if (!NbConfig.settings.starterKnife) {
+            Notices.Notice swipe = Notices.card(new ItemStack(ModContent.NIGHT_KNIFE.get()), ChatFormatting.WHITE, "Swipe with V",
+                    Component.literal("Your knife is always on your belt."),
+                    Component.literal("V swipes with your knife, whatever is in your hand. Your starting gun's ammo fills up again every dawn."));
+            Notices.to(p, pr.runs < 3 ? swipe : swipe.logOnly());
+        } else {
             Notices.Notice knife = Notices.card(new ItemStack(p.getInventory().getItem(0).isEmpty() ? Items.IRON_SWORD : p.getInventory().getItem(0).getItem()), ChatFormatting.WHITE, "Your knife",
                     Component.literal("Tap to slash, hold for a heavy blow, hold use to block."),
                     Component.literal("Your knife: tap attack to slash, hold it for a heavy blow, hold use to block, attack while blocking to shove."
@@ -323,6 +328,15 @@ public final class Game {
             for (int i = 0; i < 4; i++) {
                 if (p.getItemBySlot(ARMOR_SLOTS[i]).isEmpty()) p.setItemSlot(ARMOR_SLOTS[i], new ItemStack(ARMOR[armor - 1][i]));
             }
+        }
+    }
+
+    /** Every dawn (0.98.0): the gun a player started with is full again, as nothing else sells ammo for it. */
+    private static void dawnAmmo(ServerPlayer p) {
+        String own = Profiles.get(p).loadout;
+        for (ItemStack st : p.getInventory().items) {
+            WeaponDef w = Weapons.of(st);
+            if (w != null && (w.id.equals(NbConfig.settings.starterWeapon) || w.id.equals(own))) Weapons.refill(st);
         }
     }
 
@@ -806,6 +820,7 @@ public final class Game {
         }
         removeMarkers(level, null);
         Islands.afterNight(level, gs);
+        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) dawnAmmo(p);
         Devour.dawn(level, gs);
         Balloons.afterNight(level, gs);
         if (s.skipToDawnOnClear) {
@@ -835,8 +850,8 @@ public final class Game {
                     Fonts.body("You survived " + nights + (nights == 1 ? " night" : " nights"), ChatFormatting.GRAY));
             sound(p, s.gameOverSound, 0.6F, 0.8F);
             if (pr.shards > 0) Notices.to(p, Notices.card(Items.NETHER_STAR, ChatFormatting.GOLD, pr.shards + (pr.shards == 1 ? " star" : " stars") + " to spend",
-                    Machines.relicStands(gs) ? "On Star Isle. They are yours forever." : "In /nb menu. They are yours forever.",
-                    "Last run: " + nights + (nights == 1 ? " night" : " nights") + " survived. You have " + pr.shards + " stars to spend" + (Machines.relicStands(gs) ? " on Star Isle." : " in /nb menu.")));
+                    "In /nb menu. They are yours forever.",
+                    "Last run: " + nights + (nights == 1 ? " night" : " nights") + " survived. You have " + pr.shards + " stars to spend in /nb menu, or on Star Isle once it has come."));
             Hints.afterRun(p, pr.runs);
         }
         // Everyone looks back over this run first (PostRun); it calls nextRun when they are ready.
@@ -1422,7 +1437,7 @@ public final class Game {
         CompoundTag data = target.getPersistentData();
         if (data.getBoolean(WAVE) && !data.getBoolean(BOSS) && a.server.overworld().getGameTime() < gs.instaUntil) return -1F;
         float m = (float) (1.0 + s.assistDamageDealtPerLevel * assist(a));
-        m *= (float) (1.0 + s.tierDamageBonus * Weapons.tier(a.getMainHandItem()));
+        if (!Melee.swiping) m *= (float) (1.0 + s.tierDamageBonus * Weapons.tier(a.getMainHandItem()));
         RunPlayer rp = gs.players.get(a.getUUID());
         if (rp != null && rp.perks.contains("deadeye")) m *= 1.25F;
         return m;

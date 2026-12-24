@@ -256,6 +256,8 @@ public final class NbConfig {
         public int cost = 10;
         public int minNight = 1;
         public String summon = "";
+        /** Which page of the arsenal it is on: helpers, traps, building or supplies. Empty: worked out from the item. */
+        public String category = "";
     }
 
     // ---------------------------------------------------------------- data classes
@@ -266,9 +268,19 @@ public final class NbConfig {
         /** Each new run starts on a fresh island this many blocks further along +X. */
         public int runSpacing = 2048;
         public boolean clearInventoryOnNewRun = true;
-        public String starterWeapon = "";
-        /** 0.53.0: everyone starts each run with the Night Knife; the pistol is bought (sidearmCost, /nb menu). */
-        public boolean starterKnife = true;
+        /** 0.98.0: everyone starts each run with this again (weapons.json id; empty: nothing), and its ammo is topped up every dawn. */
+        public String starterWeapon = "glock";
+        /** Off since 0.98.0: melee is a swipe on V, whatever is in hand. On: everyone also starts with the Night Knife item. */
+        public boolean starterKnife = false;
+        /** The swipe on V (0.98.0): damage in half-hearts, ticks between swipes, how many monsters, blocks, degrees. */
+        public double meleeDamage = 8.0;
+        public int meleeCooldown = 14;
+        public int meleeCleave = 2;
+        public double meleeReach = 3.2;
+        public double meleeArc = 90;
+        public double meleeKnockback = 0.35;
+        /** Nine loose emeralds in the pockets become an emerald block by themselves (0.98.0). */
+        public boolean emeraldsToBlocks = true;
         public String sidearm = "glock";
         public int sidearmCost = 5;
         // Melee (0.53.0, Melee / MeleeClient). Damage in half-hearts; times in ticks; arcs in degrees.
@@ -358,6 +370,8 @@ public final class NbConfig {
         public List<WonderDef> wonders = Defaults.wonders();
         /** The Mystery Box: wanders between islands; costs mysteryCrateCost a go. */
         public boolean mysteryBox = true;
+        /** The box first appears once this many nights have been survived (0.98.0). */
+        public int boxAfterNight = 5;
         /** Seconds the rolled weapon waits above the box for its roller; then the box keeps it. */
         public int boxTakeSeconds = 20;
         /** Chance the box moves somewhere else after each roll (it always may move at dusk if unused). */
@@ -378,6 +392,10 @@ public final class NbConfig {
         public LinkedHashMap<String, Integer> islandPicks = Defaults.islandPicks();
         /** The nights after which the run's pool islands arrive, first to last (then every second night). */
         public List<Integer> islandNights = Defaults.islandNights();
+        /** The run's first shop stands beside the home block from the start, with a Moon Amulet for sale (0.98.0); islandNights is for the rest. */
+        public boolean startShop = true;
+        /** Machines (perks, Amplifier, workshops) on one island at most; Star Isle's star stands do not count (0.98.0). */
+        public int machinesPerIsland = 1;
         /** Deal the gun boards and machines out afresh each run (cheap guns still come first). Off: as islands.json lists them. */
         public boolean shuffleIslands = true;
         /** Pool islands: how far the first one is from the home block, and how much further each next one is. */
@@ -1588,6 +1606,26 @@ public final class NbConfig {
                 }
                 write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
                 write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 26) {
+                // 0.98.0: the pistol is back and the knife is a swipe on V; Star Isle comes after night 5; a stone pickaxe
+                // in the block's first chest.
+                if (settings.starterWeapon == null || settings.starterWeapon.isEmpty()) settings.starterWeapon = "glock";
+                settings.starterKnife = false;
+                boolean changed = false;
+                for (IslandDef u : islands) {
+                    if (u == null || !"Star Isle".equalsIgnoreCase(u.name) || u.afterNight > 0) continue;
+                    u.afterNight = 5;
+                    changed = true;
+                }
+                if (changed) write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
+                Phase first = null;
+                for (Phase u : phases) if (u != null && (first == null || u.start < first.start)) first = u;
+                if (first != null && first.milestoneLoot != null && !first.milestoneLoot.isEmpty()
+                        && first.milestoneLoot.stream().noneMatch(l -> l != null && "minecraft:stone_pickaxe".equals(l.item))) {
+                    first.milestoneLoot.add(Defaults.loot("minecraft:stone_pickaxe", 1, 1, 1));
+                    write("phases.json", new TypeToken<List<Phase>>() {}.getType(), phases);
+                }
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);

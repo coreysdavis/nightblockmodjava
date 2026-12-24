@@ -51,10 +51,11 @@ public final class Menus {
                 Game.voteReady(pl);
             });
             WeaponDef side = Weapons.byId(NbConfig.settings.sidearm);
-            if (side != null && Weapons.available(side) && NbConfig.settings.sidearmCost > 0) {
+            // For someone who has lost every gun: the pistol is what a run starts with (0.98.0).
+            if (side != null && Weapons.available(side) && NbConfig.settings.sidearmCost > 0 && p.getInventory().items.stream().noneMatch(Weapons::isWeapon)) {
                 ItemStack icon = Weapons.create(side);
                 if (!icon.isEmpty()) page.set(18, Gui.decorate(icon, "Buy a " + side.name, "Cost: " + NbConfig.settings.sidearmCost + " emeralds",
-                        "Your knife is free; a pistol is cheap."), pl -> {
+                        "No gun left? Start again with this one."), pl -> {
                     if (!Game.pay(pl, NbConfig.settings.sidearmCost)) {
                         Game.tell(pl, "A " + side.name + " costs " + NbConfig.settings.sidearmCost + " emeralds.", net.minecraft.ChatFormatting.RED);
                         Gui.click(pl, false);
@@ -164,131 +165,9 @@ public final class Menus {
 
     // ---------------------------------------------------------------- arsenal bench (emeralds)
 
+    /** Its own screen since 0.98.0. */
     public static void arsenal(ServerPlayer player) {
-        Gui.open(player, "Arsenal Bench", 6, (page, p) -> {
-            Settings s = NbConfig.settings;
-            GameState gs = GameState.get(p.server);
-            page.set(4, Gui.icon(Items.EMERALD, Game.emeralds(p) + " emeralds",
-                    "Top row: the weapons you carry.", "Click one to upgrade, refill or sell it.", "Bottom rows: weapons for sale."), null);
-
-            // The weapons you carry, whatever is in your hand right now.
-            int slot = 9;
-            int refillAll = 0;
-            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
-                ItemStack st = p.getInventory().getItem(i);
-                WeaponDef def = Weapons.of(st);
-                if (def == null) continue;
-                if (def.reserveAmmo > 0) refillAll += s.ammoRefillCost * Math.max(1, def.tier);
-                if (slot >= 18) continue;
-                final int inv = i;
-                page.set(slot++, Gui.decorate(st.copy(), def.name, "Upgrade level " + Weapons.tier(st), "Click to upgrade, refill or sell."),
-                        pl -> weapon(pl, inv));
-            }
-            if (slot == 9) {
-                page.set(13, Gui.icon(Items.BARRIER, "No weapons", "You are not carrying a weapon."), null);
-            } else {
-                final int cost = refillAll;
-                page.set(22, Gui.icon(Items.GUNPOWDER, "Refill All Ammo", "Tops up every weapon you carry.", "Cost: " + cost + " emeralds"), pl -> {
-                    if (!Game.pay(pl, cost)) {
-                        Gui.click(pl, false);
-                        return;
-                    }
-                    for (ItemStack st : pl.getInventory().items) {
-                        if (Weapons.refill(st) && st.getTag().getBoolean(Weapons.TAG_FALLBACK)) {
-                            net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(pl, new ItemStack(Items.ARROW, 16));
-                        }
-                    }
-                    Gui.click(pl, true);
-                });
-            }
-
-            page.set(26, Gui.icon(Items.IRON_BARS, "Defences", "Sentry guns, guards, barricades and traps", "for when the horde gets too big to shoot."), Menus::defences);
-
-            slot = 36;
-            int night = gs.round + 1;
-            boolean sells = GunBoards.benchSellsGuns(gs);
-            if (!sells) page.set(40, Gui.icon(Items.PAINTING, "Guns are sold off the wall", "Look for the chalk boards on the sky islands.",
-                    "Right-click a board to buy its gun,", "and again later to refill its ammo."), null);
-            for (WeaponDef def : NbConfig.weapons) {
-                if (!sells || def.buyCost <= 0 || slot >= 54) continue;
-                ItemStack base = Weapons.create(def);
-                if (base.isEmpty()) continue;
-                boolean open = night >= def.buyMinNight;
-                ItemStack icon = Gui.decorate(base, "Buy " + def.name, open ? "Cost: " + def.buyCost + " emeralds" : "Available from night " + def.buyMinNight);
-                page.set(slot++, icon, pl -> {
-                    GameState g = GameState.get(pl.server);
-                    if (g.round + 1 < def.buyMinNight || !Game.pay(pl, def.buyCost)) {
-                        Gui.click(pl, false);
-                        return;
-                    }
-                    Weapons.give(pl, def);
-                    Gui.click(pl, true);
-                });
-            }
-        });
-    }
-
-    /** Upgrade / refill / sell for one carried weapon, picked by inventory slot. */
-    private static void weapon(ServerPlayer player, int inv) {
-        Gui.open(player, "Arsenal Bench", 3, (page, p) -> {
-            Settings s = NbConfig.settings;
-            page.set(22, Gui.icon(Items.ARROW, "Back"), Menus::arsenal);
-            ItemStack held = p.getInventory().getItem(inv);
-            WeaponDef def = Weapons.of(held);
-            if (def == null) {
-                page.set(13, Gui.icon(Items.BARRIER, "That weapon is gone"), null);
-                return;
-            }
-            int tier = Weapons.tier(held);
-            page.set(4, Gui.decorate(held.copy(), def.name, "Upgrade level " + tier, Game.emeralds(p) + " emeralds"), null);
-
-            if (!Machines.benchUpgrades(GameState.get(p.server))) {
-                page.set(11, Gui.icon(Items.ANVIL, "Upgrades", "Upgrades are done at the Amplifier,", Machines.whereIs("amplifier")), null);
-            } else if (tier >= s.weaponTierCosts.length) {
-                page.set(11, Gui.icon(Items.ANVIL, "Upgrade " + def.name, "Fully upgraded."), null);
-            } else {
-                page.set(11, Gui.icon(Items.ANVIL, "Upgrade " + def.name, "Level " + tier + " -> " + (tier + 1),
-                        "+" + (int) Math.round(s.tierDamageBonus * 100) + "% damage per level", "Also refills its ammo.",
-                        "Cost: " + s.weaponTierCosts[tier] + " emeralds"), pl -> {
-                    if (!upgrade(pl, inv)) Gui.click(pl, false);
-                });
-            }
-
-            int refill = s.ammoRefillCost * Math.max(1, def.tier);
-            page.set(13, Gui.icon(Items.GUNPOWDER, "Refill " + def.name, "Tops the reserve back up.", "Cost: " + refill + " emeralds"), pl -> {
-                ItemStack st = pl.getInventory().getItem(inv);
-                WeaponDef d = Weapons.of(st);
-                if (d == null || !Game.pay(pl, s.ammoRefillCost * Math.max(1, d.tier))) {
-                    Gui.click(pl, false);
-                    return;
-                }
-                Weapons.refill(st);
-                if (st.getTag().getBoolean(Weapons.TAG_FALLBACK)) {
-                    net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(pl, new ItemStack(Items.ARROW, 16));
-                }
-                Gui.click(pl, true);
-            });
-
-            int carried = 0;
-            for (ItemStack st : p.getInventory().items) if (Weapons.isWeapon(st)) carried++;
-            int back = NbConfig.settings.weaponSellPerTier * Math.max(1, def.tier);
-            if (carried <= 1) {
-                page.set(15, Gui.icon(Items.BARRIER, "Sell " + def.name, "This is your only weapon."), null);
-            } else {
-                page.set(15, Gui.icon(Items.EMERALD, "Sell " + def.name, "Pays back " + back + " emeralds.", "You lose the weapon."), pl -> {
-                    ItemStack st = pl.getInventory().getItem(inv);
-                    WeaponDef d = Weapons.of(st);
-                    if (d == null) {
-                        Gui.click(pl, false);
-                        return;
-                    }
-                    st.shrink(1);
-                    net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(pl, new ItemStack(Items.EMERALD, NbConfig.settings.weaponSellPerTier * Math.max(1, d.tier)));
-                    Gui.click(pl, true);
-                    arsenal(pl);
-                });
-            }
-        });
+        Arsenal.open(player);
     }
 
     // ---------------------------------------------------------------- monster roster (host only)
@@ -387,7 +266,7 @@ public final class Menus {
 
     // ---------------------------------------------------------------- defences
 
-    private static ItemStack shopIcon(NbConfig.ShopEntry e) {
+    static ItemStack shopIcon(NbConfig.ShopEntry e) {
         ResourceLocation item = ResourceLocation.tryParse(e.summon == null || e.summon.isEmpty() ? e.item : e.icon);
         if (e.summon != null && !e.summon.isEmpty()) {
             ResourceLocation ent = ResourceLocation.tryParse(e.summon);
@@ -402,24 +281,6 @@ public final class Menus {
             } catch (Exception ignored) { }
         }
         return st;
-    }
-
-    public static void defences(ServerPlayer player) {
-        Gui.open(player, "Defences", 4, (page, p) -> {
-            GameState gs = GameState.get(p.server);
-            int night = gs.round + 1;
-            page.set(4, Gui.icon(Items.EMERALD, Game.emeralds(p) + " emeralds", "Things that fight, block or slow the horde for you."), null);
-            int slot = 9;
-            for (NbConfig.ShopEntry e : NbConfig.shop) {
-                if (e == null || slot >= 27) continue;
-                ItemStack stock = shopIcon(e);
-                if (stock.isEmpty()) continue;
-                boolean open = night >= e.minNight;
-                ItemStack icon = Gui.decorate(stock.copy(), e.name, e.desc, open ? "Cost: " + e.cost + " emeralds" : "Available from night " + e.minNight);
-                page.set(slot++, icon, pl -> buy(pl, e));
-            }
-            page.set(31, Gui.icon(Items.ARROW, "Back"), Menus::arsenal);
-        });
     }
 
     /** Spare workbenches (0.45.1): any the block has given this run, so one lost - or a big crowd - is no end of it. */
@@ -477,7 +338,7 @@ public final class Menus {
     }
 
     /** One purchase from the Defences page or an island stall: an item, or a helper that appears next to you. */
-    private static void buy(ServerPlayer pl, NbConfig.ShopEntry e) {
+    static void buy(ServerPlayer pl, NbConfig.ShopEntry e) {
         GameState g = GameState.get(pl.server);
         boolean helper = e.summon != null && !e.summon.isEmpty();
         ServerLevel level = pl.serverLevel();

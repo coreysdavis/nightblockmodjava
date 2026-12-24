@@ -31,7 +31,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Melee (0.53.0). Everybody starts a run with the Night Knife. Tap attack for a quick light slash; hold it to wind up a
+ * Melee. Since 0.98.0 everyone has a swipe on V, with a gun or anything else in hand ("quick" here; the "melee" lines in
+ * settings.json). The Night Knife as an item (0.53.0) is only handed out with "starterKnife" on. With it in hand: tap attack for a quick light slash; hold it to wind up a
  * heavy blow that cleaves through several monsters - the longer the hold, the harder it lands. Hold use to block: hits
  * from in front cost stamina instead of health, and when the stamina runs out the guard breaks. Attack while blocking
  * to shove everything in front back. Every hit freezes the monster for an instant, so it lands. All numbers: the
@@ -155,21 +156,14 @@ public final class Melee {
         swing(p, heavy, charge, false);
     }
 
-    /** Whether the player carries a Night Knife anywhere: the quick slash on V (0.58.0) needs one. */
-    static boolean carries(Player p) {
-        if (holding(p)) return true;
-        for (net.minecraft.world.item.ItemStack st : p.getInventory().items) if (st.getItem() instanceof Knife) return true;
-        return p.getOffhandItem().getItem() instanceof Knife;
-    }
-
-    /** quick: the light slash on V with whatever is in hand (not a gun), the knife drawn from the belt. */
+    /** quick: the swipe on V with whatever is in hand, guns too, the knife drawn from the belt (0.98.0: it is always there). */
     static void swing(ServerPlayer p, boolean heavy, float charge, boolean quick) {
         NbConfig.Settings s = NbConfig.settings;
-        if (quick ? heavy || !carries(p) : !holding(p)) return;
-        if (p.isSpectator() || blocking(p)) return;
+        if (quick ? heavy : !holding(p)) return;
+        if (p.isSpectator() || !p.isAlive() || blocking(p)) return;
         long gt = p.level().getGameTime();
         long last = SWUNG_AT.getOrDefault(p.getUUID(), -1000L);
-        if (gt - last < Math.max(1, (heavy ? s.heavyHoldTicks : s.knifeLightCooldown) - 2)) return;
+        if (gt - last < Math.max(1, (heavy ? s.heavyHoldTicks : quick ? s.meleeCooldown : s.knifeLightCooldown) - 2)) return;
         SWUNG_AT.put(p.getUUID(), gt);
         if (heavy) Net.sendMeleeAnim(p, MeleeAnims.HEAVY);
         else {
@@ -179,13 +173,13 @@ public final class Melee {
             Net.sendMeleeAnim(p, left ? MeleeAnims.LIGHT_LEFT : MeleeAnims.LIGHT_RIGHT);
         }
         charge = Math.max(0F, Math.min(1F, charge));
-        double damage = heavy ? s.knifeHeavyDamageMin + (s.knifeHeavyDamage - s.knifeHeavyDamageMin) * charge : s.knifeLightDamage;
-        int cleave = heavy ? s.knifeHeavyCleave : s.knifeLightCleave;
-        double arc = heavy ? s.knifeHeavyArc : s.knifeLightArc;
+        double damage = heavy ? s.knifeHeavyDamageMin + (s.knifeHeavyDamage - s.knifeHeavyDamageMin) * charge : quick ? s.meleeDamage : s.knifeLightDamage;
+        int cleave = heavy ? s.knifeHeavyCleave : quick ? s.meleeCleave : s.knifeLightCleave;
+        double arc = heavy ? s.knifeHeavyArc : quick ? s.meleeArc : s.knifeLightArc;
         ServerLevel level = p.serverLevel();
         level.playSound(null, p.getX(), p.getY(), p.getZ(), heavy ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.PLAYER_ATTACK_NODAMAGE,
                 SoundSource.PLAYERS, heavy ? 0.9F : 0.6F, heavy ? 0.8F + 0.2F * charge : 1.3F + p.getRandom().nextFloat() * 0.2F);
-        List<LivingEntity> targets = inFront(p, s.knifeReach, arc);
+        List<LivingEntity> targets = inFront(p, quick ? s.meleeReach : s.knifeReach, arc);
         int hits = 0;
         double dmg = damage;
         Vec3 look = p.getLookAngle();
@@ -193,9 +187,16 @@ public final class Melee {
             if (hits >= Math.max(1, cleave)) break;
             DamageSource src = p.damageSources().playerAttack(p);
             t.invulnerableTime = 0;
-            if (!t.hurt(src, (float) dmg)) continue;
+            swiping = quick;
+            boolean landed;
+            try {
+                landed = t.hurt(src, (float) dmg);
+            } finally {
+                swiping = false;
+            }
+            if (!landed) continue;
             hits++;
-            double kb = heavy ? s.knifeHeavyKnockback * (0.5 + 0.5 * charge) : s.knifeLightKnockback;
+            double kb = heavy ? s.knifeHeavyKnockback * (0.5 + 0.5 * charge) : quick ? s.meleeKnockback : s.knifeLightKnockback;
             if (kb > 0) t.knockback(kb, -look.x, -look.z);
             freeze(t, heavy ? s.hitstopHeavyTicks : s.hitstopLightTicks);
             level.sendParticles(heavy ? ParticleTypes.SWEEP_ATTACK : ParticleTypes.CRIT, t.getX(), t.getY() + t.getBbHeight() * 0.6, t.getZ(),
@@ -208,6 +209,9 @@ public final class Melee {
             Net.sendHitStop(p, heavy ? s.hitstopHeavyTicks : s.hitstopLightTicks, heavy ? 1.0F + 0.3F * hits : 0.5F);
         }
     }
+
+    /** A swipe is landing: it is the knife's blow, so the gun in hand adds neither its level nor what it does to those it hits. */
+    static boolean swiping;
 
     /** Which way the next light slash goes on the body, so the slashes alternate for everyone watching. */
     private static final java.util.Set<UUID> LEFT = new java.util.HashSet<>();
@@ -306,6 +310,7 @@ public final class Melee {
     }
 
     static void forget(UUID id) {
+        Arsenal.forget(id);
         STAMINA.remove(id);
         SPENT_AT.remove(id);
         SHOWN.remove(id);

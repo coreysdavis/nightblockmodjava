@@ -69,17 +69,17 @@ final class Hints {
     static Book defaults() {
         Book b = new Book();
         b.hints.add(new Hint("ready", 3, "Don't want to wait for dark? Use a bed or type /nb ready. Night falls when everyone has."));
-        b.hints.add(new Hint("amulet", 3, "Don't want to wait for dark? A Moon Amulet brings the night at once. Some peddlers sell them."));
+        b.hints.add(new Hint("amulet", 3, "Don't want to wait for dark? A Moon Amulet brings the night at once. The shop beside the block sells them."));
         b.hints.add(new Hint("night", 1, "The night ends when every monster is dead. Then the sun comes straight up."));
         b.hints.add(new Hint("trade", 2, "Right-click the shopkeeper to see what they sell."));
         b.hints.add(new Hint("gunboard", 2, "Right-click a gun board to buy the gun on it with emeralds."));
-        b.hints.add(new Hint("stars", 2, "You have stars. They are yours forever: spend them at the star stands on Star Isle."));
+        b.hints.add(new Hint("stars", 2, "You have stars. They are yours forever: spend them in /nb menu, or at the star stands on Star Isle once it has come."));
         b.hints.add(new Hint("props", 2, "Things standing about can be broken. Some hide loot, and now and then something else."));
         b.tips.addAll(List.of(
                 "A friend can pick you up: they stand at your marker and hold E.",
-                "Don't want to wait for dark? A Moon Amulet brings the night at once. Some peddlers sell them.",
+                "Don't want to wait for dark? A Moon Amulet brings the night at once. The shop beside the block sells them.",
                 "The night ends when every monster is dead, not when the sun comes up.",
-                "Stars are yours forever. Spend them at the star stands on Star Isle.",
+                "Stars are yours forever. Spend them in /nb menu, or on Star Isle once it has come.",
                 "Shopkeepers sell things you cannot get anywhere else. Right-click them.",
                 "Islands do not come to you. Build a bridge out with blocks from the block.",
                 "Every fifth night brings a boss.",
@@ -100,6 +100,25 @@ final class Hints {
         if (b.hints == null) b.hints = new ArrayList<>();
         if (b.tips == null) b.tips = new ArrayList<>();
         boolean added = false;
+        // 0.98.0: Star Isle comes later now. Lines nobody has reworded are brought up to date.
+        for (Hint h : b.hints) if (h != null && "You have stars. They are yours forever: spend them at the star stands on Star Isle.".equals(h.text)) {
+            for (Hint d : def.hints) if (d.id.equals(h.id)) h.text = d.text;
+            added = true;
+        }
+        String amulet = "Don't want to wait for dark? A Moon Amulet brings the night at once. Some peddlers sell them.";
+        for (Hint h : b.hints) if (h != null && amulet.equals(h.text)) {
+            for (Hint d : def.hints) if (d.id.equals(h.id)) h.text = d.text;
+            added = true;
+        }
+        if (b.tips.contains(amulet)) {
+            b.tips.set(b.tips.indexOf(amulet), "Don't want to wait for dark? A Moon Amulet brings the night at once. The shop beside the block sells them.");
+            added = true;
+        }
+        int old = b.tips.indexOf("Stars are yours forever. Spend them at the star stands on Star Isle.");
+        if (old >= 0) {
+            b.tips.set(old, "Stars are yours forever. Spend them in /nb menu, or on Star Isle once it has come.");
+            added = true;
+        }
         for (Hint d : def.hints) {
             boolean have = false;
             for (Hint h : b.hints) if (h != null && d.id.equals(h.id)) have = true;

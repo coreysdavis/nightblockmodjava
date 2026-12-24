@@ -141,7 +141,8 @@ final class Islands {
 
     /** The night after which the plan's i-th island comes: on the grid the first road comes first, so a night later. */
     static int night(GameState gs, IslandPlan plan, int i) {
-        return plan.night(i) + (gs.grid ? Math.max(0, NbConfig.settings.gridRoomDelay) : 0);
+        int n = plan.night(i);
+        return n <= 0 ? 0 : n + (gs.grid ? Math.max(0, NbConfig.settings.gridRoomDelay) : 0);
     }
 
     /** For /nb island: brings in the next island now, whatever the night. */
@@ -264,8 +265,8 @@ final class Islands {
         IslandPlan plan = IslandPlan.current();
         for (int i = 0; plan != null && i < plan.order.size(); i++) {
             for (String m : plan.machines(plan.order.get(i))) {
-                if (m != null && m.endsWith(machine)) return "on " + plan.order.get(i).name + ", which arrives after night "
-                        + (plan.night(i) + ("grid".equalsIgnoreCase(NbConfig.settings.islandLayout) ? Math.max(0, NbConfig.settings.gridRoomDelay) : 0)) + ".";
+                if (m != null && m.endsWith(machine)) return "on " + plan.order.get(i).name + (plan.night(i) <= 0 ? "." : ", which arrives after night "
+                        + (plan.night(i) + ("grid".equalsIgnoreCase(NbConfig.settings.islandLayout) ? Math.max(0, NbConfig.settings.gridRoomDelay) : 0)) + ".");
             }
         }
         return "a machine on one of the sky islands.";
@@ -597,13 +598,22 @@ final class Islands {
         GameState gs = GameState.get(p.server);
         for (GameState.Island i : gs.islands) {
             if (!i.stall.equals(pos)) continue;
-            IslandDef d = def(i.name);
+            IslandDef d = selling(p, i.name);
             if (d != null) {
                 Menus.islandShop(p, d);
                 return;
             }
         }
         Game.tell(p, "Nobody is minding this stall.", ChatFormatting.GRAY);
+    }
+
+    /** An island with what its shop sells in this run, whether the stall or its keeper is asked. */
+    static IslandDef selling(ServerPlayer p, String name) {
+        IslandDef d = def(name);
+        if (d == null || !IslandPlan.pooled(d)) return d;
+        d = NbConfig.copy(d);
+        d.shop = plan(p.server.overworld(), GameState.get(p.server)).counter(d);
+        return d;
     }
 
     // ------------------------------------------------------------------ nests

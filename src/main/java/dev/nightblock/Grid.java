@@ -245,12 +245,18 @@ final class Grid {
         Machines.catchUp(level, gs);
         home(gs);
         boolean came = false;
-        // Designs without a pool: night-0 ones (Star Isle) stand beside the home block from the start, the others
+        // Designs without a pool: night-0 ones stand beside the home block from the start, the others
         // come one a night, in list order.
         for (IslandDef d : NbConfig.islands) {
             if (d != null && d.name != null && !IslandPlan.pooled(d) && d.afterNight <= 0 && !Islands.has(gs, d.name)) room(level, gs, "", d, -1, true);
         }
-        if (gs.round <= 0) return;
+        if (gs.round <= 0) {
+            // The shop the run starts with, beside the home block (0.98.0).
+            IslandPlan first = Islands.plan(level, gs);
+            if (NbConfig.settings.startShop && !first.order.isEmpty() && !Islands.has(gs, first.order.get(0).name))
+                room(level, gs, "", first.dressed(first.order.get(0)), 0, true);
+            return;
+        }
         for (IslandDef d : NbConfig.islands) {
             if (d == null || d.name == null || IslandPlan.pooled(d) || d.afterNight <= 0 || d.afterNight > gs.round || Islands.has(gs, d.name)) continue;
             came |= room(level, gs, "", d, -1, false);
