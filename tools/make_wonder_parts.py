@@ -163,5 +163,21 @@ def candle(i):
     return -5.45 + i * 1.12, 5.42 - (i * 5 % 7) * 0.075
 
 
+def spots():
+    """The halo of a flame (black at the rim: it is added to what is behind it) and a puff of smoke, both tinted in game."""
+    n, folder = 64, os.path.join(OUT, "textures", "misc")
+    os.makedirs(folder, exist_ok=True)
+    glow, smoke = Image.new("RGBA", (n, n)), Image.new("RGBA", (n, n))
+    for y in range(n):
+        for x in range(n):
+            d = min(1, ((x - n / 2 + 0.5) ** 2 + (y - n / 2 + 0.5) ** 2) ** 0.5 / (n / 2 - 1))
+            g = round(255 * (0.65 * (1 - d) ** 2.4 + 0.35 * max(0, 1 - d * 3)))
+            glow.putpixel((x, y), (g, g, g, 255))
+            smoke.putpixel((x, y), (255, 255, 255, round(255 * (1 - d) ** 1.5)))
+    glow.save(os.path.join(folder, "wonder_glow.png"))
+    smoke.save(os.path.join(folder, "wonder_smoke.png"))
+
+
 if __name__ == "__main__":
+    spots()
     last_rites()
