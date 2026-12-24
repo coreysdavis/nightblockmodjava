@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.96.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.97.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.96.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.97.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.96.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.97.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.96.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.97.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -277,6 +277,8 @@ Each player can turn it down or off on their own computer with `groundMist` in s
   See [the map](#the-map-roads-rooms-and-gates).
 - **A map that fills itself in** (0.92.0) - press M: every piece of the run in its zone's colour, what is on it, what
   nobody has been to yet, where everybody is, and what the Coil will swallow next. See [the map screen](#the-map-screen-0920).
+- **The test map** (0.97.0, for ops) - every island, destination, structure, road piece, prop and machine side by side on a
+  grid, to fly round and inspect; a sign opens an island or a destination in its workshop.
 - **A quiet chat** (0.93.0) - news comes on small picture cards, danger stands at the top of the screen until it is over, and
   the chat box is left to people. See [a quiet chat](#a-quiet-chat-0930).
 - **Structures, keys, new zones** - after night 5 the Tollkeep drifts in. Find the vault under its tower, beat the
@@ -530,6 +532,34 @@ are something else), in a different order, with different guns and machines on t
 night 1); the first one always sells guns. Each has its
 own outline (rugged, long, crescent, two lobes, terraces), its own ground and its own decoration, and the outline is
 different every time. Star Isle is always there from the start.
+
+### The test map: everything on a grid (0.97.0)
+
+![The test map](docs/test-map.png)
+
+`/nb testmap` (op) takes you, in creative and flying, to a place 8000 blocks north of where the world began, where
+everything the game can put in the sky stands side by side with its name in front of it. A band for each zone, the Old
+Road's first (southernmost): its props, its islands, its roads (straight, bend, fork, crossroads, stairs, gate), its
+structures and their grounds, its destinations with each burnt or ruined alternate next to the standing one. Behind the
+zones: furniture, machines, gun boards, the barricade with 6, 3 and 0 planks, and the building blocks.
+
+| Command | What it does |
+|---|---|
+| `/nb testmap` | goes there. The first time builds it all (some 250 pieces, a few seconds); after that only what is new or has changed |
+| `/nb testmap go <name>` | in front of one piece. Tab completes the names |
+| `/nb testmap open [name]` | opens an island or a destination (or an alternate) in its workshop: that name, or the nearest. Right-clicking the sign in front of it does the same. `/nb island leave` or `/nb destination leave` comes back to the map, and what you saved is rebuilt there |
+| `/nb testmap rebuild [name]` | builds one piece again, or all of them |
+| `/nb testmap leave` | back where you came from (after a restart: to the block) |
+| `/nb testmap clear` | takes the whole map away |
+
+- Only islands and destinations can be edited: structures, roads and props are made by the mod's code, so they are there to
+  look at. **What you change on the map itself is not kept**; only a workshop saves.
+- Nothing on it is part of the run: no machine, shop or vault there counts, and the run's map does not show it. But the run
+  goes on while you are away, nights included.
+- A destination's shop, machine or gun wall is rolled each time one arrives, so none stands here. Its workshop labels where
+  they go.
+- Islands are shown as one run would grow them; each run grows them a little differently, until they are saved.
+- It needs a Nightblock void world.
 
 ### The island workshop: build an island by hand
 
@@ -1474,6 +1504,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb debug zone` | op | something arrives in every open zone behind a gate |
 | `/nb debug bonus` | op | what a quiet night may bring a finished zone: a spare island or a second structure |
 | `/nb islands` | op | list this run's islands, their nights, guns and machines |
+| `/nb testmap [go\|open\|rebuild\|leave\|clear]` | op | the test map: everything on a grid, to look at or open in a workshop |
 | `/nb island edit\|new\|save\|import\|revert\|leave` | op | the island workshop: build islands by hand (see Sky islands) |
 | `/nb balloon` | op | send a supply balloon now |
 | `/nb box` | op | move the Mystery Box now, if nobody used it today (the dusk rule); says where it is |

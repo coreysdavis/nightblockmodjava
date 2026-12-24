@@ -313,7 +313,7 @@ final class Commands {
                 })));
     }
 
-    /** /nb testmap <what> [name] (0.96.0). It answers with cards, not in the chat. */
+    /** /nb testmap <what> [name] (0.97.0). It answers with cards, not in the chat. */
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> testmap(String what, boolean opens, boolean needsName, java.util.function.BiConsumer<ServerPlayer, String> run) {
         var b = literal(what).then(argument("name", StringArgumentType.greedyString())
                 .suggests((c, s) -> net.minecraft.commands.SharedSuggestionProvider.suggest(TestMap.names(c.getSource().getServer().overworld(), opens), s))
