@@ -29,6 +29,14 @@ final class CoilHead {
     private static boolean tried, ok;
     private static byte[] part, colour;
     private static float[] pos;
+    /** Each corner's own colour (0.96.0), in the head's true colours: painted in Blender, else shaded here (see shade). */
+    private static float[] alb;
+
+    /** The head's true colours, up close: a dark head, pale lips and teeth, a red mouth. Where it is drawn in other light
+     * (far off in the haze), each corner's colour is scaled by that palette's colour over this one. */
+    static final float[][] TRUE = {
+            {0.27F, 0.20F, 0.18F}, {0.34F, 0.26F, 0.23F}, {0.95F, 0.93F, 0.88F}, {0.90F, 0.88F, 0.80F},
+            {0.36F, 0.06F, 0.07F}, {0.96F, 0.95F, 0.90F}, {0.02F, 0.015F, 0.015F}, {0.31F, 0.24F, 0.21F}};
     /** Where the jaw hinges, in model space. */
     static final Vector3f HINGE = new Vector3f();
     /** The two eyes (pupil centres), model space. */
@@ -48,7 +56,8 @@ final class CoilHead {
             DataInputStream in = new DataInputStream(new BufferedInputStream(raw));
             byte[] magic = new byte[4];
             in.readFully(magic);
-            if (magic[0] != 'N' || magic[1] != 'B' || magic[2] != 'C' || magic[3] != '1') throw new IllegalStateException("not a Coil head");
+            if (magic[0] != 'N' || magic[1] != 'B' || magic[2] != 'C' || (magic[3] != '1' && magic[3] != '2')) throw new IllegalStateException("not a Coil head");
+            boolean v2 = magic[3] == '2';
             HINGE.set(in.readFloat(), in.readFloat(), in.readFloat());
             int ne = in.readInt();
             eyes = new float[ne][];
@@ -60,11 +69,26 @@ final class CoilHead {
             part = new byte[n];
             colour = new byte[n];
             pos = new float[n * 9];
+            short[] raw9 = new short[n * 9];
+            float[] painted = new float[n * 9];
+            boolean[] isPainted = new boolean[n * 3];
             for (int i = 0; i < n; i++) {
                 part[i] = in.readByte();
                 colour[i] = in.readByte();
-                for (int k = 0; k < 9; k++) pos[i * 9 + k] = in.readShort() / 8192.0F;
+                if (colour[i] < 0 || colour[i] >= COLOURS) colour[i] = BODY;
+                int flags = v2 ? in.readUnsignedByte() : 0;
+                for (int k = 0; k < 9; k++) {
+                    raw9[i * 9 + k] = in.readShort();
+                    pos[i * 9 + k] = raw9[i * 9 + k] / 8192.0F;
+                }
+                for (int k = 0; k < 3; k++) {
+                    if ((flags & (1 << k)) == 0) continue;
+                    isPainted[i * 3 + k] = true;
+                    for (int j = 0; j < 3; j++) painted[i * 9 + k * 3 + j] = in.readUnsignedByte() / 255.0F;   // as painted: the head is drawn with no colour conversion
+                }
             }
+            alb = CoilShade.bake(part, colour, pos, raw9, HINGE, TRUE);
+            for (int c = 0; c < n * 3; c++) if (isPainted[c]) System.arraycopy(painted, c * 3, alb, c * 3, 3);
             ok = true;
         } catch (Exception e) {
             LogUtils.getLogger().warn("Nightblock: could not read the Coil's head: {}", e.toString());
@@ -125,12 +149,18 @@ final class CoilHead {
             }
             int c = colour[i];
             if (c == LIP || c == TOOTH || c == EYE_RING) lit = 0.55F + 0.45F * lit;      // the pale parts stay pale
-            float[] col = palette[c];
-            float r = haze[0] + (col[0] * lit - haze[0]) * a, g = haze[1] + (col[1] * lit - haze[1]) * a, b = haze[2] + (col[2] * lit - haze[2]) * a;
-            bb.vertex(pose, p0.x, p0.y, p0.z).color(r, g, b, rise(p0.y, none, full)).endVertex();
-            bb.vertex(pose, p1.x, p1.y, p1.z).color(r, g, b, rise(p1.y, none, full)).endVertex();
-            bb.vertex(pose, p2.x, p2.y, p2.z).color(r, g, b, rise(p2.y, none, full)).endVertex();
+            float[] col = palette[c], tru = TRUE[c];
+            // This light's take on the colour class, as a scale on each corner's own colour.
+            float sr = col[0] / Math.max(tru[0], 0.01F) * lit, sg = col[1] / Math.max(tru[1], 0.01F) * lit, sb = col[2] / Math.max(tru[2], 0.01F) * lit;
+            corner(bb, pose, p0, i * 9, sr, sg, sb, haze, a, rise(p0.y, none, full));
+            corner(bb, pose, p1, i * 9 + 3, sr, sg, sb, haze, a, rise(p1.y, none, full));
+            corner(bb, pose, p2, i * 9 + 6, sr, sg, sb, haze, a, rise(p2.y, none, full));
         }
+    }
+
+    private static void corner(BufferBuilder bb, Matrix4f pose, Vector3f p, int o, float sr, float sg, float sb, float[] haze, float a, float alpha) {
+        float r = Math.min(1, alb[o] * sr), g = Math.min(1, alb[o + 1] * sg), b = Math.min(1, alb[o + 2] * sb);
+        bb.vertex(pose, p.x, p.y, p.z).color(haze[0] + (r - haze[0]) * a, haze[1] + (g - haze[1]) * a, haze[2] + (b - haze[2]) * a, alpha).endVertex();
     }
 
     private static float rise(float y, float none, float full) {
