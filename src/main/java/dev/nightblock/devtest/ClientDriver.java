@@ -1,5 +1,6 @@
 package dev.nightblock.devtest;
 
+import java.util.List;
 import dev.nightblock.ClientHooks;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -147,6 +148,15 @@ public final class ClientDriver {
                     }
                 }
             }
+            // What stands in the chat box, newest first.
+            case "chat" -> {
+                java.lang.reflect.Field f = net.minecraft.client.gui.components.ChatComponent.class.getDeclaredField("allMessages");
+                f.setAccessible(true);
+                List<?> l = (List<?>) f.get(mc.gui.getChat());
+                log("  chat holds " + l.size());
+                for (Object o : l) log("  chat: " + ((net.minecraft.client.GuiMessage) o).content().getString());
+            }
+            case "clearchat" -> mc.gui.getChat().clearMessages(true);
             case "widgets" -> {
                 if (mc.screen == null) return;
                 for (GuiEventListener c : mc.screen.children()) {

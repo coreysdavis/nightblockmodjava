@@ -76,7 +76,7 @@ public final class Balloons {
         b.setTargetY((float) hover);
         b.offers.addAll(offers);
         level.addFreshEntity(b);
-        Game.broadcast(level, "A supply balloon is floating down beside the block! Right-click its crate to see what it brought.", ChatFormatting.LIGHT_PURPLE);
+        Notices.all(level, Notices.card(net.minecraft.world.item.Items.CHEST, ChatFormatting.LIGHT_PURPLE, "A supply balloon!", "It lands beside the block. Right-click its crate.", ""));
         for (ServerPlayer p : level.players()) p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.MASTER, 0.8F, 1.2F);
         return true;
     }

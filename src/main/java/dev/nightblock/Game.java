@@ -286,12 +286,17 @@ public final class Game {
         p.removeAllEffects();
         giveKit(p, pr);
         gs.setDirty();
-        tell(p, "Mine the block, build out, and get ready. They come at night.", ChatFormatting.GRAY);
-        tell(p, "Type /nb menu for upgrades and your starting weapon.", ChatFormatting.DARK_GRAY);
-        if (NbConfig.settings.starterKnife)
-            tell(p, "Your knife: tap attack to slash, hold it for a heavy blow, hold use to block, attack while blocking to shove."
-                    + (Weapons.byId(NbConfig.settings.sidearm) != null ? " A pistol is " + NbConfig.settings.sidearmCost + " emeralds in /nb menu." : ""),
-                    ChatFormatting.DARK_GRAY);
+        // The first runs only: after that they know (the list on the map has it all the same).
+        Notices.Notice begin = Notices.card(Items.GRASS_BLOCK, ChatFormatting.GREEN, "Mine the block", "Build out and get ready: they come at night.  /nb menu: upgrades and your first weapon.",
+                "Mine the block, build out, and get ready. They come at night. Type /nb menu for upgrades and your starting weapon.");
+        Notices.to(p, pr.runs < 3 ? begin : begin.logOnly());
+        if (NbConfig.settings.starterKnife) {
+            Notices.Notice knife = Notices.card(new ItemStack(p.getInventory().getItem(0).isEmpty() ? Items.IRON_SWORD : p.getInventory().getItem(0).getItem()), ChatFormatting.WHITE, "Your knife",
+                    Component.literal("Tap to slash, hold for a heavy blow, hold use to block."),
+                    Component.literal("Your knife: tap attack to slash, hold it for a heavy blow, hold use to block, attack while blocking to shove."
+                            + (Weapons.byId(NbConfig.settings.sidearm) != null ? " A pistol is " + NbConfig.settings.sidearmCost + " emeralds in /nb menu." : "")));
+            Notices.to(p, pr.runs < 3 ? knife : knife.logOnly());
+        }
     }
 
     private static final Item[][] ARMOR = {
@@ -544,7 +549,7 @@ public final class Game {
                 RunPlayer hr = gs.players.get(helper.getUUID());
                 if (hr != null) hr.revives++;
                 revive(d, gs, true);
-                broadcast(level, d.getGameProfile().getName() + " is back up!", ChatFormatting.GREEN);
+                Notices.all(level, Notices.about(d, ChatFormatting.GREEN, d.getGameProfile().getName() + " is back up!", "", ""));
             }
         }
         // Tell each client when it starts or stops standing at a downed teammate, so it knows when E means "revive".
@@ -610,7 +615,8 @@ public final class Game {
         p.getPersistentData().putBoolean(DOWNED, true);
         p.setGameMode(GameType.SPECTATOR);
         spawnMarker(level, rp.downPos, p);
-        broadcast(level, p.getGameProfile().getName() + " is down! Stand at their marker and hold E to revive them.", ChatFormatting.RED);
+        // Friends see it under the night bar for as long as it lasts (NoticeHud.dangers); the list on the map keeps it.
+        Notices.all(level, Notices.about(p, ChatFormatting.RED, p.getGameProfile().getName() + " is down!", "Stand at their marker and hold E.", "").logOnly());
         gs.setDirty();
     }
 
@@ -827,8 +833,9 @@ public final class Game {
             title(p, Fonts.title("Game Over", ChatFormatting.DARK_RED),
                     Fonts.body("You survived " + nights + (nights == 1 ? " night" : " nights"), ChatFormatting.GRAY));
             sound(p, s.gameOverSound, 0.6F, 0.8F);
-            tell(p, "Run over: " + nights + " nights survived. You have " + pr.shards + " stars to spend"
-                    + (Machines.relicStands(gs) ? " on Star Isle." : " in /nb menu.") + " A new island awaits.", ChatFormatting.GOLD);
+            if (pr.shards > 0) Notices.to(p, Notices.card(Items.NETHER_STAR, ChatFormatting.GOLD, pr.shards + (pr.shards == 1 ? " star" : " stars") + " to spend",
+                    Machines.relicStands(gs) ? "On Star Isle. They are yours forever." : "In /nb menu. They are yours forever.",
+                    "Last run: " + nights + (nights == 1 ? " night" : " nights") + " survived. You have " + pr.shards + " stars to spend" + (Machines.relicStands(gs) ? " on Star Isle." : " in /nb menu.")));
             Hints.afterRun(p, pr.runs);
         }
         // Everyone looks back over this run first (PostRun); it calls nextRun when they are ready.
@@ -883,7 +890,7 @@ public final class Game {
         ServerLevel level = p.server.overworld();
         GameState gs = GameState.get(level);
         if (!gs.initialized || !canBringNight(p, level, gs)) return false;
-        broadcast(level, p.getGameProfile().getName() + " raises a Moon Amulet. The sky goes dark...", ChatFormatting.LIGHT_PURPLE);
+        Notices.all(level, Notices.about(p, ChatFormatting.LIGHT_PURPLE, "The sky goes dark", p.getGameProfile().getName() + " raised a Moon Amulet.", ""));
         level.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.BEACON_DEACTIVATE, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 0.6F);
         nightNow(level);
         Hints.done(p, "amulet");
@@ -900,7 +907,7 @@ public final class Game {
         }
         Hints.done(p, "ready");
         if (ready.add(p.getUUID())) {
-            broadcast(level, p.getGameProfile().getName() + " is ready for nightfall. (Use a bed or /nb ready)" + votesNeeded(p.server.getPlayerList().getPlayers()), ChatFormatting.YELLOW);
+            Notices.all(level, Notices.about(p, ChatFormatting.YELLOW, p.getGameProfile().getName() + " is ready for night" + votesNeeded(p.server.getPlayerList().getPlayers()), "You too? Use a bed or /nb ready.", ""));
         }
         checkReady(level, gs, new ArrayList<>(p.server.getPlayerList().getPlayers()));
     }
@@ -1204,7 +1211,7 @@ public final class Game {
             }
         }
         level.sendParticles(ParticleTypes.SOUL, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, boss ? 60 : 12, 0.3, 0.6, 0.3, 0.02);
-        if (boss) broadcast(level, e.name == null || e.name.isEmpty() ? "A boss has arrived!" : e.name + " has arrived!", ChatFormatting.DARK_RED);
+        if (boss) Notices.all(level, Notices.card(Items.WITHER_SKELETON_SKULL, ChatFormatting.RED, e.name == null || e.name.isEmpty() ? "A boss" : e.name, "The boss has arrived!", "").danger());
         return true;
     }
 
@@ -1543,17 +1550,8 @@ public final class Game {
         p.playNotifySound(se, SoundSource.MASTER, volume, pitch);
     }
 
+    /** The answer to something this player did: a line over their hotbar. */
     static void tell(ServerPlayer p, String msg, ChatFormatting color) {
-        p.sendSystemMessage(Component.literal(msg).withStyle(color));
-    }
-
-    /** With "M: map" after it, M being whatever key the reader opens the map with. */
-    static void broadcastMap(ServerLevel level, String msg, ChatFormatting color) {
-        level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(msg).withStyle(color)
-                .append(Component.literal(" [").append(Component.keybind("key.nightblock.map")).append(": map]").withStyle(ChatFormatting.YELLOW)), false);
-    }
-
-    static void broadcast(ServerLevel level, String msg, ChatFormatting color) {
-        level.getServer().getPlayerList().broadcastSystemMessage(Component.literal(msg).withStyle(color), false);
+        Notices.to(p, Notices.line(Component.literal(msg), color));
     }
 }

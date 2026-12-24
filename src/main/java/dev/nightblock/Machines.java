@@ -310,7 +310,7 @@ final class Machines {
         return Islands.whereIs(machine);
     }
 
-    /** A refusal: said in chat, with the "no" sound. */
+    /** A refusal: a line over the hotbar, with the "no" sound. */
     static void refuse(ServerPlayer p, String why) {
         Game.tell(p, why, ChatFormatting.RED);
         p.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.MASTER, 0.6F, 1.0F);
@@ -455,7 +455,7 @@ final class Machines {
             level.addFreshEntity(it);
             names.add(b.getName().getString());
         }
-        if (!names.isEmpty()) Game.broadcast(level, "A delivery on the block: " + String.join(", ", names) + ". Place it somewhere safe.", ChatFormatting.AQUA);
+        if (!names.isEmpty()) Notices.all(level, Notices.card(block(ids.get(0)) == null ? Items.CHEST : block(ids.get(0)), ChatFormatting.AQUA, "A delivery on the block", String.join(", ", names) + ". Place it somewhere safe.", ""));
     }
 
     private static Block block(String id) {
@@ -523,7 +523,7 @@ final class Machines {
         gs.box = p.pos;
         gs.boxUsed = false;
         gs.setDirty();
-        Game.broadcast(level, "A Mystery Box has turned up " + (p.home ? "at home" : "on " + p.where) + ". " + NbConfig.settings.mysteryCrateCost + " emeralds a go.", ChatFormatting.LIGHT_PURPLE);
+        Notices.all(level, Notices.card(ModContent.MYSTERY_BOX.get(), ChatFormatting.LIGHT_PURPLE, "A Mystery Box!", (p.home ? "At home. " : "On " + p.where + ". ") + NbConfig.settings.mysteryCrateCost + " emeralds a go.", ""));
     }
 
     /** where: the island's name (unused for home). */
@@ -728,7 +728,7 @@ final class Machines {
                 level.playSound(null, gs.box, r.pick.tier >= 3 ? SoundEvents.PLAYER_LEVELUP : SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.9F, 1.0F);
                 level.sendParticles(ParticleTypes.ENCHANT, gs.box.getX() + 0.5, gs.box.getY() + 1.2, gs.box.getZ() + 0.5, 30, 0.3, 0.4, 0.3, 0.5);
                 ServerPlayer p = level.getServer().getPlayerList().getPlayer(r.player);
-                if (p != null) Game.tell(p, "The box stopped on: " + r.pick.name + ". Press F (interact) on the box to take it: it swaps with the gun in your hand.", tierColor(r.pick));
+                if (p != null) Game.tell(p, "The box stopped on: " + r.pick.name + ". Press F on the box to take it.", tierColor(r.pick));
             } else {
                 NbConfig.WeaponDef d = r.pool.get(Game.RNG.nextInt(r.pool.size()));
                 r.shown.setItem(Weapons.create(d));
@@ -774,7 +774,7 @@ final class Machines {
         level.playSound(null, to.pos, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 0.8F, 0.9F);
         gs.box = to.pos;
         gs.setDirty();
-        Game.broadcast(level, "The Mystery Box has moved " + (to.home ? "back home" : "to " + to.where) + ".", ChatFormatting.LIGHT_PURPLE);
+        Notices.all(level, Notices.card(ModContent.MYSTERY_BOX.get(), ChatFormatting.LIGHT_PURPLE, "The Mystery Box moved", to.home ? "Back home." : "To " + to.where + ".", ""));
     }
 
     /** A new run: the old run's box goes. */

@@ -99,15 +99,16 @@ final class Wonders {
         Weapons.refill(held);
         Weapons.name(held);
         int back = Gunsmith.dropUnfit(p, held);
-        Game.tell(p, "The Dream Engine hums... your " + def.name + " is now the " + w.name + "! " + w.desc
-                + (back > 0 ? " Its old attachments that no longer fit are in your pockets." : ""), ChatFormatting.LIGHT_PURPLE);
+        Notices.to(p, Notices.card(held.copy(), ChatFormatting.LIGHT_PURPLE, w.name + "!", net.minecraft.network.chat.Component.literal(w.desc),
+                net.minecraft.network.chat.Component.literal("The Dream Engine hums... your " + def.name + " is now the " + w.name + "! " + w.desc
+                        + (back > 0 ? " Its old attachments that no longer fit are in your pockets." : ""))));
         if (p.level() instanceof ServerLevel sl) {
             Sfx.at(sl, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, "wonder_engine", 1.0F, 1.0F);
             sl.sendParticles(ParticleTypes.END_ROD, at.getX() + 0.5, at.getY() + 1.6, at.getZ() + 0.5, 40, 0.3, 0.6, 0.3, 0.08);
             sl.sendParticles(ParticleTypes.ENCHANT, p.getX(), p.getY() + 1.2, p.getZ(), 80, 0.5, 0.6, 0.5, 0.6);
             for (ServerPlayer other : sl.players()) {
                 if (other != p && other.distanceToSqr(p) < 48 * 48) {
-                    Game.tell(other, p.getName().getString() + " made a " + w.name + " at the Dream Engine!", ChatFormatting.LIGHT_PURPLE);
+                    Notices.to(other, Notices.about(p, ChatFormatting.LIGHT_PURPLE, p.getName().getString() + " made a " + w.name, "At the Dream Engine.", ""));
                 }
             }
         }

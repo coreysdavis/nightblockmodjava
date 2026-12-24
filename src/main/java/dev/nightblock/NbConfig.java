@@ -582,7 +582,13 @@ public final class NbConfig {
          */
         public boolean boothModel = true;
         /**
-         * Hints: a line in chat to one player at the moment it is of use (how to bring the night on, how to trade...),
+         * 0.93.0: news on cards at the side of the screen, answers over the hotbar, and all of it in the list on the map.
+         * true: in the chat box, as before. The server's value decides; a player's own decides only about the game's
+         * messages (who joined, advancements).
+         */
+        public boolean newsInChat = false;
+        /**
+         * Hints: a card to one player at the moment it is of use (how to bring the night on, how to trade...),
          * a few times at most and never again once they have done it. The words are in hints.json.
          */
         public boolean hints = true;

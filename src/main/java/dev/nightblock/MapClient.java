@@ -31,6 +31,46 @@ public final class MapClient {
         e.register(KEY);
     }
 
+    /** Ticks until the Coil rises; -1 when it has marked nothing. */
+    static long coilLeft() {
+        Minecraft mc = Minecraft.getInstance();
+        return !data.open() || data.biteAt() < 0 || mc.level == null ? -1 : Math.max(0, data.biteAt() - mc.level.getGameTime());
+    }
+
+    static String clock(long ticks) {
+        long s = (Math.max(0, ticks) + 19) / 20;
+        return s <= 0 ? "NOW" : String.format("%d:%02d", s / 60, s % 60);
+    }
+
+    /** Whether the player stands on ground the Coil has marked. */
+    static boolean onMarked() {
+        var me = Minecraft.getInstance().player;
+        if (me == null || !data.open()) return false;
+        double gx = (me.getX() - 0.5 - data.origin().getX()) / data.cell(), gz = (me.getZ() - 0.5 - data.origin().getZ()) / data.cell();
+        int storey = (int) Math.floor((me.getY() - 1 - data.origin().getY()) / data.levelHeight() + 0.35);
+        for (WorldMap.Cell c : data.cells())
+            if (c.marked() && Math.abs(gx - c.cx()) <= 0.5 && Math.abs(gz - c.cz()) <= 0.5 && Math.abs(storey - c.level()) <= (c.up() >= 0 ? 1 : 0)) return true;
+        return false;
+    }
+
+    /** "Market Isle and some road"; HOME for the home island. */
+    static String markedNames() {
+        List<String> l = new java.util.ArrayList<>();
+        boolean road = false;
+        for (WorldMap.Cell c : data.cells()) {
+            if (!c.marked()) continue;
+            if (c.place() < 0) road = true;
+            else {
+                String n = data.places().get(c.place()).name();
+                if (n.equals("Home")) return "HOME";
+                if (!l.contains(n)) l.add(n);
+            }
+        }
+        if (l.size() > 2) return l.size() + " places";
+        if (road) l.add(l.isEmpty() ? "a piece of road" : "some road");
+        return String.join(" and ", l);
+    }
+
     @SubscribeEvent
     public static void onTick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.END) return;

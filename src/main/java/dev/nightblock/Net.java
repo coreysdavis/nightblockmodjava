@@ -18,7 +18,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "19";
+    private static final String VERSION = "20";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -104,6 +104,11 @@ public final class Net {
 
         CHANNEL.registerMessage(22, WorldMap.Mates.class, WorldMap.Mates::write, WorldMap.Mates::read, (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MapClient.mates = m.list()));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(23, Notices.Notice.class, Notices.Notice::write, Notices.Notice::read, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> NoticeHud.receive(m)));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
@@ -313,6 +318,10 @@ public final class Net {
             });
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+    }
+
+    static void sendNotice(ServerPlayer p, Notices.Notice n) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), n);
     }
 
     static void sendMap(ServerPlayer p, WorldMap.Data m) {

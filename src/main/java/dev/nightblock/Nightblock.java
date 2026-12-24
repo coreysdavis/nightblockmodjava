@@ -38,6 +38,7 @@ public class Nightblock {
             BoardDropClient.init();
             PostRunClient.init();
             MapClient.init();
+            NoticeHud.init();
             bus.addListener(MapClient::keys);
             WispField.init();
             FKey.init();

@@ -38,6 +38,12 @@ public final class MapScreen extends Screen {
     private double midX, midZ;
     private int storey, lowest, highest;
     private Button up, down;
+    /** The list of news at the side, and how far down it is scrolled (lines). */
+    private static boolean news;
+    private int scroll, newsRows;
+    /** Where the mouse was when the map opened; it points at nothing until it has moved. */
+    private int mouseX = -1, mouseY = -1;
+    private boolean moved;
 
     public MapScreen() {
         super(Component.literal("Map"));
@@ -47,6 +53,10 @@ public final class MapScreen extends Screen {
     protected void init() {
         toMe();
         addRenderableWidget(Button.builder(Component.literal("Find me"), b -> toMe()).bounds(width - 62, height - 24, 56, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("News"), b -> {
+            news = !news;
+            scroll = 0;
+        }).bounds(width - 62, 24, 56, 18).build());
         up = addRenderableWidget(Button.builder(Component.literal("▲"), b -> storey++).bounds(width - 24, height - 66, 18, 18).build());
         down = addRenderableWidget(Button.builder(Component.literal("▼"), b -> storey--).bounds(width - 24, height - 46, 18, 18).build());
     }
@@ -115,6 +125,10 @@ public final class MapScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double amount) {
+        if (overNews(x, y)) {
+            scroll = Mth.clamp(scroll - (int) Math.signum(amount) * 3, 0, Math.max(0, newsRows - 4));
+            return true;
+        }
         double gx = midX + (x - width / 2.0) / zoom, gz = midZ + (y - height / 2.0) / zoom;
         zoom = Mth.clamp(zoom * (float) Math.pow(1.18, amount), 14, 130);
         midX = gx - (x - width / 2.0) / zoom;
@@ -139,6 +153,11 @@ public final class MapScreen extends Screen {
             onClose();
             return;
         }
+        if (mouseX < 0) {
+            mouseX = mx;
+            mouseY = my;
+        }
+        moved |= mx != mouseX || my != mouseY;
         range();
         storey = Mth.clamp(storey, lowest, highest);
         up.visible = down.visible = highest > lowest;
@@ -146,7 +165,7 @@ public final class MapScreen extends Screen {
         down.active = storey > lowest;
         long ms = net.minecraft.Util.getMillis();
         float pulse = 0.5F + 0.5F * Mth.sin(ms / 220F);
-        long left = d.biteAt() < 0 || minecraft.level == null ? -1 : Math.max(0, d.biteAt() - minecraft.level.getGameTime());
+        long left = MapClient.coilLeft();
 
         g.fill(0, 0, width, height, 0xF60B0C12);
         dots(g);
@@ -169,7 +188,7 @@ public final class MapScreen extends Screen {
 
         Cell over = null;
         double hx = midX + (mx - width / 2.0) / zoom, hz = midZ + (my - height / 2.0) / zoom;
-        for (Cell c : d.cells()) {
+        if (moved) for (Cell c : d.cells()) {
             if (Math.abs(c.cx() - hx) > 0.5 || Math.abs(c.cz() - hz) > 0.5) continue;
             if (over == null || on(c, storey) && !on(over, storey)) over = c;
         }
@@ -178,11 +197,50 @@ public final class MapScreen extends Screen {
         players(g, d);
         frame(g, d, left, pulse);
         super.render(g, mx, my, partial);
-        if (over != null && !overButton(mx, my)) tooltip(g, d, over, left, mx, my);
+        if (news) news(g);
+        if (over != null && !overButton(mx, my) && !overNews(mx, my)) tooltip(g, d, over, left, mx, my);
     }
 
     private boolean overButton(int mx, int my) {
         return children().stream().anyMatch(w -> w.isMouseOver(mx, my));
+    }
+
+    private int newsLeft() {
+        return width - Math.min(210, width / 2);
+    }
+
+    private boolean overNews(double x, double y) {
+        return news && x >= newsLeft() && y >= 46 && y < height - 70;
+    }
+
+    /** What has happened, newest first (NoticeHud keeps it). */
+    private void news(GuiGraphics g) {
+        int x = newsLeft(), top = 46, bottom = height - 70, y = top + 5, row = 0;
+        float k = small();
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 320);
+        g.fill(x, top, width - 6, bottom, 0xF0101118);
+        if (NoticeHud.log.isEmpty()) g.drawString(font, "Nothing yet.", x + 8, y, 0xFF8A8890);
+        g.enableScissor(x, top + 2, width - 6, bottom - 2);
+        for (Notices.Notice n : NoticeHud.log) {
+            List<FormattedCharSequence> l = font.split(n.whole(), (int) ((width - 6 - x - 30) / k));
+            int from = row;
+            row += l.size() + 1;
+            if (row <= scroll || y >= bottom) continue;
+            if (from >= scroll) NoticeHud.icon(g, n.icon(), x + 5, y - 2);
+            for (int i = Math.max(0, scroll - from); i < l.size(); i++) {
+                g.pose().pushPose();
+                g.pose().translate(x + 26, y, 0);
+                g.pose().scale(k, k, 1);
+                g.drawString(font, l.get(i), 0, 0, 0xFF000000 | n.rgb());
+                g.pose().popPose();
+                y += Math.round(10 * k);
+            }
+            y += l.size() == 1 ? 12 : 6;
+        }
+        g.disableScissor();
+        newsRows = row;
+        g.pose().popPose();
     }
 
     /** A dot at every corner of the grid: the empty sky between things. */
@@ -410,7 +468,7 @@ public final class MapScreen extends Screen {
             String name = d.places().get(s.place()).name();
             int colour = s.marked() ? 0xFFFF6A5A : s.fresh() ? 0xFFFFE07A : s.here() ? 0xFFF0E8D8 : 0xFF77757A;
             List<String> lines = new ArrayList<>(wrap(name, Math.max(46, zoom * 1.1F)));
-            if (s.marked() && left >= 0) lines.add(clock(left));
+            if (s.marked() && left >= 0) lines.add(MapClient.clock(left));
             label(g, lines, s.x(), s.bottom(), colour, s.marked());
         }
         for (Spot s : spots) if (s.fresh() && !s.marked()) label(g, List.of("NEW"), s.x(), s.top(), 0xFFFFE07A, false);
@@ -419,12 +477,7 @@ public final class MapScreen extends Screen {
             label(g, wrap(ZoneBanner.zoneName(c.gateZone()), 60), sx(c.cx() + Grid.DX[c.gate()] * 0.75), sy(c.cz() + Grid.DZ[c.gate()] * 0.75) - 4, 0xFFB9B4C8, false);
         }
         // A marked piece of road has no name to carry the clock.
-        for (Cell c : d.cells()) if (c.marked() && c.place() < 0) label(g, List.of(clock(left)), sx(c.cx()), sy(c.cz()) - 3, 0xFFFFD0C8, true);
-    }
-
-    private static String clock(long ticks) {
-        long s = (Math.max(0, ticks) + 19) / 20;
-        return s <= 0 ? "NOW" : String.format("%d:%02d", s / 60, s % 60);
+        for (Cell c : d.cells()) if (c.marked() && c.place() < 0) label(g, List.of(MapClient.clock(left)), sx(c.cx()), sy(c.cz()) - 3, 0xFFFFD0C8, true);
     }
 
     private void players(GuiGraphics g, Data d) {
@@ -460,13 +513,9 @@ public final class MapScreen extends Screen {
     private void frame(GuiGraphics g, Data d, long left, float pulse) {
         g.pose().pushPose();
         g.pose().translate(0, 0, 300);
-        var me = minecraft.player;
-        boolean onIt = false;
-        if (left >= 0 && me != null) for (Cell c : d.cells())
-            if (c.marked() && Math.abs(gridX(me.getX()) - c.cx()) <= 0.5 && Math.abs(gridZ(me.getZ()) - c.cz()) <= 0.5
-                    && Math.abs(storeyOf(me.getY()) - c.level()) <= (c.up() >= 0 ? 1 : 0)) onIt = true;
+        boolean onIt = left >= 0 && MapClient.onMarked();
         if (left >= 0) {
-            String s = onIt ? "The Coil is coming for the ground you stand on: " + clock(left) : "The Coil strikes the red ground in " + clock(left);
+            String s = onIt ? "The Coil is coming for the ground you stand on: " + MapClient.clock(left) : "The Coil strikes the red ground in " + MapClient.clock(left);
             int w = font.width(s);
             g.fill(width / 2 - w / 2 - 6, 5, width / 2 + w / 2 + 6, 20, argb(0.85F, mix(0x3A0806, 0x8A140C, pulse)));
             g.drawCenteredString(font, s, width / 2, 9, 0xFFFFE8E0);
@@ -509,7 +558,7 @@ public final class MapScreen extends Screen {
         Place p = c.place() < 0 ? null : d.places().get(c.place());
         add(out, p == null ? c.up() >= 0 ? "A stairway" : "Road" : p.name(), 0xFFE9B0);
         add(out, z.name(), z.rgb());
-        if (c.marked()) add(out, "The Coil will swallow this in " + clock(left) + "!", 0xFF6A5A);
+        if (c.marked()) add(out, "The Coil will swallow this in " + MapClient.clock(left) + "!", 0xFF6A5A);
         if (c.fresh()) add(out, "New: nobody has been there yet.", 0xFFD84A);
         if (p != null) for (String s : p.lines()) add(out, s, 0xC8C4BC);
         if (c.gate() >= 0) add(out, "A locked gate to " + c.gateZone() + ". A key opens it.", 0xB9B4C8);

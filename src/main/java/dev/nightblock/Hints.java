@@ -18,7 +18,7 @@ import java.util.UUID;
 /**
  * Telling people how the game works without making them read a manual.
  *
- * Hints: one line in chat, to one player, at the moment it is of use ("Don't want to wait for dark? ..." when they have
+ * Hints: a card on the screen, to one player, at the moment it is of use ("Don't want to wait for dark? ..." when they have
  * stood about in daylight for a while). Each is shown a few times at most, and never again once the player has done
  * the thing. What has been shown is kept with the player's permanent progress.
  *
@@ -150,8 +150,7 @@ final class Hints {
         lastOne.put(key, now);
         pr.hints.put(id, n + 1);
         Profiles.save(p.getUUID());
-        p.sendSystemMessage(Component.literal("Tip: ").withStyle(ChatFormatting.GOLD)
-                .append(Component.literal(h.text).withStyle(ChatFormatting.WHITE)));
+        Notices.to(p, card(h.text));
         p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.MASTER, 0.35F, 1.4F);
         return true;
     }
@@ -215,12 +214,16 @@ final class Hints {
         return false;
     }
 
-    /** When a run is lost, one tip in chat for everybody: a different one each run. Alone, nobody is ever down for long. */
+    /** When a run is lost, one tip on a card for everybody: a different one each run. Alone, nobody is ever down for long. */
     static void afterRun(ServerPlayer p, int runs) {
         if (!NbConfig.settings.downTips || book.tips.isEmpty()) return;
         String text = book.tips.get(Math.floorMod(p.getUUID().hashCode() + runs, book.tips.size()));
         if (text == null || text.isBlank()) return;
-        p.sendSystemMessage(Component.literal("Tip: ").withStyle(ChatFormatting.GOLD).append(Component.literal(text).withStyle(ChatFormatting.WHITE)));
+        Notices.to(p, card(text));
+    }
+
+    private static Notices.Notice card(String text) {
+        return Notices.card(net.minecraft.world.item.Items.BOOK, ChatFormatting.GOLD, "Tip", text, "Tip: " + text);
     }
 
     /** One tip on the screen of somebody who is down; left alone while a friend's "reviving you" count is showing. */

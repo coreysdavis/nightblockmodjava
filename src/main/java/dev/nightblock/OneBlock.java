@@ -1,5 +1,6 @@
 package dev.nightblock;
 
+import net.minecraft.world.item.Items;
 import dev.nightblock.NbConfig.Loot;
 import dev.nightblock.NbConfig.Phase;
 import dev.nightblock.NbConfig.Weighted;
@@ -122,8 +123,7 @@ final class OneBlock {
         gs.phaseChoice = index;
         gs.setDirty();
         String name = NbConfig.phases.get(givingIndex(gs)).name;
-        Game.broadcast(p.serverLevel(), p.getGameProfile().getName() + (index < 0 ? " set the block to follow the newest phase (" + name + ")."
-                : " set the block to " + name + "."), ChatFormatting.LIGHT_PURPLE);
+        Notices.all(p.serverLevel(), Notices.card(Items.GRASS_BLOCK, ChatFormatting.LIGHT_PURPLE, "The block: " + name, p.getGameProfile().getName() + (index < 0 ? " set it to follow the newest." : " chose it."), ""));
         p.closeContainer();
     }
 
@@ -145,7 +145,7 @@ final class OneBlock {
         boolean newPhase = pi > gs.phaseIdx;
         if (newPhase) {
             gs.phaseIdx = pi;
-            if (gs.phaseChoice >= 0 && pi > 0) Game.broadcast(level, "A new phase: the block follows it again. (Right-click it with an empty hand to pick another.)", ChatFormatting.GRAY);
+            if (gs.phaseChoice >= 0 && pi > 0) Notices.all(level, Notices.card(Items.GRASS_BLOCK, ChatFormatting.GRAY, "The block follows the newest again", "Right-click it with an empty hand to pick another.", ""));
             gs.phaseChoice = -1;
             gs.setDirty();
         }
@@ -154,7 +154,7 @@ final class OneBlock {
             List<ItemStack> items = new ArrayList<>();
             for (Loot l : ph.milestoneLoot) items.add(stack(l));
             placeChest(level, o, items);
-            if (pi > 0) Game.broadcast(level, "The block shifts... " + ph.name + " begins.", ChatFormatting.LIGHT_PURPLE);
+            if (pi > 0) Notices.all(level, Notices.card(Items.GRASS_BLOCK, ChatFormatting.LIGHT_PURPLE, ph.name, "The block shifts, and gives new things.", ""));
         } else if ((ph = NbConfig.phases.get(givingIndex(gs))).chestLoot != null && !ph.chestLoot.isEmpty() && Game.RNG.nextDouble() < ph.chestChance * (1 + 0.15 * luck)) {
             List<ItemStack> items = new ArrayList<>();
             int rolls = 3 + Game.RNG.nextInt(3);

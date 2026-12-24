@@ -1,5 +1,6 @@
 package dev.nightblock;
 
+import net.minecraft.world.item.Items;
 import dev.nightblock.GameState.Structure;
 import dev.nightblock.NbConfig.Loot;
 import dev.nightblock.NbConfig.StructureDef;
@@ -707,7 +708,7 @@ final class Structures {
             case "foundry" -> "The furnace of " + s.name + " roars, and an iron plate drops out of the floor. ";
             default -> "The vault of " + s.name + " was not empty. ";
         };
-        Game.broadcast(level, how + who + " wakes! Clear the place and what it guards is yours.", ChatFormatting.RED);
+        Notices.all(level, Notices.card(Items.SKELETON_SKULL, ChatFormatting.RED, s.name + " wakes!", "Clear the place and what it guards is yours.", how + who + " wakes! Clear the place and what it guards is yours.").danger());
         level.playSound(null, s.center, SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 3.0F, 0.5F);
         level.playSound(null, at(s, 0, 0, -3), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.5F, 1.4F);
     }
@@ -720,32 +721,28 @@ final class Structures {
         // A key is only a key while there is a gate left for it.
         boolean useful = Grid.lockedZones(gs).size() > gs.keys;
         int stars = sd == null ? 0 : Math.max(0, sd.stars);
-        if (key && useful) giveKey(level, gs, s.name + " is quiet. Among the bones lies an old iron KEY - it is yours.");
-        else if (key) {
-            stars += Math.max(0, NbConfig.settings.keyStars);
-            Game.broadcast(level, s.name + " is quiet. There was a key here, but no gate is left for it to open: its worth comes to you in stars.", ChatFormatting.GOLD);
-        } else Game.broadcast(level, s.name + " is quiet.", ChatFormatting.GREEN);
-        if (stars > 0) {
-            for (ServerPlayer p : level.players()) {
-                Profiles.get(p).shards += stars;
-                Profiles.save(p.getUUID());
-                Game.tell(p, "+" + stars + " star" + (stars == 1 ? "" : "s") + " for clearing " + s.name + ".", ChatFormatting.YELLOW);
-            }
+        if (key && !useful) stars += Math.max(0, NbConfig.settings.keyStars);
+        for (ServerPlayer p : level.players()) if (stars > 0) {
+            Profiles.get(p).shards += stars;
+            Profiles.save(p.getUUID());
         }
-        if (NbConfig.settings.wonderEngineInVaults) {
-            Game.broadcast(level, "The Dream Engine in the vault of " + s.name + " glows: hold a gun and press F on it to make a wonder weapon ("
-                    + NbConfig.settings.wonderCost + " emeralds).", ChatFormatting.LIGHT_PURPLE);
-        }
+        String earned = stars > 0 ? "+" + stars + (stars == 1 ? " star. " : " stars. ") : "";
+        boolean engine = NbConfig.settings.wonderEngineInVaults;
+        Notices.all(level, Notices.card(stars > 0 ? Items.NETHER_STAR : Items.SKELETON_SKULL, ChatFormatting.GREEN, s.name + " is quiet",
+                earned + (engine ? "The Dream Engine in its vault glows." : ""),
+                s.name + " is quiet. " + (key && !useful ? "There was a key here, but no gate is left for it to open: its worth comes to you in stars. " : "") + earned
+                        + (engine ? "The Dream Engine in its vault glows: hold a gun and press F on it to make a wonder weapon (" + NbConfig.settings.wonderCost + " emeralds)." : "")));
+        if (key && useful) giveKey(level, gs);
         level.playSound(null, s.center, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 2.0F, 1.0F);
     }
 
     /** The team gets a key; the locked gates say so from now on. */
-    static void giveKey(ServerLevel level, GameState gs, String why) {
+    static void giveKey(ServerLevel level, GameState gs) {
         gs.keys++;
         gs.setDirty();
         for (GameState.Tile t : gs.tiles) t.label = -1;
-        Game.broadcast(level, why, ChatFormatting.GOLD);
-        Game.broadcast(level, "A key opens one locked gate, and only one. Choose the gate, sneak, and right-click it.", ChatFormatting.YELLOW);
+        Notices.all(level, Notices.card(Items.TRIPWIRE_HOOK, ChatFormatting.GOLD, "You have a KEY", "It opens one locked gate: sneak and right-click it.",
+                "An old iron KEY is yours. It opens one locked gate, and only one: choose the gate, sneak, and right-click it.").map());
         for (ServerPlayer p : level.players()) {
             level.playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.7F, 1.0F);
         }

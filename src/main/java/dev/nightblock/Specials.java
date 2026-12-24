@@ -75,19 +75,19 @@ final class Specials {
                 if (mob instanceof ModMobs.SpecialZombie z) z.setPlated(true);
             }
             if (!NbConfig.settings.specialHints || !hinted.add(a)) continue;
-            String name = e.name == null || e.name.isEmpty() ? "Something new" : (e.boss ? "The " : "A ") + e.name;
+            String name = e.name == null || e.name.isEmpty() ? "Something new" : e.name;
             String tip = switch (a) {
-                case "bomber" -> name + " is coming. Shoot it before it reaches you - it explodes!";
-                case "wailer" -> name + " is out there. Its scream makes the others faster. Find it first!";
-                case "armored" -> name + " is coming. Keep shooting until its armour breaks off.";
-                case "caller" -> name + " is raising more of them. Take it down and its minions fall with it.";
-                case "bile" -> name + " is coming. Do not stand where it dies.";
-                case "pounce" -> name + " is hunting. It jumps from far away - keep moving!";
-                case "slam" -> name + " smashes the ground. When it glows, back away!";
-                case "bridge" -> name + " is laying coffin boards over the void - the horde walks where it builds. Shoot it down!";
+                case "bomber" -> "Shoot it before it reaches you: it explodes!";
+                case "wailer" -> "Its scream makes the others faster. Find it first!";
+                case "armored" -> "Keep shooting until its armour breaks off.";
+                case "caller" -> "It raises more of them. Take it down and they fall with it.";
+                case "bile" -> "Do not stand where it dies.";
+                case "pounce" -> "It jumps from far away: keep moving!";
+                case "slam" -> "It smashes the ground. When it glows, back away!";
+                case "bridge" -> "It lays boards over the void for the horde to walk on. Shoot it down!";
                 default -> null;
             };
-            if (tip != null) Game.broadcast(level, tip, ChatFormatting.GOLD);
+            if (tip != null) Notices.all(level, Notices.card(net.minecraft.world.item.Items.ZOMBIE_HEAD, ChatFormatting.GOLD, name, tip, "").danger());
         }
     }
 

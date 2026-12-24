@@ -428,7 +428,7 @@ final class Commands {
                 }))
                 .then(literal("key").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
-                    Structures.giveKey(level, GameState.get(level), "A key falls out of nowhere.");
+                    Structures.giveKey(level, GameState.get(level));
                     return 1;
                 }))
                 .then(literal("gate").executes(c -> {

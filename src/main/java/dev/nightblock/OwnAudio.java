@@ -1,5 +1,7 @@
 package dev.nightblock;
 
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -443,11 +445,13 @@ public final class OwnAudio {
         StringBuilder s = new StringBuilder("Your own audio: ");
         s.append(musicFiles).append(musicFiles == 1 ? " piece of music, " : " pieces of music, ").append(soundFiles).append(soundFiles == 1 ? " sound." : " sounds.");
         if (!stereo.isEmpty()) s.append(" ").append(stereo.size()).append(" sound(s) are stereo, so you cannot hear where they come from.");
-        e.getPlayer().displayClientMessage(Component.literal(s.toString()).withStyle(ChatFormatting.GRAY), false);
+        ItemStack disc = new ItemStack(Items.MUSIC_DISC_CAT);
+        // All well: only in the list of news on the map. Files that do not play are worth a card.
+        NoticeHud.receive(Notices.card(disc, ChatFormatting.GRAY, "Your own audio", Component.empty(), Component.literal(s.toString())).logOnly());
         if (!skipped.isEmpty()) {
             String list = String.join(", ", skipped.subList(0, Math.min(5, skipped.size()))) + (skipped.size() > 5 ? " and " + (skipped.size() - 5) + " more" : "");
-            e.getPlayer().displayClientMessage(Component.literal("Skipped " + skipped.size() + ": " + list + ". Only .ogg files play: see NAMING.md in the folder.")
-                    .withStyle(ChatFormatting.GOLD), false);
+            NoticeHud.receive(Notices.card(disc, ChatFormatting.GOLD, skipped.size() + (skipped.size() == 1 ? " sound file" : " sound files") + " skipped", Component.literal("Only .ogg files play."),
+                    Component.literal("Skipped " + skipped.size() + ": " + list + ". Only .ogg files play: see NAMING.md in the folder.")));
         }
     }
 

@@ -1,5 +1,6 @@
 package dev.nightblock;
 
+import net.minecraft.world.item.Items;
 import dev.nightblock.GameState.Tile;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -269,7 +270,7 @@ final class Devour extends SavedData {
             // The home block grows back where it always was (OneBlock puts it there now that it may).
             d.homeBackAt = -1;
             d.setDirty();
-            Game.broadcast(level, "The block at home has grown back, alone in the sky where home was. Build out from it again.", ChatFormatting.GREEN);
+            Notices.all(level, Notices.card(Items.GRASS_BLOCK, ChatFormatting.GREEN, "The home block is back", "Build out from it again.", "The block at home has grown back, alone in the sky where home was. Build out from it again."));
         }
         // Source blocks it ate grow back where they were, a day later.
         if (now % 20 == 0 && !d.sourcesBack.isEmpty()) {
@@ -283,7 +284,7 @@ final class Devour extends SavedData {
                     Structures.source(level, gs, p);
                     d.drift.add(sb[0]);
                 }
-                Game.broadcast(level, "A source block has grown back where the Coil fed.", ChatFormatting.GREEN);
+                Notices.all(level, Notices.card(Items.GRASS_BLOCK, ChatFormatting.GREEN, "A source block is back", "It grew again where the Coil fed.", ""));
                 d.setDirty();
             }
         }
@@ -388,8 +389,10 @@ final class Devour extends SavedData {
         d.deepSent = d.warned30 = d.warned10 = false;
         d.setDirty();
         BlockPos c = middle(gs, pick);
-        Game.broadcastMap(level, "The Coil has marked " + names(gs, pick) + "! It is diving under the clouds. "
-                + "Get off before it rises: in " + s.devourWarnSeconds / 60 + ":" + String.format("%02d", s.devourWarnSeconds % 60) + ". It is red on the map.", ChatFormatting.DARK_RED);
+        String when = s.devourWarnSeconds / 60 + ":" + String.format("%02d", s.devourWarnSeconds % 60);
+        // The countdown stands on every screen until it rises (NoticeHud.dangers).
+        Notices.all(level, Notices.card(Items.ENDER_EYE, ChatFormatting.RED, "The Coil is hunting", (gs.grid ? "" : "In " + when + ": ") + "Keep off " + names(gs, pick) + ".",
+                "The Coil has marked " + names(gs, pick) + ". It rises " + when + " after that.").danger().map());
         // Everybody looks up: its head, in that quarter of the sky, turned to stare.
         Game.sighting(level.getServer(), 2, bearing(gs, c));
         level.playSound(null, c, SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 8.0F, 0.5F);
@@ -404,10 +407,11 @@ final class Devour extends SavedData {
         d.boxes = boxes(gs, List.of(home));
         d.deepSent = d.warned30 = d.warned10 = false;
         d.setDirty();
-        Game.broadcast(level, "The Coil has marked HOME! It is diving under the clouds. In " + secs / 60 + ":" + String.format("%02d", secs % 60)
-                + " it will swallow the home island whole - the block, your base, your chests and everything in them. "
+        String when = secs / 60 + ":" + String.format("%02d", secs % 60);
+        Notices.all(level, Notices.card(Items.ENDER_EYE, ChatFormatting.RED, "The Coil will eat HOME!", (gs.grid ? "" : "In " + when + ". ") + "Carry what you need to another island.",
+                "The Coil has marked HOME. In " + when + " it will swallow the home island whole - the block, your base, your chests and everything in them. "
                 + "Carry what you need over to another island. Workbenches it swallows it will spit out onto Star Isle; "
-                + "the home block grows back a day later.", ChatFormatting.DARK_RED);
+                + "the home block grows back a day later.").danger());
         Game.sighting(level.getServer(), 2, 0);
         level.playSound(null, gs.origin, SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 8.0F, 0.5F);
     }
@@ -560,15 +564,13 @@ final class Devour extends SavedData {
             d.deepSent = true;
             Game.sighting(level.getServer(), 1, bearing(gs, c));
         }
-        if (left <= 1200 && left > 1180 && tiles.stream().anyMatch(Devour::isHome))
-            Game.broadcast(level, "One minute until the Coil takes the home island. Off it, with what you need!", ChatFormatting.RED);
         if (left <= 600 && !d.warned30) {
             d.warned30 = true;
-            Game.broadcast(level, "The clouds under " + names(gs, tiles) + " are churning. 30 seconds.", ChatFormatting.RED);
+            // With a map there is a countdown on the screen already.
+            if (!gs.grid) Notices.all(level, Notices.card(Items.ENDER_EYE, ChatFormatting.RED, "The Coil: 30 seconds", "The clouds churn under " + names(gs, tiles) + ".", "").danger());
         }
         if (left <= 200 && !d.warned10) {
             d.warned10 = true;
-            Game.broadcast(level, "It is rising. Get off " + names(gs, tiles) + "!", ChatFormatting.DARK_RED);
             for (ServerPlayer pl : level.players()) if (inside(d.boxes, pl.getX(), pl.getY(), pl.getZ()))
                 pl.displayClientMessage(net.minecraft.network.chat.Component.literal("GET OFF THIS ISLAND!").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD), true);
         }
@@ -690,7 +692,7 @@ final class Devour extends SavedData {
                     p.getInventory().clearContent();
                     p.containerMenu.broadcastChanges();
                 }
-                Game.broadcast(level, p.getGameProfile().getName() + " was swallowed whole" + (night ? ", and everything they carried with them." : "."), ChatFormatting.DARK_RED);
+                Notices.all(level, Notices.about(p, ChatFormatting.RED, p.getGameProfile().getName() + " was swallowed whole", night ? "And everything they carried." : "", ""));
                 Game.down(p, gs);
                 continue;
             }
@@ -750,13 +752,14 @@ final class Devour extends SavedData {
                 it.setUnlimitedLifetime();
                 level.addFreshEntity(it);
             }
-            Game.broadcast(level, "It could not stomach " + (d.spat.size() == 1 ? d.spat.get(0).getHoverName().getString() : d.spat.size() + " workbenches")
-                    + ": it spat " + (d.spat.size() == 1 ? "it" : "them") + " out at " + to.getX() + ", " + to.getY() + ", " + to.getZ() + ".", ChatFormatting.GOLD);
+            Notices.all(level, Notices.card(d.spat.get(0).getItem(), ChatFormatting.GOLD, "The Coil spat something out", (d.spat.size() == 1 ? d.spat.get(0).getHoverName().getString() : d.spat.size() + " workbenches") + (gs.islands.stream().anyMatch(i -> i.name.toLowerCase(java.util.Locale.ROOT).contains("star isle")) ? ", onto Star Isle." : ", at " + to.getX() + ", " + to.getY() + ", " + to.getZ() + "."),
+                    "It could not stomach " + (d.spat.size() == 1 ? d.spat.get(0).getHoverName().getString() : d.spat.size() + " workbenches")
+                    + ": it spat " + (d.spat.size() == 1 ? "it" : "them") + " out at " + to.getX() + ", " + to.getY() + ", " + to.getZ() + "."));
             d.spat.clear();
         }
         clear(d);
-        Game.broadcast(level, "The Coil has devoured " + what + ". Where it stood there is only sky."
-                + (homeEaten ? " Until the home block grows back, you get up on Star Isle." : ""), ChatFormatting.DARK_RED);
+        Notices.all(level, Notices.card(Items.ENDER_EYE, ChatFormatting.RED, "The Coil has fed", (homeEaten ? "Home is gone. Its block grows back in a day." : "Gone: " + what + "."),
+                "The Coil has devoured " + what + ". Where it stood there is only sky." + (homeEaten ? " Until the home block grows back, you get up on Star Isle." : "")));
     }
 
     // ---------------------------------------------------------------- commands

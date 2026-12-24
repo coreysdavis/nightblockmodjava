@@ -1,5 +1,6 @@
 package dev.nightblock;
 
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import dev.nightblock.NbConfig.IslandDef;
 import dev.nightblock.NbConfig.Loot;
@@ -415,14 +416,15 @@ final class Islands {
         WorldMap.note(gs, d.name, d.desc, machines.isEmpty() ? "" : "Machines: " + String.join(", ", machines) + ".",
                 animals > 0 ? "Animals live there." : "");
         // 0.92.0: with the map there, chat only says that it came. Runs from before the grid have no map.
-        if (gs.grid) Game.broadcastMap(level, d.name + " has drifted in. " + d.desc, ChatFormatting.AQUA);
-        else Game.broadcast(level, d.name + " has drifted in, " + dist + " blocks to the " + COMPASS[octant]
-                + (up >= 6 ? ", high above" : up <= -6 ? ", down below" : "") + ". " + d.desc
+        // Runs from before the grid have no map, so their card keeps the way there.
+        String way = dist + " blocks to the " + COMPASS[octant]
+                + (up >= 6 ? ", high above" : up <= -6 ? ", down below" : "") + ".";
+        String full = d.name + " has drifted in" + (gs.grid ? ". " + d.desc : ", " + way + " " + d.desc
                 + (machines.isEmpty() ? "" : " Machines: " + String.join(", ", machines) + ".")
                 + (guns.isEmpty() ? "" : " Guns on the wall: " + String.join(", ", guns) + ".")
                 + (animals > 0 ? " Animals live there." : "")
-                + (nest ? " Something is asleep on it." : ""), ChatFormatting.AQUA);
-        // 0.40.0: gun upgrades are easy to miss in that long line, so they get a line of their own.
+                + (nest ? " Something is asleep on it." : ""));
+        // Gun upgrades are easy to miss, so when it has any the card is about them.
         List<String> forGuns = new ArrayList<>();
         if (d.machines != null) for (String id : d.machines) {
             if (id == null || !(id.contains("upgrade_") || id.contains("amplifier") || id.contains("gunsmith") || id.contains("wonder_engine"))) continue;
@@ -431,10 +433,11 @@ final class Islands {
                 forGuns.add(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(rl).getName().getString());
             }
         }
-        if (!forGuns.isEmpty() && !machines.isEmpty()) {
-            Game.broadcast(level, "For your guns, on " + d.name + (gs.grid ? "" : " (" + dist + " blocks " + COMPASS[octant] + ")") + ": " + String.join(", ", forGuns)
-                    + ". Hold a gun and press F on one.", ChatFormatting.LIGHT_PURPLE);
-        }
+        boolean upgrades = !forGuns.isEmpty() && !machines.isEmpty();
+        if (upgrades) full += " For your guns: " + String.join(", ", forGuns) + ". Hold a gun and press F on one.";
+        String said = upgrades ? "For your guns: " + String.join(", ", forGuns) + "." : d.desc;
+        Notices.Notice card = Notices.card(nest ? Items.ZOMBIE_HEAD : upgrades ? Items.ANVIL : Items.FILLED_MAP, ChatFormatting.AQUA, d.name, gs.grid ? said : way + " " + said, full);
+        Notices.all(level, gs.grid ? card.map() : card);
         Machines.placeBoxIfNone(level, gs);
         level.playSound(null, c, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 2.0F, 0.7F);
         level.sendParticles(ParticleTypes.CLOUD, c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 80, r, 1.5, r, 0.02);
@@ -668,7 +671,7 @@ final class Islands {
             cleared(level, gs, i);
             return;
         }
-        Game.broadcast(level, i.name + " wakes up! Clear out its " + n + " monsters and its treasure is yours.", ChatFormatting.RED);
+        Notices.all(level, Notices.card(Items.ZOMBIE_HEAD, ChatFormatting.RED, i.name + " wakes up!", "Clear out its " + n + " monsters for the treasure.", "").danger());
         level.playSound(null, i.center, SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 2.5F, 0.6F);
     }
 
@@ -682,7 +685,7 @@ final class Islands {
             if (!spots.isEmpty()) at = spots.get(0);
         }
         if (d != null) chest(level, at, d);
-        Game.broadcast(level, i.name + " is quiet. Its treasure chest is waiting there.", ChatFormatting.GREEN);
+        Notices.all(level, Notices.card(Items.CHEST, ChatFormatting.GREEN, i.name + " is quiet", "Its treasure chest is waiting there.", ""));
         level.playSound(null, i.center, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 2.0F, 1.0F);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, 40, 1.5, 1.0, 1.5, 0.02);
     }

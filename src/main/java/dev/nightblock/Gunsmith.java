@@ -285,8 +285,7 @@ final class Gunsmith {
         }
         giveBack(p, g, held, s.type());
         call(install, g, held, attachmentStack(part.id()));
-        p.sendSystemMessage(Component.literal("The Gunsmith fits ").append(Component.translatable(part.nameKey()))
-                .append(" to your " + name(held) + ".").withStyle(ChatFormatting.AQUA));
+        Notices.to(p, Notices.line(Component.literal("The Gunsmith fits ").append(Component.translatable(part.nameKey())).append(" to your " + name(held) + "."), ChatFormatting.AQUA));
         p.level().playSound(null, p.blockPosition(), SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 0.8F, 1.2F);
         Gui.click(p, true);
     }
@@ -402,9 +401,8 @@ final class Gunsmith {
                 if (pool.isEmpty()) continue;
                 Part got = pool.get(Game.RNG.nextInt(pool.size()));
                 ItemHandlerHelper.giveItemToPlayer(p, attachmentStack(got.id()));
-                p.sendSystemMessage(Component.literal("In the case: ").append(Component.translatable(got.nameKey()))
-                        .append(", for your " + name(gunStack) + ". Take it to a Gunsmith, or fit it yourself (Z).")
-                        .withStyle(ChatFormatting.GOLD));
+                Notices.to(p, Notices.card(attachmentStack(got.id()), ChatFormatting.GOLD, "In the case", Component.translatable(got.nameKey()).append(", for your " + name(gunStack) + ". Fit it with Z."),
+                        Component.literal("In the case: ").append(Component.translatable(got.nameKey())).append(", for your " + name(gunStack) + ". Take it to a Gunsmith, or fit it yourself (Z).")));
                 p.level().playSound(null, p.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.PLAYERS, 0.8F, 1.3F);
                 return true;
             }

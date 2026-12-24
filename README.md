@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.92.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.93.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.92.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.93.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.92.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.93.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.92.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.93.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -277,6 +277,8 @@ Each player can turn it down or off on their own computer with `groundMist` in s
   See [the map](#the-map-roads-rooms-and-gates).
 - **A map that fills itself in** (0.92.0) - press M: every piece of the run in its zone's colour, what is on it, what
   nobody has been to yet, where everybody is, and what the Coil will swallow next. See [the map screen](#the-map-screen-0920).
+- **A quiet chat** (0.93.0) - news comes on small picture cards, danger stands at the top of the screen until it is over, and
+  the chat box is left to people. See [a quiet chat](#a-quiet-chat-0930).
 - **Structures, keys, new zones** - after night 5 the Tollkeep drifts in. Find the vault under its tower, beat the
   Tollkeeper, and the team has a key that opens one gate: the Cemetery, the Sunken Garden or the Foundry, each with its
   own paths, islands, monsters and a structure whose secret gives the next key.
@@ -315,14 +317,14 @@ off when they put it away. Right-click still works as before. (F is free in the 
 
 Nobody should need this page to play (0.35.0).
 
-- **Hints** come as one line in chat ("Tip: ..."), to one player, at the moment they are of use: how to bring the
+- **Hints** come on a card ("Tip"), to one player, at the moment they are of use: how to bring the
   night on when you have stood about in daylight for half a minute, how to trade when you first walk up to a
   shopkeeper, what a gun board is, where stars are spent, that roadside things can be broken, and when a night ends.
   Each is said two or three times at most, never twice within ten minutes, and never again once you have done the
   thing (used a bed or `/nb ready`, traded, bought an upgrade). What you have been told is kept with your stars, so
   it carries over to new runs and worlds. `/nb hints` starts them over for you.
 - **Tips** show while you are down, waiting for a friend to pick you up: one line above the hotbar, a new one every
-  seven seconds. When a run is lost, everybody gets one in chat (alone, nobody is ever down for long).
+  seven seconds. When a run is lost, everybody gets one on a card (alone, nobody is ever down for long).
 
 ![A tip while down](docs/tip.png)
 
@@ -365,7 +367,7 @@ pay anything. A gun's Amplifier level shows in its name ("Glock 17 Lv 2": green,
 hand, right-click aims instead. Nothing opens a menu: a perk machine gives you its perk, a star stand its next level,
 at once if you can pay. The gun stations (the Amplifier, the workshops, the gun boards and the Mystery Box)
 work on the gun in your hand: walk up holding it, press F, and if you have the emeralds it happens at once. No menus.
-If something is missing (no gun in hand, not enough emeralds, already at the top level) chat says so.
+If something is missing (no gun in hand, not enough emeralds, already at the top level) a line over the hotbar says so.
 
 The machines: **Vigor** (+4 hearts), **Swift** (move faster), **Ironskin** (take less damage), **Second Wind** (get
 back up by yourself, hold up to two), **Deadeye** (more damage), **Scavenger** (more emeralds from kills), the
@@ -416,7 +418,7 @@ Forge, Tempest Coil), and its spare ammo is refilled at the bench and by Max Amm
 stay on; other attachments that no longer fit come back to your pockets. Once a wonder weapon, it cannot be changed again.
 
 **Where to find a Dream Engine.** Every zone structure has one in its vault, beside the vault chest (`wonderEngineInVaults`),
-and chat says so when a structure drifts in and again when its guardian falls. One more arrives with an island late in
+and a card says so when a structure drifts in and again when its guardian falls. One more arrives with an island late in
 the run (it is in Gilded Isle's machine list, so the deal puts it on one of the later islands). From 0.40.0 an island that
 brings a gun machine (the Amplifier, a workshop, the Gunsmith or a Dream Engine) also says so in a line of its own:
 "For your guns, on Painter's Isle (40 blocks north-east): Ember Forge. Hold a gun and press F on one."
@@ -568,6 +570,24 @@ How it fits together:
   island is turned as it comes so that its south side faces the road it hangs off (or home); its machines' and boards'
   places and its chest turn with it. So build the welcoming side to the south.
 
+### A quiet chat (0.93.0)
+
+![Cards for news, a countdown for danger, and an empty chat](docs/quiet-chat.png)
+
+The chat box is for people talking, and for the answers to typed commands. What the game has to say goes elsewhere:
+
+- **Cards** at the right of the screen, each with a picture, a title and a few words: new places, the Mystery Box, a key,
+  a boss, who joined. Three at a time; the rest wait, and urgent ones go first. The same thing twice is one card with a
+  count. They wait while you are in a menu.
+- **At the top, for as long as it lasts**: what the Coil is about to swallow, with the time left ("GET OFF!", flashing,
+  if you are standing on it), and every friend who is down.
+- **A line over the hotbar**: the answer to what you just did ("That costs 5 emeralds"). In a shop's window it stands over
+  the window.
+- **The News button on the map** (M) keeps the last 60, in full, until you leave the world. Other people's advancements
+  are only there.
+
+`newsInChat` in settings.json puts it all back in the chat box.
+
 ### The map screen (0.92.0)
 
 ![The map: two zones, new places in gold, a piece of road the Coil has marked](docs/map-screen.png)
@@ -587,8 +607,9 @@ anything: every piece is on it from the moment it drifts in. North is at the top
 - Drag to move it, the wheel zooms, "Find me" goes back to you. When the run has more than one storey, the arrows (or
   Page Up and Page Down) change which one is bright.
 
-Chat no longer gives compass directions and distances, or an island's list of machines and guns: the map has them. A run
-from before the grid has no map and keeps its directions. In a run begun before 0.92.0 everything already there counts
+- **News** (0.93.0) lists everything the cards have said since you joined, newest first and in full. The wheel scrolls it.
+
+A run from before the grid has no map; its cards give directions instead. In a run begun before 0.92.0 everything already there counts
 as visited, and the machines of its islands are not listed.
 
 ### The map: roads, rooms and gates
@@ -606,7 +627,7 @@ cell next to something that is already there:
 - On nights with no island, another piece of road arrives by itself.
 
 **Nothing touches.** There are 8 blocks of nothing between every piece and the next (`gridGap`), so every new arrival
-is a bridge to build - blocks from the home block are what the map costs. The chat says what came,
+is a bridge to build - blocks from the home block are what the map costs. A card says what came,
 [the map](#the-map-screen-0920) (M) shows where, and junctions carry a lantern you can see at night.
 
 **Not a chequerboard.** Roads do not run ruler-straight from the middle of a cell to its edge: each zone has its own
@@ -1085,7 +1106,7 @@ Destinations are drawn top-down in **Tiled**, a free map editor (https://www.map
 5. Add it to a zone in `zones.json`, under `destinations`:
 
 ```json
-{ "name": "The Millpond", "desc": "Said in chat when it arrives.", "map": "millpond", "afterNight": 4,
+{ "name": "The Millpond", "desc": "On its card when it arrives.", "map": "millpond", "afterNight": 4,
   "shopOdds": [0.4, 0.25, 0.25, 0.1],
   "stall": { "keeper": "minecraft:fisherman", "awningBlock": "minecraft:blue_wool", "shop": [ ... ] },
   "vending": ["nightblock:perk_vigor"], "guns": ["m1911"], "chestLoot": [ ... ],
@@ -1545,8 +1566,9 @@ All of this happens on each player's own computer, and each player sets it in th
 | `protectedAreas` | `true` | [protected areas](#protected-areas) are in force; `false` switches them all off without forgetting them |
 | `opsBuildInAreas` | `true` | an op in creative can still build inside a protected area |
 | `shopkeepers` | `true` | shop islands get a booth with a shopkeeper; `false`: the old Market Stall block |
-| `hints` | `true` | one-line hints in chat at the moment they are of use (see Hints and tips) |
-| `downTips` | `true` | tips on screen while you are down, and one in chat when a run is lost |
+| `hints` | `true` | hint cards at the moment they are of use (see Hints and tips) |
+| `newsInChat` | `false` | `true`: everything the game says goes in the chat box, as before 0.93.0 (the server decides) |
+| `downTips` | `true` | tips on screen while you are down, and one on a card when a run is lost |
 | `boothModel` | `true` | a shopkeeper's booth is one modelled piece; `false`: built of blocks as in 0.31.0 |
 | `keeperLook` | `"peddler"` | what shopkeepers look like: `"peddler"` (Nightblock's own figure) or `"villager"` |
 | `soundtrack` | `true` | `false` gives the game's own music back |
@@ -1630,13 +1652,13 @@ says it is there.
 #### When the Coil feeds (0.45.0)
 
 From night 6, at some dawns (at most every third night, half the time), it **marks** a piece of the map - an island
-or a piece of road, or two or three side by side - and the chat says which and where. **It never eats more than half
+or a piece of road, or two or three side by side - and a countdown at the top of the screen says which. **It never eats more than half
 of what has drifted in since it last fed** (0.46.0), so the map always comes out ahead: a quiet stretch with few new
 pieces means no feeding at all. Everybody sees its head turn
 towards the marked ground and stare. Then it dives under the clouds, and the ground shows the countdown: souls rising
 off its edges and through it, a red haze thickening over it, a rumble from below that comes louder and closer
-together, the length of it sliding past underneath. At 30 seconds the chat says the clouds are churning; at 10 it says
-it is rising, and anyone standing there is told to get off.
+together, the length of it sliding past underneath. The countdown stays up until
+it rises, and anyone standing there is told to get off.
 
 When the time is up (2:30) its head comes up from under the clouds snout first - the same head that stares from the
 sky, now hundreds of blocks long: jagged white lips, needle teeth, a white-ringed eye, dagger blades down its neck -
@@ -1644,8 +1666,8 @@ jaws gaping round the marked ground, and **snaps shut**: every block of it, and 
 gone, and the head sinks away again. It turns side on to whoever is watching, so the jaws open left and right. What is left is a gap to bridge, and room on the map for new pieces to drift into.
 
 **The bite looks bitten** (0.87.0): the mouthful it takes is a ragged hole ringed with tooth marks and dragged gouges, a
-torn crescent of ground hangs there as the head sinks, and then that breaks off in lumps and falls. By the time the chat
-says it is done, every block of the piece is gone, as before: nothing is left to stand on, and nothing beside, over or
+torn crescent of ground hangs there as the head sinks, and then that breaks off in lumps and falls. By the time the
+news says it is done, every block of the piece is gone, as before: nothing is left to stand on, and nothing beside, over or
 under it that was not marked is touched. The falling blocks are only a picture; they never land on anything. Its neck
 comes up out of a bank of fog low in the void, so you never see where it ends; the arches in the sky have one along
 their foot too. (The Nightblock PSX shader darkens the haze over it to match the void, so update the pack along with the mod.)

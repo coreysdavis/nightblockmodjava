@@ -141,8 +141,8 @@ public final class Wardens {
         public void setUp(ServerPlayer buyer) {
             post = buyer.blockPosition();
             following = buyer.getUUID();
-            buyer.displayClientMessage(Component.literal("Right-click your " + getName().getString()
-                    + " to have it hold a spot; right-click it again and it follows you.").withStyle(ChatFormatting.AQUA), false);
+            Notices.to(buyer, Notices.card(net.minecraft.world.item.Items.SHIELD, ChatFormatting.AQUA, getName().getString() + " follows you",
+                    "Right-click to have it hold a spot, and again to follow.", ""));
         }
 
         /** Who bought it (0.45.0: so it can bolt to them when the Coil feeds). */

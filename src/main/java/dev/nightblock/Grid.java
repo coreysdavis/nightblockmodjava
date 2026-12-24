@@ -1,5 +1,6 @@
 package dev.nightblock;
 
+import net.minecraft.world.item.Items;
 import dev.nightblock.GameState.Tile;
 import dev.nightblock.NbConfig.IslandDef;
 import dev.nightblock.NbConfig.StructureDef;
@@ -436,7 +437,8 @@ final class Grid {
                     gs.setDirty();
                     BlockPos mid = corner.offset(w / 2, 0, h / 2);
                     WorldMap.note(gs, dd.name, dd.desc, b.shop(), m.entrances.size() > 1 ? "It has " + m.entrances.size() + " ways in." : "");
-                    Game.broadcastMap(level, dd.name + " has drifted in. " + dd.desc + (b.shop().isEmpty() ? "" : " " + b.shop()), ChatFormatting.GOLD);
+                    Notices.all(level, Notices.card(b.shop().isEmpty() ? Items.FILLED_MAP : Items.EMERALD, ChatFormatting.GOLD, dd.name, b.shop().isEmpty() ? dd.desc : b.shop(),
+                            dd.name + " has drifted in. " + dd.desc + (b.shop().isEmpty() ? "" : " " + b.shop())).map());
                     Nightblock.LOG.info("Destination {} ({}x{} cells, turned {}) at {} shop: {}", dd.name, cw, ch, r * 90, corner.toShortString(), b.shop());
                     return true;
                 }
@@ -584,7 +586,6 @@ final class Grid {
                     Islands.outlier(level, d, prev, lc, rng);
                     prev = lc;
                 }
-                if (!lobes.isEmpty()) Game.broadcast(level, d.name + " is a big one: it runs on into the next cell" + (lobes.size() > 1 ? "s" : "") + ".", ChatFormatting.AQUA);
             }
             gs.setDirty();
             return true;
@@ -641,9 +642,8 @@ final class Grid {
             gs.setDirty();
             WorldMap.note(gs, sd.name, sd.desc, names.isEmpty() ? "" : "Its grounds: " + String.join(" and ", names) + ".",
                     NbConfig.settings.wonderEngineInVaults ? "A Dream Engine waits in its vault." : "");
-            Game.broadcastMap(level, sd.name + " has drifted in. " + sd.desc
-                    + (NbConfig.settings.wonderEngineInVaults ? " A Dream Engine waits in its vault: it turns a gun into a wonder weapon." : ""),
-                    ChatFormatting.GOLD);
+            Notices.all(level, Notices.card(Items.SKELETON_SKULL, ChatFormatting.GOLD, sd.name, sd.desc, sd.name + " has drifted in. " + sd.desc
+                    + (NbConfig.settings.wonderEngineInVaults ? " A Dream Engine waits in its vault: it turns a gun into a wonder weapon." : "")).map());
             return true;
         }
         Nightblock.LOG.warn("Nightblock: no free cell on the grid for {}", sd.name);
@@ -869,10 +869,7 @@ final class Grid {
         gs.tiles.add(best);
         gs.setDirty();
         build(level, gs, best, rng);
-        if (announce) {
-            announce(level, gs, best, false);
-            Game.broadcast(level, "It came down further out than the rest: there was no room nearer. A longer bridge this time.", ChatFormatting.AQUA);
-        }
+        if (announce) announce(level, gs, best, false);
         return best;
     }
 
@@ -1419,8 +1416,9 @@ final class Grid {
         BlockPos foot = gateFoot(gs, t);
         level.playSound(null, foot, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 2.0F, 0.5F);
         level.playSound(null, foot, SoundEvents.BELL_RESONATE, SoundSource.AMBIENT, 2.0F, 0.7F);
-        Game.broadcast(level, "The key turns. The gate swings open: " + zone + " lies beyond."
-                + (others > 0 ? " Its other gate" + (others > 1 ? "s stand" : " stands") + " open and empty now." : ""), ChatFormatting.LIGHT_PURPLE);
+        Notices.all(level, Notices.card(Items.TRIPWIRE_HOOK, ChatFormatting.LIGHT_PURPLE, ZoneBanner.zoneName(zone) + " is open", "Something will come there every night now.",
+                "The key turns. The gate swings open: " + zone + " lies beyond, with a source block on it that grows back like the one at home. Something will come there every night now."
+                + (others > 0 ? " Its other gate" + (others > 1 ? "s stand" : " stands") + " open and empty now." : "")).map());
         enter(level, gs, t);
     }
 
@@ -1457,7 +1455,6 @@ final class Grid {
             // In the middle of the junction: what it drops when mined lands on the paving, not in the void.
             Structures.source(level, gs, c.above());
         }
-        Game.broadcastMap(level, "The first of " + zone + " has drifted in behind the gate. Something will come there every night now. There is a source block on it: it grows back like the block at home.", ChatFormatting.AQUA);
     }
 
     // ---------------------------------------------------------------- telling the players
@@ -1477,7 +1474,7 @@ final class Grid {
             bend |= p.kind.equals("elbow");
             if (locked(p)) more.append(" One way ends at a locked gate: ").append(p.zone).append('.');
         }
-        Game.broadcastMap(level, "A long stretch of " + road + (bend ? ", with a bend in it," : "") + " has drifted in" + (t.in.isEmpty() ? "" : "to " + t.in) + "." + more + " Build a bridge out to it.", ChatFormatting.AQUA);
+        road(level, t, "A long stretch of " + road + (bend ? ", with a bend in it," : "") + " has drifted in" + (t.in.isEmpty() ? "" : "to " + t.in) + "." + more + " Build a bridge out to it.", more.toString());
     }
 
     private static void announce(ServerLevel level, GameState gs, Tile t, boolean withRoom) {
@@ -1494,7 +1491,13 @@ final class Grid {
         String more = "";
         if (locked(t)) more += " One way ends at a locked gate: " + t.zone + ".";
         if (!withRoom) more += " Build a bridge out to it.";
-        Game.broadcastMap(level, what + " has drifted in" + (t.in.isEmpty() ? "" : "to " + t.in) + "." + more, ChatFormatting.AQUA);
+        road(level, t, what + " has drifted in" + (t.in.isEmpty() ? "" : "to " + t.in) + "." + more, locked(t) ? " One way ends at a locked gate: " + t.zone + "." : "");
+    }
+
+    /** New road, the same few words every time, so that several pieces at once make one card with a count. */
+    private static void road(ServerLevel level, Tile t, String full, String gate) {
+        Notices.all(level, Notices.card(gate.isEmpty() ? Items.STONE_BRICKS : Items.IRON_DOOR, ChatFormatting.AQUA, gate.isEmpty() ? "New road" : "New road, and a gate",
+                gate.isEmpty() ? t.in.isEmpty() ? "" : "In " + t.in + "." : gate.trim(), full).map());
     }
 
     /** For /nb debug grid: each level seen from above, north at the top. */

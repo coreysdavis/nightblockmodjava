@@ -103,6 +103,7 @@ final class WorldMap {
         }
     }
 
+    private static boolean matesSent;
     private static final Map<UUID, Data> SENT = new HashMap<>();
 
     /** They have just joined, and know nothing. */
@@ -127,12 +128,20 @@ final class WorldMap {
         if (now % 10 != 0) return;
         List<ServerPlayer> all = level.getServer().getPlayerList().getPlayers();
         if (all.isEmpty()) return;
+        if (all.size() == 1 && matesSent) {
+            matesSent = false;
+            Net.sendMates(all.get(0), new Mates(List.of()));
+        }
         if (all.size() > 1) {
+            matesSent = true;
             List<Mate> l = new ArrayList<>();
             for (ServerPlayer p : all) {
-                if (p.isSpectator() || p.serverLevel() != level) continue;
                 GameState.RunPlayer rp = gs.players.get(p.getUUID());
-                l.add(new Mate(p.getUUID(), p.getGameProfile().getName(), (float) p.getX(), (float) p.getY(), (float) p.getZ(), rp != null && rp.downed));
+                // Down, they are a spectator, floating about: what matters is where their marker stands.
+                boolean down = rp != null && rp.downed;
+                if (p.isSpectator() && !down || p.serverLevel() != level) continue;
+                net.minecraft.world.phys.Vec3 at = down ? net.minecraft.world.phys.Vec3.atBottomCenterOf(rp.downPos) : p.position();
+                l.add(new Mate(p.getUUID(), p.getGameProfile().getName(), (float) at.x, (float) at.y, (float) at.z, down));
             }
             Mates m = new Mates(l);
             for (ServerPlayer p : all) Net.sendMates(p, m);
