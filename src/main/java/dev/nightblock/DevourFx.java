@@ -199,10 +199,8 @@ public final class DevourFx {
     /** Which way its head faces: sideways to whoever watches when the bite starts, so they see the jaws side on. */
     private static float faceX = 1, faceZ = 0;
 
-    // Its colours up close: a dark head, pale lips and teeth, a red mouth.
-    private static final float[][] PALETTE = {
-            {0.27F, 0.20F, 0.18F}, {0.34F, 0.26F, 0.23F}, {0.95F, 0.93F, 0.88F}, {0.90F, 0.88F, 0.80F},
-            {0.36F, 0.06F, 0.07F}, {0.96F, 0.95F, 0.90F}, {0.02F, 0.015F, 0.015F}, {0.31F, 0.24F, 0.21F}};
+    // Its colours up close: a dark head, pale lips and teeth, a red mouth (CoilHead.TRUE).
+    private static final float[][] PALETTE = CoilHead.TRUE;
     private static final Vector3f LIGHT = new Vector3f(0.35F, 1.0F, 0.25F).normalize();
     private static final float[] NO_HAZE = {0, 0, 0};
 

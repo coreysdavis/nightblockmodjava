@@ -11,6 +11,7 @@ a lower jaw on a hinge, and thin dagger blades down the back of the neck.
 Run (no other Blender needs to be open):
     "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" --background --factory-startup --python tools/coil/make_coil.py -- <repo> [--export-only | --rebuild] [--previews <dir>]
 --export-only skips the build and exports whatever is in coil_head.blend (so it can be hand-edited in Blender first).
+Vertex Paint on a mesh (its active Color Attribute) is exported too, and replaces the game's own shading where painted.
 Since 0.94.0 coil_head.blend is hand-finished, so a build refuses to overwrite it unless --rebuild is given.
 
 Model space (Blender): +X forward to the snout tip, +Z up, Y sideways; the head is 1.0 long, back of skull at x=0.
@@ -398,15 +399,17 @@ def export(path, coll):
         if part == 1:
             hinge = ob.matrix_world.translation.copy()
         me.calc_loop_triangles()
+        paint = me.color_attributes.active_color
+        blank = blank_colour(paint)
         for lt in me.loop_triangles:
             mname = me.materials[lt.material_index].name.replace("coil_", "")
             col = COLOURS.index(mname)
             vs = [mw @ me.vertices[i].co for i in lt.vertices]
             if part == 1:
                 vs = [v - hinge for v in vs]      # the jaw is stored about its hinge
-            tris.append((part, col, vs))
+            tris.append((part, col, vs, painted(paint, lt, blank)))
     with open(path, "wb") as f:
-        f.write(b"NBC1")
+        f.write(b"NBC2")
         f.write(struct.pack(">fff", hinge.x, hinge.z, hinge.y))
         f.write(struct.pack(">i", len(eyes)))
         for e in eyes:
@@ -418,11 +421,48 @@ def export(path, coll):
         # Corners as shorts, 1/8192 of the head's length (plenty: the head is never more than a few hundred blocks).
         f.write(struct.pack(">i", len(tris)))
         q = lambda a: max(-32768, min(32767, round(a * 8192)))
-        for part, col, vs in tris:
-            f.write(struct.pack(">bb", part, col))
+        for part, col, vs, rgb in tris:
+            # NBC2: a flag byte after the colour class - bit k set when corner k was painted, its colour following.
+            flags = sum(1 << k for k in range(3) if rgb[k] is not None)
+            f.write(struct.pack(">bbB", part, col, flags))
             for v in vs:
                 f.write(struct.pack(">hhh", q(v.x), q(v.z), q(v.y)))
+            for c in rgb:
+                if c is not None:
+                    f.write(bytes(c))
     return len(tris)
+
+
+def srgb(attr, i):
+    c = attr.data[i].color_srgb
+    return tuple(max(0, min(255, round(c[j] * 255))) for j in range(3))
+
+
+def blank_colour(attr):
+    """The colour the Color Attribute was filled with when it was made - pure white or pure black, whichever covers more
+    of it - which counts as not painted. None when neither is there."""
+    if attr is None:
+        return None
+    counts = {(255, 255, 255): 0, (0, 0, 0): 0}
+    for i in range(len(attr.data)):
+        rgb = srgb(attr, i)
+        if rgb in counts:
+            counts[rgb] += 1
+    best = max(counts, key=counts.get)
+    return best if counts[best] else None
+
+
+def painted(attr, lt, blank):
+    """The triangle's three corners as painted in Vertex Paint (the mesh's active Color Attribute), each an sRGB triple
+    0-255, or None where it was not painted (still the colour the attribute started as), so the game's own shading shows
+    there."""
+    if attr is None:
+        return (None, None, None)
+    out = []
+    for k in range(3):
+        rgb = srgb(attr, lt.loops[k] if attr.domain == "CORNER" else lt.vertices[k])
+        out.append(None if rgb == blank else rgb)
+    return tuple(out)
 
 
 # ---------------------------------------------------------------- previews
