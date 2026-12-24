@@ -16,7 +16,9 @@ public class Nightblock {
 
     public Nightblock() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        ZoneGate.init();
         ModContent.BLOCKS.register(bus);
+        ZoneGate.TILES.register(bus);
         ModContent.ITEMS.register(bus);
         ModContent.PARTICLES.register(bus);
         ModMobs.ENTITIES.register(bus);
@@ -54,6 +56,7 @@ public class Nightblock {
             bus.addListener(ClientModels::layers);
             bus.addListener(ClientModels::renderers);
             bus.addListener(ClientModels::colours);
+            bus.addListener(ZoneGateRenderer::models);
             bus.addListener(BoardWisp::providers);
             if (DebugBot.enabled()) {
                 // Dev-only test driver; the class is not in the released jar.

@@ -1,0 +1,1132 @@
+{
+"multipart": [
+{
+"when": {
+"style": "plain",
+"facing": "south",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_0_1"
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "west",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_0_1",
+"y": 90
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "north",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_0_1",
+"y": 180
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "east",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_0_1",
+"y": 270
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "south",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_2_1"
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "west",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_2_1",
+"y": 90
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "north",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_2_1",
+"y": 180
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "east",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_2_1",
+"y": 270
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "south",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_4_1"
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "west",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_4_1",
+"y": 90
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "north",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_4_1",
+"y": 180
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "east",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_4_1",
+"y": 270
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "south",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_0_4"
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "west",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_0_4",
+"y": 90
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "north",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_0_4",
+"y": 180
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "east",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_0_4",
+"y": 270
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "south",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_2_4"
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "west",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_2_4",
+"y": 90
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "north",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_2_4",
+"y": 180
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "east",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_2_4",
+"y": 270
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "south",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_4_4"
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "west",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_4_4",
+"y": 90
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "north",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_4_4",
+"y": 180
+}
+},
+{
+"when": {
+"style": "plain",
+"facing": "east",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/plain_4_4",
+"y": 270
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "south",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_0_1"
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "west",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_0_1",
+"y": 90
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "north",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_0_1",
+"y": 180
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "east",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_0_1",
+"y": 270
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "south",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_2_1"
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "west",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_2_1",
+"y": 90
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "north",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_2_1",
+"y": 180
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "east",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_2_1",
+"y": 270
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "south",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_4_1"
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "west",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_4_1",
+"y": 90
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "north",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_4_1",
+"y": 180
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "east",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_4_1",
+"y": 270
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "south",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_0_4"
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "west",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_0_4",
+"y": 90
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "north",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_0_4",
+"y": 180
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "east",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_0_4",
+"y": 270
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "south",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_2_4"
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "west",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_2_4",
+"y": 90
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "north",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_2_4",
+"y": 180
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "east",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_2_4",
+"y": 270
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "south",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_4_4"
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "west",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_4_4",
+"y": 90
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "north",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_4_4",
+"y": 180
+}
+},
+{
+"when": {
+"style": "cemetery",
+"facing": "east",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/cemetery_4_4",
+"y": 270
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "south",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_0_1"
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "west",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_0_1",
+"y": 90
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "north",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_0_1",
+"y": 180
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "east",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_0_1",
+"y": 270
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "south",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_2_1"
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "west",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_2_1",
+"y": 90
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "north",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_2_1",
+"y": 180
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "east",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_2_1",
+"y": 270
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "south",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_4_1"
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "west",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_4_1",
+"y": 90
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "north",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_4_1",
+"y": 180
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "east",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_4_1",
+"y": 270
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "south",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_0_4"
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "west",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_0_4",
+"y": 90
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "north",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_0_4",
+"y": 180
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "east",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_0_4",
+"y": 270
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "south",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_2_4"
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "west",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_2_4",
+"y": 90
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "north",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_2_4",
+"y": 180
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "east",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_2_4",
+"y": 270
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "south",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_4_4"
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "west",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_4_4",
+"y": 90
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "north",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_4_4",
+"y": 180
+}
+},
+{
+"when": {
+"style": "garden",
+"facing": "east",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/garden_4_4",
+"y": 270
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "south",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_0_1"
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "west",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_0_1",
+"y": 90
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "north",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_0_1",
+"y": 180
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "east",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_0_1",
+"y": 270
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "south",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_2_1"
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "west",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_2_1",
+"y": 90
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "north",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_2_1",
+"y": 180
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "east",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_2_1",
+"y": 270
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "south",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_4_1"
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "west",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_4_1",
+"y": 90
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "north",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_4_1",
+"y": 180
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "east",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_4_1",
+"y": 270
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "south",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_0_4"
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "west",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_0_4",
+"y": 90
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "north",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_0_4",
+"y": 180
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "east",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_0_4",
+"y": 270
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "south",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_2_4"
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "west",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_2_4",
+"y": 90
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "north",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_2_4",
+"y": 180
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "east",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_2_4",
+"y": 270
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "south",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_4_4"
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "west",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_4_4",
+"y": 90
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "north",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_4_4",
+"y": 180
+}
+},
+{
+"when": {
+"style": "foundry",
+"facing": "east",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/foundry_4_4",
+"y": 270
+}
+}
+]
+}

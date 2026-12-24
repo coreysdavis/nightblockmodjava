@@ -76,6 +76,7 @@ public final class ClientModels {
         zombie(e, ModMobs.JUGGERNAUT, "juggernaut", 2.0F, 2.0F);
         zombie(e, ModMobs.REAPER_KING, "reaper_king", 1.45F, 1.5F);
         e.registerEntityRenderer(ModMobs.SENTRY.get(), SentryRenderer::new);
+        e.registerBlockEntityRenderer(ZoneGate.TILE.get(), ctx -> new ZoneGateRenderer());
         e.registerEntityRenderer(NightTrap.TYPE.get(), TrapRenderer::new);
         e.registerEntityRenderer(Grenades.THROWN.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         e.registerEntityRenderer(Grenades.DISCO_HEN.get(), DiscoHenModel.Renderer::new);

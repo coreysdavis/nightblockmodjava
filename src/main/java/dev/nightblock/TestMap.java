@@ -344,6 +344,15 @@ final class TestMap {
                 ModContent.PERK_SECOND_WIND, ModContent.AMPLIFIER, ModContent.HEN_HOUSE, ModContent.WONDER_ENGINE, ModContent.MYSTERY_BOX, ModContent.MYSTERY_CRATE, ModContent.ARSENAL_BENCH,
                 ModContent.PERK_SHRINE, ModContent.RELIC_SHRINE, ModContent.MARKET_STALL)) block(machines, b, false);
         for (RegistryObject<Block> b : ModContent.BOARDS) block(machines, b, true);
+        for (ZoneGate.Style s : ZoneGate.Style.values()) for (boolean open : new boolean[]{false, true}) {
+            Piece p = piece("block", "Zone gate, " + s.getSerializedName() + (open ? ", open" : ""), null, 9, 7, (l, at) -> {
+                pad(l, at, 9, 7, Blocks.SMOOTH_STONE);
+                ZoneGate.build(l, at.offset(4, 1, 3), Direction.NORTH, s, open);
+            });
+            p.scale = 1;
+            p.sig = hash("zone gate", s, open);
+            machines.add(p);
+        }
         for (int planks : new int[]{Gates.PLANKS, 3, 0}) {
             Piece p = piece("block", "Barricade, " + planks + " planks", null, 9, 3, (l, at) -> {
                 pad(l, at, 9, 3, Blocks.SMOOTH_STONE);

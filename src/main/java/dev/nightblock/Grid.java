@@ -20,7 +20,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -1042,7 +1041,7 @@ final class Grid {
             t.shape = null;
             winding(level, gs, t, c, rng);
         }
-        if (t.gate >= 0) gateway(level, t, c);
+        if (t.gate >= 0) gateway(level, gs, t);
         level.playSound(null, c, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 2.0F, 0.55F);
         level.sendParticles(ParticleTypes.CLOUD, c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 60, 4, 1, 4, 0.02);
     }
@@ -1066,7 +1065,10 @@ final class Grid {
             default -> 4 | 1;
         };
         if (kind.equals("stairs")) t.up = 0;
-        if (kind.equals("gate")) t.gate = 0;
+        if (kind.equals("gate")) {
+            t.gate = 0;
+            t.zone = zone;
+        }
         t.in = zone;
         gs.tiles.add(t);
         build(level, gs, t, rng);
@@ -1347,37 +1349,14 @@ final class Grid {
         return c.offset(DX[t.gate] * arm(), 1, DZ[t.gate] * arm());
     }
 
-    private static BlockState bars(int side) {
-        BlockState bars = Blocks.IRON_BARS.defaultBlockState();
-        return side % 2 == 0 ? bars.setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)
-                : bars.setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true);
+    private static Direction into(Tile t) {
+        return t.gate == 0 ? Direction.NORTH : t.gate == 1 ? Direction.EAST : t.gate == 2 ? Direction.SOUTH : Direction.WEST;
     }
 
-    /** The gate: two dark pillars with lanterns, iron bars between them and a beam across. Its name hangs over it (tick). */
-    private static void gateway(ServerLevel level, Tile t, BlockPos c) {
-        int g = t.gate, len = arm();
-        int px = g % 2 == 0 ? 1 : 0, pz = 1 - px;
-        BlockPos foot = c.offset(DX[g] * len, 1, DZ[g] * len);
-        for (int w = -2; w <= 2; w++) {
-            BlockPos col = foot.offset(px * w, 0, pz * w);
-            for (int h = 0; h < 4; h++) {
-                if (Math.abs(w) == 2) level.setBlock(col.above(h), (h == 3 ? Blocks.CHISELED_DEEPSLATE : Blocks.DEEPSLATE_BRICKS).defaultBlockState(), 2);
-                else if (h < 3) level.setBlock(col.above(h), bars(g), 2);
-                else level.setBlock(col.above(h), Blocks.DEEPSLATE_TILES.defaultBlockState(), 2);
-            }
-            if (Math.abs(w) == 2) level.setBlock(col.above(4), Blocks.SOUL_LANTERN.defaultBlockState(), 2);
-        }
+    /** The gate at the end of a tile's road, in the manner of the zone behind it (ZoneGate). Its name hangs over it (tick). */
+    private static void gateway(ServerLevel level, GameState gs, Tile t) {
+        ZoneGate.build(level, gateFoot(gs, t), into(t), ZoneGate.Style.of(t.zone), t.opened);
         t.label = -1;
-    }
-
-    private static void unbar(ServerLevel level, GameState gs, Tile t) {
-        BlockPos foot = gateFoot(gs, t);
-        int px = t.gate % 2 == 0 ? 1 : 0, pz = 1 - px;
-        for (int w = -1; w <= 1; w++) for (int h = 0; h < 3; h++) {
-            BlockPos p = foot.offset(px * w, h, pz * w);
-            if (level.getBlockState(p).is(Blocks.IRON_BARS)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
-        }
-        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, foot.getX() + 0.5, foot.getY() + 1.5, foot.getZ() + 0.5, 30, 1.2, 1.2, 1.2, 0.02);
     }
 
     private static String cap(String zone) {
@@ -1391,9 +1370,10 @@ final class Grid {
             if (t.gate < 0) continue;
             int want = t.opened ? (t.zone.isEmpty() ? 3 : 2) : gs.keys > 0 && known(t.zone) ? 1 : 0;
             if (t.label == want) continue;
-            BlockPos at = gateFoot(gs, t).above(5);
+            BlockPos at = gateFoot(gs, t).above(6);
             if (!level.isPositionEntityTicking(at)) continue;
-            for (ArmorStand a : level.getEntitiesOfClass(ArmorStand.class, new AABB(at).inflate(1.5), x -> x.getTags().contains(GATE_TAG))) a.discard();
+            ZoneGate.renew(level, gateFoot(gs, t), into(t), ZoneGate.Style.of(t.zone), t.opened);
+            for (ArmorStand a : level.getEntitiesOfClass(ArmorStand.class, new AABB(at).inflate(2.5), x -> x.getTags().contains(GATE_TAG))) a.discard();
             if (want <= 2) Structures.label(level, at.above(), cap(t.zone), want == 2 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.DARK_PURPLE, true, GATE_TAG);
             if (want == 0) Structures.label(level, at, "Locked - it needs a key", ChatFormatting.GRAY, false, GATE_TAG);
             if (want == 1) Structures.label(level, at, "Sneak and right-click to use your key", ChatFormatting.YELLOW, false, GATE_TAG);
@@ -1433,12 +1413,12 @@ final class Grid {
         gs.keys = Math.max(0, gs.keys - 1);
         t.opened = true;
         gs.zoneOpened.put(zone, gs.round);
-        unbar(level, gs, t);
+        ZoneGate.open(level, gateFoot(gs, t), into(t));
         int others = 0;
         for (Tile o : gs.tiles) {
             o.label = -1;
             if (o == t || !locked(o) || !o.zone.equalsIgnoreCase(zone)) continue;
-            unbar(level, gs, o);
+            ZoneGate.open(level, gateFoot(gs, o), into(o));
             o.opened = true;
             o.zone = "";
             others++;

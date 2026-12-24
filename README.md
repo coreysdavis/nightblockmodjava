@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.99.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.100.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.99.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.100.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.99.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.100.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.99.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.100.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -716,9 +716,12 @@ New pieces prefer cells near home, so the map grows as a cluster with the odd lo
 road end pointing at a free cell, and when a level is crowded a stairway takes the road over or under what is in the
 way, so the map cannot wall itself in.
 
-![A locked gate](docs/grid_gate.png)
+![The gates: the Cemetery's, the Sunken Garden's, the Foundry's, and the Cemetery's swinging open](docs/zone_gates.png)
 
-**Gates.** Some roads end at a wrought-iron gate with a name over it: *The Cemetery - Locked, it needs a key*. A
+**Gates.** Some roads end at a gate with a name over it: *The Cemetery - Locked, it needs a key*. Each zone has its own
+(0.100.0): wrought iron under a skull for the Cemetery, green copper under a flowering bough for the Sunken Garden, riveted
+steel with a hand wheel for the Foundry, and a plain one for a zone you add. Use a key and the lock drops and the gate swings open.
+Gates of blocks from before are replaced when the world loads. A
 locked gate cannot be dug out or clawed down, and the cell behind it stays empty. What opens it is
 [a key](#zones-structures-keys-and-what-lies-behind-the-gates).
 
