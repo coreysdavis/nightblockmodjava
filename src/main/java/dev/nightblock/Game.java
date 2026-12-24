@@ -157,6 +157,7 @@ public final class Game {
             gs.baseZ = level.getSharedSpawnPos().getZ();
             beginRun(level, gs);
         }
+        TestMap.tick(level);
         if (gs.over) {
             // The run is over and everyone is looking back at it: nothing else happens until they are ready.
             PostRun.tick(level, gs, all);

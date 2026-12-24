@@ -1041,6 +1041,31 @@ final class Grid {
         level.sendParticles(ParticleTypes.CLOUD, c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 60, 4, 1, 4, 0.02);
     }
 
+    /**
+     * For the test map: one piece of a zone's road with its middle at c, part of no run. kind: hall, elbow, tee, cross,
+     * stairs, or gate (a straight road that ends at a locked gate).
+     */
+    static void sample(ServerLevel level, String zone, String kind, BlockPos c, Random rng) {
+        GameState gs = new GameState();
+        gs.initialized = gs.isVoid = gs.grid = true;
+        gs.run = -1;
+        Tile t = new Tile();
+        t.cx = t.cz = 5; // not beside a home block, whose roads are longer
+        gs.origin = c.offset(-t.cx * cell(), 0, -t.cz * cell());
+        t.kind = kind.equals("gate") ? "hall" : kind;
+        t.open = switch (kind) {
+            case "elbow" -> 4 | 2;
+            case "tee" -> 4 | 2 | 8;
+            case "cross" -> 15;
+            default -> 4 | 1;
+        };
+        if (kind.equals("stairs")) t.up = 0;
+        if (kind.equals("gate")) t.gate = 0;
+        t.in = zone;
+        gs.tiles.add(t);
+        build(level, gs, t, rng);
+    }
+
     /** How this tile's road winds (worked out once, then kept on the tile). */
     static Paths.Shape path(GameState gs, Tile t) {
         if (t.shape == null) {

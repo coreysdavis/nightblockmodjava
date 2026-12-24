@@ -369,6 +369,7 @@ final class Workshop {
         net.minecraft.world.phys.Vec3 at = (net.minecraft.world.phys.Vec3) was[0];
         p.setGameMode((GameType) was[1]);
         p.teleportTo(p.server.overworld(), at.x, at.y, at.z, (Float) was[2], (Float) was[3]);
+        TestMap.back(p, at);
         return "Back where you were. The workshop keeps what is in it until another island is opened.";
     }
 }

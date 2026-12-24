@@ -282,6 +282,22 @@ final class Commands {
                         .then(literal("revert").then(argument("name", StringArgumentType.greedyString()).suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(DestinationWorkshop.names(), b))
                                 .executes(c -> say(c, DestinationWorkshop.revert(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "name"))))))
                         .then(literal("leave").executes(c -> say(c, Workshop.leave(c.getSource().getPlayerOrException())))))
+                .then(literal("testmap").requires(s -> s.hasPermission(2))
+                        .executes(c -> {
+                            TestMap.go(c.getSource().getPlayerOrException(), null);
+                            return 1;
+                        })
+                        .then(testmap("go", false, true, TestMap::go))
+                        .then(testmap("open", true, false, TestMap::open))
+                        .then(testmap("rebuild", false, false, TestMap::rebuild))
+                        .then(literal("leave").executes(c -> {
+                            TestMap.leave(c.getSource().getPlayerOrException());
+                            return 1;
+                        }))
+                        .then(literal("clear").executes(c -> {
+                            TestMap.clear(c.getSource().getPlayerOrException());
+                            return 1;
+                        })))
                 .then(literal("devour").requires(s -> s.hasPermission(2))
                         .executes(c -> devourCmd(c, 0, false))
                         .then(literal("home").executes(c -> devourCmd(c, 0, true))
@@ -295,6 +311,20 @@ final class Commands {
                     for (net.minecraft.server.level.ServerPlayer p : c.getSource().getServer().getPlayerList().getPlayers()) ZoneBiomes.sendGround(p);
                     return say(c, "Nightblock config reloaded.");
                 })));
+    }
+
+    /** /nb testmap <what> [name] (0.96.0). It answers with cards, not in the chat. */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> testmap(String what, boolean opens, boolean needsName, java.util.function.BiConsumer<ServerPlayer, String> run) {
+        var b = literal(what).then(argument("name", StringArgumentType.greedyString())
+                .suggests((c, s) -> net.minecraft.commands.SharedSuggestionProvider.suggest(TestMap.names(c.getSource().getServer().overworld(), opens), s))
+                .executes(c -> {
+                    run.accept(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "name"));
+                    return 1;
+                }));
+        return needsName ? b : b.executes(c -> {
+            run.accept(c.getSource().getPlayerOrException(), null);
+            return 1;
+        });
     }
 
     /** /nb devour [seconds]: the Coil marks something now (or, already marked, bites sooner). */

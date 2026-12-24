@@ -97,6 +97,30 @@ final class ZoneBiomes {
         });
     }
 
+    /** For the test map: a box in one zone's biome (null: none). Nothing is sent when it is that already. */
+    static void paintBox(ServerLevel level, String zone, BlockPos a, BlockPos b) {
+        Holder<Biome> voidBiome = level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.THE_VOID);
+        Holder<Biome> to = zone == null ? voidBiome : biome(level, zone).orElse(voidBiome);
+        List<ChunkAccess> changed = new ArrayList<>();
+        for (int chx = a.getX() >> 4; chx <= b.getX() >> 4; chx++) {
+            for (int chz = a.getZ() >> 4; chz <= b.getZ() >> 4; chz++) {
+                LevelChunk ch = level.getChunk(chx, chz);
+                boolean[] any = {false};
+                ch.fillBiomesFromNoise((qx, qy, qz, sampler) -> {
+                    int bx = QuartPos.toBlock(qx) + 2, by = QuartPos.toBlock(qy) + 2, bz = QuartPos.toBlock(qz) + 2;
+                    Holder<Biome> was = ch.getNoiseBiome(qx, qy, qz);
+                    if (bx < a.getX() || bx > b.getX() || bz < a.getZ() || bz > b.getZ() || by < a.getY() || by > b.getY() || was.equals(to)) return was;
+                    any[0] = true;
+                    return to;
+                }, level.getChunkSource().randomState().sampler());
+                if (!any[0]) continue;
+                ch.setUnsaved(true);
+                changed.add(ch);
+            }
+        }
+        if (!changed.isEmpty()) level.getChunkSource().chunkMap.resendBiomesForChunks(changed);
+    }
+
     /** Paints the zones round one piece of the map: a cell and a half every way, and a few levels up and down. */
     static void paint(ServerLevel level, GameState gs, Tile t) {
         int cell = Grid.cell(), lh = Grid.levelHeight();

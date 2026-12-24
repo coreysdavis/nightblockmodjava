@@ -165,6 +165,12 @@ final class Gates {
         return built;
     }
 
+    /** For the test map: a frame across these columns with that many planks on, part of no run. */
+    static void sample(ServerLevel level, GameState scratch, List<BlockPos> cols, int planks) {
+        build(level, scratch, new Grid.Spot("testmap", 0, cols));
+        set(level, new ArrayList<>(scratch.barricades.keySet()), planks);
+    }
+
     private static int put(ServerLevel level, GameState gs, BlockPos p, BlockState st, String arm) {
         if (!level.getBlockState(p).canBeReplaced()) return 0;
         level.setBlock(p, st, 3);

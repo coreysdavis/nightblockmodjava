@@ -51,6 +51,7 @@ public class Events {
 
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent e) {
+        TestMap.forget();
         Profiles.saveAll();
         Game.reset();
     }
