@@ -37,12 +37,14 @@
     }
   },
   "sounds": {
-    "draw": "nightblock:wonder/draw",
+    "draw": "nightblock:wonder/last_rites_draw",
     "put_away": "nightblock:wonder/put_away",
     "shoot": "nightblock:wonder/last_rites_shoot",
     "shoot_3p": "nightblock:wonder/last_rites_shoot_3p",
     "silence": "nightblock:wonder/last_rites_shoot_3p",
-    "silence_3p": "nightblock:wonder/last_rites_shoot_3p"
+    "silence_3p": "nightblock:wonder/last_rites_shoot_3p",
+    "reload_empty": "nightblock:wonder/last_rites_reload_empty",
+    "reload_tactical": "nightblock:wonder/last_rites_reload_tactical"
   },
   "offhand_show": {
     "pos": [

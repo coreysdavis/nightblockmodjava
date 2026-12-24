@@ -350,13 +350,37 @@ final class Gunsmith {
         }
     }
 
+    private static Method gunIndex, gunData, roomFor;
+
+    /** How many rounds a magazine of this gun takes, a bigger one fitted counted in; 0 when it cannot be told. */
+    static int magazine(ItemStack gunStack) {
+        if (gun(gunStack) == null) return 0;
+        try {
+            if (roomFor == null) {
+                gunIndex = Class.forName("com.tacz.guns.api.TimelessAPI").getMethod("getCommonGunIndex", ResourceLocation.class);
+                gunData = Class.forName("com.tacz.guns.resource.index.CommonGunIndex").getMethod("getGunData");
+                roomFor = Class.forName("com.tacz.guns.util.AttachmentDataUtils").getMethod("getAmmoCountWithAttachment", ItemStack.class,
+                        Class.forName("com.tacz.guns.resource.pojo.data.gun.GunData"));
+            }
+            ResourceLocation id = ResourceLocation.tryParse(gunStack.getTag().getString("GunId"));
+            Object index = id == null ? null : ((java.util.Optional<?>) gunIndex.invoke(null, id)).orElse(null);
+            return index == null ? 0 : (Integer) roomFor.invoke(null, gunStack, gunData.invoke(index));
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return 0;
+        }
+    }
+
     /** After a gun became something else (the Dream Engine): parts its new slots do not take go back to the player. */
     static int dropUnfit(ServerPlayer p, ItemStack gunStack) {
         Object g = gun(gunStack);
         if (g == null) return 0;
         int n = 0;
         for (Slot s : slots()) {
-            if (Boolean.TRUE.equals(call(allowType, g, gunStack, s.type())) || fitted(g, gunStack, s.type()) == null) continue;
+            ResourceLocation on = fitted(g, gunStack, s.type());
+            if (on == null) continue;
+            Object old = call(getAttachment, g, gunStack, s.type());
+            ItemStack part = old instanceof ItemStack st && !st.isEmpty() ? st.copy() : attachmentStack(on);
+            if (Boolean.TRUE.equals(call(allowType, g, gunStack, s.type())) && Boolean.TRUE.equals(call(allowAttachment, g, gunStack, part))) continue;
             giveBack(p, g, gunStack, s.type());
             n++;
         }

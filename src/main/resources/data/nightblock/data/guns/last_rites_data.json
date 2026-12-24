@@ -96,6 +96,7 @@
     "aim": 0.08
   },
   "allow_attachment_types": [
+    "muzzle",
     "extended_mag"
   ]
 }

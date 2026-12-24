@@ -49,7 +49,10 @@ final class WonderParts {
 
     /** gun id -> bone -> what it wears */
     private static final Map<String, Map<String, Look>> LOOKS = new HashMap<>();
-    private static final String[] LAST_RITES = {"slide", "frame", "bell", "skull", "eyes", "eyes_last", "mag", "flame", "flame_last"};
+    private static final String[] MODELS = {"last_rites/slide", "last_rites/frame", "last_rites/bell", "last_rites/skull", "last_rites/eyes",
+            "last_rites/eyes_last", "last_rites/mag", "last_rites/flame", "last_rites/flame_last",
+            "backblast/front", "backblast/coils", "backblast/throat", "backblast/rear", "backblast/needle",
+            "quartermaster/frame", "quartermaster/glass", "quartermaster/wires", "quartermaster/lamp", "quartermaster/mag"};
 
     static void init() {
         if (!ModList.get().isLoaded("tacz")) return;
@@ -58,6 +61,8 @@ final class WonderParts {
                 "lower", LastRites::frame,
                 "hammer", LastRites::skull,
                 "magazine", LastRites::magazine));
+        LOOKS.put("backblast", Map.of("front_part", Backblast::front, "rear_part", Backblast::rear));
+        LOOKS.put("quartermaster", Map.of("akm_default", Quartermaster::frame, "magazine", Quartermaster::magazine));
         try {
             Hooks.find();
         } catch (ReflectiveOperationException | LinkageError e) {
@@ -67,11 +72,12 @@ final class WonderParts {
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
             Minecraft mc = Minecraft.getInstance();
             if (e.phase == TickEvent.Phase.END && mc.level != null && mc.level.getGameTime() % 10 == 0) Hooks.dress();
+            if (e.phase == TickEvent.Phase.END) Quartermaster.watch(mc);
         });
     }
 
     static void models(ModelEvent.RegisterAdditional e) {
-        for (String p : LAST_RITES) e.register(id("last_rites/" + p));
+        for (String p : MODELS) e.register(id(p));
     }
 
     private static ResourceLocation id(String part) {
@@ -79,10 +85,15 @@ final class WonderParts {
     }
 
     static void part(String part, PoseStack pose, MultiBufferSource buf, int light, boolean glows) {
+        part(part, pose, buf, light, glows ? RenderType.entityTranslucentEmissive(InventoryMenu.BLOCK_ATLAS) : RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS),
+                1, 1, 1, glows);
+    }
+
+    /** With a colour laid over the faces that take one (Gun.tinted in the tool). */
+    static void part(String part, PoseStack pose, MultiBufferSource buf, int light, RenderType type, float r, float g, float b, boolean glows) {
         Minecraft mc = Minecraft.getInstance();
-        RenderType type = glows ? RenderType.entityTranslucentEmissive(InventoryMenu.BLOCK_ATLAS) : RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS);
         mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buf.getBuffer(type), null, mc.getModelManager().getModel(id(part)),
-                1, 1, 1, glows ? LightTexture.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+                r, g, b, glows ? LightTexture.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
     }
 
     private static final ResourceLocation HALO = new ResourceLocation(Nightblock.MODID, "textures/misc/wonder_glow.png");
@@ -90,13 +101,21 @@ final class WonderParts {
     static final RenderType GLOW = RenderType.eyes(HALO);
     static final RenderType SMOKE = RenderType.entityTranslucent(new ResourceLocation(Nightblock.MODID, "textures/misc/wonder_smoke.png"));
 
+    /** A place in the gun's measure, x to the left of whoever holds it. */
+    private static Vector3f at(PoseStack pose, float x, float y, float z) {
+        return pose.last().pose().transformPosition(new Vector3f(-x / 16, y / 16, z / 16));
+    }
+
     /** A soft round spot that always faces the one looking; `size` is its radius in the gun's measure. */
     static void puff(RenderType type, PoseStack pose, MultiBufferSource buf, float size, int color, float strength) {
-        Matrix4f at = pose.last().pose();
-        Vector3f c = at.transformPosition(new Vector3f());
+        puff(pose.last().pose().transformPosition(new Vector3f()), pose.last().pose(), type, buf, size, color, strength);
+    }
+
+    private static void puff(Vector3f c, Matrix4f at, RenderType type, MultiBufferSource buf, float size, int color, float strength) {
         float unit = at.transformDirection(new Vector3f(0, 1, 0)).length() / 16, r = size * unit;
         float z = c.z + 0.12F * unit;       // just before the flame
         // an added colour is dimmed by its colour, the smoke by its alpha
+        strength = Math.min(1, strength);      // more would run over and turn another colour
         float dim = type == GLOW ? strength : 1, alpha = type == GLOW ? 1 : strength;
         float red = (color >> 16 & 255) / 255F * dim, green = (color >> 8 & 255) / 255F * dim, blue = (color & 255) / 255F * dim;
         VertexConsumer v = buf.getBuffer(type);
@@ -229,6 +248,130 @@ final class WonderParts {
         }
     }
 
+    /** Sawn-off Shotgun. Rocket nozzles for a muzzle; the barrels glow after a blast and cool again, and a gauge shows it. */
+    private static final class Backblast {
+        private static int had = -1;
+        private static float blast = -1000;
+
+        private static float heat(ItemStack gun, ItemDisplayContext where) {
+            if (!where.firstPerson()) return 0.12F;
+            int n = rounds(gun);
+            if (n < had) blast = time();
+            had = n;
+            float since = time() - blast;
+            return since < 0 || since > 120 ? 0 : (float) Math.exp(-since / 26);
+        }
+
+        static void front(ItemStack gun, PoseStack pose, MultiBufferSource buf, int light, ItemDisplayContext where) {
+            float hot = heat(gun, where);
+            part("backblast/front", pose, buf, light, false);
+            // from cold steel through red to nearly white
+            int own = LightTexture.pack(Math.max(LightTexture.block(light), Math.round(15 * Math.min(1, hot * 1.6F))), LightTexture.sky(light));
+            part("backblast/coils", pose, buf, own, RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS),
+                    Mth.clamp(0.42F + hot * 1.6F, 0, 1), Mth.clamp(0.40F + hot * hot * 0.75F - 0.3F * Math.min(1, hot * 3), 0.05F, 1), Mth.clamp(0.44F - hot * 1.2F + hot * hot * 1.1F, 0.03F, 1), false);
+            float idle = 0.35F + 0.1F * Mth.sin(time() * 0.35F);
+            part("backblast/throat", pose, buf, light, RenderType.entityTranslucentEmissive(InventoryMenu.BLOCK_ATLAS),
+                    1, 0.35F + 0.6F * hot, 0.1F + 0.6F * hot, true);
+            for (int side = -1; side <= 1; side += 2) {
+                puff(at(pose, side * 0.72F, 9.1F, -14.6F), pose.last().pose(), GLOW, buf, 1.5F + 2.4F * hot, 0xFF6A20, idle + 0.6F * hot);
+                if (hot > 0.04F) for (int i = 0; i < 3; i++) puff(at(pose, side * 0.9F, 9.6F, -9.6F + i * 3.1F), pose.last().pose(), GLOW, buf, 2.1F, 0xFF5A18, 0.6F * hot);
+            }
+        }
+
+        static void rear(ItemStack gun, PoseStack pose, MultiBufferSource buf, int light, ItemDisplayContext where) {
+            float hot = heat(gun, where);
+            part("backblast/rear", pose, buf, light, false);
+            pose.pushPose();
+            pose.translate(-1.95F / 16, 9.45F / 16, 0);
+            pose.mulPose(Axis.ZP.rotationDegrees(110 - 220 * hot + 3 * Mth.sin(time() * (0.4F + 2 * hot))));
+            pose.translate(1.95F / 16, -9.45F / 16, 0);
+            part("backblast/needle", pose, buf, LightTexture.FULL_BRIGHT, false);
+            pose.popPose();
+        }
+    }
+
+    /** AK-47. Two nixie tubes count its rounds; when a kill supplies the other gun they spin and show that gun's, in green. */
+    private static final class Quartermaster {
+        private static final ResourceLocation DIGITS = new ResourceLocation(Nightblock.MODID, "textures/misc/nixie.png");
+        private static final RenderType LIT = RenderType.eyes(DIGITS);
+        private static final int AMBER = 0xFF8A2A, GREEN = 0x5CFF7A;
+        private static final Map<Integer, Integer> stock = new HashMap<>();
+        private static int other, had = -1;
+        private static float supplied = -1000, shot = -1000;
+
+        /** The other guns' ammo, each tick: more of it while this one is held means a kill has supplied it. */
+        static void watch(Minecraft mc) {
+            if (mc.player == null) return;
+            ItemStack held = mc.player.getMainHandItem();
+            boolean ours = is(held);
+            for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) {
+                ItemStack st = mc.player.getInventory().getItem(i);
+                boolean gun = st != held && st.hasTag() && st.getTag().contains("GunId");
+                int now = gun ? rounds(st) + st.getTag().getInt("DummyAmmo") : -1;
+                Integer was = stock.put(i, now);
+                if (!ours || !gun || was == null || was < 0 || now <= was) continue;
+                other = rounds(st);
+                supplied = time();
+            }
+        }
+
+        private static boolean is(ItemStack st) {
+            return st.hasTag() && "nightblock:quartermaster".equals(st.getTag().getString("GunId"));
+        }
+
+        static void frame(ItemStack gun, PoseStack pose, MultiBufferSource buf, int light, ItemDisplayContext where) {
+            boolean mine = where.firstPerson();
+            int n = rounds(gun);
+            if (mine) {
+                if (n < had) shot = time();
+                had = n;
+            }
+            float since = mine ? time() - supplied : 1000, fired = mine ? time() - shot : 1000;
+            boolean supply = since >= 0 && since < 34, spin = since >= 0 && since < 7;
+            float kick = fired >= 0 && fired < 20 ? (float) Math.exp(-fired / 3) : 0;
+            part("quartermaster/frame", pose, buf, light, false);
+            int color = supply ? GREEN : AMBER, shown = supply ? other : n;
+            float bright = 0.9F + 0.04F * Mth.sin(time() * 1.7F) + 0.06F * kick;
+            for (int i = 0; i < 2; i++) {
+                float x = 2.95F - i * 1.45F;
+                int d = spin ? (int) (time() * 1.5F + i * 4) % 10 : i == 0 ? Math.min(99, shown) / 10 : Math.min(99, shown) % 10;
+                if (d < 0) d += 10;
+                digit(pose, buf, d, x, 9.05F, 4.32F, color, bright);
+                puff(at(pose, x, 10.05F, 4.1F), pose.last().pose(), GLOW, buf, supply ? 1.9F : 1.45F, color, supply ? 0.4F : 0.26F);
+            }
+            // the valves along the handguard flare one after another, away from the shooter, as it fires
+            part("quartermaster/wires", pose, buf, light, true);
+            for (int i = 0; i < 4; i++) {
+                float wave = supply ? 0.5F + 0.5F * Mth.sin(time() * 0.9F - i * 1.4F) : kick;
+                puff(at(pose, 1.35F, 10.25F, -3.4F - i * 1.7F), pose.last().pose(), GLOW, buf, 0.8F + 0.5F * wave, supply ? GREEN : AMBER, 0.35F + 0.5F * wave);
+            }
+            if (supply) {
+                part("quartermaster/lamp", pose, buf, light, true);
+                puff(at(pose, 1.6F, 8.35F, 8.7F), pose.last().pose(), GLOW, buf, 1.5F, GREEN, 0.7F * (1 - since / 34));
+            }
+            part("quartermaster/glass", pose, buf, light, RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS), 1, 1, 1, false);
+        }
+
+        static void magazine(ItemStack gun, PoseStack pose, MultiBufferSource buf, int light, ItemDisplayContext where) {
+            part("quartermaster/mag", pose, buf, light, false);
+        }
+
+        /** A figure of bent wire, read from behind the gun. */
+        private static void digit(PoseStack pose, MultiBufferSource buf, int d, float x, float y, float z, int color, float strength) {
+            float red = (color >> 16 & 255) / 255F * strength, green = (color >> 8 & 255) / 255F * strength, blue = (color & 255) / 255F * strength;
+            VertexConsumer v = buf.getBuffer(LIT);
+            Matrix4f m = pose.last().pose();
+            float w = 0.56F, h = 1.75F;
+            // twice, wound both ways: the parts are turned by half a turn and either side may be the front
+            for (int side = 0; side < 2; side++) for (int k = 0; k < 4; k++) {
+                int c = side == 0 ? k : 3 - k;
+                boolean left = c == 0 || c == 3, low = c < 2;
+                v.vertex(m, (-x + (left ? -w : w)) / 16, (low ? y : y + h) / 16, z / 16).color(red, green, blue, 1).uv((d + (left ? 0 : 1)) / 10F, low ? 1 : 0)
+                        .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(0, 1, 0).endVertex();
+            }
+        }
+    }
+
     /** By reflection, like the rest of what Nightblock asks of TaCZ: it is not needed to build or to start the mod. */
     private static final class Hooks {
         private static final String OURS = "nightblock_parts";
@@ -306,6 +449,8 @@ final class WonderParts {
                     buf.endBatch(RenderType.entityTranslucentEmissive(InventoryMenu.BLOCK_ATLAS));
                     buf.endBatch(SMOKE);
                     buf.endBatch(GLOW);
+                    buf.endBatch(Quartermaster.LIT);
+                    buf.endBatch(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS));
                 }));
             });
             Function<Object, Object> always = p -> draw;

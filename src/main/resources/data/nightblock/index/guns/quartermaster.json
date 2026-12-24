@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.quartermaster.name",
+  "display": "nightblock:quartermaster_display",
+  "data": "nightblock:quartermaster_data",
+  "tooltip": "nightblock.gun.quartermaster.desc",
+  "type": "rifle",
+  "sort": 90
+}

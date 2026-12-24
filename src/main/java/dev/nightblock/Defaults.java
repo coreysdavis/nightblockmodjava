@@ -1436,6 +1436,22 @@ final class Defaults {
         l.get(2).jumps = 3;
         l.get(2).radius = 6.0;
         l.get(2).fraction = 0.6;
+        NbConfig.WonderDef w = wonder("last_rites", "Last Rites", "The last round fires every shot of the magazine again, wherever you aim.", "aqua",
+                "SEMI", 7, 98, List.of(), "repeat");
+        w.guns.add("m1911");
+        w.damage = 16;
+        w.radius = 48;
+        l.add(w);
+        w = wonder("backblast", "Backblast", "A huge blast that throws you backward. Crouch to stay put.", "red", "SEMI", 2, 48, List.of(), "backblast");
+        w.guns.add("db_short");
+        w.damage = 40;
+        w.radius = 7;
+        w.fraction = 0.6;
+        l.add(w);
+        w = wonder("quartermaster", "Quartermaster", "Every kill puts rounds into your other gun.", "green", "AUTO", 30, 270, List.of(), "supply");
+        w.guns.add("ak47");
+        w.fraction = 0.2;
+        l.add(w);
         return l;
     }
 
@@ -1456,7 +1472,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 27;
+    static final int CONFIG_VERSION = 28;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 7;

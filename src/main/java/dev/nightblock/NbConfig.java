@@ -978,7 +978,9 @@ public final class NbConfig {
      * own wonder guns ship in its jar: nightblock:glimmer_lance, nightblock:bubble_burster, nightblock:storm_singer).
      * "effect" is what each hit does as well: "starburst" (radius, fraction: part of the hit to every monster near it),
      * "bubble" (seconds: monsters float up helplessly, bosses are only slowed) or "chain" (jumps, radius, fraction:
-     * lightning leaps from monster to monster).
+     * lightning leaps from monster to monster). By shot or kill (WonderForms): "repeat" (damage, radius: the last round
+     * fires the magazine's other shots again, this far), "backblast" (damage, radius, fraction: how much weaker it is at
+     * the rim) and "supply" (fraction: a kill puts this part of a magazine into your other gun).
      */
     public static class WonderDef {
         public String id = "";
@@ -991,7 +993,11 @@ public final class NbConfig {
         public int mag = 10;
         public int reserve = 80;
         public List<String> boards = new ArrayList<>();
+        /** 0.101.0: the weapon ids it is made from. A gun named here becomes this, whatever its board. */
+        public List<String> guns = new ArrayList<>();
         public String effect = "";
+        /** 0.101.0: "repeat" - of each shot fired again; "backblast" - of the blast at arm's length. */
+        public double damage = 0;
         public double radius = 3.0;
         public double fraction = 0.5;
         public int jumps = 3;
@@ -1644,6 +1650,12 @@ public final class NbConfig {
             if (settings.configVersion < 27 && shop.stream().noneMatch(e -> e != null && "nightblock:frag_grenade".equals(e.item))) {
                 shop.add(Defaults.frag());       // 0.99.0
                 write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
+            }
+            if (settings.configVersion < 28 && settings.wonders != null) {
+                // 0.101.0: the first wonder weapons made from one gun in particular
+                for (WonderDef w : Defaults.wonders()) {
+                    if (!w.guns.isEmpty() && settings.wonders.stream().noneMatch(o -> o != null && w.id.equals(o.id))) settings.wonders.add(w);
+                }
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);

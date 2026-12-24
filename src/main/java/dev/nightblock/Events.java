@@ -159,6 +159,7 @@ public class Events {
         if (e.getEntity() instanceof Mob mob && !mob.level().isClientSide && mob.getPersistentData().getBoolean(Game.WAVE)) {
             Game.onWaveMobDeath(mob, e.getSource());
             Specials.onDeath(mob, e.getSource());
+            if (e.getSource().getEntity() instanceof ServerPlayer by) WonderForms.onKill(by, mob);
             NightBone.maybeDrop(mob, e.getSource());
         }
     }

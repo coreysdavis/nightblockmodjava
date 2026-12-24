@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.backblast.name",
+  "display": "nightblock:backblast_display",
+  "data": "nightblock:backblast_data",
+  "tooltip": "nightblock.gun.backblast.desc",
+  "type": "shotgun",
+  "sort": 90
+}

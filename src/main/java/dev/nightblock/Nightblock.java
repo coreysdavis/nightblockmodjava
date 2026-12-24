@@ -32,6 +32,7 @@ public class Nightblock {
         MinecraftForge.EVENT_BUS.register(new Grenades());
         Placed.init();
         Areas.init();
+        WonderForms.init();
         Net.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientHooks.init();

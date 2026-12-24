@@ -46,7 +46,7 @@ WONDERS = {
         inaccuracy=dict(stand=1.2, move=1.6, sneak=0.8, lie=0.6, aim=0.05), recoil=(0.6, 0.25),
         palette=dict(body=(58, 52, 112), trim=(232, 196, 92), grip=(40, 34, 74), core=(255, 248, 196), glow=(255, 236, 130)),
         tracer="#FFF1A6", particle=dict(name="end_rod", count=1, life_time=10), flash_scale=0.9,
-        attachments=["scope", "laser"], hotbar=([-5, 13, -2], [-90, -35, 90])),
+        attachments=["scope", "laser"], tags=["deagle_sight", "scope_lowsight", "pistol_laser"], hotbar=([-5, 13, -2], [-90, -35, 90])),
     "bubble_burster": dict(
         base="p90", kind="smg",
         reload=({"empty": 2.45, "tactical": 2.01}, {"empty": 3.04, "tactical": 2.71}),
@@ -56,7 +56,7 @@ WONDERS = {
         inaccuracy=dict(stand=4.0, move=5.0, sneak=3.5, lie=3.0, aim=2.0), recoil=(0.35, 0.3),
         palette=dict(body=(70, 196, 214), trim=(255, 140, 200), grip=(36, 92, 128), core=(220, 255, 255), glow=(150, 255, 250)),
         tracer="#8FF6FF", particle=dict(name="bubble_pop", count=2, life_time=12, delta=[0.05, 0.05, 0.05]), flash_scale=1.1,
-        attachments=["scope", "laser"], hotbar=([1, 16, -2], [0, 0, 20]), reload_sounds=True),
+        attachments=["scope", "laser"], tags=["p90_scope", "pistol_sight", "scope_lowsight", "pistol_laser"], hotbar=([1, 16, -2], [0, 0, 20]), reload_sounds=True),
     "storm_singer": dict(
         base="aug", kind="rifle",
         reload=({"empty": 2.63, "tactical": 1.42}, {"empty": 3.0, "tactical": 2.25}),
@@ -66,7 +66,7 @@ WONDERS = {
         inaccuracy=dict(stand=2.5, move=3.0, sneak=2.0, lie=1.5, aim=0.15), recoil=(0.3, 0.2),
         palette=dict(body=(112, 92, 176), trim=(200, 156, 255), grip=(62, 50, 98), core=(220, 200, 255), glow=(190, 150, 255)),
         tracer="#C79BFF", particle=dict(name="electric_spark", count=2, life_time=6, delta=[0.04, 0.04, 0.04]), flash_scale=1.0,
-        attachments=["scope", "laser"], hotbar=([1, 16, -2], [0, 0, 20]), reload_sounds=True),
+        attachments=["scope", "laser"], tags=["aug_scope", "ar_laser"], hotbar=([1, 16, -2], [0, 0, 20]), reload_sounds=True),
     # its candles, bell and skull are drawn over it: WonderParts.java, make_wonder_parts.py
     "last_rites": dict(
         base="m1911", kind="pistol",
@@ -79,7 +79,33 @@ WONDERS = {
         palette=dict(body=(40, 38, 48), trim=(96, 94, 108), grip=(74, 26, 30), core=(226, 212, 178), glow=(255, 150, 60)),
         worn=True, arms=6, plain_mag=True,
         tracer="#FFB060", particle=dict(name="small_flame", count=1, life_time=8), flash_scale=0.9,
-        attachments=["extended_mag"], hotbar=([-5, 13, -1], [-90, -35, 90])),
+        attachments=["muzzle", "extended_mag"], tags=["pistol_muzzle", "ammo_mod_no_he"], own_sounds=True,
+        hotbar=([-5, 13, -1], [-90, -35, 90])),
+    # rocket nozzles, fins and a gauge over it; the blast and the throw: WonderForms.java
+    "backblast": dict(
+        base="db_short", kind="shotgun", bolt="open_bolt",
+        reload=({"empty": 1.83, "tactical": 1.23}, {"empty": 2.3, "tactical": 1.6}),
+        draw=0.27, put_away=0.2, aim=0.1, sprint=0.075, weight=2.4,
+        rpm=110, modes=["semi"], mag=2, ammo="tacz:12g",
+        bullet=dict(life=0.12, bullet_amount=12, damage=18, speed=110, gravity=0.0, knockback=0.5, friction=0.1, pierce=2),
+        inaccuracy=dict(stand=9, move=9, sneak=8, lie=8, aim=7), recoil=(8.0, 1.6),
+        palette=dict(body=(120, 46, 38), trim=(150, 142, 132), grip=(62, 36, 28), core=(255, 226, 170), glow=(255, 120, 40)),
+        worn=True, arms=9,
+        tracer="#FF7A30", particle=dict(name="flame", count=1, life_time=5), flash_scale=2.6,
+        attachments=["stock", "extended_mag"], tags=["db_short_stock", "ammo_mod_no_he"], own_sounds=True, hotbar=([-1, 22, 3], [-180, 0, 120])),
+    # nixie tubes, valves and wire over it; what a kill gives: WonderForms.java
+    "quartermaster": dict(
+        base="ak47", kind="rifle", state_machine="tacz:ak47_state_machine", player_animator="tacz:rifle_default.player_animation",
+        reload=({"empty": 2.25, "tactical": 1.55}, {"empty": 2.6, "tactical": 2.0}),
+        draw=0.4, put_away=0.35, aim=0.2, sprint=0.2, weight=3.2,
+        rpm=450, modes=["auto", "semi"], mag=30, ammo="tacz:762x39",
+        bullet=dict(life=0.8, bullet_amount=1, damage=11, speed=230, gravity=0.0, knockback=0.1, friction=0.0, pierce=1),
+        inaccuracy=dict(stand=2.2, move=2.8, sneak=1.6, lie=1.2, aim=0.12), recoil=(0.55, 0.12),
+        palette=dict(body=(84, 90, 58), trim=(150, 124, 66), grip=(92, 58, 34), core=(120, 122, 78), glow=(255, 160, 70)),
+        worn=True, arms=4, plain_mag=True,
+        tracer="#FFC060", particle=dict(name="wax_on", count=1, life_time=5), flash_scale=0.7,
+        attachments=["scope", "stock", "muzzle", "extended_mag"], tags=["scope", "okp_scope", "oem_stock", "stock", "muzzle", "bayonet_ak", "ammo_mod_no_he"],
+        own_sounds=True, hotbar=([-1, 20, 3], [-180, 0, 120])),
 }
 
 
@@ -113,7 +139,7 @@ def gun_json(gid, w):
         "rpm": w["rpm"],
         "bullet": b,
         "ammo_amount": w["mag"],
-        "bolt": "closed_bolt",
+        "bolt": w.get("bolt", "closed_bolt"),
         "reload": {"type": "magazine", "feed": w["reload"][0], "cooldown": w["reload"][1]},
         "draw_time": w["draw"], "put_away_time": w["put_away"], "aim_time": w["aim"], "sprint_time": w["sprint"],
         "weight": w["weight"],
@@ -125,6 +151,8 @@ def gun_json(gid, w):
         "inaccuracy": w["inaccuracy"],
         "allow_attachment_types": w["attachments"],
     })
+    # without this list TaCZ lets nothing at all be fitted
+    write_json(os.path.join(DATA, "tacz_tags", "attachments", "allow_attachments", gid + ".json"), ["#tacz:" + x for x in w["tags"]])
     sounds = {
         "draw": "nightblock:wonder/draw", "put_away": "nightblock:wonder/put_away",
         "shoot": "nightblock:wonder/" + gid + "_shoot", "shoot_3p": "nightblock:wonder/" + gid + "_shoot_3p",
@@ -133,6 +161,9 @@ def gun_json(gid, w):
     if w.get("reload_sounds"):
         sounds["reload_empty"] = "nightblock:wonder/reload_long"
         sounds["reload_tactical"] = "nightblock:wonder/reload_short"
+    if w.get("own_sounds"):
+        for k in ("reload_empty", "reload_tactical", "draw"):
+            sounds[k] = "nightblock:wonder/" + gid + "_" + k
     disp = {
         "model": "tacz:gun/" + w["base"] + "_geo",
         "texture": "nightblock:gun/uv/" + gid,
@@ -204,6 +235,121 @@ def last_rites_shoot():
     return thump + crack + toll * attack(x, 0.004)
 
 
+def match(y, at, gain=1.0):
+    """A match is struck: a scrape, then it catches."""
+    x = t(0.4)
+    ms.place(y, at, ms.highpass(noise(len(x)), 3500) * (decay(x, 0.05) + 0.5 * attack(np.clip(x - 0.07, 0, None), 0.02) * decay(np.clip(x - 0.07, 0, None), 0.09) * (x > 0.07)), 0.55 * gain)
+
+
+def clack(y, at, pitch=1.0, gain=1.0):
+    """Metal on metal, short."""
+    x = t(0.14)
+    ms.place(y, at, sum(np.sin(2 * np.pi * f * pitch * x) * decay(x, d) * g for f, d, g in ((310, 0.03, 0.8), (1130, 0.018, 0.5), (2470, 0.012, 0.35)))
+             + ms.lowpass(noise(len(x)), 5000) * decay(x, 0.008), gain)
+
+
+def rites_reload(seconds, feed):
+    """The old magazine out, seven matches struck one after another, a small bell."""
+    y = np.zeros(len(t(seconds)))
+    clack(y, 0.25, 0.7, 0.6)
+    clack(y, feed - 0.05, 0.9, 0.8)
+    for i in range(4):
+        match(y, feed + 0.05 + i * 0.13, 0.55)
+    ms.place(y, seconds - 0.5, sum(np.sin(2 * np.pi * 392 * r * t(0.5)) * decay(t(0.5), 0.2) * g for r, g in ((1, 0.4), (1.19, 0.25), (2, 0.2))), 0.7)
+    return y
+
+
+def rites_draw():
+    y = np.zeros(len(t(0.7)))
+    match(y, 0.02)
+    ms.place(y, 0.15, sum(np.sin(2 * np.pi * 392 * r * t(0.5)) * decay(t(0.5), 0.18) * g for r, g in ((0.5, 0.4), (1, 0.4), (1.19, 0.25))), 0.6)
+    return y
+
+
+def backblast_shoot():
+    """An enormous, low bang; then the jet that carries you off, dying away."""
+    x = t(1.5)
+    boom = sweep(x, 120, 26, 0.5) * decay(x, 0.2) * 1.5
+    crack = ms.lowpass(noise(len(x)), 1800) * decay(x, 0.05) * 1.8
+    d = np.clip(x - 0.05, 0, None)
+    jet = ms.lowpass(noise(len(x)), 900) * attack(d, 0.05) * decay(d, 0.34) * (1 + 0.35 * np.sin(2 * np.pi * 31 * x)) * 1.6
+    whine = sweep(x, 900, 210, 1.1) * attack(d, 0.08) * decay(d, 0.3) * 0.16
+    return np.tanh((boom + crack + jet + whine) * 1.3)
+
+
+def backblast_reload(seconds, feed):
+    """It breaks open and lets off steam, two shells drop in, and it slams shut."""
+    y = np.zeros(len(t(seconds)))
+    clack(y, 0.02, 0.55)
+    x = t(0.75)
+    ms.place(y, 0.08, ms.highpass(noise(len(x)), 2500) * attack(x, 0.03) * decay(x, 0.2), 0.55)
+    for at in (feed - 0.32, feed - 0.1):
+        x = t(0.12)
+        ms.place(y, at, sweep(x, 420, 160, 0.1) * decay(x, 0.03), 0.8)
+    clack(y, min(seconds - 0.2, feed + 0.22), 0.42, 1.3)
+    return y
+
+
+def backblast_draw():
+    y = np.zeros(len(t(0.6)))
+    clack(y, 0.03, 0.5)
+    x = t(0.45)
+    ms.place(y, 0.1, ms.lowpass(noise(len(x)), 700) * attack(x, 0.12) * decay(x, 0.12), 0.9)       # a pilot light catches
+    return y
+
+
+def quartermaster_shoot():
+    """A dry, tight knock like a heavy typewriter, with a buzz of the tubes in it."""
+    x = t(0.3)
+    knock = sweep(x, 260, 85, 0.12) * decay(x, 0.035) * 1.1
+    snap = ms.highpass(ms.lowpass(noise(len(x)), 6000), 700) * decay(x, 0.012) * 1.3
+    key = sum(np.sin(2 * np.pi * f * x) * decay(x, d) * g for f, d, g in ((1480, 0.02, 0.35), (2790, 0.012, 0.22)))
+    buzz = np.sign(np.sin(2 * np.pi * 120 * x)) * decay(x, 0.05) * 0.1
+    return knock + snap + key + buzz
+
+
+def quartermaster_reload(seconds, feed):
+    """The tubes go out, the magazine is changed, and they come up again: relays, then a rising hum."""
+    y = np.zeros(len(t(seconds)))
+    x = t(0.5)
+    ms.place(y, 0.0, sweep(x, 480, 70, 0.5) * decay(x, 0.16), 0.35)
+    clack(y, 0.38, 0.8, 0.8)
+    clack(y, feed - 0.08, 0.65, 1.0)
+    for i in range(5):
+        clack(y, feed + 0.1 + i * 0.055, 1.7, 0.3)
+    x = t(max(0.3, seconds - feed - 0.1))
+    ms.place(y, feed + 0.05, (np.sin(2 * np.pi * 120 * x) + 0.5 * np.sin(2 * np.pi * 240 * x)) * attack(x, 0.25) * np.clip((x[-1] - x) / 0.15, 0, 1), 0.28)
+    return y
+
+
+def quartermaster_draw():
+    y = np.zeros(len(t(0.55)))
+    for i in range(4):
+        clack(y, 0.02 + i * 0.06, 1.6, 0.4)
+    x = t(0.4)
+    ms.place(y, 0.1, (np.sin(2 * np.pi * 120 * x) + 0.5 * np.sin(2 * np.pi * 240 * x)) * attack(x, 0.12) * decay(x, 0.2), 0.5)
+    return y
+
+
+def toll_sfx():
+    """One of the magazine's shots, again: a struck bell with a breath of cold air."""
+    x = t(1.0)
+    toll = sum(np.sin(2 * np.pi * 294 * r * x) * decay(x, d) * g
+               for r, d, g in ((0.5, 0.4, 0.3), (1.0, 0.3, 0.4), (1.19, 0.24, 0.28), (1.5, 0.2, 0.15), (2.0, 0.14, 0.2), (2.74, 0.07, 0.12)))
+    shot = sweep(x, 700, 120, 0.12) * decay(x, 0.035) * 0.7 + ms.lowpass(noise(len(x)), 2600) * decay(x, 0.03) * 0.5
+    return toll * attack(x, 0.003) + shot
+
+
+def supply_sfx():
+    """Rounds counted into the other gun: quick relays and a typewriter's bell."""
+    y = np.zeros(len(t(0.7)))
+    for i in range(5):
+        clack(y, i * 0.045, 1.5 + 0.08 * i, 0.5)
+    x = t(0.45)
+    ms.place(y, 0.24, (np.sin(2 * np.pi * 2093 * x) + 0.4 * np.sin(2 * np.pi * 4186 * x)) * decay(x, 0.12), 0.45)
+    return y
+
+
 def third(y):
     """The same sound heard from someone else's gun: softer at the top."""
     return ms.lowpass(np.asarray(y, dtype=float), 2800)
@@ -266,6 +412,17 @@ TACZ_SOUNDS = {
     "bubble_burster_shoot": bubble_shoot,
     "storm_singer_shoot": storm_shoot,
     "last_rites_shoot": last_rites_shoot,
+    "last_rites_reload_empty": lambda: rites_reload(2.4, 1.6),
+    "last_rites_reload_tactical": lambda: rites_reload(1.95, 1.16),
+    "last_rites_draw": rites_draw,
+    "backblast_shoot": backblast_shoot,
+    "backblast_reload_empty": lambda: backblast_reload(2.3, 1.83),
+    "backblast_reload_tactical": lambda: backblast_reload(1.6, 1.23),
+    "backblast_draw": backblast_draw,
+    "quartermaster_shoot": quartermaster_shoot,
+    "quartermaster_reload_empty": lambda: quartermaster_reload(2.6, 2.0),
+    "quartermaster_reload_tactical": lambda: quartermaster_reload(2.0, 1.45),
+    "quartermaster_draw": quartermaster_draw,
     "draw": draw_sound,
     "put_away": put_away_sound,
     "reload_long": lambda: reload_whirr(2.4),
@@ -275,6 +432,8 @@ SERVER_SOUNDS = {
     "wonder_burst": (burst_sfx, "A starburst"),
     "wonder_pop": (pop_sfx, "A bubble pops"),
     "wonder_zap": (zap_sfx, "Lightning jumps"),
+    "wonder_toll": (toll_sfx, "A bell tolls"),
+    "wonder_supply": (supply_sfx, "Rounds are counted"),
     "wonder_engine": (engine_sfx, "The Dream Engine hums"),
 }
 

@@ -18,7 +18,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "23";
+    private static final String VERSION = "24";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -40,10 +40,15 @@ public final class Net {
     /** Server: a visible bolt from a to b for everyone within 64 blocks (Bolts draws it). */
     static void bolt(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b) {
         CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(a.x, a.y, a.z, 64, level.dimension())),
-                new Bolt((float) a.x, (float) a.y, (float) a.z, (float) b.x, (float) b.y, (float) b.z));
+                new Bolt((float) a.x, (float) a.y, (float) a.z, (float) b.x, (float) b.y, (float) b.z, 0));
+    }
+    /** Server: a straight streak of this colour, for everyone within 64 blocks (0.101.0). */
+    static void beam(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b, int rgb) {
+        CHANNEL.send(PacketDistributor.NEAR.with(() -> new PacketDistributor.TargetPoint(a.x, a.y, a.z, 64, level.dimension())),
+                new Bolt((float) a.x, (float) a.y, (float) a.z, (float) b.x, (float) b.y, (float) b.z, rgb));
     }
     public record Powerups(int doubleLeft, int instaLeft) {}
-    public record Bolt(float ax, float ay, float az, float bx, float by, float bz) {}
+    public record Bolt(float ax, float ay, float az, float bx, float by, float bz, int straight) {}
     /** Client to server (0.54.0): the knife's heavy wind-up began (true) or was dropped without a swing (false). */
     public record MeleeCharge(boolean on) {}
     /** Server to everyone who can see the player (0.54.0): which knife move to show on the player's body. */
@@ -234,9 +239,9 @@ public final class Net {
 
         CHANNEL.registerMessage(18, Bolt.class, (m, b) -> {
             b.writeFloat(m.ax()); b.writeFloat(m.ay()); b.writeFloat(m.az());
-            b.writeFloat(m.bx()); b.writeFloat(m.by()); b.writeFloat(m.bz());
-        }, b -> new Bolt(b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat()), (m, ctx) -> {
-            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> Bolts.add(m.ax(), m.ay(), m.az(), m.bx(), m.by(), m.bz())));
+            b.writeFloat(m.bx()); b.writeFloat(m.by()); b.writeFloat(m.bz()); b.writeInt(m.straight());
+        }, b -> new Bolt(b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readFloat(), b.readInt()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> Bolts.add(m.ax(), m.ay(), m.az(), m.bx(), m.by(), m.bz(), m.straight())));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 

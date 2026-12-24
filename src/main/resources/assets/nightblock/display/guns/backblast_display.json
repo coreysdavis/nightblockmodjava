@@ -1,0 +1,86 @@
+{
+  "model": "tacz:gun/db_short_geo",
+  "texture": "nightblock:gun/uv/backblast",
+  "hud": "nightblock:gun/hud/backblast",
+  "slot": "nightblock:gun/slot/backblast",
+  "animation": "tacz:db_short",
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_backblast",
+    "scale": 2.6
+  },
+  "ammo": {
+    "tracer_color": "#FF7A30",
+    "particle": {
+      "name": "flame",
+      "count": 1,
+      "life_time": 5
+    }
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/backblast_draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/backblast_shoot",
+    "shoot_3p": "nightblock:wonder/backblast_shoot_3p",
+    "silence": "nightblock:wonder/backblast_shoot_3p",
+    "silence_3p": "nightblock:wonder/backblast_shoot_3p",
+    "reload_empty": "nightblock:wonder/backblast_reload_empty",
+    "reload_tactical": "nightblock:wonder/backblast_reload_tactical"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -1,
+        22,
+        3
+      ],
+      "rotate": [
+        -180,
+        0,
+        120
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "third_person_animation": "default"
+}

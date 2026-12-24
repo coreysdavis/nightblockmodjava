@@ -53,6 +53,8 @@ final class Wonders {
     static WonderDef forGun(WeaponDef def) {
         List<WonderDef> l = NbConfig.settings.wonders;
         if (def == null || l == null || def.board == null) return null;
+        // a wonder of this gun's own comes before the one of its board (0.101.0)
+        for (WonderDef w : l) if (w != null && w.guns != null && def.id != null && w.guns.contains(def.id) && w.gun != null && !w.gun.isEmpty()) return w;
         for (WonderDef w : l) {
             if (w == null || w.boards == null || w.gun == null || w.gun.isEmpty()) continue;
             for (String b : w.boards) if (b != null && b.equalsIgnoreCase(def.board)) return w;
@@ -60,7 +62,7 @@ final class Wonders {
         return null;
     }
 
-    private static boolean isTaczGun(ItemStack st) {
+    static boolean isTaczGun(ItemStack st) {
         return st.hasTag() && st.getTag().contains("GunId") && !st.getTag().getBoolean(Weapons.TAG_FALLBACK);
     }
 
@@ -148,6 +150,17 @@ final class Wonders {
             }
         } finally {
             busy = false;
+        }
+    }
+
+    /** Damage by a wonder weapon that is not one of its bullets: sets off no hit effect of its own. */
+    static void strike(ServerLevel level, ServerPlayer by, Mob m, float damage) {
+        boolean was = busy;
+        busy = true;
+        try {
+            hurt(level, by, m, damage);
+        } finally {
+            busy = was;
         }
     }
 

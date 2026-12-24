@@ -140,5 +140,17 @@
   "sounds": [
    "nightblock:wonder_engine"
   ]
+ },
+ "wonder_toll": {
+  "subtitle": "subtitles.nightblock.wonder_toll",
+  "sounds": [
+   "nightblock:wonder_toll"
+  ]
+ },
+ "wonder_supply": {
+  "subtitle": "subtitles.nightblock.wonder_supply",
+  "sounds": [
+   "nightblock:wonder_supply"
+  ]
  }
 }

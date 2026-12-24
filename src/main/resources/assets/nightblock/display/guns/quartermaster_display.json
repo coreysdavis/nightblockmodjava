@@ -1,0 +1,87 @@
+{
+  "model": "tacz:gun/ak47_geo",
+  "texture": "nightblock:gun/uv/quartermaster",
+  "hud": "nightblock:gun/hud/quartermaster",
+  "slot": "nightblock:gun/slot/quartermaster",
+  "animation": "tacz:ak47",
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_quartermaster",
+    "scale": 0.7
+  },
+  "ammo": {
+    "tracer_color": "#FFC060",
+    "particle": {
+      "name": "wax_on",
+      "count": 1,
+      "life_time": 5
+    }
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/quartermaster_draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/quartermaster_shoot",
+    "shoot_3p": "nightblock:wonder/quartermaster_shoot_3p",
+    "silence": "nightblock:wonder/quartermaster_shoot_3p",
+    "silence_3p": "nightblock:wonder/quartermaster_shoot_3p",
+    "reload_empty": "nightblock:wonder/quartermaster_reload_empty",
+    "reload_tactical": "nightblock:wonder/quartermaster_reload_tactical"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -1,
+        20,
+        3
+      ],
+      "rotate": [
+        -180,
+        0,
+        120
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "state_machine": "tacz:ak47_state_machine",
+  "player_animator_3rd": "tacz:rifle_default.player_animation"
+}
