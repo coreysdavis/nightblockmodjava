@@ -188,7 +188,8 @@ final class TestMap {
     }
 
     private static Piece island(ServerLevel level, IslandDef d, String zone, String look) {
-        int reach = Islands.reachOf(level, scratch(BlockPos.ZERO), d) + 3, size = 2 * reach + 1;
+        // Room for the most a workshop saves, whatever stands there now: saving one must not move its neighbours.
+        int reach = Math.max(Workshop.HALF, Islands.reachOf(level, scratch(BlockPos.ZERO), d)) + 2, size = 2 * reach + 1;
         Piece p = piece("island", d.name, zone, size, size, (l, at) -> {
             BlockPos c = at.offset(reach, 0, reach);
             GameState.Island isl = new GameState.Island();
@@ -677,8 +678,9 @@ final class TestMap {
         }
         // Where they came from: the run, also when they come by way of a workshop.
         Object[] shop = Workshop.came.remove(p.getUUID());
-        if (!came.containsKey(p.getUUID()) && !here(level, p.position()))
-            came.put(p.getUUID(), shop != null && !here(level, (Vec3) shop[0]) ? shop : new Object[]{p.position(), p.gameMode.getGameModeForPlayer(), p.getYRot(), p.getXRot()});
+        Object[] now = shop != null ? shop : new Object[]{p.position(), p.gameMode.getGameModeForPlayer(), p.getYRot(), p.getXRot()};
+        // Not from the workshops or this map, where the game may have been closed: leaving then goes to the block.
+        if (!came.containsKey(p.getUUID()) && ((Vec3) now[0]).z > GameState.get(level).baseZ - 2000) came.put(p.getUUID(), now);
         int n = refresh(level);
         watching.add(p.getUUID());
         if (to != null) stand(p, level, to);

@@ -173,6 +173,30 @@ final class Workshop {
         return id != null && id.getNamespace().equals(Nightblock.MODID);
     }
 
+    /** Boxes just emptied, and until when what the disk still brings there is left over from before. */
+    private static final Map<AABB, Long> swept = new HashMap<>();
+
+    /**
+     * A workshop nobody was near has its blocks at once but its entities - the last island's keeper and labels - only
+     * some ticks later, after it has been emptied. Those are turned away as they come in (Events.onEntityJoin). What is
+     * put there now may go by way of the disk too, before the player's own chunks hold it: it is marked as it joins.
+     */
+    static void emptied(ServerLevel level, AABB box) {
+        swept.put(box, level.getGameTime() + 200);
+    }
+
+    static boolean leftOver(ServerLevel level, Entity e, boolean fromDisk) {
+        if (swept.isEmpty() || e instanceof Player) return false;
+        long gt = level.getGameTime();
+        swept.values().removeIf(until -> gt > until || gt < until - 200);
+        for (Map.Entry<AABB, Long> b : swept.entrySet()) {
+            if (!b.getKey().contains(e.position())) continue;
+            if (fromDisk) return e.getPersistentData().getLong("nightblock_workshop") != b.getValue();
+            e.getPersistentData().putLong("nightblock_workshop", b.getValue());
+        }
+        return false;
+    }
+
     private static void empty(ServerLevel level, GameState gs) {
         BlockPos w = middle(level);
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
@@ -189,6 +213,7 @@ final class Workshop {
                     }
         AABB box = new AABB(w).inflate(HALF + 3, UP + 4, HALF + 3);
         for (Entity e : level.getEntitiesOfClass(Entity.class, box, e -> !(e instanceof Player))) e.discard();
+        emptied(level, box);
         gs.boards.keySet().removeIf(p -> box.contains(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5));
         // Four glass posts just outside the corners show how far the saved box goes.
         for (int sx = -1; sx <= 1; sx += 2)

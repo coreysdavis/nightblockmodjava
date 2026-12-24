@@ -82,6 +82,7 @@ final class DestinationWorkshop {
                     }
         AABB box = new AABB(c.offset(-14, -Destinations.SAVED_DOWN - 4, -14), c.offset(ROOM + 14, Destinations.SAVED_UP + 4, ROOM + 14));
         for (Entity e : level.getEntitiesOfClass(Entity.class, box, e -> !(e instanceof Player))) e.discard();
+        Workshop.emptied(level, box);
         GameState gs = GameState.get(level);
         gs.boards.keySet().removeIf(p -> box.contains(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5));
     }

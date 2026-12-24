@@ -226,6 +226,10 @@ public class Events {
     /** Drops from the one block pop gently, so they settle on it or hang just off its edge, within reach. */
     @SubscribeEvent
     public void onEntityJoin(EntityJoinLevelEvent e) {
+        if (e.getLevel() instanceof ServerLevel sl && sl.dimension() == net.minecraft.world.level.Level.OVERWORLD && Workshop.leftOver(sl, e.getEntity(), e.loadedFromDisk())) {
+            e.setCanceled(true);
+            return;
+        }
         if (e.getEntity() instanceof ExperienceOrb orb) {
             if (e.getLevel() instanceof ServerLevel sl && !"vanilla".equals(NbConfig.settings.xpOrbs)) {
                 e.setCanceled(true);
