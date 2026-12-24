@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.102.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.103.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.102.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.103.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.102.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.103.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.102.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.103.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -418,7 +418,7 @@ every hit does something no plain gun does. Which wonder weapon you get depends 
 | SMG or shotgun | **Bubble Burster** (sea-blue and pink) | sprays of four slow, glowing bubbles, fully automatic, 24 a magazine | the monster floats up in a bubble for 1.5 seconds and is slowed after; bosses are only slowed |
 | rifle, machine gun or launcher | **Storm Singer** (violet) | fast violet bolts, fully automatic, 40 a magazine, each going through two monsters | lightning leaps on to up to three more monsters within 6 blocks, 60% of the hit each |
 
-**Six guns have a wonder weapon of their own** (three from 0.101.0, three from 0.102.0), whatever their board would give. Their moving parts are drawn
+**Twelve guns have a wonder weapon of their own** (three from 0.101.0, three from 0.102.0, six from 0.103.0), whatever their board would give. Their moving parts are drawn
 over the gun and follow its slide, barrels and magazine:
 
 | Bring the... | You get | How it looks and handles | What it does |
@@ -429,6 +429,12 @@ over the gun and follow its slide, barrels and magazine:
 | MP5 | **Double Helix** | out of a laboratory: white enamel, two glowing strands that turn round the barrel, a specimen in a glass tube; fast, light, 40 a magazine | a **green window** on the screen: its spiralling bullets turn towards the monsters inside it, each bullet to another one, so it wears down a whole crowd. Outside the window it is an ordinary gun |
 | M870 Shotgun | **Rebound** | a scrapyard crane: a big blue magnet round the muzzle, nine lamps for nine pellets; 5 shells, pumped by hand | the pellets stay where they land, and **the pump calls them back to you through whatever stands between**. Move first and they come another way. Crouch to leave them out (up to 45) and stand up to call them all. After the last shell they wait for the reload |
 | SPR-15 | **Constellation** | an observatory: rings and a moon turning round the barrel, and a chart that shows your own stars; single shots, 15 a magazine | **every shot leaves a star** (up to six, for 15 seconds). Stars shot one after another within 12 blocks are joined by a line that hurts and trips monsters crossing it. Shoot the same spot again and the whole figure burns on |
+| Glock 17 | **Life Insurance** | a respectable old firm: navy and cream, a wax seal, a dial on a walnut board and an umbrella at the muzzle that opens as your cover grows; single shots, 20 a magazine | **the damage you do pays into a shield** (up to 5 yellow hearts; others see an umbrella of light over you). When the shield breaks it throws back every monster within 5 blocks. It runs out after 12 seconds without a hit |
+| P320 | **Ricochet Rabbit** | a white rabbit with long ears that a shot blows back, whiskers, a cotton tail and a carrot; single shots, 14 a magazine | **bullets hop off walls and floors**, up to four times, harder each time, and turn towards a monster as they do |
+| CZ-75 | **Locust** | something nested in it: chitin plates, beating wings and a honeycomb; fast and light, 24 a magazine | **every third shot hatches a locust** (up to eight, each a glowing egg in the comb). They circle you for 20 seconds and go for whatever comes within 5 blocks |
+| Desert Eagle | **Piledriver** | a building site: a steam hammer on chrome rods that comes down with every shot, hazard stripes, a gauge; slow, 6 a magazine, a hard kick | the monster you hit is **driven into the ones behind it**, and they into the next; into a wall hurts too. Bosses only stagger. Beside an edge it drives them off the island |
+| Uzi | **Roadrunner** | a hot rod: three chrome exhausts a side that spit flames, winged wheels, a speedometer; 36 a magazine | **the faster you move, the more it fires and the harder it hits**. Firing it also makes you walk about as fast as a sprint, so keep moving and hold the trigger |
+| SKS | **Echo Chamber** | a gramophone: a brass horn at the muzzle, a record on the side, tuning forks; single shots, 10 a magazine | a ghost of the rifle stays where you fired, and **every shot is fired again from there** after two seconds, and at half strength after four, through every monster in the line |
 
 The wonder weapon keeps the gun's Amplifier level (more damage, as before) and any workshop extras (Stockpile, Ember
 Forge, Tempest Coil), and its spare ammo is refilled at its gun's board and by Full Ammo like any gun's. Attachments

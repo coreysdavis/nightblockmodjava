@@ -152,7 +152,11 @@ final class WonderShots {
         Spread s = spreads.get(p.getUUID());
         if (s != null) for (Pellet f : s.flying) if (f.b == b) f.hit = hit.getLocation().add(Vec3.atLowerCornerOf(hit.getDirection().getNormal()).scale(0.08));
         WonderDef w = Wonders.of(p.getMainHandItem());
-        if (w == null || !"stars".equals(w.effect)) return;
+        if (w == null || w.effect == null) return;
+        if (!w.effect.equals("stars")) {
+            WonderMore.landed(p, w, b, hit);
+            return;
+        }
         Vec3 at = hit.getLocation();
         // off the ground, where a line catches legs and not only feet
         star(p, w, switch (hit.getDirection()) {

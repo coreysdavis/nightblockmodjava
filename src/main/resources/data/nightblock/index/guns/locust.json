@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.locust.name",
+  "display": "nightblock:locust_display",
+  "data": "nightblock:locust_data",
+  "tooltip": "nightblock.gun.locust.desc",
+  "type": "pistol",
+  "sort": 90
+}

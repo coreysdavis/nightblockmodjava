@@ -87,6 +87,7 @@ final class WonderForms {
         if (w == null || w.effect == null) return;
         if (w.effect.equals("repeat")) count(p, gun, w);
         else if (w.effect.equals("backblast")) blast(p, w);
+        else WonderMore.fired(p, gun, w);
     }
 
     private static int rounds(CompoundTag t) {

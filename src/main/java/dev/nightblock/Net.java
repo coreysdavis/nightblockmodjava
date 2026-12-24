@@ -18,7 +18,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "25";
+    private static final String VERSION = "26";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -66,6 +66,11 @@ public final class Net {
     static void star(net.minecraft.server.level.ServerLevel level, ServerPlayer p, int id, net.minecraft.world.phys.Vec3 at, int before, int ticks) {
         CHANNEL.send(near(level, at), new Star(id, p.getId(), at.toVector3f(), before, ticks));
     }
+    /** Server: something a wonder weapon does, for WonderFx to draw; what the numbers mean is said there (0.103.0). */
+    static void fx(net.minecraft.server.level.ServerLevel level, int kind, int who, int a, int b, float size, net.minecraft.world.phys.Vec3... at) {
+        CHANNEL.send(near(level, at[0]), new Wfx(kind, who, a, b, size, java.util.Arrays.stream(at).map(net.minecraft.world.phys.Vec3::toVector3f).toList()));
+    }
+    public record Wfx(int kind, int who, int a, int b, float size, java.util.List<org.joml.Vector3f> at) {}
     public record Dart(int id, int target, org.joml.Vector3f at, org.joml.Vector3f going) {}
     public record Shards(int owner, java.util.List<org.joml.Vector3f> at) {}
     public record Recall(int owner, boolean home) {}
@@ -302,6 +307,18 @@ public final class Net {
             b.writeVarInt(m.ticks());
         }, b -> new Star(b.readVarInt(), b.readVarInt(), b.readVector3f(), b.readVarInt() - 1, b.readVarInt()), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ShotFx.star(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+
+        CHANNEL.registerMessage(30, Wfx.class, (m, b) -> {
+            b.writeVarInt(m.kind());
+            b.writeVarInt(m.who() + 1);
+            b.writeVarInt(m.a());
+            b.writeVarInt(m.b());
+            b.writeFloat(m.size());
+            b.writeCollection(m.at(), net.minecraft.network.FriendlyByteBuf::writeVector3f);
+        }, b -> new Wfx(b.readVarInt(), b.readVarInt() - 1, b.readVarInt(), b.readVarInt(), b.readFloat(), b.readList(net.minecraft.network.FriendlyByteBuf::readVector3f)), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> WonderFx.on(m)));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 

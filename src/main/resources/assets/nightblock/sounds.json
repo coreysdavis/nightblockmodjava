@@ -182,5 +182,47 @@
   "sounds": [
    "nightblock:wonder_wire"
   ]
+ },
+ "wonder_insured": {
+  "subtitle": "subtitles.nightblock.wonder_insured",
+  "sounds": [
+   "nightblock:wonder_insured"
+  ]
+ },
+ "wonder_payout": {
+  "subtitle": "subtitles.nightblock.wonder_payout",
+  "sounds": [
+   "nightblock:wonder_payout"
+  ]
+ },
+ "wonder_boing": {
+  "subtitle": "subtitles.nightblock.wonder_boing",
+  "sounds": [
+   "nightblock:wonder_boing"
+  ]
+ },
+ "wonder_hatch": {
+  "subtitle": "subtitles.nightblock.wonder_hatch",
+  "sounds": [
+   "nightblock:wonder_hatch"
+  ]
+ },
+ "wonder_locust": {
+  "subtitle": "subtitles.nightblock.wonder_locust",
+  "sounds": [
+   "nightblock:wonder_locust"
+  ]
+ },
+ "wonder_slam": {
+  "subtitle": "subtitles.nightblock.wonder_slam",
+  "sounds": [
+   "nightblock:wonder_slam"
+  ]
+ },
+ "wonder_echo": {
+  "subtitle": "subtitles.nightblock.wonder_echo",
+  "sounds": [
+   "nightblock:wonder_echo"
+  ]
  }
 }

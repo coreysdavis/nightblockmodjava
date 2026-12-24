@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.roadrunner.name",
+  "display": "nightblock:roadrunner_display",
+  "data": "nightblock:roadrunner_data",
+  "tooltip": "nightblock.gun.roadrunner.desc",
+  "type": "smg",
+  "sort": 90
+}

@@ -69,6 +69,7 @@ final class WonderParts {
         LOOKS.put("double_helix", Map.of("Mp5", DoubleHelix::frame, "magazine", DoubleHelix::magazine));
         LOOKS.put("rebound", Map.of("m870", Rebound::frame, "slide2", Rebound::pump));
         LOOKS.put("constellation", Map.of("spr15", Constellation::frame, "magazine", Constellation::magazine));
+        WonderLooks.register(LOOKS);
         try {
             Hooks.find();
         } catch (ReflectiveOperationException | LinkageError e) {
@@ -84,6 +85,7 @@ final class WonderParts {
 
     static void models(ModelEvent.RegisterAdditional e) {
         for (String p : MODELS) e.register(id(p));
+        for (String p : WonderLooks.MODELS) e.register(id(p));
     }
 
     private static ResourceLocation id(String part) {
@@ -108,7 +110,7 @@ final class WonderParts {
     static final RenderType SMOKE = RenderType.entityTranslucent(new ResourceLocation(Nightblock.MODID, "textures/misc/wonder_smoke.png"));
 
     /** A place in the gun's measure, x to the left of whoever holds it. */
-    private static Vector3f at(PoseStack pose, float x, float y, float z) {
+    static Vector3f at(PoseStack pose, float x, float y, float z) {
         return pose.last().pose().transformPosition(new Vector3f(-x / 16, y / 16, z / 16));
     }
 
@@ -117,7 +119,7 @@ final class WonderParts {
         puff(pose.last().pose().transformPosition(new Vector3f()), pose.last().pose(), type, buf, size, color, strength);
     }
 
-    private static void puff(Vector3f c, Matrix4f at, RenderType type, MultiBufferSource buf, float size, int color, float strength) {
+    static void puff(Vector3f c, Matrix4f at, RenderType type, MultiBufferSource buf, float size, int color, float strength) {
         float unit = at.transformDirection(new Vector3f(0, 1, 0)).length() / 16, r = size * unit;
         float z = c.z + 0.12F * unit;       // just before the flame
         // an added colour is dimmed by its colour, the smoke by its alpha
@@ -133,11 +135,11 @@ final class WonderParts {
     }
 
     /** Rounds in the gun, the one in the barrel too. */
-    private static int rounds(ItemStack gun) {
+    static int rounds(ItemStack gun) {
         return gun.hasTag() ? gun.getTag().getInt("GunCurrentAmmoCount") + (gun.getTag().getBoolean("HasBulletInBarrel") ? 1 : 0) : 0;
     }
 
-    private static float time() {
+    static float time() {
         Minecraft mc = Minecraft.getInstance();
         return (mc.level == null ? 0 : mc.level.getGameTime() % 24000) + mc.getFrameTime();
     }
@@ -422,7 +424,7 @@ final class WonderParts {
     }
 
     /** The player who holds the gun being drawn, as far as it can be told: in first person, you. */
-    private static int holder(ItemStack gun, ItemDisplayContext where) {
+    static int holder(ItemStack gun, ItemDisplayContext where) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return -1;
         if (where.firstPerson() || mc.level == null) return mc.player.getId();

@@ -1470,6 +1470,46 @@ final class Defaults {
         w.jumps = 6;
         w.seconds = 15;
         l.add(w);
+        w = wonder("life_insurance", "Life Insurance", "Damage you do pays into a shield. When it breaks, it throws the monsters back.", "blue", "SEMI", 20, 160, List.of(), "insure");
+        w.guns.add("glock");
+        w.damage = 10;
+        w.fraction = 0.08;
+        w.seconds = 12;
+        l.add(w);
+        w = wonder("ricochet_rabbit", "Ricochet Rabbit", "Bullets hop off walls and floors, and hit harder with every hop.", "light_purple", "SEMI", 14, 126, List.of(), "ricochet");
+        w.guns.add("p320");
+        w.damage = 12;
+        w.fraction = 0.5;
+        w.jumps = 4;
+        w.radius = 18;
+        l.add(w);
+        w = wonder("locust", "Locust", "Keep firing and locusts hatch. They circle you and go for whatever comes near.", "yellow", "AUTO", 24, 216, List.of(), "swarm");
+        w.guns.add("cz75");
+        w.damage = 12;
+        w.jumps = 8;
+        w.radius = 5.5;
+        w.seconds = 20;
+        l.add(w);
+        w = wonder("piledriver", "Piledriver", "Drives a monster into the ones behind it, or into the wall.", "gold", "SEMI", 6, 72, List.of(), "pile");
+        w.guns.add("deagle");
+        w.damage = 20;
+        w.fraction = 0.8;
+        w.jumps = 3;
+        l.add(w);
+        w = wonder("roadrunner", "Roadrunner", "The faster you run, the more it fires and the harder it hits.", "aqua", "AUTO", 36, 324, List.of(), "speed");
+        w.guns.add("uzi");
+        w.damage = 7;
+        w.fraction = 0.6;
+        w.radius = 40;
+        l.add(w);
+        w = wonder("echo_chamber", "Echo Chamber", "Every shot is fired again from where you stood, and then once more.", "dark_purple", "SEMI", 10, 120, List.of(), "echo");
+        w.guns.add("sks");
+        w.damage = 16;
+        w.fraction = 0.5;
+        w.jumps = 2;
+        w.radius = 40;
+        w.seconds = 2;
+        l.add(w);
         return l;
     }
 
@@ -1490,7 +1530,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 29;
+    static final int CONFIG_VERSION = 30;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 7;

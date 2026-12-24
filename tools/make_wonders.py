@@ -25,6 +25,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import wonder_set_b  # noqa: E402
 import make_sounds as ms  # noqa: E402  (its helpers: sweeps, noise, envelopes)
 
 ROOT = os.path.join(HERE, "..")
@@ -162,6 +163,11 @@ def write_json(path, obj):
         f.write("\n")
 
 
+SETS = [wonder_set_b]          # the later sets, a file each
+for _s in SETS:
+    WONDERS.update(_s.GUNS)
+
+
 def gun_json(gid, w):
     write_json(os.path.join(DATA, "index", "guns", gid + ".json"), {
         "name": "nightblock.gun." + gid + ".name",
@@ -208,6 +214,8 @@ def gun_json(gid, w):
     if w.get("reload_sounds"):
         sounds["reload_empty"] = "nightblock:wonder/reload_long"
         sounds["reload_tactical"] = "nightblock:wonder/reload_short"
+    if w.get("own_sounds") == ():         # it even draws with a sound of the movement's own
+        del sounds["draw"], sounds["put_away"]
     if w.get("own_sounds"):
         # a tuple: only these (the M870 and the SPR-15 make their reload sounds as part of the movement)
         for k in w["own_sounds"] if isinstance(w["own_sounds"], tuple) else ("reload_empty", "reload_tactical", "draw"):
@@ -617,6 +625,39 @@ SERVER_SOUNDS = {
 }
 
 
+def rough(low, high, seconds, grit):
+    """A stand-in until the sound session has made the real one (it never replaces a file that is there)."""
+    x = t(seconds)
+    return sweep(x, high, low, seconds * 0.4) * decay(x, seconds * 0.2) + grit * ms.lowpass(noise(len(x)), 3500) * decay(x, seconds * 0.07)
+
+
+def later_sets():
+    index_path, lang_path = os.path.join(ASSETS, "sounds.json"), os.path.join(ASSETS, "lang", "en_us.json")
+    text = {p: open(p, encoding="utf-8").read() for p in (index_path, lang_path)}
+    ends = {p: "\n" if x.endswith("\n") else "" for p, x in text.items()}
+    index, lang = json.loads(text[index_path]), json.loads(text[lang_path])
+    for s in SETS:
+        for name, args in s.ROUGH.items():
+            p = os.path.join(ASSETS, "tacz_sounds", "wonder", name + ".ogg")
+            if not os.path.exists(p):
+                save_ogg(p, rough(*args))
+            if name.endswith("_shoot") and not os.path.exists(p.replace(".ogg", "_3p.ogg")):
+                save_ogg(p.replace(".ogg", "_3p.ogg"), third(rough(*args)), 0.7)
+        for name, (args, text) in s.WORLD.items():
+            p = os.path.join(ASSETS, "sounds", name + ".ogg")
+            if not os.path.exists(p):
+                save_ogg(p, rough(*args))
+            index.setdefault(name, {"subtitle": "subtitles.nightblock." + name, "sounds": ["nightblock:" + name]})
+            lang["subtitles.nightblock." + name] = text
+        for gid, (name, text) in s.TEXT.items():
+            lang["nightblock.gun." + gid + ".name"] = name
+            lang["nightblock.gun." + gid + ".desc"] = "A wonder weapon: " + text
+    for p, d, indent in ((index_path, index, 1), (lang_path, lang, 2)):
+        with open(p, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(d, f, indent=indent, ensure_ascii=False)
+            f.write(ends[p])
+
+
 def save_ogg(path, y, peak=0.8):
     y = np.asarray(y, dtype=float)
     fade = min(len(y), int(0.02 * SR))
@@ -697,7 +738,7 @@ def role(chain):
 
 def paint_uv(gid, w, pack):
     tw, th, bones = bones_of(pack, w["base"])
-    K = 4                                            # texels per model UV unit
+    K = 4 if max(tw, th) <= 256 else 1               # texels per model UV unit (the Glock is laid out on 1024)
     W, H = int(tw * K), int(th * K)
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     px = img.load()
@@ -901,6 +942,7 @@ def build():
     for gid, w in WONDERS.items():
         gun_json(gid, w)
     sounds()
+    later_sets()
     if os.path.isdir(pack):
         textures(pack)
     else:

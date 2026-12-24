@@ -498,6 +498,9 @@ def spots():
 
 
 if __name__ == "__main__":
+    import wonder_set_b
+    for make in wonder_set_b.PARTS:
+        make()
     spots()
     last_rites()
     backblast()

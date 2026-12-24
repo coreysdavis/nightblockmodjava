@@ -65,6 +65,11 @@ final class ShotFx {
     /** Monsters in the window now, and when each was last shot at. */
     private static final List<LivingEntity> seen = new ArrayList<>();
     private static final Map<Integer, Long> marked = new HashMap<>();
+    /** Whose eye the ribbons turn to: set before drawing. */
+    static void eye(Vec3 at) {
+        eye = at;
+    }
+
     private static final Matrix4f view = new Matrix4f();
     private static Vec3 eye = Vec3.ZERO;
     private static int quiet;
@@ -353,7 +358,7 @@ final class ShotFx {
     }
 
     /** A ribbon turned to the eye, never thick on the screen however near; its strength at either end. */
-    private static void line(VertexConsumer v, Matrix4f m, Vec3 a, Vec3 b, float w, int color, float from, float to) {
+    static void line(VertexConsumer v, Matrix4f m, Vec3 a, Vec3 b, float w, int color, float from, float to) {
         Vec3 along = b.subtract(a);
         if (along.lengthSqr() < 1.0E-8) return;
         Vec3 sa = along.cross(a.subtract(eye)).normalize().scale(Math.min(w, 0.012 * a.distanceTo(eye)));
@@ -364,11 +369,11 @@ final class ShotFx {
         vert(v, m, b.add(sb), color, to);
     }
 
-    private static void vert(VertexConsumer v, Matrix4f m, Vec3 p, int color, float a) {
+    static void vert(VertexConsumer v, Matrix4f m, Vec3 p, int color, float a) {
         v.vertex(m, (float) p.x, (float) p.y, (float) p.z).color((color >> 16 & 255) / 255F, (color >> 8 & 255) / 255F, (color & 255) / 255F, Mth.clamp(a, 0, 1)).endVertex();
     }
 
-    private static void spot(VertexConsumer v, Matrix4f m, Vec3 at, Vec3 left, Vec3 up, float r, float turn, int color, float strength) {
+    static void spot(VertexConsumer v, Matrix4f m, Vec3 at, Vec3 left, Vec3 up, float r, float turn, int color, float strength) {
         quad(v, m, at, left.scale(r), up.scale(r), color, strength);
     }
 
@@ -377,7 +382,7 @@ final class ShotFx {
         quad(v, m, at, left.scale(c).add(up.scale(s)).scale(length), left.scale(-s).add(up.scale(c)).scale(wide), color, strength);
     }
 
-    private static void quad(VertexConsumer v, Matrix4f m, Vec3 at, Vec3 x, Vec3 y, int color, float strength) {
+    static void quad(VertexConsumer v, Matrix4f m, Vec3 at, Vec3 x, Vec3 y, int color, float strength) {
         strength = Mth.clamp(strength, 0, 1);
         float r = (color >> 16 & 255) / 255F * strength, g = (color >> 8 & 255) / 255F * strength, b = (color & 255) / 255F * strength;
         for (int i = 0; i < 4; i++) {

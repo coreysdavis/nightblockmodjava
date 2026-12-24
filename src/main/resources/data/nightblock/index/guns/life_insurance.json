@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.life_insurance.name",
+  "display": "nightblock:life_insurance_display",
+  "data": "nightblock:life_insurance_data",
+  "tooltip": "nightblock.gun.life_insurance.desc",
+  "type": "pistol",
+  "sort": 90
+}

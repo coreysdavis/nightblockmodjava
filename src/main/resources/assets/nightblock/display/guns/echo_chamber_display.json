@@ -1,0 +1,78 @@
+{
+  "model": "tacz:gun/sks_tactical_geo",
+  "texture": "nightblock:gun/uv/echo_chamber",
+  "hud": "nightblock:gun/hud/echo_chamber",
+  "slot": "nightblock:gun/slot/echo_chamber",
+  "animation": "tacz:sks_tactical",
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_echo_chamber",
+    "scale": 0.9
+  },
+  "ammo": {
+    "tracer_color": "#9C7CFF"
+  },
+  "sounds": {
+    "shoot": "nightblock:wonder/echo_chamber_shoot",
+    "shoot_3p": "nightblock:wonder/echo_chamber_shoot_3p",
+    "silence": "nightblock:wonder/echo_chamber_shoot_3p",
+    "silence_3p": "nightblock:wonder/echo_chamber_shoot_3p"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        0,
+        19,
+        3
+      ],
+      "rotate": [
+        -180,
+        0,
+        120
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "state_machine": "tacz:sks_tactical_state_machine",
+  "third_person_animation": "default"
+}

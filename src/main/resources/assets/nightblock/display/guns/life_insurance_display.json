@@ -1,0 +1,81 @@
+{
+  "model": "tacz:gun/glock_17_geo",
+  "texture": "nightblock:gun/uv/life_insurance",
+  "hud": "nightblock:gun/hud/life_insurance",
+  "slot": "nightblock:gun/slot/life_insurance",
+  "animation": "tacz:glock_17",
+  "use_default_animation": "pistol",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_life_insurance",
+    "scale": 0.6
+  },
+  "ammo": {
+    "tracer_color": "#7FC4FF"
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/life_insurance_draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/life_insurance_shoot",
+    "shoot_3p": "nightblock:wonder/life_insurance_shoot_3p",
+    "silence": "nightblock:wonder/life_insurance_shoot_3p",
+    "silence_3p": "nightblock:wonder/life_insurance_shoot_3p",
+    "reload_empty": "nightblock:wonder/life_insurance_reload_empty",
+    "reload_tactical": "nightblock:wonder/life_insurance_reload_tactical"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -5,
+        13,
+        -1
+      ],
+      "rotate": [
+        -90,
+        -35,
+        90
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "player_animator_3rd": "tacz:pistol_default.player_animation"
+}

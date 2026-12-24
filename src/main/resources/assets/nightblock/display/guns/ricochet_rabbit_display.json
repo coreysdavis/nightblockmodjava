@@ -1,0 +1,79 @@
+{
+  "model": "tacz:gun/p320_geo",
+  "texture": "nightblock:gun/uv/ricochet_rabbit",
+  "hud": "nightblock:gun/hud/ricochet_rabbit",
+  "slot": "nightblock:gun/slot/ricochet_rabbit",
+  "animation": "tacz:p320",
+  "use_default_animation": "pistol",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_ricochet_rabbit",
+    "scale": 0.8
+  },
+  "ammo": {
+    "tracer_color": "#FF9A3C"
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/ricochet_rabbit_draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/ricochet_rabbit_shoot",
+    "shoot_3p": "nightblock:wonder/ricochet_rabbit_shoot_3p",
+    "silence": "nightblock:wonder/ricochet_rabbit_shoot_3p",
+    "silence_3p": "nightblock:wonder/ricochet_rabbit_shoot_3p"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -5,
+        13,
+        -1
+      ],
+      "rotate": [
+        -90,
+        -35,
+        90
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "player_animator_3rd": "tacz:pistol_default.player_animation"
+}

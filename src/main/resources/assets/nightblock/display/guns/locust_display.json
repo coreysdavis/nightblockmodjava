@@ -1,0 +1,77 @@
+{
+  "model": "tacz:gun/cz75_geo",
+  "texture": "nightblock:gun/uv/locust",
+  "hud": "nightblock:gun/hud/locust",
+  "slot": "nightblock:gun/slot/locust",
+  "animation": "tacz:cz75",
+  "use_default_animation": "pistol",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_locust",
+    "scale": 0.5
+  },
+  "ammo": {
+    "tracer_color": "#D8F060"
+  },
+  "sounds": {
+    "shoot": "nightblock:wonder/locust_shoot",
+    "shoot_3p": "nightblock:wonder/locust_shoot_3p",
+    "silence": "nightblock:wonder/locust_shoot_3p",
+    "silence_3p": "nightblock:wonder/locust_shoot_3p"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -5,
+        13,
+        -1
+      ],
+      "rotate": [
+        -90,
+        -35,
+        90
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "player_animator_3rd": "tacz:pistol_default.player_animation"
+}

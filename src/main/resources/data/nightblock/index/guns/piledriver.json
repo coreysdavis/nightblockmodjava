@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.piledriver.name",
+  "display": "nightblock:piledriver_display",
+  "data": "nightblock:piledriver_data",
+  "tooltip": "nightblock.gun.piledriver.desc",
+  "type": "pistol",
+  "sort": 90
+}

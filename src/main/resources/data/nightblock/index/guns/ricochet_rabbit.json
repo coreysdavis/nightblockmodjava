@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.ricochet_rabbit.name",
+  "display": "nightblock:ricochet_rabbit_display",
+  "data": "nightblock:ricochet_rabbit_data",
+  "tooltip": "nightblock.gun.ricochet_rabbit.desc",
+  "type": "pistol",
+  "sort": 90
+}

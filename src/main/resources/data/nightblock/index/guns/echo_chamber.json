@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.echo_chamber.name",
+  "display": "nightblock:echo_chamber_display",
+  "data": "nightblock:echo_chamber_data",
+  "tooltip": "nightblock.gun.echo_chamber.desc",
+  "type": "rifle",
+  "sort": 90
+}

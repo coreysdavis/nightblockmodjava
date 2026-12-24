@@ -147,7 +147,7 @@ final class Wonders {
                 case "bubble" -> bubble(level, target, w);
                 case "chain" -> chain(level, attacker, target, amount, w);
                 case "stars" -> WonderShots.onHit(attacker, target, w);
-                default -> { }
+                default -> WonderMore.hit(attacker, target, amount, w);
             }
         } finally {
             busy = false;
