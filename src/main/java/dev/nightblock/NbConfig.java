@@ -376,6 +376,20 @@ public final class NbConfig {
         public int boxTakeSeconds = 20;
         /** Chance the box moves somewhere else after each roll (it always may move at dusk if unused). */
         public double boxMoveChance = 0.35;
+        /**
+         * Grenades (0.99.0). Damage is at the middle and half that at the edge; both kinds gain fragDamagePerNight for each
+         * night survived. henHouse: one machine of the run sells Disco Hens, henCount of them for henCost emeralds, once
+         * to each player; she draws the monsters within henRadius for henSeconds and then goes off. boxHenChance: how
+         * often the Mystery Box comes up with hens instead of a gun.
+         */
+        public double fragDamage = 18, fragDamagePerNight = 1.5, fragRadius = 5;
+        public boolean henHouse = true;
+        public int henCost = 40, henCount = 3, henSeconds = 8;
+        public double henRadius = 24, henDamage = 28, henBlastRadius = 6, boxHenChance = 0.08;
+        /** Food in chests (0.99.0). Off: only the chests of the block's first phase have any. */
+        public boolean foodInChests = false;
+        /** An island that came with animals gets one more on every odd-numbered day while fewer than this live there (0 = never). */
+        public int animalsPerIsland = 4;
         /** Box odds against the gun in hand: a better (higher-tier) weapon, the same tier, or a worse one. */
         public double boxUpChance = 0.6;
         public double boxSameChance = 0.3;
@@ -1626,6 +1640,10 @@ public final class NbConfig {
                     first.milestoneLoot.add(Defaults.loot("minecraft:stone_pickaxe", 1, 1, 1));
                     write("phases.json", new TypeToken<List<Phase>>() {}.getType(), phases);
                 }
+            }
+            if (settings.configVersion < 27 && shop.stream().noneMatch(e -> e != null && "nightblock:frag_grenade".equals(e.item))) {
+                shop.add(Defaults.frag());       // 0.99.0
+                write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);

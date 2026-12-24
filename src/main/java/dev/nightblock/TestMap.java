@@ -341,7 +341,7 @@ final class TestMap {
         List<Piece> rest = new ArrayList<>(), machines = new ArrayList<>(), blocks = new ArrayList<>();
         for (String n : Props.ALL.keySet()) if (shown.add(n)) prop(rest, n, null, Blocks.SMOOTH_STONE);
         for (RegistryObject<Block> b : List.of(ModContent.PERK_VIGOR, ModContent.PERK_IRONSKIN, ModContent.PERK_DEADEYE, ModContent.PERK_SWIFT, ModContent.PERK_SCAVENGER,
-                ModContent.PERK_SECOND_WIND, ModContent.AMPLIFIER, ModContent.WONDER_ENGINE, ModContent.MYSTERY_BOX, ModContent.MYSTERY_CRATE, ModContent.ARSENAL_BENCH,
+                ModContent.PERK_SECOND_WIND, ModContent.AMPLIFIER, ModContent.HEN_HOUSE, ModContent.WONDER_ENGINE, ModContent.MYSTERY_BOX, ModContent.MYSTERY_CRATE, ModContent.ARSENAL_BENCH,
                 ModContent.PERK_SHRINE, ModContent.RELIC_SHRINE, ModContent.MARKET_STALL)) block(machines, b, false);
         for (RegistryObject<Block> b : ModContent.BOARDS) block(machines, b, true);
         for (int planks : new int[]{Gates.PLANKS, 3, 0}) {

@@ -210,7 +210,7 @@ public final class Melee {
         }
     }
 
-    /** A swipe is landing: it is the knife's blow, so the gun in hand adds neither its level nor what it does to those it hits. */
+    /** A swipe (or a grenade) is landing: it is the knife's blow, so the gun in hand adds neither its level nor what it does to those it hits. */
     static boolean swiping;
 
     /** Which way the next light slash goes on the body, so the slashes alternate for everyone watching. */

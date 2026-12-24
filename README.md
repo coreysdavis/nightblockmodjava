@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.98.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.99.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.98.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.99.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.98.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.99.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.98.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.99.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -206,7 +206,7 @@ Each player can turn it down or off on their own computer with `groundMist` in s
   Anything dropped over the void stops and hangs at the height of the one block, so nothing is lost off the edge:
   walk (or build) out to it.
 - **The pistol and the swipe (0.98.0)** - everybody starts every run with a Glock (`starterWeapon`) or the starting weapon
-  they unlocked with stars. That gun's spare ammo fills up again every dawn, as nothing sells ammo for it.
+  they unlocked with stars. Ammo for it is on the pistol's board at the first shop (see [Gun boards](#gun-boards)).
   **V swipes with your knife**, whatever is in your hand, guns too: 8 damage, up to two monsters, about once in 0.7
   seconds (the `melee` lines in `settings.json`). The knife comes up in place of the gun for the swing, and the gun
   holds its fire until it is down. V is TaCZ's Melee key, so rebind it under TaCZ in Controls. A gun with a
@@ -307,7 +307,7 @@ Each player can turn it down or off on their own computer with `groundMist` in s
   `/nb menu`. See [Star Isle](#star-isle-permanent-upgrades).
 
 Guns use TaCZ's reserve-ammo counter instead of ammo items, so there is no ammo crafting. More ammo comes from the gun's own board,
-Full Ammo drops and pack nights; the gun you started with fills up every dawn.
+Full Ammo drops and pack nights. The first shop always has the board for the gun you started with.
 
 **Opening things with a gun in your hand:** in TaCZ, right-click with a gun aims, it does not use blocks.
 Look at a station or chest and press TaCZ's interact key (**F** in the Nightblock pack; the game shows `[F] to interact`. Swap to off-hand moves to **B**),
@@ -484,6 +484,23 @@ Choices (in `settings.json` and `islands.json`):
   `nightblock:perk_vigor`). With `shuffleIslands: false` each island brings exactly the ones its entry lists.
 - `mysteryBox: false` turns the box off.
 
+### Grenades (0.99.0)
+
+![A Disco Hen dancing with zombies round her](docs/disco_hen.png)
+
+Throw them with a right-click. They never hurt players, pets or blocks, and the gun in your pocket adds nothing to them.
+
+- **Frag Grenade** - two for 8 emeralds at the Arsenal Bench. It bounces, and goes off two seconds after the throw: 18
+  damage and 1.5 more for each night survived, half that at the edge of its 5 blocks, and half again behind a wall.
+- **Disco Hen** - a wind-up tin hen in dark glasses and a party hat. She dances where she lands, and for eight seconds every
+  monster within 24 blocks leaves the players alone and goes to look. Then she goes off, harder than a frag (28 damage and
+  1.5 a night, 6 blocks). Bosses are not fooled. She comes from one machine only, the **Hen House**, which stands on one of the later
+  planned islands of the run: three hens for 40 emeralds, once a run for each player. The Mystery Box also
+  comes up with three hens now and then (8%); they do not cost you the gun in your hand.
+
+The settings are `fragDamage`, `fragDamagePerNight`, `fragRadius`, `henHouse`, `henCost`, `henCount`, `henSeconds`, `henRadius`,
+`henDamage`, `henBlastRadius` and `boxHenChance` in `settings.json`; the frag's price is in `shop.json`.
+
 ### Gun boards
 
 ![A gun board on Orchard Isle: "M1911 10 emeralds"](docs/gun_board.png)
@@ -492,6 +509,10 @@ Guns are bought "off the wall": chalk boards on the islands' rims, each showing 
 the gun's name and price floating above. Press F on a board (or right-click it) to buy that gun. Use it again while you carry
 it to refill its ammo (4 emeralds per weapon tier, `ammoRefillCost`). Everyone starts each run with their starting
 weapon, and the first shop, with its boards, stands beside the block from the start.
+
+**The starting pistol's board (0.99.0).** The first shop always has a board for the starting pistol, besides the ones it
+is dealt: 8 emeralds for the pistol, 4 for a refill. Someone who starts with another gun, unlocked with stars, refills that
+gun at the same board (4 emeralds per tier).
 
 **At eye height** (0.51.0): a board stands on a pair of posts, so the gun outline is level with your eyes; where an
 island has a wall at eye height on its rim, the board hangs flat on the wall instead. Which spots round the rim the
@@ -515,7 +536,7 @@ stay in balloons, chests and the Mystery Box.
 Beretta 93R, Timeless .50 and a Golden Desert Eagle (box only); the UMP45; a sawn-off and a double-barrel shotgun; the
 M16A1, M16A4, SPR-15, AUG, G36K, SCAR-L, SCAR-H, QBZ-95, Type 81, HK416D, G3 and Mk 14; the RPK; the M700, Springfield
 1873, M107 and M95 (box and balloons only); and the **M320 grenade launcher**. Any island's gun boards may be dealt
-them (`anyBoard` in `weapons.json`), so each run's walls differ more. TaCZ has no flamethrower and no thrown grenades.
+them (`anyBoard` in `weapons.json`), so each run's walls differ more. TaCZ has no flamethrower and no thrown grenades (Nightblock has [its own](#grenades-0990)).
 
 Older worlds: the Perk Shrine and Mystery Crate still work where they stand, but new runs no longer find them in the
 phase chests. Islands that arrived before 0.10.0 / 0.11.0 get their machines / gun boards the next morning.
@@ -712,6 +733,8 @@ nobody is near.
 | `gridLevel` | 12 | how far one level is above the next |
 | `startShop` | true | the first shop stands beside the block from the start, with a Moon Amulet for sale |
 | `machinesPerIsland` | 1 | the most machines an island brings (Star Isle's stands do not count) |
+| `foodInChests` | false | food in every chest. Off, only the chests of the block's first phase have any (0.99.0) |
+| `animalsPerIsland` | 4 | an island that came with animals gets one more on every odd-numbered day while fewer than this live there (0 = never) |
 | `boxAfterNight` | 5 | the Mystery Box turns up after this night |
 | `gridRoomDelay` | 1 | islands come this many nights later than `islandNights` says, so the first road comes first |
 | `gateChance`, `maxGates` | 0.25, 3 | how often a new piece of road has a gate, and the most locked gates at one time. Gates lead to the zones of `zones.json` that are not open yet |
@@ -749,7 +772,7 @@ the spot. Dig through and you are in the vault, on its ladder.
 
 ![The vault](docs/tollkeep_vault.png)
 
-The vault has a chest (emeralds, diamonds, golden apples, armour) and a guardian. **The Tollkeeper** wakes the moment
+The vault has a chest (emeralds, diamonds, armour) and a guardian. **The Tollkeeper** wakes the moment
 someone is inside, stands still for three seconds so you can back off, and brings guards into the yard (a few more on
 later nights, never more than four extra). Clear them all and the team has a key, and everyone gets 3 stars. Nothing
 in a structure is protected: you can mine it, and monsters claw through its walls like any others, so it is no safer a
@@ -909,6 +932,9 @@ keeper** to see what they have. They turn to watch you, say a word when you walk
 led away; monsters leave them alone. The booth is a [protected area](#protected-areas) for the rest of the run, so
 nothing breaks it, and the island's chest stands beside it.
 
+**Food and animals (0.99.0).** Chests hold no food, golden apples included, except those of the block's first phase; the shops
+still sell it. An island that came with animals (Meadow Isle) gets a new one on every odd-numbered day while fewer than four live there.
+
 ![A shopkeeper behind the counter of Smithy Crag's booth](docs/shopkeeper.png)
 
 The booth is **one modelled piece** (0.33.0), not a hut of blocks: four posts, plank walls, shelves of wares, sacks, a
@@ -943,7 +969,7 @@ island with a build saved in the workshop keeps the stall too.
 | **Painter's Isle** (carpets, colours) | middle | dyes, white terracotta, paintings, flower pots, candles |
 | **Smithy Crag** | middle | iron armour, shield, iron pickaxe and axe |
 | **Brewer's Perch** (an azalea, a pond) | late | healing splash, regeneration, strength, swiftness, fire resistance |
-| **Gilded Isle** | late | golden apples, an enchanted golden apple, a totem, diamonds, bottles o' enchanting |
+| **Gilded Isle** | late | a totem, diamonds, bottles o' enchanting |
 
 | Other island | What it is |
 |---|---|

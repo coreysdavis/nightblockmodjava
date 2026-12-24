@@ -408,6 +408,7 @@ final class Islands {
         if (Workshop.template(level, d) == null) IslandDecor.decorate(level, c, sh, d, rng, isl.arena, a.room());
         isl.arena = null;
         int animals = IslandDecor.creatures(level, c, sh, d.animals, rng).size();
+        isl.animalDay = gs.round + 1;
         if (s.steppingStones) for (BlockPos stone : IslandDecor.stones(level, from, c, reach, d, rng)) isl.stones.add(stone.asLong());
 
         int dx = c.getX() - o.getX(), dz = c.getZ() - o.getZ();
@@ -437,6 +438,10 @@ final class Islands {
         boolean upgrades = !forGuns.isEmpty() && !machines.isEmpty();
         if (upgrades) full += " For your guns: " + String.join(", ", forGuns) + ". Hold a gun and press F on one.";
         String said = upgrades ? "For your guns: " + String.join(", ", forGuns) + "." : d.desc;
+        if (d.machines != null && d.machines.contains(Grenades.HEN_HOUSE)) {
+            said = "The Hen House is here: Disco Hens, once a run. " + said;
+            full += " The Hen House is here: it sells Disco Hens, once a run to each player. Monsters cannot resist them.";
+        }
         Notices.Notice card = Notices.card(nest ? Items.ZOMBIE_HEAD : upgrades ? Items.ANVIL : Items.FILLED_MAP, ChatFormatting.AQUA, d.name, gs.grid ? said : way + " " + said, full);
         Notices.all(level, gs.grid ? card.map() : card);
         Machines.placeBoxIfNone(level, gs);
@@ -566,7 +571,7 @@ final class Islands {
         level.setBlock(at, Blocks.CHEST.defaultBlockState(), 3);
         if (level.getBlockEntity(at) instanceof ChestBlockEntity cb) {
             int slot = 0;
-            for (Loot l : d.chestLoot) {
+            for (Loot l : OneBlock.noFood(d.chestLoot)) {
                 ItemStack st = OneBlock.stack(l);
                 if (!st.isEmpty() && slot * 2 < cb.getContainerSize()) cb.setItem(slot++ * 2, st);
             }
@@ -618,10 +623,58 @@ final class Islands {
 
     // ------------------------------------------------------------------ nests
 
+    /**
+     * 0.99.0: on every odd-numbered day an island that came with animals gets one more, while fewer than
+     * animalsPerIsland live there. It waits until the island is loaded, or its animals could not be counted.
+     */
+    private static void newAnimals(ServerLevel level, GameState gs) {
+        int day = gs.round + 1, most = NbConfig.settings.animalsPerIsland;
+        if (most <= 0 || day % 2 == 0 || gs.roundActive || gs.over) return;
+        for (GameState.Island i : gs.islands) {
+            if (i.animalDay >= day) continue;
+            IslandDef d = dressed(level, gs, i.name);
+            if (d == null || d.animals == null || d.animals.isEmpty()) continue;
+            int r = Math.max(i.radius, i.reach) + 2, half = Grid.cell() / 2;
+            // The island itself, and the cells of its outlying lobes: its animals wander over to those.
+            net.minecraft.world.phys.AABB own = new net.minecraft.world.phys.AABB(i.center).inflate(r, 14, r), box = own;
+            for (GameState.Tile t : gs.tiles) if (i.name.equals(t.island))
+                box = box.minmax(new net.minecraft.world.phys.AABB(Grid.centre(gs, t.cx, t.cz, t.level)).inflate(half, 14, half));
+            boolean loaded = true;
+            for (int x = (int) box.minX >> 4; loaded && x <= (int) box.maxX >> 4; x++)
+                for (int z = (int) box.minZ >> 4; loaded && z <= (int) box.maxZ >> 4; z++)
+                    loaded = level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(x, z));
+            if (!loaded) continue;
+            i.animalDay = day;
+            gs.setDirty();
+            if (level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, box,
+                    a -> a.isAlive() && (own.intersects(a.getBoundingBox()) || WorldMap.under(gs, a.blockPosition(), i.name))).size() >= most) continue;
+            BlockPos at = grazing(level, i, r);
+            net.minecraft.world.entity.EntityType<?> type = net.minecraft.world.entity.EntityType.byString(d.animals.get(Game.RNG.nextInt(d.animals.size()))).orElse(null);
+            if (at == null || type == null) continue;
+            if (type.spawn(level, at, net.minecraft.world.entity.MobSpawnType.EVENT) instanceof net.minecraft.world.entity.Mob m) m.setPersistenceRequired();
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.getX() + 0.5, at.getY() + 0.7, at.getZ() + 0.5, 12, 0.4, 0.4, 0.4, 0);
+        }
+    }
+
+    /** Open ground on an island, or null. */
+    private static BlockPos grazing(ServerLevel level, GameState.Island i, int r) {
+        for (int n = 0; n < 60; n++) {
+            BlockPos at = i.center.offset(Game.RNG.nextInt(2 * r + 1) - r, 0, Game.RNG.nextInt(2 * r + 1) - r);
+            at = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+            if (Math.abs(at.getY() - i.center.getY()) > 5 || !level.getBlockState(at).getCollisionShape(level, at).isEmpty() || !level.getFluidState(at).isEmpty()) continue;
+            net.minecraft.world.level.block.state.BlockState on = level.getBlockState(at.below());
+            if (on.is(net.minecraft.tags.BlockTags.DIRT) || on.is(net.minecraft.tags.BlockTags.ANIMALS_SPAWNABLE_ON)) return at;
+        }
+        return null;
+    }
+
     /** Twice a second: a nest wakes when someone sets foot on its island, and pays out when its monsters are gone. */
     static void tick(ServerLevel level, GameState gs) {
         if (level.getGameTime() % 10 != 0) return;
-        if (level.getGameTime() % 100 == 0) Keepers.upgrade(level, gs);
+        if (level.getGameTime() % 100 == 0) {
+            Keepers.upgrade(level, gs);
+            newAnimals(level, gs);
+        }
         for (GameState.Island i : gs.islands) {
             if (i.nest == NEST_ASLEEP) {
                 int reach = Math.max(i.radius, i.reach);

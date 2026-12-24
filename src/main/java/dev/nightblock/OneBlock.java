@@ -152,17 +152,18 @@ final class OneBlock {
         boolean milestone = newPhase && ph.milestoneLoot != null && !ph.milestoneLoot.isEmpty();
         if (milestone) {
             List<ItemStack> items = new ArrayList<>();
-            for (Loot l : ph.milestoneLoot) items.add(stack(l));
+            for (Loot l : pi == 0 ? ph.milestoneLoot : noFood(ph.milestoneLoot)) items.add(stack(l));
             placeChest(level, o, items);
             if (pi > 0) Notices.all(level, Notices.card(Items.GRASS_BLOCK, ChatFormatting.LIGHT_PURPLE, ph.name, "The block shifts, and gives new things.", ""));
         } else if ((ph = NbConfig.phases.get(givingIndex(gs))).chestLoot != null && !ph.chestLoot.isEmpty() && Game.RNG.nextDouble() < ph.chestChance * (1 + 0.15 * luck)) {
             List<ItemStack> items = new ArrayList<>();
             int rolls = 3 + Game.RNG.nextInt(3);
             int guns = 0;
+            List<Loot> from = givingIndex(gs) == 0 ? ph.chestLoot : noFood(ph.chestLoot);
             for (int i = 0; i < rolls; i++) {
-                Loot l = pickLoot(ph.chestLoot);
+                Loot l = pickLoot(from);
                 // Weapons are capped per chest so a solo player is not buried in guns.
-                for (int retry = 0; retry < 6 && isWeapon(l) && guns >= NbConfig.settings.maxWeaponsPerChest; retry++) l = pickLoot(ph.chestLoot);
+                for (int retry = 0; retry < 6 && isWeapon(l) && guns >= NbConfig.settings.maxWeaponsPerChest; retry++) l = pickLoot(from);
                 if (isWeapon(l)) {
                     if (guns >= NbConfig.settings.maxWeaponsPerChest) continue;
                     guns++;
@@ -207,6 +208,23 @@ final class OneBlock {
 
     private static boolean isWeapon(Loot l) {
         return l != null && l.weapon != null && !l.weapon.isEmpty();
+    }
+
+    /** 0.99.0: chests hold no food (settings.json foodInChests), except those of the block's first phase, where a run starts. */
+    static List<Loot> noFood(List<Loot> list) {
+        if (list == null || NbConfig.settings.foodInChests) return list;
+        List<Loot> l = new ArrayList<>();
+        for (Loot x : list) if (x != null && !isFood(x)) l.add(x);
+        if (!l.isEmpty() || list.isEmpty()) return l;
+        l.add(Defaults.loot("minecraft:emerald", 4, 6, 1));       // nothing but food in it: emeralds, to buy some
+        return l;
+    }
+
+    private static boolean isFood(Loot l) {
+        if (isWeapon(l) || l.item == null) return false;
+        ResourceLocation rl = ResourceLocation.tryParse(l.item);
+        var item = rl == null ? null : ForgeRegistries.ITEMS.getValue(rl);
+        return item != null && (item.isEdible() || item == Items.CAKE);
     }
 
     static ItemStack stack(Loot l) {

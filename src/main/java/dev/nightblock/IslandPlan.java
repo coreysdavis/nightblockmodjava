@@ -95,6 +95,7 @@ final class IslandPlan {
             }
             if (d.machines != null) machinePool.addAll(d.machines);
         }
+        machinePool.remove(Grenades.HEN_HOUSE);
         for (WeaponDef w : NbConfig.weapons) if (w != null && w.anyBoard && w.buyCost > 0 && Weapons.available(w)) gunPool.add(w.id);
         List<Integer> gunSlots = new ArrayList<>();   // one entry per slot: the island's index
         for (int i = 0; i < order.size(); i++) {
@@ -129,6 +130,8 @@ final class IslandPlan {
             if (!perks.isEmpty()) all.add(perks.remove(0));
             if (!shops.isEmpty()) all.add(shops.remove(0));
         }
+        // The Hen House (0.99.0) is on one of the later islands.
+        if (s.henHouse) all.add(Math.min(all.size(), each * (2 + rng.nextInt(3))), Grenades.HEN_HOUSE);
         if (amplifier) all.add(Math.min(all.size(), each * (1 + rng.nextInt(2))), "nightblock:amplifier");
         List<IslandDef> later = new ArrayList<>();
         for (IslandDef d : NbConfig.islands) if (pooled(d) && d.name != null && !order.contains(d)) later.add(d);
@@ -196,6 +199,10 @@ final class IslandPlan {
             return c;
         }
         c.guns = new ArrayList<>(guns(d));
+        // The first island always has a board for the pistol everyone starts with (0.99.0): it is where its ammo is.
+        String own = NbConfig.settings.starterWeapon;
+        WeaponDef starter = own == null || own.isEmpty() ? null : GunBoards.weapon(own);
+        if (starter != null && !order.isEmpty() && order.get(0).name.equals(d.name) && !c.guns.contains(own)) c.guns.add(0, own);
         c.machines = new ArrayList<>(machines(d));
         int most = Math.max(0, NbConfig.settings.machinesPerIsland);
         if (c.machines.size() > most) c.machines = new ArrayList<>(c.machines.subList(0, most));

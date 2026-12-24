@@ -103,6 +103,8 @@ public final class ModContent {
         machine("upgrade_tempest", "workshop:tempest", MapColor.COLOR_CYAN, 12);
         machine("gunsmith", "gunsmith:", MapColor.WOOD, 7);
     }
+    /** Sells Disco Hens, once a run to each player (0.99.0, Grenades). */
+    public static final RegistryObject<Block> HEN_HOUSE = machine("hen_house", "hens:", MapColor.COLOR_RED, 10);
     /** The Dream Engine (Wonders): in every structure vault, and on an island late in the run. */
     public static final RegistryObject<Block> WONDER_ENGINE = machine("wonder_engine", "wonder:", MapColor.COLOR_MAGENTA, 13);
     public static final RegistryObject<Block> MYSTERY_BOX = BLOCKS.register("mystery_box", () -> new Machines.BoxBlock(
@@ -188,7 +190,7 @@ public final class ModContent {
             e.accept(NIGHT_KNIFE);
             e.accept(COLDFIRE_TORCH_ITEM);
             for (RegistryObject<Block> b : java.util.List.of(PERK_VIGOR, PERK_IRONSKIN, PERK_DEADEYE, PERK_SWIFT, PERK_SCAVENGER,
-                    PERK_SECOND_WIND, AMPLIFIER, MYSTERY_BOX)) e.accept(b.get());
+                    PERK_SECOND_WIND, AMPLIFIER, HEN_HOUSE, MYSTERY_BOX)) e.accept(b.get());
             for (RegistryObject<Block> b : BOARDS) e.accept(b.get());
             for (RegistryObject<Block> b : Props.ALL.values()) e.accept(b.get());
             for (RegistryObject<Block> b : BLOCKS.getEntries()) {

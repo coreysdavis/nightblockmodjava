@@ -21,6 +21,8 @@ public class GameState extends SavedData {
     public static class RunPlayer {
         public Set<String> perks = new LinkedHashSet<>();
         public int selfRevives;
+        /** Has had the Hen House's hens this run (0.99.0). */
+        public boolean hensBought;
         public int assistRevivesUsed;
         public int kills;
         /** For the look back at the end of the run (0.49.0). */
@@ -66,6 +68,8 @@ public class GameState extends SavedData {
         public boolean machines;
         /** Its gun boards have been built (false for islands from before 0.11.0). */
         public boolean guns;
+        /** The last day on which it was looked at for a new animal (0.99.0). */
+        public int animalDay;
         /** How far its ground reaches from the centre (0 for islands from before 0.16.0: their radius). */
         public int reach;
         /** A nest island: 0 no, 1 asleep, 2 awake (its monsters are out), 3 cleared. */
@@ -260,6 +264,7 @@ public class GameState extends SavedData {
             x.machines = it.getBoolean("machines");
             x.guns = it.getBoolean("guns");
             x.reach = it.getInt("reach");
+            x.animalDay = it.getInt("animalDay");
             x.nest = it.getInt("nest");
             for (long stone : it.getLongArray("stones")) x.stones.add(stone);
             g.islands.add(x);
@@ -318,6 +323,7 @@ public class GameState extends SavedData {
             ListTag perks = pt.getList("perks", Tag.TAG_STRING);
             for (int j = 0; j < perks.size(); j++) rp.perks.add(perks.getString(j));
             rp.selfRevives = pt.getInt("selfRevives");
+            rp.hensBought = pt.getBoolean("hens");
             rp.assistRevivesUsed = pt.getInt("assistRevives");
             rp.kills = pt.getInt("kills");
             rp.downs = pt.getInt("downs");
@@ -396,6 +402,7 @@ public class GameState extends SavedData {
             it.putBoolean("machines", x.machines);
             it.putBoolean("guns", x.guns);
             it.putInt("reach", x.reach);
+            it.putInt("animalDay", x.animalDay);
             it.putInt("nest", x.nest);
             it.putLongArray("stones", x.stones);
             isl.add(it);
@@ -461,6 +468,7 @@ public class GameState extends SavedData {
             for (String s : rp.perks) perks.add(StringTag.valueOf(s));
             pt.put("perks", perks);
             pt.putInt("selfRevives", rp.selfRevives);
+            pt.putBoolean("hens", rp.hensBought);
             pt.putInt("assistRevives", rp.assistRevivesUsed);
             pt.putInt("kills", rp.kills);
             pt.putInt("downs", rp.downs);

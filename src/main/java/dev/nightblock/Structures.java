@@ -521,7 +521,7 @@ final class Structures {
         level.setBlock(at, Blocks.CHEST.defaultBlockState(), 3);
         if (level.getBlockEntity(at) instanceof ChestBlockEntity cb) {
             int slot = 0;
-            for (Loot l : loot) {
+            for (Loot l : OneBlock.noFood(loot)) {
                 ItemStack st = OneBlock.stack(l);
                 if (!st.isEmpty() && slot * 2 < cb.getContainerSize()) cb.setItem(slot++ * 2, st);
             }

@@ -247,7 +247,7 @@ final class WorldMap {
     }
 
     /** Whether that spot is in one of the cells of the place of that name. */
-    private static boolean under(GameState gs, BlockPos p, String name) {
+    static boolean under(GameState gs, BlockPos p, String name) {
         double cell = Grid.cell();
         int cx = (int) Math.round((p.getX() - gs.origin.getX()) / cell), cz = (int) Math.round((p.getZ() - gs.origin.getZ()) / cell);
         Tile best = null;

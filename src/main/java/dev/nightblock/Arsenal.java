@@ -119,7 +119,7 @@ final class Arsenal {
             if (def.reserveAmmo > 0 && def.ammoTag != null && !def.ammoTag.isEmpty() && !st.getTag().getBoolean(Weapons.TAG_FALLBACK))
                 notes.add("Spare ammo: " + st.getTag().getInt(def.ammoTag) + " of " + GunMods.reserve(st, def));
             boolean own = def.id.equals(s.starterWeapon) || def.id.equals(Profiles.get(p).loadout);
-            notes.add(own ? "Fills up again every dawn." : "More ammo: its gun board, or a Full Ammo drop.");
+            notes.add(own ? "More ammo: the pistol board at the first shop, or a Full Ammo drop." : "More ammo: its gun board, or a Full Ammo drop.");
             if (level < s.weaponTierCosts.length && !upgrades) notes.add("Next level: at the Amplifier, " + amplifier(p, gs));
             rows.add(new Row(GUN, i, def.id, "guns", st.copy(), Weapons.displayName(st), "", s.weaponSellPerTier * Math.max(1, def.tier),
                     carried <= 1 ? "Your only gun" : "", level, most, upgrades && level < s.weaponTierCosts.length ? s.weaponTierCosts[level] : 0, notes));

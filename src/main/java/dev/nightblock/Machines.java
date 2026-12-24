@@ -170,6 +170,7 @@ final class Machines {
                 else if (perk.startsWith("workshop:")) GunMods.workshop(sp, perk.substring(9));
                 else if (perk.equals("gunsmith:")) Gunsmith.open(sp);
                 else if (perk.equals("wonder:")) Wonders.engine(sp, pos);
+                else if (perk.equals("hens:")) Grenades.henHouse(sp);
                 else perkMachine(sp, perk);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -354,6 +355,7 @@ final class Machines {
             if (k.startsWith("workshop:")) return GunMods.hint(k.substring(9), held, def) + (def != null ? have : "");
             if (k.equals("gunsmith:")) return Gunsmith.hint(held) + have;
             if (k.equals("wonder:")) return Wonders.hint(held) + (def != null ? have : "");
+            if (k.equals("hens:")) return Grenades.henHouseHint(gs, p);
             if (k.startsWith("relic:")) {
                 NbConfig.UpgradeDef u = s.metaUpgrades.get(k.substring(6));
                 if (u == null) return null;
@@ -605,6 +607,10 @@ final class Machines {
             refuse(p, "The box is empty. (No crate weapons are configured.)");
             return;
         }
+        if (s.boxHenChance > 0) {
+            pool.add(Grenades.BOX_HEN);
+            if (Game.RNG.nextDouble() < s.boxHenChance) pick = Grenades.BOX_HEN;
+        }
         if (!Game.pay(p, s.mysteryCrateCost)) {
             refuse(p, "The Mystery Box costs " + s.mysteryCrateCost + " emeralds. You have " + Game.emeralds(p) + ".");
             return;
@@ -621,7 +627,7 @@ final class Machines {
         r.stake = Weapons.of(p.getMainHandItem());
         r.stakeTier = r.stake == null ? 0 : Weapons.tier(p.getMainHandItem());
         r.nextChange = level.getGameTime();
-        ItemEntity it = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, Weapons.create(pool.get(0)));
+        ItemEntity it = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.85, pos.getZ() + 0.5, boxItem(pool.get(0)));
         it.setNoGravity(true);
         it.setDeltaMovement(0, 0, 0);
         it.setPickUpDelay(Short.MAX_VALUE);
@@ -638,6 +644,14 @@ final class Machines {
     /** The roller takes the weapon: it swaps with the gun in their hand (or goes into their pockets). */
     private static void take(ServerLevel level, GameState gs, ServerPlayer p) {
         Roll r = roll;
+        if (r.pick == Grenades.BOX_HEN) {
+            // Not a gun, so no gun is traded for them.
+            net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(p, Grenades.hens());
+            Game.tell(p, "You took the Disco Hens. Throw one: monsters cannot resist her.", tierColor(r.pick));
+            level.playSound(null, gs.box, SoundEvents.CHICKEN_EGG, SoundSource.BLOCKS, 1.0F, 0.8F);
+            finish(level, gs);
+            return;
+        }
         ItemStack got = Weapons.create(r.pick);
         // The gun rolled with is the one traded, so switching to an empty slot (or another gun) before taking does
         // not keep it: it has to be in your pockets, and goes. Rolled with nothing in hand: the new gun is a gift.
@@ -683,6 +697,11 @@ final class Machines {
         return d != null && d.id.equals(r.stake.id) && Weapons.tier(st) >= r.stakeTier;
     }
 
+    /** What floats over the box for a roll: the gun, or the hens. */
+    private static ItemStack boxItem(NbConfig.WeaponDef d) {
+        return d == Grenades.BOX_HEN ? Grenades.hens() : Weapons.create(d);
+    }
+
     private static ChatFormatting tierColor(NbConfig.WeaponDef d) {
         return d.tier >= 4 ? ChatFormatting.GOLD : d.tier == 3 ? ChatFormatting.LIGHT_PURPLE : d.tier == 2 ? ChatFormatting.AQUA : ChatFormatting.WHITE;
     }
@@ -723,7 +742,7 @@ final class Machines {
         if (r.readyAt == 0 && now >= r.nextChange) {
             r.changes++;
             if (r.changes >= STEPS) {
-                r.shown.setItem(Weapons.create(r.pick));
+                r.shown.setItem(boxItem(r.pick));
                 r.readyAt = now;
                 r.expireAt = now + 20L * NbConfig.settings.boxTakeSeconds;
                 level.playSound(null, gs.box, r.pick.tier >= 3 ? SoundEvents.PLAYER_LEVELUP : SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.9F, 1.0F);
@@ -732,7 +751,7 @@ final class Machines {
                 if (p != null) Game.tell(p, "The box stopped on: " + r.pick.name + ". Press F on the box to take it.", tierColor(r.pick));
             } else {
                 NbConfig.WeaponDef d = r.pool.get(Game.RNG.nextInt(r.pool.size()));
-                r.shown.setItem(Weapons.create(d));
+                r.shown.setItem(boxItem(d));
                 r.nextChange = now + 2 + r.changes / 4;
                 level.playSound(null, gs.box, SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.BLOCKS, 0.4F, 1.6F);
             }
@@ -751,7 +770,7 @@ final class Machines {
         if (r.readyAt == 0) return "Rolling...";
         if (!r.player.equals(p.getUUID())) return r.playerName + "'s roll: " + r.pick.name;
         NbConfig.WeaponDef held = Weapons.of(p.getMainHandItem());
-        return "Take the " + r.pick.name + (held != null ? " (swaps with your " + held.name + "): press F" : ": use the box");
+        return "Take the " + r.pick.name + (held != null && r.pick != Grenades.BOX_HEN ? " (swaps with your " + held.name + "): press F" : ": use the box");
     }
 
     /** At dusk: a box nobody used all day moves on. */

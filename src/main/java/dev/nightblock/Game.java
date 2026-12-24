@@ -294,7 +294,7 @@ public final class Game {
         if (!NbConfig.settings.starterKnife) {
             Notices.Notice swipe = Notices.card(new ItemStack(ModContent.NIGHT_KNIFE.get()), ChatFormatting.WHITE, "Swipe with V",
                     Component.literal("Your knife is always on your belt."),
-                    Component.literal("V swipes with your knife, whatever is in your hand. Your starting gun's ammo fills up again every dawn."));
+                    Component.literal("V swipes with your knife, whatever is in your hand. More ammo for your starting gun is on its board at the first shop."));
             Notices.to(p, pr.runs < 3 ? swipe : swipe.logOnly());
         } else {
             Notices.Notice knife = Notices.card(new ItemStack(p.getInventory().getItem(0).isEmpty() ? Items.IRON_SWORD : p.getInventory().getItem(0).getItem()), ChatFormatting.WHITE, "Your knife",
@@ -328,15 +328,6 @@ public final class Game {
             for (int i = 0; i < 4; i++) {
                 if (p.getItemBySlot(ARMOR_SLOTS[i]).isEmpty()) p.setItemSlot(ARMOR_SLOTS[i], new ItemStack(ARMOR[armor - 1][i]));
             }
-        }
-    }
-
-    /** Every dawn (0.98.0): the gun a player started with is full again, as nothing else sells ammo for it. */
-    private static void dawnAmmo(ServerPlayer p) {
-        String own = Profiles.get(p).loadout;
-        for (ItemStack st : p.getInventory().items) {
-            WeaponDef w = Weapons.of(st);
-            if (w != null && (w.id.equals(NbConfig.settings.starterWeapon) || w.id.equals(own))) Weapons.refill(st);
         }
     }
 
@@ -820,7 +811,6 @@ public final class Game {
         }
         removeMarkers(level, null);
         Islands.afterNight(level, gs);
-        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) dawnAmmo(p);
         Devour.dawn(level, gs);
         Balloons.afterNight(level, gs);
         if (s.skipToDawnOnClear) {
@@ -1013,6 +1003,8 @@ public final class Game {
             LivingEntity tgt = m.getTarget();
             if (Wardens.taunted(m, tgt)) {
                 // A Stonewarden called it onto itself: it stays on the Stonewarden for now.
+            } else if (Grenades.lured(m, tgt)) {
+                // It cannot take its eyes off a Disco Hen.
             } else if (ModMobs.Sentry.drawnTo(m, tgt)) {
                 // A firing Sentry Gun drew it in (0.42.0): it goes for the turret for a few seconds.
             } else if (!(tgt instanceof ServerPlayer sp) || !validTarget(sp, gs)) {

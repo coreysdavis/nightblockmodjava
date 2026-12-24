@@ -53,6 +53,7 @@ public final class ClientModels {
         e.registerLayerDefinition(layer("sentry"), ClientModels::sentry);
         e.registerLayerDefinition(layer("sky_balloon"), ClientModels::balloon);
         e.registerLayerDefinition(Peddler.LAYER, PeddlerMesh::create);
+        e.registerLayerDefinition(DiscoHenModel.LAYER, DiscoHenModel::create);
         e.registerLayerDefinition(CoffinwrightModel.LAYER, CoffinwrightModel::create);
         WardenModels.layers(e);
     }
@@ -76,6 +77,8 @@ public final class ClientModels {
         zombie(e, ModMobs.REAPER_KING, "reaper_king", 1.45F, 1.5F);
         e.registerEntityRenderer(ModMobs.SENTRY.get(), SentryRenderer::new);
         e.registerEntityRenderer(NightTrap.TYPE.get(), TrapRenderer::new);
+        e.registerEntityRenderer(Grenades.THROWN.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        e.registerEntityRenderer(Grenades.DISCO_HEN.get(), DiscoHenModel.Renderer::new);
         e.registerEntityRenderer(ModMobs.SKY_BALLOON.get(), BalloonRenderer::new);
         e.registerEntityRenderer(ModMobs.NIGHT_HOUND.get(), ctx -> new HoundRenderer(ctx, "night_hound", false));
         e.registerEntityRenderer(ModMobs.TAMED_HOUND.get(), ctx -> new HoundRenderer(ctx, "night_hound_tame", true));

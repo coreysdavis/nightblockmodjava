@@ -232,7 +232,7 @@ final class GunBoards {
         label.setNoGravity(true);
         label.setInvulnerable(true);
         label.setCustomName(Component.literal(def.name).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)
-                .append(Component.literal("  " + def.buyCost + " emeralds").withStyle(ChatFormatting.GREEN)));
+                .append(Component.literal("  " + price(def) + " emeralds").withStyle(ChatFormatting.GREEN)));
         label.setCustomNameVisible(true);
         net.minecraft.nbt.CompoundTag t = label.saveWithoutId(new net.minecraft.nbt.CompoundTag());
         t.putBoolean("Marker", true);
@@ -242,6 +242,24 @@ final class GunBoards {
     }
 
     // ------------------------------------------------------------------ buying and refilling
+
+    /** What a board asks for its gun. The starting pistol is in no price list: it costs what /nb menu asks for one. */
+    static int price(WeaponDef def) {
+        return def.buyCost > 0 ? def.buyCost : Math.max(1, NbConfig.settings.sidearmCost);
+    }
+
+    /** The gun in these pockets that a board has ammo for: its own - or, at the starting pistol's, whatever gun this player starts with. */
+    private static ItemStack carried(ServerPlayer p, WeaponDef def) {
+        String own = def.id.equals(NbConfig.settings.starterWeapon) ? Profiles.get(p).loadout : null;
+        ItemStack second = null;
+        for (ItemStack st : p.getInventory().items) {
+            WeaponDef w = Weapons.of(st);
+            if (w == null) continue;
+            if (w.id.equals(def.id)) return st;
+            if (second == null && w.id.equals(own)) second = st;
+        }
+        return second;
+    }
 
     static int refillCost(WeaponDef def) {
         return NbConfig.settings.ammoRefillCost * Math.max(1, def.tier);
@@ -255,15 +273,9 @@ final class GunBoards {
             Game.tell(p, "Nothing is chalked up on this board.", ChatFormatting.GRAY);
             return;
         }
-        ItemStack carried = null;
-        for (ItemStack st : p.getInventory().items) {
-            WeaponDef w = Weapons.of(st);
-            if (w != null && w.id.equals(def.id)) {
-                carried = st;
-                break;
-            }
-        }
+        ItemStack carried = carried(p, def);
         if (carried != null) {
+            def = Weapons.of(carried);
             if (full(carried, def)) {
                 Game.tell(p, "Your " + def.name + " is already full.", ChatFormatting.GRAY);
                 return;
@@ -278,8 +290,8 @@ final class GunBoards {
             level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_IRON, SoundSource.BLOCKS, 0.8F, 1.0F);
             return;
         }
-        if (!Game.pay(p, def.buyCost)) {
-            Game.tell(p, "The " + def.name + " costs " + def.buyCost + " emeralds.", ChatFormatting.RED);
+        if (!Game.pay(p, price(def))) {
+            Game.tell(p, "The " + def.name + " costs " + price(def) + " emeralds.", ChatFormatting.RED);
             return;
         }
         Weapons.give(p, def);
@@ -293,13 +305,12 @@ final class GunBoards {
         String id = gs.boards.get(pos);
         WeaponDef def = id == null ? null : weapon(id);
         if (def == null) return "An empty board";
-        for (ItemStack st : p.getInventory().items) {
+        ItemStack st = carried(p, def);
+        if (st != null) {
             WeaponDef w = Weapons.of(st);
-            if (w != null && w.id.equals(def.id)) {
-                return full(st, def) ? "Your " + def.name + " is full" : "Refill your " + def.name + ": " + refillCost(def) + " emeralds, press F";
-            }
+            return full(st, w) ? "Your " + w.name + " is full" : "Refill your " + w.name + ": " + refillCost(w) + " emeralds, press F";
         }
-        return "Buy the " + def.name + ": " + def.buyCost + " emeralds, press F (or right-click with empty hands)";
+        return "Buy the " + def.name + ": " + price(def) + " emeralds, press F (or right-click with empty hands)";
     }
 
     private static boolean full(ItemStack st, WeaponDef def) {

@@ -27,6 +27,7 @@ public class Nightblock {
         MinecraftForge.EVENT_BUS.register(new Events());
         MinecraftForge.EVENT_BUS.register(new Melee());
         MinecraftForge.EVENT_BUS.register(new Purse());
+        MinecraftForge.EVENT_BUS.register(new Grenades());
         Placed.init();
         Areas.init();
         Net.register();

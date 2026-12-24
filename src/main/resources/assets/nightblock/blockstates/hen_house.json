@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "nightblock:block/hen_house"
+  },
+  "facing=east": {
+   "model": "nightblock:block/hen_house",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "nightblock:block/hen_house",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "nightblock:block/hen_house",
+   "y": 270
+  }
+ }
+}
