@@ -659,6 +659,8 @@ def later_sets():
 
 
 def save_ogg(path, y, peak=0.8):
+    if os.path.exists(path):          # the sound session owns finished sounds: delete a file to have it made again
+        return
     y = np.asarray(y, dtype=float)
     fade = min(len(y), int(0.02 * SR))
     y[-fade:] *= np.linspace(1, 0, fade)
@@ -683,7 +685,7 @@ def sounds():
         if ONLY and os.path.exists(os.path.join(ASSETS, "sounds", name + ".ogg")) and name not in ONLY:
             continue
         save_ogg(os.path.join(ASSETS, "sounds", name + ".ogg"), make())
-        index[name] = {"subtitle": "subtitles.nightblock." + name, "sounds": ["nightblock:" + name]}
+        index.setdefault(name, {"subtitle": "subtitles.nightblock." + name, "sounds": ["nightblock:" + name]})
     with open(index_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(index, f, indent=1)
     print("sounds written")
