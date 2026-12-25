@@ -23,6 +23,8 @@ import java.util.Optional;
  * hit just took fades out in a paler red; absorption shows gold on the end), and the gun in hand as a white
  * silhouette - TaCZ's own picture of it, the one its ammo box used; red when the magazine is empty. 0.122.0: the
  * perks as a row of icons under the health bar, and food as a ring round a drumstick with saturation upright beside it.
+ * 0.123.0: everything stands on a slanted, brushed dark plate; the bars and numbers lean forward; the fire mode sits
+ * over the spare rounds and the grenades you carry are counted left of the gun.
  */
 public final class VitalsHud {
     private VitalsHud() {}
@@ -61,36 +63,57 @@ public final class VitalsHud {
         float dt = lastNanos == 0 ? 0 : Math.min(0.1F, (now - lastNanos) / 1e9F);
         lastNanos = now;
 
-        // The gun, bottom of the column.
-        int y = h - 6;
         ItemStack held = p.getMainHandItem();
         ResourceLocation pic = picture(held);
+        java.util.List<ItemStack> perks = PerkHud.icons();
+        int armour = p.getArmorValue();
+        int[] ammo = ammo(held);
+        int frags = 0, hens = 0;
+        for (ItemStack st : p.getInventory().items) {
+            if (st.is(Grenades.FRAG.get())) frags += st.getCount();
+            else if (st.is(Grenades.HEN.get())) hens += st.getCount();
+        }
+        boolean nades = frags + hens > 0;
+
+        // Layout, bottom up (0.123.0: the column now stands on a slanted, brushed plate).
+        int gunW = cw - 24, gh = Math.max(14, gunW / 3);
+        int bottom = h - 6;
+        int gunTop = pic != null || nades ? bottom - gh : bottom;
+        int y = gunTop - (gunTop < bottom ? 3 : 0);
+        int perkTop = perks.isEmpty() ? y : y - 13;
+        y = perks.isEmpty() ? y : perkTop - 2;
+        int hpTop = y - 6;
+        y = hpTop - 2;
+        int arTop = armour > 0 ? y - 4 : y;
+        y = armour > 0 ? arTop - 2 : y;
+        int ammoTop = y - 18;
+
+        plate(g, left - 10, ammoTop - 5, w, h, now);
+
+        // The gun, and the grenades on its left.
         if (pic != null) {
-            int gh = cw / 3;
-            y -= gh;
             RenderSystem.enableBlend();
             if (empty(held)) RenderSystem.setShaderColor(1F, 0.3F, 0.25F, 0.85F);     // empty: red, time to reload
             else RenderSystem.setShaderColor(1F, 1F, 1F, 0.9F);
-            g.blit(pic, left, y, 0, 0, cw, gh, cw, gh);
+            g.blit(pic, right - gunW, gunTop, 0, 0, gunW, gh, gunW, gh);
             RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-            y -= 3;
         }
+        int ny = gunTop + (gh - (frags > 0 && hens > 0 ? 24 : 12)) / 2;
+        if (frags > 0) { nade(g, font, new ItemStack(Grenades.FRAG.get()), frags, left, ny); ny += 12; }
+        if (hens > 0) nade(g, font, new ItemStack(Grenades.HEN.get()), hens, left, ny);
 
         // The perks, a row under the health bar (0.122.0).
-        java.util.List<ItemStack> perks = PerkHud.icons();
         if (!perks.isEmpty()) {
             int size = 12, step = 13;
-            y -= size + 1;
             int px = right - perks.size() * step + 1;
             for (ItemStack icon : perks) {
                 g.pose().pushPose();
-                g.pose().translate(px, y, 0);
+                g.pose().translate(px, perkTop, 0);
                 g.pose().scale(size / 16F, size / 16F, 1F);
                 g.renderItem(icon, 0, 0);
                 g.pose().popPose();
                 px += step;
             }
-            y -= 2;
         }
 
         // Health.
@@ -103,47 +126,102 @@ public final class VitalsHud {
         shownHp = hp > shownHp ? Math.min(hp, shownHp + max * dt * 0.8F) : hp;
         if (lostHold > 0) lostHold -= dt;
         else lostHp = Math.max(shownHp, lostHp - max * dt * 0.6F);
-        int bh = 6;
-        y -= bh;
-        bar(g, left, y, cw, bh, 0xFF2A0E10);
-        int all = cw - 2;
+        int bh = 6, all = cw - 2;
+        lean(g, hpTop + bh, BAR_LEAN);
+        bar(g, left, hpTop, cw, bh, 0xFF2A0E10);
         int lost = (int) (all * Math.min(1F, lostHp / max)), now2 = (int) (all * shownHp / max);
-        if (lost > now2) g.fill(left + 1 + now2, y + 1, left + 1 + lost, y + bh - 1, 0xFFE8A0A0);
+        if (lost > now2) g.fill(left + 1 + now2, hpTop + 1, left + 1 + lost, hpTop + bh - 1, 0xFFE8A0A0);
         boolean low = hp <= max * 0.3F;
         int red = low && (now / 250_000_000L) % 2 == 0 ? 0xFFFF4A4A : 0xFFD8302E;
-        g.fill(left + 1, y + 1, left + 1 + now2, y + bh - 1, red);
-        g.fill(left + 1, y + 1, left + 1 + now2, y + 2, 0x55FFFFFF);
+        g.fill(left + 1, hpTop + 1, left + 1 + now2, hpTop + bh - 1, red);
+        g.fill(left + 1, hpTop + 1, left + 1 + now2, hpTop + 2, 0x55FFFFFF);
+        g.fill(left + 1, hpTop + bh - 2, left + 1 + now2, hpTop + bh - 1, 0x33000000);
         if (gold > 0) {
             int gw = Math.min(all, (int) (all * gold / max));
-            g.fill(left + 1 + all - gw, y + 1, left + 1 + all, y + bh - 1, 0xFFF2C640);
+            g.fill(left + 1 + all - gw, hpTop + 1, left + 1 + all, hpTop + bh - 1, 0xFFF2C640);
         }
-        y -= 2;
+        g.pose().popPose();
 
         // Armour.
-        int armour = p.getArmorValue();
         if (armour > 0) {
             int ah = 4;
-            y -= ah;
-            bar(g, left, y, cw, ah, 0xFF0E1A2A);
-            g.fill(left + 1, y + 1, left + 1 + (int) (all * Math.min(1F, armour / 20F)), y + ah - 1, 0xFF3F8FE8);
-            y -= 2;
+            lean(g, arTop + ah, BAR_LEAN);
+            bar(g, left, arTop, cw, ah, 0xFF0E1A2A);
+            int aw = (int) (all * Math.min(1F, armour / 20F));
+            g.fill(left + 1, arTop + 1, left + 1 + aw, arTop + ah - 1, 0xFF3F8FE8);
+            g.fill(left + 1, arTop + 1, left + 1 + aw, arTop + 2, 0x44FFFFFF);
+            g.pose().popPose();
         }
 
-        // Rounds, and on the left of them the food ring (0.122.0).
-        int[] ammo = ammo(held);
-        y -= 18;
-        food(g, p, left, y, now);
+        // Rounds, leaning like the bars, with the fire mode over the spare; the food ring on their left (0.122.0).
+        food(g, p, left, ammoTop, now);
         if (ammo != null) {
             String mag = String.valueOf(ammo[0]);
-            String spare = ammo[1] < 0 ? "" : " / " + ammo[1];
-            int sw = font.width(spare);
+            String spare = ammo[1] < 0 ? "" : "/ " + ammo[1];
+            String mode = fireMode();
+            int sw = Math.max(font.width(spare), (int) Math.ceil(font.width(mode) * 0.75F));
+            lean(g, ammoTop + 16, TEXT_LEAN);
             g.pose().pushPose();
-            g.pose().translate(right - sw - font.width(mag) * 2, y, 0);
+            g.pose().translate(right - sw - 3 - font.width(mag) * 2, ammoTop, 0);
             g.pose().scale(2F, 2F, 1F);
             g.drawString(font, mag, 0, 0, ammo[0] == 0 ? 0xFFFF5A4A : 0xFFFFFFFF, true);
             g.pose().popPose();
-            g.drawString(font, spare, right - sw, y + 8, 0xFFBDB6AA, true);
+            g.drawString(font, spare, right - font.width(spare), ammoTop + 9, 0xFFBDB6AA, true);
+            if (!mode.isEmpty()) {
+                g.pose().pushPose();
+                g.pose().translate(right - font.width(mode) * 0.75F, ammoTop + 1, 0);
+                g.pose().scale(0.75F, 0.75F, 1F);
+                g.drawString(font, mode, 0, 0, 0xFFE0C070, true);
+                g.pose().popPose();
+            }
+            g.pose().popPose();
         }
+    }
+
+    /** How far the bars and the numbers lean forward, as a slope (ZA-style; 0.123.0). */
+    private static final float BAR_LEAN = 0.75F, TEXT_LEAN = 0.2F, PLATE_LEAN = 0.3F;
+
+    /** Pushes a shear: everything drawn until the pop leans right, rows above {@code pivotY} the more. */
+    private static void lean(GuiGraphics g, float pivotY, float k) {
+        g.pose().pushPose();
+        g.pose().mulPoseMatrix(new org.joml.Matrix4f().translate(0, pivotY, 0).mul(new org.joml.Matrix4f().m10(-k)).translate(0, -pivotY, 0));
+    }
+
+    /**
+     * The backing plate: a dark slanted slab running off the bottom-right corner, its face brushed with faint
+     * horizontal streaks (fixed, so they do not crawl), a thin light edge along the top and a darker one down the
+     * slanted side.
+     */
+    private static void plate(GuiGraphics g, int x, int top, int w, int h, long now) {
+        lean(g, h, PLATE_LEAN);
+        int right = w + 40;
+        g.fill(x, top, right, h, 0x8C0C0C0E);
+        for (int row = top + 1; row < h; row++) {
+            int hsh = row * 0x9E3779B1;
+            hsh ^= hsh >>> 15;
+            int span = right - x;
+            for (int k = 0; k < 2; k++) {
+                hsh = hsh * 0x85EBCA6B + 0x632BE5AB;
+                int a = (hsh >>> 8) & 255;
+                int start = x + Math.floorMod(hsh, span), len = 6 + ((hsh >>> 16) & 31);
+                int alpha = 0x08 + (a & 0x0F);
+                g.fill(start, row, Math.min(right, start + len), row + 1, (alpha << 24) | 0xD8D8DC);
+            }
+        }
+        g.fill(x, top, right, top + 1, 0x44FFFFFF);
+        g.fill(x, top, x + 1, h, 0x66000000);
+        g.fill(x + 1, top + 1, x + 2, h, 0x22FFFFFF);
+        g.pose().popPose();
+    }
+
+    /** One kind of grenade: its picture and how many you carry. */
+    private static void nade(GuiGraphics g, Font font, ItemStack icon, int count, int x, int y) {
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(0.75F, 0.75F, 1F);
+        g.renderItem(icon, 0, 0);
+        g.pose().popPose();
+        g.drawString(font, "x" + count, x + 12, y + 2, 0xFFE8E2D6, true);
     }
 
     /**
@@ -188,7 +266,10 @@ public final class VitalsHud {
             buf.vertex(m, cx + c * r1, cy + sn * r1, 0).color(r, gr, b, a).endVertex();
             buf.vertex(m, cx + c * r0, cy + sn * r0, 0).color(r, gr, b, a).endVertex();
         }
+        RenderSystem.disableDepthTest();
+        RenderSystem.disableCull();
         com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(buf.end());
+        RenderSystem.enableDepthTest();
     }
 
     private static void bar(GuiGraphics g, int x, int y, int w, int h, int back) {
@@ -199,7 +280,7 @@ public final class VitalsHud {
     // ---------------------------------------------------------------- TaCZ, by reflection
 
     private static boolean tried, ok;
-    private static Method getIGun, display, hudTexture, current, barrel, useDummy, dummy;
+    private static Method getIGun, display, hudTexture, current, barrel, useDummy, dummy, fireMode;
 
     private static boolean tacz() {
         if (tried) return ok;
@@ -213,6 +294,7 @@ public final class VitalsHud {
             dummy = iGun.getMethod("getDummyAmmoAmount", ItemStack.class);
             display = Class.forName("com.tacz.guns.api.TimelessAPI").getMethod("getGunDisplay", ItemStack.class);
             hudTexture = Class.forName("com.tacz.guns.client.resource.GunDisplayInstance").getMethod("getHUDTexture");
+            fireMode = iGun.getMethod("getMainHandFireMode", net.minecraft.world.entity.LivingEntity.class);
             ok = true;
         } catch (ReflectiveOperationException | LinkageError e) {
             Nightblock.LOG.warn("Nightblock: the gun silhouette needs TaCZ's display API ({})", e.toString());
@@ -242,6 +324,19 @@ public final class VitalsHud {
             return new int[]{in, spare};
         } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
+        }
+    }
+
+    /** The held gun's fire mode as a word (AUTO, SEMI, BURST), or "" for none. */
+    private static String fireMode() {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p == null || !tacz() || fireMode == null) return "";
+        try {
+            Object m = fireMode.invoke(null, p);
+            String n = m == null ? "" : ((Enum<?>) m).name();
+            return "UNKNOWN".equals(n) ? "" : n;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return "";
         }
     }
 
