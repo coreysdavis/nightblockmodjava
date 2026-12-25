@@ -8,12 +8,13 @@ import net.minecraft.world.item.Items;
 final class SentryPanel {
     private SentryPanel() {}
 
-    private static final net.minecraft.world.level.ItemLike[] ICONS = {Items.SPYGLASS, Items.HOPPER, Items.PACKED_ICE, Items.BARREL};
+    private static final net.minecraft.world.level.ItemLike[] ICONS = {Items.SPYGLASS, Items.HOPPER, Items.PACKED_ICE, Items.BARREL, Items.IRON_BLOCK};
     private static final String[] WHAT = {
             "Shoots further: +%s blocks a level.",
             "Shoots faster: %s fewer ticks between shots a level.",
             "Its hits slow monsters down.",
-            "Holds %s more shots a level."};
+            "Holds %s more shots a level.",
+            "Hits harder: +%s damage a shot a level."};
 
     static void open(ServerPlayer player, ModMobs.Sentry sentry) {
         Gui.open(player, "Sentry Gun", 3, (page, p) -> {
@@ -31,11 +32,12 @@ final class SentryPanel {
                     q -> sentry.repair(q));
             for (int i = 0; i < ModMobs.Sentry.UPGRADES.length; i++) {
                 final int u = i;
-                int lvl = sentry.level(i), max = s.sentryUpgradeCosts.size(), cost = sentry.upgradeCost(i);
+                int lvl = sentry.level(i), max = ModMobs.Sentry.upgradeLevels(i), cost = sentry.upgradeCost(i);
                 String what = String.format(WHAT[i], switch (i) {
                     case 0 -> fmt(s.sentryRangePerLevel);
                     case 1 -> String.valueOf(s.sentryIntervalPerLevel);
                     case 3 -> String.valueOf(s.sentryAmmoPerDrum);
+                    case 4 -> fmt(s.sentryDamagePerLevel);
                     default -> "";
                 });
                 page.set(13 + i, Gui.icon(ICONS[i], upgradeName(i) + "  " + lvl + "/" + max, what,

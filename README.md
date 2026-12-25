@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.128.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.129.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.128.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.129.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.128.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.129.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.128.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.129.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1474,6 +1474,16 @@ it (`bomberBlockRadius`): walls, towers, bridges. It never touches the islands, 
 And a Bomber stuck clawing at a wall you built lights its fuse right there (`bomberWallFuse`). So a thick wall only
 buys time until a Bomber turns up; a barricade, which only ever loses planks, is the defence that lasts. Blocks placed
 before 0.64.0 are not remembered, so they are safe. `bomberBlockRadius` 0 turns it all off.
+
+**Beat every boss to win; weapons only grow with upgrades (0.129.0).** A run is won when every boss on the roster
+(the Juggernaut and the Reaper King, plus any another mod adds) has been beaten at least once: each one beaten is
+announced ("1 of 2 bosses"), boss nights bring one not yet beaten when they can, and at the dawn after the last falls
+the run ends as a win - "Victory!", "THE RUN IS WON" on the look back, and 25 stars each (`winOnAllBosses`,
+`winStars`). Otherwise a run only gets harder until it is lost. Weapons and tools no longer get stronger by themselves:
+wonder weapons, frag grenades and Disco Hens, Sentries and night traps hit as hard on night 20 as on night 1 (the
+0.128.0 boost is off, and their own per-night growth is 0). They grow through perks and upgrades only: Sentries have a
+fifth upgrade, **Heavy Rounds**, +4 damage a shot for each of three levels (40, 80 and 140 emeralds), in place of the
+free growth that let three Sentries hold a night alone. Players keep up by speed and tactics.
 
 **About twice as hard once you are kitted out (0.128.0).** Measured from the guns' own numbers: a player's damage per
 second goes from about 64 (the starting M1911) to 400-500 (a top rifle or the minigun at Amplifier level 3 with

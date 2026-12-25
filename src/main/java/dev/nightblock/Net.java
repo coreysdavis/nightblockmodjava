@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "30";
+    private static final String VERSION = "31";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -29,7 +29,7 @@ public final class Net {
 
     /** Server -> client: the look back after a run; open false ends it (the next run is starting). */
     public record PostRun(boolean open, int nights, long blocks, int tiles, int seconds, java.util.List<PostRunRow> rows,
-                          java.util.List<BlockPos> sights) {}
+                          java.util.List<BlockPos> sights, boolean won) {}
 
     /** Client -> server: a melee swing (0.53.0): heavy with its charge 0..1, or light; or a shove while blocking. */
     public record MeleeSwing(byte kind, float charge) {}
@@ -222,6 +222,7 @@ public final class Net {
             }
             b.writeVarInt(m.sights().size());
             for (BlockPos p : m.sights()) b.writeBlockPos(p);
+            b.writeBoolean(m.won());
         }, b -> {
             boolean open = b.readBoolean();
             int nights = b.readVarInt();
@@ -233,7 +234,8 @@ public final class Net {
             int k = Math.min(b.readVarInt(), 64);
             java.util.List<BlockPos> sights = new java.util.ArrayList<>();
             for (int i = 0; i < k; i++) sights.add(b.readBlockPos());
-            return new PostRun(open, nights, blocks, tiles, seconds, rows, sights);
+            boolean won = b.readBoolean();
+            return new PostRun(open, nights, blocks, tiles, seconds, rows, sights, won);
         }, (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> PostRunClient.receive(m)));
             ctx.get().setPacketHandled(true);

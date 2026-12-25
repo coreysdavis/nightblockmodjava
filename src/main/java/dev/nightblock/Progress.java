@@ -48,7 +48,7 @@ final class Progress {
         a.setBaseValue(before * Math.min(1 + up, top / now));
     }
 
-    private static String key(MobEntry e) {
+    static String key(MobEntry e) {
         return e.name == null || e.name.isEmpty() ? e.entity : e.name;
     }
 

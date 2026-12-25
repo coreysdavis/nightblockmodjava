@@ -361,8 +361,8 @@ public final class ModMobs {
         static final byte SHOT_EVENT = 101;
         static final String DRAWN_BY = "NbSentryDrawnBy";
         static final String DRAWN_UNTIL = "NbSentryDrawnUntil";
-        static final String[] UPGRADES = {"range", "rate", "frost", "drum"};
-        static final String[] UPGRADE_NAMES = {"Long Barrel", "Quick Feed", "Frost Rounds", "Bigger Drum"};
+        static final String[] UPGRADES = {"range", "rate", "frost", "drum", "heavy"};
+        static final String[] UPGRADE_NAMES = {"Long Barrel", "Quick Feed", "Frost Rounds", "Bigger Drum", "Heavy Rounds"};
 
         /** Its own sound names, so a player can give this creature alone their own sounds (see Voices). */
         @Override
@@ -494,7 +494,7 @@ public final class ModMobs {
             Vec3 motion = t.getDeltaMovement();   // shots do not shove the target around
             t.invulnerableTime = 0;
             int nights = GameState.get(level.getServer()).round;
-            t.hurt(src, (float) damage(nights));
+            t.hurt(src, (float) (damage(nights) + levels[4] * s.sentryDamagePerLevel));
             t.setDeltaMovement(motion);
             if (levels[2] > 0 && t.isAlive()) {
                 t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, levels[2] * s.sentryFrostTicksPerLevel, levels[2] - 1, false, true));
@@ -598,8 +598,13 @@ public final class ModMobs {
             return true;
         }
 
+        /** How many levels upgrade i has (Heavy Rounds has its own price list). */
+        static int upgradeLevels(int i) {
+            return (i == 4 ? NbConfig.settings.sentryHeavyCosts : NbConfig.settings.sentryUpgradeCosts).size();
+        }
+
         int upgradeCost(int i) {
-            List<Integer> costs = NbConfig.settings.sentryUpgradeCosts;
+            List<Integer> costs = i == 4 ? NbConfig.settings.sentryHeavyCosts : NbConfig.settings.sentryUpgradeCosts;
             return levels[i] < costs.size() ? costs.get(levels[i]) : -1;
         }
 

@@ -58,13 +58,14 @@ public final class PostRunScreen extends Screen {
             super.render(g, mx, my, partial);
             return;
         }
-        g.drawCenteredString(font, Component.literal("THE RUN IS OVER").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD), width / 2, 7, 0xFFFFFF);
+        g.drawCenteredString(font, Component.literal(d.won() ? "THE RUN IS WON" : "THE RUN IS OVER").withStyle(d.won() ? ChatFormatting.GOLD : ChatFormatting.DARK_RED, ChatFormatting.BOLD), width / 2, 7, 0xFFFFFF);
 
         int rows = d.rows().size();
         int pw = Math.min(360, width - 20), ph = 56 + rows * 12;
         int px = width / 2 - pw / 2, py = height - 40 - ph;
         g.fill(px - 6, py - 6, px + pw + 6, py + ph, 0xD0000000);
-        String nights = "You held out for " + d.nights() + (d.nights() == 1 ? " night" : " nights");
+        String nights = d.won() ? "Every boss beaten, in " + d.nights() + (d.nights() == 1 ? " night" : " nights")
+                : "You held out for " + d.nights() + (d.nights() == 1 ? " night" : " nights");
         g.drawCenteredString(font, nights, width / 2, py, 0xE0D6C0);
         g.drawCenteredString(font, Component.literal(d.blocks() + " blocks from the one block  -  " + d.tiles() + " tiles opened")
                 .withStyle(ChatFormatting.GRAY), width / 2, py + 11, 0xAAAAAA);

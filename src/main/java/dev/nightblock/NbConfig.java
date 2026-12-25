@@ -394,7 +394,8 @@ public final class NbConfig {
          * night survived. henHouse: some islands have a machine that sells Disco Hens, henCount of them for henCost emeralds; she draws the monsters within henRadius for henSeconds and then goes off. boxHenChance: how
          * often the Mystery Box comes up with hens instead of a gun.
          */
-        public double fragDamage = 18, fragDamagePerNight = 1.5, fragRadius = 5;
+        /** 0.129.0: fragDamagePerNight 0 (was 1.5): a grenade is as strong on night 20 as on night 1. */
+        public double fragDamage = 18, fragDamagePerNight = 0.0, fragRadius = 5;
         public boolean henHouse = true;
         /**
          * The Ammo Cache (0.107.0): like the Mystery Box it stands on one island or another, and at every nightfall it moves
@@ -750,11 +751,18 @@ public final class NbConfig {
          */
         public double healthPerRound = 0.22;
         /**
-         * 0.128.0: what does not get stronger with the player's guns - wonder weapons' blasts and beams, frag grenades
-         * and Disco Hens, sentries, night traps - is scaled up as monsters got tougher than they used to (health per
-         * night above 0.10), so they hit as hard, for their monsters, as they did. false leaves them as they were.
+         * 0.128.0, off from 0.129.0: true scales wonder weapons' blasts, grenades, sentries and traps up as monsters get
+         * tougher. Off, weapons and tools only get stronger through perks and upgrades: players keep up by playing
+         * well, and a run that is not won gets harder until it is lost.
          */
-        public boolean toolsKeepUp = true;
+        public boolean toolsKeepUp = false;
+        /**
+         * 0.129.0: the run is won when every boss on the roster (bosses.json/mobs.json "boss": true, not tied to a zone)
+         * has been beaten at least once; it ends at the dawn after the last one falls. Boss nights bring a boss not yet
+         * beaten when one can come. winStars: stars each player gets for the win. false: runs only end in a loss.
+         */
+        public boolean winOnAllBosses = true;
+        public int winStars = 25;
         public double damagePerRound = 0.05;
         /** 0.118.0: every monster is this much faster each night, up to speedRoundMax, but never faster than a player sprints. */
         public double speedPerRound = 0.01;
@@ -928,7 +936,7 @@ public final class NbConfig {
          * Sentry Guns hit harder each night, up to sentryDamageMax (0.37.0), so late hordes need the players too and
          * three Sentries cannot hold a night alone.
          */
-        public double sentryDamagePerNight = 0.5;
+        public double sentryDamagePerNight = 0.0;
         /** 0.42.0: back up from 9 - Sentries now need ammo and repairs, and monsters go for them. 0: no limit. */
         public double sentryDamageMax = 16.0;
         public int sentryIntervalTicks = 10;
@@ -958,6 +966,12 @@ public final class NbConfig {
          * sentryFrostTicksPerLevel ticks a level), Bigger Drum (+sentryAmmoPerDrum shots). Packing a Sentry up keeps them.
          */
         public List<Integer> sentryUpgradeCosts = new ArrayList<>(List.of(30, 60));
+        /**
+         * 0.129.0: Heavy Rounds, the Sentry's fifth upgrade: +sentryDamagePerLevel damage a level, at these prices. It
+         * took the place of Sentries growing stronger by themselves every night (sentryDamagePerNight, now 0).
+         */
+        public List<Integer> sentryHeavyCosts = new ArrayList<>(List.of(40, 80, 140));
+        public double sentryDamagePerLevel = 4.0;
         public double sentryRangePerLevel = 4.0;
         public int sentryIntervalPerLevel = 2;
         public int sentryFrostTicksPerLevel = 30;
@@ -972,7 +986,7 @@ public final class NbConfig {
         public int trapUses = 30;
         public int trapUsesPerEmerald = 3;
         public double trapDamage = 5.0;
-        public double trapDamagePerNight = 0.5;
+        public double trapDamagePerNight = 0.0;
         public double trapDamageMax = 15.0;
         public int gnasherCooldown = 50;
         public int rimeCooldown = 120;
@@ -1816,6 +1830,12 @@ public final class NbConfig {
             }
             if (settings.configVersion < 35 && settings.mysteryCrateCost == 15) settings.mysteryCrateCost = 100;   // 0.111.0
             if (settings.configVersion < 36 && settings.minSpawnDistance == 7) settings.minSpawnDistance = 12;   // 0.114.0
+            if (settings.configVersion < 41) {                       // 0.129.0: tools only grow with upgrades
+                settings.toolsKeepUp = false;
+                if (settings.sentryDamagePerNight == 0.5) settings.sentryDamagePerNight = 0.0;
+                if (settings.trapDamagePerNight == 0.5) settings.trapDamagePerNight = 0.0;
+                if (settings.fragDamagePerNight == 1.5) settings.fragDamagePerNight = 0.0;
+            }
             if (settings.configVersion < 40) {                                                                   // 0.128.0: harder
                 if (settings.healthPerRound == 0.10) settings.healthPerRound = 0.22;
                 if (settings.damagePerRound == 0.03) settings.damagePerRound = 0.05;

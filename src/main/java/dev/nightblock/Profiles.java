@@ -30,6 +30,8 @@ public final class Profiles {
         public int bestNight = 0;
         public int totalKills = 0;
         public int runs = 0;
+        /** Runs won (0.129.0: every boss beaten). */
+        public int wins = 0;
         public String loadout = "";
         public LinkedHashMap<String, Integer> upgrades = new LinkedHashMap<>();
         public LinkedHashSet<String> unlockedWeapons = new LinkedHashSet<>();

@@ -73,6 +73,8 @@ public final class Game {
 
     public static final String WAVE = "NbWave";
     public static final String BOSS = "NbBoss";
+    /** Which roster entry a wave monster came from (0.129.0, for the bosses beaten). */
+    public static final String KIND = "NbKind";
     public static final String SPECIAL = "NbSpecial";
     public static final String EMERALDS = "NbEmeralds";
     public static final String STUCK = "NbStuck";
@@ -252,6 +254,8 @@ public final class Game {
         gs.placedBlocks.clear();
         gs.lamps.clear();
         gs.met.clear();
+        gs.bossesBeaten.clear();
+        gs.won = false;
         Progress.clear();
         ready.clear();
         reviveProgress.clear();
@@ -863,6 +867,10 @@ public final class Game {
             sound(p, s.nightClearSound, 0.8F, 1.0F);
         }
         Ledger.dawn(gs.round, all);
+        if (gs.won) {
+            gameWon(level, gs, all);
+            return;
+        }
         removeMarkers(level, null);
         Islands.afterNight(level, gs);
         Devour.dawn(level, gs);
@@ -875,9 +883,65 @@ public final class Game {
         gs.setDirty();
     }
 
-    static void gameOver(ServerLevel level, GameState gs, List<ServerPlayer> all) {
+    /** The kinds of boss a run must beat to be won: on the roster, able to come, not tied to a zone (0.129.0). */
+    static List<String> bossKinds() {
+        List<String> out = new ArrayList<>();
+        for (MobEntry e : NbConfig.mobs) {
+            if (e == null || !e.boss || e.weight <= 0 || e.zone != null && !e.zone.isEmpty()) continue;
+            ResourceLocation rl = ResourceLocation.tryParse(e.entity == null ? "" : e.entity);
+            if (rl == null || !ForgeRegistries.ENTITY_TYPES.containsKey(rl)) continue;
+            String k = Progress.key(e);
+            if (!out.contains(k)) out.add(k);
+        }
+        return out;
+    }
+
+    /** A boss fell (0.129.0): counted, everyone told how many are left; the last one wins the run at dawn. */
+    static void bossBeaten(ServerLevel level, Mob mob) {
+        Settings s = NbConfig.settings;
+        if (!s.winOnAllBosses) return;
+        GameState gs = GameState.get(level.getServer());
+        String kind = mob.getPersistentData().getString(KIND);
+        if (kind.isEmpty() || gs.over || gs.won) return;
+        List<String> need = bossKinds();
+        if (!need.contains(kind)) return;
+        boolean first = gs.bossesBeaten.add(kind);
+        gs.setDirty();
+        long done = need.stream().filter(gs.bossesBeaten::contains).count();
+        if (done >= need.size()) {
+            gs.won = true;
+            Notices.all(level, Notices.card(Items.NETHER_STAR, ChatFormatting.GOLD, "The last boss is down!",
+                    "Live till dawn and the run is won.", kind + " is beaten: that was the last of the bosses. See out the night and the run is won."));
+        } else if (first) {
+            Notices.all(level, Notices.card(Items.WITHER_SKELETON_SKULL, ChatFormatting.GOLD, kind + " beaten",
+                    done + " of " + need.size() + " bosses. Beat them all to win.", kind + " is beaten for this run: " + done + " of " + need.size() + " bosses. Beat every one to win the run."));
+        }
+    }
+
+    /** Every boss beaten and the night seen out (0.129.0): the run is won. Like gameOver, with stars. */
+    static void gameWon(ServerLevel level, GameState gs, List<ServerPlayer> all) {
         Settings s = NbConfig.settings;
         int nights = gs.round;
+        clearRun(level);
+        for (ServerPlayer p : all) {
+            Profile pr = Profiles.get(p);
+            pr.runs++;
+            pr.wins++;
+            pr.shards += Math.max(0, s.winStars);
+            pr.bestNight = Math.max(pr.bestNight, nights);
+            Profiles.save(p.getUUID());
+            title(p, Fonts.title("Victory!", ChatFormatting.GOLD),
+                    Fonts.body("Every boss beaten in " + nights + (nights == 1 ? " night" : " nights") + (s.winStars > 0 ? "  -  +" + s.winStars + " stars" : ""), ChatFormatting.YELLOW));
+            sound(p, "minecraft:ui.toast.challenge_complete", 1.0F, 1.0F);
+            Notices.to(p, Notices.card(Items.NETHER_STAR, ChatFormatting.GOLD, "The run is won!", pr.shards + " stars to spend in /nb menu.",
+                    "You beat every boss in " + nights + " nights. You have " + pr.shards + " stars to spend in /nb menu, or on Star Isle once it has come."));
+        }
+        if (PostRun.start(level, gs, all)) return;
+        nextRun(level, gs);
+    }
+
+    /** Takes the run's monsters, defences and markers out of the world, at its end. */
+    private static void clearRun(ServerLevel level) {
         for (Mob m : waveMobs(level)) m.discard();
         for (Mob m : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Mob.class),
                 x -> x.getType() == ModMobs.SENTRY.get() || x.getType() == ModMobs.TAMED_HOUND.get() || x.getTags().contains(GUARD_TAG)
@@ -885,6 +949,12 @@ public final class Game {
         for (NightTrap t : level.getEntities(NightTrap.TYPE.get(), x -> true)) t.discard();
         removeMarkers(level, null);
         Balloons.clear(level);
+    }
+
+    static void gameOver(ServerLevel level, GameState gs, List<ServerPlayer> all) {
+        Settings s = NbConfig.settings;
+        int nights = gs.round;
+        clearRun(level);
         for (ServerPlayer p : all) {
             Profile pr = Profiles.get(p);
             pr.runs++;
@@ -1191,6 +1261,16 @@ public final class Game {
         if (red) share = Math.min(0.8, share * s.bloodMoonSpecials);
         List<MobEntry> pool = commons.isEmpty() ? specials : specials.isEmpty() ? commons : RNG.nextDouble() < share ? specials : commons;
         if (pool.isEmpty()) return null;
+        if (boss && s.winOnAllBosses) {
+            // 0.129.0: a boss nobody has beaten yet this run comes first, so the run can be won.
+            var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+            if (server != null) {
+                java.util.Set<String> beaten = GameState.get(server).bossesBeaten;
+                List<MobEntry> fresh = new ArrayList<>();
+                for (MobEntry e : pool) if (!beaten.contains(Progress.key(e))) fresh.add(e);
+                if (!fresh.isEmpty()) pool = fresh;
+            }
+        }
         // Same idea for monsters from other mods: they get a fixed share of the spawns, however many of them there are.
         List<MobEntry> own = new ArrayList<>();
         List<MobEntry> guests = new ArrayList<>();
@@ -1334,6 +1414,7 @@ public final class Game {
         CompoundTag data = mob.getPersistentData();
         data.putBoolean(WAVE, true);
         data.putBoolean(BOSS, boss);
+        data.putString(KIND, Progress.key(e));
         data.putBoolean(SPECIAL, e.special);
         data.putInt(EMERALDS, e.emeralds);
         mob.addTag(WAVE_TAG);
@@ -1577,7 +1658,7 @@ public final class Game {
     /**
      * 0.128.0: how much tougher a monster on night n is than it was when monsters gained +10% health a night - the
      * pace wonder weapons, grenades, sentries and traps were tuned to. Those multiply their damage by this, so they
-     * keep up (see toolsKeepUp). Never below 1.
+     * keep up (see toolsKeepUp, off since 0.129.0: then this is always 1). Never below 1.
      */
     static double keepUp(int night) {
         Settings s = NbConfig.settings;

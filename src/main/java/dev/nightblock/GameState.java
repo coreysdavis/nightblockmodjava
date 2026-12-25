@@ -52,6 +52,9 @@ public class GameState extends SavedData {
     /** Hallow Lamps standing in the world (0.118.0), and the kinds of monster met this run (Progress). */
     public final java.util.Set<BlockPos> lamps = new java.util.HashSet<>();
     public final java.util.Set<String> met = new java.util.HashSet<>();
+    /** The kinds of boss beaten this run (0.129.0): all of them wins it (winOnAllBosses). won: at the next dawn. */
+    public final java.util.Set<String> bossesBeaten = new java.util.LinkedHashSet<>();
+    public boolean won;
     /** The machines standing in this run, by block id (0.107.0): the map tells what is where from it. */
     public final Map<BlockPos, String> machines = new java.util.TreeMap<>();
     /** This night is a blood moon (0.105.0). */
@@ -253,6 +256,8 @@ public class GameState extends SavedData {
         for (long k : t.getLongArray("placedBlocks")) g.placedBlocks.add(k);
         for (long k : t.getLongArray("lamps")) g.lamps.add(BlockPos.of(k));
         for (Tag x : t.getList("met", Tag.TAG_STRING)) g.met.add(x.getAsString());
+        for (Tag x : t.getList("bossesBeaten", Tag.TAG_STRING)) g.bossesBeaten.add(x.getAsString());
+        g.won = t.getBoolean("won");
         readBarricades(t, "barricades", g.oldBarricades);
         readBarricades(t, "barricadeFrames", g.barricades);
         CompoundTag st = t.getCompound("sites");
@@ -420,6 +425,10 @@ public class GameState extends SavedData {
         ListTag metList = new ListTag();
         for (String m : met) metList.add(StringTag.valueOf(m));
         t.put("met", metList);
+        ListTag beatList = new ListTag();
+        for (String m : bossesBeaten) beatList.add(StringTag.valueOf(m));
+        t.put("bossesBeaten", beatList);
+        t.putBoolean("won", won);
         ListTag isl = new ListTag();
         for (Island x : islands) {
             CompoundTag it = new CompoundTag();
