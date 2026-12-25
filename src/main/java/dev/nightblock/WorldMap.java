@@ -63,7 +63,8 @@ final class WorldMap {
         return new Thing(sort, String.valueOf(ForgeRegistries.ITEMS.getKey(st.getItem())), Math.max(1, st.getCount()), st.hasTag() ? st.getTag() : new CompoundTag(), name, cost, false, about == null ? "" : about);
     }
 
-    record Zone(String name, int rgb) {}
+    /** A zone on the map: its name, its fill and the colour of the band round its edge (0.126.0). */
+    record Zone(String name, int rgb, int edge) {}
 
     /** A named place: one cell of the grid or several. */
     record Place(String name, int icons, List<String> lines, List<Thing> things) {}
@@ -87,6 +88,7 @@ final class WorldMap {
             b.writeCollection(zones, (o, z) -> {
                 o.writeUtf(z.name());
                 o.writeInt(z.rgb());
+                o.writeInt(z.edge());
             });
             b.writeCollection(places, (o, p) -> {
                 o.writeUtf(p.name());
@@ -113,7 +115,7 @@ final class WorldMap {
 
         static Data read(FriendlyByteBuf b) {
             return new Data(b.readBoolean(), b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readLong(),
-                    b.readList(o -> new Zone(o.readUtf(), o.readInt())),
+                    b.readList(o -> new Zone(o.readUtf(), o.readInt(), o.readInt())),
                     b.readList(o -> new Place(o.readUtf(), o.readVarInt(), o.readList(FriendlyByteBuf::readUtf), o.readList(Thing::read))),
                     b.readList(o -> new Cell(o.readVarInt(), o.readVarInt(), o.readByte(), o.readByte(), o.readByte(), o.readByte(), o.readByte(),
                             o.readVarInt(), o.readVarInt() - 1, o.readByte(), o.readUtf(), o.readBoolean(), o.readBoolean())));
@@ -222,7 +224,8 @@ final class WorldMap {
         for (Tile t : gs.tiles) {
             int z = zoneAt.computeIfAbsent(t.in, k -> {
                 String n = ZoneBanner.zoneName(k);
-                zones.add(new Zone(n, colour(n)));
+                int[] two = colours(k, n);
+                zones.add(new Zone(n, two[0], two[1]));
                 return zones.size() - 1;
             });
             int kind = kind(t);
@@ -347,12 +350,43 @@ final class WorldMap {
     }
 
     /** A zone's colour on the map. */
-    private static int colour(String zone) {
-        String n = zone.toLowerCase(Locale.ROOT);
-        if (n.contains("old road")) return 0xB89A62;
-        if (n.contains("cemetery")) return 0x8F86AE;
-        if (n.contains("garden")) return 0x5FA66A;
-        if (n.contains("foundry")) return 0xC0653A;
-        return java.awt.Color.HSBtoRGB((n.hashCode() & 0xFFFF) / 65535F, 0.4F, 0.72F) & 0xFFFFFF;
+    /**
+     * A zone's two map colours (0.126.0), fill and border, the way a strategy map tells dozens of sides apart: the
+     * fill is a muted ground colour, the border a contrasting band. zones.json can set either; otherwise the four
+     * first zones have pairs chosen for them, and any other zone gets one of {@link #PAIRS} by its name.
+     */
+    private static int[] colours(String in, String shown) {
+        String n = shown.toLowerCase(Locale.ROOT);
+        int[] two;
+        if (n.contains("old road")) two = new int[]{0x9C8458, 0x7A3A24};        // dusty tan, oxblood
+        else if (n.contains("cemetery")) two = new int[]{0x6F6890, 0xDCD6EA};   // grave lilac, bone
+        else if (n.contains("garden")) two = new int[]{0x4C8758, 0x9A6CC4};     // moss, nightshade
+        else if (n.contains("foundry")) two = new int[]{0xA85A34, 0x86B8D4};    // rust, cold steel
+        else two = PAIRS[Math.floorMod(n.hashCode(), PAIRS.length)].clone();
+        for (NbConfig.ZoneDef d : NbConfig.zones) {
+            if (d == null || !ZoneBanner.zoneName(d.name).equalsIgnoreCase(shown)) continue;
+            two[0] = hex(d.mapFill, two[0]);
+            two[1] = hex(d.mapBorder, two[1]);
+        }
+        return two;
+    }
+
+    /**
+     * Fill and border pairs for zones not given their own: muted grounds, each with a band that stands off it. No
+     * border is gold or near-black, which would read as the "new ground" rim or the plain dark rim round it.
+     */
+    private static final int[][] PAIRS = {
+            {0x5E7F8C, 0xE8D9A8}, {0x8C5E6E, 0x90C0F0}, {0x6E7A4A, 0xD86A4A}, {0x4A5E7A, 0xC8D46A},
+            {0x7A6A4A, 0x6AB4C8}, {0x5A4A6E, 0x70D0B0}, {0x4E7468, 0xE07890}, {0x806048, 0xB8E0D0},
+            {0x6A6A70, 0xC83A3A}, {0x3E6050, 0xF0E6C8}, {0x7C4E3E, 0x8AD0A0}, {0x56607E, 0xF08AB0},
+    };
+
+    private static int hex(String s, int or) {
+        if (s == null || s.isBlank()) return or;
+        try {
+            return Integer.parseInt(s.trim().replace("#", ""), 16) & 0xFFFFFF;
+        } catch (NumberFormatException e) {
+            return or;
+        }
     }
 }

@@ -250,6 +250,11 @@ public final class ClientDriver {
                 mc.tell(() -> mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), key, GLFW.glfwGetKeyScancode(key), action, 0));
             }
             // Any key, delivered through the game's own keyboard callback: rawkey <glfw key code> <1|0>
+            // A mark of your own on the map, offset from where you stand by dx dz cells: mapmark <dx> <dz>
+            case "mapmark" -> {
+                String[] v = arg.split(" ");
+                mc.tell(() -> dev.nightblock.MapClient.markNear(Double.parseDouble(v[0]), Double.parseDouble(v[1])));
+            }
             case "rawkey" -> {
                 String[] v = arg.split(" ");
                 int key = Integer.parseInt(v[0]);

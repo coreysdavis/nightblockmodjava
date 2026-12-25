@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "29";
+    private static final String VERSION = "30";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -158,6 +158,26 @@ public final class Net {
             if (p != null) ctx.get().enqueueWork(() -> Arsenal.act(p, m));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+
+        // Map pings (0.126.0): a player points at a spot, everyone sees it for a few seconds.
+        CHANNEL.registerMessage(41, MapPing.class, (m, b) -> {
+            b.writeDouble(m.gx());
+            b.writeDouble(m.gz());
+            b.writeVarInt(m.level());
+        }, b -> new MapPing(b.readDouble(), b.readDouble(), b.readVarInt()), (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> mapPing(p, m));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(42, MapPinged.class, (m, b) -> {
+            b.writeUtf(m.name());
+            b.writeDouble(m.gx());
+            b.writeDouble(m.gz());
+            b.writeVarInt(m.level());
+        }, b -> new MapPinged(b.readUtf(), b.readDouble(), b.readDouble(), b.readVarInt()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MapClient.pinged(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
         CHANNEL.registerMessage(8, Ground.class, (m, b) -> {
             b.writeVarInt(m.effects().size());
@@ -430,6 +450,26 @@ public final class Net {
 
     static void sendMap(ServerPlayer p, WorldMap.Data m) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), m);
+    }
+
+    record MapPing(double gx, double gz, int level) {}
+
+    record MapPinged(String name, double gx, double gz, int level) {}
+
+    private static final java.util.Map<java.util.UUID, Long> LAST_PING = new java.util.HashMap<>();
+
+    /** Passes a ping on to everyone, at most one a second from each player, and only spots that are numbers. */
+    private static void mapPing(ServerPlayer p, MapPing m) {
+        if (!Double.isFinite(m.gx()) || !Double.isFinite(m.gz()) || Math.abs(m.gx()) > 10_000 || Math.abs(m.gz()) > 10_000) return;
+        long now = System.currentTimeMillis();
+        Long last = LAST_PING.get(p.getUUID());
+        if (last != null && now - last < 1000) return;
+        LAST_PING.put(p.getUUID(), now);
+        CHANNEL.send(PacketDistributor.ALL.noArg(), new MapPinged(p.getGameProfile().getName(), m.gx(), m.gz(), m.level()));
+    }
+
+    static void ping(double gx, double gz, int level) {
+        CHANNEL.sendToServer(new MapPing(gx, gz, level));
     }
 
     static void sendMates(ServerPlayer p, WorldMap.Mates m) {

@@ -192,6 +192,14 @@ public final class MapScreen extends Screen {
         dragged = 0;
         if (super.mouseClicked(x, y, button)) return true;
         setFocused(null);
+        if (button == 1 && x < right() && !(x < LEGEND && y < legendEnd) && !overNews(x, y)) {
+            double hx = midX + (x - mid()) / zoom, hz = midZ + (y - height / 2.0) / zoom;
+            if (hasShiftDown()) {
+                MapClient.toggleMark(hx, hz, storey, Math.max(0.15, 8.0 / zoom));
+                click(1.6F);
+            } else Net.ping(hx, hz, storey);
+            return true;
+        }
         if (button != 0) return false;
         if (chosen != null && x >= right()) {
             panelClick(x, y);
@@ -616,7 +624,14 @@ public final class MapScreen extends Screen {
                 int lv = storey + side * away;
                 if (lv < lowest || lv > highest) continue;
                 float a = away == 0 ? 1 : 0.3F;
-                for (Cell c : d.cells()) if (c.level() == lv) shape(g, d, c, 1.6F, c.marked() ? argb(1, 0xFF3020) : argb(1, mix(SKY, c.fresh() ? mix(0x8A6A18, 0xFFD84A, pulse) : 0x24232B, a)));
+                // Three bands, outside in (0.126.0): the rim (gold round new ground, red where the Coil will strike),
+                // the zone's own border colour, then its fill - two tones per zone, so many zones stay apart.
+                for (Cell c : d.cells()) if (c.level() == lv) shape(g, d, c, 3.4F, c.marked() ? argb(1, 0xFF3020) : argb(1, mix(SKY, c.fresh() ? mix(0x8A6A18, 0xFFD84A, pulse) : 0x24232B, a)));
+                for (Cell c : d.cells()) if (c.level() == lv) {
+                    int edge = d.zones().get(c.zone()).edge();
+                    if (c.kind() == WorldMap.ROAD) edge = mix(edge, 0x101014, 0.25F);
+                    shape(g, d, c, 1.7F, argb(1, mix(SKY, edge, a)));
+                }
                 for (Cell c : d.cells()) if (c.level() == lv) {
                     int rgb = d.zones().get(c.zone()).rgb();
                     if (c.kind() == WorldMap.ROAD) rgb = mix(rgb, 0x101014, 0.3F);
@@ -631,7 +646,9 @@ public final class MapScreen extends Screen {
         Cell over = moved && onMap ? under(mx, my) : null;
         gates(g, d);
         places(g, d, over, left);
+        marks(g, ms);
         players(g, d);
+        pings(g, ms);
         if (blink != null && ms < blinkUntil) {
             float a = Math.min(1, (blinkUntil - ms) / 500F), m = 2 + 3 * pulse;
             int bx = Math.round(sx(blink[0] - blink[3]) - m), by = Math.round(sy(blink[1] - blink[4]) - m), ex = Math.round(sx(blink[0] + blink[3]) + m), ey = Math.round(sy(blink[1] + blink[4]) + m);
@@ -982,6 +999,69 @@ public final class MapScreen extends Screen {
         g.pose().popPose();
     }
 
+    /** Your own marks (0.126.0): a teal pin, a diamond on a short stem, fainter on other storeys. */
+    private void marks(GuiGraphics g, long ms) {
+        for (MapClient.Mark k : MapClient.marks) {
+            float a = k.level() == storey ? 1F : 0.35F, x = sx(k.gx()), y = sy(k.gz());
+            g.pose().pushPose();
+            g.pose().translate(x, y, 240);
+            g.fill(-1, -6, 1, 0, argb(a, 0x0A1A1C));
+            g.pose().translate(0, -9, 0);
+            g.pose().mulPose(new Quaternionf().rotationZ((float) Math.toRadians(45)));
+            g.fill(-4, -4, 4, 4, argb(a, 0x0A1A1C));
+            g.fill(-3, -3, 3, 3, argb(a, 0x3FD8C8));
+            g.fill(-1, -1, 1, 1, argb(a, 0xE8FFFA));
+            g.pose().popPose();
+        }
+    }
+
+    /**
+     * Pings everyone can see (0.126.0): rings spreading out from the spot again and again, a bright middle and the
+     * name of who pinged; they fade over their last seconds and are gone after {@link MapClient#PING_MS}.
+     */
+    private void pings(GuiGraphics g, long ms) {
+        MapClient.pings.removeIf(p -> ms - p.born() > MapClient.PING_MS);
+        if (MapClient.pings.isEmpty()) return;
+        g.flush();
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        com.mojang.blaze3d.systems.RenderSystem.disableCull();
+        com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionColorShader);
+        for (MapClient.Ping p : MapClient.pings) {
+            long age = ms - p.born();
+            float fade = Math.min(1F, (MapClient.PING_MS - age) / 2500F) * (p.level() == storey ? 1F : 0.4F);
+            float x = sx(p.gx()), y = sy(p.gz());
+            g.pose().pushPose();
+            g.pose().translate(x, y, 270);
+            org.joml.Matrix4f m = g.pose().last().pose();
+            for (int i = 0; i < 2; i++) {
+                float t = ((age + i * 600) % 1200) / 1200F;
+                ring(m, 3 + t * 16, 1.6F, argb(fade * (1 - t), 0xFFC040));
+            }
+            fan(m, 0, 0, 4.2F, 0, 360, argb(fade, 0x201004), argb(fade, 0x201004));
+            fan(m, 0, 0, 3F, 0, 360, argb(fade, 0xFFF0C0), argb(fade, 0xFFB030));
+            g.pose().popPose();
+        }
+        com.mojang.blaze3d.systems.RenderSystem.enableCull();
+        for (MapClient.Ping p : MapClient.pings) {
+            float fade = Math.min(1F, (MapClient.PING_MS - (ms - p.born())) / 2500F);
+            if (fade > 0.1F) text(g, p.name(), sx(p.gx()), sy(p.gz()) + 6, argb(Math.max(0.3F, fade), 0xFFD890));
+        }
+    }
+
+    /** A thin ring round 0, 0. */
+    private static void ring(org.joml.Matrix4f m, float r, float w, int argb) {
+        var b = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
+        b.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.TRIANGLE_STRIP, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR);
+        for (int i = 0; i <= 32; i++) {
+            double k = Math.PI * 2 * i / 32;
+            float c = (float) Math.cos(k), sn = (float) Math.sin(k);
+            b.vertex(m, c * (r + w), sn * (r + w), 0).color(argb).endVertex();
+            b.vertex(m, c * r, sn * r, 0).color(argb).endVertex();
+        }
+        com.mojang.blaze3d.vertex.Tesselator.getInstance().end();
+    }
+
     /** A slice of a disc, from one bearing to another (degrees, 0 up), one colour in the middle and one at the rim. */
     private static void fan(org.joml.Matrix4f m, float x, float y, float r, float from, float to, int in, int out) {
         var b = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
@@ -1009,13 +1089,17 @@ public final class MapScreen extends Screen {
         for (WorldMap.Zone z : d.zones()) zw = Math.max(zw, font.width(z.name()));
         g.fill(0, y - 5, zw + 24, height, 0xD0101118);
         for (WorldMap.Zone z : d.zones()) {
-            g.fill(x, y, x + 8, y + 8, 0xFF000000 | z.rgb());
+            g.fill(x - 1, y - 1, x + 9, y + 9, 0xFF000000 | z.edge());
+            g.fill(x + 1, y + 1, x + 7, y + 7, 0xFF000000 | z.rgb());
             g.drawString(font, z.name(), x + 12, y, 0xFFD8D2C4);
             y += 11;
         }
         Component how = Component.literal("Click a place, drag, wheel to zoom, ").append(MapClient.KEY.getTranslatedKeyMessage()).append(" to close").withStyle(ChatFormatting.GRAY);
+        Component how2 = Component.literal("Right-click: ping everyone   Shift + right-click: your own mark").withStyle(ChatFormatting.GRAY);
         if (chosen == null) {
-            g.fill(width - 74 - font.width(how), height - 28, width - 64, height, 0xD0101118);
+            int hw = Math.max(font.width(how), font.width(how2));
+            g.fill(width - 74 - hw, height - 39, width - 64, height, 0xD0101118);
+            g.drawString(font, how2, width - 68 - font.width(how2), height - 30, 0xFF8A8890);
             g.drawString(font, how, width - 68 - font.width(how), height - 19, 0xFF8A8890);
         }
         if (highest > lowest) {

@@ -39,6 +39,13 @@ public final class NbConfig {
     public static class ZoneDef {
         /** As it stands on its gates and in chat: "the Cemetery". */
         public String name = "";
+        /**
+         * Its colours on the map (0.126.0), as "#RRGGBB": the land's fill and the band round its edge. Two tones, so
+         * that many zones can each have a pair of their own. Blank = the built-in pair for the four first zones, or a
+         * pair picked from the zone's name.
+         */
+        public String mapFill = "";
+        public String mapBorder = "";
         /** What its pieces of road are called in chat: "old road", "cemetery path". */
         public String road = "old road";
         /** Block ids, picked at random (list one twice to make it twice as common): the road's surface, the rough edge beside it, and the rock underneath. */

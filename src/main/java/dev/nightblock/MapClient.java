@@ -86,5 +86,53 @@ public final class MapClient {
     public static void onLeave(ClientPlayerNetworkEvent.LoggingOut e) {
         data = WorldMap.Data.NONE;
         mates = List.of();
+        pings.clear();
+        marks.clear();
+    }
+
+    // ---------------------------------------------------------------- pings and marks (0.126.0)
+
+    /** A spot on the map someone pointed at for everyone, for a few seconds. Grid units, like the map's cells. */
+    record Ping(String name, double gx, double gz, int level, long born) {}
+
+    /** A spot you marked for yourself (grid units and storey). Yours alone, until you leave the world. */
+    record Mark(double gx, double gz, int level) {}
+
+    static final long PING_MS = 15_000;
+    static final int MAX_MARKS = 16;
+    static final java.util.List<Ping> pings = new java.util.ArrayList<>();
+    static final java.util.List<Mark> marks = new java.util.ArrayList<>();
+
+    /** Someone pinged the map: shown on it, a chime, and a word on screen if the map is shut. */
+    static void pinged(Net.MapPinged m) {
+        Minecraft mc = Minecraft.getInstance();
+        long now = net.minecraft.Util.getMillis();
+        pings.removeIf(p -> p.name().equals(m.name()) || now - p.born() > PING_MS);
+        pings.add(new Ping(m.name(), m.gx(), m.gz(), m.level(), now));
+        if (mc.player == null) return;
+        mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value(), 1.5F, 0.6F));
+        boolean mine = m.name().equals(mc.player.getGameProfile().getName());
+        if (!mine && !(mc.screen instanceof MapScreen))
+            mc.gui.setOverlayMessage(Component.literal(m.name() + " pinged the map (").append(KEY.getTranslatedKeyMessage()).append(")"), false);
+    }
+
+    /** Marks a spot, or takes away a mark of yours close to it. */
+    /** For tests: a mark dx, dz cells from where you stand. */
+    public static void markNear(double dx, double dz) {
+        var p = Minecraft.getInstance().player;
+        if (p == null || !data.open()) return;
+        toggleMark((p.getX() - 0.5 - data.origin().getX()) / data.cell() + dx, (p.getZ() - 0.5 - data.origin().getZ()) / data.cell() + dz, 0, 0.05);
+    }
+
+    static void toggleMark(double gx, double gz, int level, double near) {
+        for (Mark k : marks) {
+            if (k.level() == level && Math.abs(k.gx() - gx) < near && Math.abs(k.gz() - gz) < near) {
+                marks.remove(k);
+                return;
+            }
+        }
+        if (marks.size() >= MAX_MARKS) marks.remove(0);
+        marks.add(new Mark(gx, gz, level));
     }
 }
