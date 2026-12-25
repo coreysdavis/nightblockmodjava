@@ -1,0 +1,19 @@
+[
+ {"id": "music_day", "pool": "day", "title": "Lantern Waltz", "author": "Nightblock", "url": "", "seconds": 68.57},
+ {"id": "music_night", "pool": "early", "title": "They Are Coming", "author": "Nightblock", "url": "", "seconds": 58.18},
+ {"id": "music/warped", "pool": "menu", "title": "Bluelab", "author": "Alexander Ehlers", "url": "https://opengameart.org/content/free-music-pack", "seconds": 111.2},
+ {"id": "music/rising_moon", "pool": "day", "title": "Rising Moon", "author": "RandomMind", "url": "https://opengameart.org/content/fantasy-rising-moon", "seconds": 220.07},
+ {"id": "music/preparing_for_battle", "pool": "day", "title": "Preparing For Battle", "author": "Juhani Junkala (SubspaceAudio)", "url": "https://opengameart.org/content/jrpg-pack-5-action", "seconds": 54.86},
+ {"id": "music/not_that_east", "pool": "day", "title": "NotThatEast", "author": "KiluaBoy", "url": "https://opengameart.org/content/sci-fi-adventure-eastern-quiet-piano-loop", "seconds": 48.0},
+ {"id": "music/forgotten_tombs", "pool": "gap", "title": "Forgoten tomb ambience", "author": "kindland", "url": "https://opengameart.org/content/forgoten-tomb-ambience", "seconds": 100.0},
+ {"id": "music/dark_shrine", "pool": "gap", "title": "Dark Shrine Loop", "author": "qubodup", "url": "https://opengameart.org/content/dark-shrine-loop", "seconds": 55.2},
+ {"id": "music/dramatic_boss_encounter", "pool": "early", "title": "Dramatic Boss Encounter", "author": "cynicmusic", "url": "https://opengameart.org/content/dramatic-boss-encounter", "seconds": 38.6},
+ {"id": "music/great_mission", "pool": "early", "title": "Great mission", "author": "Alexander Ehlers", "url": "https://opengameart.org/content/free-music-pack", "seconds": 115.5},
+ {"id": "music/night_prowler", "pool": "late", "title": "Night Prowler", "author": "section31", "url": "https://opengameart.org/content/night-prowler", "seconds": 152.72},
+ {"id": "music/waking_the_devil", "pool": "late", "title": "Waking the devil", "author": "Alexander Ehlers", "url": "https://opengameart.org/content/free-music-pack", "seconds": 78.0},
+ {"id": "music/doomed", "pool": "late", "title": "Doomed", "author": "Alexander Ehlers", "url": "https://opengameart.org/content/free-music-pack", "seconds": 148.37},
+ {"id": "music/metal", "pool": "boss", "title": "Boss Battle #2 [Symphonic Metal]", "author": "nene", "url": "https://opengameart.org/content/boss-battle-2-symphonic-metal", "seconds": 105.93},
+ {"id": "music/army_approaching", "pool": "boss", "title": "Army Approaching", "author": "Juhani Junkala (SubspaceAudio)", "url": "https://opengameart.org/content/jrpg-pack-5-action", "seconds": 124.24},
+ {"id": "music/haunting_piano", "pool": "cemetery", "title": "Haunting piano", "author": "Emma M. Andersson (Emma_MA)", "url": "https://opengameart.org/content/haunting-piano", "seconds": 53.67},
+ {"id": "music/aquaria", "pool": "sunken_garden", "title": "Aquaria", "author": "cynicmusic", "url": "https://opengameart.org/content/aquaria", "seconds": 43.96}
+]

@@ -639,5 +639,125 @@
   "sounds": [
    "nightblock:wonder_thaw"
   ]
+ },
+ "music_warped": {
+  "sounds": [
+   {
+    "name": "nightblock:music/warped",
+    "stream": true
+   }
+  ]
+ },
+ "music_rising_moon": {
+  "sounds": [
+   {
+    "name": "nightblock:music/rising_moon",
+    "stream": true
+   }
+  ]
+ },
+ "music_preparing_for_battle": {
+  "sounds": [
+   {
+    "name": "nightblock:music/preparing_for_battle",
+    "stream": true
+   }
+  ]
+ },
+ "music_not_that_east": {
+  "sounds": [
+   {
+    "name": "nightblock:music/not_that_east",
+    "stream": true
+   }
+  ]
+ },
+ "music_forgotten_tombs": {
+  "sounds": [
+   {
+    "name": "nightblock:music/forgotten_tombs",
+    "stream": true
+   }
+  ]
+ },
+ "music_dark_shrine": {
+  "sounds": [
+   {
+    "name": "nightblock:music/dark_shrine",
+    "stream": true
+   }
+  ]
+ },
+ "music_dramatic_boss_encounter": {
+  "sounds": [
+   {
+    "name": "nightblock:music/dramatic_boss_encounter",
+    "stream": true
+   }
+  ]
+ },
+ "music_great_mission": {
+  "sounds": [
+   {
+    "name": "nightblock:music/great_mission",
+    "stream": true
+   }
+  ]
+ },
+ "music_night_prowler": {
+  "sounds": [
+   {
+    "name": "nightblock:music/night_prowler",
+    "stream": true
+   }
+  ]
+ },
+ "music_waking_the_devil": {
+  "sounds": [
+   {
+    "name": "nightblock:music/waking_the_devil",
+    "stream": true
+   }
+  ]
+ },
+ "music_doomed": {
+  "sounds": [
+   {
+    "name": "nightblock:music/doomed",
+    "stream": true
+   }
+  ]
+ },
+ "music_metal": {
+  "sounds": [
+   {
+    "name": "nightblock:music/metal",
+    "stream": true
+   }
+  ]
+ },
+ "music_army_approaching": {
+  "sounds": [
+   {
+    "name": "nightblock:music/army_approaching",
+    "stream": true
+   }
+  ]
+ },
+ "music_haunting_piano": {
+  "sounds": [
+   {
+    "name": "nightblock:music/haunting_piano",
+    "stream": true
+   }
+  ]
+ },
+ "music_aquaria": {
+  "sounds": [
+   {
+    "name": "nightblock:music/aquaria",
+    "stream": true
+   }
+  ]
  }
 }

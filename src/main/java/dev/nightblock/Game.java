@@ -179,8 +179,9 @@ public final class Game {
             int mood = mood(level, gs);
             for (ServerPlayer p : all) {
                 syncStars(p, false);
-                Integer shown = moodShown.put(p.getUUID(), mood);
-                if (shown == null || shown != mood) Net.sendMood(p, mood);
+                int now = (gs.round + 1) * 10 + mood;
+                Integer shown = moodShown.put(p.getUUID(), now);
+                if (shown == null || shown != now) Net.sendMood(p, mood, gs.round + 1);
             }
         }
         coil(server, level, gs, all);

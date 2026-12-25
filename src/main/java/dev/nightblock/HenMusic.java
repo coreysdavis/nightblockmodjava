@@ -38,5 +38,7 @@ final class HenMusic extends AbstractTickableSoundInstance {
         x = hen.getX();
         y = hen.getY();
         z = hen.getZ();
+        var p = Minecraft.getInstance().player;
+        if (p != null && p.distanceToSqr(hen) < 20 * 20) Soundtrack.henDances();
     }
 }

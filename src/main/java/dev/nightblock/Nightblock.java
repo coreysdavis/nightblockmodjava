@@ -44,6 +44,7 @@ public class Nightblock {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Machines::onInteract);
         Net.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {
+            NbConfig.readOwn();
             ClientHooks.init();
             ClientFx.init();
             VitalsHud.init();

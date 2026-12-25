@@ -128,7 +128,7 @@ final class PostRun {
         Net.PostRun msg = new Net.PostRun(open, gs.round, gs.placed, gs.tiles.size(), seconds, out, sights, gs.won);
         for (ServerPlayer p : all) {
             // The night is over: no more gloom over the fly-by (the game's own tick, which would say so, is held).
-            if (open) Net.sendMood(p, 0);
+            if (open) Net.sendMood(p, 0, gs.round + 1);
             Net.sendPostRun(p, msg);
         }
     }

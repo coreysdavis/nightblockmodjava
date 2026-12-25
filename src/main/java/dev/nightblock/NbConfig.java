@@ -652,10 +652,12 @@ public final class NbConfig {
         public boolean downTips = true;
         /** About how many minutes pass between sightings (they come a little oftener at night). Read on the server. */
         public double coilMinutes = 9.0;
-        /** The mod's own music: one piece for the day, one for the night. false leaves the game's own music alone. */
+        /** The mod's own music (Soundtrack). false leaves the game's own music alone. Read on each player's own computer, like the next two. */
         public boolean soundtrack = true;
         /** How loud that music is, 0 to 1, under the game's own Music slider. */
         public double musicVolume = 0.7;
+        /** The last night that has the first nights' music; after it come the heavier pieces. */
+        public int musicEarlyNights = 8;
         /** Stars and emeralds shown in the bottom left corner. Read on each player's own computer. */
         public boolean hudTracker = true;
         /** The brief flash of light on screen when a power-up goes off. Read on each player's own computer. */
@@ -1337,6 +1339,11 @@ public final class NbConfig {
             }
         }
         return changed;
+    }
+
+    /** A player's own settings.json, read when their game starts: the title screen and somebody else's server need it too, not only a world of theirs (load). */
+    static void readOwn() {
+        if (Files.exists(dir().resolve("settings.json"))) settings = read("settings.json", Settings.class, new Settings());
     }
 
     public static void load() {

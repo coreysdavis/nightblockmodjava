@@ -62,10 +62,10 @@ public final class OwnAudio {
     private static final Map<String, String> MUSIC_WHEN = new LinkedHashMap<>();
 
     static {
-        music("day", "nightblock:music_day", "By day, between nights. One piece, then a quiet stretch of 45 to 90 seconds, then another.");
+        music("day", "nightblock:music_day", "By day, between nights, in every zone. One piece, then a quiet stretch of 45 to 90 seconds, then another.");
         music("night", "nightblock:music_night", "During a night. One piece after another until the night is cleared. With one file it loops.");
-        music("boss", "nightblock:music_boss", "A night with a boss (or a pack) out. Empty: the night music plays.");
-        music("menu", "minecraft:music.menu", "The title screen and the menus before you join a world (Minecraft's menu music).");
+        music("boss", "nightblock:music_boss", "A night with a boss (or a pack) out. Empty: your night music, if you have any, or the game's boss music.");
+        music("menu", "minecraft:music.menu", "The title screen and the menus before you join a world.");
     }
 
     private static void music(String folder, String id, String when) {
@@ -92,6 +92,17 @@ public final class OwnAudio {
     /** True when the player has their own files for this sound name. */
     static boolean has(String key) {
         return found.containsKey(new ResourceLocation(Nightblock.MODID, key));
+    }
+
+    /** How many files of the player's own there are for this sound name. */
+    static int count(String key) {
+        List<Path> l = found.get(new ResourceLocation(Nightblock.MODID, key));
+        return l == null ? 0 : l.size();
+    }
+
+    /** True when the player has their own music for the title screen (the game plays it, as its own menu music). */
+    static boolean hasMenu() {
+        return found.containsKey(MUSIC.get("menu"));
     }
 
     static void init(IEventBus modBus) {
@@ -226,7 +237,7 @@ public final class OwnAudio {
         s.append(RULES).append("\n| Folder | When it plays |\n|---|---|\n");
         for (Map.Entry<String, String> m : MUSIC_WHEN.entrySet()) s.append("| `").append(m.getKey()).append("/` | ").append(m.getValue()).append(" |\n");
         s.append("\nMusic can be stereo. The Music slider in Options > Music & Sounds sets how loud it is, and `musicVolume` ")
-                .append("in config/nightblock/settings.json sets Nightblock's share of that (`soundtrack: false` switches the day and night music off).\n");
+                .append("in config/nightblock/settings.json sets Nightblock's share of that (`soundtrack: false` switches Nightblock's music off, yours too, except on the title screen).\n");
         return s.toString();
     }
 

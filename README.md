@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.130.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.131.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.130.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.131.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.130.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.131.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.130.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.131.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -301,7 +301,9 @@ Each player can turn it down or off on their own computer with `groundMist` in s
 
   ![Late afternoon](docs/gloom_dusk.png)
   ![Eyes in the dark](docs/gloom_eyes.png)
-- **Its own music** - a music-box waltz while you build, a driving piece for the fight. Both are yours to replace.
+- **Its own music** - 17 pieces: for the title screen, the day, the first nights, the later nights and a night with a
+  boss, with quiet sounds between them by day and a piece each for the Cemetery and the Sunken Garden. All of it is
+  yours to replace. See [The soundtrack](#the-soundtrack-01310).
 - **Stars and emeralds on screen** - the bottom left corner shows the emeralds you carry and your stars
   (`"hudTracker": false` in your own `settings.json` hides it).
 - **Going down** - you become a ghost with a marker; a teammate stands at it and holds **E** for 3 seconds to pick you up.
@@ -1892,6 +1894,7 @@ All of this happens on each player's own computer, and each player sets it in th
 | `keeperLook` | `"peddler"` | what shopkeepers look like: `"peddler"` (Nightblock's own figure) or `"villager"` |
 | `soundtrack` | `true` | `false` gives the game's own music back |
 | `musicVolume` | `0.7` | how loud the mod's music is, under the game's Music slider |
+| `musicEarlyNights` | `8` | the last night with the first nights' music; the heavier pieces come after it |
 
 #### Entering a place
 
@@ -2077,12 +2080,40 @@ west, 270 east). Its call is the sound `coil_call`, which can be swapped like an
 the call is silent. With a shader pack installed (Oculus and the like) it may not be drawn: those replace the sky. Nightblock PSX, the
 shader in the mod pack, draws it.
 
-The two pieces are `music_day` ("Lantern Waltz") and `music_night` ("They Are Coming"), written note by note in
-`tools/make_music.py` and played by a few synthesised instruments - nothing recorded or borrowed. The easy way to
-use your own music is the [drop-in folders](#your-own-music-and-sound-effects-0430). Otherwise replace `assets/nightblock/sounds/music_day.ogg` / `music_night.ogg` (Ogg Vorbis, any length) and
-rebuild, or put them in a resource pack at the same path, or point the names at any other sound:
-`"sounds": { "music_night": "minecraft:music_disc.pigstep" }`. Day music plays through and then leaves a minute or
-so of quiet; night music loops until the night is won.
+#### The soundtrack (0.131.0)
+
+| When | Piece | By | Name |
+|---|---|---|---|
+| Title screen | [Bluelab](https://opengameart.org/content/free-music-pack) | Alexander Ehlers | `music_warped` |
+| By day | Lantern Waltz | Nightblock (`tools/make_music.py`) | `music_day` |
+| By day | [Rising Moon](https://opengameart.org/content/fantasy-rising-moon) | RandomMind | `music_rising_moon` |
+| By day | [Preparing For Battle](https://opengameart.org/content/jrpg-pack-5-action) | Juhani Junkala (SubspaceAudio) | `music_preparing_for_battle` |
+| By day | [NotThatEast](https://opengameart.org/content/sci-fi-adventure-eastern-quiet-piano-loop) | KiluaBoy | `music_not_that_east` |
+| Between pieces by day | [Forgoten tomb ambience](https://opengameart.org/content/forgoten-tomb-ambience) | kindland | `music_forgotten_tombs` |
+| Between pieces by day | [Dark Shrine Loop](https://opengameart.org/content/dark-shrine-loop) | qubodup | `music_dark_shrine` |
+| By day in the Cemetery | [Haunting piano](https://opengameart.org/content/haunting-piano) | Emma M. Andersson (Emma_MA) | `music_haunting_piano` |
+| By day in the Sunken Garden | [Aquaria](https://opengameart.org/content/aquaria) | cynicmusic | `music_aquaria` |
+| Nights 1 to 8 | They Are Coming | Nightblock (`tools/make_music.py`) | `music_night` |
+| Nights 1 to 8 | [Dramatic Boss Encounter](https://opengameart.org/content/dramatic-boss-encounter) | cynicmusic | `music_dramatic_boss_encounter` |
+| Nights 1 to 8 | [Great mission](https://opengameart.org/content/free-music-pack) | Alexander Ehlers | `music_great_mission` |
+| Night 9 and later | [Night Prowler](https://opengameart.org/content/night-prowler) | section31 | `music_night_prowler` |
+| Night 9 and later | [Waking the devil](https://opengameart.org/content/free-music-pack) | Alexander Ehlers | `music_waking_the_devil` |
+| Night 9 and later | [Doomed](https://opengameart.org/content/free-music-pack) | Alexander Ehlers | `music_doomed` |
+| A night with a boss or a pack, a blood moon | [Boss Battle #2 \[Symphonic Metal\]](https://opengameart.org/content/boss-battle-2-symphonic-metal) | nene | `music_metal` |
+| A night with a boss or a pack, a blood moon | [Army Approaching](https://opengameart.org/content/jrpg-pack-5-action) | Juhani Junkala (SubspaceAudio) | `music_army_approaching` |
+
+All but the two marked Nightblock are other people's recordings, given to the public domain (CC0) by their authors on
+[OpenGameArt](https://opengameart.org) and used with thanks. `tools/make_music_cast.py` cuts the silence off their ends,
+brings them to one loudness and writes `assets/nightblock/music_cast.json`, the list the game goes by.
+
+Every piece of a group plays once, in a random order, before any comes again, and none plays twice running. By day a
+piece is followed by a minute or so of a quieter sound, then the next piece; at night one runs into the next until the
+night is won. The music follows you into the Cemetery or the Sunken Garden after a few seconds there, fades over at
+nightfall and dawn, and changes when a boss arrives or falls. While a Disco Hen dances near you it makes way for hers.
+
+The easy way to use your own music is the [drop-in folders](#your-own-music-and-sound-effects-0430). In `settings.json`
+you can also point a name at any other sound: `"sounds": { "music_night": "minecraft:music_disc.pigstep" }` gives every
+night that one (`music_day` every day, `music_boss` the boss nights), and any other name in the table swaps that piece only.
 
 The mod's own sound effects (made by `tools/make_sounds.py` from sine waves and noise, nothing recorded or borrowed):
 `powerup_shockwave`, `powerup_full_ammo`, `powerup_double`, `powerup_one_shot`, `powerup_medic`, `powerup_drop`,
@@ -2096,10 +2127,13 @@ including ones that only exist in a resource pack.
 
 ### Your own music and sound effects (0.43.0)
 
-Nightblock ships no recorded music or sounds of anyone else's. Instead each player can drop their own into two folders
+The only recordings of other people's in Nightblock are public domain ones, credited under
+[The soundtrack](#the-soundtrack-01310) and [the wonder weapons' sounds](#where-the-wonder-weapons-sounds-come-from-01150).
+Each player can drop their own music and sounds into two folders
 in their game folder (the one with `mods/` in it), and hear those in place of the game's:
 
-- `nightblock/music/` - folders `day/`, `night/`, `boss/` (a boss or pack night; empty means the night music) and
+- `nightblock/music/` - folders `day/`, `night/`, `boss/` (a boss or pack night; empty means your night
+  music if you have some, else the game's boss music) and
   `menu/` (the title screen).
 - `nightblock/sounds/` - a folder for each of Nightblock's own sounds (`night_bell/`, `box_open/`, `revive/`...), a
   folder for each creature with one for each thing it does (`brute/ambient/`, `brute/hurt/`, `leaper/step/`,

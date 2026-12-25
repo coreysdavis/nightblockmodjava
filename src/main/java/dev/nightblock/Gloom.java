@@ -22,7 +22,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.ViewportEvent;
-import net.minecraftforge.client.event.sound.PlaySoundEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -36,7 +35,7 @@ import java.util.List;
 /**
  * The feel of the place, on each player's own computer: a sickly haze by day that closes in and turns violet at night
  * (blood red when a boss or a pack is out), motes drifting on the air, eyes out in the dark, a bell at nightfall, wind
- * and whispers, and the mod's own music - one piece for building by day, one for the fight at night.
+ * and whispers. The mod's own music (Soundtrack) follows the same hour.
  * All of it follows what the server says the hour is, and all of it can be turned down or off in settings.json.
  * Never loaded on a dedicated server.
  */
@@ -45,6 +44,8 @@ public final class Gloom {
 
     /** What the server last said: -1 nothing yet (not a Nightblock game), 0 day, 1 night, 2 a night with a boss or a pack out, 3 a blood moon. */
     private static int phase = -1;
+    /** Which night that is (or, by day, the one that comes next). */
+    private static int night;
     /** 0 by day, 1 at night, sliding between the two over a few seconds. */
     private static float dark, darkBefore;
     /** The same for the red of a boss night. */
@@ -68,9 +69,11 @@ public final class Gloom {
 
     static void init() {
         MinecraftForge.EVENT_BUS.register(Gloom.class);
+        Soundtrack.init();
     }
 
-    static void setMood(int p) {
+    static void setMood(int p, int n) {
+        night = n;
         Minecraft mc = Minecraft.getInstance();
         boolean nightfall = phase == 0 && p >= 1;
         if (phase < 0) {
@@ -96,8 +99,7 @@ public final class Gloom {
     }
 
     static String debugState() {
-        return "mood=" + phase + " dark=" + String.format(java.util.Locale.ROOT, "%.2f", dark) + " music=" + (playing == null ? "none" : playing)
-                + " musicVolume=" + (track == null ? "0" : String.format(java.util.Locale.ROOT, "%.2f", track.level())) + " musicFile=" + (track == null || track.getSound() == null ? "none" : track.getSound().getLocation().getPath()) + " eyes=" + eyes.size()
+        return "mood=" + phase + " dark=" + String.format(java.util.Locale.ROOT, "%.2f", dark) + " night=" + night + " " + Soundtrack.debugState() + " eyes=" + eyes.size()
                 + (eyes.isEmpty() ? "" : " eye0=" + String.format(java.util.Locale.ROOT, "%.1f,%.1f,%.1f", eyes.get(0).at.x, eyes.get(0).at.y, eyes.get(0).at.z));
     }
 
@@ -106,9 +108,7 @@ public final class Gloom {
         phase = -1;
         dark = darkBefore = blood = bloodBefore = moon = moonBefore = 0;
         eyes.clear();
-        if (track != null) track.fadeOut();
-        track = null;
-        playing = null;
+        Soundtrack.leave();
     }
 
     // ---------------------------------------------------------------- every tick
@@ -119,7 +119,7 @@ public final class Gloom {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         ClientLevel level = mc.level;
-        music(mc);
+        Soundtrack.tick(mc, phase, night);
         if (p == null || level == null || phase < 0 || mc.isPaused()) return;
         darkBefore = dark;
         bloodBefore = blood;
@@ -339,93 +339,5 @@ public final class Gloom {
                         .color(w.r, w.g, w.b, a).endVertex();
             }
         }
-    }
-
-    // ---------------------------------------------------------------- music
-
-    /** One piece playing: it fades in, and fades out when told to rather than stopping dead. */
-    private static final class Track extends AbstractTickableSoundInstance {
-        private float goal;
-
-        Track(SoundEvent event, boolean loop, float goal) {
-            super(event, SoundSource.MUSIC, SoundInstance.createUnseededRandom());
-            this.looping = loop;
-            this.delay = 0;
-            this.volume = 0.02F;
-            this.relative = true;
-            this.attenuation = Attenuation.NONE;
-            this.goal = goal;
-        }
-
-        @Override
-        public void tick() {
-            volume = approach(volume, goal, 0.012F);
-            if (goal <= 0 && volume <= 0.001F) stop();
-        }
-
-        @Override
-        public boolean canStartSilent() {
-            return true;
-        }
-
-        void fadeOut() {
-            goal = 0;
-        }
-
-        void aim(float g) {
-            if (goal > 0) goal = g;
-        }
-
-        float level() {
-            return volume;
-        }
-    }
-
-    private static Track track;
-    private static String playing;
-    private static int rest;
-
-    private static void music(Minecraft mc) {
-        NbConfig.Settings s = NbConfig.settings;
-        float vol = (float) Mth.clamp(s.musicVolume, 0.0, 1.0);
-        String want = !s.soundtrack || vol <= 0 || phase < 0 || mc.level == null ? null : phase == 0 ? "music_day"
-                : phase >= 2 && OwnAudio.has("music_boss") ? "music_boss" : "music_night";
-        if (want == null ? playing != null : !want.equals(playing)) {
-            if (track != null) track.fadeOut();
-            track = null;
-            playing = want;
-            // Day music waits a little before it starts; the night's comes straight in under the bell.
-            rest = "music_day".equals(want) ? 100 : 30;
-        }
-        if (want == null) return;
-        if (track != null) track.aim(vol);
-        if (track != null && mc.getSoundManager().isActive(track)) return;
-        if (track != null) {
-            // The piece ended (or the game dropped it): by day leave a stretch of quiet before it comes round again.
-            track = null;
-            rest = want.equals("music_day") ? 900 + RNG.nextInt(900) : 0;
-        }
-        if (mc.isPaused() || --rest > 0) return;
-        if (mc.options.getSoundSourceVolume(SoundSource.MUSIC) <= 0 || mc.options.getSoundSourceVolume(SoundSource.MASTER) <= 0) {
-            rest = 40;
-            return;
-        }
-        SoundEvent se = Sfx.event(want);
-        if (se == null) {
-            rest = 200;
-            return;
-        }
-        mc.getMusicManager().stopPlaying();
-        // At night one piece loops, unless the player has given several: then one follows another.
-        track = new Track(se, !want.equals("music_day") && !OwnAudio.has(want), vol);
-        mc.getSoundManager().play(track);
-        rest = 40;
-    }
-
-    /** While our music has the floor, the game's own does not start. Records in a jukebox are not music to the game. */
-    @SubscribeEvent
-    public static void onPlaySound(PlaySoundEvent e) {
-        if (playing == null || e.getSound() == null || e.getSound() instanceof Track) return;
-        if (e.getSound().getSource() == SoundSource.MUSIC) e.setSound(null);
     }
 }

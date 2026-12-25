@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "31";
+    private static final String VERSION = "32";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -106,8 +106,8 @@ public final class Net {
     /** Server -> client: a power-up went off there. kind is Powerups.Type's ordinal. */
     public record Fx(int kind, double x, double y, double z) {}
 
-    /** Server -> client: the hour. 0 day, 1 night, 2 a night with a boss or a pack out. */
-    public record Mood(int phase) {}
+    /** Server -> client: the hour. 0 day, 1 night, 2 a night with a boss or a pack out, 3 a blood moon; and which night it is (by day, the next). */
+    public record Mood(int phase, int night) {}
 
     /** Server -> client: the Coil shows itself. kind 0 arches, 1 passing below, 2 the head; where round the sky (degrees); how long (ticks). */
     public record Sighting(int kind, float azimuth, int seed, int ticks) {}
@@ -390,8 +390,8 @@ public final class Net {
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
-        CHANNEL.registerMessage(5, Mood.class, (m, b) -> b.writeByte(m.phase()), b -> new Mood(b.readByte()), (m, ctx) -> {
-            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> Gloom.setMood(m.phase())));
+        CHANNEL.registerMessage(5, Mood.class, (m, b) -> b.writeByte(m.phase()).writeShort(m.night()), b -> new Mood(b.readByte(), b.readShort()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> Gloom.setMood(m.phase(), m.night())));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
@@ -515,8 +515,8 @@ public final class Net {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Crumbs(list));
     }
 
-    static void sendMood(ServerPlayer p, int phase) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Mood(phase));
+    static void sendMood(ServerPlayer p, int phase, int night) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Mood(phase, Math.min(night, Short.MAX_VALUE)));
     }
 
     static void sendStars(ServerPlayer p, int stars, int keys, List<String> perks) {
