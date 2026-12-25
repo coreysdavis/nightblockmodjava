@@ -294,7 +294,7 @@ final class WonderActs {
     }
 
     private static void tell(ServerLevel level, ServerPlayer p, WonderDef w, Bill b) {
-        Net.fx(level, WonderActsFx.BILL, b.m.getId(), p.getId(), (int) (level.getGameTime() - b.since), (float) b.sum, b.m.position(), new Vec3(w.fraction, b.shots, 0));
+        Net.fx(level, WonderActsFx.BILL, b.m.getId(), p.getId(), (int) (level.getGameTime() - b.since), (float) (b.sum * Game.keepUpNow()), b.m.position(), new Vec3(w.fraction, b.shots, 0));
     }
 
     private static void collect(ServerPlayer p, WonderDef w) {
@@ -318,9 +318,9 @@ final class WonderActs {
         double rest = sum;
         Vec3 at = there ? middle(m) : last.add(0, 1, 0);
         if (there) {
-            Net.fx(level, WonderActsFx.PAID, m.getId(), kin, 20, (float) sum, at.add(0, m.getBbHeight() * 0.5 + 0.5, 0));
+            Net.fx(level, WonderActsFx.PAID, m.getId(), kin, 20, (float) (sum * Game.keepUpNow()), at.add(0, m.getBbHeight() * 0.5 + 0.5, 0));
             Sfx.at(level, at.x, at.y, at.z, "wonder_stamp", 1, 0.95F + 0.08F * kin);
-            rest = Math.max(0, sum - m.getHealth() - m.getAbsorptionAmount());
+            rest = Math.max(0, sum - (m.getHealth() + m.getAbsorptionAmount()) / Game.keepUpNow());
             strike(level, by, m, sum);
             if (m.isAlive()) return;
         }
