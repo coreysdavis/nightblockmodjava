@@ -779,6 +779,13 @@ public final class NbConfig {
          * there. 0: Bombers break no blocks.
          */
         public double bomberBlockRadius = 3.0;
+        /**
+         * 0.112.0: the blast works like TNT's: rays go out from it and each block they pass through weakens them by
+         * its blast resistance (wood a little, stone a lot, obsidian stops them), so strong blocks hold and shield
+         * what is behind them. Island blocks never break but still soak up the blast. TNT's power is 4; a Bomber's
+         * is stronger but goes no further than bomberBlockRadius.
+         */
+        public double bomberBlastPower = 6.0;
         public boolean bomberWallFuse = true;
         public int wailerIntervalTicks = 160;
         public double wailerRadius = 10.0;

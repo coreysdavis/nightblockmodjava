@@ -13,6 +13,11 @@ import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 /**
  * Blocks the players built (0.64.0, gates step 3). Every block a player puts down in the overworld is remembered for
  * the run (GameState.placed); breaking it forgets it. A Bomber's blast tears out remembered blocks near it - walls,
@@ -41,26 +46,52 @@ public final class Placed {
         if (gs.placedBlocks.remove(e.getPos().asLong())) gs.setDirty();
     }
 
-    /** A Bomber went off there: players' blocks within the radius go (no drops). Returns how many. */
-    static int blast(ServerLevel level, Vec3 c, double r) {
+    /** Every way out from a blast, as TNT sends them: one through each cell on the surface of a 16-cell cube. */
+    private static final List<Vec3> RAYS = new ArrayList<>();
+    static {
+        for (int i = 0; i < 16; i++) for (int j = 0; j < 16; j++) for (int k = 0; k < 16; k++) {
+            if (i != 0 && i != 15 && j != 0 && j != 15 && k != 0 && k != 15) continue;
+            RAYS.add(new Vec3(i / 15.0 * 2 - 1, j / 15.0 * 2 - 1, k / 15.0 * 2 - 1).normalize());
+        }
+    }
+
+    /**
+     * A Bomber went off there (0.112.0: like TNT). Rays of strength power (give or take 30%) go out; every 0.3 of a
+     * block costs them 0.225 and, inside a block, (its blast resistance + 0.3) x 0.3. A players' block they reach
+     * with strength left goes (no drops); nothing further than r. Blocks the players did not place never go, but
+     * still soak up the rays. Returns how many went.
+     */
+    static int blast(ServerLevel level, Vec3 c, double r, double power) {
         GameState gs = GameState.get(level.getServer());
-        if (gs.placedBlocks.isEmpty() || r <= 0) return 0;
-        int n = 0, ir = (int) Math.ceil(r);
-        BlockPos centre = BlockPos.containing(c);
+        if (gs.placedBlocks.isEmpty() || r <= 0 || power <= 0) return 0;
+        Set<BlockPos> hit = new HashSet<>();
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int dx = -ir; dx <= ir; dx++) for (int dy = -ir; dy <= ir; dy++) for (int dz = -ir; dz <= ir; dz++) {
-            m.set(centre.getX() + dx, centre.getY() + dy, centre.getZ() + dz);
-            if (m.distToCenterSqr(c) > r * r) continue;
-            long k = m.asLong();
-            if (!gs.placedBlocks.contains(k)) continue;
-            BlockState st = level.getBlockState(m);
-            gs.placedBlocks.remove(k);
-            if (st.isAir() || st.getDestroySpeed(level, m) < 0 || st.is(ModContent.BARRICADE.get())) continue;
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, st), m.getX() + 0.5, m.getY() + 0.5, m.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.1);
-            level.destroyBlock(m, false);
+        for (Vec3 dir : RAYS) {
+            double left = power * (0.7 + Game.RNG.nextDouble() * 0.6);
+            for (double d = 0; d <= r && left > 0; d += 0.3) {
+                double x = c.x + dir.x * d, y = c.y + dir.y * d, z = c.z + dir.z * d;
+                m.set(x, y, z);
+                BlockState st = level.getBlockState(m);
+                if (!st.isAir() || !st.getFluidState().isEmpty())
+                    left -= (Math.max(st.getExplosionResistance(level, m, null), st.getFluidState().getExplosionResistance(level, m, null)) + 0.3F) * 0.3F;
+                if (left > 0 && !st.isAir() && gs.placedBlocks.contains(m.asLong())) hit.add(m.immutable());
+                left -= 0.225F;
+            }
+        }
+        int n = 0;
+        for (BlockPos p : hit) {
+            BlockState st = level.getBlockState(p);
+            if (st.isAir()) {
+                gs.placedBlocks.remove(p.asLong());
+                continue;
+            }
+            if (st.getDestroySpeed(level, p) < 0 || st.is(ModContent.BARRICADE.get())) continue;
+            gs.placedBlocks.remove(p.asLong());
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, st), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.1);
+            level.destroyBlock(p, false);
             n++;
         }
-        if (n > 0 || !gs.placedBlocks.isEmpty()) gs.setDirty();
+        if (n > 0) gs.setDirty();
         return n;
     }
 

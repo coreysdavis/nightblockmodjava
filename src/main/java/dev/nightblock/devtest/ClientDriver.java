@@ -348,6 +348,39 @@ public final class ClientDriver {
                     }
                 });
             }
+            // Bomber blast (0.112.0): "tblast <x> <y> <z> <front block> <back block>" builds a wall 3 thick along +x
+            // (first layer of the front block, then two of the back), 3x3 across, marks it as players' blocks, sets
+            // off a Bomber's blast 1.5 blocks in front of it and logs what is left of each layer (of 9).
+            case "tblast" -> {
+                String[] v = arg.split(" ");
+                IntegratedServer srv = mc.getSingleplayerServer();
+                srv.execute(() -> {
+                    try {
+                        net.minecraft.server.level.ServerLevel lv = srv.overworld();
+                        int x = Integer.parseInt(v[0]), y = Integer.parseInt(v[1]), z = Integer.parseInt(v[2]);
+                        net.minecraft.world.level.block.state.BlockState front = BuiltInRegistries.BLOCK.get(new net.minecraft.resources.ResourceLocation(v[3])).defaultBlockState();
+                        net.minecraft.world.level.block.state.BlockState back = BuiltInRegistries.BLOCK.get(new net.minecraft.resources.ResourceLocation(v[4])).defaultBlockState();
+                        dev.nightblock.GameState gs = dev.nightblock.GameState.get(srv);
+                        for (int dx = 0; dx < 3; dx++) for (int dy = 0; dy < 3; dy++) for (int dz = -1; dz <= 1; dz++) {
+                            net.minecraft.core.BlockPos bp = new net.minecraft.core.BlockPos(x + dx, y + dy, z + dz);
+                            lv.setBlock(bp, dx == 0 ? front : back, 3);
+                            gs.placedBlocks.add(bp.asLong());
+                        }
+                        Method blast = Class.forName("dev.nightblock.Placed").getDeclaredMethod("blast", net.minecraft.server.level.ServerLevel.class, Vec3.class, double.class, double.class);
+                        blast.setAccessible(true);
+                        Object n = blast.invoke(null, lv, new Vec3(x - 1.0, y + 1.5, z + 0.5), dev.nightblock.NbConfig.settings.bomberBlockRadius, dev.nightblock.NbConfig.settings.bomberBlastPower);
+                        StringBuilder sb = new StringBuilder("  broke " + n + "; left per layer:");
+                        for (int dx = 0; dx < 3; dx++) {
+                            int left = 0;
+                            for (int dy = 0; dy < 3; dy++) for (int dz = -1; dz <= 1; dz++) if (!lv.getBlockState(new net.minecraft.core.BlockPos(x + dx, y + dy, z + dz)).isAir()) left++;
+                            sb.append(" ").append(left);
+                        }
+                        log(sb.toString());
+                    } catch (ReflectiveOperationException | RuntimeException ex) {
+                        log("  tblast failed: " + ex);
+                    }
+                });
+            }
             case "tacz" -> {
                 Class<?> op = Class.forName("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");
                 Object o = op.getMethod("fromLocalPlayer", LocalPlayer.class).invoke(null, p);

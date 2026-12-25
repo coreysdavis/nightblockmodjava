@@ -322,7 +322,7 @@ final class Specials {
     }
 
     /**
-     * A bomber going off. No blocks are touched. If a player killed it, the blast is theirs: it hits the other
+     * A bomber going off; players' blocks near it may break (Placed.blast). If a player killed it, the blast is theirs: it hits the other
      * mobs hard, pays out for them, and players only catch half of it.
      */
     private static void explode(ServerLevel level, Mob m, ServerPlayer killer) {
@@ -331,7 +331,7 @@ final class Specials {
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, c.x, c.y + 1.0, c.z, 1, 0, 0, 0, 0);
         level.playSound(null, c.x, c.y, c.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 2.0F, 1.0F);
         double r = Math.max(1.0, s.bomberRadius);
-        if (s.bomberBlockRadius > 0) Placed.blast(level, c.add(0, 0.5, 0), s.bomberBlockRadius);
+        if (s.bomberBlockRadius > 0) Placed.blast(level, c.add(0, 0.5, 0), s.bomberBlockRadius, s.bomberBlastPower);
         for (LivingEntity le : level.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(r), x -> x.isAlive() && x != m)) {
             double dist = le.position().distanceTo(c);
             if (dist > r) continue;
