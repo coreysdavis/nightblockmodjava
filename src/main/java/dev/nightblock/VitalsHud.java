@@ -95,7 +95,7 @@ public final class VitalsHud {
             RenderSystem.enableBlend();
             if (empty(held)) RenderSystem.setShaderColor(1F, 0.3F, 0.25F, 0.85F);     // empty: red, time to reload
             else RenderSystem.setShaderColor(1F, 1F, 1F, 0.9F);
-            g.blit(pic, right - gunW, gunTop, 0, 0, gunW, gh, gunW, gh);
+            g.blit(WHITE_GUN ? white(pic) : pic, right - gunW, gunTop, 0, 0, gunW, gh, gunW, gh);
             RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         }
         int ny = gunTop + (gh - (frags > 0 && hens > 0 ? 24 : 12)) / 2;
@@ -175,6 +175,43 @@ public final class VitalsHud {
                 g.pose().popPose();
             }
             g.pose().popPose();
+        }
+    }
+
+    /**
+     * Draw the gun as a pure white silhouette (0.125.0+): some gun packs' HUD pictures are in colour, and tinting can
+     * only darken them. false puts back the pictures as the packs drew them (still tinted red when empty).
+     */
+    private static final boolean WHITE_GUN = true;
+    private static final java.util.Map<ResourceLocation, ResourceLocation> WHITE = new java.util.HashMap<>();
+    private static final java.util.Map<ResourceLocation, Integer> WHITE_FROM = new java.util.HashMap<>();
+
+    /**
+     * A white copy of a texture with its alpha kept, made once (read back from the GPU, so it works whatever loaded
+     * the picture) and remade if the original is reloaded. Falls back to the original if it cannot be read.
+     */
+    private static ResourceLocation white(ResourceLocation pic) {
+        Minecraft mc = Minecraft.getInstance();
+        try {
+            var tex = mc.getTextureManager().getTexture(pic);
+            int id = tex.getId();
+            ResourceLocation done = WHITE.get(pic);
+            if (done != null && Integer.valueOf(id).equals(WHITE_FROM.get(pic))) return done;
+            RenderSystem.bindTexture(id);
+            int tw = org.lwjgl.opengl.GL11.glGetTexLevelParameteri(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL11.GL_TEXTURE_WIDTH);
+            int th = org.lwjgl.opengl.GL11.glGetTexLevelParameteri(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL11.GL_TEXTURE_HEIGHT);
+            if (tw <= 0 || th <= 0) return pic;
+            var img = new com.mojang.blaze3d.platform.NativeImage(tw, th, false);
+            img.downloadTexture(0, false);
+            for (int yy = 0; yy < th; yy++)
+                for (int xx = 0; xx < tw; xx++) img.setPixelRGBA(xx, yy, img.getPixelRGBA(xx, yy) | 0x00FFFFFF);
+            ResourceLocation out = new ResourceLocation("nightblock", "hud_white/" + pic.getNamespace() + "/" + pic.getPath().replaceAll("[^a-z0-9/._-]", "_"));
+            mc.getTextureManager().register(out, new net.minecraft.client.renderer.texture.DynamicTexture(img));
+            WHITE.put(pic, out);
+            WHITE_FROM.put(pic, id);
+            return out;
+        } catch (RuntimeException e) {
+            return pic;
         }
     }
 
