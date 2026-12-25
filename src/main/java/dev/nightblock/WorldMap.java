@@ -2,9 +2,13 @@ package dev.nightblock;
 
 import dev.nightblock.GameState.Tile;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,12 +29,44 @@ final class WorldMap {
 
     static final int ROAD = 0, HOME = 1, ROOM = 2, ANNEX = 3, SITE = 4, STRUCTURE = 5;
     /** What a place has, as little pictures on the map. */
-    static final int SHOP = 1, GUNS = 2, MACHINES = 4, STARS = 8, NEST = 16, VAULT = 32, BOX = 64;
+    static final int SHOP = 1, GUNS = 2, MACHINES = 4, STARS = 8, NEST = 16, VAULT = 32, BOX = 64, CACHE = 128;
+    /** What sort of thing a Thing is. */
+    static final int GUN = 0, MACHINE = 1, STOCK = 2, WANDERER = 3;
+
+    /** One thing a player can use or buy there (0.107.0). cost in emeralds (-1: none), or in stars for a star stand. */
+    record Thing(int sort, String item, int count, CompoundTag tag, String name, int cost, boolean stars, String about) {
+        void write(FriendlyByteBuf b) {
+            b.writeByte(sort);
+            b.writeUtf(item);
+            b.writeVarInt(count);
+            b.writeNbt(tag);
+            b.writeUtf(name);
+            b.writeVarInt(cost + 1);
+            b.writeBoolean(stars);
+            b.writeUtf(about);
+        }
+
+        static Thing read(FriendlyByteBuf b) {
+            return new Thing(b.readByte(), b.readUtf(), b.readVarInt(), b.readNbt(), b.readUtf(), b.readVarInt() - 1, b.readBoolean(), b.readUtf());
+        }
+
+        ItemStack stack() {
+            ResourceLocation id = ResourceLocation.tryParse(item);
+            if (id == null || !ForgeRegistries.ITEMS.containsKey(id)) return ItemStack.EMPTY;
+            ItemStack st = new ItemStack(ForgeRegistries.ITEMS.getValue(id), count);
+            if (tag != null && !tag.isEmpty()) st.setTag(tag.copy());
+            return st;
+        }
+    }
+
+    private static Thing thing(int sort, ItemStack st, String name, int cost, String about) {
+        return new Thing(sort, String.valueOf(ForgeRegistries.ITEMS.getKey(st.getItem())), Math.max(1, st.getCount()), st.hasTag() ? st.getTag() : new CompoundTag(), name, cost, false, about == null ? "" : about);
+    }
 
     record Zone(String name, int rgb) {}
 
     /** A named place: one cell of the grid or several. */
-    record Place(String name, int icons, List<String> lines) {}
+    record Place(String name, int icons, List<String> lines, List<Thing> things) {}
 
     /** place: which of the places it belongs to (-1: plain road). gate: the side with a locked gate (-1: none), to gateZone. */
     record Cell(int cx, int cz, int level, int kind, int open, int joined, int up, int zone, int place, int gate, String gateZone,
@@ -56,6 +92,7 @@ final class WorldMap {
                 o.writeUtf(p.name());
                 o.writeVarInt(p.icons());
                 o.writeCollection(p.lines(), FriendlyByteBuf::writeUtf);
+                o.writeCollection(p.things(), (x, y) -> y.write(x));
             });
             b.writeCollection(cells, (o, c) -> {
                 o.writeVarInt(c.cx());
@@ -77,7 +114,7 @@ final class WorldMap {
         static Data read(FriendlyByteBuf b) {
             return new Data(b.readBoolean(), b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readLong(),
                     b.readList(o -> new Zone(o.readUtf(), o.readInt())),
-                    b.readList(o -> new Place(o.readUtf(), o.readVarInt(), o.readList(FriendlyByteBuf::readUtf))),
+                    b.readList(o -> new Place(o.readUtf(), o.readVarInt(), o.readList(FriendlyByteBuf::readUtf), o.readList(Thing::read))),
                     b.readList(o -> new Cell(o.readVarInt(), o.readVarInt(), o.readByte(), o.readByte(), o.readByte(), o.readByte(), o.readByte(),
                             o.readVarInt(), o.readVarInt() - 1, o.readByte(), o.readUtf(), o.readBoolean(), o.readBoolean())));
         }
@@ -196,17 +233,52 @@ final class WorldMap {
                     t.fresh && kind != HOME, hunting && coil.marked.contains(t.cx + "," + t.cz + "," + t.level)));
         }
         List<Place> places = new ArrayList<>();
-        for (String n : placeAt.keySet()) places.add(place(gs, n));
+        for (String n : placeAt.keySet()) places.add(place(level, gs, n));
         return new Data(true, gs.origin, Grid.cell(), Grid.arm(), Grid.levelHeight(), gs.keys, hunting ? coil.biteAt : -1, zones, places, cells);
     }
 
-    private static Place place(GameState gs, String name) {
+    /** What the machines and the two wanderers there are. */
+    private static int standing(GameState gs, String name, GameState.Island isl, NbConfig.IslandDef d, List<String> lines, List<Thing> things) {
+        int icons = 0;
+        List<String> ids = new ArrayList<>();
+        for (Map.Entry<BlockPos, String> e : gs.machines.entrySet()) if (under(gs, e.getKey(), name)) ids.add(e.getValue());
+        // A run from before 0.107.0 did not write down where they stand: what its islands were dealt, then.
+        if (gs.machines.isEmpty() && isl != null && isl.machines && d != null && d.machines != null) ids.addAll(d.machines);
+        java.util.Collections.sort(ids);
+        NbConfig.Settings s = NbConfig.settings;
+        for (String id : ids) {
+            ResourceLocation rl = ResourceLocation.tryParse(id);
+            if (rl == null || !ForgeRegistries.ITEMS.containsKey(rl)) continue;
+            ItemStack st = new ItemStack(ForgeRegistries.ITEMS.getValue(rl));
+            String k = rl.getPath(), about = Machines.about(k);
+            NbConfig.PerkDef perk = k.startsWith("perk_") ? s.perks.get(k.substring(5)) : null;
+            NbConfig.UpgradeDef star = k.startsWith("relic_") ? s.metaUpgrades.get(k.substring(6)) : null;
+            things.add(thing(MACHINE, st, st.getHoverName().getString(), perk != null ? perk.cost : k.equals("hen_house") ? s.henCost : -1,
+                    perk != null ? perk.desc : star != null ? star.desc + " Paid in stars, yours for good." : about));
+            icons |= star != null ? STARS : MACHINES;
+        }
+        if (gs.box != null && under(gs, gs.box, name)) {
+            icons |= BOX;
+            lines.add("The Mystery Box is here.");
+            things.add(thing(WANDERER, new ItemStack(ModContent.MYSTERY_BOX.get()), "Mystery Box", s.mysteryCrateCost, "A gun at random, in trade for the one in your hand. It wanders from island to island."));
+        }
+        if (gs.cache != null && under(gs, gs.cache, name)) {
+            icons |= CACHE;
+            lines.add(gs.roundActive ? "The Ammo Cache is here, and open." : "The Ammo Cache is here. At nightfall it moves on.");
+            things.add(thing(WANDERER, new ItemStack(ModContent.AMMO_CACHE.get()), "Ammo Cache", 0, "Fills every gun you carry, once a night. Shut by day; at nightfall it moves to another island and opens."));
+        }
+        return icons;
+    }
+
+    private static Place place(ServerLevel level, GameState gs, String name) {
+        List<Thing> things = new ArrayList<>();
+        List<String> lines = new ArrayList<>();
         if (name.equals("Home")) {
-            boolean box = gs.box != null && under(gs, gs.box, "Home");
-            return new Place(name, box ? BOX : 0, box ? List.of("The one block.", "The Mystery Box is here.") : List.of("The one block."));
+            lines.add("The one block.");
+            int icons = standing(gs, name, null, null, lines, things);
+            return new Place(name, icons, lines, things);
         }
         int icons = 0;
-        List<String> lines = new ArrayList<>();
         GameState.Island isl = null;
         for (GameState.Island i : gs.islands) if (i.name.equals(name)) isl = i;
         NbConfig.IslandDef d = isl == null ? null : Islands.def(name);
@@ -214,7 +286,7 @@ final class WorldMap {
         if (notes != null) {
             lines.addAll(notes);
             for (String s : notes) {
-                if (s.startsWith("Machines:") || s.endsWith(" stands there.")) icons |= MACHINES;
+                if (gs.machines.isEmpty() && (s.startsWith("Machines:") || s.endsWith(" stands there."))) icons |= MACHINES;
             }
         } else if (d != null && !d.desc.isBlank()) lines.add(d.desc);     // here since before the map was
         if (isl != null && (d == null || d.stall)) icons |= SHOP;
@@ -223,9 +295,11 @@ final class WorldMap {
         if (isl != null && isl.nest == Islands.NEST_AWAKE) lines.add("Its monsters are awake!");
         if (isl != null && (isl.nest == Islands.NEST_ASLEEP || isl.nest == Islands.NEST_AWAKE)) icons |= NEST;
         List<String> guns = new ArrayList<>();
+        List<NbConfig.WeaponDef> sold = new ArrayList<>();
         for (Map.Entry<BlockPos, String> e : gs.boards.entrySet()) {
             if (!under(gs, e.getKey(), name)) continue;
             NbConfig.WeaponDef w = Weapons.byId(e.getValue());
+            if (w != null) sold.add(w);
             guns.add(w == null ? e.getValue() : w.name + " (" + w.buyCost + ")");
         }
         if (!guns.isEmpty()) {
@@ -234,16 +308,23 @@ final class WorldMap {
             lines.add("Guns: " + String.join(", ", guns));
             icons |= GUNS;
         }
-        if (gs.box != null && under(gs, gs.box, name)) {
-            icons |= BOX;
-            lines.add("The Mystery Box is here.");
+        sold.sort(java.util.Comparator.comparingInt(w -> w.buyCost));
+        for (NbConfig.WeaponDef w : sold) {
+            ItemStack st = Weapons.create(w);
+            if (!st.isEmpty()) things.add(thing(GUN, st, w.name, w.buyCost, "On the wall. Ammo for it is sold there too."));
+        }
+        icons |= standing(gs, name, isl, isl == null ? null : Islands.dressed(level, gs, name), lines, things);
+        if (isl != null && d != null && d.stall && d.shop != null) for (NbConfig.ShopEntry e : d.shop) {
+            if (e == null || Game.votes() && "nightblock:moon_amulet".equals(e.item)) continue;
+            ItemStack st = Menus.shopIcon(e);
+            if (!st.isEmpty()) things.add(thing(STOCK, st, e.name, e.cost, e.desc));
         }
         GameState.Structure st = Structures.byName(gs, name);
         if (st != null) {
             if (st.state != 2) icons |= VAULT;
             lines.add(st.state == 0 ? "Its vault has not been opened." : st.state == 1 ? "Its guardian is out!" : "Cleared.");
         }
-        return new Place(name, icons, lines);
+        return new Place(name, icons, lines, things);
     }
 
     /** Whether that spot is in one of the cells of the place of that name. */

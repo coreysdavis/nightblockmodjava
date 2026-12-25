@@ -54,11 +54,11 @@ final class Commands {
 
         d.register(literal("nb")
                 .executes(c -> {
-                    Menus.main(c.getSource().getPlayerOrException());
+                    Relics.open(c.getSource().getPlayerOrException());
                     return 1;
                 })
                 .then(literal("menu").executes(c -> {
-                    Menus.main(c.getSource().getPlayerOrException());
+                    Relics.open(c.getSource().getPlayerOrException());
                     return 1;
                 }))
                 .then(literal("hints").executes(c -> {
@@ -123,7 +123,7 @@ final class Commands {
                                     Powerups.activate(c.getSource().getServer().overworld(), t);
                                     return 1;
                                 })))
-                .then(literal("mobs").requires(s -> s.hasPermission(2))
+                .then(literal("mobs").requires(Commands::manager)
                         .executes(c -> {
                             Menus.roster(c.getSource().getPlayerOrException(), 0);
                             return 1;
@@ -381,16 +381,15 @@ final class Commands {
                 .then(literal("open").then(argument("player", EntityArgument.player()).then(argument("menu", StringArgumentType.word()).executes(c -> {
                     ServerPlayer p = EntityArgument.getPlayer(c, "player");
                     switch (StringArgumentType.getString(c, "menu")) {
-                        case "meta" -> Menus.meta(p);
-                        case "loadout" -> Menus.loadout(p);
+                        case "meta", "loadout" -> Relics.open(p);
                         case "arsenal" -> Menus.arsenal(p);
                         case "perks" -> Menus.perks(p);
                         case "assist" -> Menus.assistList(p);
                         case "roster" -> Menus.roster(p, 0);
                         case "defences" -> Menus.arsenal(p);
-                        case "spares" -> Menus.spares(p);
+                        case "spares" -> Relics.open(p);
                         case "crate" -> Menus.mysteryCrate(p, p.blockPosition());
-                        default -> Menus.main(p);
+                        default -> Relics.open(p);
                     }
                     StringBuilder sb = new StringBuilder(p.containerMenu.getClass().getSimpleName() + ":");
                     for (int i = 0; i < p.containerMenu.slots.size() - 36; i++) {

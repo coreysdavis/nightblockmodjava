@@ -389,6 +389,13 @@ public final class NbConfig {
          */
         public double fragDamage = 18, fragDamagePerNight = 1.5, fragRadius = 5;
         public boolean henHouse = true;
+        /**
+         * The Ammo Cache (0.107.0): like the Mystery Box it stands on one island or another, and at every nightfall it moves
+         * and opens. Until dawn each player can fill every gun they carry at it, once a night, for nothing. It comes once
+         * ammoCacheAfterNight nights have been survived.
+         */
+        public boolean ammoCache = true;
+        public int ammoCacheAfterNight = 1;
         /** 0.105.0: no limit any more. Every purchase makes that Hen House henCostGrowth times dearer for that player. */
         public int henCost = 15, henCount = 1, henSeconds = 8;
         public double henCostGrowth = 1.1;

@@ -779,6 +779,7 @@ public final class Game {
         ready.clear();
         Balloons.leaveAll(level);
         Machines.dusk(level, gs);
+        AmmoCache.dusk(level, gs);
         for (RunPlayer rp : gs.players.values()) rp.assistRevivesUsed = 0;
         for (ServerPlayer p : all) {
             title(p, Fonts.title("Night " + n, ChatFormatting.DARK_RED),
@@ -794,6 +795,7 @@ public final class Game {
         boolean wasPack = isPackNight(gs.round + 1);
         gs.round++;
         gs.roundActive = false;
+        AmmoCache.dawn(level, gs);
         gs.bloodMoon = false;
         gs.nightCleared = true;
         gs.toSpawn = 0;

@@ -27,6 +27,8 @@ final class Arsenal {
     private Arsenal() {}
 
     static final int GUN = 0, STOCK = 1, GUN_FOR_SALE = 2;
+    /** Which bench it is: this one, or the Relic Shrine (Relics). */
+    static final int ARSENAL = 0, RELIC = 1;
     static final int BUY = 0, SELL = 1, UPGRADE = 2, CLOSE = 3;
 
     /**
@@ -59,15 +61,17 @@ final class Arsenal {
     }
 
     /** Server to client: the bench as it is now. open: put the screen up; otherwise only bring one that is up to date. */
-    record View(boolean open, int emeralds, List<Row> rows) {
+    record View(boolean open, int bench, int emeralds, int stars, List<Row> rows) {
         static void write(View v, FriendlyByteBuf b) {
             b.writeBoolean(v.open);
+            b.writeByte(v.bench);
             b.writeVarInt(v.emeralds);
+            b.writeVarInt(v.stars);
             b.writeCollection(v.rows, (o, r) -> r.write(o));
         }
 
         static View read(FriendlyByteBuf b) {
-            return new View(b.readBoolean(), b.readVarInt(), b.readList(Row::read));
+            return new View(b.readBoolean(), b.readByte(), b.readVarInt(), b.readVarInt(), b.readList(Row::read));
         }
     }
 
@@ -86,7 +90,7 @@ final class Arsenal {
     }
 
     /** Who has the bench open, and where they stood: walk off and it does no more deals. */
-    private static final Map<UUID, Vec3> OPEN = new HashMap<>();
+    static final Map<UUID, Vec3> OPEN = new HashMap<>();
 
     static void open(ServerPlayer p) {
         p.closeContainer();
@@ -138,7 +142,7 @@ final class Arsenal {
             if (icon.isEmpty()) continue;
             rows.add(new Row(STOCK, i, e.name, page(e), icon, e.name, e.desc, e.cost, night >= e.minNight ? "" : "From night " + e.minNight, 0, 0, 0, List.of()));
         }
-        return new View(open, Game.emeralds(p), rows);
+        return new View(open, ARSENAL, Game.emeralds(p), Profiles.get(p).shards, rows);
     }
 
     /** Where the Amplifier is, or when its island comes. */
@@ -169,6 +173,11 @@ final class Arsenal {
         }
         Vec3 at = OPEN.get(p.getUUID());
         if (at == null || !p.isAlive() || p.isSpectator() || at.distanceToSqr(p.position()) > 64) return;
+        if (a.kind >= Relics.FOREVER) {
+            Relics.act(p, a);
+            Net.sendArsenal(p, Relics.view(p, false));
+            return;
+        }
         switch (a.kind) {
             case STOCK -> {
                 ShopEntry e = a.index >= 0 && a.index < NbConfig.shop.size() ? NbConfig.shop.get(a.index) : null;

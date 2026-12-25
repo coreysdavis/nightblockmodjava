@@ -21,6 +21,8 @@ public class GameState extends SavedData {
     public static class RunPlayer {
         public Set<String> perks = new LinkedHashSet<>();
         public int selfRevives;
+        /** The night (counted from 1) they last filled up at the Ammo Cache. */
+        public int cacheNight;
         /** How often they have bought from each Hen House this run, by where it stands (0.105.0). */
         public final Map<Long, Integer> hens = new HashMap<>();
         public int assistRevivesUsed;
@@ -45,6 +47,10 @@ public class GameState extends SavedData {
     /** Nights survived this run. */
     public int round;
     public boolean roundActive;
+    /** Where the Ammo Cache stands, or null. */
+    public BlockPos cache;
+    /** The machines standing in this run, by block id (0.107.0): the map tells what is where from it. */
+    public final Map<BlockPos, String> machines = new java.util.TreeMap<>();
     /** This night is a blood moon (0.105.0). */
     public boolean bloodMoon;
     public boolean nightCleared;
@@ -233,6 +239,9 @@ public class GameState extends SavedData {
         g.doubleUntil = t.getLong("doubleUntil");
         g.instaUntil = t.getLong("instaUntil");
         g.lastPowerup = t.getLong("lastPowerup");
+        g.cache = t.contains("cache") ? BlockPos.of(t.getLong("cache")) : null;
+        CompoundTag ms = t.getCompound("machinesAt");
+        for (String k : ms.getAllKeys()) g.machines.put(BlockPos.of(Long.parseLong(k)), ms.getString(k));
         g.box = t.contains("box") ? BlockPos.of(t.getLong("box")) : null;
         g.boxUsed = t.getBoolean("boxUsed");
         g.boxCloseAt = t.getLong("boxCloseAt");
@@ -326,6 +335,7 @@ public class GameState extends SavedData {
             ListTag perks = pt.getList("perks", Tag.TAG_STRING);
             for (int j = 0; j < perks.size(); j++) rp.perks.add(perks.getString(j));
             rp.selfRevives = pt.getInt("selfRevives");
+            rp.cacheNight = pt.getInt("cacheNight");
             long[] hens = pt.getLongArray("henHouses");
             for (int h = 0; h + 1 < hens.length; h += 2) rp.hens.put(hens[h], (int) hens[h + 1]);
             rp.assistRevivesUsed = pt.getInt("assistRevives");
@@ -353,6 +363,10 @@ public class GameState extends SavedData {
         t.putLong("origin", origin.asLong());
         t.putInt("round", round);
         t.putBoolean("active", roundActive);
+        if (cache != null) t.putLong("cache", cache.asLong());
+        CompoundTag ms = new CompoundTag();
+        machines.forEach((p, id) -> ms.putString(Long.toString(p.asLong()), id));
+        t.put("machinesAt", ms);
         t.putBoolean("bloodMoon", bloodMoon);
         t.putBoolean("cleared", nightCleared);
         t.putInt("toSpawn", toSpawn);
@@ -473,6 +487,7 @@ public class GameState extends SavedData {
             for (String s : rp.perks) perks.add(StringTag.valueOf(s));
             pt.put("perks", perks);
             pt.putInt("selfRevives", rp.selfRevives);
+            pt.putInt("cacheNight", rp.cacheNight);
             pt.putLongArray("henHouses", rp.hens.entrySet().stream().flatMapToLong(x -> java.util.stream.LongStream.of(x.getKey(), x.getValue())).toArray());
             pt.putInt("assistRevives", rp.assistRevivesUsed);
             pt.putInt("kills", rp.kills);

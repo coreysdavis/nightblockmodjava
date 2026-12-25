@@ -34,79 +34,6 @@ public final class Menus {
         return p.hasPermissions(2) || p.server.isSingleplayerOwner(p.getGameProfile());
     }
 
-    // ---------------------------------------------------------------- main
-
-    public static void main(ServerPlayer player) {
-        Gui.open(player, "Nightblock", 3, (page, p) -> {
-            Profile pr = Profiles.get(p);
-            page.set(4, Gui.icon(Items.NETHER_STAR, pr.shards + " stars",
-                    "Earned by surviving nights.", "Stars are kept forever, across runs and worlds."), null);
-            page.set(10, Gui.icon(Items.NETHER_STAR, "Permanent Upgrades", "Spend stars on upgrades that last forever."), Menus::meta);
-            page.set(12, Gui.icon(Items.CROSSBOW, "Starting Weapon", "Unlock weapons with stars and pick", "which one you start each run with."), Menus::loadout);
-            page.set(14, Game.votes()
-                    ? Gui.icon(Items.CLOCK, "Ready for Nightfall", "Skip the rest of the day.",
-                            NbConfig.settings.nightVoteShare >= 1.0 ? "Everyone has to agree." : "Enough of you have to agree.")
-                    : Gui.icon(Items.CLOCK, "Nightfall", "Night falls at dusk.", "Use a Moon Amulet from a peddler", "to bring it on at once."), pl -> {
-                pl.closeContainer();
-                Game.voteReady(pl);
-            });
-            WeaponDef side = Weapons.byId(NbConfig.settings.sidearm);
-            // For someone who has lost every gun: the pistol is what a run starts with (0.98.0).
-            if (side != null && Weapons.available(side) && NbConfig.settings.sidearmCost > 0 && p.getInventory().items.stream().noneMatch(Weapons::isWeapon)) {
-                ItemStack icon = Weapons.create(side);
-                if (!icon.isEmpty()) page.set(18, Gui.decorate(icon, "Buy a " + side.name, "Cost: " + NbConfig.settings.sidearmCost + " emeralds",
-                        "No gun left? Start again with this one."), pl -> {
-                    if (!Game.pay(pl, NbConfig.settings.sidearmCost)) {
-                        Game.tell(pl, "A " + side.name + " costs " + NbConfig.settings.sidearmCost + " emeralds.", net.minecraft.ChatFormatting.RED);
-                        Gui.click(pl, false);
-                        return;
-                    }
-                    Weapons.give(pl, side);
-                    Gui.click(pl, true);
-                });
-            }
-            if (!spareBenches(GameState.get(p.server)).isEmpty())
-                page.set(20, Gui.icon(Items.CRAFTING_TABLE, "Spare Workbenches", "Lost one, or want one more?",
-                        "Buy another of any the block has given this run."), Menus::spares);
-            page.set(16, Gui.icon(Items.BOOK, "Stats", "Best run: " + pr.bestNight + " nights", "Kills: " + pr.totalKills, "Runs finished: " + pr.runs), null);
-            if (canManage(p)) {
-                page.set(22, Gui.icon(Items.GOLDEN_APPLE, "Player Assist", "Quietly give a player a helping hand.", "Only the host and operators see this."), Menus::assistList);
-                page.set(24, Gui.icon(Items.ZOMBIE_HEAD, "Monster Roster", "Choose which monsters come at night,", "including monsters from other mods.", "Only the host and operators see this."), pl -> roster(pl, 0));
-            }
-        });
-    }
-
-    // ---------------------------------------------------------------- permanent upgrades
-
-    public static void meta(ServerPlayer player) {
-        Gui.open(player, "Permanent Upgrades", 4, (page, p) -> {
-            Profile pr = Profiles.get(p);
-            page.set(4, Gui.icon(Items.NETHER_STAR, pr.shards + " stars"), null);
-            int slot = 10;
-            for (Map.Entry<String, UpgradeDef> e : NbConfig.settings.metaUpgrades.entrySet()) {
-                String id = e.getKey();
-                UpgradeDef def = e.getValue();
-                if (def == null) continue;
-                int lvl = pr.level(id);
-                boolean max = lvl >= def.maxLevel;
-                int cost = def.cost(lvl);
-                ItemStack icon = Gui.icon(def.icon, def.name + "  " + lvl + "/" + def.maxLevel, def.desc,
-                        max ? "Fully upgraded" : "Next level: " + cost + " stars",
-                        max ? null : (pr.shards >= cost ? "Click to buy" : "Not enough stars"));
-                icon.setCount(Math.max(1, Math.min(64, lvl)));
-                if (Machines.relicStands(GameState.get(p.server))) {
-                    // Bought at the star stands on Star Isle; the menu only shows where you are.
-                    Gui.decorate(icon, def.name + "  " + lvl + "/" + def.maxLevel, def.desc, max ? "Fully upgraded" : "Next level: " + cost + " stars",
-                            "Buy it at its star stand on Star Isle.");
-                    page.set(slot, icon, null);
-                } else page.set(slot, icon, pl -> Gui.click(pl, buyMeta(pl, id)));
-                slot++;
-                if (slot % 9 == 8) slot += 2;
-            }
-            page.set(31, Gui.icon(Items.ARROW, "Back"), Menus::main);
-        });
-    }
-
     /** Buys the next level of a permanent upgrade for shards (the star stands, or /nb menu). */
     static boolean buyMeta(ServerPlayer pl, String id) {
         UpgradeDef def = NbConfig.settings.metaUpgrades.get(id);
@@ -125,42 +52,6 @@ public final class Menus {
         Game.applyAttributes(pl, gs);
         gs.setDirty();
         return true;
-    }
-
-    // ---------------------------------------------------------------- starting weapon
-
-    public static void loadout(ServerPlayer player) {
-        Gui.open(player, "Starting Weapon", 4, (page, p) -> {
-            Profile pr = Profiles.get(p);
-            page.set(4, Gui.icon(Items.NETHER_STAR, pr.shards + " stars"), null);
-            int slot = 9;
-            for (WeaponDef def : NbConfig.weapons) {
-                if (def.shardCost <= 0 || slot >= 27) continue;
-                ItemStack base = Weapons.create(def);
-                if (base.isEmpty()) continue;
-                boolean owned = pr.unlockedWeapons.contains(def.id);
-                boolean selected = owned && def.id.equals(pr.loadout);
-                ItemStack icon = Gui.decorate(base, def.name,
-                        selected ? "Your starting weapon" : owned ? "Unlocked - click to start with this" : "Unlock: " + def.shardCost + " stars",
-                        selected ? "Click to go back to the default" : null);
-                page.set(slot++, icon, pl -> {
-                    Profile q = Profiles.get(pl);
-                    if (q.unlockedWeapons.contains(def.id)) {
-                        q.loadout = def.id.equals(q.loadout) ? "" : def.id;
-                    } else if (q.shards >= def.shardCost) {
-                        q.shards -= def.shardCost;
-                        q.unlockedWeapons.add(def.id);
-                        q.loadout = def.id;
-                    } else {
-                        Gui.click(pl, false);
-                        return;
-                    }
-                    Profiles.save(pl.getUUID());
-                    Gui.click(pl, true);
-                });
-            }
-            page.set(31, Gui.icon(Items.ARROW, "Back"), Menus::main);
-        });
     }
 
     // ---------------------------------------------------------------- arsenal bench (emeralds)
@@ -283,29 +174,6 @@ public final class Menus {
         return st;
     }
 
-    /** Spare workbenches (0.45.1): any the block has given this run, so one lost - or a big crowd - is no end of it. */
-    public static void spares(ServerPlayer player) {
-        Gui.open(player, "Spare Workbenches", 3, (page, p) -> {
-            GameState gs = GameState.get(p.server);
-            page.set(4, Gui.icon(Items.EMERALD, Game.emeralds(p) + " emeralds", "Another of any workbench the block has given this run."), null);
-            int slot = 10;
-            for (ItemStack bench : spareBenches(gs)) {
-                if (slot > 16) break;
-                int cost = NbConfig.settings.stationSpareCost;
-                page.set(slot++, Gui.decorate(bench.copy(), "Spare " + bench.getHoverName().getString(),
-                        "Another one, in case yours is lost or you want one more.", "Cost: " + cost + " emeralds"), pl -> {
-                    if (!Game.pay(pl, cost)) {
-                        Gui.click(pl, false);
-                        return;
-                    }
-                    net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(pl, bench.copy());
-                    Gui.click(pl, true);
-                });
-            }
-            page.set(22, Gui.icon(Items.ARROW, "Back"), Menus::main);
-        });
-    }
-
     /** The workbenches the block's milestone chests have given so far this run. */
     static java.util.List<ItemStack> spareBenches(GameState gs) {
         java.util.List<ItemStack> out = new java.util.ArrayList<>();
@@ -413,7 +281,7 @@ public final class Menus {
                 roster(pl, pg);
             });
             if (pg > 0) page.set(45, Gui.icon(Items.ARROW, "Previous page"), pl -> roster(pl, pg - 1));
-            page.set(49, Gui.icon(Items.BOOK, "Page " + (pg + 1) + " of " + pages, "First: the monsters in your list.", "After them: monsters you could add,", "other mods first.", "Click to go back."), Menus::main);
+            page.set(49, Gui.icon(Items.BOOK, "Page " + (pg + 1) + " of " + pages, "First: the monsters in your list.", "After them: monsters you could add,", "other mods first."), null);
             if (pg < pages - 1) page.set(53, Gui.icon(Items.ARROW, "Next page"), pl -> roster(pl, pg + 1));
         });
     }
@@ -697,7 +565,6 @@ public final class Menus {
                 UUID id = other.getUUID();
                 page.set(slot++, head, pl -> assistSlider(pl, id));
             }
-            page.set(22, Gui.icon(Items.ARROW, "Back"), Menus::main);
         });
     }
 

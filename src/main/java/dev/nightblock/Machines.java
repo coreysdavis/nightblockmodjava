@@ -144,11 +144,13 @@ final class Machines {
         @Override
         public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity by, ItemStack stack) {
             level.setBlock(pos.above(), ModContent.MACHINE_TOP.get().defaultBlockState(), 3);
+            if (level instanceof ServerLevel sl) stands(sl, pos, this);
         }
 
         @Override
         @SuppressWarnings("deprecation")
         public void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moved) {
+            if (!now.is(state.getBlock()) && level instanceof ServerLevel sl && GameState.get(sl).machines.remove(pos) != null) GameState.get(sl).setDirty();
             if (!now.is(state.getBlock()) && level.getBlockState(pos.above()).is(ModContent.MACHINE_TOP.get())) {
                 level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), 3);
             }
@@ -371,6 +373,7 @@ final class Machines {
             }
             return perk.name + ": " + perk.desc + ", " + perk.cost + " emeralds" + have;
         }
+        if (st.getBlock() instanceof AmmoCache.CacheBlock) return AmmoCache.hint(gs, p, st);
         if (st.getBlock() instanceof BoxBlock) return boxHint(p);
         if (st.getBlock() instanceof Gates.Barricade) return Gates.hint(level, gs, pos, have);
         if (st.getBlock() instanceof GunBoards.BoardBlock) return GunBoards.hint(gs, p, pos) + have;
@@ -480,18 +483,41 @@ final class Machines {
         return Math.abs(across) <= 1;
     }
 
+    private static void stands(ServerLevel level, BlockPos at, Block b) {
+        GameState gs = GameState.get(level);
+        gs.machines.put(at.immutable(), String.valueOf(ForgeRegistries.BLOCKS.getKey(b)));
+        gs.setDirty();
+    }
+
     static void put(ServerLevel level, BlockPos at, Block b, Direction face) {
         BlockState st = b.defaultBlockState();
         if (st.hasProperty(HorizontalDirectionalBlock.FACING)) st = st.setValue(HorizontalDirectionalBlock.FACING, face);
         level.setBlock(at, st, 3);
-        if (b instanceof MachineBlock) level.setBlock(at.above(), ModContent.MACHINE_TOP.get().defaultBlockState(), 3);
+        if (b instanceof MachineBlock) {
+            level.setBlock(at.above(), ModContent.MACHINE_TOP.get().defaultBlockState(), 3);
+            stands(level, at, b);
+        }
         level.sendParticles(ParticleTypes.CLOUD, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 12, 0.4, 0.6, 0.4, 0.02);
     }
 
-    private static Direction facingTowards(BlockPos from, BlockPos to) {
+    static Direction facingTowards(BlockPos from, BlockPos to) {
         int dx = to.getX() - from.getX(), dz = to.getZ() - from.getZ();
         if (Math.abs(dx) >= Math.abs(dz)) return dx >= 0 ? Direction.EAST : Direction.WEST;
         return dz >= 0 ? Direction.SOUTH : Direction.NORTH;
+    }
+
+    /** What a machine is for, in a line, for the map. */
+    static String about(String id) {
+        return switch (id) {
+            case "amplifier" -> "Makes the gun in your hand stronger, level by level.";
+            case "gunsmith" -> "Attachments for your guns.";
+            case "wonder_engine" -> "Turns the gun in your hand into a wonder weapon.";
+            case "hen_house" -> "Disco Hens: throw one and the monsters go to look. A tenth dearer every time you buy.";
+            case "upgrade_stockpile" -> GunMods.desc(GunMods.STOCKPILE);
+            case "upgrade_ember" -> GunMods.desc(GunMods.EMBER);
+            case "upgrade_tempest" -> GunMods.desc(GunMods.TEMPEST);
+            default -> "";
+        };
     }
 
     /** Old islands from before 0.10.0 get their machines the first morning after the update. */
@@ -530,25 +556,30 @@ final class Machines {
     }
 
     /** where: the island's name (unused for home). */
-    private record Place(BlockPos pos, String where, boolean home) {}
+    record Place(BlockPos pos, String where, boolean home) {}
 
     /** Every spot the box could stand: one on each arrived island, and one on the home island if anything is built. */
     private static List<Place> places(ServerLevel level, GameState gs) {
+        return places(level, gs, gs.box, BOX_SLOT);
+    }
+
+    /** now: where the thing stands at present (null: nowhere); slot: its spot, from an island's middle. */
+    static List<Place> places(ServerLevel level, GameState gs, BlockPos now, int[] slot) {
         List<Place> l = new ArrayList<>();
         if (gs.isVoid) {
             for (GameState.Island isl : gs.islands) {
                 if (isl.nest == 1 || isl.nest == 2) continue; // not onto a nest that has not been cleared
-                BlockPos at = isl.center.offset(BOX_SLOT[0], 1, BOX_SLOT[1]);
-                if ((gs.box != null && gs.box.equals(at)) || free(level, at, 1)) l.add(new Place(at, isl.name, false));
+                BlockPos at = isl.center.offset(slot[0], 1, slot[1]);
+                if ((now != null && now.equals(at)) || free(level, at, 1)) l.add(new Place(at, isl.name, false));
             }
         }
-        BlockPos home = homeSpot(level, gs);
+        BlockPos home = homeSpot(level, gs, now);
         if (home != null) l.add(new Place(home, "", true));
         return l;
     }
 
-    private static BlockPos homeSpot(ServerLevel level, GameState gs) {
-        if (gs.box != null && gs.box.distSqr(gs.origin) <= 64) return gs.box;
+    private static BlockPos homeSpot(ServerLevel level, GameState gs, BlockPos now) {
+        if (now != null && now.distSqr(gs.origin) <= 64) return now;
         // Somewhere built beside the block, not right next to it (that is where everyone mines).
         BlockPos o = gs.origin;
         List<BlockPos> spots = new ArrayList<>();
@@ -805,5 +836,7 @@ final class Machines {
         gs.box = null;
         gs.boxUsed = false;
         gs.boxCloseAt = 0;
+        AmmoCache.clear(level, gs);
+        gs.machines.clear();
     }
 }

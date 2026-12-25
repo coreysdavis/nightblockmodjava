@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.106.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.107.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.106.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.107.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.106.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.107.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.106.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.107.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -467,6 +467,14 @@ and noise, like the rest of Nightblock's). Prices and what each makes: `wonderCo
 (each wonder's `boards` or `guns`, `effect` and its numbers: `damage`, `radius`, `fraction`, `jumps`, `seconds`). The parts drawn
 over these six are made by `tools/make_wonder_parts.py`.
 
+### The Relic Shrine (its own screen since 0.107.0)
+
+![The Relic Shrine](docs/relic_bench.png)
+
+The Relic Shrine, and `/nb menu` anywhere, is the same kind of screen as the Arsenal Bench: **Upgrades** (how far each is; sold at
+Star Isle's stands, or here while there are none), **First gun** (unlock one with stars, and choose what you start with),
+**Spares** (another of any workbench the block has given this run, and a pistol for whoever has no gun left) and your **Record**.
+
 ### Star Isle (permanent upgrades)
 
 ![Star Isle and its star stands](docs/star_isle.png)
@@ -514,6 +522,15 @@ Choices (in `settings.json` and `islands.json`):
 - Which machines exist and how many each island gets: `machines` in `islands.json` (block ids such as
   `nightblock:perk_vigor`). With `shuffleIslands: false` each island brings exactly the ones its entry lists.
 - `mysteryBox: false` turns the box off.
+
+### The Ammo Cache (0.107.0)
+
+![The Ammo Cache, open at night](docs/ammo_cache.png)
+
+An army crate that wanders like the Mystery Box. At **every nightfall** it turns up on another island and its lid opens: until
+dawn each player can fill **every gun they carry**, once a night, for nothing. By day it is shut. A card says where it is, and it
+is on the map. It comes from the second night on (`ammoCacheAfterNight`); `ammoCache: false` turns it off. If your guns are full
+already, it does not use up your turn.
 
 ### Grenades (0.99.0)
 
@@ -705,10 +722,17 @@ anything: every piece is on it from the moment it drifts in. North is at the top
   if you are standing on it.
 - **An iron door** is a locked gate, with the zone behind it.
 - You are the blue marker: the one long, white-tipped point is the way you face, and a beam of light spreads out ahead of it (0.105.0). The others are their faces, wherever they are, with a red edge when down.
+- **Click a place** (0.107.0) and a panel opens at the right with everything it has: guns, machines, the shop's goods, with
+  prices. What you pick turns on a stand in 3D; drag it to turn it yourself. The **X** closes the panel, until the next click.
+- **Click a picture in the legend** and the map glides to the nearest of that sort; click it again for the next one along.
+- **The box over the legend finds weapons** by name (and machines and goods): click one, or press Enter for the first. It finds
+  what stands on an island now, not what may still come.
 - Drag to move it, the wheel zooms, "Find me" goes back to you. When the run has more than one storey, the arrows (or
   Page Up and Page Down) change which one is bright.
 
 - **News** (0.93.0) lists everything the cards have said since you joined, newest first and in full. The wheel scrolls it.
+
+![The map with a place's panel open](docs/map_panel.png)
 
 A run from before the grid has no map; its cards give directions instead. In a run begun before 0.92.0 everything already there counts
 as visited, and the machines of its islands are not listed.
@@ -1540,7 +1564,7 @@ push the ordinary zombies out or turn every spawn into a special.
 why. `/nb mobs import [mod]` adds them by hand if you turned the automatic part off (`"autoAddModMonsters": false`).
 A monster you remove from the roster is not added again.
 
-Everything can still be changed per monster in **`/nb menu` > Monster Roster** (host and operators only; `/nb mobs` opens it):
+Everything can still be changed per monster in the Monster Roster: **`/nb mobs`** (host and operators only):
 
 ![The roster menu](docs/roster.png)
 
@@ -1586,7 +1610,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 
 | Command | Who | What |
 |---|---|---|
-| `/nb` or `/nb menu` | all | upgrades, starting weapon, stats, ready-up |
+| `/nb` or `/nb menu` | all | the Relic Shrine's screen: upgrades, first gun, spares, record |
 | `/nb ready` | all | vote to skip to nightfall |
 | `/nb hints` | all | show yourself the hints again from the start |
 | `/nb stats` | all | run and lifetime numbers |
@@ -1851,7 +1875,7 @@ their foot too. (The Nightblock PSX shader darkens the haze over it to match the
   the phase it was on.
 - **Workbenches it cannot stomach** (0.46.0): an Arsenal Bench, Relic Shrine, Perk Shrine or Mystery Crate on the
   ground it eats is spat back out onto Star Isle.
-- **Spare workbenches** (0.46.0): `/nb menu` has **Spare Workbenches** once the block has given one this run - another
+- **Spare workbenches** (0.46.0): `/nb menu` has a **Spares** page once the block has given one this run - another
   Arsenal Bench, Relic Shrine and so on for 25 emeralds (`stationSpareCost`). A bench lost to the Coil, the void or a
   night's swallowing is never the end of a run, and a big group can have one each.
 

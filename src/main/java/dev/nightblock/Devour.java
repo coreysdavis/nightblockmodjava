@@ -841,6 +841,8 @@ final class Devour extends SavedData {
             Areas.removeRun(level.getServer(), isl.name + " shop");
         }
         gs.boards.keySet().removeIf(p -> inside(d.boxes, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5));
+        gs.machines.keySet().removeIf(p -> inside(d.boxes, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5));
+        if (gs.cache != null && inside(d.boxes, gs.cache.getX() + 0.5, gs.cache.getY() + 0.5, gs.cache.getZ() + 0.5)) gs.cache = null;
         if (gs.box != null && inside(d.boxes, gs.box.getX() + 0.5, gs.box.getY() + 0.5, gs.box.getZ() + 0.5)) gs.box = null;
         eatSources(level, gs, d);
         d.drift.removeIf(x -> inside(d.boxes, BlockPos.of(x).getX() + 0.5, BlockPos.of(x).getY() + 0.5, BlockPos.of(x).getZ() + 0.5));

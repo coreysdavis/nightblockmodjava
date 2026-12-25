@@ -111,6 +111,11 @@ public final class ModContent {
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noLootTable().noOcclusion()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
                     .lightLevel(s -> s.getValue(Machines.BoxBlock.OPEN) ? 12 : 4)));
+    /** Free ammo, at night only, on another island every night (0.107.0, AmmoCache). */
+    public static final RegistryObject<Block> AMMO_CACHE = BLOCKS.register("ammo_cache", () -> new AmmoCache.CacheBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).noLootTable().noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                    .lightLevel(s -> s.getValue(Machines.BoxBlock.OPEN) ? 13 : 0)));
     /** Gun boards, in GunBoards.KINDS order: pistol, smg, shotgun, rifle, sniper, heavy, launcher. */
     public static final java.util.List<RegistryObject<Block>> BOARDS = new java.util.ArrayList<>();
     public static final RegistryObject<Block> GUN_BOARD_POST = BLOCKS.register("gun_board_post", () -> new GunBoards.PostBlock(
@@ -127,6 +132,7 @@ public final class ModContent {
     }
     static {
         ITEMS.register("mystery_box", () -> new BlockItem(MYSTERY_BOX.get(), new Item.Properties()));
+        ITEMS.register("ammo_cache", () -> new BlockItem(AMMO_CACHE.get(), new Item.Properties()));
     }
 
     private static BlockBehaviour.Properties machineProps(MapColor color, int light) {
@@ -190,7 +196,7 @@ public final class ModContent {
             e.accept(NIGHT_KNIFE);
             e.accept(COLDFIRE_TORCH_ITEM);
             for (RegistryObject<Block> b : java.util.List.of(PERK_VIGOR, PERK_IRONSKIN, PERK_DEADEYE, PERK_SWIFT, PERK_SCAVENGER,
-                    PERK_SECOND_WIND, AMPLIFIER, HEN_HOUSE, MYSTERY_BOX)) e.accept(b.get());
+                    PERK_SECOND_WIND, AMPLIFIER, HEN_HOUSE, MYSTERY_BOX, AMMO_CACHE)) e.accept(b.get());
             for (RegistryObject<Block> b : BOARDS) e.accept(b.get());
             for (RegistryObject<Block> b : Props.ALL.values()) e.accept(b.get());
             for (RegistryObject<Block> b : BLOCKS.getEntries()) {
@@ -224,7 +230,7 @@ public final class ModContent {
                     case MYSTERY_CRATE -> Menus.mysteryCrate(sp, pos);
                     case ARSENAL_BENCH -> Menus.arsenal(sp);
                     case PERK_SHRINE -> Menus.perks(sp);
-                    case RELIC_SHRINE -> Menus.main(sp);
+                    case RELIC_SHRINE -> Relics.open(sp);
                     case MARKET_STALL -> Islands.openStall(sp, pos);
                 }
             }

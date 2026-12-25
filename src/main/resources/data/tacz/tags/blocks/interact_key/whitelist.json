@@ -35,6 +35,7 @@
     "nightblock:gunsmith",
     "nightblock:night_barricade",
     "nightblock:hen_house",
-    "nightblock:zone_gate"
+    "nightblock:zone_gate",
+    "nightblock:ammo_cache"
   ]
 }
