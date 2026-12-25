@@ -751,7 +751,7 @@ final class Devour extends SavedData {
             BlockState st = level.getBlockState(p);
             if (st.isAir() || !all && !d.shape.mouthful(x, y, z)) continue;
             // Workbenches it cannot stomach: they come back out (0.45.1).
-            if (st.getBlock() instanceof ModContent.StationBlock && st.getBlock() != ModContent.MARKET_STALL.get()) {
+            if (st.getBlock() instanceof ModContent.StationBlock && st.getBlock() != ModContent.MARKET_STALL.get() || st.is(ModContent.HALLOW_LAMP.get())) {
                 d.spat.add(new net.minecraft.world.item.ItemStack(st.getBlock()));
                 d.setDirty();
             }
@@ -840,6 +840,7 @@ final class Devour extends SavedData {
         }
         gs.boards.keySet().removeIf(p -> inside(d.boxes, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5));
         gs.machines.keySet().removeIf(p -> inside(d.boxes, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5));
+        gs.lamps.removeIf(p -> inside(d.boxes, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5));
         if (gs.cache != null && inside(d.boxes, gs.cache.getX() + 0.5, gs.cache.getY() + 0.5, gs.cache.getZ() + 0.5)) gs.cache = null;
         if (gs.box != null && inside(d.boxes, gs.box.getX() + 0.5, gs.box.getY() + 0.5, gs.box.getZ() + 0.5)) gs.box = null;
         eatSources(level, gs, d);
@@ -855,8 +856,8 @@ final class Devour extends SavedData {
                 it.setUnlimitedLifetime();
                 level.addFreshEntity(it);
             }
-            Notices.all(level, Notices.card(d.spat.get(0).getItem(), ChatFormatting.GOLD, "The Coil spat something out", (d.spat.size() == 1 ? d.spat.get(0).getHoverName().getString() : d.spat.size() + " workbenches") + (starIsle(gs) ? ", onto Star Isle." : ", at " + to.getX() + ", " + to.getY() + ", " + to.getZ() + "."),
-                    "It could not stomach " + (d.spat.size() == 1 ? d.spat.get(0).getHoverName().getString() : d.spat.size() + " workbenches")
+            Notices.all(level, Notices.card(d.spat.get(0).getItem(), ChatFormatting.GOLD, "The Coil spat something out", (d.spat.size() == 1 ? d.spat.get(0).getHoverName().getString() : d.spat.size() + " things") + (starIsle(gs) ? ", onto Star Isle." : ", at " + to.getX() + ", " + to.getY() + ", " + to.getZ() + "."),
+                    "It could not stomach " + (d.spat.size() == 1 ? d.spat.get(0).getHoverName().getString() : d.spat.size() + " things")
                     + ": it spat " + (d.spat.size() == 1 ? "it" : "them") + " out at " + to.getX() + ", " + to.getY() + ", " + to.getZ() + "."));
             d.spat.clear();
         }

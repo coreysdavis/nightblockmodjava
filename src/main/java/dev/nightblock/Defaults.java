@@ -1576,7 +1576,7 @@ final class Defaults {
             "deagle", 15, "mp5", 25, "m870", 25, "ak47", 60, "aa12", 80, "m249", 120, "minigun", 200);
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
-    static final int MOBS_VERSION = 7;
+    static final int MOBS_VERSION = 8;
 
     /**
      * Speeds that changed with the movement rules (0.35.0, docs/movement.md): name, the old speedMult, the new one. An
@@ -1590,16 +1590,16 @@ final class Defaults {
 
     static List<MobEntry> mobs() {
         List<MobEntry> l = new ArrayList<>();
-        l.add(mob("minecraft:zombie", "", 60, 1, 1.0, 1.0, 1.0, 1, false, false));
+        l.add(fades(mob("minecraft:zombie", "", 60, 1, 1.0, 1.0, 1.0, 1, false, false), 6, 16, 0.08));
         MobEntry leaper = mob("nightblock:leaper", "Leaper", 10, 2, 1.0, 1.0, 1.0, 1, false, false);
         leaper.ability = "pounce";
-        l.add(leaper);
-        l.add(mob("minecraft:husk", "Rotter", 15, 3, 1.3, 1.0, 1.0, 1, false, false));
-        l.add(mob("minecraft:skeleton", "Marksman", 8, 4, 1.0, 0.8, 1.0, 2, true, false));
+        l.add(fades(leaper, 9, 19, 0.3));
+        l.add(fades(mob("minecraft:husk", "Rotter", 15, 3, 1.3, 1.0, 1.0, 1, false, false), 8, 18, 0.2));
+        l.add(fades(mob("minecraft:skeleton", "Marksman", 8, 4, 1.0, 0.8, 1.0, 2, true, false), 9, 17, 0.3));
         MobEntry runner = mob("minecraft:zombie", "Runner", 8, 4, 0.6, 0.8, 1.0, 2, true, false);
         runner.baby = true;
-        l.add(runner);
-        l.add(mob("minecraft:creeper", "Bloater", 5, 5, 1.0, 1.0, 1.0, 2, true, false));
+        l.add(fades(runner, 8, 16, 0.3));
+        l.add(fades(mob("minecraft:creeper", "Bloater", 5, 5, 1.0, 1.0, 1.0, 2, true, false), 9, 17, 0.4));
         MobEntry brute = mob("nightblock:brute", "Brute", 6, 6, 2.5, 1.6, 0.85, 4, true, false);
         brute.ability = "armored";
         l.add(brute);
@@ -1611,7 +1611,7 @@ final class Defaults {
         l.add(bomber);
         MobEntry rotgut = mob("nightblock:rotgut", "Rotgut", 5, 4, 1.3, 1.0, 0.9, 2, true, false);
         rotgut.ability = "bile";
-        l.add(rotgut);
+        l.add(fades(rotgut, 12, 22, 0.5));
         MobEntry wailer = mob("nightblock:wailer", "Wailer", 4, 5, 1.2, 0.8, 0.9, 3, true, false);
         wailer.ability = "wailer";
         l.add(wailer);
@@ -1623,6 +1623,20 @@ final class Defaults {
         MobEntry wright = mob("nightblock:coffinwright", "Coffinwright", 4, 6, 1.0, 1.0, 1.0, 3, true, false);
         wright.ability = "bridge";
         l.add(wright);
+        // 0.118.0: more that shoots, and something new to meet well into the run.
+        l.add(fades(mob("nightblock:rattler", "Rattler", 14, 3, 0.7, 1.0, 1.0, 1, false, false), 9, 19, 0.35));
+        MobEntry spitter = mob("nightblock:spitter", "Spitter", 7, 5, 1.1, 0.8, 0.85, 3, true, false);
+        spitter.ability = "spit";
+        l.add(spitter);
+        l.add(fades(mob("nightblock:hollow", "Hollow", 26, 7, 1.7, 1.1, 1.0, 1, false, false), 16, 26, 0.3));
+        l.add(mob("nightblock:gravebow", "Gravebow", 6, 8, 1.4, 1.0, 1.0, 3, true, false));
+        MobEntry brood = mob("nightblock:broodmother", "Broodmother", 4, 9, 3.0, 1.2, 0.85, 5, true, false);
+        brood.ability = "brood";
+        l.add(brood);
+        MobEntry jaw = mob("nightblock:lanternjaw", "Lanternjaw", 5, 12, 1.8, 1.0, 0.85, 5, true, false);
+        jaw.ability = "beam";
+        l.add(jaw);
+        l.add(mob("nightblock:grave_knight", "Grave Knight", 24, 13, 2.6, 1.4, 0.95, 2, false, false));
         MobEntry hound = mob("nightblock:night_hound", "Night Hound", 10, 1, 1.5, 0.75, 1.25, 1, false, false);
         hound.pack = true;
         l.add(hound);
@@ -1652,6 +1666,13 @@ final class Defaults {
                 "{ArmorItems:[{id:\"minecraft:iron_boots\",Count:1b},{id:\"minecraft:iron_leggings\",Count:1b},{id:\"minecraft:iron_chestplate\",Count:1b},{id:\"minecraft:iron_helmet\",Count:1b}]}"));
         l.add(zoned(mob("minecraft:pillager", "Riveter", 5, 4, 1.0, 0.8, 1.0, 3, true, false), "the Foundry", ""));
         return l;
+    }
+
+    private static MobEntry fades(MobEntry m, int from, int to, double floor) {
+        m.fadeFrom = from;
+        m.fadeTo = to;
+        m.fadeFloor = floor;
+        return m;
     }
 
     private static MobEntry zoned(MobEntry m, String zone, String nbt) {

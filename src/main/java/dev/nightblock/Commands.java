@@ -355,6 +355,16 @@ final class Commands {
     /** Test helpers. Registered only when the JVM runs with -Dnightblock.debug=true. */
     private static void registerDebug(CommandDispatcher<CommandSourceStack> d) {
         d.register(literal("nb").then(literal("debug").requires(s -> s.hasPermission(4))
+                .then(literal("spots").then(argument("at", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos()).executes(c -> {
+                    String line = Game.spots(c.getSource().getLevel(), c.getSource().getPlayerOrException(), net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(c, "at"));
+                    c.getSource().sendSuccess(() -> Component.literal(line), false);
+                    return 1;
+                })))
+                .then(literal("mix").then(argument("night", IntegerArgumentType.integer(1, 200)).executes(c -> {
+                    String line = Game.mix(IntegerArgumentType.getInteger(c, "night"));
+                    c.getSource().sendSuccess(() -> Component.literal(line), false);
+                    return 1;
+                })))
                 .then(literal("sim").then(argument("nights", IntegerArgumentType.integer(1, 60))
                         .then(argument("blocksPerDay", IntegerArgumentType.integer(0, 2000))
                         .then(argument("dpsBase", IntegerArgumentType.integer(1, 1000))
@@ -521,7 +531,7 @@ final class Commands {
                     StringBuilder sb = new StringBuilder("run=" + gs.run + " origin=" + gs.origin.toShortString() + " nights=" + gs.round
                             + " active=" + gs.roundActive + " toSpawn=" + gs.toSpawn + " boss=" + gs.bossToSpawn + " alive=" + Game.waveMobs(level).size()
                             + " placed=" + gs.placed + " dayTime=" + (level.getDayTime() % 24000L) + " block=" + level.getBlockState(gs.origin).getBlock()
-                            + " | " + Claw.debug() + " roadSpawns=" + Game.roadSpawns + " ambushSpawns=" + Game.ambushSpawns + " openSpawns=" + Game.openSpawns + " noRoom=" + Game.noRoomSpawns + " wrightSubs=" + Game.wrightSubstitutes
+                            + " | " + Claw.debug() + " roadSpawns=" + Game.roadSpawns + " ambushSpawns=" + Game.ambushSpawns + " openSpawns=" + Game.openSpawns + " noRoom=" + Game.noRoomSpawns + " wrightSubs=" + Game.wrightSubstitutes + " lamps=" + gs.lamps.size() + " lampBreaches=" + Game.lampBreaches + " met=" + gs.met
                             + " placedBlocks=" + gs.placedBlocks.size() + " barricades=" + gs.barricades.size() + " boards=" + gs.barricades.keySet().stream().mapToInt(p -> {
                                 var st = level.getBlockState(p);
                                 return st.is(ModContent.BARRICADE.get()) ? st.getValue(Gates.BOARDS) : 0;

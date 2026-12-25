@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.117.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.118.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.117.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.118.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.117.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.118.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.117.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.118.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1102,6 +1102,37 @@ Set `assistDynamic` to `false` in `settings.json` for a fixed level.
 | 3+ | never goes hungry |
 | 5+ | gets back up once per night for free (twice at 8) |
 
+## Every night a little worse (0.118.0)
+
+![The new monsters](docs/monsters-0118.png)
+
+The horde changes over a run the way the waves of a tower defence game do:
+
+- **Every kind grows.** Each night adds 10% health, 3% damage and now 1% speed (15% at most, and never so fast that a
+  sprint does not get away). `healthPerRound`, `damagePerRound`, `speedPerRound`, `speedRoundMax`.
+- **Weak kinds thin out.** Plain zombies start to give way on night 6 and are about one monster in twenty by night 16;
+  Hollows, then Grave Knights, take their place. In `mobs.json` a kind keeps its whole `weight` until night `fadeFrom`,
+  then slides to `fadeFloor` of it by night `fadeTo` (0 = never fades). An older `mobs.json` gets the new monsters and the
+  fades once, and keeps everything you changed.
+- **A new kind is an event.** At nightfall a card names what is **new tonight**, and one of each is sure to come that night
+  (three new kinds a night at most, `newKindsPerNight`). `newKindsCard: false` keeps it a surprise.
+
+Counted from the rosters, the average monster is about 15% tougher than before by night 12, 40% by night 14 and 50% from night 16 on, before the
+nightly growth, and pays up to about a quarter more.
+
+## The Hallow Lamp (0.118.0)
+
+Every boss drops one, with a glow round it. Set it down and **no monster appears within 8 blocks** (`lampRadius`): not on the ground, not at a
+road's end, not out of the air. Right-click it to see the ring. `bossLamps` is how many a boss drops (0 = none).
+
+- **It cannot be blown up**, not even by a Bomber, and nothing claws it.
+- To move it, break it by hand and pick it up.
+- Monsters can still **walk** in, and a Broodmother shot inside the ring still bursts there. It keeps a place from being
+  where they start, not from being where they go.
+- If the Coil eats the island it stands on, the Coil spits it back out by the home block. A boss shot down over the void drops it at the nearest
+  player instead.
+- Lamps last until the run ends.
+
 ## Special monsters
 
 ![The special monsters](docs/specials.png)
@@ -1119,6 +1150,13 @@ The first time one turns up in a run, the game says what to do about it.
 | **Brute** (big, rusty plates) | 6 | its armour takes 70% off every hit until it has soaked up enough, then breaks off | keep shooting |
 | **Gravecaller** (skull in a purple robe) | 7 | keeps raising "Risen" zombies, up to 4 at a time | kill it and its Risen drop with it |
 | **Night Hound** (black, ember stripes) | pack nights | fast, in numbers | back to the wall, or tame one with a Night Bone (see Defences) |
+| **Rattler** (bare bones, a rag, a poor bow) | 3 | shoots single arrows, badly; an ordinary monster, not a special | keep moving, or get behind something |
+| **Spitter** (violet, a swollen glowing throat) | 5 | glows, then lobs a glob of goo at where you stand: a puddle that slows and stings for a while | keep moving; walk out of the goo |
+| **Hollow** (a straw hat, empty eyes) | 7 | nothing clever: about twice as tough as a plain zombie, and it takes the plain zombie's place | better guns |
+| **Gravebow** (a tall hooded archer) | 8 | shoots three arrows at once, in a fan | get close or get behind something |
+| **Broodmother** (a great sack on her back) | 9 | slow and tough; six Broodlings burst out when she falls | shoot her from far away and be ready |
+| **Lanternjaw** (robed, a lit lantern for a jaw) | 12 | a thin light follows you, turns bright and stops moving, then burns along that line half a second later | when the light stops, step aside; it cannot see through a wall |
+| **Grave Knight** (iron helm, red tabard) | 13 | the late nights' ordinary monster: tough, hits hard, pays 2 | aim for the head |
 | **Coffinwright** (a hooded ghost, no legs, long reaching hands) | 6 | floats over the void after you and lays pale coffin boards under itself: a walkway the rest of the horde follows across gaps they could never cross | shoot it down before it reaches you, or break its boards (an axe does it fast) |
 
 #### The Coffinwright (0.47.0)

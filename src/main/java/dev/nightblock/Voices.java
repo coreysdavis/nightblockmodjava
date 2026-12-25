@@ -28,7 +28,10 @@ public final class Voices {
     private static final Map<String, Map<String, String>> EXTRA = new HashMap<>();
 
     static {
-        for (String z : List.of("bomber", "rotgut", "wailer", "brute", "gravecaller", "risen", "juggernaut", "reaper_king")) BASE.put(z, "zombie");
+        for (String z : List.of("bomber", "rotgut", "wailer", "brute", "gravecaller", "risen", "juggernaut", "reaper_king",
+                "spitter", "broodmother", "broodling", "lanternjaw", "hollow", "grave_knight")) BASE.put(z, "zombie");
+        BASE.put("rattler", "skeleton");
+        BASE.put("gravebow", "skeleton");
         BASE.put("night_hound", "wolf");
         BASE.put("coffinwright", "vex");
         BASE.put("tamed_night_hound", "wolf");

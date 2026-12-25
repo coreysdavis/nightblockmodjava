@@ -118,6 +118,10 @@ public final class ModContent {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).noLootTable().noOcclusion()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
                     .lightLevel(s -> s.getValue(Machines.BoxBlock.OPEN) ? 13 : 0)));
+    /** What bosses drop (0.118.0, HallowLamp): no monster appears near it. Quick to pick up by hand; no blast breaks it. */
+    public static final RegistryObject<Block> HALLOW_LAMP = BLOCKS.register("hallow_lamp", () -> new HallowLamp.LampBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.8F, 3600000.0F).sound(SoundType.LANTERN).noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).lightLevel(s -> 13)));
     /** Gun boards, in GunBoards.KINDS order: pistol, smg, shotgun, rifle, sniper, heavy, launcher. */
     public static final java.util.List<RegistryObject<Block>> BOARDS = new java.util.ArrayList<>();
     public static final RegistryObject<Block> GUN_BOARD_POST = BLOCKS.register("gun_board_post", () -> new GunBoards.PostBlock(
@@ -134,6 +138,7 @@ public final class ModContent {
     }
     static {
         ITEMS.register("mystery_box", () -> new BlockItem(MYSTERY_BOX.get(), new Item.Properties()));
+        ITEMS.register("hallow_lamp", () -> new HallowLamp.LampItem(HALLOW_LAMP.get(), new Item.Properties()));
         ITEMS.register("ammo_cache", () -> new BlockItem(AMMO_CACHE.get(), new Item.Properties()));
     }
 
@@ -187,6 +192,7 @@ public final class ModContent {
             e.accept(MYSTERY_CRATE);
             e.accept(SURVEYORS_ROD);
             e.accept(MOON_AMULET);
+            e.accept(HALLOW_LAMP);
             e.accept(NIGHT_BONE);
             e.accept(ATTACHMENT_CASE);
             e.accept(ARSENAL_BENCH);

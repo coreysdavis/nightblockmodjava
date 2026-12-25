@@ -936,6 +936,328 @@ def coffinwood():
     OUT = keep
 
 
-for fn in (bomber, rotgut, wailer, brute, gravecaller, risen, hound, hound_tame, leaper, juggernaut, reaper_king, sentry, coffinwright, coldfire, night_knife, coffinwood):
+# ================================================================ 0.118.0
+def spitter():
+    skin, rag = (124, 110, 142), (70, 62, 78)
+    goo, glow = (196, 96, 244), (226, 140, 255)
+    t = humanoid(77, skin, rag, dark(rag, 0.75), sleeve_rows=2)
+    spots = [(x, y, glow) for x, y in face(t, skin, (44, 32, 54), (240, 190, 255), (50, 24, 60), None, eye_row=2, mouth_row=6)]
+    for s in BODY.sides() + LEG.sides():
+        t.speckle(s, dark(skin, 0.7), 7)
+    sac = Box(0, 32, 7, 6, 5)                                  # the swollen throat
+    t.box(sac, (164, 104, 196), 8)
+    f = sac.front()
+    t.stamp(f, ["ddddddd",
+                "g.g.g.g",
+                ".......",
+                ".gg..g.",
+                "..g.gg.",
+                "......."], {"d": (46, 22, 56), "g": goo})
+    spots += [(f[0] + x, f[1] + y, glow) for x, y in ((0, 1), (2, 1), (4, 1), (6, 1), (1, 3), (2, 3), (5, 3), (2, 4), (4, 4), (5, 4))]
+    for s in (sac.left(), sac.right(), sac.bottom()):
+        t.speckle(s, goo, 6)
+        for _ in range(3):
+            spots.append((s[0] + t.rng.randrange(s[2]), s[1] + t.rng.randrange(s[3]), dark(glow, 0.8)))
+    for hump in (Box(24, 32, 8, 8, 4), Box(48, 32, 4, 3, 4)):
+        t.box(hump, (142, 116, 164), 8)
+        for s in (hump.back(), hump.left(), hump.right(), hump.top()):
+            t.speckle(s, goo, 5)
+            for _ in range(2):
+                spots.append((s[0] + t.rng.randrange(s[2]), s[1] + t.rng.randrange(s[3]), glow))
+    t.save("spitter")
+    eyes("spitter", 64, 64, spots)
+
+
+def broodmother():
+    skin, gown = (176, 142, 130), (96, 68, 66)
+    vein, glow = (140, 78, 84), (255, 196, 120)
+    t = humanoid(88, skin, gown, gown, sleeve_rows=5)
+    f = HEAD.front()
+    hair = (44, 34, 36)
+    for s in (HEAD.top(), HEAD.back(), HEAD.left(), HEAD.right()):
+        t.fill(s, hair, 6)
+    t.fill((f[0], f[1], 8, 2), hair, 6)
+    spots = [(x, y, glow) for x, y in face(t, skin, (60, 34, 36), (255, 220, 160), (70, 26, 34), None, eye_row=3, mouth_row=6)]
+    sack = Box(0, 32, 11, 13, 8)
+    t.box(sack, (206, 168, 150), 8)
+    for s in sack.sides() + [sack.top()]:                      # little shapes asleep inside
+        for _ in range(max(2, s[2] * s[3] // 34)):
+            x, y = t.rng.randrange(1, max(2, s[2] - 3)), t.rng.randrange(1, max(2, s[3] - 3))
+            t.fill((s[0] + x, s[1] + y, 3, 3), (150, 96, 92), 6)
+            if s is not sack.right():
+                spots += [(s[0] + x, s[1] + y + 1, glow), (s[0] + x + 2, s[1] + y + 1, glow)]
+            t.dot(s, x, y + 1, (255, 224, 170))
+            t.dot(s, x + 2, y + 1, (255, 224, 170))
+        t.speckle(s, vein, s[2] * s[3] // 14)
+    belly = Box(38, 32, 9, 7, 3)
+    t.box(belly, (196, 156, 140), 8)
+    t.speckle(belly.front(), vein, 6)
+    for u in (0, 14):
+        egg = Box(u, 54, 4, 5, 3)
+        t.box(egg, (226, 196, 172), 6)
+        b = egg.back()
+        t.fill((b[0], b[1] + 1, 4, 2), (150, 96, 92), 4)
+        spots += [(b[0], b[1] + 2, glow), (b[0] + 2, b[1] + 2, glow)]
+        t.dot(b, 0, 2, (255, 224, 170))
+        t.dot(b, 2, 2, (255, 224, 170))
+    t.save("broodmother")
+    eyes("broodmother", 64, 64, spots)
+
+
+def broodling():
+    skin = (204, 164, 148)
+    glow = (255, 214, 130)
+    t = humanoid(99, skin, skin, (170, 128, 118), sleeve_rows=0)
+    f = HEAD.front()
+    spots = []
+    for x in (1, 2, 5, 6):                                     # big round eyes
+        for y in (3, 4):
+            t.dot(f, x, y, (255, 236, 190))
+            spots.append((f[0] + x, f[1] + y, glow))
+    t.dot(f, 2, 4, (60, 30, 30))
+    t.dot(f, 5, 4, (60, 30, 30))
+    for x in (3, 4):
+        t.dot(f, x, 6, (110, 50, 54))
+    for s in HEAD.sides() + BODY.sides():
+        t.speckle(s, (164, 104, 104), 4)
+    t.save("broodling")
+    eyes("broodling", 64, 64, spots)
+
+
+def lanternjaw():
+    robe, trim, brass = (30, 40, 46), (74, 92, 96), (146, 112, 54)
+    flame, glow = (255, 206, 96), (255, 190, 70)
+    t = humanoid(111, (52, 58, 58), robe, dark(robe, 0.8), sleeve_rows=10, bare_feet=False)
+    f = HEAD.front()
+    t.fill(f, (12, 14, 16), 3)
+    spots = [(f[0] + 2, f[1] + 2, (150, 110, 40)), (f[0] + 5, f[1] + 2, (150, 110, 40))]
+    t.dot(f, 2, 2, (190, 150, 70))
+    t.dot(f, 5, 2, (190, 150, 70))
+    hood = Box(0, 32, 8, 8, 8)
+    t.box(hood, robe, 6)
+    t.stamp(hood.front(), ["tttttttt", "t      t", "t      t", "t      t", "t      t", "t      t", "t      t", "t      t"], {"t": trim})
+    body = Box(32, 32, 8, 12, 4)
+    t.box(body, robe, 6)
+    b = body.front()
+    for y in range(12):
+        t.dot(b, 3, y, trim)
+        t.dot(b, 4, y, dark(trim, 0.8))
+    for u in (0, 16):
+        sk = Box(u, 48, 4, 11, 4)
+        t.box(sk, robe, 6)
+        for s in sk.sides():
+            t.fill((s[0], s[1] + 9, s[2], 1), trim, 4)
+            for x in range(s[2]):
+                if t.rng.random() < 0.4:
+                    t.clear(s[0] + x, s[1] + 10)
+    lamp = Box(32, 48, 5, 6, 5)                                # its jaw is an iron lantern, lit
+    t.box(lamp, brass, 8)
+    for s in lamp.sides():
+        for y in range(1, 5):
+            for x in (1, 3):
+                c = flame if y > 1 else (255, 150, 60)
+                t.dot(s, x, y, c)
+                spots.append((s[0] + x, s[1] + y, glow if y > 1 else (230, 110, 30)))
+        for y in range(2, 5):
+            t.dot(s, 2, y, (255, 240, 190))
+            spots.append((s[0] + 2, s[1] + y, (255, 236, 170)))
+    t.box(Box(52, 48, 3, 1, 3), dark(brass, 0.8), 6)
+    t.save("lanternjaw")
+    eyes("lanternjaw", 64, 64, spots)
+
+
+def hollow():
+    skin, coat, straw = (170, 166, 150), (98, 84, 62), (186, 158, 96)
+    glow = (240, 240, 214)
+    t = humanoid(122, skin, coat, (66, 62, 70), sleeve_rows=9)
+    f = HEAD.front()
+    for x0 in (1, 5):                                          # nothing behind the eyes but a far-off light
+        for x in range(x0, x0 + 2):
+            for y in range(3, 5):
+                t.dot(f, x, y, (14, 12, 14))
+    t.fill((f[0] + 2, f[1] + 6, 4, 2), (14, 12, 14), 2)
+    spots = [(f[0] + 2, f[1] + 3, glow), (f[0] + 5, f[1] + 3, glow)]
+    t.dot(f, 2, 3, glow)
+    t.dot(f, 5, 3, glow)
+    b = BODY.front()
+    for y in range(12):
+        t.dot(b, 3, y, dark(coat, 0.6))
+    for y in (2, 5, 8):
+        t.dot(b, 4, y, (196, 180, 140))
+    for s in BODY.sides() + LEG.sides() + ARM.sides():
+        t.speckle(s, (60, 52, 42), 6)
+    t.fill((b[0] + 5, b[1] + 6, 3, 3), (122, 60, 48), 6)       # a patch
+    brim, crown = Box(0, 32, 12, 1, 12), Box(0, 45, 7, 4, 7)
+    t.box(brim, straw, 12)
+    t.box(crown, straw, 12)
+    for s in (brim.top(), brim.bottom()):
+        t.bands(s, dark(straw, 0.8), 3)
+    for x in range(12):
+        if t.rng.random() < 0.3:
+            t.clear(brim.top()[0] + x, brim.top()[1])
+    for s in crown.sides():
+        t.fill((s[0], s[1] + 3, s[2], 1), (110, 44, 40), 4)
+    t.save("hollow")
+    eyes("hollow", 64, 64, spots)
+
+
+def grave_knight():
+    iron, cloth, skin = (92, 100, 110), (118, 38, 48), (134, 146, 128)
+    glow = (120, 214, 255)
+    t = humanoid(133, skin, iron, iron, sleeve_rows=9, bare_feet=False)
+    for s in ARM.sides() + LEG.sides() + BODY.sides():
+        t.bands(s, dark(iron, 0.78), 3)                        # mail
+        t.speckle(s, (112, 74, 50), 5)
+    helm = Box(0, 32, 8, 8, 8)
+    t.box(helm, iron, 8)
+    f = helm.front()
+    t.stamp(f, ["........", "........", "..hhhh..", "vvvvvvvv", "...hh...", "v.vhhv.v", "...hh...", "v.vhhv.v"], {"v": (10, 12, 16), "h": (140, 148, 156)})
+    spots = [(f[0] + 1, f[1] + 3, glow), (f[0] + 2, f[1] + 3, glow), (f[0] + 5, f[1] + 3, glow), (f[0] + 6, f[1] + 3, glow)]
+    for x in (1, 2, 5, 6):
+        t.dot(f, x, 3, (190, 236, 255))
+    for s in (helm.left(), helm.right(), helm.back(), helm.top()):
+        t.speckle(s, (112, 74, 50), 5)
+    tab = Box(32, 32, 8, 12, 4)
+    t.box(tab, cloth, 8)
+    b = tab.front()
+    t.stamp(b, ["........", "...ww...", "...ww...", ".wwwwww.", ".wwwwww.", "...ww...", "...ww...", "...ww...", "...ww...", "........", "........", "........"],
+            {"w": (206, 198, 178)})
+    for s in tab.sides():
+        for x in range(s[2]):
+            for y in range(12 - t.rng.randint(0, 3), 12):
+                t.clear(s[0] + x, s[1] + y)
+    for u in (0, 22):
+        p = Box(u, 48, 5, 4, 6)
+        t.box(p, (110, 118, 128), 8)
+        for s in p.sides():
+            t.fill((s[0], s[1] + 3, s[2], 1), (60, 66, 74), 4)
+    t.box(Box(44, 48, 1, 4, 9), (150, 44, 54), 14)
+    t.save("grave_knight")
+    eyes("grave_knight", 64, 64, spots)
+
+
+SKULL = ["........",
+         "........",
+         "........",
+         ".dd..dd.",
+         ".dd..dd.",
+         "...dd...",
+         "........",
+         ".bdbdbd."]
+
+
+def bones(t, bone):
+    """A skeleton's thin limbs and ribs."""
+    for limb in (Box(40, 16, 2, 12, 2), Box(0, 16, 2, 12, 2)):
+        t.box(limb, bone, 10)
+        for s in limb.sides():
+            t.bands((s[0], s[1], s[2], 12), dark(bone, 0.66), 6, offset=1)
+    t.box(BODY, dark(bone, 0.3), 5)
+    for s in BODY.sides():
+        for y in (1, 3, 5, 7):
+            t.fill((s[0], s[1] + y, s[2], 1), bone, 8)
+    for s in (BODY.front(), BODY.back()):
+        for y in range(12):
+            t.dot(s, 3, y, bone)
+            t.dot(s, 4, y, bone)
+        t.fill((s[0] + 1, s[1] + 10, 6, 2), bone, 8)
+
+
+def rattler():
+    bone, rag, glow = (206, 198, 172), (112, 84, 60), (255, 176, 90)
+    t = Tex(64, 64, 144)
+    t.box(HEAD, bone, 10)
+    bones(t, bone)
+    f = HEAD.front()
+    t.stamp(f, SKULL, {"d": (34, 28, 26), "b": bone})
+    for x, y in ((4, 0), (4, 1), (5, 2), (6, 2), (3, 1)):      # a crack across the brow
+        t.dot(f, x, y, (90, 78, 62))
+    spots = [(f[0] + 2, f[1] + 4, glow), (f[0] + 5, f[1] + 4, glow)]
+    r = Box(32, 32, 8, 12, 4)
+    for s in r.sides():                                        # a rag over one shoulder and round the hips
+        for x in range(s[2]):
+            for y in range(12):
+                if y > 8 + t.rng.randint(-1, 1) or abs(x - y * 0.8) < 1.6:
+                    n = t.rng.randint(-10, 10)
+                    t.put(s[0] + x, s[1] + y, (rag[0] + n, rag[1] + n, rag[2] + n))
+    t.save("rattler")
+    eyes("rattler", 64, 64, spots)
+
+
+def gravebow():
+    bone, cloak, trim = (218, 214, 200), (44, 58, 74), (150, 170, 180)
+    glow = (130, 200, 255)
+    t = Tex(64, 64, 155)
+    t.box(HEAD, bone, 8)
+    bones(t, bone)
+    f = HEAD.front()
+    t.stamp(f, SKULL, {"d": (18, 22, 30), "b": bone})
+    spots = [(f[0] + x, f[1] + 4, glow) for x in (1, 2, 5, 6)]
+    hood = Box(0, 32, 8, 8, 8)
+    t.box(hood, cloak, 7)
+    t.stamp(hood.front(), ["tttttttt", "t......t", "t      t", "t      t", "t      t", "t      t", "t      t", "tt    tt"], {"t": trim})
+    t.box(Box(44, 0, 3, 5, 3), dark(cloak, 0.85), 6)
+    cape = Box(32, 32, 8, 12, 4)
+    t.box(cape, cloak, 7)
+    b = cape.front()
+    t.fill((b[0] + 2, b[1] + 3, 4, 9), dark(bone, 0.3), 4)     # open down the front: ribs
+    for y in (4, 6, 8):
+        t.fill((b[0] + 2, b[1] + y, 4, 1), bone, 6)
+    t.fill((b[0], b[1] + 1, 8, 1), trim, 5)
+    q = Box(0, 48, 4, 10, 3)
+    t.box(q, (96, 66, 44), 8)
+    for s in q.sides():
+        t.fill((s[0], s[1] + 2, s[2], 1), trim, 5)
+    for x, y in ((0, 0), (2, 1), (3, 0), (1, 2)):
+        t.dot(q.top(), x, y, (220, 214, 196))
+    for u in (16, 32):
+        sk = Box(u, 48, 4, 7, 4)
+        t.box(sk, cloak, 7)
+        for s in sk.sides():
+            for x in range(s[2]):
+                for y in range(7 - t.rng.randint(0, 2), 7):
+                    t.clear(s[0] + x, s[1] + y)
+    t.save("gravebow")
+    eyes("gravebow", 64, 64, spots)
+
+
+def goo():
+    """The puddle (one splat, 64x64) and the glob in flight."""
+    import math
+    t = Tex(64, 64, 166)
+    lobes = [(t.rng.uniform(0, math.tau), t.rng.uniform(1.5, 3.5), k) for k in (3, 5, 7)]
+    drops = [(t.rng.uniform(8, 56), t.rng.uniform(8, 56), t.rng.uniform(2, 4)) for _ in range(14)]
+    for y in range(64):
+        for x in range(64):
+            dx, dy = x - 31.5, y - 31.5
+            r, a = math.hypot(dx, dy), math.atan2(dy, dx)
+            edge = 26 + sum(m * math.sin(k * a + p) for p, m, k in lobes)
+            if r > edge:
+                continue
+            depth = edge - r
+            c = (92, 34, 122) if depth < 2 else (146, 62, 190) if depth < 5 else (178, 86, 226)
+            for bx, by, br in drops:                           # bubbles: a bright rim, lighter inside
+                d = math.hypot(x - bx, y - by)
+                if d < br and depth > 4:
+                    c = (232, 176, 255) if d > br - 1.2 else (204, 122, 246)
+            n = t.rng.randint(-8, 8)
+            t.put(x, y, (c[0] + n, c[1] + n, c[2] + n))
+            q = t.px[x, y]
+            t.px[x, y] = (q[0], q[1], q[2], 225 if depth > 2 else 245)
+    t.save("goo_puddle")
+    g = Tex(16, 16, 167)
+    for y in range(16):
+        for x in range(16):
+            r = math.hypot(x - 7.5, y - 7.5)
+            if r < 6.2:
+                g.put(x, y, (92, 34, 122) if r > 5.2 else (238, 196, 255) if math.hypot(x - 5.5, y - 5.5) < 1.6 else (186, 92, 234))
+    for x, y in ((14, 11), (13, 13), (2, 13), (15, 7)):
+        g.put(x, y, (150, 62, 194))
+    os.makedirs("src/main/resources/assets/nightblock/textures/item", exist_ok=True)
+    g.img.save("src/main/resources/assets/nightblock/textures/item/goo_glob.png")
+
+
+for fn in (bomber, rotgut, wailer, brute, gravecaller, risen, hound, hound_tame, leaper, juggernaut, reaper_king, sentry, coffinwright, coldfire, night_knife, coffinwood,
+           spitter, broodmother, broodling, lanternjaw, hollow, grave_knight, rattler, gravebow, goo):
     fn()
 print("textures written to", OUT)

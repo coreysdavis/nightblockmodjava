@@ -77,6 +77,15 @@ public final class ModMobs {
     public static final RegistryObject<EntityType<SpecialZombie>> BRUTE = zombie("brute", 0.75F, 2.4F, 0x56684A, 0x7A7E84, Zombie::createAttributes);
     public static final RegistryObject<EntityType<SpecialZombie>> GRAVECALLER = zombie("gravecaller", 0.6F, 1.95F, 0x482864, 0xD4AC40, Zombie::createAttributes);
     public static final RegistryObject<EntityType<SpecialZombie>> RISEN = zombie("risen", 0.6F, 1.85F, 0x96C4BE, 0x608080, Zombie::createAttributes);
+    // 0.118.0
+    public static final RegistryObject<EntityType<SpecialZombie>> SPITTER = zombie("spitter", 0.65F, 1.95F, 0x7E6A92, 0xC85CFF, Zombie::createAttributes);
+    public static final RegistryObject<EntityType<SpecialZombie>> BROODMOTHER = zombie("broodmother", 1.0F, 2.5F, 0x8C6A62, 0xE8B7A0, Zombie::createAttributes);
+    public static final RegistryObject<EntityType<SpecialZombie>> BROODLING = zombie("broodling", 0.6F, 1.95F, 0xB98E84, 0xFFD0A8, Zombie::createAttributes);
+    public static final RegistryObject<EntityType<SpecialZombie>> LANTERNJAW = zombie("lanternjaw", 0.65F, 2.4F, 0x1E2A2E, 0xFFC24A, Zombie::createAttributes);
+    public static final RegistryObject<EntityType<SpecialZombie>> HOLLOW = zombie("hollow", 0.6F, 1.95F, 0x8A7A58, 0xE8E2CC, Zombie::createAttributes);
+    public static final RegistryObject<EntityType<SpecialZombie>> GRAVE_KNIGHT = zombie("grave_knight", 0.65F, 2.05F, 0x4C5560, 0x7A2430, Zombie::createAttributes);
+    public static final RegistryObject<EntityType<BoneArcher>> RATTLER = archer("rattler", 0.6F, 1.85F, 0xCFC6AE, 0x5E4A3A);
+    public static final RegistryObject<EntityType<BoneArcher>> GRAVEBOW = archer("gravebow", 0.6F, 2.25F, 0x26303C, 0xD8D2BE);
     /** Boss: a furnace-bellied giant. */
     public static final RegistryObject<EntityType<SpecialZombie>> JUGGERNAUT = zombie("juggernaut", 1.2F, 3.9F, 0x3A3C42, 0xFF7A1E,
             () -> Zombie.createAttributes().add(Attributes.MAX_HEALTH, 100.0).add(Attributes.ATTACK_DAMAGE, 8.0).add(Attributes.MOVEMENT_SPEED, 0.24)
@@ -112,6 +121,7 @@ public final class ModMobs {
         Wardens.init();
         NightTrap.init();
         Grenades.init();
+        Goo.init();
     }
 
     private static RegistryObject<EntityType<SpecialZombie>> zombie(String name, float w, float h, int eggA, int eggB, Supplier<AttributeSupplier.Builder> attrs) {
@@ -119,6 +129,14 @@ public final class ModMobs {
                 () -> EntityType.Builder.<SpecialZombie>of(SpecialZombie::new, MobCategory.MONSTER).sized(w, h).clientTrackingRange(10).build("nightblock:" + name));
         egg(name, type, eggA, eggB);
         ATTRIBUTES.add(() -> attributeEvent.put(type.get(), attrs.get().build()));
+        return type;
+    }
+
+    private static RegistryObject<EntityType<BoneArcher>> archer(String name, float w, float h, int eggA, int eggB) {
+        RegistryObject<EntityType<BoneArcher>> type = ENTITIES.register(name,
+                () -> EntityType.Builder.<BoneArcher>of(BoneArcher::new, MobCategory.MONSTER).sized(w, h).clientTrackingRange(10).build("nightblock:" + name));
+        egg(name, type, eggA, eggB);
+        ATTRIBUTES.add(() -> attributeEvent.put(type.get(), net.minecraft.world.entity.monster.AbstractSkeleton.createAttributes().build()));
         return type;
     }
 
@@ -163,6 +181,9 @@ public final class ModMobs {
 
         private static final EntityDataAccessor<Boolean> PLATED = SynchedEntityData.defineId(SpecialZombie.class, EntityDataSerializers.BOOLEAN);
 
+        private static final EntityDataAccessor<Byte> BEAM = SynchedEntityData.defineId(SpecialZombie.class, EntityDataSerializers.BYTE);
+        private static final EntityDataAccessor<org.joml.Vector3f> AIM = SynchedEntityData.defineId(SpecialZombie.class, EntityDataSerializers.VECTOR3);
+
         public SpecialZombie(EntityType<? extends Zombie> type, Level level) {
             super(type, level);
         }
@@ -171,6 +192,36 @@ public final class ModMobs {
         protected void defineSynchedData() {
             super.defineSynchedData();
             this.entityData.define(PLATED, false);
+            this.entityData.define(BEAM, (byte) 0);
+            this.entityData.define(AIM, new org.joml.Vector3f());
+        }
+
+        /** A Lanternjaw's light (0.118.0): 0 none, 1 following somebody, 2 held still, 3 burning; and where it ends, from its feet. */
+        void beam(int stage, Vec3 end) {
+            if (end != null) this.entityData.set(AIM, end.subtract(position()).toVector3f());
+            this.entityData.set(BEAM, (byte) stage);
+        }
+
+        int beam() {
+            return this.entityData.get(BEAM);
+        }
+
+        /** Client only: the light's end as it is drawn, gliding after the real one. */
+        @Nullable
+        Vec3 shone, shoneBefore;
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (!level().isClientSide) return;
+            shoneBefore = shone;
+            if (beam() == 0) {
+                shone = null;
+                return;
+            }
+            Vec3 goal = position().add(new Vec3(this.entityData.get(AIM)));
+            shone = shone == null ? goal : shone.lerp(goal, beam() == 1 ? 0.3 : 1.0);
+            if (shoneBefore == null) shoneBefore = shone;
         }
 
         public boolean isPlated() {
@@ -220,7 +271,8 @@ public final class ModMobs {
         public float getVoicePitch() {
             EntityType<?> t = getType();
             float base = t == JUGGERNAUT.get() ? 0.45F : t == REAPER_KING.get() ? 0.55F : t == BRUTE.get() ? 0.6F : t == WAILER.get() ? 1.5F
-                    : t == RISEN.get() ? 0.8F : t == GRAVECALLER.get() ? 0.7F : 1.0F;
+                    : t == RISEN.get() ? 0.8F : t == BROODMOTHER.get() ? 0.5F : t == SPITTER.get() ? 1.3F : t == BROODLING.get() ? 1.6F : t == GRAVE_KNIGHT.get() ? 0.7F
+                    : t == LANTERNJAW.get() ? 0.6F : t == GRAVECALLER.get() ? 0.7F : 1.0F;
             return base + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
         }
     }

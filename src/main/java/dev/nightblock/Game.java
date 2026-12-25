@@ -250,6 +250,9 @@ public final class Game {
         gs.oldBarricades.clear();
         gs.sites.clear();
         gs.placedBlocks.clear();
+        gs.lamps.clear();
+        gs.met.clear();
+        Progress.clear();
         ready.clear();
         reviveProgress.clear();
 
@@ -818,6 +821,7 @@ public final class Game {
         Balloons.leaveAll(level);
         Machines.dusk(level, gs);
         AmmoCache.dusk(level, gs);
+        Progress.dusk(level, gs, n, pack);
         for (RunPlayer rp : gs.players.values()) rp.assistRevivesUsed = 0;
         for (ServerPlayer p : all) {
             title(p, Fonts.title("Night " + n, ChatFormatting.DARK_RED),
@@ -1136,9 +1140,9 @@ public final class Game {
     private static double dugIn;
 
     /** Against somebody dug in, the ones that breach walls and bridge gaps come oftener (Heat). */
-    private static double weight(MobEntry e) {
+    private static double weight(MobEntry e, int night) {
         boolean breaks = "bomber".equals(e.ability) || "bridge".equals(e.ability);
-        return e.weight * (breaks ? 1 + NbConfig.settings.heatMonsters * dugIn : 1);
+        return e.weight * Progress.fade(e, night) * (breaks ? 1 + NbConfig.settings.heatMonsters * dugIn : 1);
     }
 
     /** zone: the zone the monster is being sent into ("" for the one round the home block). */
@@ -1190,13 +1194,46 @@ public final class Game {
         for (MobEntry e : pool) (e.entity.startsWith("minecraft:") || e.entity.startsWith("nightblock:") ? own : guests).add(e);
         if (!own.isEmpty() && !guests.isEmpty()) pool = RNG.nextDouble() < s.modMonsterShare ? guests : own;
         double total = 0;
-        for (MobEntry e : pool) total += weight(e);
+        for (MobEntry e : pool) total += weight(e, night);
         double r = RNG.nextDouble() * total;
         for (MobEntry e : pool) {
-            r -= weight(e);
+            r -= weight(e, night);
             if (r < 0) return e;
         }
         return pool.get(0);
+    }
+
+    /** Where 400 monsters would appear, and how many of them within lampRadius of that block (debug). */
+    static String spots(ServerLevel level, ServerPlayer p, BlockPos at) {
+        GameState gs = GameState.get(level);
+        int none = 0, near = 0, air = 0, airNear = 0;
+        double r = NbConfig.settings.lampRadius, closest = 999;
+        for (int i = 0; i < 400; i++) {
+            BlockPos q = findSpawn(level, gs, List.of(p), p, true), a = airSpot(level, List.of(p), p);
+            if (q == null) none++;
+            else {
+                double d = Math.sqrt(at.distToCenterSqr(q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5));
+                closest = Math.min(closest, d);
+                if (d <= r) near++;
+            }
+            if (a != null) {
+                air++;
+                if (at.distToCenterSqr(a.getX() + 0.5, a.getY() + 0.5, a.getZ() + 0.5) <= r * r) airNear++;
+            }
+        }
+        return String.format("SPOTS lamps=%d ground=%d near=%d closest=%.1f | air=%d near=%d", gs.lamps.size(), 400 - none, near, closest, air, airNear);
+    }
+
+    /** What a night sends, in percent, from 5000 picks (debug). */
+    static String mix(int night) {
+        java.util.Map<String, Integer> n = new java.util.TreeMap<>();
+        for (int i = 0; i < 5000; i++) {
+            MobEntry e = chooseEntry(night, false, 0, "");
+            if (e != null) n.merge(e.name, 1, Integer::sum);
+        }
+        StringBuilder b = new StringBuilder("MIX " + night + ":");
+        n.entrySet().stream().sorted((x, y) -> y.getValue() - x.getValue()).forEach(x -> b.append(' ').append(x.getKey()).append(' ').append(Math.round(x.getValue() / 50.0)).append(','));
+        return b.toString();
     }
 
     private static boolean spawnOne(ServerLevel level, GameState gs, List<ServerPlayer> targets, boolean boss) {
@@ -1209,7 +1246,11 @@ public final class Game {
         ServerPlayer anchor = targets.get(RNG.nextInt(targets.size()));
         red = gs.bloodMoon;
         dugIn = Heat.at(level, gs, anchor.getX(), anchor.getZ());
-        return spawnEntry(level, gs, targets, chooseEntry(night, boss, specials, Grid.zoneAt(gs, anchor.getX(), anchor.getY(), anchor.getZ())), boss, anchor);
+        // A kind due its first night comes before anything is left to chance (Progress).
+        MobEntry debut = boss ? null : Progress.next();
+        boolean made = spawnEntry(level, gs, targets, debut != null ? debut : chooseEntry(night, boss, specials, Grid.zoneAt(gs, anchor.getX(), anchor.getY(), anchor.getZ())), boss, anchor);
+        if (!made && !noRoom && debut != null) Progress.met(gs, debut);     // it cannot be made at all: do not keep trying
+        return made;
     }
 
     /** The mob entry with this name, for /nb spawn. */
@@ -1224,6 +1265,8 @@ public final class Game {
     static boolean noRoom;
     /** Coffinwrights sent in place of a monster with no ground to arrive on (debug state). */
     static int wrightSubstitutes;
+    /** Monsters that appeared where a Hallow Lamp should have kept them away: always 0 (debug state). */
+    static int lampBreaches;
     private static int noRoomStreak;
 
     static boolean spawnEntry(ServerLevel level, GameState gs, List<ServerPlayer> targets, MobEntry e, boolean boss) {
@@ -1252,6 +1295,7 @@ public final class Game {
         }
         EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.tryParse(e.entity));
         if (type == null) return false;
+        if (HallowLamp.covers(gs, pos)) lampBreaches++;
         Entity ent = type.create(level);
         if (!(ent instanceof Mob mob)) {
             if (ent != null) ent.discard();
@@ -1276,6 +1320,7 @@ public final class Game {
                 * (night == 1 ? s.firstNightHealthMult : 1));
         scale(mob, Attributes.ATTACK_DAMAGE, e.damageMult * (1 + s.damagePerRound * (night - 1)));
         scale(mob, Attributes.MOVEMENT_SPEED, e.speedMult);
+        Progress.quicken(mob, night);
         AttributeInstance follow = mob.getAttribute(Attributes.FOLLOW_RANGE);
         if (follow != null) follow.setBaseValue(Math.max(follow.getBaseValue(), 64.0));
         mob.setHealth(mob.getMaxHealth());
@@ -1296,6 +1341,7 @@ public final class Game {
         level.addFreshEntityWithPassengers(mob);
         mob.setTarget(pickTarget(mob.position(), targets));
         Specials.onSpawn(level, gs, mob, e);
+        Progress.met(gs, e);
         if (e.pack) {
             // Pack mobs arrive on a lightning strike. It is only for show: no fire, no damage.
             LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
@@ -1308,6 +1354,11 @@ public final class Game {
         level.sendParticles(ParticleTypes.SOUL, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, boss ? 60 : 12, 0.3, 0.6, 0.3, 0.02);
         if (boss) Notices.all(level, Notices.card(Items.WITHER_SKELETON_SKULL, ChatFormatting.RED, e.name == null || e.name.isEmpty() ? "A boss" : e.name, "The boss has arrived!", "").danger());
         return true;
+    }
+
+    /** How much harder than on the first night things hit tonight. */
+    static double nightDamage(ServerLevel level) {
+        return 1 + NbConfig.settings.damagePerRound * GameState.get(level).round;
     }
 
     private static void scale(Mob mob, Attribute a, double mult) {
@@ -1375,7 +1426,7 @@ public final class Game {
                 if (y <= level.getMinBuildHeight() || Math.abs(y - ay) > dy) continue;
                 // The island's block is where everyone mines: monsters never arrive on it.
                 if (x == gs.origin.getX() && z == gs.origin.getZ()) continue;
-                if (Islands.idle(gs, x, z, targets)) continue;
+                if (Islands.idle(gs, x, z, targets) || HallowLamp.covers(gs, x + 0.5, y, z + 0.5)) continue;
                 m.set(x, y - 1, z);
                 if (level.getBlockState(m).getCollisionShape(level, m).isEmpty() || !level.getFluidState(m).isEmpty()) continue;
                 double nearest = Double.MAX_VALUE;
@@ -1393,7 +1444,7 @@ public final class Game {
             double a = RNG.nextDouble() * Math.PI * 2, d = 16 + RNG.nextDouble() * 8;
             BlockPos p = BlockPos.containing(anchor.getX() + Math.cos(a) * d, anchor.getY() + 1 + RNG.nextInt(4), anchor.getZ() + Math.sin(a) * d);
             if (!level.hasChunk(p.getX() >> 4, p.getZ() >> 4)) continue;
-            boolean clear = true;
+            boolean clear = !HallowLamp.covers(GameState.get(level), p);
             for (int k = -1; k <= 2 && clear; k++) clear = level.getBlockState(p.above(k)).getCollisionShape(level, p.above(k)).isEmpty();
             for (ServerPlayer pl : targets) if (pl.distanceToSqr(p.getX() + 0.5, p.getY(), p.getZ() + 0.5) < minSq) clear = false;
             if (clear) return p;
@@ -1416,7 +1467,7 @@ public final class Game {
             boolean clear = true;
             for (ServerPlayer p : targets) if (p.distanceToSqr(a.getX() + 0.5, a.getY(), a.getZ() + 0.5) < minSq) clear = false;
             BlockPos stand = clear ? standing(level, a) : null;
-            if (stand != null) good.add(stand);
+            if (stand != null && !HallowLamp.covers(gs, stand)) good.add(stand);
         }
         return good.isEmpty() ? null : Heat.pick(level, gs, good, anchor.getX(), anchor.getZ(), RNG);
     }
@@ -1435,7 +1486,7 @@ public final class Game {
                 boolean clear = true;
                 for (ServerPlayer p : targets) if (p.distanceToSqr(a.getX() + 0.5, a.getY(), a.getZ() + 0.5) < minSq) clear = false;
                 BlockPos stand = clear ? standing(level, a) : null;
-                if (stand != null) good.add(stand);
+                if (stand != null && !HallowLamp.covers(gs, stand)) good.add(stand);
             }
         }
         return good.isEmpty() ? null : good.get(RNG.nextInt(good.size()));

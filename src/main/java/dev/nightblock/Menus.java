@@ -63,7 +63,7 @@ public final class Menus {
 
     // ---------------------------------------------------------------- monster roster (host only)
 
-    private static final String[] ABILITIES = {"", "bomber", "wailer", "armored", "caller", "bile", "pounce", "slam", "bridge"};
+    private static final String[] ABILITIES = {"", "bomber", "wailer", "armored", "caller", "bile", "pounce", "slam", "bridge", "spit", "brood", "beam"};
     private static final int[] WEIGHTS = {1, 3, 5, 10, 20, 40, 60};
     private static final double[] HEALTHS = {0.05, 0.1, 0.25, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 8.0};
     private static final double[] DAMAGES = {0.5, 1.0, 1.5, 2.0, 3.0};
@@ -100,6 +100,9 @@ public final class Menus {
             case "bile" -> "Bile - leaves a poison cloud when it dies";
             case "pounce" -> "Pounce - leaps at you from far away";
             case "bridge" -> "Bridge - lays boards over the void for the others";
+            case "spit" -> "Spit - lobs goo that slows and stings";
+            case "brood" -> "Brood - little ones burst out when it dies";
+            case "beam" -> "Beam - burns along a line of light, after a warning";
             case "slam" -> "Slam - smashes the ground around it";
             default -> a;
         };

@@ -734,6 +734,18 @@ public final class NbConfig {
         public double devourHeat = 8.0;
         public double healthPerRound = 0.10;
         public double damagePerRound = 0.03;
+        /** 0.118.0: every monster is this much faster each night, up to speedRoundMax, but never faster than a player sprints. */
+        public double speedPerRound = 0.01;
+        public double speedRoundMax = 0.15;
+        /**
+         * 0.118.0: a kind of monster never met in this run is certain to come on its first night (this many a night at
+         * most; the rest the night after), and newKindsCard names them at nightfall. 0: left to chance, as before.
+         */
+        public int newKindsPerNight = 3;
+        public boolean newKindsCard = true;
+        /** 0.118.0: Hallow Lamps a boss drops, and how many blocks round one no monster appears in. 0 turns each off. */
+        public int bossLamps = 1;
+        public double lampRadius = 8.0;
         public int spawnIntervalTicks = 30;
         public int spawnRadius = 24;
         /** No monster appears nearer than this to any player (7 before 0.114.0). */
@@ -804,6 +816,33 @@ public final class NbConfig {
         public int pounceIntervalTicks = 70;
         public double pounceMinRange = 4.0;
         public double pounceMaxRange = 12.0;
+        /**
+         * The Spitter (0.118.0): every spitIntervalTicks, from spitMinRange to spitMaxRange blocks off, it swells for
+         * spitWindupTicks and lobs a glob at where its target stands. The puddle is gooRadius wide each way, lies for
+         * gooTicks, slows players (gooSlow: Slowness 1, 2...) and takes gooDamage a second; the glob itself gooHitDamage.
+         */
+        public int spitIntervalTicks = 110;
+        public int spitWindupTicks = 20;
+        public double spitMinRange = 4.0, spitMaxRange = 16.0;
+        public double gooRadius = 2.3;
+        public int gooTicks = 160;
+        public int gooSlow = 2;
+        public double gooDamage = 1.0, gooHitDamage = 2.0;
+        public int gooMaxPuddles = 8;
+        /** The Broodmother (0.118.0): how many Broodlings burst out of her, and their share of a zombie's health. */
+        public int broodCount = 6;
+        public double broodHealth = 0.35, broodDamage = 0.6;
+        /**
+         * The Lanternjaw (0.118.0): from up to beamRange blocks off it follows its target with a thin light for
+         * beamWindupTicks, holds the line still for half a second, and burns along it. Walls stop it.
+         */
+        public int beamIntervalTicks = 130;
+        public int beamWindupTicks = 40;
+        public double beamRange = 24.0, beamDamage = 6.0, beamWidth = 0.7;
+        /** The bone archers (0.118.0): damage an arrow does, how badly a Rattler aims, and a Gravebow's fan (arrows, degrees apart). */
+        public double rattlerDamage = 2.5, rattlerSpread = 14.0;
+        public double gravebowDamage = 4.0, gravebowSpread = 11.0;
+        public int gravebowArrows = 3;
         /** Internal: which built-in mob list this mobs.json has been brought up to. */
         public int mobsVersion = 0;
         public int slamIntervalTicks = 140;
@@ -1175,7 +1214,14 @@ public final class NbConfig {
         public boolean boss = false;
         public boolean baby = false;
         public String nbt = "";
-        /** Extra behaviour: bomber, wailer, armored, caller, bile, pounce. Empty for none. */
+        /**
+         * 0.118.0: this kind thins out as the run goes on. From night fadeFrom its weight slides down, to fadeFloor of
+         * what it was by night fadeTo. fadeFrom 0: it never does.
+         */
+        public int fadeFrom = 0;
+        public int fadeTo = 0;
+        public double fadeFloor = 0.0;
+        /** Extra behaviour: bomber, wailer, armored, caller, bile, pounce, slam, bridge, spit, brood, beam. Empty for none. */
         public String ability = "";
         /** Only spawns on pack nights, and pack nights spawn nothing else. */
         public boolean pack = false;
@@ -1321,6 +1367,11 @@ public final class NbConfig {
                 if (same == null) {
                     current.add(d);
                     continue;
+                }
+                if (settings.mobsVersion < 8 && same.fadeFrom == 0 && d.fadeFrom > 0) {      // 0.118.0
+                    same.fadeFrom = d.fadeFrom;
+                    same.fadeTo = d.fadeTo;
+                    same.fadeFloor = d.fadeFloor;
                 }
                 if ((same.ability == null || same.ability.isEmpty()) && !d.ability.isEmpty()) {
                     same.ability = d.ability;

@@ -262,6 +262,9 @@ final class WorldMap {
             lines.add("The Mystery Box is here.");
             things.add(thing(WANDERER, new ItemStack(ModContent.MYSTERY_BOX.get()), "Mystery Box", s.mysteryCrateCost, "A gun at random, in trade for the one in your hand. It wanders from island to island."));
         }
+        for (BlockPos p : gs.lamps) if (under(gs, p, name)) {
+            things.add(thing(MACHINE, new ItemStack(ModContent.HALLOW_LAMP.get()), "Hallow Lamp", -1, "No monster appears within " + (int) s.lampRadius + " blocks of it. Break it to move it."));
+        }
         if (gs.cache != null && under(gs, gs.cache, name)) {
             icons |= CACHE;
             lines.add(gs.roundActive ? "The Ammo Cache is here, and open." : "The Ammo Cache is here. At nightfall it moves on.");

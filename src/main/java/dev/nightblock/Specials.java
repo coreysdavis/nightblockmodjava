@@ -4,6 +4,7 @@ import dev.nightblock.NbConfig.MobEntry;
 import dev.nightblock.NbConfig.Settings;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -39,6 +41,9 @@ import java.util.Set;
  *   caller  - keeps raising weak minions; they all drop when it dies
  *   bile    - leaves a poison cloud where it dies
  *   pounce  - leaps at its target from a distance
+ *   spit    - swells up, then lobs a glob that leaves a puddle: slow and stinging (Goo)
+ *   brood   - bursts into Broodlings when it dies
+ *   beam    - follows a player with a thin light, holds it still for a moment, then burns along it
  *   slam    - winds up, then hits the ground: everyone close by is hurt and thrown back
  */
 final class Specials {
@@ -84,6 +89,9 @@ final class Specials {
                 case "bile" -> "Do not stand where it dies.";
                 case "pounce" -> "It jumps from far away: keep moving!";
                 case "slam" -> "It smashes the ground. When it glows, back away!";
+                case "spit" -> "Keep moving, and stay out of its goo!";
+                case "brood" -> "Little ones burst out when it falls. Be ready!";
+                case "beam" -> "When the light stops moving, step aside!";
                 case "bridge" -> "It lays boards over the void for the horde to walk on. Shoot it down!";
                 default -> null;
             };
@@ -204,8 +212,135 @@ final class Specials {
                     return;
                 }
             }
+            case "spit" -> {
+                LivingEntity t = m.getTarget();
+                int wind = d.getInt(WINDUP);
+                if (wind > 0) {
+                    level.sendParticles(new DustParticleOptions(Goo.VIOLET, 1.3F), m.getX(), m.getY() + m.getBbHeight() * 0.8, m.getZ(), 10, 0.25, 0.2, 0.25, 0.0);
+                    if (wind < s.spitWindupTicks) {
+                        d.putInt(WINDUP, wind + 10);
+                        return;
+                    }
+                    d.putInt(WINDUP, 0);
+                    d.putLong(nextKey, now + s.spitIntervalTicks + Game.RNG.nextInt(40));
+                    if (t != null && t.isAlive()) {
+                        m.getLookControl().setLookAt(t);
+                        m.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                        Goo.spit(level, m, t);
+                    }
+                    return;
+                }
+                if (t == null || now < d.getLong(nextKey)) return;
+                double dist = m.distanceTo(t);
+                if (dist < s.spitMinRange || dist > s.spitMaxRange || !m.hasLineOfSight(t)) return;
+                d.putInt(WINDUP, 10);
+                m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, s.spitWindupTicks + 10, 5, false, false));
+                m.addEffect(new MobEffectInstance(MobEffects.GLOWING, s.spitWindupTicks + 10, 0, false, false));
+                level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.LLAMA_ANGRY, SoundSource.HOSTILE, 1.6F, 0.5F);
+            }
+            case "beam" -> beam(level, m, d, now, nextKey, s);
+            case "brood" -> {
+                if (Game.RNG.nextInt(8) == 0) level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.TURTLE_EGG_CRACK, SoundSource.HOSTILE, 1.2F, 0.6F);
+            }
             case "bile" -> level.sendParticles(ParticleTypes.ITEM_SLIME, m.getX(), m.getY() + m.getBbHeight() * 0.6, m.getZ(), 2, 0.2, 0.3, 0.2, 0.0);
             default -> { }
+        }
+    }
+
+    /** Follow, hold, burn: the line stops moving half a second before it burns, so a step to the side is enough. */
+    private static void beam(ServerLevel level, Mob m, CompoundTag d, long now, String nextKey, Settings s) {
+        LivingEntity t = m.getTarget();
+        int wind = d.getInt(WINDUP);
+        Vec3 eye = m.getEyePosition().subtract(0, 0.35, 0);
+        ModMobs.SpecialZombie lamp = m instanceof ModMobs.SpecialZombie z ? z : null;     // another mob given the trick has only the sparks
+        if (wind <= 0) {
+            if (lamp != null && lamp.beam() != 0) lamp.beam(0, null);
+            if (t == null || now < d.getLong(nextKey) || m.distanceTo(t) > s.beamRange || m.distanceTo(t) < 3.5 || !m.hasLineOfSight(t)) return;
+            d.putInt(WINDUP, 10);
+            m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, s.beamWindupTicks + 20, 6, false, false));
+            level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 2.0F, 0.5F);
+            return;
+        }
+        if (wind <= s.beamWindupTicks) {
+            // Out of sight: it loses you, and starts again a little later.
+            if (t == null || !t.isAlive() || !m.hasLineOfSight(t)) {
+                d.putInt(WINDUP, 0);
+                d.putLong(nextKey, now + 40);
+                if (lamp != null) lamp.beam(0, null);
+                return;
+            }
+            m.getLookControl().setLookAt(t);
+            Vec3 dir = t.position().add(0, t.getBbHeight() * 0.55, 0).subtract(eye).normalize();
+            d.putDouble("NbBeamX", dir.x);
+            d.putDouble("NbBeamY", dir.y);
+            d.putDouble("NbBeamZ", dir.z);
+            Vec3 end = reach(level, m, eye, dir, s.beamRange);
+            if (lamp != null) lamp.beam(wind + 10 > s.beamWindupTicks ? 2 : 1, end);
+            else line(level, eye, end, false);
+            if (wind + 10 > s.beamWindupTicks) level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, 2.0F, 1.8F);
+            d.putInt(WINDUP, wind + 10);
+            return;
+        }
+        d.putInt(WINDUP, 0);
+        d.putLong(nextKey, now + s.beamIntervalTicks + Game.RNG.nextInt(40));
+        Vec3 end = reach(level, m, eye, new Vec3(d.getDouble("NbBeamX"), d.getDouble("NbBeamY"), d.getDouble("NbBeamZ")), s.beamRange);
+        line(level, eye, end, true);
+        if (lamp != null) lamp.beam(3, end);
+        level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2.0F, 0.7F);
+        float dmg = (float) (s.beamDamage * Game.nightDamage(level));
+        for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, new AABB(eye, end).inflate(1.5), x -> x.isAlive() && !x.isSpectator() && !x.isCreative())) {
+            if (p.getBoundingBox().inflate(s.beamWidth - 0.3).clip(eye, end).isPresent()) p.hurt(level.damageSources().indirectMagic(m, m), dmg);
+        }
+    }
+
+    private static Vec3 reach(ServerLevel level, Mob m, Vec3 from, Vec3 dir, double far) {
+        return level.clip(new ClipContext(from, from.add(dir.scale(far)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, m)).getLocation();
+    }
+
+    private static void line(ServerLevel level, Vec3 a, Vec3 b, boolean burn) {
+        double len = a.distanceTo(b);
+        DustParticleOptions dust = new DustParticleOptions(new org.joml.Vector3f(1.0F, burn ? 0.9F : 0.72F, burn ? 0.6F : 0.25F), burn ? 2.2F : 0.6F);
+        double step = burn ? 0.3 : 0.45;
+        for (double k = 0.6; k < len; k += step) {
+            Vec3 p = a.lerp(b, k / len);
+            level.sendParticles(dust, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+            if (burn && Game.RNG.nextInt(3) == 0) level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.02);
+        }
+    }
+
+    /** The little ones come out in every direction there is ground in. */
+    private static void burst(ServerLevel level, Mob mother, DamageSource src) {
+        Settings s = NbConfig.settings;
+        if (src.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD) || s.broodCount <= 0) return;
+        level.playSound(null, mother.getX(), mother.getY(), mother.getZ(), SoundEvents.TURTLE_EGG_HATCH, SoundSource.HOSTILE, 2.0F, 0.5F);
+        level.playSound(null, mother.getX(), mother.getY(), mother.getZ(), SoundEvents.SLIME_BLOCK_BREAK, SoundSource.HOSTILE, 1.6F, 0.6F);
+        level.sendParticles(ParticleTypes.POOF, mother.getX(), mother.getY() + 1.2, mother.getZ(), 30, 0.5, 0.6, 0.5, 0.08);
+        double turn = Game.RNG.nextDouble() * Math.PI * 2, nightHealth = 1 + s.healthPerRound * GameState.get(level).round;
+        for (int i = 0; i < s.broodCount; i++) {
+            Zombie z = ModMobs.BROODLING.get().create(level);
+            if (z == null) return;
+            double a = turn + i * Math.PI * 2 / s.broodCount;
+            z.setBaby(true);
+            z.moveTo(mother.getX() + Math.cos(a) * 0.3, mother.getY() + 0.9, mother.getZ() + Math.sin(a) * 0.3, (float) Math.toDegrees(a) - 90, 0);
+            AttributeInstance hp = z.getAttribute(Attributes.MAX_HEALTH), hit = z.getAttribute(Attributes.ATTACK_DAMAGE), far = z.getAttribute(Attributes.FOLLOW_RANGE);
+            if (hp != null) hp.setBaseValue(Math.max(2.0, hp.getBaseValue() * s.broodHealth * nightHealth));
+            if (hit != null) hit.setBaseValue(hit.getBaseValue() * s.broodDamage * Game.nightDamage(level));
+            if (far != null) far.setBaseValue(64.0);
+            z.setHealth(z.getMaxHealth());
+            z.setPersistenceRequired();
+            z.setCanPickUpLoot(false);
+            CompoundTag d = z.getPersistentData();
+            d.putBoolean(Game.WAVE, true);
+            d.putInt(Game.EMERALDS, 0);
+            z.addTag(Game.WAVE_TAG);
+            z.setCustomName(Component.literal("Broodling").withStyle(ChatFormatting.GRAY));
+            BlockPos land = BlockPos.containing(mother.getX() + Math.cos(a) * 3, mother.getY(), mother.getZ() + Math.sin(a) * 3);
+            boolean ground = false;
+            for (int k = 0; k <= 4 && !ground; k++) ground = !level.getBlockState(land.below(k)).getCollisionShape(level, land.below(k)).isEmpty();
+            double out = ground ? 0.28 : 0.04;
+            z.setDeltaMovement(Math.cos(a) * out, 0.42, Math.sin(a) * out);
+            level.addFreshEntity(z);
+            z.setTarget(mother.getTarget());
         }
     }
 
@@ -235,11 +370,13 @@ final class Specials {
             BlockPos c = caller.blockPosition().offset(Game.RNG.nextInt(5) - 2, 0, Game.RNG.nextInt(5) - 2);
             if (!level.getBlockState(c.below()).getCollisionShape(level, c.below()).isEmpty()
                     && level.getBlockState(c).getCollisionShape(level, c).isEmpty()
-                    && level.getBlockState(c.above()).getCollisionShape(level, c.above()).isEmpty()) {
+                    && level.getBlockState(c.above()).getCollisionShape(level, c.above()).isEmpty()
+                    && !HallowLamp.covers(GameState.get(level), c)) {
                 spot = c;
                 break;
             }
         }
+        if (HallowLamp.covers(GameState.get(level), spot)) return;      // nothing rises near a Hallow Lamp
         z.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, Game.RNG.nextFloat() * 360F, 0);
         AttributeInstance hp = z.getAttribute(Attributes.MAX_HEALTH);
         if (hp != null) hp.setBaseValue(Math.max(4.0, hp.getBaseValue() * NbConfig.settings.callerMinionHealth));
@@ -291,6 +428,10 @@ final class Specials {
         for (String a : parts(d.getString(ABILITY))) {
             switch (a) {
                 case "bomber" -> explode(level, m, src.getEntity() instanceof ServerPlayer sp ? sp : m.getKillCredit() instanceof ServerPlayer kc ? kc : null);
+                case "brood" -> burst(level, m, src);
+                case "spit" -> {
+                    if (m.onGround()) Goo.puddle(level, m.position(), NbConfig.settings.gooRadius * 0.6);
+                }
                 case "bile" -> {
                     AreaEffectCloud cloud = new AreaEffectCloud(level, m.getX(), m.getY(), m.getZ());
                     cloud.setRadius(s.bileCloudRadius);
