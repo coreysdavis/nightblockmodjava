@@ -53,6 +53,8 @@ public final class ModContent {
     /** The Night Knife (0.53.0): everyone's first weapon. See Melee. */
     public static final RegistryObject<Item> NIGHT_KNIFE = ITEMS.register("night_knife", () -> new Melee.Knife(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> PSYCOKE = ITEMS.register("psycoke", () -> new Item(new Item.Properties()));
+    /** 0.113.0: only a picture - the team's keys are a count, not an item - for the map, the corner and the notices. */
+    public static final RegistryObject<Item> OLD_KEY = ITEMS.register("old_key", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Block> COLDFIRE_TORCH = BLOCKS.register("coldfire_torch", () -> new Coldfire.Torch(
             BlockBehaviour.Properties.of().noCollission().instabreak().lightLevel(s -> 12).sound(SoundType.WOOD)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));

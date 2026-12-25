@@ -114,6 +114,15 @@ public final class Gui {
         }, Component.literal(title)));
     }
 
+    /** 0.113.0: a picture of a gun for the map and menus: TaCZ's M1911, or the crossbow without TaCZ. */
+    public static ItemStack gunPicture() {
+        net.minecraft.world.item.Item gun = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation("tacz", "modern_kinetic_gun"));
+        if (gun == null || gun == net.minecraft.world.item.Items.AIR) return new ItemStack(net.minecraft.world.item.Items.CROSSBOW);
+        ItemStack st = new ItemStack(gun);
+        st.getOrCreateTag().putString("GunId", "tacz:m1911");
+        return st;
+    }
+
     public static ItemStack icon(ItemLike item, String name, String... lore) {
         return decorate(new ItemStack(item), name, lore);
     }

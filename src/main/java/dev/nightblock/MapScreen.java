@@ -295,7 +295,7 @@ public final class MapScreen extends Screen {
         l.add(new Key("Home", new ItemStack(Items.GRASS_BLOCK), where(p -> p.name().equals("Home"))));
         l.add(new Key("New", ItemStack.EMPTY, fresh));
         l.add(new Key("Shops", new ItemStack(Items.EMERALD), icon(WorldMap.SHOP)));
-        l.add(new Key("Guns", new ItemStack(Items.CROSSBOW), icon(WorldMap.GUNS)));
+        l.add(new Key("Guns", Gui.gunPicture(), icon(WorldMap.GUNS)));
         l.add(new Key("Ammo Cache", new ItemStack(ModContent.AMMO_CACHE.get()), icon(WorldMap.CACHE)));
         l.add(new Key("Mystery Box", new ItemStack(ModContent.MYSTERY_BOX.get()), icon(WorldMap.BOX)));
         l.add(new Key("Machines", new ItemStack(ModContent.PERK_VIGOR.get()), icon(WorldMap.MACHINES)));
@@ -304,7 +304,7 @@ public final class MapScreen extends Screen {
         l.add(new Key("Hen House", new ItemStack(ModContent.HEN_HOUSE.get()), has(Grenades.HEN_HOUSE)));
         l.add(new Key("Star stands", new ItemStack(Items.NETHER_STAR), icon(WorldMap.STARS)));
         l.add(new Key("Nests", new ItemStack(Items.ZOMBIE_HEAD), icon(WorldMap.NEST)));
-        l.add(new Key("Vaults", new ItemStack(Items.TRIPWIRE_HOOK), icon(WorldMap.VAULT)));
+        l.add(new Key("Vaults", new ItemStack(ModContent.OLD_KEY.get()), icon(WorldMap.VAULT)));
         l.add(new Key(d.keys() == 0 ? "Gates" : d.keys() == 1 ? "Gates: 1 key" : "Gates: " + d.keys() + " keys", new ItemStack(Items.IRON_DOOR), gates));
         l.removeIf(k -> k.places().isEmpty());
         for (Key k : l) k.places().sort(java.util.Comparator.comparingDouble(this::far));
@@ -878,10 +878,10 @@ public final class MapScreen extends Screen {
         int i = p.icons();
         if (p.name().equals("Home")) l.add(new ItemStack(Items.GRASS_BLOCK));
         if ((i & WorldMap.NEST) != 0) l.add(new ItemStack(Items.ZOMBIE_HEAD));
-        if ((i & WorldMap.VAULT) != 0) l.add(new ItemStack(Items.TRIPWIRE_HOOK));
+        if ((i & WorldMap.VAULT) != 0) l.add(new ItemStack(ModContent.OLD_KEY.get()));
         if ((i & WorldMap.STARS) != 0) l.add(new ItemStack(Items.NETHER_STAR));
         if ((i & WorldMap.SHOP) != 0) l.add(new ItemStack(Items.EMERALD));
-        if ((i & WorldMap.GUNS) != 0) l.add(new ItemStack(Items.CROSSBOW));
+        if ((i & WorldMap.GUNS) != 0) l.add(Gui.gunPicture());
         if ((i & WorldMap.MACHINES) != 0) l.add(new ItemStack(ModContent.PERK_VIGOR.get()));
         if ((i & WorldMap.CACHE) != 0) l.add(new ItemStack(ModContent.AMMO_CACHE.get()));
         if ((i & WorldMap.BOX) != 0) l.add(new ItemStack(ModContent.MYSTERY_BOX.get()));

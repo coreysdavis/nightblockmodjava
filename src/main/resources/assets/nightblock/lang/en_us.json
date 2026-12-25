@@ -360,5 +360,6 @@
   "nightblock.gun.spectrum.desc": "A wonder weapon: fire, lightning, acid, frost, force, in that order; all five on one monster burst.",
   "nightblock.gun.harvester.name": "The Harvester",
   "nightblock.gun.harvester.desc": "A wonder weapon: a kill gives the round back and makes the next shot stronger, until one does not kill.",
-  "block.nightblock.ammo_cache": "Ammo Cache"
+  "block.nightblock.ammo_cache": "Ammo Cache",
+  "item.nightblock.old_key": "Old Key"
 }

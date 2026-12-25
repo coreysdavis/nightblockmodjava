@@ -268,7 +268,7 @@ public final class ClientFx {
         // The team's keys, beside the emeralds once the run has gates to open (above them they would sit under the chat).
         if (keys >= 0) {
             int kx = x + 19 + Math.max(font.width(String.valueOf(emeralds)), font.width(String.valueOf(stars))) + 10;
-            g.renderItem(new ItemStack(Items.TRIPWIRE_HOOK), kx, y);
+            g.renderItem(new ItemStack(ModContent.OLD_KEY.get()), kx, y);
             g.drawString(font, String.valueOf(keys), kx + 19, y + 5, keys > 0 ? 0xD8D8E0 : 0x8A8A96, true);
         }
     }

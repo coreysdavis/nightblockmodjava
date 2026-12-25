@@ -1427,7 +1427,7 @@ final class Grid {
         BlockPos foot = gateFoot(gs, t);
         level.playSound(null, foot, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 2.0F, 0.5F);
         level.playSound(null, foot, SoundEvents.BELL_RESONATE, SoundSource.AMBIENT, 2.0F, 0.7F);
-        Notices.all(level, Notices.card(Items.TRIPWIRE_HOOK, ChatFormatting.LIGHT_PURPLE, ZoneBanner.zoneName(zone) + " is open", "Something will come there every night now.",
+        Notices.all(level, Notices.card(ModContent.OLD_KEY.get(), ChatFormatting.LIGHT_PURPLE, ZoneBanner.zoneName(zone) + " is open", "Something will come there every night now.",
                 "The key turns. The gate swings open: " + zone + " lies beyond, with a source block on it that grows back like the one at home. Something will come there every night now."
                 + (others > 0 ? " Its other gate" + (others > 1 ? "s stand" : " stands") + " open and empty now." : "")).map());
         enter(level, gs, t);

@@ -90,15 +90,15 @@ public final class ArsenalScreen extends Screen {
         if (relic) {
             List<Arsenal.Row> guns = rows("start");
             l.add(new Page("forever", "Upgrades", new ItemStack(Items.NETHER_STAR)));
-            l.add(new Page("start", "First gun", guns.isEmpty() ? new ItemStack(Items.CROSSBOW) : guns.get(0).icon()));
+            l.add(new Page("start", "First gun", guns.isEmpty() ? Gui.gunPicture() : guns.get(0).icon()));
             l.add(new Page("spares", "Spares", new ItemStack(ModContent.ARSENAL_BENCH.get())));
             l.add(new Page("record", "Record", new ItemStack(Items.WRITTEN_BOOK)));
             l.removeIf(p -> rows(p.id).isEmpty());
             return l;
         }
         List<Arsenal.Row> mine = rows("guns");
-        l.add(new Page("guns", "My guns", mine.isEmpty() ? new ItemStack(Items.CROSSBOW) : mine.get(0).icon()));
-        l.add(new Page("sale", "Buy guns", new ItemStack(Items.CROSSBOW)));
+        l.add(new Page("guns", "My guns", mine.isEmpty() ? Gui.gunPicture() : mine.get(0).icon()));
+        l.add(new Page("sale", "Buy guns", Gui.gunPicture()));
         l.add(new Page("helpers", "Helpers", new ItemStack(ModMobs.SENTRY_KIT.get())));
         l.add(new Page("traps", "Traps", new ItemStack(NightTrap.KITS.get(0).get())));
         l.add(new Page("building", "Building", new ItemStack(Items.OAK_PLANKS)));
