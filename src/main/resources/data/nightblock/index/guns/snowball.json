@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.snowball.name",
+  "display": "nightblock:snowball_display",
+  "data": "nightblock:snowball_data",
+  "tooltip": "nightblock.gun.snowball.desc",
+  "type": "smg",
+  "sort": 90
+}

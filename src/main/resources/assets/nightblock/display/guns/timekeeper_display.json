@@ -1,0 +1,82 @@
+{
+  "model": "tacz:gun/timeless50_geo",
+  "texture": "nightblock:gun/uv/timekeeper",
+  "hud": "nightblock:gun/hud/timekeeper",
+  "slot": "nightblock:gun/slot/timekeeper",
+  "animation": "tacz:timeless50",
+  "use_default_animation": "pistol",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_timekeeper",
+    "scale": 0.9
+  },
+  "ammo": {
+    "tracer_color": "#FFE9B8"
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/timekeeper_draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/timekeeper_shoot",
+    "shoot_3p": "nightblock:wonder/timekeeper_shoot_3p",
+    "silence": "nightblock:wonder/timekeeper_shoot_3p",
+    "silence_3p": "nightblock:wonder/timekeeper_shoot_3p",
+    "reload_empty": "nightblock:wonder/timekeeper_reload_empty",
+    "reload_tactical": "nightblock:wonder/timekeeper_reload_tactical"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -5,
+        13,
+        -1
+      ],
+      "rotate": [
+        -90,
+        -35,
+        90
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "state_machine": "tacz:timeless50_state_machine",
+  "player_animator_3rd": "tacz:pistol_default.player_animation"
+}

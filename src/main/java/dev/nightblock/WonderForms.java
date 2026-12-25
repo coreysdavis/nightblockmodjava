@@ -254,7 +254,11 @@ final class WonderForms {
         if (Melee.swiping) return;
         ItemStack held = p.getMainHandItem();
         WonderDef w = Wonders.of(held);
-        if (w == null || !"supply".equals(w.effect)) return;
+        if (w == null || w.effect == null) return;
+        if (!w.effect.equals("supply")) {
+            WonderWorks.kill(p, mob, w);
+            return;
+        }
         // the emptiest of the other guns
         ItemStack to = ItemStack.EMPTY;
         double least = 2;

@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.trinity.name",
+  "display": "nightblock:trinity_display",
+  "data": "nightblock:trinity_data",
+  "tooltip": "nightblock.gun.trinity.desc",
+  "type": "pistol",
+  "sort": 90
+}

@@ -1654,8 +1654,8 @@ public final class NbConfig {
                 shop.add(Defaults.frag());       // 0.99.0
                 write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
             }
-            if (settings.configVersion < 30 && settings.wonders != null) {
-                // 0.101.0 to 0.103.0: the wonder weapons made from one gun in particular
+            if (settings.configVersion < 31 && settings.wonders != null) {
+                // 0.101.0 to 0.104.0: the wonder weapons made from one gun in particular
                 for (WonderDef w : Defaults.wonders()) {
                     if (!w.guns.isEmpty() && settings.wonders.stream().noneMatch(o -> o != null && w.id.equals(o.id))) settings.wonders.add(w);
                 }

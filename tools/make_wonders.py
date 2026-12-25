@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import wonder_set_b  # noqa: E402
+import wonder_set_b, wonder_set_c  # noqa: E402
 import make_sounds as ms  # noqa: E402  (its helpers: sweeps, noise, envelopes)
 
 ROOT = os.path.join(HERE, "..")
@@ -163,7 +163,7 @@ def write_json(path, obj):
         f.write("\n")
 
 
-SETS = [wonder_set_b]          # the later sets, a file each
+SETS = [wonder_set_b, wonder_set_c]          # the later sets, a file each
 for _s in SETS:
     WONDERS.update(_s.GUNS)
 
@@ -749,7 +749,7 @@ def paint_uv(gid, w, pack):
     for chain, b in bones:
         if skipped(chain):
             continue
-        part = role(chain)
+        part = role([c for c in chain if "_and_" not in c] if w.get("gun_in_mag") else chain)
         for cube in b.get("cubes", []):
             uv = cube.get("uv")
             if not isinstance(uv, dict):
@@ -830,7 +830,7 @@ def rotate(pts, pivot, rot):
     return (pts - p) @ (rz @ ry @ rx).T + p
 
 
-def side_view(bones, pal, size):
+def side_view(bones, pal, size, in_mag=False):
     """The gun seen from its side, drawn from the model's boxes: for the slot and HUD pictures."""
     by_name = {b["name"].lower(): b for _, b in bones}
     polys = []
@@ -845,7 +845,8 @@ def side_view(bones, pal, size):
                 bone = by_name.get(name)
                 if bone is not None:
                     pts = rotate(pts, bone.get("pivot", [0, 0, 0]), bone.get("rotation"))
-            polys.append((pts[:, 2], pts[:, 1], role(chain), float(np.max(pts[:, 0]))))
+            part = role([c for c in chain if "_and_" not in c] if in_mag else chain)
+            polys.append((pts[:, 2], pts[:, 1], part, float(np.max(pts[:, 0]))))
     if not polys:
         return Image.new("RGBA", size, (0, 0, 0, 0))
     z0 = min(float(p[0].min()) for p in polys)
@@ -928,7 +929,7 @@ def textures(pack):
         for kind, size in (("slot", (64, 64)), ("hud", (192, 64))):
             p = os.path.join(ASSETS, "textures", "gun", kind, gid + ".png")
             os.makedirs(os.path.dirname(p), exist_ok=True)
-            side_view(bones, w["palette"], size).save(p)
+            side_view(bones, w["palette"], size, w.get("gun_in_mag")).save(p)
         flash(gid, w)
     print("textures written")
 

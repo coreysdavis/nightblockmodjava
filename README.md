@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.103.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.104.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.103.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.104.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.103.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.104.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.103.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.104.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -418,7 +418,7 @@ every hit does something no plain gun does. Which wonder weapon you get depends 
 | SMG or shotgun | **Bubble Burster** (sea-blue and pink) | sprays of four slow, glowing bubbles, fully automatic, 24 a magazine | the monster floats up in a bubble for 1.5 seconds and is slowed after; bosses are only slowed |
 | rifle, machine gun or launcher | **Storm Singer** (violet) | fast violet bolts, fully automatic, 40 a magazine, each going through two monsters | lightning leaps on to up to three more monsters within 6 blocks, 60% of the hit each |
 
-**Twelve guns have a wonder weapon of their own** (three from 0.101.0, three from 0.102.0, six from 0.103.0), whatever their board would give. Their moving parts are drawn
+**Eighteen guns have a wonder weapon of their own** (three from 0.101.0, three from 0.102.0, six from 0.103.0, six from 0.104.0), whatever their board would give. Their moving parts are drawn
 over the gun and follow its slide, barrels and magazine:
 
 | Bring the... | You get | How it looks and handles | What it does |
@@ -435,6 +435,12 @@ over the gun and follow its slide, barrels and magazine:
 | Desert Eagle | **Piledriver** | a building site: a steam hammer on chrome rods that comes down with every shot, hazard stripes, a gauge; slow, 6 a magazine, a hard kick | the monster you hit is **driven into the ones behind it**, and they into the next; into a wall hurts too. Bosses only stagger. Beside an edge it drives them off the island |
 | Uzi | **Roadrunner** | a hot rod: three chrome exhausts a side that spit flames, winged wheels, a speedometer; 36 a magazine | **the faster you move, the more it fires and the harder it hits**. Firing it also makes you walk about as fast as a sprint, so keep moving and hold the trigger |
 | SKS | **Echo Chamber** | a gramophone: a brass horn at the muzzle, a record on the side, tuning forks; single shots, 10 a magazine | a ghost of the rifle stays where you fired, and **every shot is fired again from there** after two seconds, and at half strength after four, through every monster in the line |
+| Beretta 93R | **Trinity** | Cerberus: three hounds' heads round the muzzle with blue, violet and red eyes, chains and bronze; bursts of three, 24 a magazine | each bullet of a burst does its own thing: **the first pulls monsters together, the second chains them to the ground, the third blows up**. Land all three |
+| Timeless .50 | **Timekeeper** | a clockmaker's piece in walnut and brass: a clock, turning gears, an hourglass and a pendulum; slow single shots, 8 a magazine | **time runs slowly where the bullet lands**, for 10 seconds: monsters walk at a third of their speed, leaps hang in the air, arrows crawl. Three clocks at once; shoot one again to wind it up. Bosses are slowed less |
+| UMP45 | **Snowball** | a snow cannon: a fan at the muzzle, a snow globe, icicles and a striped scarf; automatic, slow snowballs you can watch, 25 a magazine | **the snowballs grow as they fly**, up to a block wide, and hit up to four times as hard from far away. Big ones splash |
+| Double Barrel | **Inhale/Exhale** | bellows, a blue and a red trumpet, and a cloud that puffs up its cheeks; 2 shots | **the first barrel breathes monsters in** and holds them in front of you for a few seconds, wherever you turn; **the second blows them away**, harder into walls and off the island. With nothing held, the second is a gust. Bosses hardly move |
+| M16A1 | **Spectrum** | pearl and glass: a fan of five crystals (the lit one is next), a rainbow down the side, a prism at the muzzle; automatic, 25 a magazine | red **fire**, yellow **lightning** that leaps, green **acid** (that monster takes a quarter more from everyone), blue **frost**, violet **force**, in that order. **All five on one monster within 5 seconds burst** |
+| Springfield 1873 | **The Harvester** | the farm at harvest moon: a jack-o'-lantern, a crow, a scythe's blade and ears of wheat; one heavy shot | **a kill puts the round straight back** and makes the next shot stronger, up to six times (count the golden ears). A shot that does not kill withers it all |
 
 The wonder weapon keeps the gun's Amplifier level (more damage, as before) and any workshop extras (Stockpile, Ember
 Forge, Tempest Coil), and its spare ammo is refilled at its gun's board and by Full Ammo like any gun's. Attachments

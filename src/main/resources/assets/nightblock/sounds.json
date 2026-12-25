@@ -224,5 +224,71 @@
   "sounds": [
    "nightblock:wonder_echo"
   ]
+ },
+ "wonder_howl": {
+  "subtitle": "subtitles.nightblock.wonder_howl",
+  "sounds": [
+   "nightblock:wonder_howl"
+  ]
+ },
+ "wonder_chain": {
+  "subtitle": "subtitles.nightblock.wonder_chain",
+  "sounds": [
+   "nightblock:wonder_chain"
+  ]
+ },
+ "wonder_bark": {
+  "subtitle": "subtitles.nightblock.wonder_bark",
+  "sounds": [
+   "nightblock:wonder_bark"
+  ]
+ },
+ "wonder_clock": {
+  "subtitle": "subtitles.nightblock.wonder_clock",
+  "sounds": [
+   "nightblock:wonder_clock"
+  ]
+ },
+ "wonder_tick": {
+  "subtitle": "subtitles.nightblock.wonder_tick",
+  "sounds": [
+   "nightblock:wonder_tick"
+  ]
+ },
+ "wonder_snow": {
+  "subtitle": "subtitles.nightblock.wonder_snow",
+  "sounds": [
+   "nightblock:wonder_snow"
+  ]
+ },
+ "wonder_inhale": {
+  "subtitle": "subtitles.nightblock.wonder_inhale",
+  "sounds": [
+   "nightblock:wonder_inhale"
+  ]
+ },
+ "wonder_exhale": {
+  "subtitle": "subtitles.nightblock.wonder_exhale",
+  "sounds": [
+   "nightblock:wonder_exhale"
+  ]
+ },
+ "wonder_prism": {
+  "subtitle": "subtitles.nightblock.wonder_prism",
+  "sounds": [
+   "nightblock:wonder_prism"
+  ]
+ },
+ "wonder_reap": {
+  "subtitle": "subtitles.nightblock.wonder_reap",
+  "sounds": [
+   "nightblock:wonder_reap"
+  ]
+ },
+ "wonder_wilt": {
+  "subtitle": "subtitles.nightblock.wonder_wilt",
+  "sounds": [
+   "nightblock:wonder_wilt"
+  ]
  }
 }

@@ -70,6 +70,7 @@ final class WonderParts {
         LOOKS.put("rebound", Map.of("m870", Rebound::frame, "slide2", Rebound::pump));
         LOOKS.put("constellation", Map.of("spr15", Constellation::frame, "magazine", Constellation::magazine));
         WonderLooks.register(LOOKS);
+        WonderWorksLooks.register(LOOKS);
         try {
             Hooks.find();
         } catch (ReflectiveOperationException | LinkageError e) {
@@ -86,6 +87,7 @@ final class WonderParts {
     static void models(ModelEvent.RegisterAdditional e) {
         for (String p : MODELS) e.register(id(p));
         for (String p : WonderLooks.MODELS) e.register(id(p));
+        for (String p : WonderWorksLooks.MODELS) e.register(id(p));
     }
 
     private static ResourceLocation id(String part) {

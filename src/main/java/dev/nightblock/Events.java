@@ -141,6 +141,7 @@ public class Events {
         }
         if (target instanceof Mob mob && mob.getPersistentData().getBoolean(Game.WAVE)) {
             amount = Specials.onHurt(mob, e.getSource(), amount);
+            amount *= WonderWorks.soft(mob);
             if (!Melee.swiping && e.getSource().getEntity() instanceof ServerPlayer attacker) {
                 GunMods.onHit(attacker, mob, amount);
                 Wonders.onHit(attacker, mob, amount);

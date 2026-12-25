@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.spectrum.name",
+  "display": "nightblock:spectrum_display",
+  "data": "nightblock:spectrum_data",
+  "tooltip": "nightblock.gun.spectrum.desc",
+  "type": "rifle",
+  "sort": 90
+}

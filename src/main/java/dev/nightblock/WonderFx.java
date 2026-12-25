@@ -96,6 +96,10 @@ final class WonderFx {
     static void on(Net.Wfx m) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
+        if (m.kind() >= WonderWorksFx.HOWL) {
+            WonderWorksFx.on(m);
+            return;
+        }
         switch (m.kind()) {
             case SHIELD -> {
                 if (m.a() <= 0) shields.remove(m.who());

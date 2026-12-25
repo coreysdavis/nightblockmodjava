@@ -113,7 +113,7 @@ final class WonderMore {
             case "swarm" -> hatch(p, w);
             case "speed" -> more(p, w);
             case "echo" -> echo(p, w);
-            default -> { }
+            default -> WonderWorks.fired(p, gun, w);
         }
     }
 
@@ -134,6 +134,7 @@ final class WonderMore {
 
     static void landed(ServerPlayer p, WonderDef w, Projectile b, BlockHitResult hit) {
         if (w.effect.equals("ricochet")) hop(p, w, b, hit);
+        else WonderWorks.landed(p, w, b, hit);
     }
 
     // ------------------------------------------------------------------ tools
@@ -319,7 +320,7 @@ final class WonderMore {
 
     // ------------------------------------------------------------------ Piledriver
 
-    private static void ram(UUID by, Mob m, WonderDef w, Vec3 going, Set<Integer> struck, int depth) {
+    static void ram(UUID by, Mob m, WonderDef w, Vec3 going, Set<Integer> struck, int depth) {
         if (boss(m)) going = going.scale(0.12);         // it staggers, no more
         for (Ram r : rams) if (r.mob == m) return;
         if (rams.size() < 60) rams.add(new Ram(m, by, w, going, struck, depth));

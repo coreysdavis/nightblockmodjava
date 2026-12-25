@@ -145,6 +145,8 @@ final class WonderShots {
             Net.dart(level, b.getId(), s.target, b.position(), b.getDeltaMovement());
         } else if (w.effect.equals("recall")) {
             spread(level, p, w).flying.add(new Pellet(b));
+        } else {
+            WonderWorks.launched(level, p, w, b);
         }
     }
 

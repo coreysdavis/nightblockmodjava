@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.timekeeper.name",
+  "display": "nightblock:timekeeper_display",
+  "data": "nightblock:timekeeper_data",
+  "tooltip": "nightblock.gun.timekeeper.desc",
+  "type": "pistol",
+  "sort": 90
+}

@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.harvester.name",
+  "display": "nightblock:harvester_display",
+  "data": "nightblock:harvester_data",
+  "tooltip": "nightblock.gun.harvester.desc",
+  "type": "sniper",
+  "sort": 90
+}

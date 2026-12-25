@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.inhale_exhale.name",
+  "display": "nightblock:inhale_exhale_display",
+  "data": "nightblock:inhale_exhale_data",
+  "tooltip": "nightblock.gun.inhale_exhale.desc",
+  "type": "shotgun",
+  "sort": 90
+}

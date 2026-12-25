@@ -41,12 +41,12 @@ final class WonderLooks {
         looks.put("echo_chamber", Map.of("sks_tac", Echo::frame, "magazine", plain("echo_chamber/mag")));
     }
 
-    private static WonderParts.Look plain(String name) {
+    static WonderParts.Look plain(String name) {
         return (gun, pose, buf, light, where) -> part(name, pose, buf, light, false);
     }
 
     /** When the one holding it last fired, as seen from the rounds left. */
-    private static final class Shots {
+    static final class Shots {
         private int had = -1;
         private float shot = -1000, before;
 
@@ -67,11 +67,11 @@ final class WonderLooks {
         }
     }
 
-    private static float fade(float since, float over) {
+    static float fade(float since, float over) {
         return since > over * 8 ? 0 : (float) Math.exp(-since / over);
     }
 
-    private static final RenderType LIT = RenderType.entityTranslucentEmissive(InventoryMenu.BLOCK_ATLAS);
+    static final RenderType LIT = RenderType.entityTranslucentEmissive(InventoryMenu.BLOCK_ATLAS);
 
     /** Glock 17. An umbrella round the muzzle that opens as the cover grows, and a dial on the left that says how much there is. */
     private static final class Insurance {

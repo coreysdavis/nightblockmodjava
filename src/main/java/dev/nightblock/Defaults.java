@@ -1510,6 +1510,45 @@ final class Defaults {
         w.radius = 40;
         w.seconds = 2;
         l.add(w);
+        w = wonder("trinity", "Trinity", "Land all three of a burst: the first pulls monsters together, the second chains them, the third blows up.", "red", "BURST", 24, 216, List.of(), "trinity");
+        w.guns.add("b93r");
+        w.damage = 26;
+        w.radius = 6;
+        w.seconds = 2.5;
+        l.add(w);
+        w = wonder("timekeeper", "Timekeeper", "Time runs slowly where a bullet lands. Up to three clocks at once.", "gold", "SEMI", 8, 80, List.of(), "time");
+        w.guns.add("timeless50");
+        w.radius = 3.4;
+        w.jumps = 3;
+        w.seconds = 10;
+        l.add(w);
+        w = wonder("snowball", "Snowball", "Snowballs that grow as they fly. The farther, the harder.", "aqua", "AUTO", 25, 225, List.of(), "snow");
+        w.guns.add("ump45");
+        w.damage = 9;
+        w.fraction = 0.1;
+        w.jumps = 3;
+        l.add(w);
+        w = wonder("inhale_exhale", "Inhale/Exhale", "One barrel breathes monsters in and holds them, the other blows them away.", "white", "SEMI", 2, 48, List.of(), "breath");
+        w.guns.add("db_long");
+        w.damage = 24;
+        w.fraction = 0.6;
+        w.radius = 13;
+        w.jumps = 12;
+        w.seconds = 3.5;
+        l.add(w);
+        w = wonder("spectrum", "Spectrum", "Fire, lightning, acid, frost, force, in that order. All five on one monster burst.", "light_purple", "AUTO", 25, 225, List.of(), "spectrum");
+        w.guns.add("m16a1");
+        w.damage = 7;
+        w.fraction = 0.5;
+        w.radius = 5;
+        w.seconds = 5;
+        l.add(w);
+        w = wonder("harvester", "The Harvester", "A kill gives the round back and makes the next shot stronger, until one does not kill.", "gold", "SEMI", 1, 40, List.of(), "reap");
+        w.guns.add("springfield1873");
+        w.damage = 42;
+        w.fraction = 0.35;
+        w.jumps = 6;
+        l.add(w);
         return l;
     }
 
@@ -1530,7 +1569,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 30;
+    static final int CONFIG_VERSION = 31;
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 7;
