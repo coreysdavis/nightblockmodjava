@@ -844,7 +844,7 @@
  "wonder_gumpop": {
   "subtitle": "subtitles.nightblock.wonder_gumpop",
   "sounds": [
-   "nightblock:wonder_gumpop"
+   {"name": "nightblock:wonder_gumpop", "attenuation_distance": 40}
   ]
  },
  "wonder_orb": {
@@ -856,28 +856,28 @@
  "wonder_collapse": {
   "subtitle": "subtitles.nightblock.wonder_collapse",
   "sounds": [
-   "nightblock:wonder_collapse",
-   "nightblock:wonder_collapse_2"
+   {"name": "nightblock:wonder_collapse", "attenuation_distance": 40},
+   {"name": "nightblock:wonder_collapse_2", "attenuation_distance": 40}
   ]
  },
  "wonder_rupture": {
   "subtitle": "subtitles.nightblock.wonder_rupture",
   "sounds": [
-   "nightblock:wonder_rupture"
+   {"name": "nightblock:wonder_rupture", "attenuation_distance": 40}
   ]
  },
  "wonder_rumble": {
   "subtitle": "subtitles.nightblock.wonder_rumble",
   "sounds": [
-   "nightblock:wonder_rumble",
-   "nightblock:wonder_rumble_2",
-   "nightblock:wonder_rumble_3"
+   {"name": "nightblock:wonder_rumble", "attenuation_distance": 40},
+   {"name": "nightblock:wonder_rumble_2", "attenuation_distance": 40},
+   {"name": "nightblock:wonder_rumble_3", "attenuation_distance": 40}
   ]
  },
  "wonder_upheaval": {
   "subtitle": "subtitles.nightblock.wonder_upheaval",
   "sounds": [
-   "nightblock:wonder_upheaval"
+   {"name": "nightblock:wonder_upheaval", "attenuation_distance": 40}
   ]
  },
  "wonder_door": {

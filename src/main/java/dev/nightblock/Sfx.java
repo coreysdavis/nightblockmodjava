@@ -8,6 +8,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.Set;
+
 /**
  * The mod's own sound effects (made by tools/make_sounds.py). Each has a key; settings.json "sounds" can point a key at
  * any other sound id instead: a vanilla one, another mod's, or one a resource pack adds.
@@ -19,6 +21,13 @@ final class Sfx {
     static final String[] KEYS = {"powerup_shockwave", "powerup_full_ammo", "powerup_double", "powerup_one_shot", "powerup_medic",
             "powerup_drop", "perk_buy", "star_buy", "workshop_buy", "box_open", "revive",
             "monster_leap", "night_bell", "ambient_whisper", "ambient_moan", "ambient_wind", "coil_call", "music_day", "music_night", "hen_dance"};
+
+    /**
+     * What happens at the far end of a shot must carry to the one who fired: a sound is sent no further than 16 blocks
+     * otherwise. sounds.json gives the same distance ("attenuation_distance"), over which it fades.
+     */
+    static final float FAR = 40;
+    static final Set<String> CARRY = Set.of("wonder_collapse", "wonder_rupture", "wonder_rumble", "wonder_upheaval", "wonder_gumpop");
 
     static {
         for (String k : KEYS) {
@@ -32,7 +41,8 @@ final class Sfx {
         if (rl == null) return null;
         SoundEvent se = ForgeRegistries.SOUND_EVENTS.getValue(rl);
         // Unregistered ids still play if a resource pack defines them.
-        return se != null ? se : SoundEvent.createVariableRangeEvent(rl);
+        if (se != null) return se;
+        return rl.getNamespace().equals(Nightblock.MODID) && CARRY.contains(rl.getPath()) ? SoundEvent.createFixedRangeEvent(rl, FAR) : SoundEvent.createVariableRangeEvent(rl);
     }
 
     /** For this player alone, at full strength wherever they stand. */
