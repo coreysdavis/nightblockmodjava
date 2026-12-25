@@ -1,0 +1,80 @@
+{
+  "model": "tacz:gun/g36k_geo",
+  "texture": "nightblock:gun/uv/turncoat",
+  "hud": "nightblock:gun/hud/turncoat",
+  "slot": "nightblock:gun/slot/turncoat",
+  "animation": "tacz:g36k",
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_turncoat",
+    "scale": 0.7
+  },
+  "ammo": {
+    "tracer_color": "#6AA4FF"
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/turncoat_draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/turncoat_shoot",
+    "shoot_3p": "nightblock:wonder/turncoat_shoot_3p",
+    "silence": "nightblock:wonder/turncoat_shoot_3p",
+    "silence_3p": "nightblock:wonder/turncoat_shoot_3p"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        1,
+        16,
+        -2
+      ],
+      "rotate": [
+        0,
+        0,
+        20
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "state_machine": "tacz:g36k_state_machine",
+  "third_person_animation": "default"
+}

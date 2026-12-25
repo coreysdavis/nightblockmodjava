@@ -145,7 +145,7 @@ final class WonderFeats {
             case "crawl" -> grow(p, w, now);
             case "rain" -> lob(p, w);
             case "beat" -> strum(p, w, now);
-            default -> { }
+            default -> WonderTricks.fired(p, w);
         }
     }
 
@@ -154,16 +154,18 @@ final class WonderFeats {
         return switch (w.effect) {
             case "switch" -> connect(level, p, w, b);
             case "crawl" -> true;
-            default -> false;
+            default -> WonderTricks.takes(level, p, w, b);
         };
     }
 
     static void struck(ServerPlayer p, WonderDef w, Mob m) {
         if (w.effect.equals("beat")) note(p, w, m);
+        else WonderTricks.struck(p, w, m);
     }
 
     static void kill(ServerPlayer p, Mob m, WonderDef w) {
         if (w.effect.equals("midas")) gild(p, m, w);
+        else WonderTricks.kill(p, m, w);
     }
 
     /** Where someone looks: the first monster on the way, or the wall, or as far as that. */
@@ -276,7 +278,6 @@ final class WonderFeats {
             Sfx.at(level, p.getX(), p.getEyeY(), p.getZ(), "wonder_spool", 0.6F + 0.15F * stage, 0.7F + 0.2F * stage);
         } else if (!firing && c.told && c.stage >= 2) {
             Sfx.at(level, p.getX(), p.getEyeY(), p.getZ(), "wonder_vent", 0.8F, 1);
-            Vec3 at = p.getEyePosition().add(p.getLookAngle().scale(0.9)).add(0, -0.2, 0);
         }
         if (firing || c.heat < 0.6) c.stage = stage;
         if (firing && c.heat > 0.3) {

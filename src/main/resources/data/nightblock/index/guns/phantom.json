@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.phantom.name",
+  "display": "nightblock:phantom_display",
+  "data": "nightblock:phantom_data",
+  "tooltip": "nightblock.gun.phantom.desc",
+  "type": "rifle",
+  "sort": 90
+}

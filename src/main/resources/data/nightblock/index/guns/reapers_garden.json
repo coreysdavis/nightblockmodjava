@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.reapers_garden.name",
+  "display": "nightblock:reapers_garden_display",
+  "data": "nightblock:reapers_garden_data",
+  "tooltip": "nightblock.gun.reapers_garden.desc",
+  "type": "rifle",
+  "sort": 90
+}

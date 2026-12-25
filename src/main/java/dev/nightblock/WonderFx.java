@@ -96,6 +96,10 @@ final class WonderFx {
     static void on(Net.Wfx m) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
+        if (m.kind() >= WonderTricksFx.TURN) {
+            WonderTricksFx.on(m);
+            return;
+        }
         if (m.kind() >= WonderFeatsFx.POST) {
             WonderFeatsFx.on(m);
             return;

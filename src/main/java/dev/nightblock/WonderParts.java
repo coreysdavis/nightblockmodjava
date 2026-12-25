@@ -72,6 +72,7 @@ final class WonderParts {
         WonderLooks.register(LOOKS);
         WonderWorksLooks.register(LOOKS);
         WonderFeatsLooks.register(LOOKS);
+        WonderTricksLooks.register(LOOKS);
         try {
             Hooks.find();
         } catch (ReflectiveOperationException | LinkageError e) {
@@ -90,6 +91,7 @@ final class WonderParts {
         for (String p : WonderLooks.MODELS) e.register(id(p));
         for (String p : WonderWorksLooks.MODELS) e.register(id(p));
         for (String p : WonderFeatsLooks.MODELS) e.register(id(p));
+        for (String p : WonderTricksLooks.MODELS) e.register(id(p));
     }
 
     private static ResourceLocation id(String part) {

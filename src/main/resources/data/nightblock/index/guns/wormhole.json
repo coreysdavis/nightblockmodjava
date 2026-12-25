@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.wormhole.name",
+  "display": "nightblock:wormhole_display",
+  "data": "nightblock:wormhole_data",
+  "tooltip": "nightblock.gun.wormhole.desc",
+  "type": "rifle",
+  "sort": 90
+}

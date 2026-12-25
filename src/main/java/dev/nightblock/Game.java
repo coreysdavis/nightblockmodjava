@@ -758,6 +758,7 @@ public final class Game {
                 gameOver(level, gs, all);
                 return;
             }
+            wave = WonderTricks.loyal(wave);
             if (gt % 10 == 0) Gates.tear(level, gs, wave);
             if (gt % 40 == 0) tend(level, gs, wave, targets);
             if (gt % Claw.STEP == 0) Claw.tick(level, gs, wave, targets);
@@ -1078,7 +1079,9 @@ public final class Game {
                 continue;
             }
             LivingEntity tgt = m.getTarget();
-            if (Wardens.taunted(m, tgt)) {
+            if (WonderTricks.turned(tgt)) {
+                // Busy with one that changed sides.
+            } else if (Wardens.taunted(m, tgt)) {
                 // A Stonewarden called it onto itself: it stays on the Stonewarden for now.
             } else if (Grenades.lured(m, tgt)) {
                 // It cannot take its eyes off a Disco Hen.

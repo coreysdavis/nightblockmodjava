@@ -1,0 +1,79 @@
+{
+  "model": "tacz:gun/qbz_95_geo",
+  "texture": "nightblock:gun/uv/wormhole",
+  "hud": "nightblock:gun/hud/wormhole",
+  "slot": "nightblock:gun/slot/wormhole",
+  "animation": "tacz:qbz_95",
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_wormhole",
+    "scale": 0.6
+  },
+  "ammo": {
+    "tracer_color": "#B07AFF"
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/wormhole_draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/wormhole_shoot",
+    "shoot_3p": "nightblock:wonder/wormhole_shoot_3p",
+    "silence": "nightblock:wonder/wormhole_shoot_3p",
+    "silence_3p": "nightblock:wonder/wormhole_shoot_3p"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        1,
+        16,
+        -2
+      ],
+      "rotate": [
+        0,
+        0,
+        20
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "third_person_animation": "default"
+}

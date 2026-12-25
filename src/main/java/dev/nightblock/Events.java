@@ -122,6 +122,10 @@ public class Events {
             e.setCanceled(true);
             return;
         }
+        if (WonderTricks.turned(e.getSource().getEntity())) {
+            e.setCanceled(true);
+            return;
+        }
         // A night monster's hit starts as a swing: it lands a moment later, if the player is still there.
         if (Movement.windUp(p, e.getSource(), e.getAmount())) e.setCanceled(true);
     }

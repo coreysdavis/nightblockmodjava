@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.turncoat.name",
+  "display": "nightblock:turncoat_display",
+  "data": "nightblock:turncoat_data",
+  "tooltip": "nightblock.gun.turncoat.desc",
+  "type": "rifle",
+  "sort": 90
+}

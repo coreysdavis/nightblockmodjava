@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.hot_potato.name",
+  "display": "nightblock:hot_potato_display",
+  "data": "nightblock:hot_potato_data",
+  "tooltip": "nightblock.gun.hot_potato.desc",
+  "type": "rifle",
+  "sort": 90
+}

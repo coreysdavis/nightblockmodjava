@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import wonder_set_b, wonder_set_c, wonder_set_d  # noqa: E402
+import wonder_set_b, wonder_set_c, wonder_set_d, wonder_set_e  # noqa: E402
 import make_sounds as ms  # noqa: E402  (its helpers: sweeps, noise, envelopes)
 
 ROOT = os.path.join(HERE, "..")
@@ -163,7 +163,7 @@ def write_json(path, obj):
         f.write("\n")
 
 
-SETS = [wonder_set_b, wonder_set_c, wonder_set_d]          # the later sets, a file each
+SETS = [wonder_set_b, wonder_set_c, wonder_set_d, wonder_set_e]          # the later sets, a file each
 for _s in SETS:
     WONDERS.update(_s.GUNS)
 

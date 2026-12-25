@@ -1589,6 +1589,48 @@ final class Defaults {
         w.fraction = 0.25;
         w.jumps = 8;
         l.add(w);
+        w = wonder("turncoat", "Turncoat", "Wear a monster down and it changes sides: it fights for you, then falls.", "blue", "AUTO", 30, 270, List.of(), "turn");
+        w.guns.add("g36k");
+        w.damage = 16;
+        w.radius = 18;
+        w.fraction = 0.6;
+        w.jumps = 4;
+        w.seconds = 12;
+        l.add(w);
+        w = wonder("hot_potato", "Hot Potato", "A hit leaves a hot potato. It jumps to whoever they bump into, hotter each time, and bursts.", "gold", "AUTO", 30, 270, List.of(), "potato");
+        w.guns.add("scar_l");
+        w.damage = 36;
+        w.radius = 3.2;
+        w.fraction = 0.3;
+        w.jumps = 4;
+        w.seconds = 3;
+        l.add(w);
+        w = wonder("jackpot", "Jackpot", "Every burst that hits adds more shots to the next, up to the jackpot. A burst that misses starts again.", "red", "BURST", 30, 270, List.of(), "jackpot");
+        w.guns.add("m16a4");
+        w.damage = 6;
+        w.radius = 48;
+        w.fraction = 1.2;
+        l.add(w);
+        w = wonder("wormhole", "Wormhole", "Every few shots a hole opens beside a monster, behind a wall or not, and your shots come out of it.", "light_purple", "AUTO", 30, 270, List.of(), "gate");
+        w.guns.add("qbz95");
+        w.damage = 12;
+        w.radius = 34;
+        w.jumps = 2;
+        l.add(w);
+        w = wonder("reapers_garden", "Reaper's Garden", "Where your bullets land, hungry plants grow. What dies beside them makes them bigger.", "dark_green", "AUTO", 30, 270, List.of(), "garden");
+        w.guns.add("type81");
+        w.damage = 15;
+        w.radius = 2.6;
+        w.jumps = 6;
+        w.seconds = 14;
+        l.add(w);
+        w = wonder("phantom", "Phantom", "Its shots go through walls, and hit harder for it. You see the monsters behind them.", "white", "AUTO", 30, 270, List.of(), "phantom");
+        w.guns.add("hk416");
+        w.damage = 11;
+        w.radius = 48;
+        w.fraction = 0.5;
+        w.jumps = 2;
+        l.add(w);
         return l;
     }
 
@@ -1609,7 +1651,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 37;
+    static final int CONFIG_VERSION = 38;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

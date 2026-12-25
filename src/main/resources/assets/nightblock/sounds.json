@@ -435,5 +435,101 @@
   "sounds": [
    "nightblock:wonder_chord"
   ]
+ },
+ "wonder_turn": {
+  "subtitle": "subtitles.nightblock.wonder_turn",
+  "sounds": [
+   "nightblock:wonder_turn"
+  ]
+ },
+ "wonder_sabre": {
+  "subtitle": "subtitles.nightblock.wonder_sabre",
+  "sounds": [
+   "nightblock:wonder_sabre"
+  ]
+ },
+ "wonder_dismiss": {
+  "subtitle": "subtitles.nightblock.wonder_dismiss",
+  "sounds": [
+   "nightblock:wonder_dismiss"
+  ]
+ },
+ "wonder_potato": {
+  "subtitle": "subtitles.nightblock.wonder_potato",
+  "sounds": [
+   "nightblock:wonder_potato"
+  ]
+ },
+ "wonder_toss": {
+  "subtitle": "subtitles.nightblock.wonder_toss",
+  "sounds": [
+   "nightblock:wonder_toss"
+  ]
+ },
+ "wonder_mash": {
+  "subtitle": "subtitles.nightblock.wonder_mash",
+  "sounds": [
+   "nightblock:wonder_mash"
+  ]
+ },
+ "wonder_win": {
+  "subtitle": "subtitles.nightblock.wonder_win",
+  "sounds": [
+   "nightblock:wonder_win"
+  ]
+ },
+ "wonder_bust": {
+  "subtitle": "subtitles.nightblock.wonder_bust",
+  "sounds": [
+   "nightblock:wonder_bust"
+  ]
+ },
+ "wonder_jackpot": {
+  "subtitle": "subtitles.nightblock.wonder_jackpot",
+  "sounds": [
+   "nightblock:wonder_jackpot"
+  ]
+ },
+ "wonder_coins": {
+  "subtitle": "subtitles.nightblock.wonder_coins",
+  "sounds": [
+   "nightblock:wonder_coins"
+  ]
+ },
+ "wonder_hole": {
+  "subtitle": "subtitles.nightblock.wonder_hole",
+  "sounds": [
+   "nightblock:wonder_hole"
+  ]
+ },
+ "wonder_through": {
+  "subtitle": "subtitles.nightblock.wonder_through",
+  "sounds": [
+   "nightblock:wonder_through"
+  ]
+ },
+ "wonder_sprout": {
+  "subtitle": "subtitles.nightblock.wonder_sprout",
+  "sounds": [
+   "nightblock:wonder_sprout"
+  ]
+ },
+ "wonder_snap": {
+  "subtitle": "subtitles.nightblock.wonder_snap",
+  "sounds": [
+   "nightblock:wonder_snap"
+  ]
+ },
+ "wonder_gulp": {
+  "subtitle": "subtitles.nightblock.wonder_gulp",
+  "sounds": [
+   "nightblock:wonder_gulp"
+  ]
+ },
+ "wonder_haunt": {
+  "subtitle": "subtitles.nightblock.wonder_haunt",
+  "sounds": [
+   "nightblock:wonder_haunt"
+  ]
  }
 }

@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.jackpot.name",
+  "display": "nightblock:jackpot_display",
+  "data": "nightblock:jackpot_data",
+  "tooltip": "nightblock.gun.jackpot.desc",
+  "type": "rifle",
+  "sort": 90
+}

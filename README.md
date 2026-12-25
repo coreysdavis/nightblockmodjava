@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.123.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.124.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.123.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.124.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.123.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.124.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.123.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.124.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -424,7 +424,7 @@ every hit does something no plain gun does. Which wonder weapon you get depends 
 | SMG or shotgun | **Bubble Burster** (sea-blue and pink) | sprays of four slow, glowing bubbles, fully automatic, 24 a magazine | the monster floats up in a bubble for 1.5 seconds and is slowed after; bosses are only slowed |
 | rifle, machine gun or launcher | **Storm Singer** (violet) | fast violet bolts, fully automatic, 40 a magazine, each going through two monsters | lightning leaps on to up to three more monsters within 6 blocks, 60% of the hit each |
 
-**Twenty-four guns have a wonder weapon of their own** (three from 0.101.0, three from 0.102.0, six each from 0.103.0, 0.104.0 and 0.121.0), whatever their board would give. Their moving parts are drawn
+**Thirty guns have a wonder weapon of their own** (three from 0.101.0, three from 0.102.0, six each from 0.103.0, 0.104.0, 0.121.0 and 0.124.0), whatever their board would give. Their moving parts are drawn
 over the gun and follow its slide, barrels and magazine:
 
 | Bring the... | You get | How it looks and handles | What it does |
@@ -453,8 +453,16 @@ over the gun and follow its slide, barrels and magazine:
 | AA-12 | **Rainmaker** | a weather station: a vane that a shot sets spinning, a barometer, a rain glass that shows what is left, its own small cloud; 8 a magazine | weak pellets, but **a cloud gathers where you aim and rains ten bombs**, half of them on monsters. It does not hurt players or break blocks |
 | Golden Deagle | **Midas Touch** | a king's own: white marble, laurels, a golden hand, a crown whose rubies count the statues; single shots, 9 a magazine | **what it kills turns to gold** and stands for 25 seconds. Any player can shoot or knife a statue: it bursts into shards and sets off the statues beside it. Bosses burst at once |
 | AUG | **Metronome** | a piano: keys that play, a metronome with a swinging arm, a tuning fork at the muzzle; single shots, 24 a magazine | it ticks, twice a second, and two lines close on your crosshair. **Fire on the beat and every shot is stronger than the last** (eight in a row, up to three times the bonus), and the music fills in; from the fourth on a chord hits the monsters nearby too. Reloading on the beat counts for two. Off the beat you lose two |
+| G36K | **Turncoat** | an officer's coat: blue outside, red within, epaulettes, brass buttons, a flag that turns from red to blue; automatic, 30 a magazine | **a monster worn down to 60% of its health changes sides**, four at most. It carries your flag, is healed, and fights the others for 12 seconds (the ring at its feet is its time), then falls and counts as your kill. Bosses never turn, and a turncoat never hurts you or holds up the end of the night |
+| SCAR-L | **Hot Potato** | a camp oven: a potato turning behind the grate, a kitchen timer, a stovepipe round the barrel; automatic, 30 a magazine | a hit leaves **a hot potato over a monster's head. It runs into the others to be rid of it**, and every pass makes the bang bigger, up to eight times. It bursts after three to five seconds; four about at once |
+| M16A4 | **Jackpot** | a one-armed bandit: three reels that turn with each burst, an arm, a row of bulbs, a coin tray; bursts of three, 30 a magazine | **every burst that hits adds more shots to the next** (cherries, bells, diamonds, sevens). At three sevens a ring of ten extra shots goes with every bullet, and hits burst into coins. A burst that misses starts again |
+| QBZ-95 | **Wormhole** | a small black hole kept in a claw, stones that circle into it, five crystals that fill; automatic, 30 a magazine | **every fifth shot opens a hole beside a monster** near your aim, behind a wall or not, and for a bit over a second all your shots come out of it, each through two monsters |
+| Type 81 | **Reaper's Garden** | left in a graveyard: vines, a skull for a pot with a hungry little flower in it, six buds, a scythe under the barrel; automatic, 30 a magazine | **where bullets land, plants grow that bite** whatever comes near, six at most, for 14 seconds. Shoot one to water it. What dies beside one makes it bigger |
+| HK416D | **Phantom** | a night at the opera: a white mask that watches you, organ pipes, a torn cloak lined in red; automatic, 30 a magazine | its shots **go through walls** and hit half as hard again when they do. While you hold it you see the monsters behind walls as pale ghosts, and the mask's eyes light up |
 
 ![Switchboard, Overclock, Centipede, Rainmaker, Midas Touch and Metronome at work](docs/wonders-d.png)
+
+![Turncoat, Hot Potato, Jackpot, Wormhole, Reaper's Garden and Phantom at work](docs/wonders-e.png)
 
 The wonder weapon keeps the gun's Amplifier level (more damage, as before) and any workshop extras (Stockpile, Ember
 Forge, Tempest Coil), and its spare ammo is refilled at its gun's board and by Full Ammo like any gun's. Attachments
@@ -1874,7 +1882,7 @@ Open Font License), Imperator by Paul Lloyd (listed as "100% Free" on dafont.com
 
 #### Where the wonder weapons' sounds come from (0.115.0)
 
-(The six of 0.121.0 still have plain stand-ins from `tools/make_wonders.py`.)
+(The six of 0.121.0 and the six of 0.124.0 still have plain stand-ins from `tools/make_wonders.py`.)
 
 The 21 wonder weapons' sounds are made by `tools/make_wonder_sounds.py` from synthesis, the author's own recordings and
 public domain (CC0) clips:

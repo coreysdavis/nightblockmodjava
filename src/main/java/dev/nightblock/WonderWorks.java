@@ -216,7 +216,7 @@ final class WonderWorks {
             case "trinity" -> third(p, w, b, at);
             case "time" -> field(p, w, at);
             case "snow" -> balls.stream().filter(x -> x.b == b).findFirst().ifPresent(x -> splash(level, x, at, null, false));
-            default -> { }
+            default -> WonderTricks.landed(p, w, hit);
         }
     }
 
