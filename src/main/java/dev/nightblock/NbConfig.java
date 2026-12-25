@@ -965,7 +965,7 @@ public final class NbConfig {
         public double emeraldMult = 1.0;
         /** When true every standing player is paid for every kill, so nobody is starved of emeralds. */
         public boolean sharedRewards = true;
-        public int mysteryCrateCost = 15;
+        public int mysteryCrateCost = 100;
         /** Emeralds paid for selling a weapon at the bench, per weapon tier. */
         public int weaponSellPerTier = 3;
         /** At most this many weapons in one of the block's loot chests. */
@@ -1724,6 +1724,7 @@ public final class NbConfig {
                 }
                 if (changed) write("weapons.json", new TypeToken<List<WeaponDef>>() {}.getType(), weapons);
             }
+            if (settings.configVersion < 35 && settings.mysteryCrateCost == 15) settings.mysteryCrateCost = 100;   // 0.111.0
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
         }
