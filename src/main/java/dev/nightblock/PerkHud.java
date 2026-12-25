@@ -48,6 +48,13 @@ public final class PerkHud {
         perks = l;
     }
 
+    /** The perks' pictures, for the corner HUD (VitalsHud). */
+    static List<ItemStack> icons() {
+        List<ItemStack> l = new ArrayList<>();
+        for (Perk p : perks) l.add(p.icon);
+        return l;
+    }
+
     public static String debugState() {
         return "perks=" + perks.size();
     }

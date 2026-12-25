@@ -21,8 +21,8 @@ import java.util.Optional;
  * Health, armour and the gun in hand, bottom right (0.120.0), in place of Minecraft's hearts and armour icons and
  * TaCZ's ammo box. From the top: the rounds in the magazine (and spare), a blue armour bar, a red health bar (what a
  * hit just took fades out in a paler red; absorption shows gold on the end), and the gun in hand as a white
- * silhouette - TaCZ's own picture of it, the one its ammo box used; red when the magazine is empty. The food bar stays
- * where it was.
+ * silhouette - TaCZ's own picture of it, the one its ammo box used; red when the magazine is empty. 0.122.0: the
+ * perks as a row of icons under the health bar, and food as a ring round a drumstick with saturation upright beside it.
  */
 public final class VitalsHud {
     private VitalsHud() {}
@@ -40,7 +40,8 @@ public final class VitalsHud {
     @SubscribeEvent
     public static void onOverlay(RenderGuiOverlayEvent.Pre e) {
         var id = e.getOverlay().id();
-        if (id.equals(VanillaGuiOverlay.PLAYER_HEALTH.id()) || id.equals(VanillaGuiOverlay.ARMOR_LEVEL.id()) || id.equals(TACZ_HUD)) e.setCanceled(true);
+        if (id.equals(VanillaGuiOverlay.PLAYER_HEALTH.id()) || id.equals(VanillaGuiOverlay.ARMOR_LEVEL.id()) || id.equals(VanillaGuiOverlay.FOOD_LEVEL.id())
+                || id.equals(TACZ_HUD)) e.setCanceled(true);
     }
 
     @SubscribeEvent
@@ -73,6 +74,23 @@ public final class VitalsHud {
             g.blit(pic, left, y, 0, 0, cw, gh, cw, gh);
             RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
             y -= 3;
+        }
+
+        // The perks, a row under the health bar (0.122.0).
+        java.util.List<ItemStack> perks = PerkHud.icons();
+        if (!perks.isEmpty()) {
+            int size = 12, step = 13;
+            y -= size + 1;
+            int px = right - perks.size() * step + 1;
+            for (ItemStack icon : perks) {
+                g.pose().pushPose();
+                g.pose().translate(px, y, 0);
+                g.pose().scale(size / 16F, size / 16F, 1F);
+                g.renderItem(icon, 0, 0);
+                g.pose().popPose();
+                px += step;
+            }
+            y -= 2;
         }
 
         // Health.
@@ -111,13 +129,14 @@ public final class VitalsHud {
             y -= 2;
         }
 
-        // Rounds.
+        // Rounds, and on the left of them the food ring (0.122.0).
         int[] ammo = ammo(held);
+        y -= 18;
+        food(g, p, left, y, now);
         if (ammo != null) {
             String mag = String.valueOf(ammo[0]);
             String spare = ammo[1] < 0 ? "" : " / " + ammo[1];
             int sw = font.width(spare);
-            y -= 18;
             g.pose().pushPose();
             g.pose().translate(right - sw - font.width(mag) * 2, y, 0);
             g.pose().scale(2F, 2F, 1F);
@@ -125,6 +144,51 @@ public final class VitalsHud {
             g.pose().popPose();
             g.drawString(font, spare, right - sw, y + 8, 0xFFBDB6AA, true);
         }
+    }
+
+    /**
+     * Food (0.122.0): a drumstick in a ring that empties anticlockwise as you get hungry (20 points round), and beside
+     * it a small upright bar for saturation, the hidden store that is used up before the ring starts to fall.
+     */
+    private static void food(GuiGraphics g, LocalPlayer p, int x, int y, long now) {
+        var fd = p.getFoodData();
+        float food = fd.getFoodLevel() / 20F, sat = Math.min(1F, fd.getSaturationLevel() / 20F);
+        float cx = x + 9, cy = y + 9;
+        g.flush();
+        ring(g, cx, cy, 6.5F, 9F, 1F, 0xAA000000);
+        boolean hungry = fd.getFoodLevel() <= 6;
+        int colour = hungry && (now / 250_000_000L) % 2 == 0 ? 0xFFFF6A3A : 0xFFE0A040;
+        ring(g, cx, cy, 7F, 8.5F, food, colour);
+        g.pose().pushPose();
+        g.pose().translate(cx - 5, cy - 5, 0);
+        g.pose().scale(10 / 16F, 10 / 16F, 1F);
+        g.renderItem(new ItemStack(net.minecraft.world.item.Items.COOKED_CHICKEN), 0, 0);
+        g.pose().popPose();
+        // Saturation: upright, at right angles to the bars.
+        int sx = x + 20, top = y + 1, bottom = y + 17;
+        g.fill(sx, top, sx + 3, bottom, 0xAA000000);
+        int fill = Math.round((bottom - top - 2) * sat);
+        if (fill > 0) g.fill(sx + 1, bottom - 1 - fill, sx + 2, bottom - 1, 0xFFF2E07A);
+    }
+
+    /** A ring (part of one: from the top, clockwise) between two radii. */
+    private static void ring(GuiGraphics g, float cx, float cy, float r0, float r1, float part, int argb) {
+        if (part <= 0) return;
+        var m = g.pose().last().pose();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionColorShader);
+        var buf = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
+        buf.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.TRIANGLE_STRIP, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR);
+        int a = argb >>> 24, r = argb >> 16 & 255, gr = argb >> 8 & 255, b = argb & 255;
+        int steps = Math.max(2, (int) (48 * part));
+        for (int i = 0; i <= steps; i++) {
+            double t = -Math.PI / 2 + 2 * Math.PI * part * i / steps;
+            float c = (float) Math.cos(t), sn = (float) Math.sin(t);
+            buf.vertex(m, cx + c * r1, cy + sn * r1, 0).color(r, gr, b, a).endVertex();
+            buf.vertex(m, cx + c * r0, cy + sn * r0, 0).color(r, gr, b, a).endVertex();
+        }
+        com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(buf.end());
     }
 
     private static void bar(GuiGraphics g, int x, int y, int w, int h, int back) {
