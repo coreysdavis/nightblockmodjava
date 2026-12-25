@@ -165,7 +165,6 @@ public class Events {
             Game.onWaveMobDeath(mob, e.getSource());
             Specials.onDeath(mob, e.getSource());
             HallowLamp.bossDrop(mob);
-            if (mob.getPersistentData().getBoolean(Game.BOSS) && mob.level() instanceof net.minecraft.server.level.ServerLevel sl) Game.bossBeaten(sl, mob);
             if (e.getSource().getEntity() instanceof ServerPlayer by) WonderForms.onKill(by, mob);
             NightBone.maybeDrop(mob, e.getSource());
         }

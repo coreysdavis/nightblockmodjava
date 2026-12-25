@@ -254,7 +254,6 @@ public final class Game {
         gs.placedBlocks.clear();
         gs.lamps.clear();
         gs.met.clear();
-        gs.bossesBeaten.clear();
         gs.won = false;
         Progress.clear();
         ready.clear();
@@ -883,42 +882,44 @@ public final class Game {
         gs.setDirty();
     }
 
-    /** The kinds of boss a run must beat to be won: on the roster, able to come, not tied to a zone (0.129.0). */
-    static List<String> bossKinds() {
-        List<String> out = new ArrayList<>();
-        for (MobEntry e : NbConfig.mobs) {
-            if (e == null || !e.boss || e.weight <= 0 || e.zone != null && !e.zone.isEmpty()) continue;
-            ResourceLocation rl = ResourceLocation.tryParse(e.entity == null ? "" : e.entity);
-            if (rl == null || !ForgeRegistries.ENTITY_TYPES.containsKey(rl)) continue;
-            String k = Progress.key(e);
-            if (!out.contains(k)) out.add(k);
+    /**
+     * The bosses a run must beat to be won (0.130.0): the guardian of every zone's main structure - the Tollkeeper,
+     * the Sexton, the Old Gardener, the Furnace Master, the ones that hold the keys. A zone's second structure only
+     * sometimes comes, so it does not count. Returns {beaten, of}.
+     */
+    static int[] guardians(GameState gs) {
+        int beaten = 0, of = 0;
+        for (NbConfig.ZoneDef z : NbConfig.zones) {
+            if (z == null || z.structure == null || z.structure.name == null || z.structure.name.isEmpty()) continue;
+            of++;
+            GameState.Structure st = Structures.byName(gs, z.structure.name);
+            if (st != null && st.state == 2) beaten++;
         }
-        return out;
+        return new int[]{beaten, of};
     }
 
-    /** A boss fell (0.129.0): counted, everyone told how many are left; the last one wins the run at dawn. */
-    static void bossBeaten(ServerLevel level, Mob mob) {
+    /** A structure was cleared: how many guardians are left is told, and the last one wins the run at dawn. */
+    static void guardianBeaten(ServerLevel level, GameState gs, String structure) {
         Settings s = NbConfig.settings;
-        if (!s.winOnAllBosses) return;
-        GameState gs = GameState.get(level.getServer());
-        String kind = mob.getPersistentData().getString(KIND);
-        if (kind.isEmpty() || gs.over || gs.won) return;
-        List<String> need = bossKinds();
-        if (!need.contains(kind)) return;
-        boolean first = gs.bossesBeaten.add(kind);
-        gs.setDirty();
-        long done = need.stream().filter(gs.bossesBeaten::contains).count();
-        if (done >= need.size()) {
+        if (!s.winOnAllBosses || gs.over || gs.won) return;
+        boolean main = false;
+        for (NbConfig.ZoneDef z : NbConfig.zones)
+            if (z != null && z.structure != null && structure.equals(z.structure.name)) main = true;
+        if (!main) return;
+        int[] n = guardians(gs);
+        if (n[1] == 0) return;
+        if (n[0] >= n[1]) {
             gs.won = true;
-            Notices.all(level, Notices.card(Items.NETHER_STAR, ChatFormatting.GOLD, "The last boss is down!",
-                    "Live till dawn and the run is won.", kind + " is beaten: that was the last of the bosses. See out the night and the run is won."));
-        } else if (first) {
-            Notices.all(level, Notices.card(Items.WITHER_SKELETON_SKULL, ChatFormatting.GOLD, kind + " beaten",
-                    done + " of " + need.size() + " bosses. Beat them all to win.", kind + " is beaten for this run: " + done + " of " + need.size() + " bosses. Beat every one to win the run."));
+            gs.setDirty();
+            Notices.all(level, Notices.card(Items.NETHER_STAR, ChatFormatting.GOLD, "The last guardian is down!",
+                    "Live till dawn and the run is won.", "That was the last of the guardians. See out the night and the run is won."));
+        } else {
+            Notices.all(level, Notices.card(Items.WITHER_SKELETON_SKULL, ChatFormatting.GOLD, n[0] + " of " + n[1] + " guardians beaten",
+                    "Beat them all to win the run.", n[0] + " of the " + n[1] + " guardians are beaten. Beat every one to win the run."));
         }
     }
 
-    /** Every boss beaten and the night seen out (0.129.0): the run is won. Like gameOver, with stars. */
+    /** Every guardian beaten and the night seen out (0.129.0): the run is won. Like gameOver, with stars. */
     static void gameWon(ServerLevel level, GameState gs, List<ServerPlayer> all) {
         Settings s = NbConfig.settings;
         int nights = gs.round;
@@ -931,10 +932,10 @@ public final class Game {
             pr.bestNight = Math.max(pr.bestNight, nights);
             Profiles.save(p.getUUID());
             title(p, Fonts.title("Victory!", ChatFormatting.GOLD),
-                    Fonts.body("Every boss beaten in " + nights + (nights == 1 ? " night" : " nights") + (s.winStars > 0 ? "  -  +" + s.winStars + " stars" : ""), ChatFormatting.YELLOW));
+                    Fonts.body("Every guardian beaten in " + nights + (nights == 1 ? " night" : " nights") + (s.winStars > 0 ? "  -  +" + s.winStars + " stars" : ""), ChatFormatting.YELLOW));
             sound(p, "minecraft:ui.toast.challenge_complete", 1.0F, 1.0F);
             Notices.to(p, Notices.card(Items.NETHER_STAR, ChatFormatting.GOLD, "The run is won!", pr.shards + " stars to spend in /nb menu.",
-                    "You beat every boss in " + nights + " nights. You have " + pr.shards + " stars to spend in /nb menu, or on Star Isle once it has come."));
+                    "You beat every guardian in " + nights + " nights. You have " + pr.shards + " stars to spend in /nb menu, or on Star Isle once it has come."));
         }
         if (PostRun.start(level, gs, all)) return;
         nextRun(level, gs);
@@ -1261,16 +1262,6 @@ public final class Game {
         if (red) share = Math.min(0.8, share * s.bloodMoonSpecials);
         List<MobEntry> pool = commons.isEmpty() ? specials : specials.isEmpty() ? commons : RNG.nextDouble() < share ? specials : commons;
         if (pool.isEmpty()) return null;
-        if (boss && s.winOnAllBosses) {
-            // 0.129.0: a boss nobody has beaten yet this run comes first, so the run can be won.
-            var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
-            if (server != null) {
-                java.util.Set<String> beaten = GameState.get(server).bossesBeaten;
-                List<MobEntry> fresh = new ArrayList<>();
-                for (MobEntry e : pool) if (!beaten.contains(Progress.key(e))) fresh.add(e);
-                if (!fresh.isEmpty()) pool = fresh;
-            }
-        }
         // Same idea for monsters from other mods: they get a fixed share of the spawns, however many of them there are.
         List<MobEntry> own = new ArrayList<>();
         List<MobEntry> guests = new ArrayList<>();

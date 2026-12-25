@@ -734,6 +734,18 @@ final class Structures {
                         + (engine ? "The Dream Engine in its vault glows: hold a gun and press F on it to make a wonder weapon (" + NbConfig.settings.wonderCost + " emeralds)." : "")));
         if (key && useful) giveKey(level, gs);
         level.playSound(null, s.center, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 2.0F, 1.0F);
+        Game.guardianBeaten(level, gs, s.name);
+    }
+
+    /** For /nb debug quiet: every structure in the world not yet cleared is, as if its guardian were beaten. */
+    static int debugClearAll(ServerLevel level, GameState gs) {
+        int n = 0;
+        for (Structure s : new ArrayList<>(gs.structures)) {
+            if (s.state == 2) continue;
+            cleared(level, gs, s);
+            n++;
+        }
+        return n;
     }
 
     /** The team gets a key; the locked gates say so from now on. */

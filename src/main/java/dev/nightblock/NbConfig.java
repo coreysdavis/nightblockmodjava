@@ -757,9 +757,10 @@ public final class NbConfig {
          */
         public boolean toolsKeepUp = false;
         /**
-         * 0.129.0: the run is won when every boss on the roster (bosses.json/mobs.json "boss": true, not tied to a zone)
-         * has been beaten at least once; it ends at the dawn after the last one falls. Boss nights bring a boss not yet
-         * beaten when one can come. winStars: stars each player gets for the win. false: runs only end in a loss.
+         * The run is won when the guardian of every zone's main structure has been beaten (0.130.0: the Tollkeeper, the
+         * Sexton, the Old Gardener and the Furnace Master - the key holders; 0.129.0 counted the wave bosses instead,
+         * which are mini-bosses that come again and again). It ends at the dawn after the last one falls.
+         * winStars: stars each player gets for the win. false: runs only end in a loss.
          */
         public boolean winOnAllBosses = true;
         public int winStars = 25;

@@ -437,6 +437,11 @@ final class Commands {
                     if (!gs.grid) return say(c, "This run's islands are not on the grid.");
                     return say(c, Grid.forceRoad(level, gs, StringArgumentType.getString(c, "kind")) ? "A piece of road drifts in." : "Nowhere to put one (kinds: hall, elbow, tee, cross, stairs_up, stairs_down).");
                 })))
+                .then(literal("quiet").executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    int n = Structures.debugClearAll(level, GameState.get(level));
+                    return say(c, n + " structure(s) cleared, as if their guardians were beaten.");
+                }))
                 .then(literal("structure").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);
