@@ -113,7 +113,7 @@ final class WonderFeats {
         try {
             listen();
         } catch (ReflectiveOperationException | LinkageError e) {
-            Nightblock.LOG.warn("Nightblock: this TaCZ does not tell when a gun is reloaded; the Metronome only counts shots", e);
+            Nightblock.LOG.warn("Nightblock: this TaCZ does not tell when a gun is reloaded; the Metronome only counts shots, the Debt Collector and the Sentry Box only shoot", e);
         }
     }
 
@@ -124,8 +124,11 @@ final class WonderFeats {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, c, e -> {
             try {
                 if (side.invoke(e) != LogicalSide.SERVER || !(who.invoke(e) instanceof ServerPlayer p)) return;
-                WonderDef w = Wonders.of((ItemStack) gun.invoke(e));
-                if (w != null && "beat".equals(w.effect)) reloaded(p, w);
+                ItemStack st = (ItemStack) gun.invoke(e);
+                WonderDef w = Wonders.of(st);
+                if (w == null || w.effect == null) return;
+                if (w.effect.equals("beat")) reloaded(p, w);
+                else WonderActs.reloaded(p, st, w);
             } catch (ReflectiveOperationException ignored) { }
         });
     }

@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.stasis.name",
+  "display": "nightblock:stasis_display",
+  "data": "nightblock:stasis_data",
+  "tooltip": "nightblock.gun.stasis.desc",
+  "type": "sniper",
+  "sort": 90
+}

@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.sentry_box.name",
+  "display": "nightblock:sentry_box_display",
+  "data": "nightblock:sentry_box_data",
+  "tooltip": "nightblock.gun.sentry_box.desc",
+  "type": "mg",
+  "sort": 90
+}

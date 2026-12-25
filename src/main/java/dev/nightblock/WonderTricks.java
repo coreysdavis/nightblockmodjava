@@ -135,7 +135,7 @@ final class WonderTricks {
         return switch (w.effect) {
             case "gate" -> through(level, p, w);
             case "phantom" -> haunt(level, p, w, b);
-            default -> false;
+            default -> WonderActs.takes(level, p, w, b);
         };
     }
 
@@ -151,7 +151,7 @@ final class WonderTricks {
             case "garden" -> {
                 if (p.getRandom().nextInt(3) == 0) seed(p, w, m.position().add(0, 0.2, 0));
             }
-            default -> { }
+            default -> WonderActs.struck(p, w, m);
         }
     }
 

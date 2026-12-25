@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.glassmaker.name",
+  "display": "nightblock:glassmaker_display",
+  "data": "nightblock:glassmaker_data",
+  "tooltip": "nightblock.gun.glassmaker.desc",
+  "type": "rifle",
+  "sort": 90
+}

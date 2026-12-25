@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.block_party.name",
+  "display": "nightblock:block_party_display",
+  "data": "nightblock:block_party_data",
+  "tooltip": "nightblock.gun.block_party.desc",
+  "type": "rpg",
+  "sort": 90
+}

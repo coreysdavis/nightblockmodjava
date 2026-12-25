@@ -217,7 +217,7 @@ final class WonderTricksFx {
         marks.add(new Mark(m));
     }
 
-    private static void throwBits(Minecraft mc, Vec3 at, int n, double hard, String part, float size) {
+    static void throwBits(Minecraft mc, Vec3 at, int n, double hard, String part, float size) {
         var r = mc.level.random;
         for (int i = 0; i < n && bits.size() < 200; i++) {
             Vec3 way = new Vec3(r.nextGaussian(), Math.abs(r.nextGaussian()) + 0.7, r.nextGaussian()).scale(hard * (0.4 + 0.6 * r.nextDouble()));
@@ -555,11 +555,11 @@ final class WonderTricksFx {
         pose.popPose();
     }
 
-    private static int light(Minecraft mc, Vec3 at, int least) {
+    static int light(Minecraft mc, Vec3 at, int least) {
         return Math.max(LevelRenderer.getLightColor(mc.level, BlockPos.containing(at)), LightTexture.pack(least, 0));
     }
 
-    private static void both(String name, PoseStack pose, MultiBufferSource buf, int light) {
+    static void both(String name, PoseStack pose, MultiBufferSource buf, int light) {
         WonderParts.part(name, pose, buf, light, RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS), 1, 1, 1, false);
     }
 

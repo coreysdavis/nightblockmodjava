@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.marionette.name",
+  "display": "nightblock:marionette_display",
+  "data": "nightblock:marionette_data",
+  "tooltip": "nightblock.gun.marionette.desc",
+  "type": "sniper",
+  "sort": 90
+}

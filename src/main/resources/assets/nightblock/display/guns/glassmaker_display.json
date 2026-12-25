@@ -1,0 +1,79 @@
+{
+  "model": "tacz:gun/hk_g3_geo",
+  "texture": "nightblock:gun/uv/glassmaker",
+  "hud": "nightblock:gun/hud/glassmaker",
+  "slot": "nightblock:gun/slot/glassmaker",
+  "animation": "tacz:hk_g3",
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_glassmaker",
+    "scale": 0.7
+  },
+  "ammo": {
+    "tracer_color": "#9AF4FF"
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/glassmaker_draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/glassmaker_shoot",
+    "shoot_3p": "nightblock:wonder/glassmaker_shoot_3p",
+    "silence": "nightblock:wonder/glassmaker_shoot_3p",
+    "silence_3p": "nightblock:wonder/glassmaker_shoot_3p"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        1,
+        16,
+        -2
+      ],
+      "rotate": [
+        0,
+        0,
+        20
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "third_person_animation": "default"
+}

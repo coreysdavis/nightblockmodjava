@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.126.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.127.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.126.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.127.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.126.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.127.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.126.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.127.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -424,7 +424,7 @@ every hit does something no plain gun does. Which wonder weapon you get depends 
 | SMG or shotgun | **Bubble Burster** (sea-blue and pink) | sprays of four slow, glowing bubbles, fully automatic, 24 a magazine | the monster floats up in a bubble for 1.5 seconds and is slowed after; bosses are only slowed |
 | rifle, machine gun or launcher | **Storm Singer** (violet) | fast violet bolts, fully automatic, 40 a magazine, each going through two monsters | lightning leaps on to up to three more monsters within 6 blocks, 60% of the hit each |
 
-**Thirty guns have a wonder weapon of their own** (three from 0.101.0, three from 0.102.0, six each from 0.103.0, 0.104.0, 0.121.0 and 0.124.0), whatever their board would give. Their moving parts are drawn
+**Thirty-six guns have a wonder weapon of their own** (three from 0.101.0, three from 0.102.0, six each from 0.103.0, 0.104.0, 0.121.0, 0.124.0 and 0.127.0), whatever their board would give. Their moving parts are drawn
 over the gun and follow its slide, barrels and magazine:
 
 | Bring the... | You get | How it looks and handles | What it does |
@@ -459,10 +459,18 @@ over the gun and follow its slide, barrels and magazine:
 | QBZ-95 | **Wormhole** | a small black hole kept in a claw, stones that circle into it, five crystals that fill; automatic, 30 a magazine | **every fifth shot opens a hole beside a monster** near your aim, behind a wall or not, and for a bit over a second all your shots come out of it, each through two monsters |
 | Type 81 | **Reaper's Garden** | left in a graveyard: vines, a skull for a pot with a hungry little flower in it, six buds, a scythe under the barrel; automatic, 30 a magazine | **where bullets land, plants grow that bite** whatever comes near, six at most, for 14 seconds. Shoot one to water it. What dies beside one makes it bigger |
 | HK416D | **Phantom** | a night at the opera: a white mask that watches you, organ pipes, a torn cloak lined in red; automatic, 30 a magazine | its shots **go through walls** and hit half as hard again when they do. While you hold it you see the monsters behind walls as pale ghosts, and the mask's eyes light up |
+| G3 | **Glassmaker** | a church window: leaded panes, a rose window whose four colours light up with each hit; single shots, 20 a magazine | **hits turn a monster to stained glass**, and after four its core shows for 9 seconds. Hit the core with any gun or knife, yours or a friend's, and it shatters; the splinters turn the monsters beside it to glass too |
+| Mk 14 | **Debt Collector** | a counting house: an abacus whose beads go over, a till with a paper tape, a rubber stamp; single shots, 10 a magazine | its shots hardly hurt, they are **written on a bill over the monster's head, and the sum grows** (up to 60% more). **Reload and all of it is due at once**, stamped PAID. What a dead one still owed goes to the monsters nearest to it |
+| M700 | **Marionette** | a toy theatre: red curtains, footlights, a puppet that dances for as long as others do outside; single shots with a bolt, 5 a magazine | **a hit hangs a monster on strings**: for 12 seconds it cannot leave the spot. Four at once, and **what hits one puppet jerks through all of them**. Bosses are only slowed |
+| RPK | **Sentry Box** | a toy fort: a guard in a bearskin in his box, a row of brass rounds that shows how many he would get; automatic, 40 a magazine | **reload early and the rounds that were left go to a guard**, who steps out of a sentry box beside you and shoots them for you. Two boxes at most, 25 seconds each; monsters cannot walk through one |
+| M320 | **Block Party** | a toy box: a little dance floor that lights up, a mirror ball, toy bricks for shells; 1 shot | fires **five toy blocks that stand as a wall and dance** for 5 seconds. Monsters cannot pass and have to hop along; then the blocks burst one after another. Three walls at once. You can walk through them |
+| AWP | **Stasis** | a cold cabinet: rings round the barrel, a butterfly in a jar that stops when something is held; single shots with a bolt, 5 a magazine | **aim through the sights, and a hit holds everything within 5 blocks still** for 5 seconds (the sinking ring is the time left). Hurting one sets only that one free. Fired from the hip it is just a rifle. Bosses are slowed |
 
 ![Switchboard, Overclock, Centipede, Rainmaker, Midas Touch and Metronome at work](docs/wonders-d.png)
 
 ![Turncoat, Hot Potato, Jackpot, Wormhole, Reaper's Garden and Phantom at work](docs/wonders-e.png)
+
+![Glassmaker, Debt Collector, Marionette, Sentry Box, Block Party and Stasis at work](docs/wonders-f.png)
 
 The wonder weapon keeps the gun's Amplifier level (more damage, as before) and any workshop extras (Stockpile, Ember
 Forge, Tempest Coil), and its spare ammo is refilled at its gun's board and by Full Ammo like any gun's. Attachments
@@ -1893,7 +1901,7 @@ Open Font License), Imperator by Paul Lloyd (listed as "100% Free" on dafont.com
 
 #### Where the wonder weapons' sounds come from (0.115.0)
 
-(The six of 0.121.0 and the six of 0.124.0 still have plain stand-ins from `tools/make_wonders.py`.)
+(The six each of 0.121.0, 0.124.0 and 0.127.0 still have plain stand-ins from `tools/make_wonders.py`.)
 
 The 21 wonder weapons' sounds are made by `tools/make_wonder_sounds.py` from synthesis, the author's own recordings and
 public domain (CC0) clips:

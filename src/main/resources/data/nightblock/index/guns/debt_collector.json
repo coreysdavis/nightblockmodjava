@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.debt_collector.name",
+  "display": "nightblock:debt_collector_display",
+  "data": "nightblock:debt_collector_data",
+  "tooltip": "nightblock.gun.debt_collector.desc",
+  "type": "rifle",
+  "sort": 90
+}

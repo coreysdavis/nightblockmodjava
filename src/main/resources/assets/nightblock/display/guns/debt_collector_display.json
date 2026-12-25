@@ -1,0 +1,81 @@
+{
+  "model": "tacz:gun/mk14_geo",
+  "texture": "nightblock:gun/uv/debt_collector",
+  "hud": "nightblock:gun/hud/debt_collector",
+  "slot": "nightblock:gun/slot/debt_collector",
+  "animation": "tacz:mk14",
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_debt_collector",
+    "scale": 0.6
+  },
+  "ammo": {
+    "tracer_color": "#7AE8A0"
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/debt_collector_draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/debt_collector_shoot",
+    "shoot_3p": "nightblock:wonder/debt_collector_shoot_3p",
+    "silence": "nightblock:wonder/debt_collector_shoot_3p",
+    "silence_3p": "nightblock:wonder/debt_collector_shoot_3p",
+    "reload_empty": "nightblock:wonder/debt_collector_reload_empty",
+    "reload_tactical": "nightblock:wonder/debt_collector_reload_tactical"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        1,
+        16,
+        -2
+      ],
+      "rotate": [
+        0,
+        0,
+        20
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "third_person_animation": "default"
+}

@@ -1,0 +1,81 @@
+{
+  "model": "tacz:gun/rpk_geo",
+  "texture": "nightblock:gun/uv/sentry_box",
+  "hud": "nightblock:gun/hud/sentry_box",
+  "slot": "nightblock:gun/slot/sentry_box",
+  "animation": "tacz:rpk",
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_sentry_box",
+    "scale": 0.8
+  },
+  "ammo": {
+    "tracer_color": "#FFD27A"
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/sentry_box_draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/sentry_box_shoot",
+    "shoot_3p": "nightblock:wonder/sentry_box_shoot_3p",
+    "silence": "nightblock:wonder/sentry_box_shoot_3p",
+    "silence_3p": "nightblock:wonder/sentry_box_shoot_3p",
+    "reload_empty": "nightblock:wonder/sentry_box_reload_empty",
+    "reload_tactical": "nightblock:wonder/sentry_box_reload_tactical"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        1,
+        16,
+        -2
+      ],
+      "rotate": [
+        0,
+        0,
+        20
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "third_person_animation": "default"
+}

@@ -1631,6 +1631,49 @@ final class Defaults {
         w.fraction = 0.5;
         w.jumps = 2;
         l.add(w);
+        w = wonder("glassmaker", "Glassmaker", "Hits turn a monster to glass until its core shows. Anyone who hits the core, with anything, shatters it.", "aqua", "SEMI", 20, 180, List.of(), "glass");
+        w.guns.add("g3");
+        w.damage = 55;
+        w.radius = 3.5;
+        w.fraction = 0.45;
+        w.jumps = 4;
+        w.seconds = 9;
+        l.add(w);
+        w = wonder("debt_collector", "Debt Collector", "Its shots are only written down. Reload to collect it all at once, with interest.", "dark_green", "SEMI", 10, 100, List.of(), "debt");
+        w.guns.add("mk14");
+        w.damage = 19;
+        w.radius = 6;
+        w.fraction = 0.08;
+        w.jumps = 3;
+        l.add(w);
+        w = wonder("marionette", "Marionette", "A shot hangs a monster on strings: it cannot leave the spot. Hit one puppet and the others feel it too.", "gold", "SEMI", 5, 50, List.of(), "strings");
+        w.guns.add("m700");
+        w.damage = 30;
+        w.radius = 24;
+        w.fraction = 0.5;
+        w.jumps = 4;
+        w.seconds = 12;
+        l.add(w);
+        w = wonder("sentry_box", "Sentry Box", "Reload early: the rounds that were left go to a toy guard, who shoots them for you.", "red", "AUTO", 40, 320, List.of(), "sentry");
+        w.guns.add("rpk");
+        w.damage = 10;
+        w.radius = 18;
+        w.jumps = 2;
+        w.seconds = 25;
+        l.add(w);
+        w = wonder("block_party", "Block Party", "Fires toy blocks that stand as a dancing wall, then burst one after another.", "light_purple", "SEMI", 1, 16, List.of(), "blocks");
+        w.guns.add("m320");
+        w.damage = 30;
+        w.radius = 2.6;
+        w.jumps = 5;
+        w.seconds = 5;
+        l.add(w);
+        w = wonder("stasis", "Stasis", "Aim through the sights: a hit holds everything near it still, each until it is hurt.", "dark_aqua", "SEMI", 5, 50, List.of(), "stasis");
+        w.guns.add("awp");
+        w.radius = 5.5;
+        w.jumps = 12;
+        w.seconds = 5;
+        l.add(w);
         return l;
     }
 
@@ -1651,7 +1694,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 38;
+    static final int CONFIG_VERSION = 39;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(
