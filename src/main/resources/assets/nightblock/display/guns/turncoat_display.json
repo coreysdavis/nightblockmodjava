@@ -37,7 +37,9 @@
     "shoot": "nightblock:wonder/turncoat_shoot",
     "shoot_3p": "nightblock:wonder/turncoat_shoot_3p",
     "silence": "nightblock:wonder/turncoat_shoot_3p",
-    "silence_3p": "nightblock:wonder/turncoat_shoot_3p"
+    "silence_3p": "nightblock:wonder/turncoat_shoot_3p",
+    "reload_empty": "nightblock:wonder/turncoat_reload_empty",
+    "reload_tactical": "nightblock:wonder/turncoat_reload_tactical"
   },
   "offhand_show": {
     "pos": [

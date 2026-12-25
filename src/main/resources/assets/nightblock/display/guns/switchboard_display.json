@@ -37,7 +37,9 @@
     "shoot": "nightblock:wonder/switchboard_shoot",
     "shoot_3p": "nightblock:wonder/switchboard_shoot_3p",
     "silence": "nightblock:wonder/switchboard_shoot_3p",
-    "silence_3p": "nightblock:wonder/switchboard_shoot_3p"
+    "silence_3p": "nightblock:wonder/switchboard_shoot_3p",
+    "reload_empty": "nightblock:wonder/switchboard_reload_empty",
+    "reload_tactical": "nightblock:wonder/switchboard_reload_tactical"
   },
   "offhand_show": {
     "pos": [

@@ -15,7 +15,7 @@ GUNS = {
         palette=dict(body=(38, 56, 104), trim=(208, 170, 82), grip=(120, 34, 38), core=(214, 206, 186), glow=(90, 150, 255)),
         clean=True, arms=5, plain_mag=True, tracer="#6AA4FF", particle=None, flash_scale=0.7,
         attachments=["scope", "stock", "grip", "muzzle", "extended_mag", "laser"],
-        tags=["scope", "muzzle", "extended_mag", "stock", "grip", "ammo_mod_no_he", "ar_laser", "pistol_laser"], own_sounds=("draw",)),
+        tags=["scope", "muzzle", "extended_mag", "stock", "grip", "ammo_mod_no_he", "ar_laser", "pistol_laser"], own_sounds=("reload_empty", "reload_tactical", "draw")),
     "hot_potato": dict(
         RIFLE, base="scar_l", kind="rifle", state_machine="tacz:scar_l_state_machine", reload=({"empty": 1.83, "tactical": 1.13}, {"empty": 2.3, "tactical": 1.9}),
         draw=0.43, put_away=0.43, aim=0.17, sprint=0.16, weight=3.5,
@@ -24,7 +24,7 @@ GUNS = {
         palette=dict(body=(54, 50, 50), trim=(196, 110, 54), grip=(178, 58, 40), core=(168, 118, 66), glow=(255, 138, 42)),
         worn=True, arms=6, plain_mag=True, tracer="#FF9A3A", particle=None, flash_scale=0.8,
         attachments=["scope", "stock", "grip", "muzzle", "extended_mag", "laser"],
-        tags=["scope", "muzzle", "extended_mag", "stock", "grip", "ammo_mod_no_he", "ar_laser", "pistol_laser"], own_sounds=("draw",)),
+        tags=["scope", "muzzle", "extended_mag", "stock", "grip", "ammo_mod_no_he", "ar_laser", "pistol_laser"], own_sounds=("reload_empty", "reload_tactical", "draw")),
     "jackpot": dict(
         RIFLE, base="m16a4", kind="rifle", reload=({"empty": 2.17, "tactical": 1.33}, {"empty": 2.65, "tactical": 1.85}),
         draw=0.43, put_away=0.53, aim=0.17, sprint=0.15, weight=3.6,
@@ -34,7 +34,7 @@ GUNS = {
         palette=dict(body=(150, 26, 36), trim=(232, 188, 72), grip=(34, 28, 38), core=(246, 238, 220), glow=(255, 208, 64)),
         clean=True, arms=8, plain_mag=True, tracer="#FFD24A", particle=None, flash_scale=0.8,
         attachments=["scope", "stock", "grip", "muzzle", "extended_mag", "laser"],
-        tags=["scope", "muzzle", "extended_mag", "bayonet_ar", "stock", "grip", "ammo_mod_no_he", "ar_laser", "pistol_laser", "scope_lowsight"], own_sounds=("draw",)),
+        tags=["scope", "muzzle", "extended_mag", "bayonet_ar", "stock", "grip", "ammo_mod_no_he", "ar_laser", "pistol_laser", "scope_lowsight"], own_sounds=("reload_empty", "reload_tactical", "draw")),
     "wormhole": dict(
         RIFLE, base="qbz_95", kind="rifle", reload=({"empty": 2.22, "tactical": 1.3}, {"empty": 2.9, "tactical": 2.43}),
         draw=0.77, put_away=0.7, aim=0.15, sprint=0.18, weight=3.5,
@@ -42,7 +42,7 @@ GUNS = {
         bullet=shot(9, 280), inaccuracy=dict(stand=1.6, move=2.0, sneak=1.1, lie=0.9, aim=0.1), recoil=(0.4, 0.15),
         palette=dict(body=(38, 30, 62), trim=(112, 88, 168), grip=(22, 18, 36), core=(206, 200, 224), glow=(170, 100, 255)),
         clean=True, arms=7, plain_mag=True, tracer="#B07AFF", particle=None, flash_scale=0.6,
-        attachments=["muzzle", "extended_mag", "scope", "grip", "laser"], tags=["scope", "muzzle", "extended_mag", "ammo_mod_no_he", "grip", "ar_laser"], own_sounds=("draw",)),
+        attachments=["muzzle", "extended_mag", "scope", "grip", "laser"], tags=["scope", "muzzle", "extended_mag", "ammo_mod_no_he", "grip", "ar_laser"], own_sounds=("reload_empty", "reload_tactical", "draw")),
     "reapers_garden": dict(
         RIFLE, base="type_81", kind="rifle", player_animator="tacz:rifle_default.player_animation", reload=({"empty": 1.67, "tactical": 1.13}, {"empty": 2.33, "tactical": 1.83}),
         draw=0.71, put_away=0.43, aim=0.15, sprint=0.18, weight=3.5,
@@ -50,7 +50,7 @@ GUNS = {
         bullet=shot(8, 230), inaccuracy=dict(stand=2.0, move=2.4, sneak=1.4, lie=1.1, aim=0.15), recoil=(0.6, 0.25),
         palette=dict(body=(62, 74, 48), trim=(120, 86, 52), grip=(74, 48, 34), core=(188, 176, 146), glow=(122, 224, 90)),
         worn=True, arms=9, plain_mag=True, tracer="#8AE05A", particle=None, flash_scale=0.6,
-        attachments=["muzzle", "extended_mag"], tags=["muzzle", "extended_mag", "ammo_mod_no_he"], own_sounds=("draw",)),
+        attachments=["muzzle", "extended_mag"], tags=["muzzle", "extended_mag", "ammo_mod_no_he"], own_sounds=("reload_empty", "reload_tactical", "draw")),
     "phantom": dict(
         RIFLE, base="hk416d", kind="rifle", state_machine="tacz:hk416d_state_machine", reload=({"empty": 1.86, "tactical": 1.3}, {"empty": 2.3, "tactical": 2.0}),
         draw=0.47, put_away=0.53, aim=0.15, sprint=0.16, weight=3.4,
@@ -59,7 +59,7 @@ GUNS = {
         palette=dict(body=(26, 24, 30), trim=(196, 158, 86), grip=(96, 18, 32), core=(236, 230, 222), glow=(224, 220, 255)),
         clean=True, arms=12, plain_mag=True, tracers=-1, tracer="#E8E4FF", particle=None, flash_scale=0.4,
         attachments=["scope", "stock", "grip", "muzzle", "extended_mag", "laser"],
-        tags=["scope_scope", "scope_sight", "muzzle", "extended_mag", "stock", "grip", "ammo_mod_no_he", "ar_laser", "pistol_laser"], own_sounds=("draw",)),
+        tags=["scope_scope", "scope_sight", "muzzle", "extended_mag", "stock", "grip", "ammo_mod_no_he", "ar_laser", "pistol_laser"], own_sounds=("reload_empty", "reload_tactical", "draw")),
 }
 
 

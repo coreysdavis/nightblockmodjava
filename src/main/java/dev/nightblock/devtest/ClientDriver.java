@@ -498,7 +498,17 @@ public final class ClientDriver {
                 java.lang.reflect.Field g = engine.getClass().getDeclaredField("instanceToChannel");
                 g.setAccessible(true);
                 List<String> now = new java.util.ArrayList<>();
-                for (Object o : ((java.util.Map<?, ?>) g.get(engine)).keySet()) now.add(((net.minecraft.client.resources.sounds.SoundInstance) o).getLocation().toString());
+                for (Object o : ((java.util.Map<?, ?>) g.get(engine)).keySet()) {
+                    String name = ((net.minecraft.client.resources.sounds.SoundInstance) o).getLocation().toString();
+                    if (name.equals("tacz:gun")) {                                          // which gun sound, and is there a file behind it (0.133.0)
+                        for (java.lang.reflect.Field h : o.getClass().getDeclaredFields()) {
+                            h.setAccessible(true);
+                            if (h.get(o) instanceof net.minecraft.resources.ResourceLocation id) name = "gun:" + id.getPath();
+                        }
+                        for (java.lang.reflect.Method h : o.getClass().getMethods()) if (h.getName().equals("getSoundBuffer") && h.getParameterCount() == 0 && h.invoke(o) == null) name += "(NO FILE)";
+                    }
+                    now.add(name);
+                }
                 log("  playing: " + now);
             }
             case "useitem" -> log("  useitem -> " + mc.gameMode.useItem(p, InteractionHand.MAIN_HAND));

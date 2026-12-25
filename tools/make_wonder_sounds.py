@@ -38,6 +38,9 @@ from wonder_synth import *  # noqa: E402,F403
 from wonder_synth import CLIPS as CLIP_DIR  # noqa: E402
 import wonder_layers  # noqa: E402
 import wonder_recipes_2 as second  # noqa: E402
+import wonder_recipes_3 as third  # noqa: E402
+import wonder_recipes_4 as fourth  # noqa: E402
+import wonder_recipes_5 as fifth  # noqa: E402
 
 ASSETS = os.path.join(HERE, "..", "src", "main", "resources", "assets", "nightblock")
 
@@ -707,6 +710,9 @@ SOUNDS = {
     },
 }
 SOUNDS.update(second.SOUNDS)
+SOUNDS.update(third.SOUNDS)
+SOUNDS.update(fourth.SOUNDS)
+SOUNDS.update(fifth.SOUNDS)
 wonder_layers.add_layers(SOUNDS)
 
 
@@ -799,6 +805,9 @@ def scenes(load):
         "bubble_burster": [("eight shots, bubbles pop", auto("bubble_burster", 0, 8, 260) + [(W + "wonder_pop", 0.9 + k * 0.27, (1, 1.2, 0.88, 1.1, 0.95, 1.22)[k], 0.5, k) for k in range(6)])],
         "storm_singer": [("twelve rounds, lightning jumps", auto("storm_singer", 0, 12, 600) + [(W + "wonder_zap", 0.5 + k * 0.4, (1, 1.15, 0.92)[k % 3], 0.6, k) for k in range(4)])],
         **second.scenes(),
+        **third.scenes(),
+        **fourth.scenes(),
+        **fifth.scenes(),
         "lineup": [("one shot of each: " + ", ".join(w for w in SOUNDS), [g(w + "_shoot", 2.0 * k) for k, w in enumerate(SOUNDS)])],
     }
 

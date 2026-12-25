@@ -37,7 +37,9 @@
     "shoot": "nightblock:wonder/metronome_shoot",
     "shoot_3p": "nightblock:wonder/metronome_shoot_3p",
     "silence": "nightblock:wonder/metronome_shoot_3p",
-    "silence_3p": "nightblock:wonder/metronome_shoot_3p"
+    "silence_3p": "nightblock:wonder/metronome_shoot_3p",
+    "reload_empty": "nightblock:wonder/metronome_reload_empty",
+    "reload_tactical": "nightblock:wonder/metronome_reload_tactical"
   },
   "offhand_show": {
     "pos": [

@@ -37,7 +37,9 @@
     "shoot": "nightblock:wonder/marionette_shoot",
     "shoot_3p": "nightblock:wonder/marionette_shoot_3p",
     "silence": "nightblock:wonder/marionette_shoot_3p",
-    "silence_3p": "nightblock:wonder/marionette_shoot_3p"
+    "silence_3p": "nightblock:wonder/marionette_shoot_3p",
+    "reload_empty": "nightblock:wonder/marionette_reload_empty",
+    "reload_tactical": "nightblock:wonder/marionette_reload_tactical"
   },
   "offhand_show": {
     "pos": [

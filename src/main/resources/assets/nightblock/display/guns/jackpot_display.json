@@ -37,7 +37,9 @@
     "shoot": "nightblock:wonder/jackpot_shoot",
     "shoot_3p": "nightblock:wonder/jackpot_shoot_3p",
     "silence": "nightblock:wonder/jackpot_shoot_3p",
-    "silence_3p": "nightblock:wonder/jackpot_shoot_3p"
+    "silence_3p": "nightblock:wonder/jackpot_shoot_3p",
+    "reload_empty": "nightblock:wonder/jackpot_reload_empty",
+    "reload_tactical": "nightblock:wonder/jackpot_reload_tactical"
   },
   "offhand_show": {
     "pos": [

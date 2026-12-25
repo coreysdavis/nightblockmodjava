@@ -37,7 +37,9 @@
     "shoot": "nightblock:wonder/centipede_shoot",
     "shoot_3p": "nightblock:wonder/centipede_shoot_3p",
     "silence": "nightblock:wonder/centipede_shoot_3p",
-    "silence_3p": "nightblock:wonder/centipede_shoot_3p"
+    "silence_3p": "nightblock:wonder/centipede_shoot_3p",
+    "reload_empty": "nightblock:wonder/centipede_reload_empty",
+    "reload_tactical": "nightblock:wonder/centipede_reload_tactical"
   },
   "offhand_show": {
     "pos": [

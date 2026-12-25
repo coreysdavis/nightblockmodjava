@@ -37,7 +37,9 @@
     "shoot": "nightblock:wonder/glassmaker_shoot",
     "shoot_3p": "nightblock:wonder/glassmaker_shoot_3p",
     "silence": "nightblock:wonder/glassmaker_shoot_3p",
-    "silence_3p": "nightblock:wonder/glassmaker_shoot_3p"
+    "silence_3p": "nightblock:wonder/glassmaker_shoot_3p",
+    "reload_empty": "nightblock:wonder/glassmaker_reload_empty",
+    "reload_tactical": "nightblock:wonder/glassmaker_reload_tactical"
   },
   "offhand_show": {
     "pos": [

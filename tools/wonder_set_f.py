@@ -17,7 +17,7 @@ GUNS = {
         bullet=shot(10, 270), inaccuracy=dict(stand=2.0, move=2.6, sneak=1.2, lie=0.9, aim=0.05), recoil=(0.8, 0.25),
         palette=dict(body=(42, 46, 58), trim=(150, 210, 220), grip=(34, 38, 50), core=(236, 250, 252), glow=(130, 240, 255)),
         clean=True, arms=5, plain_mag=True, tracer="#9AF4FF", particle=None, flash_scale=0.7, attachments=FULL,
-        tags=["scope", "muzzle", "extended_mag", "stock", "oem_stock", "grip", "ammo_mod_no_he", "ar_laser", "pistol_laser", "scope_lowsight"], own_sounds=("draw",)),
+        tags=["scope", "muzzle", "extended_mag", "stock", "oem_stock", "grip", "ammo_mod_no_he", "ar_laser", "pistol_laser", "scope_lowsight"], own_sounds=("reload_empty", "reload_tactical", "draw")),
     "debt_collector": dict(
         RIFLE, base="mk14", kind="rifle", reload=({"empty": 1.97, "tactical": 1.53}, {"empty": 2.4, "tactical": 2.07}),
         draw=0.47, put_away=0.5, aim=0.2, sprint=0.2, weight=4.4,
@@ -35,7 +35,7 @@ GUNS = {
         bullet=shot(30, 380, life=1.0, pierce=2), inaccuracy=dict(stand=2.4, move=3.0, sneak=1.2, lie=0.8, aim=0.03), recoil=(2.4, 0.4),
         palette=dict(body=(122, 74, 42), trim=(212, 168, 84), grip=(132, 28, 36), core=(240, 222, 186), glow=(255, 214, 140)),
         worn=True, arms=7, plain_mag=True, tracer="#FFE6B0", particle=None, flash_scale=1.0,
-        attachments=["extended_mag", "scope", "muzzle"], tags=["scope", "sniper_extended_mag", "muzzle", "ammo_mod_no_he", "scope_lowsight"], own_sounds=("draw",)),
+        attachments=["extended_mag", "scope", "muzzle"], tags=["scope", "sniper_extended_mag", "muzzle", "ammo_mod_no_he", "scope_lowsight"], own_sounds=("reload_empty", "reload_tactical", "draw")),
     "sentry_box": dict(
         RIFLE, base="rpk", kind="mg", reload=({"empty": 2.95, "tactical": 1.95}, {"empty": 3.69, "tactical": 2.77}),
         draw=0.67, put_away=0.6, aim=0.17, sprint=0.23, weight=4.5,
@@ -59,7 +59,7 @@ GUNS = {
         bullet=shot(46, 575, pierce=3), inaccuracy=dict(stand=3.0, move=3.6, sneak=1.6, lie=1.0, aim=0.02), recoil=(3.2, 0.5),
         palette=dict(body=(206, 222, 228), trim=(60, 84, 98), grip=(40, 54, 66), core=(240, 252, 255), glow=(80, 230, 220)),
         clean=True, arms=11, plain_mag=True, tracer="#7AF0E8", particle=None, flash_scale=1.0,
-        attachments=["extended_mag", "scope", "muzzle"], tags=["scope", "sniper_extended_mag", "muzzle_silencer", "ammo_mod_no_he", "scope_lowsight"], own_sounds=("draw",)),
+        attachments=["extended_mag", "scope", "muzzle"], tags=["scope", "sniper_extended_mag", "muzzle_silencer", "ammo_mod_no_he", "scope_lowsight"], own_sounds=("reload_empty", "reload_tactical", "draw")),
 }
 
 

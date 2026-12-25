@@ -45,8 +45,28 @@ LAYERS = {
     "inhale_exhale_shoot": ("15a", -6, 0, 0.4, -8, 2200), "wonder_inhale": ("15c", -20, 0.05, 1.0, -7, 2000), "wonder_exhale": ("15b", -12, 0, 0.6, -7, 2200),
     "spectrum_shoot": ("10a", to(3171, 987.77), 0, 0.14, -9, 2000), "wonder_prism": ("10b", to(3411, 987.77), 0.05, 1.2, -7, 2400),
     "harvester_shoot": ("19a", -4, 0.05, 1.7, -8, 1800), "wonder_reap": ("18b", 0, 0, 1.2, -7, 2800),
+    # 0.121.0: the Metronome has none (it is a band), nor have the Overclock's stream (it must join up) and the call boxes (a telephone is thin)
+    "switchboard_shoot": ("14b", -9, 0, 0.13, -9, 2600), "wonder_plug": ("02a", -14, 0, 0.3, -9, 2400),
+    "overclock_shoot": ("07c", -12, 0, 0.09, -8, 2600), "wonder_spool": ("16a", -9, 0, 0.7, -9, 2000), "wonder_vent": ("01c", -9, 0, 0.8, -9, 2600),
+    "centipede_shoot": ("20a", -12, 0, 0.08, -9, 2400), "wonder_bite": ("09b", -10, 0, 0.12, -9, 2400),
+    "rainmaker_shoot": ("05b", -14, 0, 0.6, -8, 1700), "wonder_rain": ("06b", -12, 0, 1.6, -8, 1500),
+    "midas_touch_shoot": ("12b", to(5718, 1244.5), 0.02, 0.7, -11, 2600), "wonder_gild": ("10b", to(3411, 698.5), 0, 0.9, -9, 2200), "wonder_shatter": ("13c", -11, 0, 0.9, -8, 2600),
+    # 0.124.0: the small and frequent ones (sabre, coins, snap, win) have none
+    "turncoat_shoot": ("14c", -5, 0, 0.16, -9, 2600),
+    "hot_potato_shoot": ("05a", -16, 0, 0.18, -8, 1500), "wonder_mash": ("05b", -13, 0, 0.8, -8, 1700),
+    "jackpot_shoot": ("10a", to(3171, 880), 0, 0.14, -10, 2400), "wonder_jackpot": ("10b", to(3411, 1046.5), 0.4, 1.0, -12, 2600),
+    "wormhole_shoot": ("15c", -10, 0, 0.14, -7, 2200), "wonder_hole": ("16b", -14, 0, 1.0, -6, 1500),
+    "reapers_garden_shoot": ("22a", -17, 0, 0.17, -9, 1400), "wonder_sprout": ("04b", -17, 0.05, 0.45, -10, 1600),
+    "phantom_shoot": ("08a", to(409, 293.66), 0, 0.2, -9, 1800), "wonder_haunt": ("08b", to(409, 146.83), 0.1, 0.5, -8, 1300),
+    # 0.127.0: Stasis' shot has none (it must stop dead), nor has the dance (a band again)
+    "glassmaker_shoot": ("12b", to(5718, 1174.7), 0.01, 0.8, -11, 2800), "wonder_glassbreak": ("01b", -16, 0, 0.9, -9, 2200),
+    "debt_collector_shoot": ("09b", -12, 0, 0.14, -9, 2400), "wonder_stamp": ("05a", -18, 0, 0.3, -9, 1200),
+    "marionette_shoot": ("03b", -14, 0, 0.6, -9, 1700), "wonder_strings": ("18a", -12, 0, 0.8, -9, 1500),
+    "sentry_box_shoot": ("14b", -13, 0, 0.13, -10, 2200), "wonder_sentry": ("02a", -12, 0, 0.3, -11, 2200),
+    "block_party_shoot": ("20a", -20, 0, 0.3, -9, 1500), "wonder_party_pop": ("21a", -15, 0, 0.3, -10, 2400),
+    "wonder_stasis": ("16b", to(313, 220), 0.25, 1.1, -10, 1200),
 }
-BACKWARD = {"wonder_inhale"}                             # drawn in, so played from its end
+BACKWARD = {"wonder_inhale", "wormhole_shoot"}                           # drawn in, so played from its end
 
 
 def layered(key, y, take=0):
