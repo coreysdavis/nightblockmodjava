@@ -43,12 +43,14 @@ import java.util.List;
 public final class Gloom {
     private Gloom() {}
 
-    /** What the server last said: -1 nothing yet (not a Nightblock game), 0 day, 1 night, 2 a night with a boss or a pack out. */
+    /** What the server last said: -1 nothing yet (not a Nightblock game), 0 day, 1 night, 2 a night with a boss or a pack out, 3 a blood moon. */
     private static int phase = -1;
     /** 0 by day, 1 at night, sliding between the two over a few seconds. */
     private static float dark, darkBefore;
     /** The same for the red of a boss night. */
     private static float blood, bloodBefore;
+    /** And for a blood moon (0.105.0): the sky redder still, and the moon itself huge and red. */
+    private static float moon, moonBefore;
     private static int nextAmbient = 200;
     private static final RandomSource RNG = RandomSource.create();
 
@@ -57,6 +59,7 @@ public final class Gloom {
     private static final float[] DUSK = {0.72F, 0.40F, 0.15F};
     private static final float[] NIGHT = {0.085F, 0.03F, 0.125F};
     private static final float[] BLOOD = {0.17F, 0.015F, 0.03F};
+    private static final float[] RED = {0.34F, 0.02F, 0.025F};
     /**
      * The day haze where the camera is (0.41.0): a zone's own biome (ZoneBiomes) gives its fog colour, anywhere else the
      * Old Road's DAY. Slides to a new zone's over a few seconds; at night a little of it tints the dark.
@@ -73,7 +76,7 @@ public final class Gloom {
         if (phase < 0) {
             // Just joined: no slow fade from a bright day that never was.
             dark = darkBefore = p >= 1 ? 1 : 0;
-            blood = bloodBefore = p == 2 ? 1 : 0;
+            blood = bloodBefore = p >= 2 ? 1 : 0;
         }
         phase = p;
         if (nightfall && strength() > 0 && mc.player != null && mc.level != null) {
@@ -101,7 +104,7 @@ public final class Gloom {
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut e) {
         phase = -1;
-        dark = darkBefore = blood = bloodBefore = 0;
+        dark = darkBefore = blood = bloodBefore = moon = moonBefore = 0;
         eyes.clear();
         if (track != null) track.fadeOut();
         track = null;
@@ -121,7 +124,9 @@ public final class Gloom {
         darkBefore = dark;
         bloodBefore = blood;
         dark = approach(dark, phase >= 1 ? 1 : 0, 0.012F);
-        blood = approach(blood, phase == 2 ? 1 : 0, 0.012F);
+        blood = approach(blood, phase >= 2 ? 1 : 0, 0.012F);
+        moonBefore = moon;
+        moon = approach(moon, phase == 3 ? 1 : 0, 0.02F);
         zoneHaze(mc, level);
         float g = strength();
         if (g <= 0) {
@@ -188,7 +193,7 @@ public final class Gloom {
         float dusk = hour > 1.05F ? 0 : Mth.clamp((hour - 0.5F) / 0.45F, 0, 1);
         dusk = dusk * dusk * (3 - 2 * dusk);
         for (int i = 0; i < 3; i++) {
-            float night = Mth.lerp(b, NIGHT[i] + (zoneDay[i] - DAY[i]) * 0.10F, BLOOD[i]);
+            float night = Mth.lerp(Mth.lerp(pt, moonBefore, moon), Mth.lerp(b, NIGHT[i] + (zoneDay[i] - DAY[i]) * 0.10F, BLOOD[i]), RED[i]);
             c[i] = Mth.lerp(d, Mth.lerp(dusk, zoneDay[i], DUSK[i]), Math.max(0, night));
         }
         // By day keep the hour in it: the haze dims and warms with the real sky at dawn and dusk.
@@ -239,8 +244,8 @@ public final class Gloom {
             if (w.age < w.life - 12 && (dark < 0.6F || p.getEyePosition().distanceToSqr(w.at) < 81)) w.life = w.age + 12;
             if (w.age >= w.life) it.remove();
         }
-        if (!NbConfig.settings.eyesInTheDark || dark < 0.9F || eyes.size() >= (phase == 2 ? 4 : 2)) return;
-        if (RNG.nextInt(phase == 2 ? 70 : 140) != 0) return;
+        if (!NbConfig.settings.eyesInTheDark || dark < 0.9F || eyes.size() >= (phase >= 2 ? 4 : 2)) return;
+        if (RNG.nextInt(phase >= 2 ? 70 : 140) != 0) return;
         double a = RNG.nextDouble() * Math.PI * 2, dist = 13 + RNG.nextDouble() * 9;
         Vec3 at = p.getEyePosition().add(Math.cos(a) * dist, -2.5 + RNG.nextDouble() * 6.5, Math.sin(a) * dist);
         BlockPos bp = BlockPos.containing(at);
@@ -250,7 +255,7 @@ public final class Gloom {
         w.life = 70 + RNG.nextInt(90);
         w.blink = 25 + RNG.nextInt(30);
         w.size = 0.75F + RNG.nextFloat() * 0.9F;
-        int kind = phase == 2 ? 0 : RNG.nextInt(3);
+        int kind = phase >= 2 ? 0 : RNG.nextInt(3);
         w.r = kind == 2 ? 0.75F : 1.0F;
         w.g = kind == 0 ? 0.12F : kind == 1 ? 0.62F : 1.0F;
         w.b = kind == 0 ? 0.08F : kind == 1 ? 0.10F : 0.55F;
@@ -259,6 +264,7 @@ public final class Gloom {
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent e) {
+        if (e.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) redMoon(e);
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || eyes.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         Vec3 cam = e.getCamera().getPosition();
@@ -285,6 +291,43 @@ public final class Gloom {
             }
         }
         buffers.endBatch(RenderType.lightning());
+    }
+
+    /** The moon of a blood moon: a great red disc over the real one, with a glow round it and a few darker seas on it. */
+    private static void redMoon(RenderLevelStageEvent e) {
+        float a = Mth.lerp(e.getPartialTick(), moonBefore, moon);
+        Minecraft mc = Minecraft.getInstance();
+        if (a <= 0.01F || mc.level == null) return;
+        PoseStack pose = e.getPoseStack();
+        pose.pushPose();
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-90));
+        // Right over the real moon, wherever that is in the sky just now.
+        pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(mc.level.getTimeOfDay(e.getPartialTick()) * 360 + 180));
+        Matrix4f m = pose.last().pose();
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(false);
+        com.mojang.blaze3d.systems.RenderSystem.disableCull();
+        com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionColorShader);
+        disc(m, 0, 0, 52, 0.9F, 0.06F, 0.04F, 0.34F * a, 0);
+        disc(m, 0, 0, 19, 0.86F, 0.13F, 0.07F, a, a);
+        for (float[] s : new float[][]{{-5, 4, 5}, {4, 6, 3.4F}, {3, -5, 5.6F}, {-7, -5, 3}, {9, 0, 2.6F}}) disc(m, s[0], s[1], s[2], 0.50F, 0.04F, 0.04F, 0.6F * a, 0.25F * a);
+        com.mojang.blaze3d.systems.RenderSystem.enableCull();
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+        pose.popPose();
+    }
+
+    private static void disc(Matrix4f m, float x, float z, float r, float red, float green, float blue, float in, float out) {
+        var t = com.mojang.blaze3d.vertex.Tesselator.getInstance();
+        var b = t.getBuilder();
+        b.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.TRIANGLE_FAN, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR);
+        b.vertex(m, x, 100, z).color(red, green, blue, in).endVertex();
+        for (int i = 0; i <= 40; i++) {
+            double k = i * Math.PI * 2 / 40;
+            b.vertex(m, x + (float) Math.cos(k) * r, 100, z + (float) Math.sin(k) * r).color(red, green, blue, out).endVertex();
+        }
+        t.end();
     }
 
     private static void eye(VertexConsumer vc, Matrix4f m, float x, float y, float z, Vector3f l, Vector3f u, float hw, float hh, Eyes w, float a) {
@@ -346,7 +389,7 @@ public final class Gloom {
         NbConfig.Settings s = NbConfig.settings;
         float vol = (float) Mth.clamp(s.musicVolume, 0.0, 1.0);
         String want = !s.soundtrack || vol <= 0 || phase < 0 || mc.level == null ? null : phase == 0 ? "music_day"
-                : phase == 2 && OwnAudio.has("music_boss") ? "music_boss" : "music_night";
+                : phase >= 2 && OwnAudio.has("music_boss") ? "music_boss" : "music_night";
         if (want == null ? playing != null : !want.equals(playing)) {
             if (track != null) track.fadeOut();
             track = null;

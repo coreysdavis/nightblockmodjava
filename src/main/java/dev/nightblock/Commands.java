@@ -498,6 +498,20 @@ final class Commands {
                     for (GameState.Island i : GameState.get(level).islands) Nightblock.LOG.info("ISLE {}", String.join("\n", Islands.map(level, i)));
                     return say(c, "Island maps are in the log.");
                 }))
+                .then(literal("appetite").executes(c -> say(c, Devour.appetite(GameState.get(c.getSource().getServer()), 2000))))
+                .then(literal("base").then(argument("blocks", IntegerArgumentType.integer(0, 5000)).executes(c -> {
+                    // So many blocks counted as built by the players, in a square floor under whoever asks.
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    GameState gs = GameState.get(p.server);
+                    int n = IntegerArgumentType.getInteger(c, "blocks"), side = (int) Math.ceil(Math.sqrt(n));
+                    for (int i = 0; i < n; i++) {
+                        net.minecraft.core.BlockPos at = p.blockPosition().offset(i % side - side / 2, -1, i / side - side / 2);
+                        p.serverLevel().setBlock(at, net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState(), 3);
+                        gs.placedBlocks.add(at.asLong());
+                    }
+                    Heat.stale();
+                    return say(c, "heat here " + String.format("%.2f", Heat.at(p.serverLevel(), gs, p.getX(), p.getZ())));
+                })))
                 .then(literal("boxodds").executes(c -> {
                     for (String line : Menus.mysteryOdds(100000)) say(c, line);
                     return 1;

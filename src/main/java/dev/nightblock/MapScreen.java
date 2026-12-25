@@ -495,19 +495,44 @@ public final class MapScreen extends Screen {
             text(g, m.down() ? m.name() + " is down!" : m.name(), x, y + 6, m.down() ? 0xFFFF6A5A : 0xFFFFFFFF);
         }
         if (me == null) return;
-        // An arrowhead, the way you face.
+        // You (0.105.0): a light spreading out the way you look, and in front of a round body one long, white-tipped
+        // point. Nothing behind has a corner, so there is only one end it could be facing.
         float x = sx(gridX(me.getX())), y = sy(gridZ(me.getZ()));
         g.pose().pushPose();
         g.pose().translate(x, y, 260);
         g.pose().mulPose(new Quaternionf().rotationZ((float) Math.toRadians(me.getYRot() + 180)));
+        g.flush();
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        com.mojang.blaze3d.systems.RenderSystem.disableCull();
+        com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionColorShader);
+        org.joml.Matrix4f m = g.pose().last().pose();
+        fan(m, 0, 0, 34, -28, 28, 0xB040E0FF, 0x0040E0FF);
         for (int pass = 0; pass < 2; pass++) {
-            int o = pass == 0 ? 1 : 0, c = pass == 0 ? 0xFF000000 : 0xFF40E0FF;
-            for (int i = 0; i < 8; i++) {
-                int half = (i + 1) / 2;
-                g.fill(-half - o, i - 5 - o, half + 1 + o, i - 4 + o, c);
-            }
+            float o = pass == 0 ? 1.4F : 0;
+            int c = pass == 0 ? 0xFF001018 : 0xFF28C8F0, tip = pass == 0 ? c : 0xFFFFFFFF;
+            fan(m, 0, 0, 4.2F + o, 0, 360, c, c);
+            var b = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
+            b.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.TRIANGLES, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR);
+            b.vertex(m, 0, -13 - o * 1.8F, 0).color(tip).endVertex();
+            b.vertex(m, -3.9F - o, -1.5F, 0).color(c).endVertex();
+            b.vertex(m, 3.9F + o, -1.5F, 0).color(c).endVertex();
+            com.mojang.blaze3d.vertex.Tesselator.getInstance().end();
         }
+        com.mojang.blaze3d.systems.RenderSystem.enableCull();
         g.pose().popPose();
+    }
+
+    /** A slice of a disc, from one bearing to another (degrees, 0 up), one colour in the middle and one at the rim. */
+    private static void fan(org.joml.Matrix4f m, float x, float y, float r, float from, float to, int in, int out) {
+        var b = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
+        b.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.TRIANGLE_FAN, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR);
+        b.vertex(m, x, y, 0).color(in).endVertex();
+        for (int i = 0; i <= 24; i++) {
+            double k = Math.toRadians(from + (to - from) * i / 24);
+            b.vertex(m, x + (float) Math.sin(k) * r, y - (float) Math.cos(k) * r, 0).color(out).endVertex();
+        }
+        com.mojang.blaze3d.vertex.Tesselator.getInstance().end();
     }
 
     private void frame(GuiGraphics g, Data d, long left, float pulse) {

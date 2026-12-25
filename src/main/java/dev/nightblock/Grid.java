@@ -312,7 +312,7 @@ final class Grid {
     private static boolean bonus(ServerLevel level, GameState gs, String zone, IslandPlan plan, Random rng) {
         ZoneDef z = NbConfig.zone(zone);
         StructureDef second = z == null ? null : z.second;
-        boolean canSecond = second != null && second.name != null && !second.name.isEmpty() && Structures.byName(gs, second.name) == null;
+        boolean canSecond = second != null && second.name != null && !second.name.isEmpty() && Structures.byName(gs, second.name) == null && !Devour.resting(gs, second.name);
         List<IslandDef> spare = new ArrayList<>();
         for (IslandDef d : NbConfig.islands) {
             if (d != null && d.name != null && IslandPlan.pooled(d) && !plan.order.contains(d) && !Islands.has(gs, d.name)) spare.add(d);
@@ -455,7 +455,7 @@ final class Grid {
 
     private static boolean structureDue(ServerLevel level, GameState gs, String zone, ZoneDef z, int nights) {
         StructureDef sd = z.structure;
-        if (sd == null || sd.name == null || sd.name.isEmpty() || nights < sd.afterNight || Structures.byName(gs, sd.name) != null) return false;
+        if (sd == null || sd.name == null || sd.name.isEmpty() || nights < sd.afterNight || Structures.byName(gs, sd.name) != null || Devour.resting(gs, sd.name)) return false;
         return structure(level, gs, zone, sd);
     }
 

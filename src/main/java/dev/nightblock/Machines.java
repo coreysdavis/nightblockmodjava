@@ -170,7 +170,7 @@ final class Machines {
                 else if (perk.startsWith("workshop:")) GunMods.workshop(sp, perk.substring(9));
                 else if (perk.equals("gunsmith:")) Gunsmith.open(sp);
                 else if (perk.equals("wonder:")) Wonders.engine(sp, pos);
-                else if (perk.equals("hens:")) Grenades.henHouse(sp);
+                else if (perk.equals("hens:")) Grenades.henHouse(sp, pos);
                 else perkMachine(sp, perk);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -355,7 +355,7 @@ final class Machines {
             if (k.startsWith("workshop:")) return GunMods.hint(k.substring(9), held, def) + (def != null ? have : "");
             if (k.equals("gunsmith:")) return Gunsmith.hint(held) + have;
             if (k.equals("wonder:")) return Wonders.hint(held) + (def != null ? have : "");
-            if (k.equals("hens:")) return Grenades.henHouseHint(gs, p);
+            if (k.equals("hens:")) return Grenades.henHouseHint(gs, p, pos);
             if (k.startsWith("relic:")) {
                 NbConfig.UpgradeDef u = s.metaUpgrades.get(k.substring(6));
                 if (u == null) return null;
@@ -385,7 +385,7 @@ final class Machines {
         for (IslandDef d : NbConfig.islands) {
             if (d == null || d.machines == null) continue;
             // 0.98.0: it comes some nights in, so until it is here the menu sells them (or a short run could not spend any).
-            for (String m : d.machines) if (m != null && m.startsWith("nightblock:relic_") && Islands.has(gs, d.name)) return true;
+            for (String m : d.machines) if (m != null && m.startsWith("nightblock:relic_") && gs.islands.stream().anyMatch(i -> i.name.equals(d.name))) return true;   // not while the Coil has it
         }
         return false;
     }
@@ -646,7 +646,7 @@ final class Machines {
         Roll r = roll;
         if (r.pick == Grenades.BOX_HEN) {
             // Not a gun, so no gun is traded for them.
-            net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(p, Grenades.hens());
+            net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(p, Grenades.hens(NbConfig.settings.boxHenCount));
             Game.tell(p, "You took the Disco Hens. Throw one: monsters cannot resist her.", tierColor(r.pick));
             level.playSound(null, gs.box, SoundEvents.CHICKEN_EGG, SoundSource.BLOCKS, 1.0F, 0.8F);
             finish(level, gs);
@@ -699,7 +699,7 @@ final class Machines {
 
     /** What floats over the box for a roll: the gun, or the hens. */
     private static ItemStack boxItem(NbConfig.WeaponDef d) {
-        return d == Grenades.BOX_HEN ? Grenades.hens() : Weapons.create(d);
+        return d == Grenades.BOX_HEN ? Grenades.hens(NbConfig.settings.boxHenCount) : Weapons.create(d);
     }
 
     private static ChatFormatting tierColor(NbConfig.WeaponDef d) {

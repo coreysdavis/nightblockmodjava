@@ -378,13 +378,18 @@ public final class NbConfig {
         public double boxMoveChance = 0.35;
         /**
          * Grenades (0.99.0). Damage is at the middle and half that at the edge; both kinds gain fragDamagePerNight for each
-         * night survived. henHouse: one machine of the run sells Disco Hens, henCount of them for henCost emeralds, once
-         * to each player; she draws the monsters within henRadius for henSeconds and then goes off. boxHenChance: how
+         * night survived. henHouse: some islands have a machine that sells Disco Hens, henCount of them for henCost emeralds; she draws the monsters within henRadius for henSeconds and then goes off. boxHenChance: how
          * often the Mystery Box comes up with hens instead of a gun.
          */
         public double fragDamage = 18, fragDamagePerNight = 1.5, fragRadius = 5;
         public boolean henHouse = true;
-        public int henCost = 40, henCount = 3, henSeconds = 8;
+        /** 0.105.0: no limit any more. Every purchase makes that Hen House henCostGrowth times dearer for that player. */
+        public int henCost = 15, henCount = 1, henSeconds = 8;
+        public double henCostGrowth = 1.1;
+        /** How many Hen Houses are dealt over a run's islands, and how often an endless repeat of an island has one. */
+        public int henHouses = 2;
+        public double henHouseRepeatChance = 0.35;
+        public int boxHenCount = 3;
         public double henRadius = 24, henDamage = 28, henBlastRadius = 6, boxHenChance = 0.08;
         /** Food in chests (0.99.0). Off: only the chests of the block's first phase have any. */
         public boolean foodInChests = false;
@@ -528,9 +533,9 @@ public final class NbConfig {
          * devourMarkWithinTicks of morning) and eats them devourWarnSeconds later: every block, and whoever is still on
          * them (downed; during a night, with what they carry). Islands eaten may be dealt again after devourReturnNights;
          * source blocks grow back after devourSourceReturnTicks. devourWhenNoRoom: when the map is full, it feeds anyway.
-         * Never: Star Isle, structures, locked gates.
+         * Never: locked gates. Since 0.105.0 nothing else is safe: Star Isle, structures and home are on the menu too.
          * 0.45.1: it eats at most half of what has drifted in since it last fed (devourGrowthShare), so the map always
-         * grows. Home is on the menu from devourHomeFromNight (devourHomeChance of a feeding), with a longer countdown
+         * grows. Home is on the menu like any other piece (devourHome), with a longer countdown
          * (devourHomeWarnSeconds) to carry things off; the home block grows back after devourSourceReturnTicks.
          * stationSpareCost: emeralds for a spare workbench (Arsenal Bench, Relic Shrine...) the block has already given.
          */
@@ -546,8 +551,6 @@ public final class NbConfig {
         public boolean devourWhenNoRoom = true;
         public double devourGrowthShare = 0.5;
         public boolean devourHome = true;
-        public int devourHomeFromNight = 10;
-        public double devourHomeChance = 0.2;
         public int devourHomeWarnSeconds = 420;
         public int stationSpareCost = 25;
         /** The Coffinwright (0.47.0): boards each one carries, and how long a board lasts before it rots away (ticks). */
@@ -685,8 +688,35 @@ public final class NbConfig {
         public double extraPlayerMult = 0.6;
         public int maxAliveBase = 4;
         public int maxAlivePerRound = 2;
-        public int maxAlivePerPlayer = 2;
+        public int maxAlivePerPlayer = 3;
         public int maxAliveCap = 28;
+        /**
+         * 0.105.0, for each player after the first: how much faster the monsters come in, how many more there may be at
+         * once whatever the night, and how much more health the ordinary ones have (bosses: half again, as before).
+         */
+        public double spawnRatePerPlayer = 0.8;
+        public int maxAliveCapPerPlayer = 6;
+        public double healthPerPlayer = 0.25;
+        /**
+         * Blood moon (0.105.0): a Moon Amulet used at night. The night's monsters over again on top of what is left
+         * (bloodMoonCount), bloodMoonBosses bosses, bloodMoonSpecials times the specials, twice as fast; kills pay
+         * bloodMoonPay times as much. One more amulet calls the Coil to the ground its user stands on (coilAmulet).
+         */
+        public boolean bloodMoon = true;
+        public double bloodMoonCount = 1.0;
+        public int bloodMoonBosses = 1;
+        public double bloodMoonSpecials = 2.5;
+        public double bloodMoonPay = 1.5;
+        public boolean coilAmulet = true;
+        /**
+         * The heat map of what players build (0.105.0). heatBlocks: about how many blocks make a place count as built up.
+         * heatSpawnPull: how strongly monsters come in near it. heatMonsters: how many more Bombers and Coffinwrights
+         * come for somebody dug in. devourHeat: how much likelier the Coil is to pick it. 0 turns each off.
+         */
+        public int heatBlocks = 90;
+        public double heatSpawnPull = 3.0;
+        public double heatMonsters = 2.0;
+        public double devourHeat = 8.0;
         public double healthPerRound = 0.10;
         public double damagePerRound = 0.03;
         public int spawnIntervalTicks = 30;
@@ -1659,6 +1689,12 @@ public final class NbConfig {
                 for (WonderDef w : Defaults.wonders()) {
                     if (!w.guns.isEmpty() && settings.wonders.stream().noneMatch(o -> o != null && w.id.equals(o.id))) settings.wonders.add(w);
                 }
+            }
+            if (settings.configVersion < 32) {
+                // 0.105.0: hens one at a time without a limit; more monsters at once for every friend.
+                if (settings.henCost == 40) settings.henCost = 15;
+                if (settings.henCount == 3) settings.henCount = 1;
+                if (settings.maxAlivePerPlayer == 2) settings.maxAlivePerPlayer = 3;
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);

@@ -40,13 +40,17 @@ import java.util.UUID;
  *
  * Players swallowed are downed (no revive marker they could reach); swallowed during a night, they lose what they
  * carry. Islands eaten come back to be dealt again after devourReturnNights; source blocks eaten grow back in their
- * old spot after devourSourceReturnTicks (a full day). Star Isle, structures and locked gates are never eaten. When
+ * old spot after devourSourceReturnTicks (a full day). Locked gates are never eaten. When
  * the map has no room left for a piece the game needs, the next dawn's feeding is a sure thing.
  *
  * 0.45.1: it eats at most devourGrowthShare of what drifted in since it last fed, so the map keeps growing. Home can be
  * eaten (later in a run, now and then, with a long countdown): the home block grows back a day later, and until then
  * "home" for getting up and falling off is Star Isle. Workbenches it swallows (Arsenal Bench, Relic Shrine...) it spits
  * out again onto Star Isle. A source block that grew back where it fed goes when a new piece drifts into that spot.
+ *
+ * 0.105.0: nothing is safe but a locked gate. Star Isle and structures are on the menu too (they come again later, a
+ * structure with its vault shut once more, so no key is ever lost), home is one piece among the others, and what the
+ * players have built on draws it (Heat). A Moon Amulet under a blood moon calls it to where its user stands (summon).
  */
 final class Devour extends SavedData {
     private static final String ID = "nightblock_devour";
@@ -183,6 +187,10 @@ final class Devour extends SavedData {
     /** Home was eaten and its block has not grown back yet. */
     static boolean homeGone(ServerLevel level, GameState gs) {
         return gs.initialized && of(level, gs).homeBackAt >= 0;
+    }
+
+    private static boolean starIsle(GameState gs) {
+        return gs.islands.stream().anyMatch(i -> i.name.toLowerCase(java.util.Locale.ROOT).contains("star isle"));
     }
 
     /** Where "home" is while home is gone: Star Isle's top, or else the top of the nearest piece of the map. */
@@ -331,11 +339,10 @@ final class Devour extends SavedData {
     static boolean edible(GameState gs, Tile t) {
         if (isHome(t)) return false;                                         // home: only on its own (see mark)
         switch (t.kind) {
-            case "hall", "elbow", "tee", "cross", "stairs", "room", "site" -> {}   // 0.69.0: destinations too
-            default -> { return false; }                                    // home, structures and their grounds
+            case "hall", "elbow", "tee", "cross", "stairs", "room", "site", "structure", "annex" -> {}
+            default -> { return false; }
         }
-        if (t.gate >= 0 && !t.opened) return false;                          // a locked gate keeps a zone's way in
-        return t.island == null || !t.island.toLowerCase(java.util.Locale.ROOT).contains("star isle");
+        return t.gate < 0 || t.opened;                                       // a locked gate keeps a zone's way in
     }
 
     private static void mark(ServerLevel level, GameState gs, Devour d, long now) {
@@ -351,24 +358,33 @@ final class Devour extends SavedData {
         for (Tile t : gs.tiles) if (isHome(t)) home = t;
         // Only where the countdown ends by day: nobody should have to carry their base off in the dark.
         boolean daylight = level.getDayTime() % 24000L + Math.max(20, s.devourHomeWarnSeconds) * 20L + 600 < s.nightStartTime;
-        boolean homeOk = home != null && d.homeBackAt < 0 && gs.tiles.size() > 1 && allowed >= 1 && (forceHome || daylight && !gs.roundActive);
-        if (homeOk && (forceHome || s.devourHome && gs.round >= s.devourHomeFromNight && RNG.nextDouble() < s.devourHomeChance)) {
-            markHome(level, gs, d, now, home);
-            return;
-        }
+        boolean homeOk = home != null && d.homeBackAt < 0 && gs.tiles.size() > 1 && allowed >= 1 && (forceHome || s.devourHome && daylight && !gs.roundActive);
         if (forceHome) {
+            if (homeOk) {
+                markHome(level, gs, d, now, home);
+                return;
+            }
             d.setDirty();
             return;
         }
         List<Tile> pool = new ArrayList<>();
         for (Tile t : gs.tiles) if (edible(gs, t)) pool.add(t);
+        if (homeOk) pool.add(home);
         if (pool.isEmpty() || allowed < 1) {
             d.setDirty();
             return;
         }
-        // Rather far from home than near, and rather where nobody is standing.
-        pool.sort((a, b) -> Integer.compare(Math.abs(b.cx) + Math.abs(b.cz), Math.abs(a.cx) + Math.abs(a.cz)));
-        Tile start = pool.get(RNG.nextInt(Math.max(1, (pool.size() + 1) / 2)));
+        Tile start = choose(gs, pool);
+        if (start == null) {
+            d.setDirty();
+            return;
+        }
+        if (start == home) {
+            markHome(level, gs, d, now, home);
+            return;
+        }
+        pool.remove(home);
+        pool.removeIf(t -> t.kind.equals("annex"));
         int want = Math.min(allowed, 1 + RNG.nextInt(Math.max(1, s.devourMaxTiles)));
         List<Tile> pick = new ArrayList<>(List.of(start));
         for (int round = 0; round < 8 && pick.size() < want; round++) {
@@ -382,6 +398,55 @@ final class Devour extends SavedData {
                 }
             }
         }
+        devourMark(level, gs, d, now, pick);
+    }
+
+    /** It goes for what the players have built (Heat); all else being equal, rather far from home than near. */
+    @Nullable
+    private static Tile choose(GameState gs, List<Tile> pool) {
+        int far = 1;
+        for (Tile t : pool) far = Math.max(far, Math.abs(t.cx) + Math.abs(t.cz));
+        double[] want = new double[pool.size()];
+        double total = 0;
+        for (int i = 0; i < want.length; i++) {
+            Tile t = pool.get(i);
+            // An outlying lobe goes with its island, so it is not a pick of its own.
+            want[i] = t.kind.equals("annex") ? 0 : 0.4 + 0.6 * (Math.abs(t.cx) + Math.abs(t.cz)) / far + Math.max(0, NbConfig.settings.devourHeat) * Heat.tile(gs, t);
+            total += want[i];
+        }
+        double roll = RNG.nextDouble() * total;
+        Tile got = null;
+        for (int i = 0; i < want.length; i++) {
+            if (want[i] <= 0) continue;
+            got = pool.get(i);
+            if ((roll -= want[i]) <= 0) break;
+        }
+        return got;
+    }
+
+    /** For /nb debug appetite: how often each piece would be the one it goes for, out of n. */
+    static String appetite(GameState gs, int n) {
+        List<Tile> pool = new ArrayList<>();
+        for (Tile t : gs.tiles) if (edible(gs, t) || isHome(t)) pool.add(t);
+        Map<String, Integer> got = new java.util.TreeMap<>();
+        for (int i = 0; i < n; i++) {
+            Tile t = choose(gs, pool);
+            if (t != null) got.merge((isHome(t) ? "HOME" : t.kind + " " + t.island) + " @" + key(t) + String.format(" heat %.2f", Heat.tile(gs, t)), 1, Integer::sum);
+        }
+        return got.toString();
+    }
+
+    /** An island or a structure goes with its outlying lobes and its grounds. */
+    private static void lobes(GameState gs, List<Tile> pick) {
+        for (Tile p : new ArrayList<>(pick)) {
+            if (p.island == null || p.island.isEmpty() || p.kind.equals("site")) continue;
+            for (Tile t : gs.tiles) if (t.island.equals(p.island) && !t.kind.equals("site") && !pick.contains(t)) pick.add(t);
+        }
+    }
+
+    private static void devourMark(ServerLevel level, GameState gs, Devour d, long now, List<Tile> pick) {
+        NbConfig.Settings s = NbConfig.settings;
+        lobes(gs, pick);
         for (Tile t : pick) d.marked.add(key(t));
         d.biteAt = now + Math.max(20, s.devourWarnSeconds) * 20L;
         d.markedAt = now;
@@ -398,6 +463,38 @@ final class Devour extends SavedData {
         level.playSound(null, c, SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 8.0F, 0.5F);
     }
 
+    /** A Moon Amulet held up under a blood moon: it comes for the ground that player stands on. False: nothing spent. */
+    static boolean summon(ServerPlayer p, ServerLevel level, GameState gs) {
+        Devour d = of(level, gs);
+        current = d;
+        if (!d.marked.isEmpty()) {
+            Machines.refuse(p, "The Coil is coming already.");
+            return false;
+        }
+        Tile t = p.level() == level ? Grid.tileAt(gs, p.getX(), p.getY(), p.getZ()) : null;
+        double cell = Grid.cell();
+        if (t == null || Math.abs((p.getX() - gs.origin.getX()) / cell - t.cx) > 0.6 || Math.abs((p.getZ() - gs.origin.getZ()) / cell - t.cz) > 0.6) {
+            Machines.refuse(p, "Stand on the ground the Coil should come for.");
+            return false;
+        }
+        if (isHome(t) ? d.homeBackAt >= 0 : !edible(gs, t)) {
+            Machines.refuse(p, isHome(t) ? "Home is gone already." : "The locked gate keeps the Coil away from here.");
+            return false;
+        }
+        long now = level.getGameTime();
+        d.markAt = -1;
+        level.playSound(null, p.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.0F, 0.4F);
+        if (isHome(t)) {
+            markHome(level, gs, d, now, t);
+            return true;
+        }
+        // The whole of the place, however many pieces of the map it takes up.
+        List<Tile> pick = new ArrayList<>(List.of(t));
+        if (t.kind.equals("site")) for (Tile o : gs.tiles) if (o != t && o.kind.equals("site") && o.island.equals(t.island)) pick.add(o);
+        devourMark(level, gs, d, now, pick);
+        return true;
+    }
+
     private static void markHome(ServerLevel level, GameState gs, Devour d, long now, Tile home) {
         NbConfig.Settings s = NbConfig.settings;
         int secs = Math.max(20, s.devourHomeWarnSeconds);
@@ -410,7 +507,7 @@ final class Devour extends SavedData {
         String when = secs / 60 + ":" + String.format("%02d", secs % 60);
         Notices.all(level, Notices.card(Items.ENDER_EYE, ChatFormatting.RED, "The Coil will eat HOME!", (gs.grid ? "" : "In " + when + ". ") + "Carry what you need to another island.",
                 "The Coil has marked HOME. In " + when + " it will swallow the home island whole - the block, your base, your chests and everything in them. "
-                + "Carry what you need over to another island. Workbenches it swallows it will spit out onto Star Isle; "
+                + "Carry what you need over to another island. Workbenches it swallows it will spit out onto " + (starIsle(gs) ? "Star Isle" : "the nearest island") + "; "
                 + "the home block grows back a day later.").danger());
         Game.sighting(level.getServer(), 2, 0);
         level.playSound(null, gs.origin, SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 8.0F, 0.5F);
@@ -421,7 +518,7 @@ final class Devour extends SavedData {
         for (Tile t : tiles) if (isHome(t)) return "the home island";
         int roads = 0;
         for (Tile t : tiles) {
-            if ((t.kind.equals("room") || t.kind.equals("site")) && t.island != null && !t.island.isEmpty()) {
+            if (!t.kind.equals("home") && t.island != null && !t.island.isEmpty()) {
                 if (!n.contains(t.island)) n.add(t.island);
             } else roads++;
         }
@@ -728,6 +825,12 @@ final class Devour extends SavedData {
             d.eaten.put(t.island, gs.round + Math.max(0, s.devourReturnNights));
             gs.sites.remove(t.island);
         }
+        // A structure too: it comes again with its vault shut, so the key in it is never lost for good.
+        for (Tile t : gone) if (t.kind.equals("structure")) {
+            d.eaten.put(t.island, gs.round + Math.max(0, s.devourReturnNights));
+            gs.structures.removeIf(x -> x.name.equals(t.island));
+        }
+        if (gs.placedBlocks.removeIf((long k) -> inside(d.boxes, BlockPos.getX(k) + 0.5, BlockPos.getY(k) + 0.5, BlockPos.getZ(k) + 0.5))) Heat.stale();
         if (homeEaten && d.homeBackAt < 0) d.homeBackAt = level.getGameTime() + Math.max(20, s.devourSourceReturnTicks);
         gs.themed = Math.max(0, gs.themed - removedBefore);
         for (int i = gs.islands.size() - 1; i >= 0; i--) {
@@ -752,14 +855,14 @@ final class Devour extends SavedData {
                 it.setUnlimitedLifetime();
                 level.addFreshEntity(it);
             }
-            Notices.all(level, Notices.card(d.spat.get(0).getItem(), ChatFormatting.GOLD, "The Coil spat something out", (d.spat.size() == 1 ? d.spat.get(0).getHoverName().getString() : d.spat.size() + " workbenches") + (gs.islands.stream().anyMatch(i -> i.name.toLowerCase(java.util.Locale.ROOT).contains("star isle")) ? ", onto Star Isle." : ", at " + to.getX() + ", " + to.getY() + ", " + to.getZ() + "."),
+            Notices.all(level, Notices.card(d.spat.get(0).getItem(), ChatFormatting.GOLD, "The Coil spat something out", (d.spat.size() == 1 ? d.spat.get(0).getHoverName().getString() : d.spat.size() + " workbenches") + (starIsle(gs) ? ", onto Star Isle." : ", at " + to.getX() + ", " + to.getY() + ", " + to.getZ() + "."),
                     "It could not stomach " + (d.spat.size() == 1 ? d.spat.get(0).getHoverName().getString() : d.spat.size() + " workbenches")
                     + ": it spat " + (d.spat.size() == 1 ? "it" : "them") + " out at " + to.getX() + ", " + to.getY() + ", " + to.getZ() + "."));
             d.spat.clear();
         }
         clear(d);
         Notices.all(level, Notices.card(Items.ENDER_EYE, ChatFormatting.RED, "The Coil has fed", (homeEaten ? "Home is gone. Its block grows back in a day." : "Gone: " + what + "."),
-                "The Coil has devoured " + what + ". Where it stood there is only sky." + (homeEaten ? " Until the home block grows back, you get up on Star Isle." : "")));
+                "The Coil has devoured " + what + ". Where it stood there is only sky." + (homeEaten ? " Until the home block grows back, you get up on " + (starIsle(gs) ? "Star Isle." : "the nearest island.") : "")));
     }
 
     // ---------------------------------------------------------------- commands

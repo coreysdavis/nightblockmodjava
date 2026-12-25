@@ -21,8 +21,8 @@ public class GameState extends SavedData {
     public static class RunPlayer {
         public Set<String> perks = new LinkedHashSet<>();
         public int selfRevives;
-        /** Has had the Hen House's hens this run (0.99.0). */
-        public boolean hensBought;
+        /** How often they have bought from each Hen House this run, by where it stands (0.105.0). */
+        public final Map<Long, Integer> hens = new HashMap<>();
         public int assistRevivesUsed;
         public int kills;
         /** For the look back at the end of the run (0.49.0). */
@@ -45,6 +45,8 @@ public class GameState extends SavedData {
     /** Nights survived this run. */
     public int round;
     public boolean roundActive;
+    /** This night is a blood moon (0.105.0). */
+    public boolean bloodMoon;
     public boolean nightCleared;
     public int toSpawn;
     public int bossToSpawn;
@@ -220,6 +222,7 @@ public class GameState extends SavedData {
         g.origin = BlockPos.of(t.getLong("origin"));
         g.round = t.getInt("round");
         g.roundActive = t.getBoolean("active");
+        g.bloodMoon = t.getBoolean("bloodMoon");
         g.nightCleared = t.getBoolean("cleared");
         g.toSpawn = t.getInt("toSpawn");
         g.bossToSpawn = t.getInt("bossToSpawn");
@@ -323,7 +326,8 @@ public class GameState extends SavedData {
             ListTag perks = pt.getList("perks", Tag.TAG_STRING);
             for (int j = 0; j < perks.size(); j++) rp.perks.add(perks.getString(j));
             rp.selfRevives = pt.getInt("selfRevives");
-            rp.hensBought = pt.getBoolean("hens");
+            long[] hens = pt.getLongArray("henHouses");
+            for (int h = 0; h + 1 < hens.length; h += 2) rp.hens.put(hens[h], (int) hens[h + 1]);
             rp.assistRevivesUsed = pt.getInt("assistRevives");
             rp.kills = pt.getInt("kills");
             rp.downs = pt.getInt("downs");
@@ -349,6 +353,7 @@ public class GameState extends SavedData {
         t.putLong("origin", origin.asLong());
         t.putInt("round", round);
         t.putBoolean("active", roundActive);
+        t.putBoolean("bloodMoon", bloodMoon);
         t.putBoolean("cleared", nightCleared);
         t.putInt("toSpawn", toSpawn);
         t.putInt("bossToSpawn", bossToSpawn);
@@ -468,7 +473,7 @@ public class GameState extends SavedData {
             for (String s : rp.perks) perks.add(StringTag.valueOf(s));
             pt.put("perks", perks);
             pt.putInt("selfRevives", rp.selfRevives);
-            pt.putBoolean("hens", rp.hensBought);
+            pt.putLongArray("henHouses", rp.hens.entrySet().stream().flatMapToLong(x -> java.util.stream.LongStream.of(x.getKey(), x.getValue())).toArray());
             pt.putInt("assistRevives", rp.assistRevivesUsed);
             pt.putInt("kills", rp.kills);
             pt.putInt("downs", rp.downs);

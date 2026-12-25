@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.104.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.105.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.104.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.105.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -41,9 +41,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.104.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.105.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.104.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.105.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -519,11 +519,12 @@ Throw them with a right-click. They never hurt players, pets or blocks, and the 
   damage and 1.5 more for each night survived, half that at the edge of its 5 blocks, and half again behind a wall.
 - **Disco Hen** - a wind-up tin hen in dark glasses and a party hat. She dances where she lands, and for eight seconds every
   monster within 24 blocks leaves the players alone and goes to look. Then she goes off, harder than a frag (28 damage and
-  1.5 a night, 6 blocks). Bosses are not fooled. She comes from one machine only, the **Hen House**, which stands on one of the later
-  planned islands of the run: three hens for 40 emeralds, once a run for each player. The Mystery Box also
+  1.5 a night, 6 blocks). Bosses are not fooled. She comes from the **Hen Houses**: two of the run's later planned islands have one, and
+  so has about every third island that comes back after that. One hen costs 15 emeralds and there is no limit (0.105.0), but
+  each one you buy makes *that* Hen House a tenth dearer *for you*: 15, 17, 18, 20... The Mystery Box also
   comes up with three hens now and then (8%); they do not cost you the gun in your hand.
 
-The settings are `fragDamage`, `fragDamagePerNight`, `fragRadius`, `henHouse`, `henCost`, `henCount`, `henSeconds`, `henRadius`,
+The settings are `fragDamage`, `fragDamagePerNight`, `fragRadius`, `henHouse`, `henHouses`, `henHouseRepeatChance`, `henCost`, `henCostGrowth`, `henCount`, `boxHenCount`, `henSeconds`, `henRadius`,
 `henDamage`, `henBlastRadius` and `boxHenChance` in `settings.json`; the frag's price is in `shop.json`.
 
 ### Gun boards
@@ -697,7 +698,7 @@ anything: every piece is on it from the moment it drifts in. North is at the top
 - **Red with a clock**: the Coil has marked it, and that is the time left. A line at the top says so too, and warns you
   if you are standing on it.
 - **An iron door** is a locked gate, with the zone behind it.
-- You are the blue arrow; the others are their faces, wherever they are, with a red edge when down.
+- You are the blue marker: the one long, white-tipped point is the way you face, and a beam of light spreads out ahead of it (0.105.0). The others are their faces, wherever they are, with a red edge when down.
 - Drag to move it, the wheel zooms, "Find me" goes back to you. When the run has more than one storey, the arrows (or
   Page Up and Page Down) change which one is bright.
 
@@ -1253,6 +1254,32 @@ A saved build can ship with the mod (0.77.0): a `<map>.nbt` next to the shipped 
   if the map's size changes, the saved build no longer fits and the drawing is used (the log says so).
 - Every destination drawn on the same map shares its saved build.
 
+## Blood moons (0.105.0)
+
+![A blood moon over the islands](docs/blood_moon.png)
+
+A **Moon Amulet** by day brings the night, as before. Used again **during** the night it turns the moon red:
+
+- the whole night over again on top of what is left of it, and a boss with it (`bloodMoonCount`, `bloodMoonBosses`);
+- monsters come in twice as fast, half as many again at once, and far more of them are special (`bloodMoonSpecials`);
+- **every kill pays half again as much** (`bloodMoonPay`), until dawn.
+
+And a **third** amulet, under the blood moon, calls **the Coil** to whatever ground its user is standing on, home included, with
+the usual countdown (`coilAmulet`). `bloodMoon: false` leaves the amulet as it was.
+
+## What you build draws them (0.105.0)
+
+The game keeps a heat map of the blocks the players have put down. Near a built-up spot more of the night's monsters come in
+(`heatSpawnPull`), though not in the middle of it, and more of them are Bombers and Coffinwrights, the ones that get through and
+over things (`heatMonsters`). The [Coil](#when-the-coil-feeds-0450) has an appetite for it too. `heatBlocks` (90) is about how
+many blocks make a place count as built up. Nothing keeps monsters away: every spot they could come from before, they still can.
+
+## More players, a harder night (0.105.0)
+
+There were always more monsters for more players, but they came in one at a time, however many guns were waiting. For every
+player after the first they now come in 80% faster (`spawnRatePerPlayer`), 6 more may be about at once
+(`maxAliveCapPerPlayer`), and ordinary monsters have a quarter more health (`healthPerPlayer`; bosses half again, as before).
+
 ## Fair spawns, even out on a limb (0.68.0)
 
 Monsters never appear within `minSpawnDistance` (7 blocks) of a player any more - not when they arrive, not when one
@@ -1480,7 +1507,8 @@ About the turret and trap mods:
 - **K-Turrets, Open Modular Turrets, Silence's Turrets, TONI's Base Defense** are CurseForge-only and were not tried.
   SecurityCraft was not tried either. Any of them can be sold through `shop.json`.
 
-Two things already keep big nights playable: at most 28 monsters are alive at once (`maxAliveCap`), and only a few specials.
+Two things already keep big nights playable: at most 28 monsters are alive at once (`maxAliveCap`, and 6 more for every
+player after the first), and only a few specials.
 
 ### Monsters from other mods
 
@@ -1804,10 +1832,15 @@ their foot too. (The Nightblock PSX shader darkens the haze over it to match the
   own. When a new piece drifts into that spot, the floating source block goes (0.46.0).
 - **When the map is full** - no room anywhere for a piece the game needs - the next dawn's feeding is a sure thing
   (`devourWhenNoRoom`).
-- **It never eats** Star Isle, structures and their grounds, or a locked gate.
-- **Home is on the menu** (0.46.0), from night 10, about one feeding in five, and only by day: home alone, with a
+- **No island is safe** (0.105.0): Star Isle and structures are eaten like anything else, an island together with its outlying
+  lobes. Star Isle comes again a few nights later, and so does a structure, with its vault shut and the key in it. Only a locked
+  gate is left alone.
+- **It goes for what you built** (0.105.0): the more blocks the players have put down on a piece, the likelier that is the one.
+  With a big base on one of nine pieces it picked the base six times out of ten in a test.
+- **You can call it** (0.105.0): a Moon Amulet used under a [blood moon](#blood-moons-01050) brings it to the ground you stand on.
+- **Home is on the menu** (0.46.0; one piece among the others since 0.105.0), by day unless somebody calls it: home alone, with a
   **7-minute** countdown (`devourHomeWarnSeconds`) so you can carry what you need over to another island. Chests and
-  everything in them go with it. While home is gone you get up, and anyone falling off is put back, on Star Isle; the
+  everything in them go with it. While home is gone you get up, and anyone falling off is put back, on Star Isle (or, when that is gone, the nearest island); the
   home block grows back where it was a full day later, alone in the sky, and you build out from it again. It keeps
   the phase it was on.
 - **Workbenches it cannot stomach** (0.46.0): an Arsenal Bench, Relic Shrine, Perk Shrine or Mystery Crate on the
@@ -1827,7 +1860,8 @@ their foot too. (The Nightblock PSX shader darkens the haze over it to match the
 | `devourSourceReturnTicks` | 24000 | how long an eaten source block takes to grow back (a full day) |
 | `devourWhenNoRoom` | `true` | a full map makes the next feeding certain |
 | `devourGrowthShare` | 0.5 | it eats at most this share of the pieces that drifted in since it last fed |
-| `devourHome`, `devourHomeFromNight`, `devourHomeChance` | `true`, 10, 0.2 | whether, from which night and how often a feeding takes home |
+| `devourHome` | `true` | whether it may pick home |
+| `devourHeat` | 8 | how much likelier it is to pick what the players have built on (0: it does not care) |
 | `devourHomeWarnSeconds` | 420 | the countdown when it is home |
 | `stationSpareCost` | 25 | emeralds for a spare workbench in `/nb menu` |
 

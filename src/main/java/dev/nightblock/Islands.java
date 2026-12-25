@@ -439,8 +439,8 @@ final class Islands {
         if (upgrades) full += " For your guns: " + String.join(", ", forGuns) + ". Hold a gun and press F on one.";
         String said = upgrades ? "For your guns: " + String.join(", ", forGuns) + "." : d.desc;
         if (d.machines != null && d.machines.contains(Grenades.HEN_HOUSE)) {
-            said = "The Hen House is here: Disco Hens, once a run. " + said;
-            full += " The Hen House is here: it sells Disco Hens, once a run to each player. Monsters cannot resist them.";
+            said = "A Hen House is here: it sells Disco Hens. " + said;
+            full += " A Hen House is here: it sells Disco Hens, a little dearer each time. Monsters cannot resist them.";
         }
         Notices.Notice card = Notices.card(nest ? Items.ZOMBIE_HEAD : upgrades ? Items.ANVIL : Items.FILLED_MAP, ChatFormatting.AQUA, d.name, gs.grid ? said : way + " " + said, full);
         Notices.all(level, gs.grid ? card.map() : card);

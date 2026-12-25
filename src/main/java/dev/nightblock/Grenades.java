@@ -1,5 +1,6 @@
 package dev.nightblock;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -50,7 +51,7 @@ import java.util.WeakHashMap;
  * <ul>
  * <li>Frag Grenade: bounces, and goes off two seconds after the throw. Sold at the Arsenal Bench (shop.json).</li>
  * <li>Disco Hen: a wind-up tin hen that dances where she lands. Monsters near her (bosses excepted) leave the players
- * alone and go for her, until she goes off. One machine of the run, the Hen House, sells her, once to each player; the
+ * alone and go for her, until she goes off. Hen Houses on some islands sell her, a tenth dearer every time; the
  * Mystery Box sometimes has her too.</li>
  * </ul>
  */
@@ -82,38 +83,44 @@ public final class Grenades {
     static void init() {
     }
 
-    static ItemStack hens() {
-        return new ItemStack(HEN.get(), Math.max(1, NbConfig.settings.henCount));
+    static ItemStack hens(int n) {
+        return new ItemStack(HEN.get(), Math.max(1, n));
     }
 
     // ---------------------------------------------------------------- the Hen House
 
-    static void henHouse(ServerPlayer p) {
-        GameState.RunPlayer rp = GameState.get(p.server).players.get(p.getUUID());
+    /** What this Hen House asks of this player now: a tenth more after every purchase of theirs here (0.105.0). */
+    private static int henCost(GameState.RunPlayer rp, BlockPos house) {
+        NbConfig.Settings s = NbConfig.settings;
+        int n = rp == null ? 0 : rp.hens.getOrDefault(house.asLong(), 0);
+        return (int) Math.min(99999, Math.round(s.henCost * Math.pow(Math.max(1, s.henCostGrowth), n)));
+    }
+
+    private static String some() {
+        int n = Math.max(1, NbConfig.settings.henCount);
+        return n == 1 ? "a Disco Hen" : n + " Disco Hens";
+    }
+
+    static void henHouse(ServerPlayer p, BlockPos house) {
+        GameState gs = GameState.get(p.server);
+        GameState.RunPlayer rp = gs.players.get(p.getUUID());
         if (rp == null) {
             Machines.refuse(p, "Join the run first.");
             return;
         }
-        if (rp.hensBought) {
-            Machines.refuse(p, "You have had your hens for this run.");
-            return;
-        }
-        int cost = NbConfig.settings.henCost;
+        int cost = henCost(rp, house);
         if (!Game.pay(p, cost)) {
-            Machines.refuse(p, "Disco Hens cost " + cost + " emeralds. You have " + Game.emeralds(p) + ".");
+            Machines.refuse(p, "It wants " + cost + " emeralds for " + some() + ". You have " + Game.emeralds(p) + ".");
             return;
         }
-        rp.hensBought = true;
-        GameState.get(p.server).setDirty();
-        ItemHandlerHelper.giveItemToPlayer(p, hens());
-        Game.tell(p, "Cluck! Throw one: monsters cannot resist her dancing.", ChatFormatting.LIGHT_PURPLE);
+        rp.hens.merge(house.asLong(), 1, Integer::sum);
+        gs.setDirty();
+        ItemHandlerHelper.giveItemToPlayer(p, hens(NbConfig.settings.henCount));
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.CHICKEN_EGG, SoundSource.PLAYERS, 1.0F, 0.8F);
     }
 
-    static String henHouseHint(GameState gs, ServerPlayer p) {
-        GameState.RunPlayer rp = gs.players.get(p.getUUID());
-        if (rp != null && rp.hensBought) return "Hen House: you have had your hens for this run";
-        return "Hen House: " + Math.max(1, NbConfig.settings.henCount) + " Disco Hens, " + NbConfig.settings.henCost + " emeralds, once a run: press F  (you have " + Game.emeralds(p) + ")";
+    static String henHouseHint(GameState gs, ServerPlayer p, BlockPos house) {
+        return "Hen House: " + some() + ", " + henCost(gs.players.get(p.getUUID()), house) + " emeralds: press F  (you have " + Game.emeralds(p) + ")";
     }
 
     // ---------------------------------------------------------------- luring

@@ -330,6 +330,7 @@ public final class ClientDriver {
                 mc.gameMode.handleInventoryMouseClick(p.containerMenu.containerId, Integer.parseInt(v[0]), v.length > 1 ? Integer.parseInt(v[1]) : 0, ClickType.PICKUP, p);
             }
             case "break" -> breakTicks = Integer.parseInt(arg);
+            case "useitem" -> log("  useitem -> " + mc.gameMode.useItem(p, InteractionHand.MAIN_HAND));
             case "use" -> {
                 if (mc.hitResult instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK) {
                     log("  use -> " + mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND, bhr));

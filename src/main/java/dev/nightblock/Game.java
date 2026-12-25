@@ -226,6 +226,7 @@ public final class Game {
         gs.initialized = true;
         gs.round = 0;
         gs.roundActive = false;
+        gs.bloodMoon = false;
         gs.nightCleared = false;
         gs.toSpawn = 0;
         gs.bossToSpawn = 0;
@@ -725,10 +726,15 @@ public final class Game {
                 return;
             }
         }
-        if (gt % Math.max(1, s.spawnIntervalTicks) == 0 && !targets.isEmpty() && (gs.toSpawn > 0 || gs.bossToSpawn > 0)) {
-            int cap = Math.min(s.maxAliveCap, s.maxAliveBase + s.maxAlivePerRound * (gs.round + 1) + s.maxAlivePerPlayer * targets.size());
+        // Every friend brings the monsters in faster and lets more of them be about (0.105.0): with one arriving every
+        // second and a half however many guns were waiting for it, a big team's night was a shooting gallery.
+        int extra = Math.max(0, targets.size() - 1);
+        double pace = (1 + s.spawnRatePerPlayer * extra) * (gs.bloodMoon ? 2 : 1);
+        if (gt % Math.max(4, Math.round(Math.max(1, s.spawnIntervalTicks) / pace)) == 0 && !targets.isEmpty() && (gs.toSpawn > 0 || gs.bossToSpawn > 0)) {
+            int cap = Math.min(s.maxAliveCap + s.maxAliveCapPerPlayer * extra, s.maxAliveBase + s.maxAlivePerRound * (gs.round + 1) + s.maxAlivePerPlayer * targets.size());
+            if (gs.bloodMoon) cap = cap * 3 / 2;
             // Night 1 is a knife fight: only so many at once (one more per extra player).
-            if (gs.round == 0 && s.firstNightMaxAlive > 0) cap = Math.min(cap, s.firstNightMaxAlive + Math.max(0, targets.size() - 1));
+            if (gs.round == 0 && s.firstNightMaxAlive > 0 && !gs.bloodMoon) cap = Math.min(cap, s.firstNightMaxAlive + Math.max(0, targets.size() - 1));
             if (alive < cap) {
                 boolean boss = gs.bossToSpawn > 0 && gs.toSpawn <= gs.roundTotal / 2;
                 boolean made = spawnOne(level, gs, targets, boss);
@@ -767,6 +773,7 @@ public final class Game {
         gs.bossToSpawn = (s.bossEvery > 0 && n % s.bossEvery == 0) ? 1 + n / (s.bossEvery * 3) : 0;
         gs.roundTotal = gs.toSpawn + gs.bossToSpawn;
         gs.roundActive = true;
+        gs.bloodMoon = false;
         gs.nightCleared = false;
         alive = 0;
         ready.clear();
@@ -787,6 +794,7 @@ public final class Game {
         boolean wasPack = isPackNight(gs.round + 1);
         gs.round++;
         gs.roundActive = false;
+        gs.bloodMoon = false;
         gs.nightCleared = true;
         gs.toSpawn = 0;
         gs.bossToSpawn = 0;
@@ -895,12 +903,36 @@ public final class Game {
     static boolean raiseMoon(ServerPlayer p) {
         ServerLevel level = p.server.overworld();
         GameState gs = GameState.get(level);
-        if (!gs.initialized || !canBringNight(p, level, gs)) return false;
+        if (!gs.initialized) return false;
+        // Held up again in the night (0.105.0): the moon turns red. And once more: the Coil comes to it.
+        if (gs.roundActive && !gs.bloodMoon && NbConfig.settings.bloodMoon) {
+            bloodMoon(p, level, gs);
+            return true;
+        }
+        if (gs.roundActive && NbConfig.settings.coilAmulet && NbConfig.settings.devour) return Devour.summon(p, level, gs);
+        if (!canBringNight(p, level, gs)) return false;
         Notices.all(level, Notices.about(p, ChatFormatting.LIGHT_PURPLE, "The sky goes dark", p.getGameProfile().getName() + " raised a Moon Amulet.", ""));
         level.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.BEACON_DEACTIVATE, net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 0.6F);
         nightNow(level);
         Hints.done(p, "amulet");
         return true;
+    }
+
+    /** The night again on top of what is left of it, worse and faster, and it pays better. */
+    static void bloodMoon(ServerPlayer p, ServerLevel level, GameState gs) {
+        Settings s = NbConfig.settings;
+        gs.bloodMoon = true;
+        int more = (int) Math.round(Math.max(0, gs.roundTotal) * s.bloodMoonCount), bosses = Math.max(0, s.bloodMoonBosses);
+        gs.toSpawn += more;
+        gs.bossToSpawn += bosses;
+        gs.roundTotal += more + bosses;
+        gs.setDirty();
+        for (ServerPlayer o : level.getServer().getPlayerList().getPlayers()) {
+            title(o, Fonts.title("Blood Moon", ChatFormatting.DARK_RED),
+                    Fonts.body(p.getGameProfile().getName() + " woke it. Kills pay half again as much.", ChatFormatting.RED));
+            sound(o, "minecraft:entity.wither.spawn", 0.5F, 0.6F);
+            sound(o, "minecraft:entity.wolf.howl", 1.0F, 0.6F);
+        }
     }
 
     public static void voteReady(ServerPlayer p) {
@@ -1058,6 +1090,16 @@ public final class Game {
         }
     }
 
+    /** Settled just before a monster is chosen: whether the moon is red, and how built-up it is where it is sent. */
+    private static boolean red;
+    private static double dugIn;
+
+    /** Against somebody dug in, the ones that breach walls and bridge gaps come oftener (Heat). */
+    private static double weight(MobEntry e) {
+        boolean breaks = "bomber".equals(e.ability) || "bridge".equals(e.ability);
+        return e.weight * (breaks ? 1 + NbConfig.settings.heatMonsters * dugIn : 1);
+    }
+
     /** zone: the zone the monster is being sent into ("" for the one round the home block). */
     private static MobEntry chooseEntry(int night, boolean boss, int specialsAlive, String zone) {
         List<String> first = NbConfig.settings.firstNightMobs;
@@ -1071,6 +1113,7 @@ public final class Game {
 
     private static MobEntry chooseEntry(int night, boolean boss, int specialsAlive, String zone, List<String> only) {
         int maxSpecials = 1 + night / 4;
+        if (red) maxSpecials *= 2;
         boolean pack = !boss && isPackNight(night);
         List<MobEntry> commons = new ArrayList<>();
         List<MobEntry> specials = new ArrayList<>();
@@ -1097,6 +1140,7 @@ public final class Game {
         // (other mods can add hundreds) does not push the ordinary monsters out of the night.
         Settings s = NbConfig.settings;
         double share = Math.min(s.specialShareMax, s.specialShare + s.specialSharePerNight * (night - 1));
+        if (red) share = Math.min(0.8, share * s.bloodMoonSpecials);
         List<MobEntry> pool = commons.isEmpty() ? specials : specials.isEmpty() ? commons : RNG.nextDouble() < share ? specials : commons;
         if (pool.isEmpty()) return null;
         // Same idea for monsters from other mods: they get a fixed share of the spawns, however many of them there are.
@@ -1104,11 +1148,11 @@ public final class Game {
         List<MobEntry> guests = new ArrayList<>();
         for (MobEntry e : pool) (e.entity.startsWith("minecraft:") || e.entity.startsWith("nightblock:") ? own : guests).add(e);
         if (!own.isEmpty() && !guests.isEmpty()) pool = RNG.nextDouble() < s.modMonsterShare ? guests : own;
-        int total = 0;
-        for (MobEntry e : pool) total += e.weight;
-        int r = RNG.nextInt(total);
+        double total = 0;
+        for (MobEntry e : pool) total += weight(e);
+        double r = RNG.nextDouble() * total;
         for (MobEntry e : pool) {
-            r -= e.weight;
+            r -= weight(e);
             if (r < 0) return e;
         }
         return pool.get(0);
@@ -1122,6 +1166,8 @@ public final class Game {
         if (targets.isEmpty()) return false;
         // Who it is sent at is settled first: what comes depends on where they are.
         ServerPlayer anchor = targets.get(RNG.nextInt(targets.size()));
+        red = gs.bloodMoon;
+        dugIn = Heat.at(level, gs, anchor.getX(), anchor.getZ());
         return spawnEntry(level, gs, targets, chooseEntry(night, boss, specials, Grid.zoneAt(gs, anchor.getX(), anchor.getY(), anchor.getZ())), boss, anchor);
     }
 
@@ -1185,7 +1231,7 @@ public final class Game {
             }
         }
         int pc = Math.max(1, targets.size());
-        scale(mob, Attributes.MAX_HEALTH, e.healthMult * (1 + s.healthPerRound * (night - 1)) * (boss ? 1 + 0.5 * (pc - 1) : 1)
+        scale(mob, Attributes.MAX_HEALTH, e.healthMult * (1 + s.healthPerRound * (night - 1)) * (1 + (boss ? 0.5 : s.healthPerPlayer) * (pc - 1))
                 * (night == 1 ? s.firstNightHealthMult : 1));
         scale(mob, Attributes.ATTACK_DAMAGE, e.damageMult * (1 + s.damagePerRound * (night - 1)));
         scale(mob, Attributes.MOVEMENT_SPEED, e.speedMult);
@@ -1261,7 +1307,7 @@ public final class Game {
         // then at any road end; failing that there is no spot (null), and the caller does without - a monster is not
         // dropped beside the player as it used to be (the old farthest-even-if-close spot, or the player's own block).
         if (good.isEmpty()) good = scan(level, gs, targets, anchor, r * 2, 24);
-        if (!good.isEmpty()) return good.get(RNG.nextInt(good.size()));
+        if (!good.isEmpty()) return Heat.pick(level, gs, good, anchor.getX(), anchor.getZ(), RNG);
         if (gs.grid) {
             BlockPos far = roadArrival(level, gs, targets, anchor, s.minSpawnDistance, Math.max(s.roadArrivalMax, r) * 2);
             if (far != null) return far;
@@ -1331,7 +1377,7 @@ public final class Game {
             BlockPos stand = clear ? standing(level, a) : null;
             if (stand != null) good.add(stand);
         }
-        return good.isEmpty() ? null : good.get(RNG.nextInt(good.size()));
+        return good.isEmpty() ? null : Heat.pick(level, gs, good, anchor.getX(), anchor.getZ(), RNG);
     }
 
     static int ambushSpawns;
@@ -1404,6 +1450,7 @@ public final class Game {
         if (rp == null || base <= 0) return;
         double mult = s.emeraldMult * (1 + 0.10 * Profiles.get(p).level("fortune"));
         if (rp.perks.contains("scavenger")) mult *= 1.5;
+        if (gs.bloodMoon) mult *= s.bloodMoonPay;
         if (p.server.overworld().getGameTime() < gs.doubleUntil) mult *= 2;
         rp.emeraldCarry += base * mult;
         rp.emeralds += base * mult;
@@ -1478,7 +1525,7 @@ public final class Game {
         }
         if (gs.roundActive) {
             int left = Math.max(0, gs.toSpawn) + Math.max(0, gs.bossToSpawn) + alive;
-            bar.setName(Component.literal("Night " + (gs.round + 1) + "  -  " + left + " left").withStyle(ChatFormatting.RED));
+            bar.setName(Component.literal((gs.bloodMoon ? "Blood Moon" : "Night " + (gs.round + 1)) + "  -  " + left + " left").withStyle(ChatFormatting.RED));
             bar.setColor(BossEvent.BossBarColor.RED);
             bar.setProgress(gs.roundTotal <= 0 ? 0 : Math.max(0F, Math.min(1F, left / (float) gs.roundTotal)));
         } else {
@@ -1502,9 +1549,10 @@ public final class Game {
 
     private static final Map<UUID, Integer> moodShown = new HashMap<>();
 
-    /** The hour, for each player's sky and music: 0 day, 1 night, 2 a night with a boss or a pack out. */
+    /** The hour, for each player's sky and music: 0 day, 1 night, 2 a night with a boss or a pack out, 3 a blood moon. */
     private static int mood(ServerLevel level, GameState gs) {
         if (!gs.roundActive) return 0;
+        if (gs.bloodMoon) return 3;
         if (gs.bossToSpawn > 0 || isPackNight(gs.round + 1)) return 2;
         for (Mob m : waveMobs(level)) if (m.getPersistentData().getBoolean(BOSS)) return 2;
         return 1;

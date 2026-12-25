@@ -130,8 +130,8 @@ final class IslandPlan {
             if (!perks.isEmpty()) all.add(perks.remove(0));
             if (!shops.isEmpty()) all.add(shops.remove(0));
         }
-        // The Hen House (0.99.0) is on one of the later islands.
-        if (s.henHouse) all.add(Math.min(all.size(), each * (2 + rng.nextInt(3))), Grenades.HEN_HOUSE);
+        // Hen Houses (0.99.0; several since 0.105.0) are on later islands, a few islands apart.
+        if (s.henHouse) for (int k = 0; k < s.henHouses; k++) all.add(Math.min(all.size(), each * (2 + 4 * k + rng.nextInt(3))), Grenades.HEN_HOUSE);
         if (amplifier) all.add(Math.min(all.size(), each * (1 + rng.nextInt(2))), "nightblock:amplifier");
         List<IslandDef> later = new ArrayList<>();
         for (IslandDef d : NbConfig.islands) if (pooled(d) && d.name != null && !order.contains(d)) later.add(d);
@@ -196,6 +196,8 @@ final class IslandPlan {
             Collections.shuffle(from, new Random(seed ^ (d.name.hashCode() * 0x9E3779B97F4A7C15L)));
             c.guns = from.isEmpty() ? new ArrayList<>(d.guns == null ? List.of() : d.guns) : new ArrayList<>(from.subList(0, Math.min(slots, from.size())));
             c.machines = new ArrayList<>();
+            // The machines are all somewhere already, but another Hen House never hurts.
+            if (NbConfig.settings.henHouse && new Random(seed ^ (d.name.hashCode() * 0x2545F4914F6CDD1DL)).nextDouble() < NbConfig.settings.henHouseRepeatChance) c.machines.add(Grenades.HEN_HOUSE);
             return c;
         }
         c.guns = new ArrayList<>(guns(d));
