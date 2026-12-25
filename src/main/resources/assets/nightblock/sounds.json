@@ -802,13 +802,17 @@
  "wonder_plant": {
   "subtitle": "subtitles.nightblock.wonder_plant",
   "sounds": [
-   "nightblock:wonder_plant"
+   "nightblock:wonder_plant",
+   "nightblock:wonder_plant_2",
+   "nightblock:wonder_plant_3"
   ]
  },
  "wonder_bloom": {
   "subtitle": "subtitles.nightblock.wonder_bloom",
   "sounds": [
-   "nightblock:wonder_bloom"
+   "nightblock:wonder_bloom",
+   "nightblock:wonder_bloom_2",
+   "nightblock:wonder_bloom_3"
   ]
  },
  "wonder_harvest": {
@@ -832,7 +836,9 @@
  "wonder_stick": {
   "subtitle": "subtitles.nightblock.wonder_stick",
   "sounds": [
-   "nightblock:wonder_stick"
+   "nightblock:wonder_stick",
+   "nightblock:wonder_stick_2",
+   "nightblock:wonder_stick_3"
   ]
  },
  "wonder_gumpop": {
@@ -850,7 +856,8 @@
  "wonder_collapse": {
   "subtitle": "subtitles.nightblock.wonder_collapse",
   "sounds": [
-   "nightblock:wonder_collapse"
+   "nightblock:wonder_collapse",
+   "nightblock:wonder_collapse_2"
   ]
  },
  "wonder_rupture": {
@@ -862,7 +869,9 @@
  "wonder_rumble": {
   "subtitle": "subtitles.nightblock.wonder_rumble",
   "sounds": [
-   "nightblock:wonder_rumble"
+   "nightblock:wonder_rumble",
+   "nightblock:wonder_rumble_2",
+   "nightblock:wonder_rumble_3"
   ]
  },
  "wonder_upheaval": {

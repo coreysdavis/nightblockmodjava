@@ -41,6 +41,7 @@ import wonder_recipes_2 as second  # noqa: E402
 import wonder_recipes_3 as third  # noqa: E402
 import wonder_recipes_4 as fourth  # noqa: E402
 import wonder_recipes_5 as fifth  # noqa: E402
+import wonder_recipes_6 as sixth  # noqa: E402
 
 ASSETS = os.path.join(HERE, "..", "src", "main", "resources", "assets", "nightblock")
 
@@ -713,6 +714,7 @@ SOUNDS.update(second.SOUNDS)
 SOUNDS.update(third.SOUNDS)
 SOUNDS.update(fourth.SOUNDS)
 SOUNDS.update(fifth.SOUNDS)
+SOUNDS.update(sixth.SOUNDS)
 wonder_layers.add_layers(SOUNDS)
 
 
@@ -808,6 +810,7 @@ def scenes(load):
         **third.scenes(),
         **fourth.scenes(),
         **fifth.scenes(),
+        **sixth.scenes(),
         "lineup": [("one shot of each: " + ", ".join(w for w in SOUNDS), [g(w + "_shoot", 2.0 * k) for k, w in enumerate(SOUNDS)])],
     }
 

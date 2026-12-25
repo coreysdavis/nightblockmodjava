@@ -65,8 +65,15 @@ LAYERS = {
     "sentry_box_shoot": ("14b", -13, 0, 0.13, -10, 2200), "wonder_sentry": ("02a", -12, 0, 0.3, -11, 2200),
     "block_party_shoot": ("20a", -20, 0, 0.3, -9, 1500), "wonder_party_pop": ("21a", -15, 0, 0.3, -10, 2400),
     "wonder_stasis": ("16b", to(313, 220), 0.25, 1.1, -10, 1200),
+    # 0.134.0: the Kaleidoscope's shot has none (twenty a second), nor have the smallest ones (plant, bloom, stick, noexit)
+    "bullet_garden_shoot": ("21b", -14, 0, 0.13, -11, 1500), "wonder_harvest": ("04b", -10, 0.2, 0.7, -11, 2200),
+    "wonder_facet": ("12c", to(5620, 1108.7), 0.05, 0.7, -11, 2600),
+    "horde_roller_shoot": ("21a", -20, 0, 0.45, -9, 1400), "wonder_gumpop": ("20a", -23, 0.13, 0.4, -9, 1500),
+    "black_hole_shoot": ("15c", -17, 0.05, 0.3, -8, 1300), "wonder_orb": ("16b", -19, 0, 1.0, -8, 900), "wonder_collapse": ("15b", -18, 0, 0.23, -9, 1300),
+    "faultline_shoot": ("05b", -19, 0, 0.9, -9, 1000), "wonder_rupture": ("06b", -17, 0, 1.2, -9, 1000), "wonder_upheaval": ("01b", -23, 0, 1.2, -9, 1000),
+    "exit_wound_shoot": ("03b", -7, 0, 0.5, -11, 2800), "wonder_exit": ("05a", -13, 0.12, 0.6, -10, 1700),
 }
-BACKWARD = {"wonder_inhale", "wormhole_shoot"}                           # drawn in, so played from its end
+BACKWARD = {"wonder_inhale", "wormhole_shoot", "black_hole_shoot", "wonder_collapse"}                           # drawn in, so played from its end
 
 
 def layered(key, y, take=0):
