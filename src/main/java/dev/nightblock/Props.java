@@ -566,6 +566,14 @@ final class Props {
         public BlockPos master(BlockPos pos, BlockState st) {
             return pos.offset(-(st.getValue(DX) - 1), -st.getValue(DY), -(st.getValue(DZ) - 1));
         }
+
+        /** 0.115.0: a saved build put down turned (Destinations, the workshop) turns where its master is too. */
+        @Override
+        @SuppressWarnings("deprecation")
+        public BlockState rotate(BlockState st, net.minecraft.world.level.block.Rotation rot) {
+            BlockPos t = new BlockPos(st.getValue(DX) - 1, 0, st.getValue(DZ) - 1).rotate(rot);
+            return st.setValue(DX, t.getX() + 1).setValue(DZ, t.getZ() + 1);
+        }
     }
 
     /** An invisible cell of one of the biggest props (0.71.0): up to three blocks to either side of its master, seven above. */
@@ -590,6 +598,14 @@ final class Props {
         @Override
         public BlockPos master(BlockPos pos, BlockState st) {
             return pos.offset(-(st.getValue(DX) - 3), -st.getValue(DY), -(st.getValue(DZ) - 3));
+        }
+
+        /** 0.115.0: turned with a saved build, like GardenPart. */
+        @Override
+        @SuppressWarnings("deprecation")
+        public BlockState rotate(BlockState st, net.minecraft.world.level.block.Rotation rot) {
+            BlockPos t = new BlockPos(st.getValue(DX) - 3, 0, st.getValue(DZ) - 3).rotate(rot);
+            return st.setValue(DX, t.getX() + 3).setValue(DZ, t.getZ() + 3);
         }
     }
 
@@ -622,6 +638,17 @@ final class Props {
         public BlockPos master(BlockPos pos, BlockState st) {
             int[] t = turn(at[0], at[1], at[2], st.getValue(HorizontalDirectionalBlock.FACING));
             return pos.offset(-t[0], -t[1], -t[2]);
+        }
+
+        /**
+         * 0.115.0: a saved build put down turned (Destinations, the workshop) turns its master, which faces like any
+         * prop; its pieces turn with it now. Before, they kept facing as saved: drawn askew, and off their column.
+         */
+        @Override
+        @SuppressWarnings("deprecation")
+        public BlockState rotate(BlockState st, net.minecraft.world.level.block.Rotation rot) {
+            st = st.setValue(HorizontalDirectionalBlock.FACING, rot.rotate(st.getValue(HorizontalDirectionalBlock.FACING)));
+            return st.hasProperty(WatchPiece.LOOK) ? st.setValue(WatchPiece.LOOK, rot.rotate(st.getValue(WatchPiece.LOOK))) : st;
         }
 
         @Override

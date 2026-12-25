@@ -381,6 +381,43 @@ public final class ClientDriver {
                     }
                 });
             }
+            // "bigprop <name> <x> <y> <z> <facing>": puts a big prop down as the islands do (Props.placeBig).
+            case "bigprop" -> {
+                String[] v = arg.split(" ");
+                IntegratedServer srv = mc.getSingleplayerServer();
+                srv.execute(() -> {
+                    try {
+                        Method place = Class.forName("dev.nightblock.Props").getDeclaredMethod("placeBig", net.minecraft.server.level.ServerLevel.class,
+                                net.minecraft.core.BlockPos.class, String.class, net.minecraft.core.Direction.class);
+                        place.setAccessible(true);
+                        log("  bigprop -> " + place.invoke(null, srv.overworld(), new net.minecraft.core.BlockPos(Integer.parseInt(v[1]), Integer.parseInt(v[2]), Integer.parseInt(v[3])),
+                                v[0], net.minecraft.core.Direction.byName(v[4])));
+                    } catch (ReflectiveOperationException | RuntimeException ex) {
+                        log("  bigprop failed: " + ex);
+                    }
+                });
+            }
+            // "copyturn <x> <y> <z> <size> <tx> <ty> <tz> <quarter turns>": copies a size-wide cube into a structure
+            // template and puts it down turned, as Destinations puts a saved build down.
+            case "copyturn" -> {
+                String[] v = arg.split(" ");
+                IntegratedServer srv = mc.getSingleplayerServer();
+                srv.execute(() -> {
+                    try {
+                        net.minecraft.server.level.ServerLevel lv = srv.overworld();
+                        int n = Integer.parseInt(v[3]);
+                        var t = new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate();
+                        t.fillFromWorld(lv, new net.minecraft.core.BlockPos(Integer.parseInt(v[0]), Integer.parseInt(v[1]), Integer.parseInt(v[2])),
+                                new net.minecraft.core.Vec3i(n, n, n), false, null);
+                        net.minecraft.core.BlockPos to = new net.minecraft.core.BlockPos(Integer.parseInt(v[4]), Integer.parseInt(v[5]), Integer.parseInt(v[6]));
+                        t.placeInWorld(lv, to, to, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings()
+                                .setIgnoreEntities(true).setRotation(net.minecraft.world.level.block.Rotation.values()[Integer.parseInt(v[7]) & 3]), lv.random, 2);
+                        log("  copyturn done");
+                    } catch (RuntimeException ex) {
+                        log("  copyturn failed: " + ex);
+                    }
+                });
+            }
             // "smith": opens the Gunsmith's screen for this player, as F on the bench does (0.114.0).
             case "smith" -> {
                 IntegratedServer srv = mc.getSingleplayerServer();
