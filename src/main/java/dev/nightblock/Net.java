@@ -11,6 +11,8 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
+import net.minecraft.network.FriendlyByteBuf;
+import java.util.List;
 import java.util.Optional;
 
 /** The mod's packets: hold-to-revive, reach-around block placement, the stars tracker and power-up effects. */
@@ -98,7 +100,8 @@ public final class Net {
     public record ReachPlace(BlockPos target, Direction dir) {}
 
     /** Server -> client: how many stars you have and how many keys the team holds (the tracker in the corner of the screen; keys -1: none to show). */
-    public record Stars(int stars, int keys) {}
+    /** The tracker's stars, the team's keys, and (0.117.0) the player's perks: "id\tname\twhat it does" each. */
+    public record Stars(int stars, int keys, List<String> perks) {}
 
     /** Server -> client: a power-up went off there. kind is Powerups.Type's ordinal. */
     public record Fx(int kind, double x, double y, double z) {}
@@ -373,8 +376,12 @@ public final class Net {
         CHANNEL.registerMessage(3, Stars.class, (m, b) -> {
             b.writeVarInt(m.stars());
             b.writeVarInt(m.keys() + 1);
-        }, b -> new Stars(b.readVarInt(), b.readVarInt() - 1), (m, ctx) -> {
-            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientFx.setStars(m.stars(), m.keys())));
+            b.writeCollection(m.perks(), FriendlyByteBuf::writeUtf);
+        }, b -> new Stars(b.readVarInt(), b.readVarInt() - 1, b.readList(FriendlyByteBuf::readUtf)), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+                ClientFx.setStars(m.stars(), m.keys());
+                PerkHud.set(m.perks());
+            }));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
@@ -470,8 +477,8 @@ public final class Net {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Mood(phase));
     }
 
-    static void sendStars(ServerPlayer p, int stars, int keys) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Stars(stars, keys));
+    static void sendStars(ServerPlayer p, int stars, int keys, List<String> perks) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Stars(stars, keys, perks));
     }
 
     static void sendFx(ServerPlayer p, int kind, net.minecraft.world.phys.Vec3 at) {

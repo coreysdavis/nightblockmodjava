@@ -418,6 +418,42 @@ public final class ClientDriver {
                     }
                 });
             }
+            // "theat <slot> [heat locked]": reads (or sets) the heat of the gun in that pocket on the server (0.117.0).
+            case "theat" -> {
+                String[] v = arg.split(" ");
+                IntegratedServer srv = mc.getSingleplayerServer();
+                java.util.UUID id = p.getUUID();
+                srv.execute(() -> {
+                    try {
+                        net.minecraft.world.item.ItemStack st = srv.getPlayerList().getPlayer(id).getInventory().getItem(Integer.parseInt(v[0]));
+                        Class<?> ig = Class.forName("com.tacz.guns.api.item.IGun");
+                        Object g = ig.getMethod("getIGunOrNull", net.minecraft.world.item.ItemStack.class).invoke(null, st);
+                        if (v.length > 2) {
+                            ig.getMethod("setHeatAmount", net.minecraft.world.item.ItemStack.class, float.class).invoke(g, st, Float.parseFloat(v[1]));
+                            ig.getMethod("setOverheatLocked", net.minecraft.world.item.ItemStack.class, boolean.class).invoke(g, st, Boolean.parseBoolean(v[2]));
+                        }
+                        log("  heat=" + ig.getMethod("getHeatAmount", net.minecraft.world.item.ItemStack.class).invoke(g, st)
+                                + " locked=" + ig.getMethod("isOverheatLocked", net.minecraft.world.item.ItemStack.class).invoke(g, st)
+                                + " hasHeat=" + ig.getMethod("hasHeatData", net.minecraft.world.item.ItemStack.class).invoke(g, st));
+                    } catch (ReflectiveOperationException | RuntimeException ex) {
+                        log("  theat failed: " + ex);
+                    }
+                });
+            }
+            // "perk <id>": buys that perk for this player as a perk machine does (emeralds needed) (0.117.0).
+            case "perk" -> {
+                IntegratedServer srv = mc.getSingleplayerServer();
+                java.util.UUID id = p.getUUID();
+                srv.execute(() -> {
+                    try {
+                        Method buy = Class.forName("dev.nightblock.Menus").getDeclaredMethod("buyPerk", net.minecraft.server.level.ServerPlayer.class, String.class);
+                        buy.setAccessible(true);
+                        log("  perk " + arg + " -> " + buy.invoke(null, srv.getPlayerList().getPlayer(id), arg));
+                    } catch (ReflectiveOperationException | RuntimeException ex) {
+                        log("  perk failed: " + ex);
+                    }
+                });
+            }
             // "smith": opens the Gunsmith's screen for this player, as F on the bench does (0.114.0).
             case "smith" -> {
                 IntegratedServer srv = mc.getSingleplayerServer();

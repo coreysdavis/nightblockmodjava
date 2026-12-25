@@ -37,6 +37,7 @@ public class Nightblock {
         WonderMore.init();
         WonderWorks.init();
         TaczJam.init();
+        TaczHeat.init();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Machines::onInteract);
         Net.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {

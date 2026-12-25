@@ -225,6 +225,7 @@ public final class Game {
         gs.isVoid = isVoid;
         gs.initialized = true;
         gs.round = 0;
+        Ledger.reset();
         gs.roundActive = false;
         gs.bloodMoon = false;
         gs.nightCleared = false;
@@ -856,6 +857,7 @@ public final class Game {
                     Fonts.body("+" + shards + (shards == 1 ? " star" : " stars") + (ammo ? "  -  Full Ammo!" : ""), ChatFormatting.LIGHT_PURPLE));
             sound(p, s.nightClearSound, 0.8F, 1.0F);
         }
+        Ledger.dawn(gs.round, all);
         removeMarkers(level, null);
         Islands.afterNight(level, gs);
         Devour.dawn(level, gs);
@@ -1492,6 +1494,7 @@ public final class Game {
         if (gs.bloodMoon) mult *= s.bloodMoonPay;
         if (p.server.overworld().getGameTime() < gs.doubleUntil) mult *= 2;
         rp.emeraldCarry += base * mult;
+        Ledger.earned(p, base * mult);
         rp.emeralds += base * mult;
         int whole = (int) rp.emeraldCarry;
         if (whole > 0) {
@@ -1537,6 +1540,7 @@ public final class Game {
     static boolean pay(ServerPlayer p, int cost) {
         if (cost <= 0 || p.isCreative()) return true;
         if (emeralds(p) < cost) return false;
+        Ledger.spent(p, cost);
         Inventory inv = p.getInventory();
         int loose = inv.clearOrCountMatchingItems(st -> st.is(Items.EMERALD), cost, p.inventoryMenu.getCraftSlots());
         int rest = cost - loose;
@@ -1584,7 +1588,7 @@ public final class Game {
     }
 
     /** The stars each player's screen was last told about (the tracker in the corner of the screen). */
-    private static final Map<UUID, Integer> starsShown = new HashMap<>();
+    private static final Map<UUID, String> starsShown = new HashMap<>();
 
     private static final Map<UUID, Integer> moodShown = new HashMap<>();
 
@@ -1602,9 +1606,21 @@ public final class Game {
         int stars = Profiles.get(p).shards;
         GameState gs = GameState.get(p.server);
         int keys = gs.grid && NbConfig.zones.size() > 1 ? Math.min(gs.keys, 999) : -1;
-        int both = stars * 1000 + keys + 1;
-        Integer shown = starsShown.put(p.getUUID(), both);
-        if (always || shown == null || shown != both) Net.sendStars(p, stars, keys);
+        // 0.117.0: and the player's perks, for the inventory screen (PerkHud).
+        List<String> perks = new ArrayList<>();
+        GameState.RunPlayer rp = gs.players.get(p.getUUID());
+        if (rp != null) {
+            for (String id : rp.perks) {
+                NbConfig.PerkDef d = NbConfig.settings.perks.get(id);
+                if (d != null) perks.add(id + "\t" + d.name + "\t" + d.desc);
+            }
+            NbConfig.PerkDef sw = NbConfig.settings.perks.get("second_wind");
+            if (rp.selfRevives > 0 && sw != null && !rp.perks.contains("second_wind"))
+                perks.add("second_wind\t" + sw.name + (rp.selfRevives > 1 ? " x" + rp.selfRevives : "") + "\t" + sw.desc);
+        }
+        String both = stars + "/" + keys + "/" + String.join("|", perks);
+        String shown = starsShown.put(p.getUUID(), both);
+        if (always || !both.equals(shown)) Net.sendStars(p, stars, keys, perks);
     }
 
     static void onLogout(ServerPlayer p) {
