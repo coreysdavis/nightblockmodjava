@@ -69,33 +69,33 @@ final class Defaults {
         List<WeaponDef> l = new ArrayList<>();
         //            id          name               gun id            mode   mag  reserve tier crate buy night shards  fallback
         l.add(gun("glock", "Glock 17", "glock_17", "SEMI", 17, 136, 1, 0, 8, 1, 0, "minecraft:bow"));
-        l.add(gun("m1911", "M1911", "m1911", "SEMI", 7, 84, 1, 6, 10, 1, 0, "minecraft:bow"));
-        l.add(gun("deagle", "Desert Eagle", "deagle", "SEMI", 7, 70, 2, 10, 0, 1, 15, "minecraft:crossbow"));
-        l.add(gun("mp5", "MP5", "hk_mp5a5", "AUTO", 30, 240, 2, 12, 30, 2, 25, "minecraft:crossbow"));
+        l.add(gun("m1911", "M1911", "m1911", "SEMI", 7, 84, 1, 6, 10, 1, 10, "minecraft:bow"));
+        l.add(gun("deagle", "Desert Eagle", "deagle", "SEMI", 7, 70, 2, 10, 0, 1, 20, "minecraft:crossbow"));
+        l.add(gun("mp5", "MP5", "hk_mp5a5", "AUTO", 30, 240, 2, 12, 30, 2, 0, "minecraft:crossbow"));
         l.add(gun("uzi", "Uzi", "uzi", "AUTO", 20, 200, 2, 10, 0, 1, 0, "minecraft:crossbow"));
-        l.add(gun("m870", "M870 Shotgun", "m870", "SEMI", 5, 50, 2, 12, 35, 3, 25, "minecraft:crossbow"));
+        l.add(gun("m870", "M870 Shotgun", "m870", "SEMI", 5, 50, 2, 12, 35, 3, 0, "minecraft:crossbow"));
         l.add(gun("sks", "SKS", "sks_tactical", "SEMI", 10, 100, 2, 10, 0, 1, 0, "minecraft:crossbow"));
-        l.add(gun("ak47", "AK-47", "ak47", "AUTO", 30, 270, 3, 9, 70, 6, 60, "minecraft:crossbow"));
+        l.add(gun("ak47", "AK-47", "ak47", "AUTO", 30, 270, 3, 9, 70, 6, 0, "minecraft:crossbow"));
         l.add(gun("m4a1", "M4A1", "m4a1", "AUTO", 30, 270, 3, 9, 70, 6, 0, "minecraft:crossbow"));
         l.add(gun("vector", "Vector .45", "vector45", "AUTO", 20, 260, 3, 8, 0, 1, 0, "minecraft:crossbow"));
         l.add(gun("p90", "P90", "p90", "AUTO", 50, 300, 3, 8, 0, 1, 0, "minecraft:crossbow"));
-        l.add(gun("aa12", "AA-12", "aa12", "SEMI", 8, 80, 3, 6, 0, 1, 80, "minecraft:crossbow"));
+        l.add(gun("aa12", "AA-12", "aa12", "SEMI", 8, 80, 3, 6, 0, 1, 0, "minecraft:crossbow"));
         l.add(gun("awp", "AWP", "ai_awp", "SEMI", 5, 50, 4, 4, 0, 1, 0, "minecraft:crossbow"));
-        l.add(gun("m249", "M249", "m249", "AUTO", 75, 450, 4, 4, 0, 1, 120, "minecraft:crossbow"));
-        l.add(gun("minigun", "Minigun", "minigun", "AUTO", 0, 800, 4, 2, 0, 1, 200, "minecraft:crossbow"));
+        l.add(gun("m249", "M249", "m249", "AUTO", 75, 450, 4, 4, 0, 1, 0, "minecraft:crossbow"));
+        l.add(gun("minigun", "Minigun", "minigun", "AUTO", 0, 800, 4, 2, 0, 1, 0, "minecraft:crossbow"));
         l.add(gun("rpg7", "RPG-7", "rpg7", "SEMI", 1, 12, 4, 2, 0, 1, 0, "minecraft:crossbow"));
         // 0.37.0: the rest of TaCZ's own guns, for the boards (any island may deal them) and the Mystery Box.
-        l.add(extra(gun("p320", "P320", "p320", "SEMI", 12, 108, 1, 6, 14, 1, 0, "minecraft:crossbow"), "pistol", 0));
-        l.add(extra(gun("cz75", "CZ-75 Auto", "cz75", "AUTO", 16, 144, 1, 6, 18, 1, 0, "minecraft:crossbow"), "pistol", 0));
-        l.add(extra(gun("b93r", "Beretta 93R", "b93r", "BURST", 20, 180, 2, 6, 25, 1, 0, "minecraft:crossbow"), "pistol", 0));
-        l.add(extra(gun("timeless50", "Timeless .50", "timeless50", "SEMI", 8, 72, 2, 5, 30, 2, 0, "minecraft:crossbow"), "pistol", 0));
+        l.add(extra(gun("p320", "P320", "p320", "SEMI", 12, 108, 1, 6, 14, 1, 15, "minecraft:crossbow"), "pistol", 0));
+        l.add(extra(gun("cz75", "CZ-75 Auto", "cz75", "AUTO", 16, 144, 1, 6, 18, 1, 25, "minecraft:crossbow"), "pistol", 0));
+        l.add(extra(gun("b93r", "Beretta 93R", "b93r", "BURST", 20, 180, 2, 6, 25, 1, 35, "minecraft:crossbow"), "pistol", 0));
+        l.add(extra(gun("timeless50", "Timeless .50", "timeless50", "SEMI", 8, 72, 2, 5, 30, 2, 40, "minecraft:crossbow"), "pistol", 0));
         l.add(extra(gun("deagle_golden", "Golden Desert Eagle", "deagle_golden", "SEMI", 9, 81, 3, 2, 0, 1, 0, "minecraft:crossbow"), "pistol", 10));
         l.add(extra(gun("ump45", "UMP45", "ump45", "AUTO", 25, 225, 2, 9, 35, 2, 0, "minecraft:crossbow"), "smg", 0));
         l.add(extra(gun("db_short", "Sawn-off Shotgun", "db_short", "SEMI", 2, 40, 1, 6, 15, 1, 0, "minecraft:crossbow"), "shotgun", 0));
         l.add(extra(gun("db_long", "Double-barrel Shotgun", "db_long", "SEMI", 2, 40, 2, 5, 25, 2, 0, "minecraft:crossbow"), "shotgun", 0));
         l.add(extra(gun("m16a1", "M16A1", "m16a1", "AUTO", 20, 180, 2, 8, 40, 3, 0, "minecraft:crossbow"), "rifle", 0));
         l.add(extra(gun("spr15hb", "SPR-15", "spr15hb", "SEMI", 15, 150, 2, 7, 40, 3, 0, "minecraft:crossbow"), "rifle", 0));
-        l.add(extra(gun("springfield1873", "Springfield 1873", "springfield1873", "SEMI", 1, 30, 2, 4, 30, 2, 0, "minecraft:crossbow"), "sniper", 0));
+        l.add(extra(gun("springfield1873", "Springfield 1873", "springfield1873", "SEMI", 1, 30, 2, 4, 30, 2, 30, "minecraft:crossbow"), "sniper", 0));
         l.add(extra(gun("aug", "AUG", "aug", "AUTO", 30, 270, 3, 7, 70, 5, 0, "minecraft:crossbow"), "rifle", 0));
         l.add(extra(gun("g36k", "G36K", "g36k", "AUTO", 30, 270, 3, 7, 70, 5, 0, "minecraft:crossbow"), "rifle", 0));
         l.add(extra(gun("scar_l", "SCAR-L", "scar_l", "AUTO", 30, 270, 3, 7, 75, 5, 0, "minecraft:crossbow"), "rifle", 0));
@@ -1569,7 +1569,11 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 33;
+    static final int CONFIG_VERSION = 34;
+
+    /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
+    static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(
+            "deagle", 15, "mp5", 25, "m870", 25, "ak47", 60, "aa12", 80, "m249", 120, "minigun", 200);
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
     static final int MOBS_VERSION = 7;

@@ -60,8 +60,11 @@ final class Relics {
             rows.add(new Row(FOREVER, 0, e.getKey(), "forever", icon(def.icon, Items.NETHER_STAR), def.name, def.desc, max ? 0 : def.cost(level),
                     max ? "Complete" : stands ? "On Star Isle" : "", level, def.maxLevel, 0, notes));
         }
-        for (WeaponDef def : NbConfig.weapons) {
-            if (def == null || def.shardCost <= 0) continue;
+        // Cheapest first (0.110.0).
+        List<WeaponDef> starts = new ArrayList<>(NbConfig.weapons);
+        starts.removeIf(d -> d == null || d.shardCost <= 0);
+        starts.sort(java.util.Comparator.comparingInt(d -> d.shardCost));
+        for (WeaponDef def : starts) {
             ItemStack st = Weapons.create(def);
             if (st.isEmpty()) continue;
             boolean owned = pr.unlockedWeapons.contains(def.id), used = owned && def.id.equals(pr.loadout);

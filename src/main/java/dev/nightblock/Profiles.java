@@ -7,7 +7,9 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -49,7 +51,32 @@ public final class Profiles {
     public static Profile get(ServerPlayer p) {
         Profile pr = get(p.getUUID());
         pr.name = p.getGameProfile().getName();
+        refundRetired(p, pr);
         return pr;
+    }
+
+    /**
+     * 0.110.0: a starting gun bought with stars that is no longer sold for stars (the bigger guns before 0.110.0) is
+     * taken off the list and its stars come back, so nobody starts a run with a minigun.
+     */
+    private static void refundRetired(ServerPlayer p, Profile pr) {
+        if (pr.unlockedWeapons.isEmpty()) return;
+        int back = 0;
+        List<String> names = new ArrayList<>();
+        for (String id : pr.unlockedWeapons.toArray(new String[0])) {
+            Integer old = Defaults.OLD_START_GUNS.get(id);
+            NbConfig.WeaponDef d = Weapons.byId(id);
+            if (old == null || d == null || d.shardCost > 0) continue;
+            pr.unlockedWeapons.remove(id);
+            if (id.equals(pr.loadout)) pr.loadout = "";
+            back += old;
+            names.add(d.name);
+        }
+        if (back == 0) return;
+        pr.shards += back;
+        save(p.getUUID());
+        Game.tell(p, "Starting guns are handguns now: " + String.join(", ", names) + " came off your list, and their "
+                + back + " stars came back to you.", net.minecraft.ChatFormatting.AQUA);
     }
 
     public static synchronized Profile get(UUID id) {

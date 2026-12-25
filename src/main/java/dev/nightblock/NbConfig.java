@@ -1709,6 +1709,21 @@ public final class NbConfig {
                 if (settings.henCount == 3) settings.henCount = 1;
                 if (settings.maxAlivePerPlayer == 2) settings.maxAlivePerPlayer = 3;
             }
+            if (settings.configVersion < 34) {
+                // 0.110.0: only handguns and the Springfield can be bought with stars to start a run with. A price
+                // still at its old default takes the new one; one changed by hand is left alone.
+                boolean changed = false;
+                for (WeaponDef d : Defaults.weapons()) {
+                    for (WeaponDef u : weapons) {
+                        if (u == null || !d.id.equals(u.id)) continue;
+                        if (u.shardCost == Defaults.OLD_START_GUNS.getOrDefault(u.id, 0) && u.shardCost != d.shardCost) {
+                            u.shardCost = d.shardCost;
+                            changed = true;
+                        }
+                    }
+                }
+                if (changed) write("weapons.json", new TypeToken<List<WeaponDef>>() {}.getType(), weapons);
+            }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
         }
