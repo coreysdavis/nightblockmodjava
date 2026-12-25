@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import wonder_set_b, wonder_set_c, wonder_set_d, wonder_set_e, wonder_set_f  # noqa: E402
+import wonder_set_b, wonder_set_c, wonder_set_d, wonder_set_e, wonder_set_f, wonder_set_g  # noqa: E402
 import make_sounds as ms  # noqa: E402  (its helpers: sweeps, noise, envelopes)
 
 ROOT = os.path.join(HERE, "..")
@@ -163,7 +163,7 @@ def write_json(path, obj):
         f.write("\n")
 
 
-SETS = [wonder_set_b, wonder_set_c, wonder_set_d, wonder_set_e, wonder_set_f]          # the later sets, a file each
+SETS = [wonder_set_b, wonder_set_c, wonder_set_d, wonder_set_e, wonder_set_f, wonder_set_g]          # the later sets, a file each
 for _s in SETS:
     WONDERS.update(_s.GUNS)
 
@@ -191,9 +191,9 @@ def gun_json(gid, w):
         "ammo": w["ammo"],
         "rpm": w["rpm"],
         "bullet": b,
-        "ammo_amount": w["mag"],
+        **({"ammo_amount": w["mag"]} if w["mag"] else {}),       # none: it eats straight from the pocket
         "bolt": w.get("bolt", "closed_bolt"),
-        "reload": {"type": "magazine", "feed": w["reload"][0], "cooldown": w["reload"][1]},
+        "reload": {"type": w.get("reload_type", "magazine"), "feed": w["reload"][0], "cooldown": w["reload"][1]},
         "draw_time": w["draw"], "put_away_time": w["put_away"], "aim_time": w["aim"], "sprint_time": w["sprint"],
         "weight": w["weight"],
         "movement_speed": {"base": 0.0, "aim": -0.1, "reload": 0},

@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.faultline.name",
+  "display": "nightblock:faultline_display",
+  "data": "nightblock:faultline_data",
+  "tooltip": "nightblock.gun.faultline.desc",
+  "type": "sniper",
+  "sort": 90
+}

@@ -1,0 +1,84 @@
+{
+  "model": "tacz:gun/m249_geo",
+  "texture": "nightblock:gun/uv/bullet_garden",
+  "hud": "nightblock:gun/hud/bullet_garden",
+  "slot": "nightblock:gun/slot/bullet_garden",
+  "animation": "tacz:m249",
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_bullet_garden",
+    "scale": 0.8
+  },
+  "ammo": {
+    "tracer_color": "#FFD890"
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/bullet_garden_draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/bullet_garden_shoot",
+    "shoot_3p": "nightblock:wonder/bullet_garden_shoot_3p",
+    "silence": "nightblock:wonder/bullet_garden_shoot_3p",
+    "silence_3p": "nightblock:wonder/bullet_garden_shoot_3p",
+    "reload_empty": "nightblock:wonder/bullet_garden_reload_empty",
+    "reload_tactical": "nightblock:wonder/bullet_garden_reload_tactical"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -4,
+        26,
+        3
+      ],
+      "rotate": [
+        -90,
+        -5,
+        -90
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "iron_zoom": 1.33,
+  "zoom_model_fov": 55,
+  "state_machine": "tacz:m249_state_machine",
+  "third_person_animation": "default"
+}

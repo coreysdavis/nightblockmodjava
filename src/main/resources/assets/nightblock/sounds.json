@@ -798,5 +798,95 @@
     "stream": true
    }
   ]
+ },
+ "wonder_plant": {
+  "subtitle": "subtitles.nightblock.wonder_plant",
+  "sounds": [
+   "nightblock:wonder_plant"
+  ]
+ },
+ "wonder_bloom": {
+  "subtitle": "subtitles.nightblock.wonder_bloom",
+  "sounds": [
+   "nightblock:wonder_bloom"
+  ]
+ },
+ "wonder_harvest": {
+  "subtitle": "subtitles.nightblock.wonder_harvest",
+  "sounds": [
+   "nightblock:wonder_harvest"
+  ]
+ },
+ "wonder_facet": {
+  "subtitle": "subtitles.nightblock.wonder_facet",
+  "sounds": [
+   "nightblock:wonder_facet"
+  ]
+ },
+ "wonder_gum": {
+  "subtitle": "subtitles.nightblock.wonder_gum",
+  "sounds": [
+   "nightblock:wonder_gum"
+  ]
+ },
+ "wonder_stick": {
+  "subtitle": "subtitles.nightblock.wonder_stick",
+  "sounds": [
+   "nightblock:wonder_stick"
+  ]
+ },
+ "wonder_gumpop": {
+  "subtitle": "subtitles.nightblock.wonder_gumpop",
+  "sounds": [
+   "nightblock:wonder_gumpop"
+  ]
+ },
+ "wonder_orb": {
+  "subtitle": "subtitles.nightblock.wonder_orb",
+  "sounds": [
+   "nightblock:wonder_orb"
+  ]
+ },
+ "wonder_collapse": {
+  "subtitle": "subtitles.nightblock.wonder_collapse",
+  "sounds": [
+   "nightblock:wonder_collapse"
+  ]
+ },
+ "wonder_rupture": {
+  "subtitle": "subtitles.nightblock.wonder_rupture",
+  "sounds": [
+   "nightblock:wonder_rupture"
+  ]
+ },
+ "wonder_rumble": {
+  "subtitle": "subtitles.nightblock.wonder_rumble",
+  "sounds": [
+   "nightblock:wonder_rumble"
+  ]
+ },
+ "wonder_upheaval": {
+  "subtitle": "subtitles.nightblock.wonder_upheaval",
+  "sounds": [
+   "nightblock:wonder_upheaval"
+  ]
+ },
+ "wonder_door": {
+  "subtitle": "subtitles.nightblock.wonder_door",
+  "sounds": [
+   "nightblock:wonder_door"
+  ]
+ },
+ "wonder_noexit": {
+  "subtitle": "subtitles.nightblock.wonder_noexit",
+  "sounds": [
+   "nightblock:wonder_noexit"
+  ]
+ },
+ "wonder_exit": {
+  "subtitle": "subtitles.nightblock.wonder_exit",
+  "sounds": [
+   "nightblock:wonder_exit"
+  ]
  }
 }

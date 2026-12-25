@@ -96,6 +96,10 @@ final class WonderFx {
     static void on(Net.Wfx m) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
+        if (m.kind() >= WonderFinalsFx.SEED) {
+            WonderFinalsFx.on(m);
+            return;
+        }
         if (m.kind() >= WonderActsFx.GLASS) {
             WonderActsFx.on(m);
             return;

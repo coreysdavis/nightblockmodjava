@@ -115,12 +115,24 @@ public final class Weapons {
         return st;
     }
 
+    /**
+     * The miniguns draw every round from the reserve and have no magazine, but TaCZ's client only fires as many shots
+     * as the magazine counts: at 0 the trigger did nothing (until 0.134.0). One counted round, never spent, is enough.
+     */
+    static void belt(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null || tag.getInt("GunCurrentAmmoCount") > 0) return;
+        String gun = tag.getString("GunId");
+        if (gun.equals("tacz:minigun") || gun.equals(Nightblock.MODID + ":kaleidoscope")) tag.putInt("GunCurrentAmmoCount", 1);
+    }
+
     /** Tops the reserve back up. Returns true when the stack is a weapon with a reserve. */
     public static boolean refill(ItemStack stack) {
         WeaponDef def = of(stack);
         if (def == null || def.reserveAmmo <= 0) return false;
         CompoundTag tag = stack.getOrCreateTag();
         if (tag.getBoolean(TAG_FALLBACK)) return true;
+        belt(stack);
         int reserve = GunMods.reserve(stack, def);
         if (def.ammoTag != null && !def.ammoTag.isEmpty()) tag.putInt(def.ammoTag, reserve);
         if (def.maxAmmoTag != null && !def.maxAmmoTag.isEmpty()) tag.putInt(def.maxAmmoTag, reserve);

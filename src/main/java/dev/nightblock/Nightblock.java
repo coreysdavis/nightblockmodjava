@@ -39,6 +39,7 @@ public class Nightblock {
         WonderFeats.init();
         WonderTricks.init();
         WonderActs.init();
+        WonderFinals.init();
         TaczJam.init();
         TaczHeat.init();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Machines::onInteract);
@@ -77,6 +78,7 @@ public class Nightblock {
             WonderFeatsFx.init();
             WonderTricksFx.init();
             WonderActsFx.init();
+            WonderFinalsFx.init();
             bus.addListener(BoardWisp::providers);
             if (DebugBot.enabled()) {
                 // Dev-only test driver; the class is not in the released jar.

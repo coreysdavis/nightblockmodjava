@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.black_hole.name",
+  "display": "nightblock:black_hole_display",
+  "data": "nightblock:black_hole_data",
+  "tooltip": "nightblock.gun.black_hole.desc",
+  "type": "rifle",
+  "sort": 90
+}

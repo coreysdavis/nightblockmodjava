@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.kaleidoscope.name",
+  "display": "nightblock:kaleidoscope_display",
+  "data": "nightblock:kaleidoscope_data",
+  "tooltip": "nightblock.gun.kaleidoscope.desc",
+  "type": "mg",
+  "sort": 90
+}

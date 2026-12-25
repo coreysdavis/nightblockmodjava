@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.bullet_garden.name",
+  "display": "nightblock:bullet_garden_display",
+  "data": "nightblock:bullet_garden_data",
+  "tooltip": "nightblock.gun.bullet_garden.desc",
+  "type": "mg",
+  "sort": 90
+}

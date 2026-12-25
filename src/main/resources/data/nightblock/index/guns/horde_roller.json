@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.horde_roller.name",
+  "display": "nightblock:horde_roller_display",
+  "data": "nightblock:horde_roller_data",
+  "tooltip": "nightblock.gun.horde_roller.desc",
+  "type": "rpg",
+  "sort": 90
+}

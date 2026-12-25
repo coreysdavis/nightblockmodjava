@@ -1,0 +1,85 @@
+{
+  "model": "tacz:gun/minigun_geo",
+  "texture": "nightblock:gun/uv/kaleidoscope",
+  "hud": "nightblock:gun/hud/kaleidoscope",
+  "slot": "nightblock:gun/slot/kaleidoscope",
+  "animation": "tacz:minigun",
+  "use_default_animation": "rifle",
+  "transform": {
+    "scale": {
+      "thirdperson": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "ground": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "fixed": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    }
+  },
+  "muzzle_flash": {
+    "texture": "nightblock:flash/wonder_kaleidoscope",
+    "scale": 0.7
+  },
+  "ammo": {
+    "tracer_color": "#FFFFFF"
+  },
+  "sounds": {
+    "draw": "nightblock:wonder/kaleidoscope_draw",
+    "put_away": "nightblock:wonder/put_away",
+    "shoot": "nightblock:wonder/kaleidoscope_shoot",
+    "shoot_3p": "nightblock:wonder/kaleidoscope_shoot_3p",
+    "silence": "nightblock:wonder/kaleidoscope_shoot_3p",
+    "silence_3p": "nightblock:wonder/kaleidoscope_shoot_3p"
+  },
+  "offhand_show": {
+    "pos": [
+      4,
+      13,
+      -2
+    ],
+    "rotate": [
+      -90,
+      -35,
+      90
+    ],
+    "scale": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "hotbar_show": {
+    "0": {
+      "pos": [
+        -4,
+        26,
+        3
+      ],
+      "rotate": [
+        -90,
+        -5,
+        -90
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "third_person_animation": "minigun",
+  "3rd_fixed_hand": true,
+  "show_crosshair": true,
+  "iron_zoom": 1.5,
+  "zoom_model_fov": 55,
+  "state_machine": "tacz:minigun_state_machine",
+  "player_animator_3rd": "tacz:minigun.player_animation"
+}

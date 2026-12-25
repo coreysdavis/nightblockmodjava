@@ -1718,6 +1718,47 @@ final class Defaults {
         w.jumps = 12;
         w.seconds = 5;
         l.add(w);
+        w = wonder("bullet_garden", "Bullet Garden", "Bullets that miss grow into flowers. Reload, and every flower shoots at a monster it can see.", "green", "AUTO", 75, 450, List.of(), "bullets");
+        w.guns.add("m249");
+        w.damage = 8;
+        w.radius = 16;
+        w.jumps = 80;
+        w.seconds = 45;
+        l.add(w);
+        w = wonder("kaleidoscope", "Kaleidoscope", "Keep firing: more and more coloured streams turn around the first one.", "light_purple", "AUTO", 0, 800, List.of(), "kaleidoscope");
+        w.guns.add("minigun");
+        w.damage = 4;
+        w.radius = 32;
+        w.jumps = 3;
+        l.add(w);
+        w = wonder("horde_roller", "Horde Roller", "A ball of bubble gum rolls off, picks up monsters, swells, and pops.", "light_purple", "SEMI", 1, 12, List.of(), "gumball");
+        w.guns.add("rpg7");
+        w.damage = 60;
+        w.radius = 3;
+        w.jumps = 12;
+        w.seconds = 5;
+        l.add(w);
+        w = wonder("black_hole", "Black Hole", "Slow dark balls that drag the crowd into the line they fly.", "gold", "SEMI", 20, 180, List.of(), "blackhole");
+        w.guns.add("scar_h");
+        w.damage = 16;
+        w.radius = 4.5;
+        w.fraction = 0.75;
+        w.seconds = 2.8;
+        l.add(w);
+        w = wonder("faultline", "Faultline", "Where it hits, the ground splits open and the crack runs on.", "red", "SEMI", 10, 60, List.of(), "faultline");
+        w.guns.add("m107");
+        w.damage = 46;
+        w.radius = 15;
+        w.fraction = 0.1;
+        w.seconds = 3;
+        l.add(w);
+        w = wonder("exit_wound", "Exit Wound", "Crouch and fire to mark a way out. Your next standing shot takes you there as the bolt closes.", "green", "SEMI", 5, 40, List.of(), "exitwound");
+        w.guns.add("m95");
+        w.damage = 60;
+        w.radius = 64;
+        w.fraction = 0.4;
+        w.seconds = 40;
+        l.add(w);
         return l;
     }
 
@@ -1738,7 +1779,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 42;
+    static final int CONFIG_VERSION = 43;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

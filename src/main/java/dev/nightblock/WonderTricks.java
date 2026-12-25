@@ -126,7 +126,7 @@ final class WonderTricks {
         switch (w.effect) {
             case "jackpot" -> spin(p, w, now);
             case "gate" -> open(p, w, now);
-            default -> { }
+            default -> WonderFinals.fired(p, w);
         }
     }
 
@@ -157,6 +157,7 @@ final class WonderTricks {
 
     static void landed(ServerPlayer p, WonderDef w, BlockHitResult hit) {
         if (w.effect.equals("garden")) seed(p, w, hit.getLocation().add(Vec3.atLowerCornerOf(hit.getDirection().getNormal()).scale(hit.getDirection() == Direction.UP ? 0.1 : 0.45)));
+        else WonderFinals.landed(p, w, hit);
     }
 
     static void kill(ServerPlayer p, Mob m, WonderDef w) {

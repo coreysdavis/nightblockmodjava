@@ -131,7 +131,7 @@ final class WonderActs {
     private static final Map<UUID, Long> lastCell = new HashMap<>();
     private static int next;
     /** On a monster that stands still because of Stasis: should the game be closed meanwhile, it moves again when it is loaded. */
-    private static final String STILL = "NbStasis";
+    static final String STILL = "NbStasis";
 
     static void init() {
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
@@ -157,7 +157,7 @@ final class WonderActs {
 
     /** True: the bullet is not to be, the weapon does something else with it. */
     static boolean takes(ServerLevel level, ServerPlayer p, WonderDef w, Projectile b) {
-        if (!w.effect.equals("blocks")) return false;
+        if (!w.effect.equals("blocks")) return WonderFinals.takes(level, p, w);
         lob(level, p, w);
         return true;
     }
@@ -168,7 +168,7 @@ final class WonderActs {
             case "debt" -> write(p, w, m);
             case "strings" -> hang(p, w, m);
             case "stasis" -> hold(p, w, m);
-            default -> { }
+            default -> WonderFinals.struck(p, w, m);
         }
     }
 
@@ -176,7 +176,7 @@ final class WonderActs {
         switch (w.effect) {
             case "debt" -> collect(p, w);
             case "sentry" -> post(p, gun, w);
-            default -> { }
+            default -> WonderFinals.reloaded(p, w);
         }
     }
 
@@ -208,17 +208,17 @@ final class WonderActs {
         if (p != null && m.isAlive() && m.level() == level) Wonders.strike(level, p, m, (float) damage);
     }
 
-    private static Vec3 middle(Entity m) {
+    static Vec3 middle(Entity m) {
         return m.getBoundingBox().getCenter();
     }
 
-    private static Vec3 across(Vec3 look) {
+    static Vec3 across(Vec3 look) {
         Vec3 s = new Vec3(-look.z, 0, look.x);
         return s.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : s.normalize();
     }
 
     /** The ground at most that far below, or null. */
-    private static Vec3 floor(ServerLevel level, Vec3 at, double deep, Entity by) {
+    static Vec3 floor(ServerLevel level, Vec3 at, double deep, Entity by) {
         BlockHitResult hit = level.clip(new ClipContext(at, at.add(0, -deep, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by));
         return hit.getType() == HitResult.Type.MISS || hit.isInside() ? null : hit.getLocation();
     }
@@ -468,7 +468,7 @@ final class WonderActs {
     }
 
     /** Nothing of the wave comes into this round, however hard it walks. */
-    private static void push(ServerLevel level, Vec3 at, double r, double high) {
+    static void push(ServerLevel level, Vec3 at, double r, double high) {
         for (Mob m : Game.waveMobs(level)) {
             if (m.getY() > at.y + high || m.getY() + m.getBbHeight() < at.y || WonderMore.boss(m) || WonderTricks.turned(m)) continue;
             double x = m.getX() - at.x, z = m.getZ() - at.z, d = Math.sqrt(x * x + z * z), need = r + m.getBbWidth() * 0.5;

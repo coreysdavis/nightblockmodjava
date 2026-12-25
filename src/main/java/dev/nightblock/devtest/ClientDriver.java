@@ -479,6 +479,21 @@ public final class ClientDriver {
                 switch (arg) {
                     case "shoot" -> log("  shoot -> " + op.getMethod("shoot").invoke(o));
                     case "reload" -> op.getMethod("reload").invoke(o);
+                    // What the server itself says to a shot, and why not (0.134.0).
+                    case "server" -> {
+                        net.minecraft.server.MinecraftServer sv = mc.getSingleplayerServer();
+                        sv.execute(() -> {
+                            try {
+                                var sp = sv.getPlayerList().getPlayers().get(0);
+                                Class<?> so = Class.forName("com.tacz.guns.api.entity.IGunOperator");
+                                Object on = so.getMethod("fromLivingEntity", net.minecraft.world.entity.LivingEntity.class).invoke(null, sp);
+                                java.util.function.Supplier<Float> x = sp::getXRot, y = sp::getYRot;
+                                log("  server shoot -> " + so.getMethod("shoot", java.util.function.Supplier.class, java.util.function.Supplier.class).invoke(on, x, y));
+                            } catch (Exception e) {
+                                log("  server shoot failed: " + e + " " + e.getCause());
+                            }
+                        });
+                    }
                     case "aim1" -> op.getMethod("aim", boolean.class).invoke(o, true);
                     case "aim0" -> op.getMethod("aim", boolean.class).invoke(o, false);
                     default -> log("  ?");
