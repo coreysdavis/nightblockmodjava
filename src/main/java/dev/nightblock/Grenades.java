@@ -298,7 +298,6 @@ public final class Grenades {
     // ---------------------------------------------------------------- on the dance floor
 
     public static class DiscoHen extends Mob {
-        private static final int[] TUNE = {0, 0, 7, 5, 3, 3, 5, 7, 10, 7, 5, 3};
         private static final Vector3f[] LIGHTS = {new Vector3f(1.0F, 0.3F, 0.7F), new Vector3f(0.3F, 0.85F, 1.0F), new Vector3f(1.0F, 0.85F, 0.25F)};
         @Nullable
         private java.util.UUID by;
@@ -315,6 +314,7 @@ public final class Grenades {
         public void tick() {
             super.tick();
             if (level().isClientSide) {
+                if (tickCount == 1) HenMusic.start(this);
                 double a = tickCount * 0.5;
                 for (int i = 0; i < 3; i++) {
                     double b = a + i * Math.PI * 2 / 3;
@@ -330,11 +330,8 @@ public final class Grenades {
                     if (m.getTarget() != this && near(m, this)) m.setTarget(this);
             }
             if (tickCount % 4 == 0) {
-                int n = TUNE[tickCount / 4 % TUNE.length];
-                level.playSound(null, getX(), getY(), getZ(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1.2F, (float) Math.pow(2, (n - 6) / 12.0));
                 level.sendParticles(ParticleTypes.NOTE, getX() + random.nextDouble() - 0.5, getY() + 1.2, getZ() + random.nextDouble() - 0.5, 0, random.nextDouble(), 0, 0, 1);
             }
-            if (tickCount % 8 == 0) level.playSound(null, getX(), getY(), getZ(), SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.PLAYERS, 1.0F, 0.9F);
             if (tickCount % 25 == 5) level.playSound(null, getX(), getY(), getZ(), SoundEvents.CHICKEN_AMBIENT, SoundSource.PLAYERS, 1.2F, 1.3F);
             if (tickCount >= s.henSeconds * 20) {
                 Entity owner = by == null ? null : level.getServer().getPlayerList().getPlayer(by);

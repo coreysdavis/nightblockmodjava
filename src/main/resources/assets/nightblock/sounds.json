@@ -1,4 +1,10 @@
 {
+ "hen_dance": {
+  "subtitle": "subtitles.nightblock.hen_dance",
+  "sounds": [
+   "nightblock:hen_dance"
+  ]
+ },
  "powerup_shockwave": {
   "subtitle": "subtitles.nightblock.powerup_shockwave",
   "sounds": [
@@ -126,13 +132,17 @@
  "wonder_pop": {
   "subtitle": "subtitles.nightblock.wonder_pop",
   "sounds": [
-   "nightblock:wonder_pop"
+   "nightblock:wonder_pop",
+   "nightblock:wonder_pop_2",
+   "nightblock:wonder_pop_3"
   ]
  },
  "wonder_zap": {
   "subtitle": "subtitles.nightblock.wonder_zap",
   "sounds": [
-   "nightblock:wonder_zap"
+   "nightblock:wonder_zap",
+   "nightblock:wonder_zap_2",
+   "nightblock:wonder_zap_3"
   ]
  },
  "wonder_engine": {
@@ -144,19 +154,24 @@
  "wonder_toll": {
   "subtitle": "subtitles.nightblock.wonder_toll",
   "sounds": [
-   "nightblock:wonder_toll"
+   "nightblock:wonder_toll",
+   "nightblock:wonder_toll_2"
   ]
  },
  "wonder_supply": {
   "subtitle": "subtitles.nightblock.wonder_supply",
   "sounds": [
-   "nightblock:wonder_supply"
+   "nightblock:wonder_supply",
+   "nightblock:wonder_supply_2",
+   "nightblock:wonder_supply_3"
   ]
  },
  "wonder_lock": {
   "subtitle": "subtitles.nightblock.wonder_lock",
   "sounds": [
-   "nightblock:wonder_lock"
+   "nightblock:wonder_lock",
+   "nightblock:wonder_lock_2",
+   "nightblock:wonder_lock_3"
   ]
  },
  "wonder_recall": {
@@ -168,19 +183,25 @@
  "wonder_catch": {
   "subtitle": "subtitles.nightblock.wonder_catch",
   "sounds": [
-   "nightblock:wonder_catch"
+   "nightblock:wonder_catch",
+   "nightblock:wonder_catch_2",
+   "nightblock:wonder_catch_3"
   ]
  },
  "wonder_star": {
   "subtitle": "subtitles.nightblock.wonder_star",
   "sounds": [
-   "nightblock:wonder_star"
+   "nightblock:wonder_star",
+   "nightblock:wonder_star_2",
+   "nightblock:wonder_star_3"
   ]
  },
  "wonder_wire": {
   "subtitle": "subtitles.nightblock.wonder_wire",
   "sounds": [
-   "nightblock:wonder_wire"
+   "nightblock:wonder_wire",
+   "nightblock:wonder_wire_2",
+   "nightblock:wonder_wire_3"
   ]
  },
  "wonder_insured": {
@@ -198,25 +219,32 @@
  "wonder_boing": {
   "subtitle": "subtitles.nightblock.wonder_boing",
   "sounds": [
-   "nightblock:wonder_boing"
+   "nightblock:wonder_boing",
+   "nightblock:wonder_boing_2",
+   "nightblock:wonder_boing_3"
   ]
  },
  "wonder_hatch": {
   "subtitle": "subtitles.nightblock.wonder_hatch",
   "sounds": [
-   "nightblock:wonder_hatch"
+   "nightblock:wonder_hatch",
+   "nightblock:wonder_hatch_2",
+   "nightblock:wonder_hatch_3"
   ]
  },
  "wonder_locust": {
   "subtitle": "subtitles.nightblock.wonder_locust",
   "sounds": [
-   "nightblock:wonder_locust"
+   "nightblock:wonder_locust",
+   "nightblock:wonder_locust_2",
+   "nightblock:wonder_locust_3"
   ]
  },
  "wonder_slam": {
   "subtitle": "subtitles.nightblock.wonder_slam",
   "sounds": [
-   "nightblock:wonder_slam"
+   "nightblock:wonder_slam",
+   "nightblock:wonder_slam_2"
   ]
  },
  "wonder_echo": {
@@ -252,13 +280,16 @@
  "wonder_tick": {
   "subtitle": "subtitles.nightblock.wonder_tick",
   "sounds": [
-   "nightblock:wonder_tick"
+   "nightblock:wonder_tick",
+   "nightblock:wonder_tick_2"
   ]
  },
  "wonder_snow": {
   "subtitle": "subtitles.nightblock.wonder_snow",
   "sounds": [
-   "nightblock:wonder_snow"
+   "nightblock:wonder_snow",
+   "nightblock:wonder_snow_2",
+   "nightblock:wonder_snow_3"
   ]
  },
  "wonder_inhale": {

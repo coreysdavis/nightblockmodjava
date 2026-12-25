@@ -61,7 +61,7 @@ final class DiscoHenModel extends HierarchicalModel<Grenades.DiscoHen> {
     @Override
     public void setupAnim(Grenades.DiscoHen e, float limb, float limbAmount, float age, float yaw, float pitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
-        float beat = age * Mth.PI / 8;                 // one step every eight ticks, on the drum
+        float beat = age * Mth.PI * 0.15F;             // a step to each beat of hen_dance: 180 a minute
         float hop = Math.abs(Mth.sin(beat));
         hen.y -= hop * 1.5F;
         hen.zRot = Mth.sin(beat) * 0.22F;

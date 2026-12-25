@@ -412,6 +412,17 @@ public final class ClientDriver {
             }
             case "break" -> breakTicks = Integer.parseInt(arg);
             case "type" -> { for (char ch : arg.toCharArray()) if (mc.screen != null) mc.screen.charTyped(ch, 0); }
+            // What is sounding at this moment (0.115.0).
+            case "playing" -> {
+                java.lang.reflect.Field f = net.minecraft.client.sounds.SoundManager.class.getDeclaredField("soundEngine");
+                f.setAccessible(true);
+                Object engine = f.get(mc.getSoundManager());
+                java.lang.reflect.Field g = engine.getClass().getDeclaredField("instanceToChannel");
+                g.setAccessible(true);
+                List<String> now = new java.util.ArrayList<>();
+                for (Object o : ((java.util.Map<?, ?>) g.get(engine)).keySet()) now.add(((net.minecraft.client.resources.sounds.SoundInstance) o).getLocation().toString());
+                log("  playing: " + now);
+            }
             case "useitem" -> log("  useitem -> " + mc.gameMode.useItem(p, InteractionHand.MAIN_HAND));
             case "use" -> {
                 if (mc.hitResult instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK) {

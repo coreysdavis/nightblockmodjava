@@ -1,0 +1,65 @@
+clip,cut from,seconds,author,licence
+click,kit/batch5_click_1_01.wav,0.10,the user's own recording,own work
+tin,kit/batch5_tin_top_01.wav,0.20,the user's own recording,own work
+metal,kit/batch5_metal_bounce_1_04.wav,0.40,the user's own recording,own work
+bounce,kit/single_metal_bounce_2.wav,0.60,the user's own recording,own work
+knock,kit/batch5_thump_knock_1_01.wav,0.35,the user's own recording,own work
+tube,kit/batch5_plastic_2_02.wav,0.20,the user's own recording,own work
+glass_a,kit/batch5_glass_1_03.wav,0.45,the user's own recording,own work
+glass_b,kit/batch5_glass_1_02.wav,0.45,the user's own recording,own work
+glass_c,kit/batch5_glass_2_04.wav,0.35,the user's own recording,own work
+ram,cc0/signaturesounds/Industrial Percussion Kit_Foley/Industrial Percussion03.wav,0.90,"Signature Sounds, Industrial Percussion Kit_Foley (signaturesounds.org)",CC0 1.0
+iron,cc0/signaturesounds/Industrial Percussion Kit_Foley/Industrial Percussion04.wav,0.80,"Signature Sounds, Industrial Percussion Kit_Foley (signaturesounds.org)",CC0 1.0
+ring,kit/batch5_metal_ring_1_04.wav,0.60,the user's own recording,own work
+scrape,kit/single_metal_scrape_1.wav,0.50,the user's own recording,own work
+drip,kit/single_drip_1.wav,0.30,the user's own recording,own work
+horn,batch1_balloonpipe.wav,0.80,the user's own recording,own work
+bell,kit/batchcc0_churchbell_03.wav,2.20,"Signature Sounds, Risan Church Bells (signaturesounds.org)",CC0 1.0
+strum,inst/strumstick_57.wav,1.20,"Versilian Studios, VCSL (github.com/sgossner/VCSL), tuned",CC0 1.0
+bassdrum,cc0/vcsl/Bass Drum 2/bassdrum_hit_ff.wav,1.20,"Versilian Studios, VCSL (github.com/sgossner/VCSL), tuned",CC0 1.0
+bow_74,inst/psaltery_bow_74.wav,2.00,"Versilian Studios, VCSL (github.com/sgossner/VCSL), tuned",CC0 1.0
+bow_70,inst/psaltery_bow_70.wav,2.00,"Versilian Studios, VCSL (github.com/sgossner/VCSL), tuned",CC0 1.0
+spic_70,inst/psaltery_spic_70.wav,0.90,"Versilian Studios, VCSL (github.com/sgossner/VCSL), tuned",CC0 1.0
+rubber,kit/batch5_knife_on_rubber_1_02.wav,0.40,the user's own recording,own work
+crack,kit/single_knuckle_crack_1.wav,0.12,the user's own recording,own work
+chain_a,kit/batchcc0_armour_03.wav,0.70,"Signature Sounds, Pots & Pans Drum Kit (signaturesounds.org)",CC0 1.0
+chain_b,kit/batchcc0_armour_01.wav,0.50,"Signature Sounds, Pots & Pans Drum Kit (signaturesounds.org)",CC0 1.0
+plate,kit/batchcc0_metal_02.wav,1.20,"Signature Sounds, Industrial Percussion Kit_Foley (signaturesounds.org)",CC0 1.0
+drum,kit/batchcc0_war_mid_01.wav,0.80,"Versilian Studios, VCSL (github.com/sgossner/VCSL), tuned",CC0 1.0
+hen_dance (sounds/hen_dance.ogg; no clip kept here),https://opengameart.org/content/pulsar-famitracker-2a03,8.00,"celestialghost8, Pulsar",CC0 1.0
+sf_01b,sfx_01b.ogg,0.70,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_01c,sfx_01c.ogg,0.49,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_02a,sfx_02a.ogg,0.25,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_03b,sfx_03b.ogg,0.40,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_04b,sfx_04b.ogg,0.35,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_05a,sfx_05a.ogg,0.39,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_05b,sfx_05b.ogg,0.40,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_06b,sfx_06b.ogg,1.90,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_07b,sfx_07b.ogg,0.17,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_07c,sfx_07c.ogg,0.20,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_08a,sfx_08a.ogg,0.60,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_08b,sfx_08b.ogg,0.60,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_09b,sfx_09b.ogg,0.11,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_10a,sfx_10a.ogg,0.28,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_10b,sfx_10b.ogg,0.32,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_11c,sfx_11c.ogg,0.40,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_12b,sfx_12b.ogg,0.28,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_12c,sfx_12c.ogg,0.26,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_13a,sfx_13a.ogg,0.55,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_13c,sfx_13c.ogg,0.50,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_14b,sfx_14b.ogg,0.30,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_14c,sfx_14c.ogg,0.30,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_15a,sfx_15a.ogg,0.28,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_15b,sfx_15b.ogg,0.30,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_15c,sfx_15c.ogg,0.32,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_16a,sfx_16a.ogg,0.90,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_16b,sfx_16b.ogg,2.10,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_17a,sfx_17a.ogg,0.35,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_18a,sfx_18a.ogg,2.20,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_18b,sfx_18b.ogg,1.70,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_19a,sfx_19a.ogg,1.60,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_19c,sfx_19c.ogg,0.90,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_20a,sfx_20a.ogg,0.18,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_21a,sfx_21a.ogg,0.45,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_21b,sfx_21b.ogg,0.40,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
+sf_22a,sfx_22a.ogg,0.30,"rubberduck, 60 CC0 Sci-Fi SFX (opengameart.org/content/60-cc0-sci-fi-sfx)",CC0 1.0
