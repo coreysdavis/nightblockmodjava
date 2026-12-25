@@ -1516,7 +1516,7 @@ public final class Game {
             // A helper got it (a bought golem, another mod's turret...): nobody's kill, but the team is still paid.
             if (src.getEntity() != null && !(src.getEntity() instanceof Player) && !src.getEntity().getPersistentData().getBoolean(WAVE)) {
                 List<ServerPlayer> team = targets(level, gs);
-                double share = NbConfig.settings.sharedRewards || team.isEmpty() ? 1.0 : 1.0 / team.size();
+                double share = team.isEmpty() ? 1.0 : NbConfig.settings.sharedRewards ? teamShare(team.size()) : 1.0 / team.size();
                 for (ServerPlayer p : team) reward(p, gs, mob.getPersistentData().getInt(EMERALDS) * share);
                 gs.setDirty();
             }
@@ -1527,13 +1527,22 @@ public final class Game {
         if (krp != null) krp.kills++;
         Profiles.get(killer).totalKills++;
         if (NbConfig.settings.sharedRewards) {
-            for (ServerPlayer p : targets(level, gs)) reward(p, gs, base);
+            List<ServerPlayer> team = targets(level, gs);
+            double share = teamShare(team.size());
+            for (ServerPlayer p : team) reward(p, gs, base * share);
         } else {
             reward(killer, gs, base);
         }
         Powerups.maybeDrop(level, gs, mob.position());
         Gunsmith.maybeDropCase(level, mob);
         gs.setDirty();
+    }
+
+    /** Each player's part of a kill's pay with sharedRewards (splitKillPay: about a solo player's money each). */
+    static double teamShare(int players) {
+        Settings s = NbConfig.settings;
+        if (!s.splitKillPay || players <= 1) return 1.0;
+        return 1.0 / (1.0 + Math.max(0, s.extraPlayerMult) * (players - 1));
     }
 
     static void reward(ServerPlayer p, GameState gs, double base) {

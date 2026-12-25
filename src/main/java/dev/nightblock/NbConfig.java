@@ -1014,6 +1014,13 @@ public final class NbConfig {
         public double emeraldMult = 1.0;
         /** When true every standing player is paid for every kill, so nobody is starved of emeralds. */
         public boolean sharedRewards = true;
+        /**
+         * 0.119.0: with sharedRewards, each kill's pay is split by the team's size, so a player earns about what a solo
+         * player would: everyone gets 1 / (1 + extraPlayerMult x (players - 1)) of it - with the 60% more monsters an
+         * extra player brings, about the same per night. Before, every player got all of it: four players earned 2.8
+         * times a solo player's money each. false: the old way.
+         */
+        public boolean splitKillPay = true;
         public int mysteryCrateCost = 100;
         /** Emeralds paid for selling a weapon at the bench, per weapon tier. */
         public int weaponSellPerTier = 3;
