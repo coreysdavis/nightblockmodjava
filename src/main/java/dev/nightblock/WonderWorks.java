@@ -158,7 +158,7 @@ final class WonderWorks {
                 r.open = true;
                 r.shot = p.level().getGameTime();
             }
-            default -> { }
+            default -> WonderFeats.fired(p, gun, w);
         }
     }
 
@@ -204,7 +204,7 @@ final class WonderWorks {
                     Reap r = reaps.get(p.getUUID());
                     if (r != null && r.streak > 0 && m.isAlive()) Wonders.strike(level, p, m, (float) (w.damage * w.fraction * r.streak));
                 }
-                default -> { }
+                default -> WonderFeats.struck(p, w, m);
             }
         });
     }
@@ -221,7 +221,10 @@ final class WonderWorks {
     }
 
     static void kill(ServerPlayer p, Mob m, WonderDef w) {
-        if (!w.effect.equals("reap")) return;
+        if (!w.effect.equals("reap")) {
+            WonderFeats.kill(p, m, w);
+            return;
+        }
         Reap r = reaps.get(p.getUUID());
         if (r == null || !r.open) return;
         r.open = false;

@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.switchboard.name",
+  "display": "nightblock:switchboard_display",
+  "data": "nightblock:switchboard_data",
+  "tooltip": "nightblock.gun.switchboard.desc",
+  "type": "rifle",
+  "sort": 90
+}

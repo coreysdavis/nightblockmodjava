@@ -179,6 +179,7 @@ public final class Melee {
         ServerLevel level = p.serverLevel();
         level.playSound(null, p.getX(), p.getY(), p.getZ(), heavy ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.PLAYER_ATTACK_NODAMAGE,
                 SoundSource.PLAYERS, heavy ? 0.9F : 0.6F, heavy ? 0.8F + 0.2F * charge : 1.3F + p.getRandom().nextFloat() * 0.2F);
+        WonderFeats.swing(p);
         List<LivingEntity> targets = inFront(p, quick ? s.meleeReach : s.knifeReach, arc);
         int hits = 0;
         double dmg = damage;

@@ -498,8 +498,8 @@ def spots():
 
 
 if __name__ == "__main__":
-    import wonder_set_b, wonder_set_c
-    for make in wonder_set_b.PARTS + wonder_set_c.PARTS:
+    import wonder_set_b, wonder_set_c, wonder_set_d
+    for make in wonder_set_b.PARTS + wonder_set_c.PARTS + wonder_set_d.PARTS:
         make()
     spots()
     last_rites()

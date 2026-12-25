@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.rainmaker.name",
+  "display": "nightblock:rainmaker_display",
+  "data": "nightblock:rainmaker_data",
+  "tooltip": "nightblock.gun.rainmaker.desc",
+  "type": "shotgun",
+  "sort": 90
+}

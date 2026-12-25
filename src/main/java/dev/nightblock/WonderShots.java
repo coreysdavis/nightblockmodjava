@@ -146,7 +146,8 @@ final class WonderShots {
         } else if (w.effect.equals("recall")) {
             spread(level, p, w).flying.add(new Pellet(b));
         } else {
-            WonderWorks.launched(level, p, w, b);
+            if (WonderFeats.takes(level, p, w, b)) e.setCanceled(true);
+            else WonderWorks.launched(level, p, w, b);
         }
     }
 

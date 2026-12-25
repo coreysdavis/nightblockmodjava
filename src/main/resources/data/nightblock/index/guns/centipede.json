@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.centipede.name",
+  "display": "nightblock:centipede_display",
+  "data": "nightblock:centipede_data",
+  "tooltip": "nightblock.gun.centipede.desc",
+  "type": "smg",
+  "sort": 90
+}

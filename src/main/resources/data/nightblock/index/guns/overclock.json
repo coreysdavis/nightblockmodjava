@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.overclock.name",
+  "display": "nightblock:overclock_display",
+  "data": "nightblock:overclock_data",
+  "tooltip": "nightblock.gun.overclock.desc",
+  "type": "smg",
+  "sort": 90
+}

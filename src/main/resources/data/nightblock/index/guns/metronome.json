@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.metronome.name",
+  "display": "nightblock:metronome_display",
+  "data": "nightblock:metronome_data",
+  "tooltip": "nightblock.gun.metronome.desc",
+  "type": "rifle",
+  "sort": 90
+}

@@ -1549,6 +1549,46 @@ final class Defaults {
         w.fraction = 0.35;
         w.jumps = 6;
         l.add(w);
+        w = wonder("switchboard", "Switchboard", "Crouch and fire to put up a call box, three at most. Your shots come out of the boxes.", "green", "AUTO", 30, 270, List.of(), "switch");
+        w.guns.add("m4a1");
+        w.damage = 6;
+        w.radius = 28;
+        w.jumps = 3;
+        w.seconds = 60;
+        l.add(w);
+        w = wonder("overclock", "Overclock", "Keep firing: it runs hotter and hotter until it is one stream that goes through everything.", "aqua", "AUTO", 50, 400, List.of(), "overclock");
+        w.guns.add("vector");
+        w.damage = 6;
+        w.radius = 40;
+        w.jumps = 4;
+        l.add(w);
+        w = wonder("centipede", "Centipede", "The bullets hang together in one long body that goes wherever you aim.", "red", "AUTO", 50, 400, List.of(), "crawl");
+        w.guns.add("p90");
+        w.damage = 11;
+        w.radius = 30;
+        w.jumps = 24;
+        w.seconds = 1.5;
+        l.add(w);
+        w = wonder("rainmaker", "Rainmaker", "Aim at a place: a cloud gathers over it and rains bombs.", "blue", "SEMI", 8, 80, List.of(), "rain");
+        w.guns.add("aa12");
+        w.damage = 13;
+        w.radius = 3.2;
+        w.jumps = 10;
+        l.add(w);
+        w = wonder("midas_touch", "Midas Touch", "What it kills turns to gold. Shoot or knife the statue and it bursts into shards.", "gold", "SEMI", 9, 90, List.of(), "midas");
+        w.guns.add("deagle_golden");
+        w.damage = 34;
+        w.radius = 4.5;
+        w.fraction = 0.5;
+        w.seconds = 25;
+        l.add(w);
+        w = wonder("metronome", "Metronome", "Fire on the beat, and reload on it too: every time makes the next shot stronger.", "yellow", "SEMI", 24, 216, List.of(), "beat");
+        w.guns.add("aug");
+        w.damage = 14;
+        w.radius = 3.5;
+        w.fraction = 0.25;
+        w.jumps = 8;
+        l.add(w);
         return l;
     }
 
@@ -1569,7 +1609,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 36;
+    static final int CONFIG_VERSION = 37;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

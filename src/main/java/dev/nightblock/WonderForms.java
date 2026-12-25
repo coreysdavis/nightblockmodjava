@@ -83,6 +83,7 @@ final class WonderForms {
 
     /** A round is about to leave the gun: it is still counted in it. */
     private static void fired(ServerPlayer p, ItemStack gun) {
+        WonderFeats.shot(p);
         WonderDef w = Wonders.of(gun);
         if (w == null || w.effect == null) return;
         if (w.effect.equals("repeat")) count(p, gun, w);

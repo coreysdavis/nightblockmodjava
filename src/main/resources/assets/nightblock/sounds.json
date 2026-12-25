@@ -321,5 +321,119 @@
   "sounds": [
    "nightblock:wonder_wilt"
   ]
+ },
+ "wonder_plug": {
+  "subtitle": "subtitles.nightblock.wonder_plug",
+  "sounds": [
+   "nightblock:wonder_plug"
+  ]
+ },
+ "wonder_call": {
+  "subtitle": "subtitles.nightblock.wonder_call",
+  "sounds": [
+   "nightblock:wonder_call"
+  ]
+ },
+ "wonder_spool": {
+  "subtitle": "subtitles.nightblock.wonder_spool",
+  "sounds": [
+   "nightblock:wonder_spool"
+  ]
+ },
+ "wonder_stream": {
+  "subtitle": "subtitles.nightblock.wonder_stream",
+  "sounds": [
+   "nightblock:wonder_stream"
+  ]
+ },
+ "wonder_vent": {
+  "subtitle": "subtitles.nightblock.wonder_vent",
+  "sounds": [
+   "nightblock:wonder_vent"
+  ]
+ },
+ "wonder_skitter": {
+  "subtitle": "subtitles.nightblock.wonder_skitter",
+  "sounds": [
+   "nightblock:wonder_skitter"
+  ]
+ },
+ "wonder_bite": {
+  "subtitle": "subtitles.nightblock.wonder_bite",
+  "sounds": [
+   "nightblock:wonder_bite"
+  ]
+ },
+ "wonder_lob": {
+  "subtitle": "subtitles.nightblock.wonder_lob",
+  "sounds": [
+   "nightblock:wonder_lob"
+  ]
+ },
+ "wonder_rain": {
+  "subtitle": "subtitles.nightblock.wonder_rain",
+  "sounds": [
+   "nightblock:wonder_rain"
+  ]
+ },
+ "wonder_drop": {
+  "subtitle": "subtitles.nightblock.wonder_drop",
+  "sounds": [
+   "nightblock:wonder_drop"
+  ]
+ },
+ "wonder_gild": {
+  "subtitle": "subtitles.nightblock.wonder_gild",
+  "sounds": [
+   "nightblock:wonder_gild"
+  ]
+ },
+ "wonder_shatter": {
+  "subtitle": "subtitles.nightblock.wonder_shatter",
+  "sounds": [
+   "nightblock:wonder_shatter"
+  ]
+ },
+ "wonder_beat": {
+  "subtitle": "subtitles.nightblock.wonder_beat",
+  "sounds": [
+   "nightblock:wonder_beat"
+  ]
+ },
+ "wonder_hat": {
+  "subtitle": "subtitles.nightblock.wonder_hat",
+  "sounds": [
+   "nightblock:wonder_hat"
+  ]
+ },
+ "wonder_kick": {
+  "subtitle": "subtitles.nightblock.wonder_kick",
+  "sounds": [
+   "nightblock:wonder_kick"
+  ]
+ },
+ "wonder_bass": {
+  "subtitle": "subtitles.nightblock.wonder_bass",
+  "sounds": [
+   "nightblock:wonder_bass"
+  ]
+ },
+ "wonder_onbeat": {
+  "subtitle": "subtitles.nightblock.wonder_onbeat",
+  "sounds": [
+   "nightblock:wonder_onbeat"
+  ]
+ },
+ "wonder_offbeat": {
+  "subtitle": "subtitles.nightblock.wonder_offbeat",
+  "sounds": [
+   "nightblock:wonder_offbeat"
+  ]
+ },
+ "wonder_chord": {
+  "subtitle": "subtitles.nightblock.wonder_chord",
+  "sounds": [
+   "nightblock:wonder_chord"
+  ]
  }
 }

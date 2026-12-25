@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.gun.midas_touch.name",
+  "display": "nightblock:midas_touch_display",
+  "data": "nightblock:midas_touch_data",
+  "tooltip": "nightblock.gun.midas_touch.desc",
+  "type": "pistol",
+  "sort": 90
+}
