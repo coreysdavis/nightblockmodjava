@@ -28,7 +28,7 @@ final class Arsenal {
 
     static final int GUN = 0, STOCK = 1, GUN_FOR_SALE = 2;
     /** Which bench it is: this one, or the Relic Shrine (Relics). */
-    static final int ARSENAL = 0, RELIC = 1;
+    static final int ARSENAL = 0, RELIC = 1, GUNSMITH = 2;
     static final int BUY = 0, SELL = 1, UPGRADE = 2, CLOSE = 3;
 
     /**
@@ -173,6 +173,11 @@ final class Arsenal {
         }
         Vec3 at = OPEN.get(p.getUUID());
         if (at == null || !p.isAlive() || p.isSpectator() || at.distanceToSqr(p.position()) > 64) return;
+        if (a.kind == Gunsmith.PART || a.kind == Gunsmith.LOOSE) {
+            Gunsmith.act(p, a);
+            Net.sendArsenal(p, Gunsmith.view(p, false));
+            return;
+        }
         if (a.kind >= Relics.FOREVER) {
             Relics.act(p, a);
             Net.sendArsenal(p, Relics.view(p, false));

@@ -684,6 +684,8 @@ public final class NbConfig {
         public boolean gunsmith = true;
         /** Attachment prices in emeralds and the night each opens on: the first entry whose match the attachment's id contains. */
         public List<AttachmentPrice> attachmentPrices = Defaults.attachmentPrices();
+        /** 0.114.0: a loose attachment sells back to the Gunsmith for this share of its price (at least 1 emerald). */
+        public double attachmentSellShare = 0.5;
         /** Attachments never sold or found (ids). Explosive and incendiary rounds by default. */
         public List<String> attachmentBanned = new ArrayList<>(List.of("tacz:ammo_mod_he", "tacz:ammo_mod_i"));
         /** The chance a special drops an Attachment Case, and a boss. */
@@ -734,7 +736,8 @@ public final class NbConfig {
         public double damagePerRound = 0.03;
         public int spawnIntervalTicks = 30;
         public int spawnRadius = 24;
-        public int minSpawnDistance = 7;
+        /** No monster appears nearer than this to any player (7 before 0.114.0). */
+        public int minSpawnDistance = 12;
         /**
          * Road arrivals (0.61.0): on the grid, this share of the night's monsters come in at the far end of a road -
          * an arm that runs off into empty sky or up to a zone's gate - between roadArrivalMin and roadArrivalMax
@@ -1732,6 +1735,7 @@ public final class NbConfig {
                 if (changed) write("weapons.json", new TypeToken<List<WeaponDef>>() {}.getType(), weapons);
             }
             if (settings.configVersion < 35 && settings.mysteryCrateCost == 15) settings.mysteryCrateCost = 100;   // 0.111.0
+            if (settings.configVersion < 36 && settings.minSpawnDistance == 7) settings.minSpawnDistance = 12;   // 0.114.0
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
         }

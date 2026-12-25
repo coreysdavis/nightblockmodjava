@@ -1,8 +1,6 @@
 package dev.nightblock;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -30,8 +28,9 @@ import java.util.Map;
 
 /**
  * The Gunsmith: TaCZ's attachments (sights, scopes, muzzles, grips, stocks, lasers, bigger magazines and special
- * ammunition) for emeralds. Hold a gun and use the Gunsmith (F, TaCZ's interact key): it shows only what fits that gun,
- * slot by slot, and fits what you buy at once. Whatever it replaces comes back to you as an item, so TaCZ's own refit
+ * ammunition) for emeralds. Hold a gun and use the Gunsmith (F, TaCZ's interact key): its screen (the Arsenal's, in
+ * steel blue, since 0.114.0) shows only what fits that gun, slot by slot, and fits what you buy at once. Loose parts in
+ * your pockets sell back for attachmentSellShare of their price. Whatever it replaces comes back to you as an item, so TaCZ's own refit
  * screen still works for swapping things around by hand. Prices and the night each kind opens on are in settings.json
  * (attachmentPrices, first match wins); attachmentBanned keeps some out altogether (explosive and incendiary rounds by
  * default: no explosions, and nothing that sets the zombies alight to set you alight in turn).
@@ -185,9 +184,14 @@ final class Gunsmith {
         return p;
     }
 
-    // ------------------------------------------------------------------ the bench
+    // ------------------------------------------------------------------ the bench (0.114.0: the Arsenal's screen)
 
-    /** Used with a gun in hand: the slots that gun has. */
+    /** Its lines: a part for a slot of the gun in hand (buy and fit, or take off), and a loose part in a pocket (sell). */
+    static final int PART = 10, LOOSE = 11;
+    /** A PART line's up: it is on the gun now. */
+    static final int ON = 1;
+
+    /** Pressed F on the Gunsmith: its screen, for the gun in hand (if any) and the parts in your pockets. */
     static void open(ServerPlayer player) {
         if (!NbConfig.settings.gunsmith) {
             Machines.refuse(player, "The Gunsmith is closed on this server. (settings.json gunsmith)");
@@ -197,78 +201,93 @@ final class Gunsmith {
             Machines.refuse(player, "The Gunsmith has no attachments to work with (TaCZ's attachments did not load).");
             return;
         }
-        if (gun(player.getMainHandItem()) == null) {
-            Machines.refuse(player, "Hold the gun you want to fit out, then press F (interact) on the Gunsmith.");
+        player.closeContainer();
+        Arsenal.OPEN.put(player.getUUID(), player.position());
+        Net.sendArsenal(player, view(player, true));
+    }
+
+    /** What a loose part fetches: attachmentSellShare of its price, at least 1. */
+    static int sellPrice(ResourceLocation id) {
+        return Math.max(1, (int) Math.round(price(id).cost * NbConfig.settings.attachmentSellShare));
+    }
+
+    private static ResourceLocation looseId(ItemStack st) {
+        if (st.isEmpty() || !st.hasTag() || !ATTACHMENT_ITEM.equals(String.valueOf(ForgeRegistries.ITEMS.getKey(st.getItem())))) return null;
+        return ResourceLocation.tryParse(st.getTag().getString("AttachmentId"));
+    }
+
+    static Arsenal.View view(ServerPlayer p, boolean open) {
+        List<Arsenal.Row> rows = new ArrayList<>();
+        int night = GameState.get(p.server).round + 1;
+        ItemStack held = p.getMainHandItem();
+        Object g = gun(held);
+        if (g != null) {
+            String gunName = name(held);
+            for (Slot s : slots()) {
+                if (!Boolean.TRUE.equals(call(allowType, g, held, s.type()))) continue;
+                ResourceLocation on = fitted(g, held, s.type());
+                String page = ((Enum<?>) s.type()).name();
+                int index = ((Enum<?>) s.type()).ordinal();
+                for (Part part : parts()) {
+                    if (part.type() != s.type() || banned(part.id()) || !fits(g, held, part)) continue;
+                    NbConfig.AttachmentPrice pr = price(part.id());
+                    boolean here = part.id().equals(on);
+                    List<String> notes = here
+                            ? List.of("On your " + gunName + " now.", "Take it off and it goes back in your pockets.")
+                            : List.of("Fits your " + gunName + ".", on != null ? "The part it replaces goes back in your pockets." : "That slot is empty now.");
+                    rows.add(new Arsenal.Row(PART, index, part.id().toString(), page, attachmentStack(part.id()), "", s.name(), pr.cost,
+                            !here && night < pr.night ? "From night " + pr.night : "", 0, 0, here ? ON : 0, notes));
+                }
+            }
+        }
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack st = p.getInventory().getItem(i);
+            ResourceLocation id = looseId(st);
+            if (id == null) continue;
+            int pay = sellPrice(id);
+            rows.add(new Arsenal.Row(LOOSE, i, id.toString(), "sell", st.copyWithCount(1), "", "", pay, "", st.getCount(), 0, 0,
+                    List.of("The Gunsmith buys it for " + pay + " emeralds" + (st.getCount() > 1 ? " each." : "."),
+                            "New, these cost " + price(id).cost + ".")));
+        }
+        return new Arsenal.View(open, Arsenal.GUNSMITH, Game.emeralds(p), Profiles.get(p).shards, rows);
+    }
+
+    /** A click on the screen (Arsenal.act checked the player is still at it). */
+    static void act(ServerPlayer p, Arsenal.Act a) {
+        if (!tacz()) return;
+        if (a.kind() == LOOSE) {
+            if (a.what() != Arsenal.SELL || a.index() < 0 || a.index() >= p.getInventory().getContainerSize()) return;
+            ItemStack st = p.getInventory().getItem(a.index());
+            ResourceLocation id = looseId(st);
+            if (id == null || !id.toString().equals(a.id())) {
+                Gui.click(p, false);
+                return;
+            }
+            st.shrink(1);
+            ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.EMERALD, sellPrice(id)));
+            Gui.click(p, true);
             return;
         }
-        bench(player);
-    }
-
-    private static void bench(ServerPlayer player) {
-        Gui.open(player, "Gunsmith", 4, (page, p) -> {
-            ItemStack held = p.getMainHandItem();
-            Object g = gun(held);
-            if (g == null) {
-                p.closeContainer();
-                return;
-            }
-            page.set(4, Gui.decorate(held.copy(), name(held), "Pick a slot to fit something to this gun.",
-                    "Whatever comes off goes back in your pockets.", "You have " + Game.emeralds(p) + " emeralds."), null);
-            List<Slot> slots = new ArrayList<>();
-            for (Slot s : slots()) if (Boolean.TRUE.equals(call(allowType, g, held, s.type()))) slots.add(s);
-            int slot = 18 + Math.max(0, (9 - slots.size()) / 2);     // the third row, centred
-            for (Slot s : slots) {
-                ResourceLocation on = fitted(g, held, s.type());
-                int choices = 0;
-                for (Part part : parts()) if (part.type() == s.type() && !banned(part.id()) && fits(g, held, part)) choices++;
-                ItemStack icon;
-                if (on != null) {
-                    icon = attachmentStack(on);
-                    lore(icon, s.name() + ": fitted", choices + " to choose from. Click to see them.");
-                } else {
-                    icon = Gui.icon(s.icon(), s.name() + ": empty", choices + " to choose from. Click to see them.");
-                }
-                final Slot chosen = s;
-                page.set(slot++, icon, pl -> choose(pl, chosen, 0));
-            }
-            if (slots.isEmpty()) page.set(22, Gui.icon(Items.BARRIER, "Nothing fits this gun", "TaCZ gives it no attachment slots."), null);
-        });
-    }
-
-    private static final int PER_PAGE = 36;
-
-    /** The attachments that fit one slot of the held gun, with prices; buying one fits it. */
-    private static void choose(ServerPlayer player, Slot s, int pageNo) {
-        Gui.open(player, "Gunsmith: " + s.name(), 6, (page, p) -> {
-            ItemStack held = p.getMainHandItem();
-            Object g = gun(held);
-            if (g == null) {
-                p.closeContainer();
-                return;
-            }
-            int night = GameState.get(p.server).round + 1;
-            List<Part> fit = new ArrayList<>();
-            for (Part part : parts()) if (part.type() == s.type() && !banned(part.id()) && fits(g, held, part)) fit.add(part);
-            ResourceLocation on = fitted(g, held, s.type());
-            page.set(4, Gui.icon(Items.EMERALD, Game.emeralds(p) + " emeralds", "For your " + name(held) + "."), null);
-            int from = pageNo * PER_PAGE, slot = 9;
-            for (int i = from; i < fit.size() && i < from + PER_PAGE; i++) {
-                Part part = fit.get(i);
-                NbConfig.AttachmentPrice pr = price(part.id());
-                ItemStack icon = attachmentStack(part.id());
-                boolean here = part.id().equals(on);
-                if (here) lore(icon, "Fitted to this gun now.");
-                else if (night < pr.night) lore(icon, "The Gunsmith has these from night " + pr.night + ".");
-                else lore(icon, "Cost: " + pr.cost + " emeralds", "Click to fit it.");
-                page.set(slot++, icon, here || night < pr.night ? null : pl -> buy(pl, s, part, pr));
-            }
-            if (on != null) {
-                page.set(45, Gui.icon(Items.SHEARS, "Take it off", "The part goes back in your pockets.", "Free."), pl -> takeOff(pl, s));
-            }
-            if (pageNo > 0) page.set(48, Gui.icon(Items.ARROW, "Previous page"), pl -> choose(pl, s, pageNo - 1));
-            page.set(49, Gui.icon(Items.ARROW, "Back to the slots"), Gunsmith::bench);
-            if (from + PER_PAGE < fit.size()) page.set(50, Gui.icon(Items.ARROW, "Next page"), pl -> choose(pl, s, pageNo + 1));
-        });
+        if (a.kind() != PART || a.index() < 0 || a.index() >= types.length) return;
+        Slot s = null;
+        for (Slot x : slots()) if (((Enum<?>) x.type()).ordinal() == a.index()) s = x;
+        ItemStack held = p.getMainHandItem();
+        Object g = gun(held);
+        if (s == null || g == null) return;
+        ResourceLocation on = fitted(g, held, s.type());
+        if (a.what() == Arsenal.UPGRADE) {
+            if (on != null && on.toString().equals(a.id())) takeOff(p, s);
+            return;
+        }
+        if (a.what() != Arsenal.BUY) return;
+        Part part = null;
+        for (Part x : parts()) if (x.type() == s.type() && x.id().toString().equals(a.id())) part = x;
+        NbConfig.AttachmentPrice pr = part == null ? null : price(part.id());
+        if (part == null || banned(part.id()) || part.id().equals(on) || GameState.get(p.server).round + 1 < pr.night) {
+            Gui.click(p, false);
+            return;
+        }
+        buy(p, s, part, pr);
     }
 
     private static void buy(ServerPlayer p, Slot s, Part part, NbConfig.AttachmentPrice pr) {
@@ -310,18 +329,9 @@ final class Gunsmith {
         else ItemHandlerHelper.giveItemToPlayer(p, attachmentStack(on));
     }
 
-    private static void lore(ItemStack st, String... lines) {
-        ListTag list = new ListTag();
-        for (String line : lines) {
-            list.add(StringTag.valueOf(Component.Serializer.toJson(
-                    Component.literal(line).withStyle(x -> x.withItalic(false).withColor(ChatFormatting.GRAY)))));
-        }
-        st.getOrCreateTagElement("display").put("Lore", list);
-    }
-
     /** For the action bar when a player looks at the Gunsmith. */
     static String hint(ItemStack held) {
-        if (gun(held) == null) return "Gunsmith: hold a gun and press F for sights, grips and more";
+        if (gun(held) == null) return "Gunsmith: press F to sell spare parts, or hold a gun for sights, grips and more";
         return "Gunsmith: press F to fit out your " + name(held);
     }
 

@@ -21,7 +21,8 @@ import java.util.List;
  * In the middle, that page's things, each with its price - green when you can pay, red when you cannot, grey with the
  * night it comes. On the right, the one you point at or picked: big, what it does, and one button. The mouse wheel
  * scrolls, the arrow keys and Enter work too, a double click buys. Selling asks twice. The Relic Shrine is the same
- * screen in violet (0.107.0), with its own pages, and stars to spend on some of them.
+ * screen in violet (0.107.0), with its own pages, and stars to spend on some of them. The Gunsmith is it in steel blue
+ * (0.114.0): a page for each slot of the gun in hand, and one to sell the loose parts in your pockets.
  */
 public final class ArsenalScreen extends Screen {
     private record Page(String id, String name, ItemStack icon) {}
@@ -31,11 +32,11 @@ public final class ArsenalScreen extends Screen {
     private static final int ROW = 24, RAIL = 82;
 
     /** The page last looked at, for the next visit. */
-    private static final String[] LAST = {"guns", "forever"};
+    private static final String[] LAST = {"guns", "forever", "SCOPE"};
     private String page;
     /** The bench's own colour, and the backs of what is picked. */
-    private final int GOLD, LIT;
-    private final boolean relic;
+    private final int GOLD, LIT, EDGE, HERE;
+    private final boolean relic, smith;
 
     private Arsenal.View view;
     private int picked, scroll;
@@ -43,12 +44,15 @@ public final class ArsenalScreen extends Screen {
     private int x0, y0, w, h;
 
     private ArsenalScreen(Arsenal.View v) {
-        super(Component.literal(v.bench() == Arsenal.RELIC ? "Relic Shrine" : "Arsenal"));
+        super(Component.literal(v.bench() == Arsenal.RELIC ? "Relic Shrine" : v.bench() == Arsenal.GUNSMITH ? "Gunsmith" : "Arsenal"));
         view = v;
         relic = v.bench() == Arsenal.RELIC;
+        smith = v.bench() == Arsenal.GUNSMITH;
         page = LAST[v.bench()];
-        GOLD = relic ? 0xFFC3A2FF : 0xFFE2B65A;
-        LIT = relic ? 0xFF2F2542 : 0xFF3A3020;
+        GOLD = relic ? 0xFFC3A2FF : smith ? 0xFF86CBDA : 0xFFE2B65A;
+        LIT = relic ? 0xFF2F2542 : smith ? 0xFF1E3239 : 0xFF3A3020;
+        EDGE = relic ? 0xFF584680 : smith ? 0xFF3F6A75 : 0xFF6B5636;
+        HERE = relic ? 0xFF2A2338 : smith ? 0xFF1B2A30 : 0xFF332A1C;
     }
 
     /** From the server. */
@@ -69,7 +73,7 @@ public final class ArsenalScreen extends Screen {
         h = Math.min(height - 12, 232);
         x0 = (width - w) / 2;
         y0 = (height - h) / 2;
-        if (rows(page).isEmpty()) page = relic ? "forever" : "guns";
+        if (rows(page).isEmpty()) page = smith ? pages().get(0).id : relic ? "forever" : "guns";
         clamp();
     }
 
@@ -94,6 +98,15 @@ public final class ArsenalScreen extends Screen {
             l.add(new Page("spares", "Spares", new ItemStack(ModContent.ARSENAL_BENCH.get())));
             l.add(new Page("record", "Record", new ItemStack(Items.WRITTEN_BOOK)));
             l.removeIf(p -> rows(p.id).isEmpty());
+            return l;
+        }
+        if (smith) {
+            String[][] slots = {{"SCOPE", "Sights"}, {"MUZZLE", "Muzzles"}, {"GRIP", "Grips"}, {"STOCK", "Stocks"}, {"LASER", "Lasers"}, {"EXTENDED_MAG", "Magazines"}};
+            for (String[] s : slots) {
+                List<Arsenal.Row> r = rows(s[0]);
+                if (!r.isEmpty()) l.add(new Page(s[0], s[1], r.get(0).icon()));
+            }
+            l.add(new Page("sell", "Sell parts", new ItemStack(Items.EMERALD)));
             return l;
         }
         List<Arsenal.Row> mine = rows("guns");
@@ -150,6 +163,23 @@ public final class ArsenalScreen extends Screen {
         return i < rows(page).size() ? i : -1;
     }
 
+    /** A line's name: the Gunsmith's are its parts' own (TaCZ names them on this side only). */
+    private static String name(Arsenal.Row r) {
+        if (!r.name().isEmpty()) return r.name();
+        String n = r.icon().getHoverName().getString();
+        return r.kind() == Gunsmith.LOOSE && r.level() > 1 ? n + " x" + r.level() : n;
+    }
+
+    /** Waits for a later night. */
+    private static boolean locked(Arsenal.Row r) {
+        return r.kind() != Arsenal.GUN && (r.kind() < Relics.FOREVER || r.kind() == Gunsmith.PART) && !r.no().isEmpty();
+    }
+
+    /** Asks twice before it goes. */
+    private static boolean selling(Arsenal.Row r) {
+        return r.kind() == Arsenal.GUN || r.kind() == Gunsmith.LOOSE;
+    }
+
     /** Is it paid for in stars? */
     private static boolean stars(Arsenal.Row r) {
         return r.kind() == Relics.FOREVER || r.kind() == Relics.START;
@@ -193,7 +223,7 @@ public final class ArsenalScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         renderBackground(g);
-        g.fill(x0 - 1, y0 - 1, x0 + w + 1, y0 + h + 1, relic ? 0xFF584680 : 0xFF6B5636);
+        g.fill(x0 - 1, y0 - 1, x0 + w + 1, y0 + h + 1, EDGE);
         g.fill(x0, y0, x0 + w, y0 + h, BACK);
         // The head: what this is, and what you have to spend.
         g.pose().pushPose();
@@ -216,7 +246,7 @@ public final class ArsenalScreen extends Screen {
         int y = top();
         for (Page p : pages()) {
             boolean here = p.id.equals(page), over = in(mx, my, x0 + 4, y, RAIL, 26);
-            if (here || over) g.fill(x0 + 4, y, x0 + 4 + RAIL, y + 26, here ? relic ? 0xFF2A2338 : 0xFF332A1C : 0xFF24212A);
+            if (here || over) g.fill(x0 + 4, y, x0 + 4 + RAIL, y + 26, here ? HERE : 0xFF24212A);
             if (here) g.fill(x0 + 4, y, x0 + 6, y + 26, GOLD);
             icon(g, p.icon, x0 + 19, y + 13, 16, false);
             g.drawString(font, cut(p.name, RAIL - 32), x0 + 32, y + 9, here ? GOLD : INK, false);
@@ -229,7 +259,7 @@ public final class ArsenalScreen extends Screen {
         for (int i = scroll; i < l.size() && i < scroll + shown(); i++) {
             Arsenal.Row r = l.get(i);
             int ry = top() + (i - scroll) * ROW;
-            boolean locked = r.kind() != Arsenal.GUN && r.kind() < Relics.FOREVER && !r.no().isEmpty();
+            boolean locked = locked(r);
             g.fill(lx, ry, lx + lw, ry + ROW - 2, i == picked ? LIT : rowAt(mx, my) == i ? 0xFF2A2731 : PANEL);
             if (i == picked) g.renderOutline(lx, ry, lw, ROW - 2, GOLD);
             icon(g, r.icon(), lx + 12, ry + 11, 16, locked);
@@ -243,6 +273,10 @@ public final class ArsenalScreen extends Screen {
                 right -= font.width(s);
                 g.drawString(font, s, right, ry + 7, done || r.kind() == Relics.RECORD ? GOLD : DIM, false);
                 right -= 4;
+            } else if (r.kind() == Gunsmith.PART && r.up() == Gunsmith.ON) {
+                right -= font.width("Fitted");
+                g.drawString(font, "Fitted", right, ry + 7, GOLD, false);
+                right -= 4;
             } else if (locked) {
                 right -= font.width(r.no());
                 g.drawString(font, r.no(), right, ry + 7, DIM, false);
@@ -251,14 +285,14 @@ public final class ArsenalScreen extends Screen {
                 price(g, r.cost(), stars(r), right, ry + 7, canPay(r) ? GREEN : RED);
                 right -= 16 + font.width(String.valueOf(r.cost()));
             }
-            g.drawString(font, cut(r.name(), right - lx - 26), lx + 25, ry + 7, locked ? DIM : INK, false);
+            g.drawString(font, cut(name(r), right - lx - 26), lx + 25, ry + 7, locked ? DIM : INK, false);
         }
-        if (l.isEmpty()) g.drawWordWrap(font, Component.literal("You are not carrying a gun."), lx + 4, top() + 6, lw - 8, DIM);
+        if (l.isEmpty()) g.drawWordWrap(font, Component.literal(smith ? "No loose parts in your pockets. Parts you take off a gun, or find in an Attachment Case, can be sold here." + (pages().size() == 1 ? " Hold a gun to see what fits it." : "") : "You are not carrying a gun."), lx + 4, top() + 6, lw - 8, DIM);
         if (l.size() > shown()) {
             int all = shown() * ROW - 2, bar = Math.max(12, all * shown() / l.size());
             int by = top() + (all - bar) * scroll / (l.size() - shown());
             g.fill(lx + lw + 1, top(), lx + lw + 3, top() + all, 0xFF24212A);
-            g.fill(lx + lw + 1, by, lx + lw + 3, by + bar, 0xFF7A6540);
+            g.fill(lx + lw + 1, by, lx + lw + 3, by + bar, EDGE);
         }
 
         detail(g, mx, my);
@@ -282,10 +316,11 @@ public final class ArsenalScreen extends Screen {
         Arsenal.Row r = row();
         if (r == null) return;
         boolean gun = r.kind() == Arsenal.GUN, forever = r.kind() == Relics.FOREVER, record = r.kind() == Relics.RECORD, locked = !gun && !r.no().isEmpty();
+        boolean loose = r.kind() == Gunsmith.LOOSE, part = r.kind() == Gunsmith.PART;
         boolean small = h < 215;
         icon(g, r.icon(), x + sw / 2F, y + (small ? 18 : 25), small ? 28 : 42, locked && !forever && !record);
         y += small ? 36 : 50;
-        for (FormattedCharSequence s : font.split(Component.literal(r.name()), sw - 12)) {
+        for (FormattedCharSequence s : font.split(Component.literal(name(r)), sw - 12)) {
             g.drawString(font, s, x + (sw - font.width(s)) / 2, y, GOLD, false);
             y += 10;
         }
@@ -310,14 +345,18 @@ public final class ArsenalScreen extends Screen {
             y += 2;
         }
         if (record) return;
-        if (r.kind() == Relics.START && r.up() > 0) {
+        if (part && r.up() == Gunsmith.ON) {
+            button(g, mx, my, buttonY(), "Take it off", -1, true, 0xFF2E3F4A);
+        } else if (loose) {
+            button(g, mx, my, buttonY(), asking() ? "Really sell?" : "Sell for", asking() ? -1 : r.cost(), true, asking() ? 0xFF6A2A22 : 0xFF4A3524);
+        } else if (r.kind() == Relics.START && r.up() > 0) {
             button(g, mx, my, buttonY(), r.up() == Relics.USED ? "Use the pistol" : "Start with it", -1, true, r.up() == Relics.USED ? 0xFF3A3345 : 0xFF2F4A35);
         } else if (gun) {
             if (r.up() > 0) button(g, mx, my, buttonY() - 22, "Upgrade", r.up(), canPay(r.up()), 0xFF2F4A35);
             if (!r.no().isEmpty()) button(g, mx, my, buttonY(), r.no(), -1, false, 0);
             else button(g, mx, my, buttonY(), asking() ? "Really sell?" : "Sell for", asking() ? -1 : r.cost(), true, asking() ? 0xFF6A2A22 : 0xFF4A3524);
         } else if (locked) button(g, mx, my, buttonY(), r.no(), -1, false, 0);
-        else button(g, mx, my, buttonY(), !canPay(r) ? "Too dear" : r.kind() == Relics.START ? "Unlock" : "Buy", r.cost(), canPay(r), 0xFF2F4A35);
+        else button(g, mx, my, buttonY(), !canPay(r) ? "Too dear" : r.kind() == Relics.START ? "Unlock" : part ? "Fit it" : "Buy", r.cost(), canPay(r), 0xFF2F4A35);
     }
 
     private boolean asking() {
@@ -365,7 +404,9 @@ public final class ArsenalScreen extends Screen {
     private void main() {
         Arsenal.Row r = row();
         if (r == null || !r.no().isEmpty()) return;
-        if (r.kind() != Arsenal.GUN) {
+        if (r.kind() == Gunsmith.PART && r.up() == Gunsmith.ON) {
+            send(Arsenal.UPGRADE, r);
+        } else if (!selling(r)) {
             if (canPay(r) || r.kind() == Relics.START && r.up() > 0) send(Arsenal.BUY, r);
         } else if (asking()) {
             sure = 0;
@@ -393,7 +434,7 @@ public final class ArsenalScreen extends Screen {
             boolean twice = i == picked && now - lastClick < 300;
             lastClick = twice ? 0 : now;
             Arsenal.Row r = rows(page).get(i);
-            if (twice && r.kind() != Arsenal.GUN) main();
+            if (twice && !selling(r) && !(r.kind() == Gunsmith.PART && r.up() == Gunsmith.ON)) main();
             else if (i != picked) {
                 pick(i);
                 tick(1.2F);

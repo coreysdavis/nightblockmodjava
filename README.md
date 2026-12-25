@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.113.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.114.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.113.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.114.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.113.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.114.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.113.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.114.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1325,7 +1325,7 @@ player after the first they now come in 80% faster (`spawnRatePerPlayer`), 6 mor
 
 ## Fair spawns, even out on a limb (0.68.0)
 
-Monsters never appear within `minSpawnDistance` (7 blocks) of a player any more - not when they arrive, not when one
+Monsters never appear within `minSpawnDistance` (12 blocks since 0.114.0; it was 7) of a player any more - not when they arrive, not when one
 that fell behind or got stuck is sent round again. Before, with nowhere fair in reach (out on a long bridge, up a
 tower) the game put them at the farthest spot it had, however close, or right where you stood. Now it looks twice as
 far and twice as high, then at the far ends of the roads; and if there is still nowhere to stand, a **Coffinwright**
@@ -1412,6 +1412,12 @@ it (`bomberBlockRadius`): walls, towers, bridges. It never touches the islands, 
 And a Bomber stuck clawing at a wall you built lights its fuse right there (`bomberWallFuse`). So a thick wall only
 buys time until a Bomber turns up; a barricade, which only ever loses planks, is the defence that lasts. Blocks placed
 before 0.64.0 are not remembered, so they are safe. `bomberBlockRadius` 0 turns it all off.
+
+**The Gunsmith's new screen, and it buys parts (0.114.0).** Press F on the Gunsmith and it opens the Arsenal's
+screen, in steel blue: a page for each slot the gun in your hand has (sights, muzzles, grips, stocks, lasers,
+magazines), each part with its price, and one button to fit it or take it off. The last page, **Sell parts**, buys
+the loose attachments in your pockets - ones you took off, or found in an Attachment Case - for half their price
+(`attachmentSellShare` 0.5), asking twice first. With no gun in hand it opens on that page.
 
 **Stronger blocks hold (0.112.0).** The blast works like TNT's: it spreads out in rays, and every block a ray passes
 through weakens it by that block's blast resistance, so what stands behind a strong block is shielded. It hits harder

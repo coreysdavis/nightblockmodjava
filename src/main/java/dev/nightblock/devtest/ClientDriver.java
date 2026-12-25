@@ -381,6 +381,20 @@ public final class ClientDriver {
                     }
                 });
             }
+            // "smith": opens the Gunsmith's screen for this player, as F on the bench does (0.114.0).
+            case "smith" -> {
+                IntegratedServer srv = mc.getSingleplayerServer();
+                java.util.UUID id = p.getUUID();
+                srv.execute(() -> {
+                    try {
+                        Method open = Class.forName("dev.nightblock.Gunsmith").getDeclaredMethod("open", net.minecraft.server.level.ServerPlayer.class);
+                        open.setAccessible(true);
+                        open.invoke(null, srv.getPlayerList().getPlayer(id));
+                    } catch (ReflectiveOperationException | RuntimeException ex) {
+                        log("  smith failed: " + ex);
+                    }
+                });
+            }
             case "tacz" -> {
                 Class<?> op = Class.forName("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");
                 Object o = op.getMethod("fromLocalPlayer", LocalPlayer.class).invoke(null, p);
