@@ -38,8 +38,8 @@ import java.util.UUID;
  * open, and swallows the marked pieces whole: every block and everything standing on them. What is left is a gap for
  * the players to bridge, and room on the map for new pieces to drift into.
  *
- * Players swallowed are downed (no revive marker they could reach); swallowed during a night, they lose what they
- * carry. Islands eaten come back to be dealt again after devourReturnNights; source blocks eaten grow back in their
+ * Players swallowed are downed (no revive marker they could reach) and start over from nothing (0.108.0, Game.eaten):
+ * only their stars, and what stars bought, are left. Islands eaten come back to be dealt again after devourReturnNights; source blocks eaten grow back in their
  * old spot after devourSourceReturnTicks (a full day). Locked gates are never eaten. When
  * the map has no room left for a piece the game needs, the next dawn's feeding is a sure thing.
  *
@@ -785,12 +785,10 @@ final class Devour extends SavedData {
             if (e instanceof ServerPlayer p) {
                 if (p.isSpectator() || p.isCreative()) continue;
                 boolean night = gs.roundActive;
-                if (night) {
-                    p.getInventory().clearContent();
-                    p.containerMenu.broadcastChanges();
-                }
-                Notices.all(level, Notices.about(p, ChatFormatting.RED, p.getGameProfile().getName() + " was swallowed whole", night ? "And everything they carried." : "", ""));
-                Game.down(p, gs);
+                Notices.all(level, Notices.about(p, ChatFormatting.RED, p.getGameProfile().getName() + " was swallowed whole", "And everything they had.", ""));
+                Notices.to(p, Notices.card(net.minecraft.world.item.Items.NETHER_STAR, ChatFormatting.RED, "The Coil took everything", "You start over" + (night ? " at dawn" : "") + ". Your stars are safe.",
+                        "You start over from the beginning. Your stars, and what they bought, are safe.").danger());
+                Game.eaten(p, gs);
                 continue;
             }
             // Pets and wardens bolt to their owner if they can.

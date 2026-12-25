@@ -585,7 +585,44 @@ public final class Game {
         return true;
     }
 
+    /**
+     * The Coil has swallowed them (0.108.0): they are what they were when the run began, whatever they had since. Stars and
+     * what stars bought stay (Profiles), and so do the counts for the look back. By night nothing gets them up: no
+     * self-revive, and none of the help nobody is told about either. By day they stand on home ground again at once.
+     */
+    static void eaten(ServerPlayer p, GameState gs) {
+        RunPlayer old = gs.player(p.getUUID()), rp = new RunPlayer();
+        Profile pr = Profiles.get(p);
+        p.closeContainer();
+        p.getInventory().clearContent();
+        p.getEnderChestInventory().clearContent();
+        p.setExperienceLevels(0);
+        p.setExperiencePoints(0);
+        p.removeAllEffects();
+        p.getFoodData().setFoodLevel(20);
+        rp.selfRevives = pr.level("second_wind");
+        rp.assistRevivesUsed = old.assistRevivesUsed;
+        rp.cacheNight = old.cacheNight;
+        rp.kills = old.kills;
+        rp.downs = old.downs;
+        rp.revives = old.revives;
+        rp.emeralds = old.emeralds;
+        rp.lastDown = old.lastDown;
+        rp.downed = old.downed;
+        gs.players.put(p.getUUID(), rp);
+        applyAttributes(p, gs);
+        p.setHealth(p.getMaxHealth());
+        giveKit(p, pr);
+        p.containerMenu.broadcastChanges();
+        down(p, gs, true);
+        gs.setDirty();
+    }
+
     static void down(ServerPlayer p, GameState gs) {
+        down(p, gs, false);
+    }
+
+    private static void down(ServerPlayer p, GameState gs, boolean eaten) {
         Settings s = NbConfig.settings;
         MinecraftServer server = p.server;
         ServerLevel level = server.overworld();
@@ -595,7 +632,7 @@ public final class Game {
         int assist = Profiles.get(p).assist;
         boolean free = assist > 0 && assist >= s.assistFreeReviveLevel && rp.assistRevivesUsed < (assist >= MAX_ASSIST ? 2 : 1);
 
-        if (!gs.roundActive || free || rp.selfRevives > 0) {
+        if (!gs.roundActive || !eaten && (free || rp.selfRevives > 0)) {
             if (gs.roundActive) {
                 if (free) rp.assistRevivesUsed++;
                 else rp.selfRevives--;
@@ -606,7 +643,7 @@ public final class Game {
                 toIsland(p, level, gs);
                 p.clearFire();
             }));
-            tell(p, "You got back up!", ChatFormatting.GREEN);
+            if (!eaten) tell(p, "You got back up!", ChatFormatting.GREEN);
             gs.setDirty();
             return;
         }
