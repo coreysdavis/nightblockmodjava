@@ -705,7 +705,8 @@ public final class NbConfig {
         public boolean freezeNightUntilCleared = true;
         public boolean skipToDawnOnClear = true;
         public int baseMobs = 6;
-        public double mobsPerRound = 2.5;
+        /** 0.128.0: 3 (was 2.5), part of making the game about twice as hard once players are kitted out. */
+        public double mobsPerRound = 3.0;
         /** Extra mobs per additional player, as a fraction of the solo count. */
         public double extraPlayerMult = 0.6;
         public int maxAliveBase = 4;
@@ -739,8 +740,22 @@ public final class NbConfig {
         public double heatSpawnPull = 3.0;
         public double heatMonsters = 2.0;
         public double devourHeat = 8.0;
-        public double healthPerRound = 0.10;
-        public double damagePerRound = 0.03;
+        /**
+         * 0.128.0: monsters' health and hit grow this much each night (were 0.10 and 0.03). Measured: a player's
+         * damage per second goes from about 64 (the starting M1911) to 400-500 (a top rifle or the minigun at Amplifier
+         * level 3 with Deadeye) by about night 15 - some 8 times - while +10% a night made monsters only 2.4 times as
+         * tough, so the game got easier the longer it went. With +22% they are 4.1 times as tough on night 15 and keep
+         * climbing after players stop getting stronger. With 3 more monsters a night that is about 1.5 times the
+         * work of before on night 5, twice on night 15, and more after.
+         */
+        public double healthPerRound = 0.22;
+        /**
+         * 0.128.0: what does not get stronger with the player's guns - wonder weapons' blasts and beams, frag grenades
+         * and Disco Hens, sentries, night traps - is scaled up as monsters got tougher than they used to (health per
+         * night above 0.10), so they hit as hard, for their monsters, as they did. false leaves them as they were.
+         */
+        public boolean toolsKeepUp = true;
+        public double damagePerRound = 0.05;
         /** 0.118.0: every monster is this much faster each night, up to speedRoundMax, but never faster than a player sprints. */
         public double speedPerRound = 0.01;
         public double speedRoundMax = 0.15;
@@ -1801,6 +1816,11 @@ public final class NbConfig {
             }
             if (settings.configVersion < 35 && settings.mysteryCrateCost == 15) settings.mysteryCrateCost = 100;   // 0.111.0
             if (settings.configVersion < 36 && settings.minSpawnDistance == 7) settings.minSpawnDistance = 12;   // 0.114.0
+            if (settings.configVersion < 40) {                                                                   // 0.128.0: harder
+                if (settings.healthPerRound == 0.10) settings.healthPerRound = 0.22;
+                if (settings.damagePerRound == 0.03) settings.damagePerRound = 0.05;
+                if (settings.mobsPerRound == 2.5) settings.mobsPerRound = 3.0;
+            }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
         }

@@ -279,7 +279,7 @@ public final class Grenades {
                 if (tickCount >= HEN_FUSE) dance(sl, position());
             } else if (tickCount >= FUSE) {
                 NbConfig.Settings s = NbConfig.settings;
-                burst(sl, this, getOwner(), s.fragRadius, s.fragDamage + s.fragDamagePerNight * GameState.get(sl).round);
+                burst(sl, this, getOwner(), s.fragRadius, (float) ((s.fragDamage + s.fragDamagePerNight * GameState.get(sl).round) * Game.keepUpNow()));
                 discard();
             }
         }
@@ -336,7 +336,7 @@ public final class Grenades {
             if (tickCount >= s.henSeconds * 20) {
                 Entity owner = by == null ? null : level.getServer().getPlayerList().getPlayer(by);
                 discard();
-                burst(level, this, owner, s.henBlastRadius, s.henDamage + s.fragDamagePerNight * GameState.get(level).round);
+                burst(level, this, owner, s.henBlastRadius, (float) ((s.henDamage + s.fragDamagePerNight * GameState.get(level).round) * Game.keepUpNow()));
                 level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.FEATHER)), getX(), getY() + 0.6, getZ(), 40, 0.4, 0.4, 0.4, 0.25);
                 for (Vector3f c : LIGHTS) level.sendParticles(new DustParticleOptions(c, 1.6F), getX(), getY() + 1, getZ(), 30, 1.2, 0.8, 1.2, 0);
                 level.playSound(null, getX(), getY(), getZ(), SoundEvents.CHICKEN_DEATH, SoundSource.PLAYERS, 1.5F, 0.7F);

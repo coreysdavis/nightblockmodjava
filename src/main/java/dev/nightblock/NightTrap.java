@@ -139,7 +139,7 @@ public class NightTrap extends Entity implements GeoEntity {
     static double damage(int nights) {
         NbConfig.Settings s = NbConfig.settings;
         double d = s.trapDamage + s.trapDamagePerNight * Math.max(0, nights);
-        return s.trapDamageMax > 0 ? Math.min(d, Math.max(s.trapDamage, s.trapDamageMax)) : d;
+        return (s.trapDamageMax > 0 ? Math.min(d, Math.max(s.trapDamage, s.trapDamageMax)) : d) * Game.keepUpNow();
     }
 
     @Override

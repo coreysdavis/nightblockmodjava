@@ -1574,6 +1574,25 @@ public final class Game {
         return m;
     }
 
+    /**
+     * 0.128.0: how much tougher a monster on night n is than it was when monsters gained +10% health a night - the
+     * pace wonder weapons, grenades, sentries and traps were tuned to. Those multiply their damage by this, so they
+     * keep up (see toolsKeepUp). Never below 1.
+     */
+    static double keepUp(int night) {
+        Settings s = NbConfig.settings;
+        if (!s.toolsKeepUp || night <= 1 || s.healthPerRound <= 0.10) return 1.0;
+        return (1.0 + s.healthPerRound * (night - 1)) / (1.0 + 0.10 * (night - 1));
+    }
+
+    /** keepUp for tonight (the night being fought, or the next one by day). */
+    static double keepUpNow() {
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return 1.0;
+        GameState gs = GameState.get(server);
+        return keepUp(gs.roundActive ? gs.round + 1 : Math.max(1, gs.round));
+    }
+
     /** Multiplier for damage a player deals; a negative value means "kill outright". */
     static float damageDealtMult(ServerPlayer a, LivingEntity target) {
         Settings s = NbConfig.settings;

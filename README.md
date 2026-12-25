@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.127.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.128.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.127.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.128.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.127.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.128.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.127.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.128.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1474,6 +1474,16 @@ it (`bomberBlockRadius`): walls, towers, bridges. It never touches the islands, 
 And a Bomber stuck clawing at a wall you built lights its fuse right there (`bomberWallFuse`). So a thick wall only
 buys time until a Bomber turns up; a barricade, which only ever loses planks, is the defence that lasts. Blocks placed
 before 0.64.0 are not remembered, so they are safe. `bomberBlockRadius` 0 turns it all off.
+
+**About twice as hard once you are kitted out (0.128.0).** Measured from the guns' own numbers: a player's damage per
+second goes from about 64 (the starting M1911) to 400-500 (a top rifle or the minigun at Amplifier level 3 with
+Deadeye) by about night 15 - some eight times - while monsters gained only 10% health a night, 2.4 times by night 15,
+so the game got easier the longer it went. Now monsters gain 22% health and 5% hit a night (were 10% and 3%) and each
+night brings 3 more of them (was 2.5): about 1.5 times the work of before on night 5, twice on night 15, and still
+climbing after players stop getting stronger. What does not grow with your guns - wonder weapons' blasts and beams,
+frag grenades and Disco Hens, sentries, night traps - is scaled up to match, so it hits as hard for its night as it
+did (`toolsKeepUp`). The adaptive help for players who are struggling is unchanged. Old settings files still on the
+old values are moved to the new ones; `healthPerRound`, `damagePerRound`, `mobsPerRound` put them back.
 
 **Two-tone zones, pings and marks on the map (0.126.0).** Every zone on the map has two colours, the way a strategy
 map keeps dozens of sides apart: a muted fill and a contrasting border (the Old Road tan and oxblood, the Cemetery lilac

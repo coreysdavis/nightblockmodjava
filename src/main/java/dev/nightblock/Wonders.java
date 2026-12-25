@@ -168,7 +168,7 @@ final class Wonders {
     private static void hurt(ServerLevel level, ServerPlayer by, Mob m, float damage) {
         if (damage <= 0 || !m.isAlive()) return;
         m.invulnerableTime = 0;
-        m.hurt(level.damageSources().playerAttack(by), damage);
+        m.hurt(level.damageSources().playerAttack(by), (float) (damage * Game.keepUpNow()));
     }
 
     /** Glimmer Lance: the bolt bursts into starlight where it lands, hurting every other monster close by. */

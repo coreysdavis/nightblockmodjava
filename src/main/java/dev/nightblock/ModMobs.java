@@ -388,7 +388,7 @@ public final class ModMobs {
         static double damage(int nights) {
             NbConfig.Settings s = NbConfig.settings;
             double d = s.sentryDamage + s.sentryDamagePerNight * Math.max(0, nights);
-            return s.sentryDamageMax > 0 ? Math.min(d, Math.max(s.sentryDamage, s.sentryDamageMax)) : d;
+            return (s.sentryDamageMax > 0 ? Math.min(d, Math.max(s.sentryDamage, s.sentryDamageMax)) : d) * Game.keepUpNow();
         }
 
         @Override
