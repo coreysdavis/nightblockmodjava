@@ -340,6 +340,12 @@ public final class NbConfig {
          */
         public String xpSharing = "split";
         /**
+         * TaCZ's server-side network check on each shot: "off" (Nightblock turns it off when the server starts, because
+         * after a lag spike it can leave a gun unable to fire until the player switches guns) or "keep" (TaCZ's own
+         * setting in the world's serverconfig/tacz-server.toml decides).
+         */
+        public String taczShotNetworkCheck = "off";
+        /**
          * Where perk machines and the Amplifier come from: "islands" (built on the sky island that brings them) or
          * "items" (dropped on the home block for players to place). Worlds without islands always get items.
          */

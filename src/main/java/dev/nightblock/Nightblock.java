@@ -36,6 +36,7 @@ public class Nightblock {
         WonderShots.init();
         WonderMore.init();
         WonderWorks.init();
+        TaczJam.init();
         Net.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientHooks.init();

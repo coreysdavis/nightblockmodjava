@@ -314,6 +314,40 @@ public final class ClientDriver {
                     log(String.format(Locale.ROOT, "  aiming at %s (hp %.0f) %.1f blocks away", best.getName().getString(), best.getHealth(), Math.sqrt(best.distanceToSqr(p))));
                 }
             }
+            // TaCZ jam (0.106.0): "resync" makes TaCZ agree a new clock with this player, as lag does online;
+            // "info" logs the server's clocks and the held gun's rounds; "guardoff" stops Nightblock's jam guard.
+            case "tjam" -> {
+                IntegratedServer srv = mc.getSingleplayerServer();
+                net.minecraft.server.level.ServerPlayer sp = srv.getPlayerList().getPlayer(p.getUUID());
+                srv.execute(() -> {
+                    try {
+                        switch (arg) {
+                            case "resync" -> {
+                                Object ch = Class.forName("com.tacz.guns.network.NetworkHandler").getField("CHANNEL").get(null);
+                                Object msg = Class.forName("com.tacz.guns.network.message.ServerMessageSyncBaseTimestamp").getConstructor().newInstance();
+                                Object target = net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> sp);
+                                ch.getClass().getMethod("send", net.minecraftforge.network.PacketDistributor.PacketTarget.class, Object.class).invoke(ch, target, msg);
+                                log("  resync sent");
+                            }
+                            case "guardoff" -> {
+                                java.lang.reflect.Field f = Class.forName("dev.nightblock.TaczJam").getDeclaredField("broken");
+                                f.setAccessible(true);
+                                f.setBoolean(null, true);
+                                log("  jam guard off");
+                            }
+                            default -> {
+                                Object op = Class.forName("com.tacz.guns.api.entity.IGunOperator").getMethod("fromLivingEntity", LivingEntity.class).invoke(null, sp);
+                                Object d = op.getClass().getMethod("getDataHolder").invoke(op);
+                                long base = d.getClass().getField("baseTimestamp").getLong(d), shot = d.getClass().getField("shootTimestamp").getLong(d);
+                                net.minecraft.nbt.CompoundTag t = sp.getMainHandItem().getTag();
+                                log("  server clock " + (System.currentTimeMillis() - base) + " last shot " + shot + " rounds " + (t == null ? -1 : t.getInt("GunCurrentAmmoCount")));
+                            }
+                        }
+                    } catch (ReflectiveOperationException ex) {
+                        log("  tjam failed: " + ex);
+                    }
+                });
+            }
             case "tacz" -> {
                 Class<?> op = Class.forName("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");
                 Object o = op.getMethod("fromLocalPlayer", LocalPlayer.class).invoke(null, p);
