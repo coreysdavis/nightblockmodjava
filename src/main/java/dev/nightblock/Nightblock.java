@@ -43,6 +43,7 @@ public class Nightblock {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientHooks.init();
             ClientFx.init();
+            VitalsHud.init();
             Gloom.init();
             Colossus.init();
             DevourFx.init();
