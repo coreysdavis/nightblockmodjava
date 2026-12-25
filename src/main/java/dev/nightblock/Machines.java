@@ -329,6 +329,14 @@ final class Machines {
         if (level.getGameTime() % 5 != 0) return;
         for (ServerPlayer p : level.players()) {
             if (p.isSpectator() || p.containerMenu != p.inventoryMenu) continue;
+            if (roll != null && roll.hit != null && roll.hit.isAlive()) {
+                // Aiming at the floating gun counts as looking at the box.
+                net.minecraft.world.phys.Vec3 eye = p.getEyePosition(), end = eye.add(p.getViewVector(1.0F).scale(p.isCreative() ? 5.0 : 4.5));
+                if (roll.hit.getBoundingBox().clip(eye, end).isPresent()) {
+                    p.displayClientMessage(net.minecraft.network.chat.Component.literal(boxHint(p)).withStyle(ChatFormatting.YELLOW), true);
+                    continue;
+                }
+            }
             if (!(p.pick(p.isCreative() ? 5.0 : 4.5, 1.0F, false) instanceof BlockHitResult hit)) continue;
             BlockPos pos = hit.getBlockPos();
             BlockState st = level.getBlockState(pos);
@@ -601,6 +609,8 @@ final class Machines {
         NbConfig.WeaponDef pick;
         List<NbConfig.WeaponDef> pool;
         ItemEntity shown;
+        /** An unseen box round the floating gun (0.109.0): players aim at the gun to take it, not at the box below. */
+        net.minecraft.world.entity.Interaction hit;
         long nextChange;
         int changes;
         long readyAt;   // 0 while still scrolling
@@ -612,6 +622,32 @@ final class Machines {
 
     private static Roll roll;
     static final String BOX_ITEM = "nightblock_box_item";
+    static final String BOX_HIT = "nightblock_box_hit";
+
+    /** Right-click or F on the unseen box round the floating gun counts as using the Mystery Box itself. */
+    static void onInteract(net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract e) {
+        if (!e.getTarget().getTags().contains(BOX_HIT)) return;
+        e.setCanceled(true);
+        e.setCancellationResult(InteractionResult.SUCCESS);
+        if (e.getHand() != InteractionHand.MAIN_HAND || !(e.getEntity() instanceof ServerPlayer sp) || !(sp.level() instanceof ServerLevel sl)) return;
+        GameState gs = GameState.get(sl);
+        if (boxHere(sl, gs)) useBox(sl, sp, gs.box, sl.getBlockState(gs.box));
+    }
+
+    /** The unseen box over an open Mystery Box: from just above the lid to well above the floating gun. */
+    private static net.minecraft.world.entity.Interaction hitBox(ServerLevel level, BlockPos pos) {
+        net.minecraft.world.entity.Interaction hit = net.minecraft.world.entity.EntityType.INTERACTION.create(level);
+        if (hit == null) return null;
+        net.minecraft.nbt.CompoundTag t = hit.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+        t.putFloat("width", 0.9F);
+        t.putFloat("height", 1.0F);
+        t.putBoolean("response", true);
+        hit.load(t);
+        hit.moveTo(pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 0, 0);
+        hit.addTag(BOX_HIT);
+        level.addFreshEntity(hit);
+        return hit;
+    }
     /** Scroll steps before it stops; the gap between steps grows, so it slows down. */
     private static final int STEPS = 22;
 
@@ -667,6 +703,7 @@ final class Machines {
         it.addTag(BOX_ITEM);
         level.addFreshEntity(it);
         r.shown = it;
+        r.hit = hitBox(level, pos);
         roll = r;
         level.playSound(null, pos, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.8F, 0.8F);
         Sfx.at(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, "box_open", 1.2F, 1.0F);
@@ -740,6 +777,7 @@ final class Machines {
     /** The roll is over: the lid closes and the box may move on. */
     private static void finish(ServerLevel level, GameState gs) {
         if (roll != null && roll.shown != null) roll.shown.discard();
+        if (roll != null && roll.hit != null) roll.hit.discard();
         roll = null;
         if (boxHere(level, gs)) {
             level.setBlock(gs.box, level.getBlockState(gs.box).setValue(BoxBlock.OPEN, false), 3);
@@ -761,6 +799,8 @@ final class Machines {
                 if (gs.box != null) {
                     for (ItemEntity it : level.getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(gs.box).inflate(2),
                             i -> i.getTags().contains(BOX_ITEM))) it.discard();
+                    for (net.minecraft.world.entity.Entity h : level.getEntitiesOfClass(net.minecraft.world.entity.Interaction.class,
+                            new net.minecraft.world.phys.AABB(gs.box).inflate(2), i -> i.getTags().contains(BOX_HIT))) h.discard();
                 }
             }
             return;
@@ -831,6 +871,7 @@ final class Machines {
     /** A new run: the old run's box goes. */
     static void clear(ServerLevel level, GameState gs) {
         if (roll != null && roll.shown != null) roll.shown.discard();
+        if (roll != null && roll.hit != null) roll.hit.discard();
         roll = null;
         if (boxHere(level, gs)) level.setBlock(gs.box, Blocks.AIR.defaultBlockState(), 3);
         gs.box = null;

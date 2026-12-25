@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.108.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.109.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.108.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.109.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.108.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.109.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.108.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.109.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -491,6 +491,14 @@ scroll above it, slowing down until it stops on yours. Press O on the box again 
 your hand (empty-handed, it goes into your pockets). The gun traded is the one you held when you paid (0.37.0): switching
 to an empty slot before taking it still swaps that gun away, and if it is no longer in your pockets the box asks for it
 back. Only the player who paid can take it, and if they do not within 20 seconds (`boxTakeSeconds`) the box keeps it.
+Aiming at the floating gun works as well as aiming at the box (0.109.0): an unseen box round the gun takes the F
+or the right-click.
+
+**No more shimmering machines (0.109.0).** The machines' textures (perk machines, relics, workshops, gun boards, the
+Amplifier, the Dream Engine, the Mystery Box and the Ammo Cache) give every face a border that repeats its own edge,
+so seen from afar their seams no longer flicker with the colours next to them; the open box's glowing inside no longer
+fights with its top. Made by `tools/make_machines.py`; the prop scripts built on it (props, Garden, Foundry, booths...) get the
+same borders the next time they are run, which has not been done yet.
 
 **Emerald blocks count (0.37.0).** The counter in the corner, the shops, the machines and the box all count an emerald
 block as nine emeralds. Pay with one and the change comes back as emeralds.

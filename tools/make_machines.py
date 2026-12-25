@@ -137,13 +137,54 @@ class Machine:
                 self.put(r, x + i, yy + 3, (26, 28, 36))
 
     # ---- output
+    # 0.109.0: each face is copied into its own cell of the saved texture with a border of PAD pixels that repeat its
+    # edge. Painted as one tight net, a face sat against its neighbours and against empty (black) pixels, and seen from
+    # a distance the game's smaller copies of the texture (mipmaps) blended those into its edges: the seams shimmered.
+    PAD = 8
+
+    def packed(self):
+        """The saved texture, its size and where each face went: {(part index, face): (u, v, w, h)}."""
+        if getattr(self, "_packed", None):
+            return self._packed
+        P = self.PAD
+        cells = [(i, f, p.rect(f)) for i, p in enumerate(self.parts) for f in SHADE]
+        order = sorted(cells, key=lambda c: -(max(1, c[2][3]) + 2 * P))
+        for size in (128, 256, 512, 1024):
+            at, x, y, row, ok = {}, 0, 0, 0, True
+            for i, f, r in order:
+                w, h = max(1, r[2]) + 2 * P, max(1, r[3]) + 2 * P
+                if x + w > size:
+                    x, y, row = 0, y + row, 0
+                if y + h > size or w > size:
+                    ok = False
+                    break
+                at[(i, f)] = (x + P, y + P, r[2], r[3])
+                x += w
+                row = max(row, h)
+            if ok:
+                break
+        img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        out = img.load()
+        for i, f, r in cells:
+            u, v, w, h = at[(i, f)]
+            sw, sh = max(1, r[2]), max(1, r[3])
+            for yy in range(-P, sh + P):
+                for xx in range(-P, sw + P):
+                    sx = r[0] + min(max(xx, 0), sw - 1)
+                    sy = r[1] + min(max(yy, 0), sh - 1)
+                    if 0 <= sx < S and 0 <= sy < S:
+                        out[u + xx, v + yy] = self.px[sx, sy]
+        self._packed = (img, size, at)
+        return self._packed
+
     def model(self):
         els = []
-        k = 16.0 / S
-        for p in self.parts:
+        img, size, at = self.packed()
+        k = 16.0 / size
+        for i, p in enumerate(self.parts):
             faces = {}
             for f in SHADE:
-                r = p.rect(f)
+                r = at[(i, f)]
                 faces[f] = {"uv": [round(r[0] * k, 4), round(r[1] * k, 4), round((r[0] + r[2]) * k, 4), round((r[1] + r[3]) * k, 4)], "texture": "#t"}
             el = {"name": p.name, "from": [p.x, p.y, p.z], "to": [p.x + p.w, p.y + p.h, p.z + p.d], "faces": faces}
             if p.rot:
@@ -164,12 +205,14 @@ class Machine:
         os.makedirs(os.path.join(OUT, "models", "block"), exist_ok=True)
         os.makedirs(os.path.join(OUT, "textures", "block"), exist_ok=True)
         tex = os.path.join(OUT, "textures", "block", self.name + ".png")
-        self.img.save(tex)
+        self._packed = None
+        img, size, at = self.packed()
+        img.save(tex)
         with open(os.path.join(OUT, "models", "block", self.name + ".json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(self.model(), f, indent=1)
-        return {"name": self.name, "title": self.title, "texture": tex.replace("\\", "/"), "size": S, "light": self.light,
+        return {"name": self.name, "title": self.title, "texture": tex.replace("\\", "/"), "size": size, "light": self.light,
                 "parts": [{"name": p.name, "from": [p.x, p.y, p.z], "to": [p.x + p.w, p.y + p.h, p.z + p.d],
-                           "rot": p.rot, "faces": {f: list(p.rect(f)) for f in SHADE}} for p in self.parts]}
+                           "rot": p.rot, "faces": {f: list(at[(i, f)]) for f in SHADE}} for i, p in enumerate(self.parts)]}
 
 
 # ---------------------------------------------------------------- emblems (7 pixels square unless noted)
@@ -479,7 +522,8 @@ def mystery(name, title, seed, opened):
     top = body.rect("up")
     if opened:
         m.box(top, 1, 1, 12, 8, (10, 14, 22), 1)
-        light = m.part("light", 2, 7, 4, 12, 1, 8)
+        # A quarter of a pixel proud of the box top (0.109.0): level with it, the two fought and flickered.
+        light = m.part("light", 2, 7.25, 4, 12, 1, 8)
         for face in SHADE:
             r = light.rect(face)
             for y in range(r[3]):
