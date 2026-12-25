@@ -856,6 +856,49 @@ final class Defaults {
     }
 
     /** The zone around the home block (the Old Road, with the Tollkeep), and the Cemetery behind its gates. */
+    /**
+     * The Old Road's own islands (0.132.0). When the run starts in another zone (settings "startZone") the Old Road
+     * lies behind a gate like the rest, and these come one a night once it is opened; when it is home they come
+     * there instead, after the run's own islands.
+     */
+    static List<NbConfig.IslandDef> oldRoadRooms() {
+        List<NbConfig.IslandDef> out = new ArrayList<>();
+        NbConfig.IslandDef d = look(island("The Last Inn", "The last inn before the dark. The landlord still serves, and asks nothing about where you are going.", 1, 22, 1, 5,
+                "minecraft:grass_block", "minecraft:dirt", "minecraft:brown_wool", "minecraft:spruce"), "", "round", "roadside", "lanterns", "barrels", "hay");
+        d.shop.add(sale("Torches", "Sixteen torches.", "minecraft:torch", 16, 2, 1));
+        d.shop.add(sale("Bread", "Six loaves for the road.", "minecraft:bread", 6, 3, 1));
+        d.shop.add(sale("Cobblestone", "Sixty-four stones to wall yourself in.", "minecraft:cobblestone", 64, 5, 1));
+        d.shop.add(sale("Iron Bars", "Sixteen bars. You can shoot through them.", "minecraft:iron_bars", 16, 8, 1));
+        d.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
+        d.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
+        d.chestLoot.add(loot("minecraft:emerald", 10, 16, 1));
+        d.chestLoot.add(loot("minecraft:lantern", 2, 3, 1));
+        out.add(d);
+
+        d = look(island("The Crossroads", "Four ways meet here, and something waits where they meet. Clear it out for its treasure.", 1, 24, 0, 4,
+                "minecraft:coarse_dirt", "minecraft:cobblestone", "minecraft:black_wool", ""), "", "crescent", "roadside", "ruins", "cobwebs", "lanterns");
+        d.stall = false;
+        for (String id : new String[]{"minecraft:husk", "minecraft:husk", "minecraft:zombie", "minecraft:skeleton"}) d.guards.add(id);
+        d.guardExtraNights = 3;
+        d.chestLoot.add(loot("minecraft:emerald", 30, 45, 1));
+        d.chestLoot.add(loot("minecraft:diamond", 2, 3, 1));
+        d.chestLoot.add(loot("minecraft:golden_apple", 1, 2, 1));
+        d.chestLoot.add(loot("minecraft:arrow", 16, 24, 1));
+        out.add(d);
+
+        d = look(island("The Roadmenders' Quarry", "Where the old road's stones were cut. The picks were left where they fell.", 1, 26, 2, 5,
+                "minecraft:gravel", "minecraft:stone", "minecraft:gray_wool", ""), "", "long", "roadside", "barrels", "torches", "roots");
+        d.cells = 2;
+        d.stall = false;
+        for (String ore : new String[]{"minecraft:coal_ore", "minecraft:coal_ore", "minecraft:iron_ore", "minecraft:iron_ore",
+                "minecraft:copper_ore", "minecraft:gold_ore"}) d.ores.add(ore);
+        d.chestLoot.add(loot("minecraft:emerald", 14, 20, 1));
+        d.chestLoot.add(loot("minecraft:iron_pickaxe", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:lantern", 2, 3, 1));
+        out.add(d);
+        return out;
+    }
+
     static List<NbConfig.ZoneDef> zones() {
         List<NbConfig.ZoneDef> l = new ArrayList<>();
 
@@ -909,6 +952,7 @@ final class Defaults {
         z.destinations.add(waystation());
         z.destinations.add(droversCamp());
         z.destinations.add(crookedLantern());
+        z.rooms.addAll(oldRoadRooms());
         l.add(z);
 
         z = new NbConfig.ZoneDef();
@@ -1694,7 +1738,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 41;
+    static final int CONFIG_VERSION = 42;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

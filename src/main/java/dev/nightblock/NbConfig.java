@@ -31,6 +31,45 @@ public final class NbConfig {
     public static List<ShopEntry> shop = new ArrayList<>();
     public static List<IslandDef> islands = new ArrayList<>();
     public static List<ZoneDef> zones = new ArrayList<>();
+    /** zones.json as written; zones is this with the run's starting zone moved to the front (startAt). */
+    private static List<ZoneDef> zonesInFile = new ArrayList<>();
+    /** The run's starting zone ("" for the first in zones.json), as GameState keeps it. */
+    private static String startZone = "";
+
+    /**
+     * Makes the named zone the home zone (0.132.0): everything that treats the first zone as home - "" on the map, the
+     * home islands, the first structure, the biome - then means it, and the zone that was first lies behind a gate
+     * like the others. "" or an unknown name: zones.json's own order.
+     */
+    public static void startAt(String name) {
+        startZone = name == null ? "" : name;
+        List<ZoneDef> out = new ArrayList<>(zonesInFile);
+        for (int i = 0; i < out.size(); i++) {
+            if (!startZone.isEmpty() && out.get(i).name.equalsIgnoreCase(startZone)) {
+                out.add(0, out.remove(i));
+                break;
+            }
+        }
+        zones = out;
+        ZoneBiomes.clear();
+    }
+
+    /** The zone a new run should start in, by settings "startZone": "random", a zone's name, or "" for zones.json's first. */
+    static String pickStart(java.util.Random rng) {
+        String want = settings.startZone == null ? "" : settings.startZone.trim();
+        if (want.equalsIgnoreCase("random")) {
+            List<ZoneDef> ok = new ArrayList<>();
+            for (ZoneDef z : zonesInFile) if (z != null && z.name != null && !z.name.isEmpty()) ok.add(z);
+            return ok.isEmpty() ? "" : ok.get(rng.nextInt(ok.size())).name;
+        }
+        for (ZoneDef z : zonesInFile) if (z != null && z.name != null && z.name.equalsIgnoreCase(want)) return z.name;
+        return "";
+    }
+
+    /** The zone first in zones.json (the Old Road), whichever zone is home this run. */
+    static ZoneDef firstInFile() {
+        return zonesInFile.isEmpty() ? null : zonesInFile.get(0);
+    }
 
     /**
      * A zone of the map (zones.json). The first entry is the zone around the home block; each of the others lies behind
@@ -491,6 +530,12 @@ public final class NbConfig {
         public List<Loot> propLoot = Defaults.propLoot();
         /** Grid: stars for every player when a structure that would give a key is cleared with no locked zone left. */
         public int keyStars = 5;
+        /**
+         * Grid: the zone each new run starts in (0.132.0): "random" (any zone in zones.json), a zone's name ("the
+         * Cemetery"), or "" for the first in zones.json, the Old Road. The other zones lie behind gates as usual. A run
+         * already going keeps the zone it started in.
+         */
+        public String startZone = "random";
         public int islandFirstDistance = 14;
         public int islandDistanceStep = 4;
         /** A few small rocks on the way to each island. */
@@ -1404,6 +1449,8 @@ public final class NbConfig {
         if (offeredNew) write("settings.json", Settings.class, settings);
         Destinations.unpack(maps);
         if (zones.isEmpty()) zones = Defaults.zones();
+        zonesInFile = zones;
+        startAt(startZone);
         imported = read("imported.json", new TypeToken<java.util.LinkedHashSet<String>>() {}.getType(), new java.util.LinkedHashSet<String>());
         if (settings.mobsVersion < Defaults.MOBS_VERSION) {
             // An older mobs.json: add the built-in mobs it does not have yet, without touching the ones it has.
@@ -1838,6 +1885,15 @@ public final class NbConfig {
             }
             if (settings.configVersion < 35 && settings.mysteryCrateCost == 15) settings.mysteryCrateCost = 100;   // 0.111.0
             if (settings.configVersion < 36 && settings.minSpawnDistance == 7) settings.minSpawnDistance = 12;   // 0.114.0
+            if (settings.configVersion < 42) {                       // 0.132.0: the Old Road can lie behind a gate, so it has islands of its own
+                boolean changed = false;
+                for (ZoneDef u : zonesInFile) {
+                    if (u == null || !"the Old Road".equalsIgnoreCase(u.name) || u.rooms == null || !u.rooms.isEmpty()) continue;
+                    u.rooms.addAll(Defaults.oldRoadRooms());
+                    changed = true;
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+            }
             if (settings.configVersion < 41) {                       // 0.129.0: tools only grow with upgrades
                 settings.toolsKeepUp = false;
                 if (settings.sentryDamagePerNight == 0.5) settings.sentryDamagePerNight = 0.0;

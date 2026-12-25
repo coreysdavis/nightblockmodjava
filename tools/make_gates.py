@@ -14,7 +14,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "src", "main", "resources", "assets", "nightblock")
 MODELS = os.path.join(OUT, "models", "block", "gate")
-STYLES = ["plain", "cemetery", "garden", "foundry"]
+STYLES = ["plain", "cemetery", "garden", "foundry", "road"]
 ANCHORS = [(0, 1), (2, 1), (4, 1), (0, 4), (2, 4), (4, 4)]  # the cells (column, row) that carry a piece of the frame
 
 
@@ -495,10 +495,87 @@ def foundry():
     return s
 
 
+def wood(s, base, board=0, rough=0.12):
+    """Weathered timber: grain running up, darker cracks; with boards each so wide, a gap between them."""
+    a, b = noise(s.rng, 2), noise(s.rng, 8)
+    col = [s.rng.uniform(0.85, 1.1) for _ in range(64)]
+    tone = [s.rng.uniform(0.88, 1.08) for _ in range(16)]
+    crack = [s.rng.random() < 0.12 for _ in range(64)]
+
+    def f(x, y):
+        k = col[x] * (1 + rough * (0.4 * a(x // 3, y) + 0.8 * b(x, y // 4))) * s.rng.uniform(0.96, 1.04)
+        if board:
+            k *= tone[x // board % 16]
+            if x % board == board - 1:
+                k *= 0.45
+        if crack[x] and (y * 7 + x) % 23 < 9:
+            k *= 0.62
+        return [v * k for v in base]
+    return f
+
+
+def road():
+    """The Old Road's toll gate (0.132.0): timber posts on fieldstone, a beam with spikes along it and the toll board
+    hanging under it, plank leaves with iron straps and a brace, and lanterns that burn a sick yellow."""
+    s = Sheet(55)
+    s.add("stone", stone(s, (104, 102, 96), 9, 13, (70, 84, 56), 0.2, 0.18))
+    s.add("post", wood(s, (66, 54, 44)))
+    s.add("plank", wood(s, (92, 84, 72), 6))
+    s.add("iron", metal(s, (52, 48, 46), (98, 58, 38), 0.35))
+    s.add("lock", metal(s, (128, 108, 70), (96, 74, 40), 0.3))
+    s.add("dark", lambda x, y: (14, 12, 14))
+    s.add("fire", glow((150, 160, 50), (226, 232, 140)))
+    s.add("board", wood(s, (78, 50, 40), 8))
+    m = Model(s)
+    # The posts: a heap of fieldstone, a squared trunk with iron bands, a little roof of a cap.
+    m.both(0, 0, 0, 16, 4, 16, "stone")
+    m.both(1, 4, 1, 15, 8, 15, "stone")
+    m.both(3.5, 8, 3.5, 12.5, 50, 12.5, "post")
+    for y in (12, 30, 44):
+        m.both(3, y, 3, 13, y + 1.5, 13, "iron")
+    m.both(2, 50, 2, 14, 52, 14, "post")
+    m.both(3, 52, 3, 13, 53.5, 13, "post")
+    lantern(m, 8, 53.5, "iron", "fire")
+    # The beam over the road and the spikes along it, so nothing climbs over without paying.
+    m.box(13, 47, 4.5, 67, 52, 11.5, "post")
+    m.box(12, 52, 5.5, 68, 53.5, 10.5, "post")
+    for x in (17, 22, 27, 32, 37, 43, 48, 53, 58, 63):
+        m.box(x - 0.7, 53.5, 7.3, x + 0.7, 57.5 + (1 if x % 2 else 0), 8.7, "iron")
+        m.box(x - 0.35, 57.5 + (1 if x % 2 else 0), 7.65, x + 0.35, 59 + (1 if x % 2 else 0), 8.35, "iron")
+    # Knee braces from the posts up to the beam.
+    m.both(10, 40, 6.5, 22, 42, 9.5, "post", ("z", 45, (13, 41, 8)))
+    # The toll board on two short chains, a dark slot in it where the coins went.
+    # (On the road side of the leaves, so it hangs clear of them when they swing into the zone.)
+    for x in (33, 47):
+        m.box(x - 0.5, 45.5, 3.3, x + 0.5, 47, 4.3, "iron")
+    m.box(30, 40.5, 2.8, 50, 45.5, 4.4, "board")
+    m.box(36, 42.5, 2.6, 44, 43.5, 3.0, "dark")
+    m.frame("road")
+
+    def draw(p):
+        for x in (0.5, 5.5, 10.5, 15.5, 20.5):
+            p.box(x, 1, 7, x + 4.6, 45 if x < 20 else 44, 9, "plank")
+        for y in (5, 37):
+            p.box(0, y, 6.2, 24, y + 3, 7, "plank")
+            p.box(0, y, 9, 24, y + 3, 9.8, "plank")
+            p.box(0, y + 0.8, 5.8, 8, y + 2.2, 6.2, "iron")
+            p.box(0, y + 0.8, 9.8, 8, y + 2.2, 10.2, "iron")
+        p.box(-1, 20.5, 6.2, 25, 23.5, 7, "plank", ("z", 45, (12, 22, 8)))
+        p.box(-1, 20.5, 9, 25, 23.5, 9.8, "plank", ("z", 45, (12, 22, 8)))
+        for x in (3, 13, 21):
+            for y in (6.5, 38.5):
+                p.box(x - 0.6, y - 0.6, 5.6, x + 0.6, y + 0.6, 10.4, "iron")
+    leaves(s, "road", draw)
+    k = Model(s)
+    chain(k, "iron", 26)
+    k.moving("lock", "road", 32)
+    return s
+
+
 def main():
     shutil.rmtree(MODELS, ignore_errors=True)
     os.makedirs(MODELS)
-    for name, fn in zip(STYLES, (plain, cemetery, garden, foundry)):
+    for name, fn in zip(STYLES, (plain, cemetery, garden, foundry, road)):
         fn().img.save(os.path.join(OUT, "textures", "block", "gate_%s.png" % name))
     # Which cells carry a piece; turned so that the model's +z faces the zone.
     parts = []

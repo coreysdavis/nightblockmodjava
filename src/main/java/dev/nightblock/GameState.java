@@ -54,6 +54,8 @@ public class GameState extends SavedData {
     public final java.util.Set<String> met = new java.util.HashSet<>();
     /** Every guardian is beaten (winOnAllBosses): the run is won at the next dawn. */
     public boolean won;
+    /** The zone this run started in (0.132.0; "" for the first in zones.json, as runs before it did). */
+    public String startZone = "";
     /** The machines standing in this run, by block id (0.107.0): the map tells what is where from it. */
     public final Map<BlockPos, String> machines = new java.util.TreeMap<>();
     /** This night is a blood moon (0.105.0). */
@@ -211,7 +213,10 @@ public class GameState extends SavedData {
     public final java.util.Map<String, Integer> zoneOpened = new java.util.LinkedHashMap<>();
 
     public static GameState get(ServerLevel overworld) {
-        return overworld.getDataStorage().computeIfAbsent(GameState::load, GameState::new, "nightblock");
+        return overworld.getDataStorage().computeIfAbsent(GameState::load, () -> {
+            NbConfig.startAt("");
+            return new GameState();
+        }, "nightblock");
     }
 
     public static GameState get(MinecraftServer server) {
@@ -256,6 +261,8 @@ public class GameState extends SavedData {
         for (long k : t.getLongArray("lamps")) g.lamps.add(BlockPos.of(k));
         for (Tag x : t.getList("met", Tag.TAG_STRING)) g.met.add(x.getAsString());
         g.won = t.getBoolean("won");
+        g.startZone = t.getString("startZone");
+        NbConfig.startAt(g.startZone);
         readBarricades(t, "barricades", g.oldBarricades);
         readBarricades(t, "barricadeFrames", g.barricades);
         CompoundTag st = t.getCompound("sites");
@@ -424,6 +431,7 @@ public class GameState extends SavedData {
         for (String m : met) metList.add(StringTag.valueOf(m));
         t.put("met", metList);
         t.putBoolean("won", won);
+        t.putString("startZone", startZone == null ? "" : startZone);
         ListTag isl = new ListTag();
         for (Island x : islands) {
             CompoundTag it = new CompoundTag();

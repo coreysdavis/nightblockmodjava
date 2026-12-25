@@ -269,7 +269,7 @@ final class IslandDecor {
      * (the grass shows through where it is worn away), and the Old Road's props stand about, a lamp among them.
      */
     private static void roadside(ServerLevel level, BlockPos c, IslandShape sh, List<BlockPos> spots, Random rng) {
-        NbConfig.ZoneDef home = NbConfig.zones.isEmpty() ? null : NbConfig.zones.get(0);
+        NbConfig.ZoneDef home = NbConfig.firstInFile();
         Block[] paving = Structures.blocks(home == null ? null : home.paving, new Block[]{Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.COBBLESTONE});
         boolean alongX = rng.nextBoolean();
         int side = (rng.nextBoolean() ? 1 : -1) * 2;               // in front of or behind the stall, never through it

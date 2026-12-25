@@ -269,6 +269,11 @@ final class Grid {
             break;
         }
         ZoneDef start = NbConfig.zone("");
+        // 0.132.0: the home zone's own islands (zones.json "rooms") come too, once the run's own are all here.
+        if (start != null && !came && plan.order.stream().allMatch(d -> Islands.has(gs, d.name))) {
+            IslandDef own = nextRoom(gs, start);
+            if (own != null) came |= room(level, gs, "", own, -1, false);
+        }
         if (start != null) came |= structureDue(level, gs, "", start, gs.round);
         if (start != null && !came) came |= destinationDue(level, gs, "", start, gs.round);
         // Endless islands: once the plan's islands are all here, one more every so many nights.
@@ -303,6 +308,7 @@ final class Grid {
     private static boolean homeFinished(GameState gs, IslandPlan plan, ZoneDef start) {
         for (IslandDef d : plan.order) if (!Islands.has(gs, d.name)) return false;
         for (IslandDef d : NbConfig.islands) if (d != null && d.name != null && !IslandPlan.pooled(d) && !Islands.has(gs, d.name)) return false;
+        if (start != null && nextRoom(gs, start) != null) return false;
         if (start == null || start.structure == null || start.structure.name == null || start.structure.name.isEmpty()) return true;
         GameState.Structure st = Structures.byName(gs, start.structure.name);
         return st != null && st.state == 2;

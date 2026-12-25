@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.131.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.132.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.131.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.132.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.131.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.132.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.131.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.132.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1476,6 +1476,16 @@ it (`bomberBlockRadius`): walls, towers, bridges. It never touches the islands, 
 And a Bomber stuck clawing at a wall you built lights its fuse right there (`bomberWallFuse`). So a thick wall only
 buys time until a Bomber turns up; a barricade, which only ever loses planks, is the defence that lasts. Blocks placed
 before 0.64.0 are not remembered, so they are safe. `bomberBlockRadius` 0 turns it all off.
+
+**A run can start in any zone (0.132.0).** Settings `startZone` picks where each new run begins: `"random"` (the
+default: any zone), a zone's name (`"the Cemetery"`), or `""` for the Old Road as before. The home block, the first
+islands and the first structure are then that zone's - in the Cemetery the Hollow Chapel is the first vault, and the
+Cemetery's monsters come at home - and the Old Road lies behind a gate like the other zones. Its gate is a toll gate of
+its own: timber posts on fieldstone, a spiked beam with the toll board hanging under it, plank leaves, lanterns burning a
+sick yellow. Behind it come three islands of its own (the Last Inn with a stall, the Crossroads with its guards, the
+Roadmenders' Quarry with ore); when the Old Road is home they come there instead, after the run's own islands, and
+likewise every zone's own islands come when it is home. A run already going keeps the zone it started in. On the map the
+two lines of hints move up over the zone list when the screen is too narrow for both.
 
 **The bosses are the guardians (0.130.0).** The run is won by beating the guardian of every zone's main structure -
 the Tollkeeper, the Sexton, the Old Gardener and the Furnace Master, the ones that hold the keys - not the Juggernaut

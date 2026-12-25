@@ -1085,7 +1085,7 @@ public final class MapScreen extends Screen {
             g.fill(cx - w / 2 - 6, 5, cx + w / 2 + 6, 20, argb(0.85F, mix(0x3A0806, 0x8A140C, pulse)));
             g.drawCenteredString(font, s, cx, 9, 0xFFFFE8E0);
         }
-        int x = 6, y = height - 8 - d.zones().size() * 11, zw = 0;
+        int x = 6, y = height - 8 - d.zones().size() * 11, zw = 0, zonesTop = y - 5;
         for (WorldMap.Zone z : d.zones()) zw = Math.max(zw, font.width(z.name()));
         g.fill(0, y - 5, zw + 24, height, 0xD0101118);
         for (WorldMap.Zone z : d.zones()) {
@@ -1098,9 +1098,11 @@ public final class MapScreen extends Screen {
         Component how2 = Component.literal("Right-click: ping everyone   Shift + right-click: your own mark").withStyle(ChatFormatting.GRAY);
         if (chosen == null) {
             int hw = Math.max(font.width(how), font.width(how2));
-            g.fill(width - 74 - hw, height - 39, width - 64, height, 0xD0101118);
-            g.drawString(font, how2, width - 68 - font.width(how2), height - 30, 0xFF8A8890);
-            g.drawString(font, how, width - 68 - font.width(how), height - 19, 0xFF8A8890);
+            // On a narrow screen the hints would run into the zone list: then they sit over it instead.
+            int bottom = width - 74 - hw < zw + 24 ? zonesTop : height;
+            g.fill(width - 74 - hw, bottom - 39, width - 64, bottom, 0xD0101118);
+            g.drawString(font, how2, width - 68 - font.width(how2), bottom - 30, 0xFF8A8890);
+            g.drawString(font, how, width - 68 - font.width(how), bottom - 19, 0xFF8A8890);
         }
         if (highest > lowest) {
             String s = storey == 0 ? "Home's height" : storey > 0 ? storey + " up" : -storey + " down";

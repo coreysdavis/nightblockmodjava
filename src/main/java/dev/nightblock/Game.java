@@ -256,6 +256,9 @@ public final class Game {
         gs.lamps.clear();
         gs.met.clear();
         gs.won = false;
+        // 0.132.0: where this run starts; the zone that is home in zones.json may lie behind a gate this time.
+        gs.startZone = gs.grid ? NbConfig.pickStart(RNG) : "";
+        NbConfig.startAt(gs.startZone);
         Progress.clear();
         ready.clear();
         reviveProgress.clear();
@@ -1231,6 +1234,13 @@ public final class Game {
         return chooseEntry(night, boss, specialsAlive, zone, null);
     }
 
+    /** "" (the home zone on the map) as the home zone's name, so a zone's own monsters come at home when the run starts there. */
+    private static String home(String zone) {
+        if (zone != null && !zone.isEmpty()) return zone;
+        NbConfig.ZoneDef h = NbConfig.zone("");
+        return h == null || h == NbConfig.firstInFile() ? "" : h.name;
+    }
+
     private static MobEntry chooseEntry(int night, boolean boss, int specialsAlive, String zone, List<String> only) {
         int maxSpecials = 1 + night / 4;
         if (red) maxSpecials *= 2;
@@ -1245,7 +1255,7 @@ public final class Game {
             if (e.special && specialsAlive >= maxSpecials) continue;
             if (only != null && (e.special || !only.contains(e.entity) || (e.zone != null && !e.zone.isEmpty()))) continue;
             boolean zoned = e.zone != null && !e.zone.isEmpty();
-            if (zoned && !e.zone.equalsIgnoreCase(zone)) continue;
+            if (zoned && !e.zone.equalsIgnoreCase(home(zone))) continue;
             ResourceLocation rl = ResourceLocation.tryParse(e.entity == null ? "" : e.entity);
             if (rl == null || !ForgeRegistries.ENTITY_TYPES.containsKey(rl)) continue;
             if (zoned) (e.special && !boss ? zoneSpecials : zoneCommons).add(e);

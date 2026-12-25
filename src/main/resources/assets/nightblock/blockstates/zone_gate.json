@@ -1127,6 +1127,288 @@
 "model": "nightblock:block/gate/foundry_4_4",
 "y": 270
 }
+},
+{
+"when": {
+"style": "road",
+"facing": "south",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/road_0_1"
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "west",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/road_0_1",
+"y": 90
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "north",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/road_0_1",
+"y": 180
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "east",
+"col": "0",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/road_0_1",
+"y": 270
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "south",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/road_2_1"
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "west",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/road_2_1",
+"y": 90
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "north",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/road_2_1",
+"y": 180
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "east",
+"col": "2",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/road_2_1",
+"y": 270
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "south",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/road_4_1"
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "west",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/road_4_1",
+"y": 90
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "north",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/road_4_1",
+"y": 180
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "east",
+"col": "4",
+"row": "1"
+},
+"apply": {
+"model": "nightblock:block/gate/road_4_1",
+"y": 270
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "south",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/road_0_4"
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "west",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/road_0_4",
+"y": 90
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "north",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/road_0_4",
+"y": 180
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "east",
+"col": "0",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/road_0_4",
+"y": 270
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "south",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/road_2_4"
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "west",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/road_2_4",
+"y": 90
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "north",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/road_2_4",
+"y": 180
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "east",
+"col": "2",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/road_2_4",
+"y": 270
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "south",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/road_4_4"
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "west",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/road_4_4",
+"y": 90
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "north",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/road_4_4",
+"y": 180
+}
+},
+{
+"when": {
+"style": "road",
+"facing": "east",
+"col": "4",
+"row": "4"
+},
+"apply": {
+"model": "nightblock:block/gate/road_4_4",
+"y": 270
+}
 }
 ]
 }
