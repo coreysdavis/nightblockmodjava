@@ -91,15 +91,7 @@ final class Wonders {
             Machines.refuse(p, "The Dream Engine costs " + s.wonderCost + " emeralds. You have " + Game.emeralds(p) + ".");
             return;
         }
-        CompoundTag tag = held.getOrCreateTag();
-        tag.putString("GunId", w.gun);
-        tag.remove("GunDisplayId");
-        tag.putString("GunFireMode", w.fireMode == null || w.fireMode.isEmpty() ? "SEMI" : w.fireMode.toUpperCase(java.util.Locale.ROOT));
-        tag.putInt("GunCurrentAmmoCount", Math.max(0, w.mag));
-        tag.putBoolean("HasBulletInBarrel", w.mag > 0);
-        tag.putString(TAG, w.id);
-        Weapons.refill(held);
-        Weapons.name(held);
+        become(held, w);
         int back = Gunsmith.dropUnfit(p, held);
         Notices.to(p, Notices.card(held.copy(), ChatFormatting.LIGHT_PURPLE, w.name + "!", net.minecraft.network.chat.Component.literal(w.desc),
                 net.minecraft.network.chat.Component.literal("The Dream Engine hums... your " + def.name + " is now the " + w.name + "! " + w.desc
@@ -114,6 +106,33 @@ final class Wonders {
                 }
             }
         }
+    }
+
+    /** Makes a gun the given wonder weapon, as the Dream Engine does. */
+    private static void become(ItemStack held, WonderDef w) {
+        CompoundTag tag = held.getOrCreateTag();
+        tag.putString("GunId", w.gun);
+        tag.remove("GunDisplayId");
+        tag.putString("GunFireMode", w.fireMode == null || w.fireMode.isEmpty() ? "SEMI" : w.fireMode.toUpperCase(java.util.Locale.ROOT));
+        tag.putInt("GunCurrentAmmoCount", Math.max(0, w.mag));
+        tag.putBoolean("HasBulletInBarrel", w.mag > 0);
+        tag.putString(TAG, w.id);
+        Weapons.refill(held);
+        Weapons.name(held);
+    }
+
+    /** /nb wonders (testing): a ready wonder weapon, made from the first gun that becomes it. Empty if none can. */
+    static ItemStack make(WonderDef w) {
+        for (int pass = 0; pass < 2; pass++) for (WeaponDef def : NbConfig.weapons) {
+            // first a gun that becomes it; else (a board-wide wonder every gun of the board has outgrown) any gun of its boards
+            if (def == null || (pass == 0 ? forGun(def) != w : def.board == null || w.boards == null
+                    || w.boards.stream().noneMatch(def.board::equalsIgnoreCase))) continue;
+            ItemStack st = Weapons.create(def);
+            if (st.isEmpty() || !isTaczGun(st)) continue;
+            become(st, w);
+            return st;
+        }
+        return ItemStack.EMPTY;
     }
 
     /** What the Dream Engine would do to the gun in hand (the action-bar hint). */

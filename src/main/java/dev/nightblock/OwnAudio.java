@@ -101,6 +101,20 @@ public final class OwnAudio {
     }
 
     /** True when the player has their own music for the title screen (the game plays it, as its own menu music). */
+    /** The player's own file a sound of the own pack plays (nbown/<event>/<n>), as a path in the sound folders; null if it is not one. */
+    static synchronized String fileOf(ResourceLocation sound) {
+        String path = sound.getPath();
+        int cut = path.lastIndexOf('/');
+        if (!path.startsWith("nbown/") || cut <= 6) return null;
+        try {
+            List<Path> files = found.get(new ResourceLocation(sound.getNamespace(), path.substring(6, cut)));
+            int i = Integer.parseInt(path.substring(cut + 1));
+            return files == null || i < 0 || i >= files.size() ? null : root().relativize(files.get(i)).toString().replace('\\', '/');
+        } catch (RuntimeException ex) {
+            return null;
+        }
+    }
+
     static boolean hasMenu() {
         return found.containsKey(MUSIC.get("menu"));
     }

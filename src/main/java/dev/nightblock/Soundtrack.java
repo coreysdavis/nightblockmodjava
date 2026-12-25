@@ -67,6 +67,9 @@ final class Soundtrack {
     private static String zone = "", zoneSeen = "";
     private static int zoneTicks;
     private static int henTicks;
+    /** /nbsong auto: say each new piece in the chat as it starts (for testing the music). */
+    private static boolean announce;
+    private static String pieceKey = "";
 
     static void init() {
         try (InputStream in = Soundtrack.class.getResourceAsStream("/assets/nightblock/music_cast.json")) {
@@ -244,6 +247,7 @@ final class Soundtrack {
                 return;
             }
             last = p;
+            pieceKey = p.key;
             // Another sound in its place (settings.json) has a length of its own: it plays to its end.
             int due = own(p.key) ? -1 : Math.max(40, p.ticks - OVERLAP);
             if (gap) due = due < 0 ? 1600 : Math.min(due, 1200 + RNG.nextInt(800));
@@ -255,6 +259,49 @@ final class Soundtrack {
         mc.getSoundManager().play(track);
         Sound snd = track.getSound();
         lastOwn = own && snd != null && OwnAudio.count(want.substring(4)) > 1 ? snd.getLocation() : null;
+        if (own) pieceKey = want.substring(4);
+        if (announce) say(mc, "Now playing: " + nowPlaying());
+    }
+
+    /** The piece playing, in words: the pool it is from, its name and its file, how far in it is. */
+    static String nowPlaying() {
+        if (henTicks > 0) return "a Disco Hen's song (the music waits until she is done)";
+        if (playing == null) return "none of Nightblock's music (Minecraft's own music may play)";
+        String pool = playing.startsWith("own ") ? "your own files, " + playing.substring(4) : playing;
+        Minecraft mc = Minecraft.getInstance();
+        if (track == null && (mc.options.getSoundSourceVolume(SoundSource.MUSIC) <= 0 || mc.options.getSoundSourceVolume(SoundSource.MASTER) <= 0))
+            return "nothing: Minecraft's Music or Master volume is at 0 (pool: " + pool + ")";
+        if (track == null && NbConfig.settings.musicVolume <= 0) return "nothing: musicVolume in settings.json is 0";
+        if (track == null) return "nothing just now, between pieces (pool: " + pool + ", next in " + Math.max(0, rest / 20) + "s)";
+        Sound snd = track.getSound();
+        String own = snd == null ? null : OwnAudio.fileOf(snd.getLocation());
+        String file = snd == null ? "?" : own != null ? own : snd.getLocation().toString();
+        String when = track.due < 0 ? secs(track.age) : secs(track.age) + " of " + secs(track.due + OVERLAP);
+        return pieceKey + " (pool: " + pool + ", file: " + file + ", " + when + ")";
+    }
+
+    private static String secs(int ticks) {
+        int s = Math.max(0, ticks) / 20;
+        return s / 60 + ":" + String.format(java.util.Locale.ROOT, "%02d", s % 60);
+    }
+
+    private static void say(Minecraft mc, String text) {
+        if (mc.player != null) mc.player.displayClientMessage(net.minecraft.network.chat.Component.literal(text).withStyle(net.minecraft.ChatFormatting.GRAY), false);
+    }
+
+    /** /nbsong: which piece is playing, in the chat. /nbsong auto: say each new one as it starts (again: stop). Client-side only. */
+    @SubscribeEvent
+    public static void onCommands(net.minecraftforge.client.event.RegisterClientCommandsEvent e) {
+        e.getDispatcher().register(net.minecraft.commands.Commands.literal("nbsong")
+                .executes(c -> {
+                    say(Minecraft.getInstance(), "Now playing: " + nowPlaying());
+                    return 1;
+                })
+                .then(net.minecraft.commands.Commands.literal("auto").executes(c -> {
+                    announce = !announce;
+                    say(Minecraft.getInstance(), announce ? "Each new song will be said in the chat. /nbsong auto again to stop." : "Songs will no longer be said in the chat.");
+                    return 1;
+                })));
     }
 
     /** While our music has the floor, the game's own does not start. Records in a jukebox are not music to the game. */

@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.nightblock.NbConfig.WeaponDef;
+import dev.nightblock.NbConfig.WonderDef;
 import dev.nightblock.Profiles.Profile;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -111,6 +112,16 @@ final class Commands {
                                 .executes(c -> giveWeapon(c, c.getSource().getPlayerOrException()))
                                 .then(argument("player", EntityArgument.player())
                                         .executes(c -> giveWeapon(c, EntityArgument.getPlayer(c, "player"))))))
+                .then(literal("wonders").requires(s -> s.hasPermission(2))
+                        .executes(c -> giveWonders(c, c.getSource().getPlayerOrException(), null))
+                        .then(argument("player", EntityArgument.player())
+                                .executes(c -> giveWonders(c, EntityArgument.getPlayer(c, "player"), null))
+                                .then(argument("wonder", StringArgumentType.word())
+                                        .suggests((c, b) -> {
+                                            if (NbConfig.settings.wonders != null) for (WonderDef w : NbConfig.settings.wonders) if (w != null) b.suggest(w.id);
+                                            return b.buildFuture();
+                                        })
+                                        .executes(c -> giveWonders(c, EntityArgument.getPlayer(c, "player"), StringArgumentType.getString(c, "wonder"))))))
                 .then(literal("powerup").requires(s -> s.hasPermission(2))
                         .then(argument("type", StringArgumentType.word())
                                 .suggests((c, b) -> {
@@ -344,6 +355,29 @@ final class Commands {
 
     private static final String[] COIL = {"Far off, the haze thins. Look to the horizon.", "Something is passing underneath. Look down, over the edge.",
             "Far off, something is rising to look."};
+
+    /** /nb wonders [player] [wonder]: every wonder weapon (or one), for testing. What the pockets cannot hold lands at their feet. */
+    private static int giveWonders(CommandContext<CommandSourceStack> c, ServerPlayer target, String only) {
+        java.util.List<WonderDef> all = NbConfig.settings.wonders;
+        if (all == null || all.isEmpty()) return say(c, "There are no wonder weapons in the settings.");
+        int gave = 0;
+        java.util.List<String> missed = new java.util.ArrayList<>();
+        for (WonderDef w : all) {
+            if (w == null || only != null && !only.equalsIgnoreCase(w.id)) continue;
+            ItemStack st = Wonders.make(w);
+            if (st.isEmpty()) {
+                missed.add(w.name);
+                continue;
+            }
+            net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(target, st);
+            gave++;
+        }
+        if (only != null && gave == 0 && missed.isEmpty()) return say(c, "No wonder weapon is called " + only + ".");
+        String who = target.getGameProfile().getName();
+        return say(c, "Gave " + gave + " wonder weapon" + (gave == 1 ? "" : "s") + " to " + who
+                + (gave > 1 ? " (any that did not fit are on the ground at their feet)" : "")
+                + (missed.isEmpty() ? "." : ". Could not make (no gun for it, or TaCZ is missing): " + String.join(", ", missed)));
+    }
 
     private static int giveWeapon(CommandContext<CommandSourceStack> c, ServerPlayer target) throws CommandSyntaxException {
         WeaponDef def = Weapons.byId(StringArgumentType.getString(c, "weapon"));
