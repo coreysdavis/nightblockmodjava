@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -372,10 +373,17 @@ public final class ModMobs {
      */
     public static class Sentry extends AbstractGolem {
         private static final EntityDataAccessor<Byte> AMMO_PCT = SynchedEntityData.defineId(Sentry.class, EntityDataSerializers.BYTE);
+        /** 0.139.0: which kind it is (an index into settings.sentryKinds): 0 Rattler, 1 Thumper, 2 Lobber. */
+        private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(Sentry.class, EntityDataSerializers.BYTE);
+        static final int RATTLER = 0, THUMPER = 1, LOBBER = 2;
         /** Sent to watching clients on every shot, for the recoil. */
         static final byte SHOT_EVENT = 101;
         static final String DRAWN_BY = "NbSentryDrawnBy";
         static final String DRAWN_UNTIL = "NbSentryDrawnUntil";
+        /** True while a Sentry's shot is landing (so a hit can be told from the owner's own). */
+        static boolean firing;
+        /** While a shot lands: how much of an armoured monster's armour it ignores (Specials.onHurt reads it). */
+        static double pierce;
         static final String[] UPGRADES = {"range", "rate", "frost", "drum", "heavy"};
         static final String[] UPGRADE_NAMES = {"Long Barrel", "Quick Feed", "Frost Rounds", "Bigger Drum", "Heavy Rounds"};
 
@@ -394,8 +402,13 @@ public final class ModMobs {
         private final int[] levels = new int[UPGRADES.length];
         private boolean warnedEmpty;
         private int dryClick;
-        /** Client only: when the last shot was fired (tickCount), for the recoil. */
+        /** Client only: when the last shot was fired (tickCount), for the recoil, and how many it has fired (the Rattler's barrels turn). */
         private float shotAt = -100.0F;
+        private int shotsSeen;
+        /** Lobber shells in the air: where from, where to, when fired, how long the flight, how hard they hit. */
+        private final List<Shell> shells = new ArrayList<>();
+        private record Shell(Vec3 from, Vec3 to, long firedAt, int flight, float damage) {}
+        private int lookRound;
 
         public Sentry(EntityType<? extends AbstractGolem> type, Level level) {
             super(type, level);
@@ -412,6 +425,40 @@ public final class ModMobs {
         protected void defineSynchedData() {
             super.defineSynchedData();
             entityData.define(AMMO_PCT, (byte) 100);
+            entityData.define(KIND, (byte) 0);
+        }
+
+        public int kind() {
+            return entityData.get(KIND);
+        }
+
+        void setKind(int k) {
+            entityData.set(KIND, (byte) Math.max(0, Math.min(Math.max(0, NbConfig.settings.sentryKinds.size() - 1), k)));
+            if (ammo >= 0) label();
+        }
+
+        /** Its kind's numbers (a plain Sentry when the list is short or empty). */
+        NbConfig.SentryKind def() {
+            List<NbConfig.SentryKind> l = NbConfig.settings.sentryKinds;
+            int k = kind();
+            NbConfig.SentryKind d = l != null && k < l.size() ? l.get(k) : null;
+            return d != null ? d : PLAIN;
+        }
+
+        private static final NbConfig.SentryKind PLAIN = new NbConfig.SentryKind();
+
+        String kindName() {
+            String n = def().name;
+            return n == null || n.isEmpty() ? "Sentry" : n;
+        }
+
+        int interval() {
+            NbConfig.Settings s = NbConfig.settings;
+            return Math.max(2, (int) Math.round(Math.max(1, s.sentryIntervalTicks - levels[1] * s.sentryIntervalPerLevel) * Math.max(0.05, def().intervalMult)));
+        }
+
+        float shotDamage(int nights) {
+            return (float) ((damage(nights) + levels[4] * NbConfig.settings.sentryDamagePerLevel) * Math.max(0.0, def().damageMult));
         }
 
         @Nullable
@@ -444,7 +491,41 @@ public final class ModMobs {
         }
 
         double range() {
-            return NbConfig.settings.sentryRange + levels[0] * NbConfig.settings.sentryRangePerLevel;
+            return (NbConfig.settings.sentryRange + levels[0] * NbConfig.settings.sentryRangePerLevel) * Math.max(0.1, def().rangeMult);
+        }
+
+        /** A monster it may shoot now: alive, on the night's roster, inside its range (and outside its dead zone), and in sight unless it lobs. */
+        boolean canShoot(@Nullable LivingEntity t) {
+            if (t == null || !t.isAlive() || !t.getPersistentData().getBoolean(Game.WAVE)) return false;
+            NbConfig.SentryKind d = def();
+            double r = range(), dd = distanceToSqr(t);
+            if (dd > r * r || dd < d.minRange * d.minRange) return false;
+            return d.indirect || hasLineOfSight(t);
+        }
+
+        /** The nearest monster it may shoot (the Lobber: the one with the most others round it, so a shell lands in the thick of them). */
+        @Nullable
+        private Mob pickTarget() {
+            double r = range();
+            List<Mob> l = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(r), this::canShoot);
+            if (l.isEmpty()) return null;
+            NbConfig.SentryKind d = def();
+            if (d.splashRadius > 0) {
+                double sr = d.splashRadius * d.splashRadius;
+                Mob best = null;
+                int most = -1;
+                for (Mob m : l) {
+                    int n = 0;
+                    for (Mob o : l) if (o.distanceToSqr(m) <= sr) n++;
+                    if (n > most) {
+                        most = n;
+                        best = m;
+                    }
+                }
+                return best;
+            }
+            l.sort(java.util.Comparator.comparingDouble(this::distanceToSqr));
+            return l.get(0);
         }
 
         /** Client: how full the drum is, 0..1, for the gauges. */
@@ -459,10 +540,18 @@ public final class ModMobs {
             return t < 1.0F ? t : 1.0F - (t - 1.0F) / 5.0F;
         }
 
+        /** Client: how far round the Rattler's barrels have turned (radians). Each shot turns them a step, smoothly. */
+        public float spin(float ageInTicks) {
+            float t = Math.min(1.0F, Math.max(0.0F, (ageInTicks - shotAt) / 2.0F));
+            return (shotsSeen - 1 + t) * ((float) Math.PI / 4.0F);
+        }
+
         @Override
         public void handleEntityEvent(byte id) {
-            if (id == SHOT_EVENT) shotAt = tickCount;
-            else super.handleEntityEvent(id);
+            if (id == SHOT_EVENT) {
+                shotAt = tickCount;
+                shotsSeen++;
+            } else super.handleEntityEvent(id);
         }
 
         /** The name shows who it belongs to, its ammo and its health. */
@@ -471,7 +560,7 @@ public final class ModMobs {
             String who = getPersistentData().getString("NbOwnerName");
             int a = ammo();
             ChatFormatting ammoColour = a == 0 ? ChatFormatting.RED : a * 4 < maxAmmo() ? ChatFormatting.GOLD : ChatFormatting.GRAY;
-            setCustomName(Component.literal((who.isEmpty() ? "" : who + "'s ") + "Sentry").withStyle(ChatFormatting.AQUA)
+            setCustomName(Component.literal((who.isEmpty() ? "" : who + "'s ") + kindName()).withStyle(ChatFormatting.AQUA)
                     .append(Component.literal("  " + (a == 0 ? "NO AMMO" : a + " ammo")).withStyle(ammoColour))
                     .append(Component.literal("  " + (int) Math.ceil(getHealth()) + "/" + (int) getMaxHealth() + " hp").withStyle(ChatFormatting.GRAY)));
         }
@@ -485,8 +574,7 @@ public final class ModMobs {
 
         @Override
         protected void registerGoals() {
-            this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false,
-                    m -> m.isAlive() && m.getPersistentData().getBoolean(Game.WAVE)));
+            // 0.139.0: it picks its own targets (customServerAiStep), by its kind's rules.
         }
 
         void clog(int ticks) {
@@ -499,44 +587,150 @@ public final class ModMobs {
             if (cooldown > 0) cooldown--;
             if (clogged > 0 && clogged-- % 4 == 0 && level() instanceof ServerLevel sl)
                 sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(Goo.VIOLET, 1.0F), getX(), getY() + 1.2, getZ(), 2, 0.2, 0.2, 0.2, 0.0);
+            if (!(level() instanceof ServerLevel level)) return;
+            if (!shells.isEmpty()) landShells(level);
             LivingEntity t = getTarget();
-            if (t == null || !t.isAlive()) return;
-            double range = range();
-            if (distanceToSqr(t) > range * range || !hasLineOfSight(t)) return;
+            NbConfig.SentryKind d = def();
+            // Look round for something to shoot: the Rattler every tick, the others now and then.
+            if (!canShoot(t) && (d.quickTarget || ++lookRound % 5 == 0)) {
+                t = pickTarget();
+                setTarget(t);
+            }
+            if (!canShoot(t)) return;
             getLookControl().setLookAt(t, 60.0F, 60.0F);
-            if (cooldown > 0 || !(level() instanceof ServerLevel level)) return;
+            if (cooldown > 0) return;
             if (ammo() <= 0) {
                 outOfAmmo(level);
                 return;
             }
             NbConfig.Settings s = NbConfig.settings;
-            cooldown = Math.max(2, s.sentryIntervalTicks - levels[1] * s.sentryIntervalPerLevel);
+            cooldown = interval();
             if (clogged > 0) cooldown = (int) Math.round(cooldown * Math.max(1, s.gooSentrySlow));
             setAmmo(ammo() - 1);
-            ServerPlayer shooter = owner == null ? null : level.getServer().getPlayerList().getPlayer(owner);
-            DamageSource src = shooter != null ? level.damageSources().playerAttack(shooter) : level.damageSources().mobAttack(this);
-            Vec3 motion = t.getDeltaMovement();   // shots do not shove the target around
-            t.invulnerableTime = 0;
             int nights = GameState.get(level.getServer()).round;
-            t.hurt(src, (float) (damage(nights) + levels[4] * s.sentryDamagePerLevel));
-            t.setDeltaMovement(motion);
+            float dmg = shotDamage(nights);
+            level.broadcastEntityEvent(this, SHOT_EVENT);
+            Vec3 from = position().add(0, 1.3, 0);
+            if (d.splashRadius > 0) {
+                // A shell: aimed where the monster will be when it comes down.
+                Vec3 at = t.position();
+                double dist = Math.sqrt(distanceToSqr(at));
+                int flight = (int) Math.max(12, Math.min(40, 10 + dist * 0.9));
+                Vec3 lead = t.getDeltaMovement().multiply(1, 0, 1).scale(flight * 0.6);
+                shells.add(new Shell(from.add(0, 0.4, 0), at.add(lead), level.getGameTime(), flight, dmg));
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, from.x, from.y + 0.6, from.z, 4, 0.1, 0.1, 0.1, 0.02);
+                level.playSound(null, getX(), getY(), getZ(), Voices.voice(this, SoundEvents.FIREWORK_ROCKET_LAUNCH), SoundSource.NEUTRAL, 1.0F, 0.55F);
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_STEP, SoundSource.NEUTRAL, 0.6F, 0.7F);
+                if (tickCount % Math.max(1, s.sentryDrawTicks) < cooldown + 1) draw(level);
+                return;
+            }
+            hit(level, t, dmg, d);
             if (levels[2] > 0 && t.isAlive()) {
                 t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, levels[2] * s.sentryFrostTicksPerLevel, levels[2] - 1, false, true));
             }
-            level.broadcastEntityEvent(this, SHOT_EVENT);
-            Vec3 from = position().add(0, 1.3, 0);
             Vec3 to = t.position().add(0, t.getBbHeight() * 0.6, 0);
             Vec3 step = to.subtract(from);
-            int n = Math.max(2, (int) (step.length() * 1.5));
+            boolean heavy = d.knockback > 0 || d.armorPierce > 0;
+            int n = Math.max(2, (int) (step.length() * (heavy ? 2.5 : 1.0)));
             for (int i = 1; i <= n; i++) {
                 Vec3 p = from.add(step.scale(i / (double) n));
-                level.sendParticles(levels[2] > 0 ? ParticleTypes.SNOWFLAKE : ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+                level.sendParticles(levels[2] > 0 ? ParticleTypes.SNOWFLAKE : heavy ? ParticleTypes.SMOKE : ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0, 0, 0, 0);
             }
-            Vec3 muzzle = from.add(step.normalize().scale(0.7));
-            level.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 2, 0.05, 0.05, 0.05, 0.01);
-            level.playSound(null, getX(), getY(), getZ(), Voices.voice(this, SoundEvents.FIREWORK_ROCKET_BLAST), SoundSource.NEUTRAL, 0.6F, 1.5F);
-            level.playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_GOLEM_STEP, SoundSource.NEUTRAL, 0.35F, 1.8F);
+            Vec3 muzzle = from.add(step.normalize().scale(heavy ? 1.1 : 0.9));
+            if (heavy) {
+                level.sendParticles(ParticleTypes.POOF, muzzle.x, muzzle.y, muzzle.z, 5, 0.1, 0.1, 0.1, 0.03);
+                level.sendParticles(ParticleTypes.CRIT, to.x, to.y, to.z, 10, 0.2, 0.2, 0.2, 0.3);
+                level.playSound(null, getX(), getY(), getZ(), Voices.voice(this, SoundEvents.GENERIC_EXPLODE), SoundSource.NEUTRAL, 0.45F, 1.7F);
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, SoundSource.NEUTRAL, 0.5F, 0.6F);
+            } else {
+                level.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 1, 0.03, 0.03, 0.03, 0.01);
+                level.playSound(null, getX(), getY(), getZ(), Voices.voice(this, SoundEvents.FIREWORK_ROCKET_BLAST), SoundSource.NEUTRAL, 0.35F,
+                        1.7F + random.nextFloat() * 0.3F);
+            }
             if (tickCount % Math.max(1, s.sentryDrawTicks) < cooldown + 1) draw(level);
+        }
+
+        /** One shot landing on one monster: counted as the owner's, through armour as far as its kind goes, shoving if it shoves. */
+        private void hit(ServerLevel level, LivingEntity t, float dmg, NbConfig.SentryKind d) {
+            ServerPlayer shooter = owner == null ? null : level.getServer().getPlayerList().getPlayer(owner);
+            DamageSource src = shooter != null ? level.damageSources().playerAttack(shooter) : level.damageSources().mobAttack(this);
+            Vec3 motion = t.getDeltaMovement();   // light shots do not shove the target around
+            t.invulnerableTime = 0;
+            firing = true;
+            pierce = d.armorPierce;
+            try {
+                t.hurt(src, dmg);
+            } finally {
+                firing = false;
+                pierce = 0;
+            }
+            t.setDeltaMovement(motion);
+            if (d.knockback > 0 && t.isAlive()) {
+                double dx = getX() - t.getX(), dz = getZ() - t.getZ();
+                if (dx * dx + dz * dz < 1.0E-4) dx = 0.01;
+                t.knockback(d.knockback, dx, dz);
+            }
+        }
+
+        /** Moves the Lobber's shells along their arcs and sets off the ones coming down. */
+        private void landShells(ServerLevel level) {
+            long now = level.getGameTime();
+            NbConfig.SentryKind d = def();
+            for (java.util.Iterator<Shell> it = shells.iterator(); it.hasNext(); ) {
+                Shell sh = it.next();
+                double f = (now - sh.firedAt()) / (double) sh.flight();
+                if (f < 1.0) {
+                    Vec3 p = sh.from().lerp(sh.to(), f).add(0, Math.sin(f * Math.PI) * (3.0 + sh.from().distanceTo(sh.to()) * 0.35), 0);
+                    level.sendParticles(ParticleTypes.SMOKE, p.x, p.y, p.z, 2, 0.05, 0.05, 0.05, 0.0);
+                    level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+                    continue;
+                }
+                it.remove();
+                Vec3 at = sh.to();
+                double r = Math.max(0.5, d.splashRadius);
+                level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.5, at.z, 2, 0.4, 0.2, 0.4, 0.0);
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.5, at.z, 14, r * 0.4, 0.3, r * 0.4, 0.03);
+                level.playSound(null, at.x, at.y, at.z, Voices.voice(this, SoundEvents.GENERIC_EXPLODE), SoundSource.NEUTRAL, 0.9F, 1.1F);
+                for (Mob m : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(at, at).inflate(r, r * 0.8, r),
+                        m -> m.isAlive() && m.getPersistentData().getBoolean(Game.WAVE))) {
+                    double dist = m.position().distanceTo(at);
+                    if (dist > r) continue;
+                    hit(level, m, (float) (sh.damage() * (1.0 - 0.5 * dist / r)), d);
+                }
+                if (d.breaksBlocks) crater(level, BlockPos.containing(at.x, at.y - 0.2, at.z));
+            }
+        }
+
+        /** Blows up the soft blocks round where a shell lands, never near a player, a Sentry, a protected area or Nightblock's own. */
+        private void crater(ServerLevel level, BlockPos centre) {
+            NbConfig.Settings s = NbConfig.settings;
+            double r = s.lobberBlockRadius;
+            if (r <= 0) return;
+            double safe = Math.max(0, s.lobberSafeRadius);
+            List<Vec3> keepAway = new ArrayList<>();
+            net.minecraft.world.phys.AABB near = new net.minecraft.world.phys.AABB(centre).inflate(r + safe + 1);
+            for (Player p : level.getEntitiesOfClass(Player.class, near)) keepAway.add(p.position());
+            for (Sentry st : level.getEntitiesOfClass(Sentry.class, near)) keepAway.add(st.position());
+            int c = (int) Math.ceil(r);
+            for (BlockPos q : BlockPos.betweenClosed(centre.offset(-c, -c, -c), centre.offset(c, c, c))) {
+                if (q.distSqr(centre) > r * r) continue;
+                net.minecraft.world.level.block.state.BlockState st = level.getBlockState(q);
+                if (st.isAir() || !st.getFluidState().isEmpty() || st.hasBlockEntity() || st.requiresCorrectToolForDrops()) continue;
+                float hard = st.getDestroySpeed(level, q);
+                if (hard < 0 || hard > 2.0F) continue;
+                ResourceLocation id = ForgeRegistries.BLOCKS.getKey(st.getBlock());
+                if (id == null || Nightblock.MODID.equals(id.getNamespace())) continue;
+                Vec3 mid = Vec3.atCenterOf(q);
+                boolean tooNear = false;
+                for (Vec3 k : keepAway) {
+                    if (k.distanceToSqr(mid) < safe * safe) {
+                        tooNear = true;
+                        break;
+                    }
+                }
+                if (tooNear || Areas.isProtected(level, q)) continue;
+                level.destroyBlock(q.immutable(), s.lobberBlockDrops);
+            }
         }
 
         /** Calls a few nearby monsters onto itself: a firing turret is noticed. */
@@ -682,14 +876,15 @@ public final class ModMobs {
             t.putIntArray("Levels", levels.clone());
             t.putInt("Ammo", ammo());
             t.putFloat("Health", getHealth());
+            t.putInt("Kind", kind());
             boolean plain = ammo() >= maxAmmo() && getHealth() >= getMaxHealth() && java.util.Arrays.stream(levels).allMatch(l -> l == 0);
-            if (!plain) {
-                kit.getOrCreateTag().put("NbSentry", t);
-                List<String> parts = new ArrayList<>();
-                for (int i = 0; i < UPGRADES.length; i++) if (levels[i] > 0) parts.add(UPGRADE_NAMES[i] + " " + levels[i]);
-                kit.setHoverName(Component.literal("Sentry Gun" + (parts.isEmpty() ? "" : " (" + String.join(", ", parts) + ")"))
-                        .withStyle(net.minecraft.network.chat.Style.EMPTY.withItalic(false).withColor(ChatFormatting.AQUA)));
-            }
+            if (!plain) t.putBoolean("Used", true);
+            kit.getOrCreateTag().put("NbSentry", t);
+            List<String> parts = new ArrayList<>();
+            for (int i = 0; i < UPGRADES.length; i++) if (levels[i] > 0) parts.add(UPGRADE_NAMES[i] + " " + levels[i]);
+            ChatFormatting colour = kind() == THUMPER ? ChatFormatting.GOLD : kind() == LOBBER ? ChatFormatting.AQUA : ChatFormatting.GREEN;
+            kit.setHoverName(Component.literal(kindName() + " Sentry" + (parts.isEmpty() ? "" : " (" + String.join(", ", parts) + ")"))
+                    .withStyle(net.minecraft.network.chat.Style.EMPTY.withItalic(false).withColor(colour)));
             return kit;
         }
 
@@ -697,11 +892,13 @@ public final class ModMobs {
             getAttribute(Attributes.MAX_HEALTH).setBaseValue(NbConfig.settings.sentryHealth);
             setHealth(getMaxHealth());
             if (t != null) {
+                setKind(t.getInt("Kind"));
                 int[] l = t.getIntArray("Levels");
                 for (int i = 0; i < Math.min(l.length, levels.length); i++) levels[i] = l[i];
                 if (t.contains("Health")) setHealth(Math.max(1.0F, Math.min(getMaxHealth(), t.getFloat("Health"))));
             }
             setAmmo(t != null && t.contains("Ammo") ? t.getInt("Ammo") : maxAmmo());
+            label();
         }
 
         @Override
@@ -709,7 +906,7 @@ public final class ModMobs {
             super.die(cause);
             if (level() instanceof ServerLevel level && owner != null) {
                 ServerPlayer p = level.getServer().getPlayerList().getPlayer(owner);
-                if (p != null) p.displayClientMessage(Component.literal("Your Sentry Gun was torn down!").withStyle(ChatFormatting.RED), true);
+                if (p != null) p.displayClientMessage(Component.literal("Your " + kindName() + " Sentry was torn down!").withStyle(ChatFormatting.RED), true);
                 level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 0.8, getZ(), 12, 0.3, 0.4, 0.3, 0.02);
             }
         }
@@ -748,12 +945,14 @@ public final class ModMobs {
             if (owner != null) tag.putUUID("NbOwner", owner);
             tag.putInt("NbAmmo", ammo());
             tag.putIntArray("NbLevels", levels.clone());
+            tag.putInt("NbKind", kind());
         }
 
         @Override
         public void readAdditionalSaveData(CompoundTag tag) {
             super.readAdditionalSaveData(tag);
             owner = tag.hasUUID("NbOwner") ? tag.getUUID("NbOwner") : null;
+            setKind(tag.getInt("NbKind"));
             int[] l = tag.getIntArray("NbLevels");
             for (int i = 0; i < Math.min(l.length, levels.length); i++) levels[i] = l[i];
             if (!tag.contains("NbAmmo")) {

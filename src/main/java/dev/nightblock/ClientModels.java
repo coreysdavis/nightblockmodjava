@@ -309,6 +309,22 @@ public final class ClientModels {
                 PartPose.offset(5.2F, -3.0F, 4.5F));
         head.addOrReplaceChild("gauge_r", CubeListBuilder.create().texOffs(0, 32).addBox(-0.5F, -5.0F, -1.5F, 1.0F, 5.0F, 3.0F),
                 PartPose.offset(-5.2F, -3.0F, 4.5F));
+        // 0.139.0: one head piece per kind on the same body. Rattler: four thin barrels round a spindle, with two
+        // green collars, that turn a step each shot.
+        PartDefinition rattler = head.addOrReplaceChild("rattler", CubeListBuilder.create().texOffs(48, 0).addBox(-1.0F, -1.0F, -3.0F, 2.0F, 2.0F, 3.0F)
+                .texOffs(20, 50).addBox(-2.0F, -2.0F, -6.0F, 4.0F, 4.0F, 1.0F)
+                .texOffs(20, 50).addBox(-2.0F, -2.0F, -10.0F, 4.0F, 4.0F, 1.0F), PartPose.offset(0.0F, -2.5F, -4.0F));
+        float[][] around = {{1.2F, 0.0F}, {-1.2F, 0.0F}, {0.0F, 1.2F}, {0.0F, -1.2F}};
+        for (int i = 0; i < around.length; i++) {
+            rattler.addOrReplaceChild("tube" + i, CubeListBuilder.create().texOffs(0, 50).addBox(around[i][0] - 0.5F, around[i][1] - 0.5F, -10.5F, 1.0F, 1.0F, 7.0F),
+                    PartPose.ZERO);
+        }
+        // Thumper: one fat barrel with gold bands and a wide muzzle brake.
+        head.addOrReplaceChild("thumper", CubeListBuilder.create().texOffs(36, 50).addBox(-2.0F, -2.0F, -10.0F, 4.0F, 4.0F, 10.0F)
+                .texOffs(0, 58).addBox(-3.0F, -1.5F, -11.5F, 6.0F, 3.0F, 2.0F), PartPose.offset(0.0F, -2.5F, -3.5F));
+        // Lobber: a short, wide blue tube tipped up at the sky.
+        head.addOrReplaceChild("lobber", CubeListBuilder.create().texOffs(20, 32).addBox(-2.5F, -2.5F, -6.0F, 5.0F, 5.0F, 6.0F),
+                PartPose.offsetAndRotation(0.0F, -5.0F, -1.0F, -0.9F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 64, 64);
     }
 
@@ -318,11 +334,17 @@ public final class ClientModels {
         private final ModelPart barrel;
         private final ModelPart gaugeL;
         private final ModelPart gaugeR;
+        private final ModelPart rattler;
+        private final ModelPart thumper;
+        private final ModelPart lobber;
 
         SentryModel(ModelPart root) {
             this.root = root;
             this.head = root.getChild("head");
             this.barrel = head.getChild("barrel");
+            this.rattler = head.getChild("rattler");
+            this.thumper = head.getChild("thumper");
+            this.lobber = head.getChild("lobber");
             this.gaugeL = head.getChild("gauge_l");
             this.gaugeR = head.getChild("gauge_r");
         }
@@ -337,10 +359,27 @@ public final class ClientModels {
             root().getAllParts().forEach(ModelPart::resetPose);
             // The shot kicks: the head snaps back and up, then settles over a quarter of a second.
             float r = s.recoil(ageInTicks);
+            int kind = s.kind();
             this.head.yRot = headYaw * ((float) Math.PI / 180F);
-            this.head.xRot = headPitch * ((float) Math.PI / 180F) - r * 0.45F;
-            this.head.z += r * 1.6F;
-            this.barrel.z += r * 1.2F;
+            this.barrel.visible = false;
+            this.rattler.visible = kind == ModMobs.Sentry.RATTLER;
+            this.thumper.visible = kind == ModMobs.Sentry.THUMPER;
+            this.lobber.visible = kind == ModMobs.Sentry.LOBBER;
+            if (kind == ModMobs.Sentry.LOBBER) {
+                // The mortar keeps its tube up at the sky, and thumps down into its legs when it fires.
+                this.head.xRot = -r * 0.15F;
+                this.head.y += r * 1.0F;
+                this.lobber.z += r * 1.0F;
+            } else if (kind == ModMobs.Sentry.THUMPER) {
+                this.head.xRot = headPitch * ((float) Math.PI / 180F) - r * 0.6F;
+                this.head.z += r * 2.2F;
+                this.thumper.z += r * 2.0F;
+            } else {
+                // The Rattler barely kicks; its barrels turn instead.
+                this.head.xRot = headPitch * ((float) Math.PI / 180F) - r * 0.08F;
+                this.head.z += r * 0.4F;
+                this.rattler.zRot = s.spin(ageInTicks);
+            }
             float fill = s.ammoFraction();
             for (ModelPart g : new ModelPart[]{gaugeL, gaugeR}) {
                 g.visible = fill > 0.01F;

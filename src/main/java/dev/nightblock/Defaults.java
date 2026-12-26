@@ -523,6 +523,51 @@ final class Defaults {
         return sale("Bookshelves", "Four old bookshelves, for an enchanting table.", "minecraft:bookshelf", 4, 10, 1);
     }
 
+    /** 0.139.0: the three Sentry Guns, in SentryKind order. Kind goes in the kit's NbSentry tag. */
+    static List<NbConfig.ShopEntry> sentrySales() {
+        String[][] k = {
+                {"Rattler Sentry", "green", "Fast little shots, and it swings to the next monster at once: best against crowds of weak ones. Feed it emeralds, mend it with iron."},
+                {"Thumper Sentry", "gold", "Slow, heavy shots that punch through armour and knock monsters back: best against big, tough ones. Feed it emeralds, mend it with iron."},
+                {"Lobber Sentry", "aqua", "A mortar: lobs shells far over walls and blasts a whole group, but cannot hit anything close to it. Shells blow up dirt, grass and wood."}};
+        int[] cost = {70, 70, 90}, night = {4, 4, 8};
+        List<NbConfig.ShopEntry> l = new ArrayList<>();
+        for (int i = 0; i < k.length; i++) {
+            NbConfig.ShopEntry e = sale(k[i][0], k[i][2], "nightblock:sentry_kit", 1, cost[i], night[i]);
+            e.nbt = "{NbSentry:{Kind:" + i + "},display:{Name:'{\"text\":\"" + k[i][0] + "\",\"italic\":false,\"color\":\"" + k[i][1] + "\"}'}}";
+            l.add(e);
+        }
+        return l;
+    }
+
+    /** 0.139.0: Rattler, Thumper, Lobber - the same damage a second on one plain target, each good at something else. */
+    static List<NbConfig.SentryKind> sentryKinds() {
+        NbConfig.SentryKind r = new NbConfig.SentryKind();
+        r.id = "rattler";
+        r.name = "Rattler";
+        r.damageMult = 0.5;
+        r.intervalMult = 0.5;
+        r.quickTarget = true;
+        NbConfig.SentryKind t = new NbConfig.SentryKind();
+        t.id = "thumper";
+        t.name = "Thumper";
+        t.damageMult = 4.0;
+        t.intervalMult = 4.0;
+        t.rangeMult = 1.2;
+        t.armorPierce = 0.75;
+        t.knockback = 1.2;
+        NbConfig.SentryKind m = new NbConfig.SentryKind();
+        m.id = "lobber";
+        m.name = "Lobber";
+        m.damageMult = 3.0;
+        m.intervalMult = 4.0;
+        m.rangeMult = 2.0;
+        m.minRange = 7.0;
+        m.splashRadius = 3.0;
+        m.indirect = true;
+        m.breaksBlocks = true;
+        return new ArrayList<>(List.of(r, t, m));
+    }
+
     private static NbConfig.ShopEntry sale(String name, String desc, String item, int count, int cost, int night) {
         NbConfig.ShopEntry e = new NbConfig.ShopEntry();
         e.name = name;
@@ -579,7 +624,7 @@ final class Defaults {
     /** The bench's Defences page. Entries whose mod is not installed are simply not shown. */
     static List<NbConfig.ShopEntry> shop() {
         List<NbConfig.ShopEntry> l = new ArrayList<>();
-        l.add(sale("Sentry Gun", "Put it on a block. It shoots the nearest monster. Keep it fed with emeralds and mended with iron.", "nightblock:sentry_kit", 1, 70, 4));
+        l.addAll(sentrySales());
         l.add(stonewarden());
         l.add(frostwarden());
         l.add(sale("Gnasher Plate", "A floor trap: iron jaws snap shut on what steps in, and hold it. Resets itself; emeralds top up its uses.", "nightblock:gnasher_plate", 1, 20, 1));
@@ -1779,7 +1824,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 44;
+    static final int CONFIG_VERSION = 45;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

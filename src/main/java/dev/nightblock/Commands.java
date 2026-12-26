@@ -414,6 +414,16 @@ final class Commands {
                     c.getSource().sendSuccess(() -> Component.literal(line), false);
                     return 1;
                 })))
+                .then(literal("bench").then(argument("loadout", StringArgumentType.string()).then(argument("nights", StringArgumentType.greedyString()).executes(c -> {
+                    // Dev-only measurement with a real loadout (BenchRun is not in the release jar).
+                    try {
+                        Object r = Class.forName("dev.nightblock.BenchRun").getMethod("start", net.minecraft.server.MinecraftServer.class, String.class, String.class)
+                                .invoke(null, c.getSource().getServer(), StringArgumentType.getString(c, "loadout"), StringArgumentType.getString(c, "nights"));
+                        return say(c, String.valueOf(r));
+                    } catch (ReflectiveOperationException ex) {
+                        return say(c, "The bench is only in development builds: " + ex.getCause());
+                    }
+                }))))
                 .then(literal("sim").then(argument("nights", IntegerArgumentType.integer(1, 60))
                         .then(argument("blocksPerDay", IntegerArgumentType.integer(0, 2000))
                         .then(argument("dpsBase", IntegerArgumentType.integer(1, 1000))

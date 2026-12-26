@@ -780,7 +780,8 @@ public final class Game {
         // Every friend brings the monsters in faster and lets more of them be about (0.105.0): with one arriving every
         // second and a half however many guns were waiting for it, a big team's night was a shooting gallery.
         int extra = Math.max(0, targets.size() - 1);
-        double pace = (1 + s.spawnRatePerPlayer * extra) * (gs.bloodMoon ? 2 : 1);
+        double pace = (1 + s.spawnRatePerPlayer * extra) * (gs.bloodMoon ? 2 : 1)
+                * Math.max(1.0, Math.min(Math.max(1.0, s.spawnRateMax), 1 + s.spawnRatePerRound * gs.round));
         if (gt % Math.max(4, Math.round(Math.max(1, s.spawnIntervalTicks) / pace)) == 0 && !targets.isEmpty() && (gs.toSpawn > 0 || gs.bossToSpawn > 0)) {
             int cap = Math.min(s.maxAliveCap + s.maxAliveCapPerPlayer * extra, s.maxAliveBase + s.maxAlivePerRound * (gs.round + 1) + s.maxAlivePerPlayer * targets.size());
             if (gs.bloodMoon) cap = cap * 3 / 2;

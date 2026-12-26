@@ -89,6 +89,7 @@ public final class ClientDriver {
                 mc.player.swing(InteractionHand.MAIN_HAND);
             }
         }
+        if (autofire && mc.player != null && mc.level != null && mc.screen == null) autofire(mc);
         if (wait > 0) {
             wait--;
             return;
@@ -108,6 +109,48 @@ public final class ClientDriver {
             run(mc, line.trim());
         } catch (Throwable t) {
             log("! " + line + " -> " + t);
+        }
+    }
+
+    private static boolean autofire;
+    private static long shots, reloads;
+
+    /**
+     * The bench (BenchRun): each tick, face the nearest monster in sight within 40 blocks, aim at its middle, and pull the
+     * real gun's trigger through TaCZ; reload when the magazine is empty. Standing still; perfect aim.
+     */
+    private static void autofire(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        LivingEntity best = null;
+        Vec3 eye = p.getEyePosition();
+        for (Entity en : mc.level.entitiesForRendering()) {
+            if (!(en instanceof LivingEntity le) || !(en instanceof net.minecraft.world.entity.monster.Enemy) || !le.isAlive() || en.distanceToSqr(p) > 40 * 40) continue;
+            Vec3 mid = le.position().add(0, le.getBbHeight() * 0.5, 0);
+            if (mc.level.clip(new net.minecraft.world.level.ClipContext(eye, mid, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE, p)).getType() != HitResult.Type.MISS) continue;
+            if (best == null || en.distanceToSqr(p) < best.distanceToSqr(p)) best = le;
+        }
+        if (best == null) return;
+        Vec3 to = best.position().add(0, best.getBbHeight() * 0.5, 0).subtract(eye);
+        float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+        float pitch = (float) -Math.toDegrees(Math.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)));
+        p.setYRot(yaw);
+        p.setXRot(pitch);
+        p.yRotO = yaw;
+        p.xRotO = pitch;
+        try {
+            Class<?> op = Class.forName("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");
+            Object o = op.getMethod("fromLocalPlayer", LocalPlayer.class).invoke(null, p);
+            net.minecraft.nbt.CompoundTag t = p.getMainHandItem().getTag();
+            if (t != null && t.getInt("GunCurrentAmmoCount") <= 0 && !t.getBoolean("HasBulletInBarrel")) {
+                op.getMethod("reload").invoke(o);
+                reloads++;
+            } else if (String.valueOf(op.getMethod("shoot").invoke(o)).equals("SUCCESS")) {
+                shots++;
+            }
+        } catch (ReflectiveOperationException ex) {
+            log("  autofire failed: " + ex);
+            autofire = false;
         }
     }
 
@@ -299,6 +342,10 @@ public final class ClientDriver {
                 log(String.format(Locale.ROOT, "  digging=%s progress=%.3f", mc.gameMode.isDestroying(), f.getFloat(mc.gameMode)));
             }
             case "focus" -> GLFW.glfwFocusWindow(mc.getWindow().getWindow());
+            case "autofire" -> {
+                autofire = arg.equals("on");
+                log("  autofire " + autofire + " shots=" + shots + " reloads=" + reloads);
+            }
             // Turns to face the nearest monster (within 48 blocks), aiming at its middle.
             case "aimnear" -> {
                 LivingEntity best = null;

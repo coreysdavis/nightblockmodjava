@@ -292,6 +292,32 @@ public final class NbConfig {
         }
     }
 
+    /** One kind of Sentry Gun (0.139.0). The multipliers scale the shared sentry* settings. */
+    public static class SentryKind {
+        public String id = "";
+        public String name = "";
+        /** Damage a shot, times sentryDamage (and times sentryDamagePerLevel for Heavy Rounds). */
+        public double damageMult = 1.0;
+        /** Ticks between shots, times sentryIntervalTicks (after Quick Feed). Keep damageMult / intervalMult the same across kinds for even damage a second. */
+        public double intervalMult = 1.0;
+        /** Range, times sentryRange (and sentryRangePerLevel). */
+        public double rangeMult = 1.0;
+        /** It will not fire at anything nearer than this. */
+        public double minRange = 0.0;
+        /** 0..1: how much of an armoured monster's armour (armoredReduction) its shots ignore. */
+        public double armorPierce = 0.0;
+        /** How hard a hit shoves the monster back (0: not at all; bosses resist). */
+        public double knockback = 0.0;
+        /** Above 0: shells land after a short flight and hurt every monster within this many blocks (less at the edge). */
+        public double splashRadius = 0.0;
+        /** Picks its next target the moment the last one falls, instead of after a short look round. */
+        public boolean quickTarget = false;
+        /** Shells arc over walls: no clear line to the target needed. */
+        public boolean indirect = false;
+        /** Shells blow up soft blocks where they land (see lobberBlockRadius). */
+        public boolean breaksBlocks = false;
+    }
+
     public static class ShopEntry {
         public String name = "";
         public String desc = "";
@@ -773,9 +799,16 @@ public final class NbConfig {
         /** Extra mobs per additional player, as a fraction of the solo count. */
         public double extraPlayerMult = 0.6;
         public int maxAliveBase = 4;
-        public int maxAlivePerRound = 2;
+        /** 0.139.0: 3 (was 2) and a cap of 40 (was 28): a measured maxed player never saw more than 13 at once. */
+        public int maxAlivePerRound = 3;
         public int maxAlivePerPlayer = 3;
-        public int maxAliveCap = 28;
+        public int maxAliveCap = 40;
+        /**
+         * 0.139.0: how much faster monsters arrive each night (0.08 = 8% a night), up to spawnRateMax times night 1's
+         * pace. Measured before this, nights were paced by arrivals, not firepower: the gun waited for its next target.
+         */
+        public double spawnRatePerRound = 0.08;
+        public double spawnRateMax = 3.0;
         /**
          * 0.105.0, for each player after the first: how much faster the monsters come in, how many more there may be at
          * once whatever the night, and how much more health the ordinary ones have (bosses: half again, as before).
@@ -1060,6 +1093,19 @@ public final class NbConfig {
         public double sentryRangePerLevel = 4.0;
         public int sentryIntervalPerLevel = 2;
         public int sentryFrostTicksPerLevel = 30;
+        /**
+         * 0.139.0: the three kinds of Sentry Gun, in this order: Rattler (quick, light shots that pick the next target
+         * at once), Thumper (slow, heavy shots that go through armour and shove), Lobber (a mortar: long range, a dead
+         * zone close in, splash damage, and it blows up soft blocks). Each scales the shared Sentry numbers above, so
+         * on one plain target they all do about the same damage a second. See SentryKind.
+         */
+        public List<SentryKind> sentryKinds = Defaults.sentryKinds();
+        /** Lobber shells: blocks within this of where one lands are blown up if soft (no tool needed, hardness up to 2: dirt, grass, sand, wood). */
+        public double lobberBlockRadius = 1.6;
+        /** Never blown up: blocks this near a player, a Sentry or anything of Nightblock's own. 0 with lobberBlockRadius 0: no craters at all. */
+        public double lobberSafeRadius = 3.0;
+        /** Blown-up blocks drop as items (true) or are lost (false). */
+        public boolean lobberBlockDrops = true;
         /**
          * Night traps (0.59.0): plates put on the floor that go off when a monster steps on them, then reset after a
          * cooldown in ticks. Each starts with trapUses uses. Right-click one holding emeralds to top it up
@@ -1963,6 +2009,30 @@ public final class NbConfig {
                 if (settings.sentryDamagePerNight == 0.5) settings.sentryDamagePerNight = 0.0;
                 if (settings.trapDamagePerNight == 0.5) settings.trapDamagePerNight = 0.0;
                 if (settings.fragDamagePerNight == 1.5) settings.fragDamagePerNight = 0.0;
+            }
+            if (settings.configVersion < 45) {                                                                   // 0.139.0: more at once
+                if (settings.maxAlivePerRound == 2) settings.maxAlivePerRound = 3;
+                if (settings.maxAliveCap == 28) settings.maxAliveCap = 40;
+                // 0.139.0: three kinds of Sentry Gun. The old one becomes the Rattler (keeping its price), and the Thumper
+                // and Lobber go right after it - in place of the copies the new-things pass above just put at the end.
+                ShopEntry old = null;
+                for (ShopEntry e : shop) {
+                    if (e != null && "nightblock:sentry_kit".equals(e.item) && (e.nbt == null || e.nbt.isEmpty()) && "Sentry Gun".equals(e.name)) {
+                        old = e;
+                        break;
+                    }
+                }
+                if (old != null) {
+                    List<ShopEntry> d = Defaults.sentrySales();
+                    old.name = d.get(0).name;
+                    old.desc = d.get(0).desc;
+                    old.nbt = d.get(0).nbt;
+                    final ShopEntry keep = old;
+                    shop.removeIf(x -> x != keep && x != null && "nightblock:sentry_kit".equals(x.item)
+                            && d.stream().anyMatch(y -> y.name.equals(x.name)));
+                    shop.addAll(shop.indexOf(old) + 1, d.subList(1, 3));
+                    write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
+                }
             }
             if (settings.configVersion < 40) {                                                                   // 0.128.0: harder
                 if (settings.healthPerRound == 0.10) settings.healthPerRound = 0.22;

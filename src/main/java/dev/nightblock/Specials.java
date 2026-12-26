@@ -418,7 +418,8 @@ final class Specials {
             d.putFloat(ARMOR, pool);
             level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 0.8F, 1.3F);
             level.sendParticles(ParticleTypes.CRIT, m.getX(), m.getY() + m.getBbHeight() * 0.6, m.getZ(), 6, 0.3, 0.4, 0.3, 0.1);
-            return (float) (amount * (1.0 - NbConfig.settings.armoredReduction));
+            // A Thumper's shot (0.139.0) goes most of the way through.
+            return (float) (amount * (1.0 - NbConfig.settings.armoredReduction * (1.0 - Math.max(0.0, Math.min(1.0, ModMobs.Sentry.pierce)))));
         }
         d.putFloat(ARMOR, 0F);
         if (m instanceof ModMobs.SpecialZombie z) z.setPlated(false);

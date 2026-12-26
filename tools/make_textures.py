@@ -657,6 +657,31 @@ def sentry():
         for y in range(f[3]):
             for x in range(f[2]):
                 spots.append((f[0] + x, f[1] + y, (255, 196 - 8 * y, 60)))
+    # 0.139.0: the three kinds' head pieces (ClientModels.sentry()).
+    green, gold, blue = (104, 186, 58), (226, 176, 44), (58, 150, 206)
+    tube, collar, spindle = Box(0, 50, 1, 1, 7), Box(20, 50, 4, 4, 1), Box(48, 0, 2, 2, 3)
+    t.box(tube, edge, 4)
+    t.box(collar, green, 6)
+    for f in collar.sides():
+        t.fill((f[0], f[1], f[2], 1), dark(green, 0.75), 3)
+    t.box(spindle, steel, 6)
+    big = Box(36, 50, 4, 4, 10)
+    t.box(big, gun, 6)
+    for f in big.sides():
+        if f[2] >= 10:                                                          # the long sides: gold bands
+            t.fill((f[0] + 1, f[1], 2, f[3]), gold, 6)
+            t.fill((f[0] + 6, f[1], 1, f[3]), gold, 6)
+    t.box(Box(0, 58, 6, 3, 2), dark(gold, 0.8), 6)                            # the Thumper's muzzle brake
+    bf = big.front()
+    t.fill((bf[0] + 1, bf[1] + 1, 2, 2), (12, 12, 14), 0)
+    mortar = Box(20, 32, 5, 5, 6)
+    t.box(mortar, blue, 8)
+    for f in mortar.sides():
+        if f[2] >= 6:
+            t.fill((f[0], f[1], f[2], 1), dark(blue, 0.7), 3)
+            t.fill((f[0], f[1] + f[3] - 1, f[2], 1), dark(blue, 0.7), 3)
+    mf = mortar.front()
+    t.fill((mf[0] + 1, mf[1] + 1, 3, 3), (14, 14, 18), 0)                      # the bore
     t.save("sentry")
     eyes("sentry", 64, 64, spots)
     # the kit's inventory icon

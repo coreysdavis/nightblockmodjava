@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.138.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.139.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.138.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.139.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.138.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.139.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.138.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.139.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1236,6 +1236,23 @@ after 12 seconds and pick something else. `batsMin`, `batsMax`, `batsPerPlayer` 
 hit machines than players) are in `settings.json`.
 
 ![A Spitter's goo on a Sentry Gun; a Lanternjaw burning one from afar](docs/siege.png)
+
+**Three kinds of Sentry Gun, and nights that fill up faster (0.139.0).** The Sentry Gun now comes in three kinds on
+the same tripod, each with its own head. The **Rattler** (green gatling barrels; the old Sentry, 70 emeralds) fires
+quick light shots and swings to the next monster at once - best against swarms like Eyeball Bats. The **Thumper** (one
+fat gold-banded barrel, 70) fires slow, heavy shots that go through most of an armoured monster's armour and knock
+monsters back. The **Lobber** (a blue mortar tube, 90, from night 8) lobs shells up to 28 blocks over walls and blasts
+everything within 3 blocks of where they land, but cannot hit anything nearer than 7 blocks; its shells blow up soft
+blocks - dirt, grass, sand, wood, your own wooden walls too - but never within 3 blocks of a player or a Sentry, never in
+shops or houses, and the blocks drop as items. On one plain monster the Rattler and Thumper do the same damage a second;
+what changes is what each is good against, so a mix beats three of one. Ammo, emerald refills, iron mending, health and
+the five upgrades are as before (the upgrades scale with the kind). Sentries already standing become Rattlers, and the
+shop's Sentry Gun becomes the Rattler at your price, with the other two after it. All their numbers are in
+`settings.json` under `sentryKinds` (and `lobberBlockRadius`, `lobberSafeRadius`, `lobberBlockDrops`).
+Monsters also come in 8% faster each night than on night 1, up to three times as fast (`spawnRatePerRound`,
+`spawnRateMax`), and more may be about at once (`maxAlivePerRound` 3, was 2; `maxAliveCap` 40, was 28): measured with a
+maxed player, nights had been paced by how slowly monsters turned up, never more than 13 at once. Night 1 is unchanged.
+Everyone needs 0.139.0 (it will not join a 0.138.0 game).
 
 **Spitters and Lanternjaws go for your machines (0.138.0).** Either picks out a Sentry Gun it can see within 28 blocks, or
 else a warden, before it bothers with a player. A **Lanternjaw** stops about 19 blocks off, out of a plain Sentry Gun's
