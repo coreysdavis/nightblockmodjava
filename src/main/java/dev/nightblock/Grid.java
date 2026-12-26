@@ -241,6 +241,21 @@ final class Grid {
 
     /** At the start of a run (night 0) and after every night survived. */
     static void afterNight(ServerLevel level, GameState gs) {
+        arrive(level, gs);
+        source(level, gs);
+    }
+
+    /** With source tiers: never a day with nothing to dig but the home block. The newest road gets a source block then. */
+    private static void source(ServerLevel level, GameState gs) {
+        if (!gs.tieredSources || !NbConfig.settings.sourceBlocks || gs.round < 1 || Sources.live(gs)) return;
+        Random rng = rng(level, gs);
+        for (int i = gs.tiles.size() - 1; i >= 0; i--) {
+            Tile t = gs.tiles.get(i);
+            if (road(t) && t.up == 0 && Sources.somewhere(level, gs, middle(gs, t), 5, null, rng)) return;
+        }
+    }
+
+    private static void arrive(ServerLevel level, GameState gs) {
         Machines.catchUp(level, gs);
         home(gs);
         boolean came = false;
@@ -648,6 +663,7 @@ final class Grid {
                     for (int d = 0; d < 4; d++) if ((y.joined & (1 << d)) != 0) towards = d;
                     Grounds.build(level, sd, zone, centre(gs, y.cx, y.cz, y.level), towards, sd.grounds.get(i), i, rng);
                     names.add(sd.grounds.get(i));
+                    if (gs.tieredSources && NbConfig.settings.sourceGrounds) Sources.somewhere(level, gs, centre(gs, y.cx, y.cz, y.level), 8, null, rng);
                 }
             }
             gs.setDirty();
@@ -1434,7 +1450,7 @@ final class Grid {
         level.playSound(null, foot, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 2.0F, 0.5F);
         level.playSound(null, foot, SoundEvents.BELL_RESONATE, SoundSource.AMBIENT, 2.0F, 0.7F);
         Notices.all(level, Notices.card(ModContent.OLD_KEY.get(), ChatFormatting.LIGHT_PURPLE, ZoneBanner.zoneName(zone) + " is open", "Something will come there every night now.",
-                "The key turns. The gate swings open: " + zone + " lies beyond, with a source block on it that grows back like the one at home. Something will come there every night now."
+                "The key turns. The gate swings open: " + zone + " lies beyond, with a source block on it" + (gs.tieredSources ? " that holds better things than those nearer home" : " that grows back like the one at home") + ". Something will come there every night now."
                 + (others > 0 ? " Its other gate" + (others > 1 ? "s stand" : " stands") + " open and empty now." : "")).map());
         enter(level, gs, t);
     }

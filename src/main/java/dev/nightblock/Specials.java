@@ -44,6 +44,7 @@ import java.util.Set;
  *   spit    - swells up, then lobs a glob that leaves a puddle: slow and stinging (Goo)
  *   brood   - bursts into Broodlings when it dies
  *   beam    - follows a player with a thin light, holds it still for a moment, then burns along it
+ *   swarm   - a cluster that comes in together and beats down Sentry Guns and wardens first (EyeBats)
  *   slam    - winds up, then hits the ground: everyone close by is hurt and thrown back
  */
 final class Specials {
@@ -91,6 +92,7 @@ final class Specials {
                 case "slam" -> "It smashes the ground. When it glows, back away!";
                 case "spit" -> "Keep moving, and stay out of its goo!";
                 case "brood" -> "Little ones burst out when it falls. Be ready!";
+                case "swarm" -> "A shotgun takes a handful at once. They want your Sentry Guns!";
                 case "beam" -> "When the light stops moving, step aside!";
                 case "bridge" -> "It lays boards over the void for the horde to walk on. Shoot it down!";
                 default -> null;

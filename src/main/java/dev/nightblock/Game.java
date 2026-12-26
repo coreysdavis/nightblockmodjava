@@ -245,9 +245,11 @@ public final class Game {
         gs.themed = 0;
         gs.structures.clear();
         gs.sources.clear();
+        gs.sourceLeft.clear();
         gs.keys = 0;
         gs.zoneOpened.clear();
         gs.grid = isVoid && "grid".equalsIgnoreCase(s.islandLayout);
+        gs.tieredSources = gs.grid && s.sourceTiers && s.sourceBlocks;
         gs.boards.clear();
         gs.barricades.clear();
         gs.oldBarricades.clear();
@@ -755,7 +757,7 @@ public final class Game {
         List<ServerPlayer> targets = targets(level, gs);
         if (gt % 10 == 0) {
             List<? extends Mob> wave = waveMobs(level);
-            alive = wave.size();
+            alive = EyeBats.count(wave);
             boolean anyUp = false;
             for (ServerPlayer p : all) {
                 RunPlayer rp = gs.players.get(p.getUUID());
@@ -1160,6 +1162,8 @@ public final class Game {
                 // A Stonewarden called it onto itself: it stays on the Stonewarden for now.
             } else if (Grenades.lured(m, tgt)) {
                 // It cannot take its eyes off a Disco Hen.
+            } else if (m instanceof EyeBats.EyeBat && tgt != null && tgt.isAlive() && EyeBats.EyeBat.machine(tgt)) {
+                // Eyeball Bats go for Sentry Guns and wardens of their own accord.
             } else if (ModMobs.Sentry.drawnTo(m, tgt)) {
                 // A firing Sentry Gun drew it in (0.42.0): it goes for the turret for a few seconds.
             } else if (!(tgt instanceof ServerPlayer sp) || !validTarget(sp, gs)) {
@@ -1364,7 +1368,9 @@ public final class Game {
         noRoom = false;
         if (e == null || targets.isEmpty()) return false;
         ServerPlayer anchor = near != null ? near : targets.get(RNG.nextInt(targets.size()));
-        BlockPos pos = findSpawn(level, gs, targets, anchor, true);
+        // Eyeball Bats come in from the open air; with no room there, from the ground like the rest.
+        BlockPos pos = EyeBats.swarms(e) ? airSpot(level, targets, anchor) : null;
+        if (pos == null) pos = findSpawn(level, gs, targets, anchor, true);
         if (pos == null) {
             // Nowhere fair to stand (players out on a long bridge or up a tower): a Coffinwright floats in from the open
             // air instead and builds its own way to them. No room even for that: nothing now, try again shortly.
@@ -1427,6 +1433,7 @@ public final class Game {
         level.addFreshEntityWithPassengers(mob);
         mob.setTarget(pickTarget(mob.position(), targets));
         Specials.onSpawn(level, gs, mob, e);
+        if (mob instanceof EyeBats.EyeBat && EyeBats.swarms(e)) EyeBats.gather(level, mob, e, pc);
         Progress.met(gs, e);
         if (e.pack) {
             // Pack mobs arrive on a lightning strike. It is only for show: no fire, no damage.
@@ -1619,8 +1626,10 @@ public final class Game {
         } else {
             reward(killer, gs, base);
         }
-        Powerups.maybeDrop(level, gs, mob.position());
-        Gunsmith.maybeDropCase(level, mob);
+        if (!EyeBats.unpaid(mob)) {        // a cluster of bats is one monster's worth of luck, not ten
+            Powerups.maybeDrop(level, gs, mob.position());
+            Gunsmith.maybeDropCase(level, mob);
+        }
         gs.setDirty();
     }
 

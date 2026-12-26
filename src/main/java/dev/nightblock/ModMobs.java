@@ -112,12 +112,17 @@ public final class ModMobs {
     public static final RegistryObject<EntityType<Coffinwright>> COFFINWRIGHT = ENTITIES.register("coffinwright",
             () -> EntityType.Builder.<Coffinwright>of(Coffinwright::new, MobCategory.MONSTER).sized(0.8F, 2.0F).clientTrackingRange(10)
                     .fireImmune().build("nightblock:coffinwright"));
+    /** 0.137.0: a cluster of winged eyeballs (EyeBats). */
+    public static final RegistryObject<EntityType<EyeBats.EyeBat>> EYE_BAT = ENTITIES.register("eye_bat",
+            () -> EntityType.Builder.<EyeBats.EyeBat>of(EyeBats.EyeBat::new, MobCategory.MONSTER).sized(0.6F, 0.6F).clientTrackingRange(8)
+                    .updateInterval(2).build("nightblock:eye_bat"));
     public static final RegistryObject<Item> SENTRY_KIT = ModContent.ITEMS.register("sentry_kit", () -> new SentryKit(new Item.Properties().stacksTo(4)));
 
     static {
         egg("night_hound", NIGHT_HOUND, 0x28262C, 0xCE541E);
         egg("leaper", LEAPER, 0xCEC4AA, 0x8C1E1E);
         egg("coffinwright", COFFINWRIGHT, 0xC9C6BC, 0x1A1820);
+        egg("eye_bat", EYE_BAT, 0xE8DECD, 0x7A1C28);
         Wardens.init();
         NightTrap.init();
         Grenades.init();
@@ -152,6 +157,7 @@ public final class ModMobs {
         e.put(TAMED_HOUND.get(), Wolf.createAttributes().build());
         e.put(LEAPER.get(), Spider.createAttributes().build());
         e.put(COFFINWRIGHT.get(), Coffinwright.attributes().build());
+        e.put(EYE_BAT.get(), EyeBats.attributes().build());
         e.put(KEEPER.get(), Keepers.Keeper.attributes().build());
         e.put(SENTRY.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 80.0).add(Attributes.MOVEMENT_SPEED, 0.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.FOLLOW_RANGE, 20.0).build());

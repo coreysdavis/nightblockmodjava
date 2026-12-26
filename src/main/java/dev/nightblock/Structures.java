@@ -550,8 +550,10 @@ final class Structures {
     static void source(ServerLevel level, GameState gs, BlockPos pos) {
         if (level.getBlockState(pos.below()).isAir()) level.setBlock(pos.below(), Blocks.STONE_BRICKS.defaultBlockState(), 2);
         gs.sources.add(pos.asLong());
-        OneBlock.regrow(level, gs, pos);
+        if (gs.tieredSources) Sources.begin(level, gs, pos);
+        else OneBlock.regrow(level, gs, pos);
         label(level, pos.above(), "Source block", ChatFormatting.GREEN, false, LABEL_TAG);
+        Sources.label(level, gs, pos);
         gs.setDirty();
     }
 
@@ -577,7 +579,10 @@ final class Structures {
     static void tick(ServerLevel level, GameState gs) {
         for (int i = 0; i < gs.sources.size(); i++) {
             BlockPos pos = BlockPos.of(gs.sources.get(i));
-            if (level.isLoaded(pos) && level.getBlockState(pos).isAir()) OneBlock.regrow(level, gs, pos);
+            if (level.isLoaded(pos) && level.getBlockState(pos).isAir()) {
+                if (gs.tieredSources) Sources.mined(level, gs, pos);
+                else OneBlock.regrow(level, gs, pos);
+            }
         }
         long gt = level.getGameTime();
         if (gt % 10 != 0) return;

@@ -233,6 +233,7 @@ final class Devour extends SavedData {
             d.drift.remove(i);
             any = true;
             gs.sources.remove(Long.valueOf(p.asLong()));
+            gs.sourceLeft.remove(p.asLong());
             level.setBlock(p, AIR, 3);
             if (level.getBlockState(p.below()).is(Blocks.STONE_BRICKS)) level.setBlock(p.below(), AIR, 3);
             for (Entity e : level.getEntities((Entity) null, new AABB(p).inflate(1.5, 2.5, 1.5), e -> e.getTags().contains(Structures.LABEL_TAG))) e.discard();
@@ -254,13 +255,23 @@ final class Devour extends SavedData {
         return (int) Math.floor(Math.max(0, gs.tiles.size() - d.tilesAfter) * Mth.clamp(NbConfig.settings.devourGrowthShare, 0, 1));
     }
 
+    /** How often it feeds after that many nights (settings "devourSteps", 0.137.0); null: not yet. */
+    static NbConfig.DevourStep pace(int nights) {
+        NbConfig.Settings s = NbConfig.settings;
+        if (nights < s.devourFromNight) return null;
+        NbConfig.DevourStep now = new NbConfig.DevourStep(s.devourFromNight, s.devourEveryNights, s.devourChance);
+        for (NbConfig.DevourStep x : s.devourSteps) if (x.night <= nights && x.night >= now.night) now = x;
+        return now;
+    }
+
     /** At dawn: perhaps it means to feed today. */
     static void dawn(ServerLevel level, GameState gs) {
         NbConfig.Settings s = NbConfig.settings;
         Devour d = of(level, gs);
         current = d;
         if (!s.devour || !gs.grid || d.markAt >= 0 || !d.marked.isEmpty()) return;
-        boolean due = d.needed || gs.round >= s.devourFromNight && gs.round - d.lastRound >= s.devourEveryNights && RNG.nextDouble() < s.devourChance;
+        NbConfig.DevourStep pace = pace(gs.round);
+        boolean due = d.needed || pace != null && gs.round - d.lastRound >= pace.every && RNG.nextDouble() < pace.chance;
         if (!due || !d.needed && budget(gs, d) < 1) return;
         // Some time into the day, so nobody wakes into a countdown.
         d.markAt = level.getGameTime() + 600 + RNG.nextInt(Math.max(1, s.devourMarkWithinTicks));
@@ -770,6 +781,7 @@ final class Devour extends SavedData {
             BlockPos p = BlockPos.of(gs.sources.get(i));
             if (!inside(d.boxes, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5)) continue;
             gs.sources.remove(i);
+            gs.sourceLeft.remove(p.asLong());
             level.setBlock(p, AIR, 2 | 16);
             d.sourcesBack.add(new long[]{p.asLong(), level.getGameTime() + Math.max(20, NbConfig.settings.devourSourceReturnTicks)});
             gs.setDirty();

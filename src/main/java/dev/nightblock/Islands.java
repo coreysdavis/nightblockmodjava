@@ -407,6 +407,8 @@ final class Islands {
         // Decoration goes on last, into whatever room the stall, the machines and the boards left.
         if (Workshop.template(level, d) == null) IslandDecor.decorate(level, c, sh, d, rng, isl.arena, a.room());
         isl.arena = null;
+        // Star Isle and the like never bring the first one while the starting shop can.
+        boolean source = Sources.island(level, gs, c, r + 2, a.stall(), IslandPlan.pooled(d) || gs.round > 0 || !s.startShop, rng);
         int animals = IslandDecor.creatures(level, c, sh, d.animals, rng).size();
         isl.animalDay = gs.round + 1;
         if (s.steppingStones) for (BlockPos stone : IslandDecor.stones(level, from, c, reach, d, rng)) isl.stones.add(stone.asLong());
@@ -416,7 +418,7 @@ final class Islands {
         int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
         int up = c.getY() - o.getY();
         WorldMap.note(gs, d.name, d.desc, machines.isEmpty() ? "" : "Machines: " + String.join(", ", machines) + ".",
-                animals > 0 ? "Animals live there." : "");
+                animals > 0 ? "Animals live there." : "", source ? "It has a source block." : "");
         // 0.92.0: with the map there, chat only says that it came. Runs from before the grid have no map.
         // Runs from before the grid have no map, so their card keeps the way there.
         String way = dist + " blocks to the " + COMPASS[octant]

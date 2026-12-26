@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.136.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.137.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.136.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.137.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.136.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.137.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.136.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.137.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -192,6 +192,10 @@ Each player can turn it down or off on their own computer with `groundMist` in s
   follows it again (`phaseChoice` in `settings.json` turns the menu off).
   Each phase opens with a chest holding the next station. Every phase still gives dirt and logs now and then, and the
   bench sells dirt, cobblestone and planks, so you never run out of building blocks.
+  **Runs begun since 0.137.0:** the home block gives only dirt, grass, clay, logs and a little cobblestone, for ever.
+  Stone, coal and ore come from the [source blocks](#source-blocks-0370-tiers-and-bedrock-since-01370) further out. The phases still
+  come, one at a time, and their first chests still rise at home; the menu to pick a phase is gone, since it would
+  change nothing.
   Break the block you are standing on and the next one is there at once: you stay on top, there is no bedrock under it.
   Players stand in each other on the block, so a teammate in your crosshair does not count: you dig, open the chest
   and use shop boards straight through them (`"throughTeammates": false` in your own `settings.json` turns that off),
@@ -848,6 +852,10 @@ nobody is near.
 | `gridRoomDelay` | 1 | islands come this many nights later than `islandNights` says, so the first road comes first |
 | `gateChance`, `maxGates` | 0.25, 3 | how often a new piece of road has a gate, and the most locked gates at one time. Gates lead to the zones of `zones.json` that are not open yet |
 | `sourceBlocks` | true | source blocks in structures and at zone entrances (see below) |
+| `sourceTiers` | true | new runs: home gives earth and wood only, better blocks further out, and sources run out (see below). `false`: the old rules |
+| `sourceBlocksEach` | 150 | blocks in a source before it is bedrock (0: they never run out) |
+| `sourceIslandChance`, `sourceGrounds` | 0.35, true | how many ordinary islands have a source block; whether each piece of a structure's grounds has one |
+| `homeBlocks`, `sourceTierList` | | what home gives, and the tiers: name, distance in blocks, blocks and weights |
 | `phaseChoice` | true | right-click the home block with an empty hand to pick any phase already reached |
 | `maxSentries` | 3 | Sentry Guns per player at once |
 | `maxTamedHounds` | 2 | tamed Night Hounds per player at once (0: no taming; see Night Bones) |
@@ -1004,7 +1012,30 @@ Blocks, and `/setblock ~ ~ ~ nightblock:gargoyle[facing=south]` works. Models an
 beside a locked gate. If a zone is hemmed in all the same, its next junction comes down in the nearest open space, not
 next to anything: a longer bridge that time, and the game says so.
 
-**Source blocks.** So that a far-off zone is not a long walk from the only block that gives blocks, there is a
+#### Source blocks (0.37.0; tiers and bedrock since 0.137.0)
+
+A **source block** grows back the moment it is mined, like the block at home, with its name and **how much it has left**
+over it ("Iron  120 left"). What it gives depends on how far it is from home, in blocks along the ground:
+
+| Tier | From | Mostly |
+|---|---|---|
+| Stone and coal | anywhere near | stone, coal, copper, a little iron |
+| Iron | 60 | iron, redstone, lapis, some gold |
+| Gold | 100 | gold, emerald, quartz, iron, some diamond |
+| Diamond | 150 | diamond, gold, emerald, obsidian, now and then ancient debris |
+
+- **The zone decides the rest:** the plain blocks between the ores are the zone's own (blackstone and basalt in the
+  Foundry, moss and melons in the Sunken Garden), and what it is known for comes half as often again.
+- **Each holds 150 blocks, and is richer the deeper it goes** (about four in ten are ore at first, three in four at the
+  end). **Then it is bedrock**, and stays bedrock until the Coil eats it; it grows back full.
+- **Where:** in the yard of every structure and on each piece of its grounds, on the first piece of every zone behind a
+  gate, and on about a third of ordinary islands (the map says so).
+- About one block in twenty is a chest, of the kind the home block's later phases used to give. Mining a source counts
+  towards the home block's phases. No animals, and monsters do not claw it.
+
+A run begun before 0.137.0 keeps its old rules to the end.
+
+**In runs begun before 0.137.0** (or with `sourceTiers` off): so that a far-off zone is not a long walk from the only block that gives blocks, there is a
 **source block** in the yard of every structure and on the first piece of every zone behind a gate, with its name over it. It
 grows back the moment it is mined, like the block at home, as its zone's own blocks (0.37.0, `sourceBlocks` in
 `zones.json`): the Old Road logs, stone, coal, iron and hay; the Cemetery deepslate, bone, podzol, soul soil and
@@ -1194,7 +1225,15 @@ The first time one turns up in a run, the game says what to do about it.
 | **Broodmother** (a great sack on her back) | 9 | slow and tough; six Broodlings burst out when she falls | shoot her from far away and be ready |
 | **Lanternjaw** (robed, a lit lantern for a jaw) | 12 | a thin light follows you, turns bright and stops moving, then burns along that line half a second later | when the light stops, step aside; it cannot see through a wall |
 | **Grave Knight** (iron helm, red tabard) | 13 | the late nights' ordinary monster: tough, hits hard, pays 2 | aim for the head |
+| **Eyeball Bats** (a cluster of 8 to 12 winged eyeballs) | 6 | one tight ball, each with 3 health, counted and paid as one monster. They go for Sentry Guns first, then wardens, then you, and each pulls back and slams its eyeball in its own time | one shotgun blast takes a handful; a lone Sentry Gun picks them off one by one and gets battered, two side by side manage |
 | **Coffinwright** (a hooded ghost, no legs, long reaching hands) | 6 | floats over the void after you and lays pale coffin boards under itself: a walkway the rest of the horde follows across gaps they could never cross | shoot it down before it reaches you, or break its boards (an axe does it fast) |
+
+![Eyeball Bats](docs/eye-bats.png)
+
+**Eyeball Bats (0.137.0)** fly round walls and over roofs to reach a turret, but leave one that is walled in on every side
+after 12 seconds and pick something else. `batsMin`, `batsMax`, `batsPerPlayer` (8, 12 and 2 more for each further player),
+`batHealth`, `batSpeed`, `batStrikeTicks`, `batWindupTicks`, `batMachineRange` and `batMachineDamage` (how much harder they
+hit machines than players) are in `settings.json`.
 
 #### The Coffinwright (0.47.0)
 
@@ -2027,10 +2066,11 @@ says it is there.
 
 #### When the Coil feeds (0.45.0)
 
-From night 6, at some dawns (at most every third night, half the time), it **marks** a piece of the map - an island
+From night 6, at some dawns, it **marks** a piece of the map - an island
 or a piece of road, or two or three side by side - and a countdown at the top of the screen says which. **It never eats more than half
 of what has drifted in since it last fed** (0.46.0), so the map always comes out ahead: a quiet stretch with few new
-pieces means no feeding at all. Everybody sees its head turn
+pieces means no feeding at all. Since 0.137.0 it is hungrier as the nights go by: at most every third night
+and half the time to begin with, every second night and 65 % from night 12, any night and 80 % from night 18. Everybody sees its head turn
 towards the marked ground and stare. Then it dives under the clouds, and the ground shows the countdown: souls rising
 off its edges and through it, a red haze thickening over it, a rumble from below that comes louder and closer
 together, the length of it sliding past underneath. The countdown stays up until
@@ -2084,6 +2124,7 @@ their foot too. (The Nightblock PSX shader darkens the haze over it to match the
 |---|---|---|
 | `devour` | `true` | the Coil feeds at all |
 | `devourFromNight`, `devourEveryNights`, `devourChance` | 6, 3, 0.5 | from which night, how many nights apart at least, and how likely at a dawn that may |
+| `devourSteps` | nights 12, 18 | a quicker pace from later nights: `night`, `everyNights`, `chance`. The last step reached counts; before the first, the settings above. Empty: those, always |
 | `devourMaxTiles` | 3 | at most so many pieces side by side |
 | `devourWarnSeconds` | 150 | the countdown from marking to the bite |
 | `devourMarkWithinTicks` | 6000 | how far into the day the marking may come (it is never right at dawn) |

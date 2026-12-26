@@ -503,7 +503,20 @@ public final class NbConfig {
         public int maxGates = 3;
         /** Grid: source blocks (in structures and at the entrance of each zone behind a gate) that grow back like the home block, first phase only. */
         public boolean sourceBlocks = true;
-        /** Right-click the home block with an empty hand to pick any phase already reached to mine from (0.37.0). */
+        /**
+         * Source tiers (0.137.0, see Sources). In runs begun with them the home block gives only homeBlocks, for ever; its phases
+         * go on bringing their first chest. What a source block gives is settled by how far from home it lies
+         * (sourceTierList) and by its zone. Each holds sourceBlocksEach blocks and is bedrock after that, until the Coil eats it
+         * and it grows back whole (0: they never run out). sourceIslandChance: how many ordinary islands have one.
+         * sourceGrounds: every piece of a structure's grounds has one too.
+         */
+        public boolean sourceTiers = true;
+        public int sourceBlocksEach = 150;
+        public double sourceIslandChance = 0.35;
+        public boolean sourceGrounds = true;
+        public List<Weighted> homeBlocks = Defaults.homeBlocks();
+        public List<SourceTier> sourceTierList = Defaults.sourceTiers();
+        /** Right-click the home block with an empty hand to pick any phase already reached to mine from (0.37.0). Not with source tiers. */
         public boolean phaseChoice = true;
         /** Grid: in a zone behind a gate, this share of the monsters sent at a player there are that zone's own (mobs.json "zone"). */
         public double zoneMonsterShare = 0.5;
@@ -609,6 +622,8 @@ public final class NbConfig {
         public int devourFromNight = 6;
         public int devourEveryNights = 3;
         public double devourChance = 0.5;
+        /** 0.137.0: later in a run it feeds oftener (night, every, chance; the two settings above hold until the first). Empty: it never does. */
+        public List<DevourStep> devourSteps = Defaults.devourSteps();
         public int devourMaxTiles = 3;
         public int devourWarnSeconds = 150;
         public int devourMarkWithinTicks = 6000;
@@ -921,6 +936,19 @@ public final class NbConfig {
         public double rattlerDamage = 2.5, rattlerSpread = 14.0;
         public double gravebowDamage = 4.0, gravebowSpread = 11.0;
         public int gravebowArrows = 3;
+        /**
+         * Eyeball Bats (0.137.0): how many fly in a cluster (batsPerPlayer more for each further player), the health of each
+         * (the same every night), how fast they fly (blocks a tick), the ticks between one bat's slams and how long it draws
+         * itself up for one. batMachineRange: how far off they notice Sentry Guns and wardens; batMachineDamage: how many
+         * times harder they hit those than a player.
+         */
+        public int batsMin = 8, batsMax = 12, batsPerPlayer = 2;
+        public double batHealth = 3.0;
+        public double batSpeed = 0.26;
+        public int batStrikeTicks = 30;
+        public int batWindupTicks = 9;
+        public double batMachineRange = 40;
+        public double batMachineDamage = 4.0;
         /** Internal: which built-in mob list this mobs.json has been brought up to. */
         public int mobsVersion = 0;
         public int slamIntervalTicks = 140;
@@ -1272,6 +1300,33 @@ public final class NbConfig {
         public int min = 1;
         public int max = 1;
         public int weight = 10;
+    }
+
+    /** From night "night" the Coil feeds this often (settings "devourSteps"). */
+    public static class DevourStep {
+        public int night = 1;
+        /** Nights between two feedings at least, and the chance at a dawn that may. */
+        public int every = 3;
+        public double chance = 0.5;
+
+        public DevourStep() {}
+
+        DevourStep(int night, int every, double chance) {
+            this.night = night;
+            this.every = every;
+            this.chance = chance;
+        }
+    }
+
+    /** What source blocks this far from the home block give (settings "sourceTierList"). */
+    public static class SourceTier {
+        /** Over the block, with what is left in it. */
+        public String name = "";
+        /** Blocks from the home block, straight across. */
+        public int from = 0;
+        /** Now and then it is a chest: from this phase of phases.json (0 is the first), once that phase's night has come. */
+        public int chestPhase = 0;
+        public List<Weighted> blocks = new ArrayList<>();
     }
 
     public static class Phase {
@@ -1908,6 +1963,13 @@ public final class NbConfig {
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
         }
+        if (settings.devourSteps == null) settings.devourSteps = new ArrayList<>();
+        settings.devourSteps.removeIf(java.util.Objects::isNull);
+        settings.devourSteps.sort(java.util.Comparator.comparingInt(d -> d.night));
+        if (settings.homeBlocks == null || settings.homeBlocks.isEmpty()) settings.homeBlocks = Defaults.homeBlocks();
+        if (settings.sourceTierList != null) settings.sourceTierList.removeIf(t -> t == null || t.blocks == null || t.blocks.isEmpty());
+        if (settings.sourceTierList == null || settings.sourceTierList.isEmpty()) settings.sourceTierList = Defaults.sourceTiers();
+        settings.sourceTierList.sort(java.util.Comparator.comparingInt(t -> t.from));
         if (settings.islandPicks == null) settings.islandPicks = Defaults.islandPicks();
         if (settings.islandNights == null) settings.islandNights = Defaults.islandNights();
         if (settings.metaUpgrades == null) settings.metaUpgrades = Defaults.metaUpgrades();

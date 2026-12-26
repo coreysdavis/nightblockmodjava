@@ -394,6 +394,21 @@ final class Commands {
                     c.getSource().sendSuccess(() -> Component.literal(line), false);
                     return 1;
                 })))
+                .then(literal("sources").executes(c -> say(c, Sources.describe(GameState.get(c.getSource().getServer()))))
+                        .then(argument("at", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                                .then(argument("n", IntegerArgumentType.integer(1, 100000)).executes(c -> say(c, Sources.sample(c.getSource().getServer().overworld(),
+                                        GameState.get(c.getSource().getServer()), net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(c, "at"),
+                                        IntegerArgumentType.getInteger(c, "n")))))))
+                .then(literal("feedhere").executes(c -> say(c, "summoned: " + Devour.summon(c.getSource().getPlayerOrException(), c.getSource().getServer().overworld(),
+                        GameState.get(c.getSource().getServer())))))
+                .then(literal("coilpace").executes(c -> {
+                    StringBuilder b = new StringBuilder("COIL");
+                    for (int n = 4; n <= 20; n++) {
+                        NbConfig.DevourStep x = Devour.pace(n);
+                        b.append(" ").append(n).append(x == null ? ":-" : ":" + x.every + "/" + x.chance);
+                    }
+                    return say(c, b.toString());
+                }))
                 .then(literal("mix").then(argument("night", IntegerArgumentType.integer(1, 200)).executes(c -> {
                     String line = Game.mix(IntegerArgumentType.getInteger(c, "night"));
                     c.getSource().sendSuccess(() -> Component.literal(line), false);

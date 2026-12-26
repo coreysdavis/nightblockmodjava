@@ -34,6 +34,7 @@ public final class Voices {
         BASE.put("gravebow", "skeleton");
         BASE.put("night_hound", "wolf");
         BASE.put("coffinwright", "vex");
+        BASE.put("eye_bat", "bat");
         BASE.put("tamed_night_hound", "wolf");
         BASE.put("leaper", "spider");
         BASE.put("keeper", "villager");
@@ -42,6 +43,7 @@ public final class Voices {
         BASE.put("frostwarden", "snow_golem");
         EXTRA.put("sentry", Map.of("entity.firework_rocket.blast", "shoot", "block.dispenser.fail", "empty",
                 "item.armor.equip_chain", "refill", "block.smithing_table.use", "upgrade"));
+        EXTRA.put("eye_bat", Map.of("entity.slime.attack", "bash"));
         EXTRA.put("stonewarden", Map.of("block.deepslate.break", "hurt"));
         EXTRA.put("frostwarden", Map.of("block.amethyst_block.hit", "hurt", "block.glass.break", "death",
                 "block.powder_snow.step", "step"));

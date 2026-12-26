@@ -205,6 +205,9 @@ public class GameState extends SavedData {
     public final java.util.List<Structure> structures = new java.util.ArrayList<>();
     /** Source blocks: they grow back like the home block, but only ever as the first phase's blocks. */
     public final java.util.List<Long> sources = new java.util.ArrayList<>();
+    /** 0.137.0: this run began with source tiers (Sources), and what each source block still holds (none noted: all of it). */
+    public boolean tieredSources;
+    public final java.util.Map<Long, Integer> sourceLeft = new java.util.HashMap<>();
     /** What the map says of each place, by name (0.92.0, see WorldMap). */
     public final java.util.Map<String, java.util.List<String>> placeNotes = new java.util.LinkedHashMap<>();
     /** Keys the team holds: each opens one gate. */
@@ -334,6 +337,9 @@ public class GameState extends SavedData {
             g.structures.add(x);
         }
         for (long src : t.getLongArray("sources")) g.sources.add(src);
+        g.tieredSources = t.getBoolean("tieredSources");
+        long[] sLeft = t.getLongArray("sourceLeft");
+        for (int i = 0; i + 1 < sLeft.length; i += 2) g.sourceLeft.put(sLeft[i], (int) sLeft[i + 1]);
         g.keys = t.getInt("keys");
         CompoundTag pn = t.getCompound("placeNotes");
         for (String k : pn.getAllKeys()) {
@@ -488,6 +494,14 @@ public class GameState extends SavedData {
         }
         t.put("structures", sl);
         t.putLongArray("sources", sources);
+        t.putBoolean("tieredSources", tieredSources);
+        long[] sLeft = new long[sourceLeft.size() * 2];
+        int sAt = 0;
+        for (java.util.Map.Entry<Long, Integer> x : sourceLeft.entrySet()) {
+            sLeft[sAt++] = x.getKey();
+            sLeft[sAt++] = x.getValue();
+        }
+        t.putLongArray("sourceLeft", sLeft);
         t.putInt("keys", keys);
         CompoundTag pn = new CompoundTag();
         placeNotes.forEach((k, v) -> {

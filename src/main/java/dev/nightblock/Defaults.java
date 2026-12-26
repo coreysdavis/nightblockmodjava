@@ -1779,14 +1779,14 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 43;
+    static final int CONFIG_VERSION = 44;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(
             "deagle", 15, "mp5", 25, "m870", 25, "ak47", 60, "aa12", 80, "m249", 120, "minigun", 200);
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
-    static final int MOBS_VERSION = 8;
+    static final int MOBS_VERSION = 9;
 
     /**
      * Speeds that changed with the movement rules (0.35.0, docs/movement.md): name, the old speedMult, the new one. An
@@ -1833,6 +1833,10 @@ final class Defaults {
         MobEntry wright = mob("nightblock:coffinwright", "Coffinwright", 4, 6, 1.0, 1.0, 1.0, 3, true, false);
         wright.ability = "bridge";
         l.add(wright);
+        // 0.137.0: a cluster of flying eyeballs that beats down Sentry Guns.
+        MobEntry bats = mob("nightblock:eye_bat", "Eyeball Bats", 5, 6, 1.0, 1.0, 1.0, 2, true, false);
+        bats.ability = "swarm";
+        l.add(bats);
         // 0.118.0: more that shoots, and something new to meet well into the run.
         l.add(fades(mob("nightblock:rattler", "Rattler", 14, 3, 0.7, 1.0, 1.0, 1, false, false), 9, 19, 0.35));
         MobEntry spitter = mob("nightblock:spitter", "Spitter", 7, 5, 1.1, 0.8, 0.85, 3, true, false);
@@ -2041,6 +2045,48 @@ final class Defaults {
         for (int i = 0; i + 1 < idWeight.length; i += 2) p.blocks.add(w((String) idWeight[i], (Integer) idWeight[i + 1]));
     }
 
+    /** 0.137.0: what the home block gives in a run with source tiers: earth, wood and a little cobblestone. */
+    static List<NbConfig.Weighted> homeBlocks() {
+        return weights("minecraft:dirt", 24, "minecraft:grass_block", 22, "minecraft:oak_log", 22, "minecraft:birch_log", 8, "minecraft:clay", 6,
+                "minecraft:coarse_dirt", 5, "minecraft:rooted_dirt", 4, "minecraft:mud", 4, "minecraft:moss_block", 3, "minecraft:cobblestone", 5,
+                "minecraft:pumpkin", 2, "minecraft:melon", 2);
+    }
+
+    /** 0.137.0: what source blocks give, by how far from the home block they lie. */
+    static List<NbConfig.SourceTier> sourceTiers() {
+        List<NbConfig.SourceTier> l = new ArrayList<>();
+        l.add(tier("Stone and coal", 0, 1, "minecraft:stone", 40, "minecraft:cobblestone", 12, "minecraft:coal_ore", 20, "minecraft:copper_ore", 14, "minecraft:iron_ore", 5));
+        l.add(tier("Iron", 60, 2, "minecraft:iron_ore", 34, "minecraft:redstone_ore", 13, "minecraft:lapis_ore", 11, "minecraft:coal_ore", 10, "minecraft:stone", 18, "minecraft:gold_ore", 4));
+        l.add(tier("Gold", 100, 3, "minecraft:gold_ore", 34, "minecraft:emerald_ore", 9, "minecraft:iron_ore", 24, "minecraft:nether_quartz_ore", 10, "minecraft:glowstone", 5,
+                "minecraft:redstone_ore", 8, "minecraft:diamond_ore", 5));
+        l.add(tier("Diamond", 150, 5, "minecraft:diamond_ore", 32, "minecraft:emerald_ore", 14, "minecraft:gold_ore", 18, "minecraft:iron_ore", 14, "minecraft:obsidian", 10,
+                "minecraft:glowstone", 5, "minecraft:ancient_debris", 5));
+        return l;
+    }
+
+    private static NbConfig.SourceTier tier(String name, int from, int chestPhase, Object... idWeight) {
+        NbConfig.SourceTier t = new NbConfig.SourceTier();
+        t.name = name;
+        t.from = from;
+        t.chestPhase = chestPhase;
+        t.blocks = weights(idWeight);
+        return t;
+    }
+
+    private static List<NbConfig.Weighted> weights(Object... idWeight) {
+        List<NbConfig.Weighted> l = new ArrayList<>();
+        for (int i = 0; i + 1 < idWeight.length; i += 2) l.add(w((String) idWeight[i], (Integer) idWeight[i + 1]));
+        return l;
+    }
+
+    /** 0.137.0: how the Coil's appetite grows: from which night, how many nights apart at least, how likely at a dawn. */
+    static List<NbConfig.DevourStep> devourSteps() {
+        List<NbConfig.DevourStep> l = new ArrayList<>();
+        l.add(new NbConfig.DevourStep(12, 2, 0.65));
+        l.add(new NbConfig.DevourStep(18, 1, 0.8));
+        return l;
+    }
+
     /** A zone's source blocks: id, weight, id, weight... */
     private static void sources(NbConfig.ZoneDef z, Object... idWeight) {
         for (int i = 0; i + 1 < idWeight.length; i += 2) z.sourceBlocks.add(w((String) idWeight[i], (Integer) idWeight[i + 1]));
@@ -2050,7 +2096,7 @@ final class Defaults {
         for (int i = 0; i + 1 < idWeight.length; i += 2) p.mobs.add(w((String) idWeight[i], (Integer) idWeight[i + 1]));
     }
 
-    private static Weighted w(String id, int weight) {
+    static Weighted w(String id, int weight) {
         Weighted x = new Weighted();
         x.id = id;
         x.weight = weight;

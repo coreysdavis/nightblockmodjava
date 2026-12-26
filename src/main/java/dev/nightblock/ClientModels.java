@@ -56,6 +56,7 @@ public final class ClientModels {
         e.registerLayerDefinition(Peddler.LAYER, PeddlerMesh::create);
         e.registerLayerDefinition(DiscoHenModel.LAYER, DiscoHenModel::create);
         e.registerLayerDefinition(CoffinwrightModel.LAYER, CoffinwrightModel::create);
+        e.registerLayerDefinition(EyeBatModel.LAYER, EyeBatModel::create);
         WardenModels.layers(e);
     }
 
@@ -96,6 +97,7 @@ public final class ClientModels {
         e.registerEntityRenderer(ModMobs.TAMED_HOUND.get(), ctx -> new HoundRenderer(ctx, "night_hound_tame", true));
         e.registerEntityRenderer(ModMobs.LEAPER.get(), LeaperRenderer::new);
         e.registerEntityRenderer(ModMobs.COFFINWRIGHT.get(), CoffinwrightModel.Renderer::new);
+        e.registerEntityRenderer(ModMobs.EYE_BAT.get(), EyeBatModel.Renderer::new);
         e.registerEntityRenderer(ModMobs.KEEPER.get(), KeeperRenderer::new);
         WardenModels.renderers(e);
     }

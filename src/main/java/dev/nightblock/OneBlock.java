@@ -40,6 +40,11 @@ final class OneBlock {
         if (level.getBlockState(gs.origin).isAir() && !Devour.homeGone(level, gs)) {
             placeNext(level, gs);
             liftOut(level, gs.origin);
+        } else if (gs.tieredSources && gs.phaseIdx >= 0 && level.getGameTime() % 20 == 0 && phaseIndex(gs) > gs.phaseIdx
+                && !level.getBlockState(gs.origin).is(Blocks.CHEST) && !Devour.homeGone(level, gs)) {
+            // Source tiers: what is dug anywhere counts, so a phase's first chest comes up by itself, dug for here or not.
+            placeNext(level, gs);
+            liftOut(level, gs.origin);
         }
     }
 
@@ -86,6 +91,7 @@ final class OneBlock {
 
     /** What the block gives from (0.37.0): the phase picked at the block, if it has been reached, else the newest. */
     static int givingIndex(GameState gs) {
+        if (gs.tieredSources) return 0;       // earth and wood for ever; the rest is out on the map (Sources)
         int reached = phaseIndex(gs);
         return gs.phaseChoice >= 0 && gs.phaseChoice <= reached ? gs.phaseChoice : reached;
     }
@@ -98,7 +104,7 @@ final class OneBlock {
     static boolean menu(ServerPlayer p, BlockPos pos) {
         if (!NbConfig.settings.phaseChoice || NbConfig.phases.isEmpty()) return false;
         GameState gs = GameState.get(p.server);
-        if (!gs.initialized || !pos.equals(gs.origin) || !p.getMainHandItem().isEmpty()) return false;
+        if (!gs.initialized || gs.tieredSources || !pos.equals(gs.origin) || !p.getMainHandItem().isEmpty()) return false;
         if (p.serverLevel().getBlockState(pos).getMenuProvider(p.serverLevel(), pos) != null) return false; // a chest
         int reached = phaseIndex(gs);
         Gui.open(p, "The Block: what it gives", (reached + 11) / 9 + 1, (page, pl) -> {
@@ -137,6 +143,8 @@ final class OneBlock {
     private static void placeNext(ServerLevel level, GameState gs) {
         long idx = gs.placed;
         int pi = phaseIndex(gs);
+        // One phase at a time: with source tiers several can fall due together, and each one's first chest matters.
+        if (gs.tieredSources) pi = Math.min(pi, gs.phaseIdx + 1);
         Phase ph = NbConfig.phases.get(pi);
         BlockPos o = gs.origin;
         int luck = 0;
@@ -154,28 +162,15 @@ final class OneBlock {
             List<ItemStack> items = new ArrayList<>();
             for (Loot l : pi == 0 ? ph.milestoneLoot : noFood(ph.milestoneLoot)) items.add(stack(l));
             placeChest(level, o, items);
-            if (pi > 0) Notices.all(level, Notices.card(Items.GRASS_BLOCK, ChatFormatting.LIGHT_PURPLE, ph.name, "The block shifts, and gives new things.", ""));
+            if (pi > 0) Notices.all(level, Notices.card(Items.GRASS_BLOCK, ChatFormatting.LIGHT_PURPLE, ph.name, gs.tieredSources ? "A chest has come up at the home block." : "The block shifts, and gives new things.", ""));
         } else if ((ph = NbConfig.phases.get(givingIndex(gs))).chestLoot != null && !ph.chestLoot.isEmpty() && Game.RNG.nextDouble() < ph.chestChance * (1 + 0.15 * luck)) {
-            List<ItemStack> items = new ArrayList<>();
-            int rolls = 3 + Game.RNG.nextInt(3);
-            int guns = 0;
-            List<Loot> from = givingIndex(gs) == 0 ? ph.chestLoot : noFood(ph.chestLoot);
-            for (int i = 0; i < rolls; i++) {
-                Loot l = pickLoot(from);
-                // Weapons are capped per chest so a solo player is not buried in guns.
-                for (int retry = 0; retry < 6 && isWeapon(l) && guns >= NbConfig.settings.maxWeaponsPerChest; retry++) l = pickLoot(from);
-                if (isWeapon(l)) {
-                    if (guns >= NbConfig.settings.maxWeaponsPerChest) continue;
-                    guns++;
-                }
-                items.add(stack(l));
-            }
-            placeChest(level, o, items);
+            lootChest(level, o, givingIndex(gs) == 0 ? ph.chestLoot : noFood(ph.chestLoot));
         } else {
-            Block b = pickBlock(ph.blocks);
+            List<Weighted> of = gs.tieredSources ? NbConfig.settings.homeBlocks : ph.blocks;
+            Block b = pickBlock(of);
             // Sand and gravel would drop straight into the void now that nothing sits under the block.
             boolean unsupported = level.getBlockState(o.below()).getCollisionShape(level, o.below()).isEmpty();
-            for (int i = 0; i < 8 && unsupported && b instanceof FallingBlock; i++) b = pickBlock(ph.blocks);
+            for (int i = 0; i < 8 && unsupported && b instanceof FallingBlock; i++) b = pickBlock(of);
             if (unsupported && b instanceof FallingBlock) b = Blocks.STONE;
             level.setBlockAndUpdate(o, b.defaultBlockState());
         }
@@ -191,6 +186,24 @@ final class OneBlock {
         gs.setDirty();
         level.sendParticles(ParticleTypes.END_ROD, o.getX() + 0.5, o.getY() + 1.1, o.getZ() + 0.5, 3, 0.25, 0.1, 0.25, 0.01);
         if (milestone) level.playSound(null, o, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.7F, 1.0F);
+    }
+
+    /** A chest there with three to five things from that list in it, and no more guns than settings.json allows. */
+    static void lootChest(ServerLevel level, BlockPos pos, List<Loot> from) {
+        List<ItemStack> items = new ArrayList<>();
+        int rolls = 3 + Game.RNG.nextInt(3);
+        int guns = 0;
+        for (int i = 0; i < rolls; i++) {
+            Loot l = pickLoot(from);
+            // Weapons are capped per chest so a solo player is not buried in guns.
+            for (int retry = 0; retry < 6 && isWeapon(l) && guns >= NbConfig.settings.maxWeaponsPerChest; retry++) l = pickLoot(from);
+            if (isWeapon(l)) {
+                if (guns >= NbConfig.settings.maxWeaponsPerChest) continue;
+                guns++;
+            }
+            items.add(stack(l));
+        }
+        placeChest(level, pos, items);
     }
 
     private static void placeChest(ServerLevel level, BlockPos pos, List<ItemStack> items) {
@@ -258,7 +271,7 @@ final class OneBlock {
         return null;
     }
 
-    private static Block pickBlock(List<Weighted> list) {
+    static Block pickBlock(List<Weighted> list) {
         for (int attempt = 0; attempt < 8 && list != null && !list.isEmpty(); attempt++) {
             Weighted w = pickWeighted(list);
             ResourceLocation rl = w == null ? null : ResourceLocation.tryParse(w.id);
