@@ -500,5 +500,20 @@
   "nightblock.gun.faultline.name": "Faultline",
   "nightblock.gun.faultline.desc": "An Eclipse weapon: where it hits, the ground splits open and the crack runs on.",
   "nightblock.gun.exit_wound.name": "Exit Wound",
-  "nightblock.gun.exit_wound.desc": "An Eclipse weapon: crouch and fire to mark a way out; the next standing shot takes you there as the bolt closes."
+  "nightblock.gun.exit_wound.desc": "An Eclipse weapon: crouch and fire to mark a way out; the next standing shot takes you there as the bolt closes.",
+  "block.nightblock.moon_rock": "Moon Rock",
+  "block.nightblock.moon_regolith": "Regolith",
+  "item.nightblock.moon_dust": "Moon Dust",
+  "block.nightblock.impaled_alien": "Impaled Alien",
+  "block.nightblock.alien_head_pike": "Alien Head on a Pike",
+  "block.nightblock.crashed_saucer_n2_0_n2": "Crashed Saucer",
+  "block.nightblock.crashed_saucer_1_0_n2": "Crashed Saucer",
+  "block.nightblock.crashed_saucer_n2_0_1": "Crashed Saucer",
+  "block.nightblock.crashed_saucer_1_0_1": "Crashed Saucer",
+  "block.nightblock.crashed_saucer_1_3_1": "Crashed Saucer",
+  "block.nightblock.crashed_saucer": "Crashed Saucer",
+  "block.nightblock.crashed_saucer_n2_1_n2": "Crashed Saucer",
+  "block.nightblock.crashed_saucer_1_1_n2": "Crashed Saucer",
+  "block.nightblock.crashed_saucer_n2_1_1": "Crashed Saucer",
+  "block.nightblock.crashed_saucer_1_1_1": "Crashed Saucer"
 }

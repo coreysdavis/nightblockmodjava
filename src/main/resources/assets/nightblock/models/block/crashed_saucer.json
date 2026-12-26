@@ -1,0 +1,10 @@
+{
+ "credit": "Nightblock - made with tools/make_props.py",
+ "ambientocclusion": false,
+ "textures": {
+  "t": "nightblock:block/crashed_saucer",
+  "particle": "nightblock:block/crashed_saucer"
+ },
+ "elements": [],
+ "render_type": "minecraft:cutout"
+}

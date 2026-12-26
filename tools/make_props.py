@@ -1382,6 +1382,121 @@ ROAD_BIG = [big_signpost, big_wayshrine, big_broken_cart, big_road_lamp, big_wel
             standing_stones]
 
 
+# ---------------------------------------------------------------- the moon (0.140.0)
+# What lies outside the moon's craters: a flying saucer that came down hard, and its crew, who did not get far. Green,
+# big-eyed and long past caring; no blood, nothing torn, the way the scarecrows and gibbets keep it.
+
+HULL = (178, 184, 194)
+UNDER = (104, 108, 120)
+ALIEN = (112, 186, 92)
+EYE = (14, 16, 20)
+SAUCER_LIGHT = (130, 255, 160)
+GLASS = (150, 214, 186)
+REGOLITH_C = (178, 178, 184)
+
+
+def hull(m, p, c=HULL, seams=6):
+    """Riveted panels: the metal, panel seams every few units, and scorch where it came down."""
+    m.plain(p, c, 5)
+    for f in SHADE:
+        r = p.rect(f)
+        base = mul(c, SHADE[f])
+        for x in range(0, r[2], seams):
+            for y in range(r[3]):
+                m.put(r, x, y, mul(base, 0.84))
+        for _ in range(r[2] * r[3] // 40):
+            m.put(r, m.rng.randrange(r[2]), m.rng.randrange(r[3]), mul(base, m.rng.uniform(0.35, 0.6)))
+
+
+def quarters(m, name, x, y, z, w, h, d, rot, c=HULL):
+    """A turned slab cut at x 0 and z 0, so no piece crosses a slice of the big prop (a turned part may not)."""
+    xs = [v for v in (x, 0, x + w) if x <= v <= x + w]
+    zs = [v for v in (z, 0, z + d) if z <= v <= z + d]
+    xs, zs = sorted(set(xs)), sorted(set(zs))
+    for i in range(len(xs) - 1):
+        for j in range(len(zs) - 1):
+            hull(m, m.part("%s_%d%d" % (name, i, j), xs[i], y, zs[j], xs[i + 1] - xs[i], h, zs[j + 1] - zs[j], rot), c)
+
+
+def alien(m, x, y, z, rot=None, slump=None, prefix="a"):
+    """A small green figure, front to the north: a big head with black eyes on a thin body. Its corner is x, y, z (feet)."""
+    m.plain(m.part(prefix + "_leg0", x + 0.5, y, z + 1, 1, 5, 1, rot), mul(ALIEN, 0.85), 5)
+    m.plain(m.part(prefix + "_leg1", x + 2.5, y, z + 1, 1, 5, 1, rot), mul(ALIEN, 0.85), 5)
+    m.plain(m.part(prefix + "_body", x, y + 5, z + 0.5, 4, 5, 2, rot), ALIEN, 6)
+    m.plain(m.part(prefix + "_arm0", x - 1, y + 3, z + 1, 1, 6, 1, rot), mul(ALIEN, 0.9), 5)
+    m.plain(m.part(prefix + "_arm1", x + 4, y + 3, z + 1, 1, 6, 1, rot), mul(ALIEN, 0.9), 5)
+    head = m.part(prefix + "_head", x - 1, y + 10, z - 0.5, 6, 5, 5, slump or rot)
+    m.plain(head, mul(ALIEN, 1.08), 6)
+    r = head.rect("north")
+    for ex in (0, 4):                                             # big almond eyes
+        m.put(r, ex, 2, EYE)
+        m.put(r, ex + 1, 2, EYE)
+        m.put(r, ex + (1 if ex == 0 else 0), 3, EYE)
+    m.put(r, 1, 1, mul(EYE, 2.5))                                 # a glint
+    m.put(r, 5, 1, mul(EYE, 2.5))
+    return head
+
+
+def impaled_alien():
+    m = Prop("impaled_alien", "Impaled Alien", 401, 0)
+    m.plain(m.part("dust", 3, 0, 3, 10, 1, 10), REGOLITH_C, 8, "earth")
+    # a shard of the saucer's frame driven into the ground, through the poor thing, and out the top
+    m.plain(m.part("spike", 7.5, 0, 7.5, 1, 29, 1), mul(HULL, 0.8), 4, "rust")
+    m.plain(m.part("spike_tip", 7.5, 29, 7.5, 1, 2, 1), mul(HULL, 1.1), 3)
+    alien(m, 6, 9, 7, slump=([8, 19, 8], "x", -22.5))
+    return m
+
+
+def alien_head_pike():
+    m = Prop("alien_head_pike", "Alien Head on a Pike", 402, 0)
+    m.plain(m.part("dust", 4, 0, 4, 8, 1, 8), REGOLITH_C, 8, "earth")
+    m.plain(m.part("pike", 7.5, 0, 7.5, 1, 20, 1), mul(HULL, 0.8), 4, "rust")
+    head = m.part("head", 5, 18, 5.5, 6, 5, 5, ([8, 18, 8], "z", 22.5))
+    m.plain(head, mul(ALIEN, 1.05), 6)
+    r = head.rect("north")
+    for ex in (0, 4):
+        m.put(r, ex, 2, EYE)
+        m.put(r, ex + 1, 2, EYE)
+        m.put(r, ex + (1 if ex == 0 else 0), 3, EYE)
+    return m
+
+
+def crashed_saucer():
+    m = Big("crashed_saucer", "Crashed Saucer", 403, light=6, size=512)
+    tilt = ([8, 14, 8], "z", 22.5)
+    # the furrow it dug coming down, piled up on its low side
+    m.plain(m.part("furrow", -30, 0, -10, 24, 4, 36), REGOLITH_C, 8, "earth")
+    m.plain(m.part("furrow2", -36, 0, -6, 8, 2, 28), mul(REGOLITH_C, 0.95), 8, "earth")
+    # the disc: three crossed slabs make it round enough, the underside darker
+    quarters(m, "rim_a", -24, 10, -12, 64, 6, 40, tilt)
+    quarters(m, "rim_b", -12, 10, -24, 40, 6, 64, tilt)
+    quarters(m, "rim_c", -20, 10, -20, 56, 6, 56, tilt)
+    quarters(m, "belly", -10, 5, -10, 36, 5, 36, tilt, UNDER)
+    quarters(m, "upper", -12, 16, -12, 40, 5, 40, tilt)
+    quarters(m, "upper2", -6, 21, -6, 28, 3, 28, tilt)
+    # the dome, cracked open
+    dome = m.part("dome", 0, 24, 0, 17, 10, 17, tilt)
+    m.glow(dome, GLASS)
+    m.holes(dome, 0.18, ("north", "south", "east", "west", "up"))
+    m.plain(m.part("seat", 5, 24, 5, 6, 4, 6, tilt, solid=False), UNDER, 4)
+    # the light ring round the rim: some still on, most gone dark
+    for i, (lx, lz) in enumerate(((-24, 6), (39, 6), (6, -24), (6, 39), (-18, -16), (32, -16), (-18, 30), (32, 30))):
+        on = i in (1, 4, 6)
+        m.glow(m.part("light%d" % i, lx, 12, lz, 2, 3, 2, tilt, solid=False), SAUCER_LIGHT if on else mul(UNDER, 0.6))
+    # a fin torn half off, and the antenna, bent, with one of the crew on it
+    hull(m, m.part("fin", 30, 18, 4, 3, 14, 8, ([31, 18, 8], "x", 22.5)), HULL)
+    m.plain(m.part("antenna", 22, 24, 22, 1, 23, 1), mul(HULL, 0.8), 4, "rust")
+    m.glow(m.part("antenna_tip", 21.5, 46, 21.5, 2, 2, 2, solid=False), SAUCER_LIGHT)
+    alien(m, 20, 30, 21.5, slump=([22, 40, 23], "x", -22.5), prefix="crew")
+    # bits of it scattered in the dust
+    hull(m, m.part("panel", 36, 0, -14, 10, 1, 7, ([41, 0, -10], "y", 22.5)), HULL)
+    hull(m, m.part("panel2", -4, 0, 40, 6, 2, 8), UNDER)
+    return m
+
+MOON_SMALL = [impaled_alien, alien_head_pike]
+MOON_BIG = [crashed_saucer]
+
+
 FACINGS = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
 
 
@@ -1414,8 +1529,8 @@ def big_row(m, lang, out=None):
 def build():
     small = [headstone_round(), headstone_cross(), headstone_broken(), headstone_leaning(), urn(), gargoyle(), skull_pile(), ribcage(),
              grave_lantern(), votive_candles(), briar(), grasping_hand(), raven_post(), iron_railing()] \
-        + [f() for f in ROAD_SMALL] + [f() for f in FURNITURE]
-    big = [f() for f in CEMETERY_BIG + ROAD_BIG]
+        + [f() for f in ROAD_SMALL] + [f() for f in FURNITURE] + [f() for f in MOON_SMALL]
+    big = [f() for f in CEMETERY_BIG + ROAD_BIG + MOON_BIG]
     mm.OUT = OUT
     lang_path = os.path.join(OUT, "lang", "en_us.json")
     with open(lang_path, encoding="utf-8") as f:

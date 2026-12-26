@@ -185,6 +185,7 @@ public final class ModContent {
         Props.register();
         Keepers.register();
         Charred.register();
+        Moon.register();
     }
 
     static void creativeTab(BuildCreativeModeTabContentsEvent e) {
@@ -214,6 +215,8 @@ public final class ModContent {
         }
         if (e.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
             for (RegistryObject<Block> b : Charred.ALL) e.accept(b.get());
+            e.accept(Moon.ROCK.get());
+            e.accept(Moon.REGOLITH.get());
             for (RegistryObject<Item> i : COFFINWOOD_ITEMS) e.accept(i);
         }
         if (e.getTabKey() == CreativeModeTabs.COMBAT) {

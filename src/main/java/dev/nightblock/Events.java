@@ -127,6 +127,10 @@ public class Events {
             e.setCanceled(true);
             return;
         }
+        if (e.getEntity().level().dimension() == Trials.MOON && e.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
+            e.setCanceled(true);     // 0.140.0: nothing is hurt by a fall on the moon
+            return;
+        }
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         if (Game.isInvulnerable(p)) {
             e.setCanceled(true);

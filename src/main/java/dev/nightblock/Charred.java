@@ -45,6 +45,27 @@ final class Charred {
         FENCE = add("charred_fence", () -> new FenceBlock(props()));
     }
 
+    /**
+     * What a Lobber shell leaves of this block (0.140.0): logs, planks, wooden stairs, slabs and fences become their
+     * charred kind, the way they faced; anything else (and charred wood itself) null.
+     */
+    static net.minecraft.world.level.block.state.BlockState burnt(net.minecraft.world.level.block.state.BlockState st) {
+        if (PLANKS == null || is(st.getBlock())) return null;
+        Block to = st.is(net.minecraft.tags.BlockTags.LOGS) ? LOG.get() : st.is(net.minecraft.tags.BlockTags.PLANKS) ? PLANKS.get()
+                : st.is(net.minecraft.tags.BlockTags.WOODEN_STAIRS) ? STAIRS.get() : st.is(net.minecraft.tags.BlockTags.WOODEN_SLABS) ? SLAB.get()
+                : st.is(net.minecraft.tags.BlockTags.WOODEN_FENCES) ? FENCE.get() : null;
+        if (to == null) return null;
+        net.minecraft.world.level.block.state.BlockState out = to.defaultBlockState();
+        for (net.minecraft.world.level.block.state.properties.Property<?> pr : st.getProperties()) out = copy(st, out, pr);
+        return out;
+    }
+
+    private static <T extends Comparable<T>> net.minecraft.world.level.block.state.BlockState copy(
+            net.minecraft.world.level.block.state.BlockState from, net.minecraft.world.level.block.state.BlockState to,
+            net.minecraft.world.level.block.state.properties.Property<T> pr) {
+        return to.hasProperty(pr) ? to.setValue(pr, from.getValue(pr)) : to;
+    }
+
     /** One of these: kept when a workshop build is saved (it drops the game's own blocks, not building stuff). */
     static boolean is(Block b) {
         for (RegistryObject<Block> r : ALL) if (r.isPresent() && r.get() == b) return true;

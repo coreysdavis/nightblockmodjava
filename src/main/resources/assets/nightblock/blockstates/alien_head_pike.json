@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/alien_head_pike"}, "facing=east": {"model": "nightblock:block/alien_head_pike", "y": 90}, "facing=south": {"model": "nightblock:block/alien_head_pike", "y": 180}, "facing=west": {"model": "nightblock:block/alien_head_pike", "y": 270}}}

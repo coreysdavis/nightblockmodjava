@@ -455,6 +455,15 @@ public final class NbConfig {
         public int trialRetryExtra = 10;
         public int trialNightMargin = 45;
         public int trialRushMonsters = 12;
+        /** Step 2: seconds for each kind of challenge (rush, file, brute, surrounded, hiding, far, run, building); a kind not listed uses trialSeconds. */
+        public Map<String, Integer> trialKindSeconds = new LinkedHashMap<>(Map.of("file", 20, "brute", 25, "surrounded", 25, "hiding", 30,
+                "far", 30, "run", 30, "building", 35));
+        /** The Brute's health in its trial (before the hidden handicap). */
+        public double trialBruteHealth = 300;
+        /** The plain pistol the Quartermaster's trial hands out beside it (a weapons.json id). */
+        public String trialSidearm = "glock";
+        /** How much lighter everything is on the moon: 0.55 means 45% of the usual gravity. */
+        public double moonGravityLoss = 0.55;
         public List<WonderDef> wonders = Defaults.wonders();
         /** The Mystery Box: wanders between islands; costs mysteryCrateCost a go. */
         public boolean mysteryBox = true;
@@ -1126,6 +1135,8 @@ public final class NbConfig {
         public List<SentryKind> sentryKinds = Defaults.sentryKinds();
         /** Lobber shells: blocks within this of where one lands are blown up if they are soil (see lobberBlocks). */
         public double lobberBlockRadius = 1.6;
+        /** 0.140.0: wood a Lobber shell lands on (logs, planks, wooden stairs, slabs, fences) is burnt to charred wood. */
+        public boolean lobberCharsWood = true;
         /**
          * The blocks a Lobber shell blows up (0.140.0): soil only, by block id or "#" and a block tag. By default dirt
          * and everything like it (grass, podzol, mycelium, moss, mud, rooted dirt), sand, gravel, paths, farmland, clay
@@ -1302,6 +1313,8 @@ public final class NbConfig {
         public double fraction = 0.5;
         public int jumps = 3;
         public double seconds = 1.5;
+        /** 0.140.0: which kind of moon trial tames it (rush, file, brute, surrounded, hiding, far, run, building); empty: its usual one. */
+        public String trial = "";
     }
 
     public static class UpgradeDef {
@@ -2043,6 +2056,16 @@ public final class NbConfig {
                 if (settings.trapDamagePerNight == 0.5) settings.trapDamagePerNight = 0.0;
                 if (settings.fragDamagePerNight == 1.5) settings.fragDamagePerNight = 0.0;
             }
+            if (settings.configVersion < 48) {                                                                   // 0.140.0: Lobbers char wood
+                boolean changed = false;
+                for (ShopEntry e : shop) {
+                    if (e != null && e.desc != null && e.desc.endsWith("Shells blow up dirt, sand and gravel.")) {
+                        e.desc = e.desc.replace("Shells blow up dirt, sand and gravel.", "Shells blow up dirt, sand and gravel, and char wood.");
+                        changed = true;
+                    }
+                }
+                if (changed) write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
+            }
             if (settings.configVersion < 47) {                                                                   // 0.140.0: sturdier Sentries
                 if (settings.sentryHealth == 80.0) settings.sentryHealth = 120.0;
             }
@@ -2051,7 +2074,7 @@ public final class NbConfig {
                 boolean changed = false;
                 for (ShopEntry e : shop) {
                     if (e != null && e.desc != null && e.desc.endsWith("Shells blow up dirt, grass and wood.")) {
-                        e.desc = e.desc.replace("Shells blow up dirt, grass and wood.", "Shells blow up dirt, sand and gravel.");
+                        e.desc = e.desc.replace("Shells blow up dirt, grass and wood.", "Shells blow up dirt, sand and gravel, and char wood.");
                         changed = true;
                     }
                 }

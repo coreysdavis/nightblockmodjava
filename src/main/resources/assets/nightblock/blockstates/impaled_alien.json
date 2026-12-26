@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/impaled_alien"}, "facing=east": {"model": "nightblock:block/impaled_alien", "y": 90}, "facing=south": {"model": "nightblock:block/impaled_alien", "y": 180}, "facing=west": {"model": "nightblock:block/impaled_alien", "y": 270}}}

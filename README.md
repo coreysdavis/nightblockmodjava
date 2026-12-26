@@ -1245,7 +1245,9 @@ the gun's own shot intervals and a little more (a quarter to a third of a second
 drawn again for you, as switching would do. Each time, the server's log gets a line
 with what TaCZ's states were on both sides, so the cause can be found and fixed for good. The Lobber Sentry's shells now
 blow up soil only: dirt, grass, sand, gravel, paths, farmland, clay, mud, moss and the like; wood, stone, glass and
-anything built are left alone (the list is `lobberBlocks` in settings.json, block ids or `#` block tags).
+anything built are left alone (the list is `lobberBlocks` in settings.json, block ids or `#` block tags). Wood it
+lands on (logs, planks, wooden stairs, slabs and fences) is not blown up but burnt out: it turns to the charred wood
+of the ruins, the same shape and the same way round (`lobberCharsWood`).
 
 Sentry Guns are sturdier and no longer start from nothing when they fall: they have 120 health (was 80), a sixth
 upgrade, **Armour Plating** (+60 health a level; 40, 80 and 120 emeralds), and a Sentry that is torn down leaves its
@@ -1260,16 +1262,33 @@ the gun's. A supply balloon's guns can now be bought with emeralds as well as st
 the row beneath (15 emeralds a star unless a gun sets its own; settings: `balloonEmeraldsPerStar`, and
 `balloonEmeralds` on a gun in weapons.json).
 
-**The moon trial (first step).** The Eclipse Nexus no longer changes a gun on the spot. Press F on it with a gun
+**The moon trial.** The Eclipse Nexus no longer changes a gun on the spot. Press F on it with a gun
 in hand (by day, and not within 45 seconds of nightfall) and you go alone to a crater on the moon, holding only the
-Eclipse weapon your gun would become. A crowd of monsters comes at you across the crater: clear them all within 25
-seconds (the bar at the top counts down). Win, and you come home, pay the 100 emeralds, and keep the weapon. Lose
+Eclipse weapon your gun would become, and have to win the challenge that suits that weapon before the bar at the top
+runs out (20 to 35 seconds). There are eight kinds, each with its own crater: **Rush** (a crowd comes across an open
+crater), **Down the trench** (a line of monsters in a narrow trench, for weapons that go through things), **The
+Brute** (one big, slow, tough monster), **Surrounded** (they rise out of the dust all round you), **Hiding** (they
+wait behind rock walls you cannot shoot through straight), **Far away** (glowing monsters up on rock pillars across a
+wide crater), **Keep moving** (a fast pack chases you round a ring track; the Quartermaster also gets a plain pistol
+for its trick) and **Wave after wave** (three waves, each bigger, for weapons that build up). Which weapon gets which
+is in moon-trial-design.md; a weapon's `trial` in wonders.json changes it. Win, and you come home, pay the 100 emeralds, and keep the weapon. Lose
 (time runs out, or you go down up there, which is not a real down), and you come home with your old gun and your
 emeralds exactly as they were. Trying again the same day costs 10 emeralds more; the next day it is the usual
 price. Nothing can be lost on the moon: your inventory is saved before you go, and a crash, a disconnect or a server
 restart mid-trial gives it all back the next time you join. Eclipse weapons made before this need no trial. The
-hidden handicap gives more time and fewer, weaker monsters. Settings: `moonTrials`, `trialSeconds`,
-`trialRetryExtra`, `trialNightMargin`, `trialRushMonsters`. The moon is a world of its own (a dimension), so a
+hidden handicap gives more time and fewer, weaker monsters.
+
+The moon itself: a black sky thick with stars, and the Earth hanging over the craters, dark and split by glowing lava
+cracks, with a thin red ring of light around it. Everything weighs less there: jumps go higher, falls are slow, and
+nothing is hurt by a fall. The ground is **Regolith** over **Moon Rock**, two new blocks that break into **Moon Dust**,
+and any Moon Dust you gather comes home with you (it does nothing yet: it is for amulets and the like later). An
+invisible wall rings each crater, and anyone who somehow gets past it is put back where they began. Each visit builds
+the crater fresh, so whatever was broken last time is whole again. Just outside the wall lies a crashed flying saucer
+with its crew: green aliens run through by shards of their own ship, and one head on a pike (the saucer, the Impaled
+Alien and the Alien Head on a Pike are props, in the creative menu with the others). Settings: `moonTrials`,
+`trialSeconds` (the Rush, and any kind not listed), `trialKindSeconds`, `trialRetryExtra`, `trialNightMargin`,
+`trialRushMonsters`, `trialBruteHealth`, `trialSidearm`, `moonGravityLoss`. An op can try any crater with the held gun,
+free: `/nb debug trial <kind>`. The moon is a world of its own (a dimension), so a
 single-player world shows Minecraft's "experimental settings" warning once when first opened with 0.140.0; press
 Proceed, and it is not asked again. Servers do not show it. F also now works on the Eclipse Nexus with a gun in
 hand (it was missing from TaCZ's list of blocks F can use). Everyone

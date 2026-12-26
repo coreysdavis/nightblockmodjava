@@ -409,6 +409,16 @@ final class Commands {
                     }
                     return say(c, b.toString());
                 }))
+                .then(literal("trial").requires(s -> s.hasPermission(2)).then(argument("kind", StringArgumentType.word()).executes(c -> {
+                    // Tries a moon trial of any kind with the held gun, free, day or night (for testing a crater).
+                    net.minecraft.server.level.ServerPlayer p = c.getSource().getPlayerOrException();
+                    Trials.Kind k = Trials.Kind.of(StringArgumentType.getString(c, "kind"));
+                    NbConfig.WeaponDef def = Weapons.of(p.getMainHandItem());
+                    NbConfig.WonderDef w = def == null ? null : Wonders.forGun(def);
+                    if (k == null) return say(c, "Kinds: rush, file, brute, surrounded, hiding, far, run, building.");
+                    if (w == null || Wonders.of(p.getMainHandItem()) != null) return say(c, "Hold a plain gun that has an Eclipse weapon.");
+                    return Trials.start(p, w, 0, p.blockPosition(), k) ? 1 : say(c, "The moon is missing.");
+                })))
                 .then(literal("mix").then(argument("night", IntegerArgumentType.integer(1, 200)).executes(c -> {
                     String line = Game.mix(IntegerArgumentType.getInteger(c, "night"));
                     c.getSource().sendSuccess(() -> Component.literal(line), false);

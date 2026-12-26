@@ -730,7 +730,9 @@ public final class ModMobs {
                 net.minecraft.world.level.block.state.BlockState st = level.getBlockState(q);
                 if (st.isAir() || !st.getFluidState().isEmpty() || st.hasBlockEntity() || st.getDestroySpeed(level, q) < 0) continue;
                 ResourceLocation id = ForgeRegistries.BLOCKS.getKey(st.getBlock());
-                if (id == null || Nightblock.MODID.equals(id.getNamespace()) || !soil(st, id, s.lobberBlocks)) continue;
+                if (id == null || Nightblock.MODID.equals(id.getNamespace())) continue;
+                net.minecraft.world.level.block.state.BlockState burnt = s.lobberCharsWood ? Charred.burnt(st) : null;
+                if (burnt == null && !soil(st, id, s.lobberBlocks)) continue;
                 Vec3 mid = Vec3.atCenterOf(q);
                 boolean tooNear = false;
                 for (Vec3 k : keepAway) {
@@ -740,6 +742,12 @@ public final class ModMobs {
                     }
                 }
                 if (tooNear || Areas.isProtected(level, q)) continue;
+                if (burnt != null) {
+                    // 0.140.0: wood is not blown up but burnt out, like the ruins' charred wood
+                    level.setBlock(q.immutable(), burnt, 3);
+                    level.sendParticles(ParticleTypes.LARGE_SMOKE, mid.x, mid.y, mid.z, 2, 0.3, 0.3, 0.3, 0.01);
+                    continue;
+                }
                 level.destroyBlock(q.immutable(), s.lobberBlockDrops);
             }
         }
