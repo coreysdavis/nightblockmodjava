@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "34";
+    private static final String VERSION = "35";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -33,6 +33,8 @@ public final class Net {
 
     /** Client -> server: a melee swing (0.53.0): heavy with its charge 0..1, or light; or a shove while blocking. */
     public record MeleeSwing(byte kind, float charge) {}
+    /** A player's gun would not fire and was drawn again (TaczUnstick): what TaCZ's states were, for the server's log. */
+    public record GunStuck(String state) {}
 
     /** Server -> client: your stamina (the pips under the crosshair). */
     public record Stamina(float now, int max) {}
@@ -244,6 +246,12 @@ public final class Net {
         CHANNEL.registerMessage(12, PostRunReady.class, (m, b) -> b.writeBoolean(m.ready()), b -> new PostRunReady(b.readBoolean()), (m, ctx) -> {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) ctx.get().enqueueWork(() -> dev.nightblock.PostRun.ready(p, m.ready()));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+
+        CHANNEL.registerMessage(43, GunStuck.class, (m, b) -> b.writeUtf(m.state(), 400), b -> new GunStuck(b.readUtf(400)), (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> TaczJam.stuck(p, m.state()));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
 

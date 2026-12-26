@@ -64,6 +64,29 @@ final class TaczJam {
         }
     }
 
+    /** A player's game found their gun would not fire and drew it again (TaczUnstick): the log gets both sides of TaCZ's states. */
+    static void stuck(ServerPlayer p, String client) {
+        StringBuilder b = new StringBuilder();
+        try {
+            Object data = getData.invoke(fromLiving.invoke(null, p));
+            long now = System.currentTimeMillis();
+            Class<?> c = data.getClass();
+            long since = base.getLong(data);
+            long draw = c.getField("drawTimestamp").getLong(data);
+            b.append("lastShot=").append(shoot.getLong(data)).append(" clock=").append(now - since)
+                    .append(" drawAgo=").append(draw < 0 ? "never" : String.valueOf(now - draw))
+                    .append(" reload=").append(c.getField("reloadStateType").get(data))
+                    .append(" bolting=").append(c.getField("isBolting").getBoolean(data))
+                    .append(" sprintT=").append(c.getField("sprintTimeS").getFloat(data))
+                    .append(" sprinting=").append(p.isSprinting())
+                    .append(" drawn=").append(c.getField("currentGunItem").get(data) != null);
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            b.append("(could not read: ").append(ex).append(")");
+        }
+        Nightblock.LOG.info("Nightblock: {}'s gun would not fire, so their game fixed it. Their game: {}. Server: {}",
+                p.getGameProfile().getName(), client, b);
+    }
+
     private static void tick(TickEvent.PlayerTickEvent e) {
         if (broken || e.phase != TickEvent.Phase.START || !(e.player instanceof ServerPlayer p)) return;
         try {

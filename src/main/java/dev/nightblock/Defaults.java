@@ -528,7 +528,7 @@ final class Defaults {
         String[][] k = {
                 {"Rattler Sentry", "green", "Fast little shots, and it swings to the next monster at once: best against crowds of weak ones. Feed it emeralds, mend it with iron."},
                 {"Thumper Sentry", "gold", "Slow, heavy shots that punch through armour and knock monsters back: best against big, tough ones. Feed it emeralds, mend it with iron."},
-                {"Lobber Sentry", "aqua", "A mortar: lobs shells far over walls and blasts a whole group, but cannot hit anything close to it. Shells blow up dirt, grass and wood."}};
+                {"Lobber Sentry", "aqua", "A mortar: lobs shells far over walls and blasts a whole group, but cannot hit anything close to it. Shells blow up dirt, sand and gravel."}};
         int[] cost = {70, 70, 90}, night = {4, 4, 8};
         List<NbConfig.ShopEntry> l = new ArrayList<>();
         for (int i = 0; i < k.length; i++) {
@@ -1824,7 +1824,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 45;
+    static final int CONFIG_VERSION = 46;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

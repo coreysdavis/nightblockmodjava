@@ -47,6 +47,7 @@ public class Nightblock {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             NbConfig.readOwn();
             ClientHooks.init();
+            TaczUnstick.init();
             ClientFx.init();
             VitalsHud.init();
             Gloom.init();

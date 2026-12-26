@@ -368,6 +368,43 @@ public final class ClientDriver {
             }
             // TaCZ jam (0.106.0): "resync" makes TaCZ agree a new clock with this player, as lag does online;
             // "info" logs the server's clocks and the held gun's rounds; "guardoff" stops Nightblock's jam guard.
+            // A stuck trigger on this game (TaczUnstick, 0.140.0): TaCZ's "shot recorded" flag left false.
+            case "cjam" -> {
+                try {
+                    for (java.lang.reflect.Field f : LocalPlayer.class.getDeclaredFields()) {
+                        if (!f.getType().getName().endsWith("LocalPlayerDataHolder")) continue;
+                        f.setAccessible(true);
+                        Object d = f.get(p);
+                        if (arg.equals("future")) d.getClass().getField("clientShootTimestamp").setLong(d, System.currentTimeMillis() + 600000L);
+                        else d.getClass().getField("isShootRecorded").setBoolean(d, false);
+                        log("  client trigger jammed, last shot " + d.getClass().getField("clientShootTimestamp").getLong(d));
+                    }
+                } catch (ReflectiveOperationException ex) {
+                    log("  cjam failed: " + ex);
+                }
+            }
+            // Lobber crater (0.140.0): "tcrater x y z" blows a crater there with the nearest Sentry and lists the 3x3x3 left.
+            case "tcrater" -> {
+                IntegratedServer srv = mc.getSingleplayerServer();
+                String[] v = arg.split(" ");
+                net.minecraft.core.BlockPos c = new net.minecraft.core.BlockPos(Integer.parseInt(v[0]), Integer.parseInt(v[1]), Integer.parseInt(v[2]));
+                srv.execute(() -> {
+                    try {
+                        net.minecraft.server.level.ServerLevel lv = srv.getPlayerList().getPlayer(p.getUUID()).serverLevel();
+                        var list = lv.getEntitiesOfClass(dev.nightblock.ModMobs.Sentry.class, new net.minecraft.world.phys.AABB(c).inflate(20000));
+                        if (list.isEmpty()) { log("  no sentry"); return; }
+                        java.lang.reflect.Method m = dev.nightblock.ModMobs.Sentry.class.getDeclaredMethod("crater", net.minecraft.server.level.ServerLevel.class, net.minecraft.core.BlockPos.class);
+                        m.setAccessible(true);
+                        m.invoke(list.get(0), lv, c);
+                        StringBuilder b = new StringBuilder();
+                        for (net.minecraft.core.BlockPos q : net.minecraft.core.BlockPos.betweenClosed(c.offset(-1, -1, -1), c.offset(1, 1, 1)))
+                            b.append(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(lv.getBlockState(q).getBlock()).getPath()).append(' ');
+                        log("  left: " + b);
+                    } catch (ReflectiveOperationException ex) {
+                        log("  tcrater failed: " + ex);
+                    }
+                });
+            }
             case "tjam" -> {
                 IntegratedServer srv = mc.getSingleplayerServer();
                 net.minecraft.server.level.ServerPlayer sp = srv.getPlayerList().getPlayer(p.getUUID());

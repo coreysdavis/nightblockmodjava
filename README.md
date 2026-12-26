@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.139.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.140.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.139.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.140.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.139.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.140.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.139.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.140.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1236,6 +1236,17 @@ after 12 seconds and pick something else. `batsMin`, `batsMax`, `batsPerPlayer` 
 hit machines than players) are in `settings.json`.
 
 ![A Spitter's goo on a Sentry Gun; a Lanternjaw burning one from afar](docs/siege.png)
+
+**A gun that freezes comes back by itself, and Lobber shells only dig soil (0.140.0).** Online, a gun could still now and then stop firing until you
+switched to another item and back. Now your game notices and fixes it within a fraction of a second: one kind of jam is
+cleared on the spot (about a tenth of a second, no animation); otherwise, if you hold or pull the trigger with rounds in
+the gun and nothing to stop it (no reload, no bolt, no overheat, no sprint, no knife swipe) and nothing fires for one of
+the gun's own shot intervals and a little more (a quarter to a third of a second for most guns), the gun is put away and
+drawn again for you, as switching would do. Each time, the server's log gets a line
+with what TaCZ's states were on both sides, so the cause can be found and fixed for good. The Lobber Sentry's shells now
+blow up soil only: dirt, grass, sand, gravel, paths, farmland, clay, mud, moss and the like; wood, stone, glass and
+anything built are left alone (the list is `lobberBlocks` in settings.json, block ids or `#` block tags). Everyone
+needs 0.140.0 (it will not join a 0.139.0 game).
 
 **Three kinds of Sentry Gun, and nights that fill up faster (0.139.0).** The Sentry Gun now comes in three kinds on
 the same tripod, each with its own head. The **Rattler** (green gatling barrels; the old Sentry, 70 emeralds) fires

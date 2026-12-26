@@ -314,7 +314,7 @@ public final class NbConfig {
         public boolean quickTarget = false;
         /** Shells arc over walls: no clear line to the target needed. */
         public boolean indirect = false;
-        /** Shells blow up soft blocks where they land (see lobberBlockRadius). */
+        /** Shells blow up soil where they land (see lobberBlockRadius, lobberBlocks). */
         public boolean breaksBlocks = false;
     }
 
@@ -1096,12 +1096,19 @@ public final class NbConfig {
         /**
          * 0.139.0: the three kinds of Sentry Gun, in this order: Rattler (quick, light shots that pick the next target
          * at once), Thumper (slow, heavy shots that go through armour and shove), Lobber (a mortar: long range, a dead
-         * zone close in, splash damage, and it blows up soft blocks). Each scales the shared Sentry numbers above, so
+         * zone close in, splash damage, and it blows up soil). Each scales the shared Sentry numbers above, so
          * on one plain target they all do about the same damage a second. See SentryKind.
          */
         public List<SentryKind> sentryKinds = Defaults.sentryKinds();
-        /** Lobber shells: blocks within this of where one lands are blown up if soft (no tool needed, hardness up to 2: dirt, grass, sand, wood). */
+        /** Lobber shells: blocks within this of where one lands are blown up if they are soil (see lobberBlocks). */
         public double lobberBlockRadius = 1.6;
+        /**
+         * The blocks a Lobber shell blows up (0.140.0): soil only, by block id or "#" and a block tag. By default dirt
+         * and everything like it (grass, podzol, mycelium, moss, mud, rooted dirt), sand, gravel, paths, farmland, clay
+         * and soul sand and soil. Stone, wood, glass and everything built stay.
+         */
+        public List<String> lobberBlocks = new ArrayList<>(List.of("#minecraft:dirt", "#minecraft:sand", "minecraft:gravel",
+                "minecraft:dirt_path", "minecraft:farmland", "minecraft:clay", "minecraft:soul_sand", "minecraft:soul_soil"));
         /** Never blown up: blocks this near a player, a Sentry or anything of Nightblock's own. 0 with lobberBlockRadius 0: no craters at all. */
         public double lobberSafeRadius = 3.0;
         /** Blown-up blocks drop as items (true) or are lost (false). */
@@ -2009,6 +2016,17 @@ public final class NbConfig {
                 if (settings.sentryDamagePerNight == 0.5) settings.sentryDamagePerNight = 0.0;
                 if (settings.trapDamagePerNight == 0.5) settings.trapDamagePerNight = 0.0;
                 if (settings.fragDamagePerNight == 1.5) settings.fragDamagePerNight = 0.0;
+            }
+            if (settings.configVersion < 46) {                                                                   // 0.140.0: soil only
+                // Lobber shells blow up soil only now: the shop's word for it follows.
+                boolean changed = false;
+                for (ShopEntry e : shop) {
+                    if (e != null && e.desc != null && e.desc.endsWith("Shells blow up dirt, grass and wood.")) {
+                        e.desc = e.desc.replace("Shells blow up dirt, grass and wood.", "Shells blow up dirt, sand and gravel.");
+                        changed = true;
+                    }
+                }
+                if (changed) write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
             }
             if (settings.configVersion < 45) {                                                                   // 0.139.0: more at once
                 if (settings.maxAlivePerRound == 2) settings.maxAlivePerRound = 3;

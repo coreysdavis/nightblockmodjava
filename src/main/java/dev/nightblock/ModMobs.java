@@ -701,7 +701,20 @@ public final class ModMobs {
             }
         }
 
-        /** Blows up the soft blocks round where a shell lands, never near a player, a Sentry, a protected area or Nightblock's own. */
+        /** Blows up the soil (lobberBlocks) round where a shell lands, never near a player, a Sentry, a protected area or Nightblock's own. */
+        /** Whether a Lobber shell may blow this block up: it is named in lobberBlocks, or has a "#" tag named there. */
+        static boolean soil(net.minecraft.world.level.block.state.BlockState st, ResourceLocation id, List<String> names) {
+            if (names == null) return false;
+            for (String n : names) {
+                if (n == null || n.isEmpty()) continue;
+                if (n.startsWith("#")) {
+                    ResourceLocation tag = ResourceLocation.tryParse(n.substring(1));
+                    if (tag != null && st.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, tag))) return true;
+                } else if (n.equals(id.toString())) return true;
+            }
+            return false;
+        }
+
         private void crater(ServerLevel level, BlockPos centre) {
             NbConfig.Settings s = NbConfig.settings;
             double r = s.lobberBlockRadius;
@@ -715,11 +728,9 @@ public final class ModMobs {
             for (BlockPos q : BlockPos.betweenClosed(centre.offset(-c, -c, -c), centre.offset(c, c, c))) {
                 if (q.distSqr(centre) > r * r) continue;
                 net.minecraft.world.level.block.state.BlockState st = level.getBlockState(q);
-                if (st.isAir() || !st.getFluidState().isEmpty() || st.hasBlockEntity() || st.requiresCorrectToolForDrops()) continue;
-                float hard = st.getDestroySpeed(level, q);
-                if (hard < 0 || hard > 2.0F) continue;
+                if (st.isAir() || !st.getFluidState().isEmpty() || st.hasBlockEntity() || st.getDestroySpeed(level, q) < 0) continue;
                 ResourceLocation id = ForgeRegistries.BLOCKS.getKey(st.getBlock());
-                if (id == null || Nightblock.MODID.equals(id.getNamespace())) continue;
+                if (id == null || Nightblock.MODID.equals(id.getNamespace()) || !soil(st, id, s.lobberBlocks)) continue;
                 Vec3 mid = Vec3.atCenterOf(q);
                 boolean tooNear = false;
                 for (Vec3 k : keepAway) {
