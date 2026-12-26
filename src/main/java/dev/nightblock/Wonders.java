@@ -23,15 +23,15 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Wonder weapons (0.40.0): the Dream Engine turns the gun in your hand into something else entirely, once.
+ * Eclipse weapons (0.40.0): the Eclipse Nexus turns the gun in your hand into something else entirely, once.
  *
- * A wonder weapon is a TaCZ gun of Nightblock's own (shipped in the jar, made by tools/make_wonders.py): it borrows
+ * An Eclipse weapon is a TaCZ gun of Nightblock's own (shipped in the jar, made by tools/make_wonders.py): it borrows
  * the shape and hand movements of one of TaCZ's guns but has its own skin, sounds, muzzle flash, glowing bolts and
  * shooting (rate, magazine, bullet speed, spread, how many monsters a bolt goes through). The gun keeps its Nightblock
  * identity (NbWeapon), its Amplifier level and its workshop installs; NbWonder says which wonder it became.
  * On top of TaCZ's bolt, each hit does the wonder's own thing here: a starburst, a bubble, or chain lightning.
  *
- * Dream Engines stand in every zone structure's vault and arrive with an island late in a run.
+ * Eclipse Nexuses stand in every zone structure's vault and arrive with an island late in a run.
  */
 final class Wonders {
     private Wonders() {}
@@ -49,7 +49,7 @@ final class Wonders {
         return st.isEmpty() || !st.hasTag() || !st.getTag().contains(TAG) ? null : byId(st.getTag().getString(TAG));
     }
 
-    /** The wonder weapon a gun from this board becomes, or null. */
+    /** The Eclipse weapon a gun from this board becomes, or null. */
     static WonderDef forGun(WeaponDef def) {
         List<WonderDef> l = NbConfig.settings.wonders;
         if (def == null || l == null || def.board == null) return null;
@@ -66,35 +66,35 @@ final class Wonders {
         return st.hasTag() && st.getTag().contains("GunId") && !st.getTag().getBoolean(Weapons.TAG_FALLBACK);
     }
 
-    // ------------------------------------------------------------------ the Dream Engine
+    // ------------------------------------------------------------------ the Eclipse Nexus
 
-    /** Used with a gun in hand: makes it a wonder weapon at once if you can pay. */
+    /** Used with a gun in hand: makes it an Eclipse weapon at once if you can pay. */
     static void engine(ServerPlayer p, BlockPos at) {
         Settings s = NbConfig.settings;
         ItemStack held = p.getMainHandItem();
         WeaponDef def = Weapons.of(held);
         if (def == null) {
-            Machines.refuse(p, "Hold the gun you want to change and press F (interact) on the Dream Engine.");
+            Machines.refuse(p, "Hold the gun you want to change and press F (interact) on the Eclipse Nexus.");
             return;
         }
         WonderDef have = of(held);
         if (have != null) {
-            Machines.refuse(p, "Your " + have.name + " is already a wonder weapon.");
+            Machines.refuse(p, "Your " + have.name + " is already an Eclipse weapon.");
             return;
         }
         WonderDef w = forGun(def);
         if (w == null || !isTaczGun(held)) {
-            Machines.refuse(p, "The Dream Engine does not know what to make of your " + def.name + ".");
+            Machines.refuse(p, "The Eclipse Nexus does not know what to make of your " + def.name + ".");
             return;
         }
         if (!Game.pay(p, s.wonderCost)) {
-            Machines.refuse(p, "The Dream Engine costs " + s.wonderCost + " emeralds. You have " + Game.emeralds(p) + ".");
+            Machines.refuse(p, "The Eclipse Nexus costs " + s.wonderCost + " emeralds. You have " + Game.emeralds(p) + ".");
             return;
         }
         become(held, w);
         int back = Gunsmith.dropUnfit(p, held);
         Notices.to(p, Notices.card(held.copy(), ChatFormatting.LIGHT_PURPLE, w.name + "!", net.minecraft.network.chat.Component.literal(w.desc),
-                net.minecraft.network.chat.Component.literal("The Dream Engine hums... your " + def.name + " is now the " + w.name + "! " + w.desc
+                net.minecraft.network.chat.Component.literal("The Eclipse Nexus hums... your " + def.name + " is now the " + w.name + "! " + w.desc
                         + (back > 0 ? " Its old attachments that no longer fit are in your pockets." : ""))));
         if (p.level() instanceof ServerLevel sl) {
             Sfx.at(sl, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, "wonder_engine", 1.0F, 1.0F);
@@ -102,13 +102,13 @@ final class Wonders {
             sl.sendParticles(ParticleTypes.ENCHANT, p.getX(), p.getY() + 1.2, p.getZ(), 80, 0.5, 0.6, 0.5, 0.6);
             for (ServerPlayer other : sl.players()) {
                 if (other != p && other.distanceToSqr(p) < 48 * 48) {
-                    Notices.to(other, Notices.about(p, ChatFormatting.LIGHT_PURPLE, p.getName().getString() + " made a " + w.name, "At the Dream Engine.", ""));
+                    Notices.to(other, Notices.about(p, ChatFormatting.LIGHT_PURPLE, p.getName().getString() + " made a " + w.name, "At the Eclipse Nexus.", ""));
                 }
             }
         }
     }
 
-    /** Makes a gun the given wonder weapon, as the Dream Engine does. */
+    /** Makes a gun the given Eclipse weapon, as the Eclipse Nexus does. */
     private static void become(ItemStack held, WonderDef w) {
         CompoundTag tag = held.getOrCreateTag();
         tag.putString("GunId", w.gun);
@@ -121,7 +121,7 @@ final class Wonders {
         Weapons.name(held);
     }
 
-    /** /nb wonders (testing): a ready wonder weapon, made from the first gun that becomes it. Empty if none can. */
+    /** /nb wonders (testing): a ready Eclipse weapon, made from the first gun that becomes it. Empty if none can. */
     static ItemStack make(WonderDef w) {
         for (int pass = 0; pass < 2; pass++) for (WeaponDef def : NbConfig.weapons) {
             // first a gun that becomes it; else (a board-wide wonder every gun of the board has outgrown) any gun of its boards
@@ -135,16 +135,16 @@ final class Wonders {
         return ItemStack.EMPTY;
     }
 
-    /** What the Dream Engine would do to the gun in hand (the action-bar hint). */
+    /** What the Eclipse Nexus would do to the gun in hand (the action-bar hint). */
     static String hint(ItemStack held) {
         WeaponDef def = Weapons.of(held);
         int cost = NbConfig.settings.wonderCost;
-        if (def == null) return "Dream Engine: hold a gun and press F (interact) to make it a wonder weapon, " + cost + " emeralds";
+        if (def == null) return "Eclipse Nexus: hold a gun and press F (interact) to make it an Eclipse weapon, " + cost + " emeralds";
         WonderDef have = of(held);
-        if (have != null) return "Your " + have.name + " is already a wonder weapon";
+        if (have != null) return "Your " + have.name + " is already an Eclipse weapon";
         WonderDef w = forGun(def);
-        if (w == null || !isTaczGun(held)) return "The Dream Engine cannot change your " + def.name;
-        return "Dream Engine: your " + def.name + " becomes the " + w.name + " for " + cost + " emeralds, press F. " + w.desc;
+        if (w == null || !isTaczGun(held)) return "The Eclipse Nexus cannot change your " + def.name;
+        return "Eclipse Nexus: your " + def.name + " becomes the " + w.name + " for " + cost + " emeralds, press F. " + w.desc;
     }
 
     // ------------------------------------------------------------------ what each hit does
@@ -154,7 +154,7 @@ final class Wonders {
     private static final DustParticleOptions BUBBLE = new DustParticleOptions(new Vector3f(0.55F, 0.95F, 1.0F), 1.4F);
     private static final DustParticleOptions STAR = new DustParticleOptions(new Vector3f(1.0F, 0.9F, 0.45F), 1.2F);
 
-    /** A player hit a wave monster: the wonder weapon in their hand adds its effect. */
+    /** A player hit a wave monster: the Eclipse weapon in their hand adds its effect. */
     static void onHit(ServerPlayer attacker, Mob target, float amount) {
         if (busy) return;
         WonderDef w = of(attacker.getMainHandItem());
@@ -173,7 +173,7 @@ final class Wonders {
         }
     }
 
-    /** Damage by a wonder weapon that is not one of its bullets: sets off no hit effect of its own. */
+    /** Damage by an Eclipse weapon that is not one of its bullets: sets off no hit effect of its own. */
     static void strike(ServerLevel level, ServerPlayer by, Mob m, float damage) {
         boolean was = busy;
         busy = true;

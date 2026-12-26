@@ -438,9 +438,9 @@ public final class NbConfig {
         public double tempestFraction = 0.5;
         public double tempestRange = 5.0;
         /**
-         * Wonder weapons (0.40.0): the Dream Engine turns the gun in your hand into a wonder weapon, once, for
+         * Eclipse weapons (0.40.0): the Eclipse Nexus turns the gun in your hand into an Eclipse weapon, once, for
          * wonderCost emeralds. Which one it becomes follows the gun's board (see "wonders"). The gun keeps its
-         * Amplifier level and its workshop installs. Dream Engines stand in every zone structure's vault
+         * Amplifier level and its workshop installs. Eclipse Nexuses stand in every zone structure's vault
          * (wonderEngineInVaults) and arrive with the islands that list nightblock:wonder_engine.
          */
         public int wonderCost = 100;
@@ -846,7 +846,7 @@ public final class NbConfig {
          */
         public double healthPerRound = 0.22;
         /**
-         * 0.128.0, off from 0.129.0: true scales wonder weapons' blasts, grenades, sentries and traps up as monsters get
+         * 0.128.0, off from 0.129.0: true scales Eclipse weapons' blasts, grenades, sentries and traps up as monsters get
          * tougher. Off, weapons and tools only get stronger through perks and upgrades: players keep up by playing
          * well, and a run that is not won gets harder until it is lost.
          */
@@ -1256,8 +1256,8 @@ public final class NbConfig {
     }
 
     /**
-     * A wonder weapon: what the Dream Engine makes of a gun from one of "boards". "gun" is a TaCZ gun id (Nightblock's
-     * own wonder guns ship in its jar: nightblock:glimmer_lance, nightblock:bubble_burster, nightblock:storm_singer).
+     * An Eclipse weapon: what the Eclipse Nexus makes of a gun from one of "boards". "gun" is a TaCZ gun id (Nightblock's
+     * own Eclipse weapons ship in its jar: nightblock:glimmer_lance, nightblock:bubble_burster, nightblock:storm_singer).
      * "effect" is what each hit does as well: "starburst" (radius, fraction: part of the hit to every monster near it),
      * "bubble" (seconds: monsters float up helplessly, bosses are only slowed) or "chain" (jumps, radius, fraction:
      * lightning leaps from monster to monster). By shot or kill (WonderForms): "repeat" (damage, radius: the last round
@@ -1922,7 +1922,7 @@ public final class NbConfig {
                 if (Math.abs(settings.sentryDamageMax - 9.0) < 1.0E-6) settings.sentryDamageMax = 16.0;
             }
             if (settings.configVersion < 18) {
-                // 0.40.0: wonder weapons - a Dream Engine joins Gilded Isle's machines (structure vaults have one anyway).
+                // 0.40.0: Eclipse weapons - an Eclipse Nexus joins Gilded Isle's machines (structure vaults have one anyway).
                 if (Defaults.wonderEngine(islands)) write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
             }
             if (settings.configVersion < 14) {
@@ -1983,7 +1983,7 @@ public final class NbConfig {
                 write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
             }
             if (settings.configVersion < 43 && settings.wonders != null) {
-                // 0.101.0 to 0.104.0, 0.121.0, 0.124.0, 0.127.0, 0.134.0: the wonder weapons made from one gun in particular
+                // 0.101.0 to 0.104.0, 0.121.0, 0.124.0, 0.127.0, 0.134.0: the Eclipse weapons made from one gun in particular
                 for (WonderDef w : Defaults.wonders()) {
                     if (!w.guns.isEmpty() && settings.wonders.stream().noneMatch(o -> o != null && w.id.equals(o.id))) settings.wonders.add(w);
                 }

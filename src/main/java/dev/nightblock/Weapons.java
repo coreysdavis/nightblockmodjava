@@ -82,7 +82,7 @@ public final class Weapons {
         st.setHoverName(Component.literal(def.name + " Lv " + lvl).withStyle(s -> s.withItalic(false).withColor(c)));
     }
 
-    /** A wonder weapon's name, in its own colour, with its Amplifier level: "Glimmer Lance Lv 2". */
+    /** An Eclipse weapon's name, in its own colour, with its Amplifier level: "Glimmer Lance Lv 2". */
     private static void wonderName(ItemStack st, NbConfig.WonderDef w) {
         int lvl = tier(st);
         ChatFormatting c = ChatFormatting.getByName(w.color);
@@ -91,7 +91,7 @@ public final class Weapons {
         // Which gun it was made from, so its wall board (which sells its ammo) can be found (0.140.0).
         WeaponDef from = of(st);
         net.minecraft.nbt.ListTag lore = new net.minecraft.nbt.ListTag();
-        lore.add(net.minecraft.nbt.StringTag.valueOf(Component.Serializer.toJson(Component.literal("A wonder weapon from the Dream Engine")
+        lore.add(net.minecraft.nbt.StringTag.valueOf(Component.Serializer.toJson(Component.literal("An Eclipse weapon from the Eclipse Nexus")
                 .withStyle(s -> s.withItalic(false).withColor(ChatFormatting.LIGHT_PURPLE)))));
         if (from != null) lore.add(net.minecraft.nbt.StringTag.valueOf(Component.Serializer.toJson(
                 Component.literal("Made from the " + from.name + ": the " + from.name + "'s wall board sells its ammo")
@@ -99,7 +99,7 @@ public final class Weapons {
         st.getOrCreateTagElement("display").put("Lore", lore);
     }
 
-    /** What Nightblock calls the gun: its wonder weapon's name, or its own. */
+    /** What Nightblock calls the gun: its Eclipse weapon's name, or its own. */
     public static String displayName(ItemStack st) {
         NbConfig.WonderDef w = Wonders.of(st);
         if (w != null) return w.name;

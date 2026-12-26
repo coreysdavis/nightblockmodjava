@@ -23,7 +23,7 @@ import static dev.nightblock.WonderParts.part;
 import static dev.nightblock.WonderParts.puff;
 import static dev.nightblock.WonderParts.time;
 
-/** What the wonder weapons of the fifth set (0.124.0) wear; tools/wonder_set_e.py makes the shapes. */
+/** What the Eclipse weapons of the fifth set (0.124.0) wear; tools/wonder_set_e.py makes the shapes. */
 final class WonderTricksLooks {
     private WonderTricksLooks() {}
 

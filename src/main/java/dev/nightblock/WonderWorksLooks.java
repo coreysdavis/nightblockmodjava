@@ -23,7 +23,7 @@ import static dev.nightblock.WonderParts.puff;
 import static dev.nightblock.WonderParts.rounds;
 import static dev.nightblock.WonderParts.time;
 
-/** What the wonder weapons of the third set (0.104.0) wear; tools/wonder_set_c.py makes the shapes. */
+/** What the Eclipse weapons of the third set (0.104.0) wear; tools/wonder_set_c.py makes the shapes. */
 final class WonderWorksLooks {
     private WonderWorksLooks() {}
 

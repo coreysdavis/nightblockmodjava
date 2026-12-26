@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Wonder weapons made from one gun in particular (0.101.0), and what they do on a shot or a kill rather than on a hit:
+ * Eclipse weapons made from one gun in particular (0.101.0), and what they do on a shot or a kill rather than on a hit:
  *   repeat    Last Rites (M1911): the last round of a magazine fires every other shot of it again, wherever you now aim
  *   backblast Backblast (Sawn-off): a blast in front, and the one who fired is thrown backward (not when crouching)
  *   supply    Quartermaster (AK-47): a kill puts rounds into your other gun

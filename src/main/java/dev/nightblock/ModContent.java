@@ -107,7 +107,7 @@ public final class ModContent {
     }
     /** Sells Disco Hens, once a run to each player (0.99.0, Grenades). */
     public static final RegistryObject<Block> HEN_HOUSE = machine("hen_house", "hens:", MapColor.COLOR_RED, 10);
-    /** The Dream Engine (Wonders): in every structure vault, and on an island late in the run. */
+    /** The Eclipse Nexus (Wonders): in every structure vault, and on an island late in the run. */
     public static final RegistryObject<Block> WONDER_ENGINE = machine("wonder_engine", "wonder:", MapColor.COLOR_MAGENTA, 13);
     public static final RegistryObject<Block> MYSTERY_BOX = BLOCKS.register("mystery_box", () -> new Machines.BoxBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).sound(SoundType.WOOD).noLootTable().noOcclusion()

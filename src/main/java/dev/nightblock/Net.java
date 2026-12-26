@@ -70,7 +70,7 @@ public final class Net {
     static void star(net.minecraft.server.level.ServerLevel level, ServerPlayer p, int id, net.minecraft.world.phys.Vec3 at, int before, int ticks) {
         CHANNEL.send(near(level, at), new Star(id, p.getId(), at.toVector3f(), before, ticks));
     }
-    /** Server: something a wonder weapon does, for WonderFx to draw; what the numbers mean is said there (0.103.0). */
+    /** Server: something an Eclipse weapon does, for WonderFx to draw; what the numbers mean is said there (0.103.0). */
     static void fx(net.minecraft.server.level.ServerLevel level, int kind, int who, int a, int b, float size, net.minecraft.world.phys.Vec3... at) {
         CHANNEL.send(near(level, at[0]), new Wfx(kind, who, a, b, size, java.util.Arrays.stream(at).map(net.minecraft.world.phys.Vec3::toVector3f).toList()));
     }

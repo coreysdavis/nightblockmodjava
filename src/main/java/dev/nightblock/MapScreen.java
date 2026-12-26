@@ -308,7 +308,7 @@ public final class MapScreen extends Screen {
         l.add(new Key("Mystery Box", new ItemStack(ModContent.MYSTERY_BOX.get()), icon(WorldMap.BOX)));
         l.add(new Key("Machines", new ItemStack(ModContent.PERK_VIGOR.get()), icon(WorldMap.MACHINES)));
         l.add(new Key("Amplifier", new ItemStack(ModContent.AMPLIFIER.get()), has("nightblock:amplifier")));
-        l.add(new Key("Dream Engine", new ItemStack(ModContent.WONDER_ENGINE.get()), has("nightblock:wonder_engine")));
+        l.add(new Key("Eclipse Nexus", new ItemStack(ModContent.WONDER_ENGINE.get()), has("nightblock:wonder_engine")));
         l.add(new Key("Hen House", new ItemStack(ModContent.HEN_HOUSE.get()), has(Grenades.HEN_HOUSE)));
         l.add(new Key("Star stands", new ItemStack(Items.NETHER_STAR), icon(WorldMap.STARS)));
         l.add(new Key("Nests", new ItemStack(Items.ZOMBIE_HEAD), icon(WorldMap.NEST)));

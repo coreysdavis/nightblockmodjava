@@ -356,10 +356,10 @@ final class Commands {
     private static final String[] COIL = {"Far off, the haze thins. Look to the horizon.", "Something is passing underneath. Look down, over the edge.",
             "Far off, something is rising to look."};
 
-    /** /nb wonders [player] [wonder]: every wonder weapon (or one), for testing. What the pockets cannot hold lands at their feet. */
+    /** /nb wonders [player] [wonder]: every Eclipse weapon (or one), for testing. What the pockets cannot hold lands at their feet. */
     private static int giveWonders(CommandContext<CommandSourceStack> c, ServerPlayer target, String only) {
         java.util.List<WonderDef> all = NbConfig.settings.wonders;
-        if (all == null || all.isEmpty()) return say(c, "There are no wonder weapons in the settings.");
+        if (all == null || all.isEmpty()) return say(c, "There are no Eclipse weapons in the settings.");
         int gave = 0;
         java.util.List<String> missed = new java.util.ArrayList<>();
         for (WonderDef w : all) {
@@ -372,9 +372,9 @@ final class Commands {
             net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(target, st);
             gave++;
         }
-        if (only != null && gave == 0 && missed.isEmpty()) return say(c, "No wonder weapon is called " + only + ".");
+        if (only != null && gave == 0 && missed.isEmpty()) return say(c, "No Eclipse weapon is called " + only + ".");
         String who = target.getGameProfile().getName();
-        return say(c, "Gave " + gave + " wonder weapon" + (gave == 1 ? "" : "s") + " to " + who
+        return say(c, "Gave " + gave + " Eclipse weapon" + (gave == 1 ? "" : "s") + " to " + who
                 + (gave > 1 ? " (any that did not fit are on the ground at their feet)" : "")
                 + (missed.isEmpty() ? "." : ". Could not make (no gun for it, or TaCZ is missing): " + String.join(", ", missed)));
     }

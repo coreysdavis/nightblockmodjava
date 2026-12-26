@@ -693,7 +693,7 @@ final class Defaults {
         }
     }
 
-    /** 0.40.0: a Dream Engine on Gilded Isle, so every run with shuffled islands deals one onto an island too. */
+    /** 0.40.0: an Eclipse Nexus on Gilded Isle, so every run with shuffled islands deals one onto an island too. */
     static boolean wonderEngine(List<NbConfig.IslandDef> islands) {
         for (NbConfig.IslandDef d : islands) {
             if (d == null || !"Gilded Isle".equalsIgnoreCase(d.name)) continue;
@@ -1509,7 +1509,7 @@ final class Defaults {
         return l;
     }
 
-    /** The wonder weapons the Dream Engine makes (0.40.0), by the board of the gun brought to it. */
+    /** The Eclipse weapons the Eclipse Nexus makes (0.40.0), by the board of the gun brought to it. */
     static List<NbConfig.WonderDef> wonders() {
         List<NbConfig.WonderDef> l = new ArrayList<>();
         l.add(wonder("glimmer_lance", "Glimmer Lance", "Bolts of starlight pierce a row of monsters and burst where they hit.", "gold",

@@ -33,7 +33,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Wonder weapons, the second set (0.103.0). What each does on a shot, a hit or a landing; WonderFx draws it:
+ * Eclipse weapons, the second set (0.103.0). What each does on a shot, a hit or a landing; WonderFx draws it:
  *   insure    Life Insurance (Glock 17): damage done pays into a shield; when it breaks it throws back whatever is near
  *   ricochet  Ricochet Rabbit (P320): bullets hop off walls and floors, harder each time, and look for a monster as they do
  *   swarm     Locust (CZ-75): every few shots hatch a locust that circles you and goes for whatever comes near

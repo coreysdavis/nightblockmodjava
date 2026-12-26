@@ -34,7 +34,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * What a wonder weapon wears over the gun it was. TaCZ's model stays as it is: our own shapes (tools/make_wonder_parts.py)
+ * What an Eclipse weapon wears over the gun it was. TaCZ's model stays as it is: our own shapes (tools/make_wonder_parts.py)
  * hang on its bones and so follow the slide, the hammer and the magazine, in first person, third person and on the ground.
  *
  * Each gun display has a model of its own, so what hangs on Last Rites is never seen on an ordinary M1911.
@@ -78,7 +78,7 @@ final class WonderParts {
         try {
             Hooks.find();
         } catch (ReflectiveOperationException | LinkageError e) {
-            Nightblock.LOG.warn("Nightblock: this TaCZ lets nothing hang on its guns; the wonder weapons go without their parts", e);
+            Nightblock.LOG.warn("Nightblock: this TaCZ lets nothing hang on its guns; the Eclipse weapons go without their parts", e);
             return;
         }
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
@@ -589,7 +589,7 @@ final class WonderParts {
             functional = Class.forName("com.tacz.guns.client.model.FunctionalBedrockPart").getConstructor(Function.class, String.class);
         }
 
-        /** Hangs the parts on every wonder weapon's model that has none yet: TaCZ makes new ones when resources reload. */
+        /** Hangs the parts on every Eclipse weapon's model that has none yet: TaCZ makes new ones when resources reload. */
         static void dress() {
             if (failed) return;
             try {
@@ -603,7 +603,7 @@ final class WonderParts {
                 }
             } catch (ReflectiveOperationException | RuntimeException e) {
                 failed = true;
-                Nightblock.LOG.warn("Nightblock: could not hang the parts on a wonder weapon", e);
+                Nightblock.LOG.warn("Nightblock: could not hang the parts on an Eclipse weapon", e);
             }
         }
 

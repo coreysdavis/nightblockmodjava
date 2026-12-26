@@ -1253,8 +1253,10 @@ wreck in its owner's pockets, upgrades and all. Set the wreck down again for 25 
 drum (settings: `sentryHealth`, `sentryPlatingPerLevel`, `sentryPlatingCosts`, `sentryWrecks`, `sentryRebuildCost`).
 Night monsters no longer walk onto open trapdoors (the game's pathfinding took them for floor), and one that falls on
 its own takes no fall damage, so a trapdoor pit can no longer end a night without a fight; a monster a player knocks
-off something still takes the fall. A wonder weapon's tooltip now says which gun the Dream Engine made it from, and
-that gun's wall board refills it and calls it by its wonder name ("Refill your Stasis") instead of the gun's. Everyone
+off something still takes the fall. The Dream Engine is now the **Eclipse Nexus**, and what it makes are **Eclipse weapons**
+(the old names said "dream" for the machine and "wonder" for the guns). An Eclipse weapon's tooltip now says which gun
+it was made from, and that gun's wall board refills it and calls it by its own name ("Refill your Stasis") instead of
+the gun's. Everyone
 needs 0.140.0 (it will not join a 0.139.0 game).
 
 **Three kinds of Sentry Gun, and nights that fill up faster (0.139.0).** The Sentry Gun now comes in three kinds on

@@ -33,7 +33,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Wonder weapons, the fourth set (0.120.0); WonderFeatsFx draws what they do:
+ * Eclipse weapons, the fourth set (0.120.0); WonderFeatsFx draws what they do:
  *   switch     Switchboard (M4A1): crouch and fire puts up a call box; your shots come out of the boxes instead of the gun
  *   overclock  Overclock (Vector .45): the longer it fires the hotter it runs, until it is one stream that goes through everything
  *   crawl      Centipede (P90): the bullets hang together in one long body that goes wherever you aim

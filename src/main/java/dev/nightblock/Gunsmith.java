@@ -380,7 +380,7 @@ final class Gunsmith {
         }
     }
 
-    /** After a gun became something else (the Dream Engine): parts its new slots do not take go back to the player. */
+    /** After a gun became something else (the Eclipse Nexus): parts its new slots do not take go back to the player. */
     static int dropUnfit(ServerPlayer p, ItemStack gunStack) {
         Object g = gun(gunStack);
         if (g == null) return 0;

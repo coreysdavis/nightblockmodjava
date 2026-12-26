@@ -35,7 +35,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Wonder weapons that do something with a bullet on its way or with the place where it ends (0.102.0):
+ * Eclipse weapons that do something with a bullet on its way or with the place where it ends (0.102.0):
  *   seek    Double Helix (MP5): bullets turn towards the monsters in a rectangle round the crosshair, each to another one
  *   recall  Rebound (M870): the pellets stay where they landed until the pump calls them back through whatever stands between
  *   stars   Constellation (SPR-15): where a shot lands a star is left; stars placed in a row are joined by a line that hurts

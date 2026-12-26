@@ -668,9 +668,9 @@ final class Grid {
             }
             gs.setDirty();
             WorldMap.note(gs, sd.name, sd.desc, names.isEmpty() ? "" : "Its grounds: " + String.join(" and ", names) + ".",
-                    NbConfig.settings.wonderEngineInVaults ? "A Dream Engine waits in its vault." : "");
+                    NbConfig.settings.wonderEngineInVaults ? "An Eclipse Nexus waits in its vault." : "");
             Notices.all(level, Notices.card(Items.SKELETON_SKULL, ChatFormatting.GOLD, sd.name, sd.desc, sd.name + " has drifted in. " + sd.desc
-                    + (NbConfig.settings.wonderEngineInVaults ? " A Dream Engine waits in its vault: it turns a gun into a wonder weapon." : "")).map());
+                    + (NbConfig.settings.wonderEngineInVaults ? " An Eclipse Nexus waits in its vault: it turns a gun into an Eclipse weapon." : "")).map());
             return true;
         }
         Nightblock.LOG.warn("Nightblock: no free cell on the grid for {}", sd.name);

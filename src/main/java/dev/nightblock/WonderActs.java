@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Wonder weapons, the sixth set; WonderActsFx draws what they do:
+ * Eclipse weapons, the sixth set; WonderActsFx draws what they do:
  *   glass    Glassmaker (G3): hits turn a monster to glass until a core shows; whoever hits that, with anything, shatters it
  *   debt     Debt Collector (Mk 14): shots do little and are written down; reloading collects it all, with interest
  *   strings  Marionette (M700): a shot hangs a monster on strings over the spot; hit one puppet and the others jerk too

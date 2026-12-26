@@ -36,7 +36,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Wonder weapons, the seventh and last set; WonderFinalsFx draws what they do:
+ * Eclipse weapons, the seventh and last set; WonderFinalsFx draws what they do:
  *   bullets       Bullet Garden (M249): bullets that miss grow into flowers; reloading shoots each at a monster it can see
  *   kaleidoscope  Kaleidoscope (Minigun): the longer it fires, the more streams turn about the first
  *   gumball       Horde Roller (RPG-7): a ball of gum that rolls, takes monsters with it, swells, and pops

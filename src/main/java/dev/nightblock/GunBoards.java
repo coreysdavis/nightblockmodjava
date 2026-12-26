@@ -276,7 +276,7 @@ final class GunBoards {
         ItemStack carried = carried(p, def);
         if (carried != null) {
             def = Weapons.of(carried);
-            // A wonder weapon made from this board's gun is refilled here too, and called by its own name (0.140.0).
+            // An Eclipse weapon made from this board's gun is refilled here too, and called by its own name (0.140.0).
             String name = Weapons.displayName(carried);
             if (full(carried, def)) {
                 Game.tell(p, "Your " + name + " is already full.", ChatFormatting.GRAY);

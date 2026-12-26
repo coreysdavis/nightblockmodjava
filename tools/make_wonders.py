@@ -1,6 +1,6 @@
-"""Nightblock's wonder weapons: what the Dream Engine turns a gun into.
+"""Nightblock's Eclipse weapons: what the Eclipse Nexus turns a gun into.
 
-Each wonder weapon is a TaCZ gun of its own, shipped inside the Nightblock jar (TaCZ reads gun data and gun displays
+Each Eclipse weapon is a TaCZ gun of its own, shipped inside the Nightblock jar (TaCZ reads gun data and gun displays
 through Minecraft's resource and data packs, and a mod jar is both). It borrows the shape and the hand movements of one
 of TaCZ's built-in guns by naming them, nothing of TaCZ's is copied: everything this script writes is Nightblock's own.
 
@@ -571,7 +571,7 @@ def zap_sfx():
 
 
 def engine_sfx():
-    """The Dream Engine at work: a rising whirl of bells, then a bright landing."""
+    """The Eclipse Nexus at work: a rising whirl of bells, then a bright landing."""
     x = t(2.2)
     whirl = sweep(x, 120, 900, 1.4) * (1 + 0.5 * np.sin(2 * np.pi * (4 + 10 * x) * x)) * 0.25 * attack(x, 0.3) * np.clip((1.6 - x) / 0.3, 0, 1)
     y = whirl
@@ -621,7 +621,7 @@ SERVER_SOUNDS = {
     "wonder_catch": (catch_sfx, "A pellet snaps home"),
     "wonder_star": (star_sfx, "A star is lit"),
     "wonder_wire": (wire_sfx, "A line of stars sings"),
-    "wonder_engine": (engine_sfx, "The Dream Engine hums"),
+    "wonder_engine": (engine_sfx, "The Eclipse Nexus hums"),
 }
 
 
@@ -651,7 +651,7 @@ def later_sets():
             lang["subtitles.nightblock." + name] = text
         for gid, (name, text) in s.TEXT.items():
             lang["nightblock.gun." + gid + ".name"] = name
-            lang["nightblock.gun." + gid + ".desc"] = "A wonder weapon: " + text
+            lang["nightblock.gun." + gid + ".desc"] = "An Eclipse weapon: " + text
     for p, d, indent in ((index_path, index, 1), (lang_path, lang, 2)):
         with open(p, "w", encoding="utf-8", newline="\n") as f:
             json.dump(d, f, indent=indent, ensure_ascii=False)

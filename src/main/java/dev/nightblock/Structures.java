@@ -164,7 +164,7 @@ final class Structures {
 
         chest(level, at(c, side, -1, -2, 1), sd.chestLoot);
         chest(level, at(c, side, -6, 0, -3), sd.vaultLoot);
-        // 0.40.0: a Dream Engine beside the vault chest, facing the room.
+        // 0.40.0: an Eclipse Nexus beside the vault chest, facing the room.
         if (NbConfig.settings.wonderEngineInVaults) Machines.put(level, at(c, side, -6, 2, -3), ModContent.WONDER_ENGINE.get(), DIR[side]);
 
         Structure s = new Structure();
@@ -734,9 +734,9 @@ final class Structures {
         String earned = stars > 0 ? "+" + stars + (stars == 1 ? " star. " : " stars. ") : "";
         boolean engine = NbConfig.settings.wonderEngineInVaults;
         Notices.all(level, Notices.card(stars > 0 ? Items.NETHER_STAR : Items.SKELETON_SKULL, ChatFormatting.GREEN, s.name + " is quiet",
-                earned + (engine ? "The Dream Engine in its vault glows." : ""),
+                earned + (engine ? "The Eclipse Nexus in its vault glows." : ""),
                 s.name + " is quiet. " + (key && !useful ? "There was a key here, but no gate is left for it to open: its worth comes to you in stars. " : "") + earned
-                        + (engine ? "The Dream Engine in its vault glows: hold a gun and press F on it to make a wonder weapon (" + NbConfig.settings.wonderCost + " emeralds)." : "")));
+                        + (engine ? "The Eclipse Nexus in its vault glows: hold a gun and press F on it to make an Eclipse weapon (" + NbConfig.settings.wonderCost + " emeralds)." : "")));
         if (key && useful) giveKey(level, gs);
         level.playSound(null, s.center, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 2.0F, 1.0F);
         Game.guardianBeaten(level, gs, s.name);

@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Wonder weapons, the fifth set (0.124.0); WonderTricksFx draws what they do:
+ * Eclipse weapons, the fifth set (0.124.0); WonderTricksFx draws what they do:
  *   turn     Turncoat (G36K): a monster worn down far enough changes sides and fights for you, then falls
  *   potato   Hot Potato (SCAR-L): a hit leaves a potato on a monster; it goes on to whoever it bumps into, hotter each time, and bursts
  *   jackpot  Jackpot (M16A4): every burst that hits turns the reels up and adds more shots; one that misses starts again

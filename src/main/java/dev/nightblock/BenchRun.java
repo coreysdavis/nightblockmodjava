@@ -99,7 +99,7 @@ public final class BenchRun {
         ItemStack gun;
         if (loadout.startsWith("wonder:")) {
             NbConfig.WonderDef w = Wonders.byId(loadout.substring(7));
-            if (w == null) return "No such wonder weapon.";
+            if (w == null) return "No such Eclipse weapon.";
             gun = Wonders.make(w);
         } else {
             gun = Weapons.create(Weapons.byId(loadout.equals("starter") ? "m1911" : loadout.startsWith("max:") ? loadout.substring(4) : "hk416"));

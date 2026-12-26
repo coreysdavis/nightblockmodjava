@@ -1671,7 +1671,7 @@ public final class Game {
 
     /**
      * 0.128.0: how much tougher a monster on night n is than it was when monsters gained +10% health a night - the
-     * pace wonder weapons, grenades, sentries and traps were tuned to. Those multiply their damage by this, so they
+     * pace Eclipse weapons, grenades, sentries and traps were tuned to. Those multiply their damage by this, so they
      * keep up (see toolsKeepUp, off since 0.129.0: then this is always 1). Never below 1.
      */
     static double keepUp(int night) {

@@ -1,5 +1,5 @@
 """
-The wonder weapons' own sounds: synthesis and recordings in layers (the bench itself: wonder_synth.py).
+The Eclipse weapons' own sounds: synthesis and recordings in layers (the bench itself: wonder_synth.py).
 
   python tools/make_wonder_sounds.py                      all weapons done here, with a table of measurements
   python tools/make_wonder_sounds.py backblast            one weapon
@@ -610,7 +610,7 @@ def zap(take):
 
 
 def shared_draw():
-    """The Dream Engine's weapons wake: something handled, a small chord opens."""
+    """The Eclipse Nexus's weapons wake: something handled, a small chord opens."""
     r = rng("shared_draw")
     s = 0.75
     y = stack(s, (low(clip("knock", 0, 0.15), 1800), 0, -4), (low(clip("tube", 2, 0.1), 2500), 0.02, -9),
@@ -639,7 +639,7 @@ def shared_reload(seconds):
 
 
 def engine():
-    """The Dream Engine: a coin's clunk, the drum spins up, lightning finds the gun, and it opens its eyes."""
+    """The Eclipse Nexus: a coin's clunk, the drum spins up, lightning finds the gun, and it opens its eyes."""
     r = rng("wonder_engine")
     s, land = 2.6, 1.55
     f = curve(land, (0, 48), (land, 196), log=True)
@@ -802,7 +802,7 @@ def scenes(load):
         "glimmer_lance": [
             ("drawn, three bolts, each bursts", [g("draw")] + [e for k in range(3) for e in (g("glimmer_lance_shoot", 1 + k * 0.6), (W + "wonder_burst", 1.18 + k * 0.6, (1, 1.12, 0.93)[k], 0.7, 0))]),
             ("reload, put away", [g("reload_long"), g("put_away", 2.8)]),
-            ("the Dream Engine transforms a gun", [(W + "wonder_engine", 0, 1, 1, 0)]),
+            ("the Eclipse Nexus transforms a gun", [(W + "wonder_engine", 0, 1, 1, 0)]),
         ],
         "bubble_burster": [("eight shots, bubbles pop", auto("bubble_burster", 0, 8, 260) + [(W + "wonder_pop", 0.9 + k * 0.27, (1, 1.2, 0.88, 1.1, 0.95, 1.22)[k], 0.5, k) for k in range(6)])],
         "storm_singer": [("twelve rounds, lightning jumps", auto("storm_singer", 0, 12, 600) + [(W + "wonder_zap", 0.5 + k * 0.4, (1, 1.15, 0.92)[k % 3], 0.6, k) for k in range(4)])],

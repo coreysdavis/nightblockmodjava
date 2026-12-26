@@ -21,7 +21,7 @@ import static dev.nightblock.WonderParts.puff;
 import static dev.nightblock.WonderParts.rounds;
 import static dev.nightblock.WonderParts.time;
 
-/** What the wonder weapons of the second set (0.103.0) wear; WonderParts hangs it on their bones, tools/wonder_set_b.py makes the shapes. */
+/** What the Eclipse weapons of the second set (0.103.0) wear; WonderParts hangs it on their bones, tools/wonder_set_b.py makes the shapes. */
 final class WonderLooks {
     private WonderLooks() {}
 

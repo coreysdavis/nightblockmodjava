@@ -857,7 +857,7 @@ def tempest(name, title, seed):
 
 
 def wonder_engine(name, title, seed):
-    """The Dream Engine (wonder weapons): a plum pedestal with a gun tray, a golden ring and a swirling dream orb in it."""
+    """The Eclipse Nexus (Eclipse weapons): a plum pedestal with a gun tray, a golden ring and a swirling dream orb in it."""
     m = Machine(name, title, seed, light=13)
     plum, gold, deep = (88, 52, 120), (232, 190, 84), (40, 26, 60)
     swirl = [(255, 140, 220), (140, 230, 255), (255, 236, 130), (180, 150, 255)]
@@ -936,7 +936,7 @@ def build():
         stockpile("upgrade_stockpile", "Stockpile (bigger ammo reserve)", 51),
         ember("upgrade_ember", "Ember Forge (shots set monsters alight)", 52),
         tempest("upgrade_tempest", "Tempest Coil (shots arc to a second monster)", 53),
-        wonder_engine("wonder_engine", "Dream Engine (wonder weapons)", 54),
+        wonder_engine("wonder_engine", "Eclipse Nexus (Eclipse weapons)", 54),
     ]
     os.makedirs(PREVIEW, exist_ok=True)
     with open(os.path.join(PREVIEW, "preview.json"), "w", encoding="utf-8") as f:

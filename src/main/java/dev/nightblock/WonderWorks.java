@@ -36,7 +36,7 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
- * Wonder weapons, the third set (0.104.0); WonderWorksFx draws what they do:
+ * Eclipse weapons, the third set (0.104.0); WonderWorksFx draws what they do:
  *   trinity  Trinity (93R): of a burst, the first bullet to land pulls monsters together, the second chains them, the third blows up
  *   time     Timekeeper (Timeless .50): where a bullet lands time runs slowly for a while
  *   snow     Snowball (UMP45): slow snowballs that grow as they fly
