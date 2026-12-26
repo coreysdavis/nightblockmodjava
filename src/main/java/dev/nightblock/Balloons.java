@@ -112,7 +112,7 @@ public final class Balloons {
     static void open(ServerPlayer player, SkyBalloon b) {
         Gui.open(player, "Supply Balloon", 3, (page, p) -> {
             Profile pr = Profiles.get(p);
-            page.set(4, Gui.icon(Items.NETHER_STAR, pr.shards + " stars", "Paid in stars, the currency you keep.",
+            page.set(4, Gui.icon(Items.NETHER_STAR, pr.shards + " stars", "Paid in stars, the currency you keep, or in emeralds.",
                     "What you buy here is yours for this run."), null);
             int[] slots = {11, 13, 15, 12, 14};
             int i = 0;
@@ -136,8 +136,29 @@ public final class Balloons {
                     Weapons.give(pl, w);
                     Gui.click(pl, true);
                 });
+                int cost = emeralds(w);
+                if (cost > 0 && !bought) {
+                    // 0.140.0: the same gun for emeralds, on the row beneath.
+                    page.set(slots[i - 1] + 9, Gui.icon(Items.EMERALD, "Or " + cost + " emeralds", "Buy the " + w.name + " with emeralds instead.",
+                            Game.emeralds(p) >= cost ? "Click to buy." : "Not enough emeralds yet."), pl -> {
+                        String key = pl.getUUID() + "|" + id;
+                        if (!b.isAlive() || b.leaving() || b.bought.contains(key) || !Game.pay(pl, cost)) {
+                            Gui.click(pl, false);
+                            return;
+                        }
+                        b.bought.add(key);
+                        Weapons.give(pl, w);
+                        Gui.click(pl, true);
+                    });
+                }
             }
         });
+    }
+
+    /** A balloon gun's emerald price: its own, or its star price at balloonEmeraldsPerStar. 0: stars only. */
+    static int emeralds(WeaponDef w) {
+        if (w.balloonEmeralds > 0) return w.balloonEmeralds;
+        return Math.max(0, w.balloonShards * NbConfig.settings.balloonEmeraldsPerStar);
     }
 
     /** The balloon itself. Not a mob: it cannot be hurt or pushed, and it moves the same way on both sides. */

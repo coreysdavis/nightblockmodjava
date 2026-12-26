@@ -491,6 +491,11 @@ public final class NbConfig {
         public int balloonFirstNight = 2;
         public int balloonEvery = 1;
         public int balloonOffers = 3;
+        /**
+         * 0.140.0: a supply balloon's guns can be bought with emeralds too, beneath the star price: a gun's own
+         * balloonEmeralds, or (when that is 0) its balloonShards times this. 0 here and there: stars only.
+         */
+        public int balloonEmeraldsPerStar = 15;
         /** Sky islands with market stalls drift in after some nights (islands.json). */
         public boolean skyIslands = true;
         /** How many island designs of each pool (islands.json "pool") come in one run. A pool not named here comes whole. */
@@ -1471,6 +1476,8 @@ public final class NbConfig {
         public int shardCost = 0;
         /** Shard price when a supply balloon brings it. 0 = balloons never carry it. */
         public int balloonShards = 0;
+        /** Emerald price when a supply balloon brings it (0.140.0). 0 = balloonShards x balloonEmeraldsPerStar. */
+        public int balloonEmeralds = 0;
         /** Which gun board shows it: pistol, smg, shotgun, rifle, sniper, heavy or launcher. */
         public String board = "";
         /** 0.37.0: the boards of any island may be dealt this gun, not only those whose islands.json entry lists it. */

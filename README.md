@@ -1256,7 +1256,9 @@ its own takes no fall damage, so a trapdoor pit can no longer end a night withou
 off something still takes the fall. The Dream Engine is now the **Eclipse Nexus**, and what it makes are **Eclipse weapons**
 (the old names said "dream" for the machine and "wonder" for the guns). An Eclipse weapon's tooltip now says which gun
 it was made from, and that gun's wall board refills it and calls it by its own name ("Refill your Stasis") instead of
-the gun's. Everyone
+the gun's. A supply balloon's guns can now be bought with emeralds as well as stars: the emerald price is on
+the row beneath (15 emeralds a star unless a gun sets its own; settings: `balloonEmeraldsPerStar`, and
+`balloonEmeralds` on a gun in weapons.json). Everyone
 needs 0.140.0 (it will not join a 0.139.0 game).
 
 **Three kinds of Sentry Gun, and nights that fill up faster (0.139.0).** The Sentry Gun now comes in three kinds on
