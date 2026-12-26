@@ -515,5 +515,9 @@
   "block.nightblock.crashed_saucer_n2_1_n2": "Crashed Saucer",
   "block.nightblock.crashed_saucer_1_1_n2": "Crashed Saucer",
   "block.nightblock.crashed_saucer_n2_1_1": "Crashed Saucer",
-  "block.nightblock.crashed_saucer_1_1_1": "Crashed Saucer"
+  "block.nightblock.crashed_saucer_1_1_1": "Crashed Saucer",
+  "block.nightblock.impaled_corpse": "Impaled Corpse",
+  "block.nightblock.head_on_pike": "Head on a Pike",
+  "block.nightblock.pike_row_0_1_0": "Row of Pikes",
+  "block.nightblock.pike_row": "Row of Pikes"
 }

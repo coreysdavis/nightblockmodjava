@@ -1285,7 +1285,9 @@ and any Moon Dust you gather comes home with you (it does nothing yet: it is for
 invisible wall rings each crater, and anyone who somehow gets past it is put back where they began. Each visit builds
 the crater fresh, so whatever was broken last time is whole again. Just outside the wall lies a crashed flying saucer
 with its crew: green aliens run through by shards of their own ship, and one head on a pike (the saucer, the Impaled
-Alien and the Alien Head on a Pike are props, in the creative menu with the others). Settings: `moonTrials`,
+Alien and the Alien Head on a Pike are props, in the creative menu with the others). Back on Earth, the same fate
+for the night's own: an **Impaled Corpse** on a stake and a **Head on a Pike** now turn up by the Old Road (the head
+in the Cemetery too), and now and then a **Row of Pikes** stands beside the road. Unlike the aliens, these bleed. Settings: `moonTrials`,
 `trialSeconds` (the Rush, and any kind not listed), `trialKindSeconds`, `trialRetryExtra`, `trialNightMargin`,
 `trialRushMonsters`, `trialBruteHealth`, `trialSidearm`, `moonGravityLoss`. An op can try any crater with the held gun,
 free: `/nb debug trial <kind>`. The moon is a world of its own (a dimension), so a

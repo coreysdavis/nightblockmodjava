@@ -775,6 +775,7 @@ final class Defaults {
     static final List<String> OLD_ROAD_CLUTTER = List.of("nightblock:milestone", "nightblock:milestone", "nightblock:cart_wheel",
             "nightblock:crates", "nightblock:grain_sacks", "nightblock:travelers_pack", "nightblock:campfire_ring",
             "nightblock:cairn", "nightblock:cairn", "nightblock:broken_fence", "nightblock:broken_fence",
+            "nightblock:impaled_corpse", "nightblock:head_on_pike",
             "minecraft:fern", "minecraft:fern", "minecraft:fern", "minecraft:fern", "minecraft:grass", "minecraft:grass", "minecraft:grass",
             "minecraft:grass", "minecraft:fern", "minecraft:mossy_cobblestone_wall", "minecraft:grass");
 
@@ -786,7 +787,8 @@ final class Defaults {
             "nightblock:signpost", "nightblock:signpost", "nightblock:wayshrine", "nightblock:wayshrine", "nightblock:broken_cart",
             "nightblock:old_well", "nightblock:hitching_post", "nightblock:toll_barrier", "nightblock:inn_sign", "nightblock:fallen_column",
             "nightblock:knight_statue", "nightblock:stone_bench", "nightblock:weapon_rack", "nightblock:covered_wagon", "nightblock:scarecrow",
-            "nightblock:scarecrow", "nightblock:gibbet", "nightblock:fallen_tree", "nightblock:standing_stones");
+            "nightblock:scarecrow", "nightblock:gibbet", "nightblock:fallen_tree", "nightblock:standing_stones",
+            "nightblock:pike_row");
 
     /** The Cemetery's big things (0.71.0): tall stones and tombs most often; a mausoleum, a gate, the crow tree now and then. */
     static final List<String> CEMETERY_LANDMARKS = List.of("nightblock:obelisk", "nightblock:obelisk", "nightblock:ring_cross",
@@ -1021,7 +1023,7 @@ final class Defaults {
                 "nightblock:headstone_cross", "nightblock:headstone_broken", "nightblock:headstone_broken",
                 "nightblock:urn", "nightblock:skull_pile", "nightblock:ribcage",
                 "nightblock:grave_lantern", "nightblock:votive_candles", "nightblock:briar", "nightblock:briar",
-                "nightblock:grasping_hand", "nightblock:raven_post", "nightblock:iron_railing"));
+                "nightblock:grasping_hand", "nightblock:raven_post", "nightblock:iron_railing", "nightblock:head_on_pike"));
         z.landmarks.addAll(CEMETERY_LANDMARKS);
         z.ragged = 0.42;
         z.path = "jagged";
@@ -1824,7 +1826,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 48;
+    static final int CONFIG_VERSION = 49;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

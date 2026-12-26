@@ -2056,6 +2056,24 @@ public final class NbConfig {
                 if (settings.trapDamagePerNight == 0.5) settings.trapDamagePerNight = 0.0;
                 if (settings.fragDamagePerNight == 1.5) settings.fragDamagePerNight = 0.0;
             }
+            if (settings.configVersion < 49) {
+                // 0.140.0: the impaled props: a corpse on a stake and a head on a pike by the Old Road (and a row of pikes now
+                // and then), a head on a pike in the Cemetery.
+                boolean changed = false;
+                for (ZoneDef u : zones) {
+                    if (u == null || u.name == null) continue;
+                    if (u.clutter == null) u.clutter = new ArrayList<>();
+                    if (u.landmarks == null) u.landmarks = new ArrayList<>();
+                    List<String> clutter = "the Old Road".equalsIgnoreCase(u.name) ? List.of("nightblock:impaled_corpse", "nightblock:head_on_pike")
+                            : "the Cemetery".equalsIgnoreCase(u.name) ? List.of("nightblock:head_on_pike") : List.of();
+                    for (String id : clutter) if (!u.clutter.contains(id)) { u.clutter.add(id); changed = true; }
+                    if ("the Old Road".equalsIgnoreCase(u.name) && !u.landmarks.isEmpty() && !u.landmarks.contains("nightblock:pike_row")) {
+                        u.landmarks.add("nightblock:pike_row");
+                        changed = true;
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
             if (settings.configVersion < 48) {                                                                   // 0.140.0: Lobbers char wood
                 boolean changed = false;
                 for (ShopEntry e : shop) {

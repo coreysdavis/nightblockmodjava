@@ -1497,6 +1497,115 @@ MOON_SMALL = [impaled_alien, alien_head_pike]
 MOON_BIG = [crashed_saucer]
 
 
+# ---------------------------------------------------------------- the impaled (0.140.0)
+# The normal world's answer to the moon's crew: what is left on the stakes and pikes along the Old Road and in the
+# Cemetery. These ones bleed (the moon's aliens do not).
+
+BLOOD = (132, 14, 16)
+BLOOD_DARK = (72, 8, 10)
+RAG = (78, 68, 58)
+ROT = (104, 122, 92)
+
+
+def bleed(m, p, chance=0.4, faces=("north", "south", "east", "west"), up=False, length=(2, 10)):
+    """Blood running down a part's sides: streaks from the top (or, up=True, pooled at the bottom)."""
+    for f in faces:
+        r = p.rect(f)
+        for x in range(r[2]):
+            if m.rng.random() > chance:
+                continue
+            n = min(r[3], m.rng.randint(*length))
+            for k in range(n):
+                y = (r[3] - 1 - k) if up else k
+                c = BLOOD if k < n * 0.6 else BLOOD_DARK
+                m.put(r, x, y, mul(c, SHADE[f] * m.rng.uniform(0.85, 1.15)))
+
+
+def pool(m, name, x, z, w, d):
+    p = m.part(name, x, 0, z, w, 1, d)
+    m.plain(p, BLOOD_DARK, 6)
+    r = p.rect("up")
+    for _ in range(r[2] * r[3] // 3):
+        m.put(r, m.rng.randrange(r[2]), m.rng.randrange(r[3]), mul(BLOOD, m.rng.uniform(0.8, 1.2)))
+    return p
+
+
+def rotten_face(m, head, face="north"):
+    """Hollow eyes with blood under them, and a slack dark mouth."""
+    r = head.rect(face)
+    w, h = r[2], r[3]
+    for ex in (1, w - 3):
+        m.put(r, ex, 2, EYE)
+        m.put(r, ex + 1, 2, EYE)
+        m.put(r, ex, 3, BLOOD_DARK)
+        m.put(r, ex + 1, 4, BLOOD)
+    for x in range(w // 2 - 1, w // 2 + 1):
+        m.put(r, x, h - 2, EYE)
+        m.put(r, x, h - 1, BLOOD_DARK)
+
+
+def impaled_corpse():
+    m = Prop("impaled_corpse", "Impaled Corpse", 411, 0)
+    pool(m, "pool", 3, 3, 10, 10)
+    stake = m.part("stake", 7, 0, 7, 2, 30, 2)
+    m.plain(stake, WOOD, 6, "wood")
+    bleed(m, stake, 0.9, length=(10, 24))
+    m.plain(m.part("tip", 7.5, 30, 7.5, 1, 2, 1), mul(BLOOD, 0.9), 4)
+    for i, x in enumerate((5.5, 8.5)):
+        leg = m.part("leg%d" % i, x, 6, 7, 2, 8, 2)
+        m.plain(leg, RAG, 8)
+        bleed(m, leg, 0.5, length=(2, 6))
+    torso = m.part("torso", 5, 14, 6, 6, 8, 4)
+    m.plain(torso, RAG, 9)
+    bleed(m, torso, 0.7, length=(3, 8))
+    for i, x in enumerate((3.5, 10.5)):
+        arm = m.part("arm%d" % i, x, 11, 7, 2, 10, 2)
+        m.plain(arm, ROT, 7)
+        bleed(m, arm, 0.3, up=True, length=(1, 3))
+    head = m.part("head", 5, 22, 5, 6, 6, 6, ([8, 22, 8], "x", -22.5))
+    m.plain(head, ROT, 8)
+    rotten_face(m, head)
+    bleed(m, head, 0.4, up=True, length=(1, 2))
+    return m
+
+
+def head_on_pike():
+    m = Prop("head_on_pike", "Head on a Pike", 412, 0)
+    pool(m, "pool", 4, 4, 8, 8)
+    pike = m.part("pike", 7.5, 0, 7.5, 1, 22, 1)
+    m.plain(pike, WOOD, 6, "wood")
+    bleed(m, pike, 1.0, length=(6, 18))
+    head = m.part("head", 5, 20, 5, 6, 6, 6)
+    m.plain(head, ROT, 8)
+    rotten_face(m, head)
+    bleed(m, head, 0.7, up=True, length=(1, 3))
+    m.plain(m.part("hair", 5, 26, 5, 6, 1, 6), (40, 34, 30), 8)
+    return m
+
+
+def pike_row():
+    m = Big("pike_row", "Row of Pikes", 413)
+    for i, x in enumerate((-14, 28)):
+        m.plain(m.part("post%d" % i, x, 0, 6, 3, 18, 3), mul(WOOD, 0.85), 6, "wood")
+    rail = m.part("rail", -14, 14, 6.5, 45, 2, 2)
+    m.plain(rail, mul(WOOD, 0.8), 6, "wood")
+    bleed(m, rail, 0.25, length=(1, 2))
+    for i, (x, h) in enumerate(((-7, 40), (7, 44), (21, 38))):
+        pool(m, "pool%d" % i, x - 3, 3, 8, 8)
+        pike = m.part("pike%d" % i, x, 0, 7, 1, h, 1)
+        m.plain(pike, WOOD, 6, "wood")
+        bleed(m, pike, 1.0, length=(8, 24))
+        head = m.part("head%d" % i, x - 2.5, h - 2, 4.5, 6, 6, 6)
+        m.plain(head, mul(ROT, (0.9, 1.0, 1.08)[i]), 8)
+        rotten_face(m, head)
+        bleed(m, head, 0.7, up=True, length=(1, 3))
+    m.plain(m.part("skull", 12, 0, 1, 4, 4, 4, solid=False), BONE, 5, "bone")
+    return m
+
+IMPALED_SMALL = [impaled_corpse, head_on_pike]
+IMPALED_BIG = [pike_row]
+
+
 FACINGS = (("north", 0), ("east", 90), ("south", 180), ("west", 270))
 
 
@@ -1529,8 +1638,8 @@ def big_row(m, lang, out=None):
 def build():
     small = [headstone_round(), headstone_cross(), headstone_broken(), headstone_leaning(), urn(), gargoyle(), skull_pile(), ribcage(),
              grave_lantern(), votive_candles(), briar(), grasping_hand(), raven_post(), iron_railing()] \
-        + [f() for f in ROAD_SMALL] + [f() for f in FURNITURE] + [f() for f in MOON_SMALL]
-    big = [f() for f in CEMETERY_BIG + ROAD_BIG + MOON_BIG]
+        + [f() for f in ROAD_SMALL] + [f() for f in FURNITURE] + [f() for f in MOON_SMALL] + [f() for f in IMPALED_SMALL]
+    big = [f() for f in CEMETERY_BIG + ROAD_BIG + MOON_BIG + IMPALED_BIG]
     mm.OUT = OUT
     lang_path = os.path.join(OUT, "lang", "en_us.json")
     with open(lang_path, encoding="utf-8") as f:
