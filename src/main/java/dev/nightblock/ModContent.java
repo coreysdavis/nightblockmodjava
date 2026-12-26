@@ -107,6 +107,22 @@ public final class ModContent {
     }
     /** Sells Disco Hens, once a run to each player (0.99.0, Grenades). */
     public static final RegistryObject<Block> HEN_HOUSE = machine("hen_house", "hens:", MapColor.COLOR_RED, 10);
+    /** One worn tool for getting about (0.140.0, Gear): where it is bought, the ends of a line, a launched platform's boards. */
+    public static final RegistryObject<Block> GEAR_STAND = machine("gear_stand", "gear:", MapColor.COLOR_CYAN, 9);
+    public static final RegistryObject<Block> ZIP_POST = BLOCKS.register("zip_post", () -> new Gear.Post(
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.6F, 1.0F).sound(SoundType.METAL).noCollission().noOcclusion().noLootTable()
+                    .lightLevel(s -> 7).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final RegistryObject<Block> GEAR_PAD = BLOCKS.register("gear_pad", () -> new Gear.Pad(
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.4F, 0.5F).sound(SoundType.WOOD).noOcclusion().noLootTable().lightLevel(s -> 6)));
+    /** Only pictures, in Gear.Kind order: the tools themselves are worn, never carried. And the claw, and the wheel riders hang from. */
+    public static final java.util.List<RegistryObject<Item>> GEAR = java.util.List.of(picture("gear_zipline"), picture("gear_grapple"), picture("gear_pads"));
+    public static final RegistryObject<Item> GEAR_CLAW = picture("gear_claw");
+    public static final RegistryObject<Item> GEAR_TROLLEY = picture("gear_trolley");
+
+    private static RegistryObject<Item> picture(String name) {
+        return ITEMS.register(name, () -> new Item(new Item.Properties().stacksTo(1)));
+    }
+
     /** The Dream Engine (Wonders): in every structure vault, and on an island late in the run. */
     public static final RegistryObject<Block> WONDER_ENGINE = machine("wonder_engine", "wonder:", MapColor.COLOR_MAGENTA, 13);
     public static final RegistryObject<Block> MYSTERY_BOX = BLOCKS.register("mystery_box", () -> new Machines.BoxBlock(
@@ -204,7 +220,7 @@ public final class ModContent {
             e.accept(NIGHT_KNIFE);
             e.accept(COLDFIRE_TORCH_ITEM);
             for (RegistryObject<Block> b : java.util.List.of(PERK_VIGOR, PERK_IRONSKIN, PERK_DEADEYE, PERK_SWIFT, PERK_SCAVENGER,
-                    PERK_SECOND_WIND, AMPLIFIER, HEN_HOUSE, MYSTERY_BOX, AMMO_CACHE)) e.accept(b.get());
+                    PERK_SECOND_WIND, AMPLIFIER, HEN_HOUSE, GEAR_STAND, MYSTERY_BOX, AMMO_CACHE)) e.accept(b.get());
             for (RegistryObject<Block> b : BOARDS) e.accept(b.get());
             for (RegistryObject<Block> b : Props.ALL.values()) e.accept(b.get());
             for (RegistryObject<Block> b : BLOCKS.getEntries()) {

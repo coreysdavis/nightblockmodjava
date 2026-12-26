@@ -20,7 +20,9 @@ final class Sfx {
     static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, Nightblock.MODID);
     static final String[] KEYS = {"powerup_shockwave", "powerup_full_ammo", "powerup_double", "powerup_one_shot", "powerup_medic",
             "powerup_drop", "perk_buy", "star_buy", "workshop_buy", "box_open", "revive",
-            "monster_leap", "night_bell", "ambient_whisper", "ambient_moan", "ambient_wind", "coil_call", "music_day", "music_night", "hen_dance"};
+            "monster_leap", "night_bell", "ambient_whisper", "ambient_moan", "ambient_wind", "coil_call", "music_day", "music_night", "hen_dance",
+            "gear_buckle", "gear_ready", "gear_empty", "gear_hook_fire", "gear_hook_bite", "gear_hook_reel", "gear_zip_fire", "gear_zip_grab", "gear_zip_ride", "gear_zip_snap",
+            "gear_pad_fire", "gear_pad_open", "gear_pad_crack", "gear_pad_break"};
 
     /**
      * What happens at the far end of a shot must carry to the one who fired: a sound is sent no further than 16 blocks

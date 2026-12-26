@@ -41,6 +41,7 @@ public class Events {
     public void onServerStarting(ServerAboutToStartEvent e) {
         NbConfig.load();
         Game.reset();
+        Gear.reset();
         Profiles.clearCache();
     }
 

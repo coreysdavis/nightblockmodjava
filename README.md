@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.139.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.140.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.139.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.140.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.139.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.140.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.139.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.140.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -576,6 +576,31 @@ Choices (in `settings.json` and `islands.json`):
 - Which machines exist and how many each island gets: `machines` in `islands.json` (block ids such as
   `nightblock:perk_vigor`). With `shuffleIslands: false` each island brings exactly the ones its entry lists.
 - `mysteryBox: false` turns the box off.
+
+### Gear (0.140.0)
+
+![The Gear Stand and its three tools](docs/gear.png)
+
+Everyone can wear **one** tool for getting about. It has a slot of its own beside the hotbar and a key of its own (**X**, under
+Options > Controls > Nightblock), and everyone can see it on your back. It is bought at a **Gear Stand**: the first one stands on
+the second island of the run, another further on. Look at the shelf you want and press F; each costs 25 emeralds and takes the
+place of what you wore. At night you keep what you have on (with nothing on, you can still buy one). If the Coil eats you, it
+is gone. None of the three does any damage, and none grows stronger.
+
+- **Zipline Launcher** - stand on the ground, aim at another island up to 48 blocks away and a line goes up between two posts.
+  Aim at the side of an island and the post still goes on top. Anyone can ride it both ways: F at a post, jump or sneak to let
+  go. Guns work on the way. Each player can have two lines; a third takes down the oldest. At night monsters close to a post
+  pull at it until the line snaps (posts mend by day). Dig a post out to take a line down.
+- **Grapple** - pulls you to whatever it bites within 32 blocks and up over the edge, also in the middle of a fall. Jump or
+  sneak lets go early. 8 seconds between shots.
+- **Platform Launcher** - throws a three by three platform of coffin boards against a wall, or into the empty air in front of
+  you. Landing on one never hurts, you can jump up through it from below, and it cracks and falls apart after 12 seconds. Three
+  in a row; one comes back every 14 seconds, so nobody can live on them.
+
+Settings: `gear` (off: no stands), `gearStands`, `gearStandRepeatChance`, `ziplineCost`, `grappleCost`, `padsCost`, `ziplines`,
+`zipRange`, `zipCooldown`, `zipSpeed`, `zipPostHealth`, `grappleRange`, `grappleCooldown`, `grappleSpeed`, `padRange`,
+`padCharges`, `padRecharge`, `padLife`. Models: `tools/make_gear.py`. Sounds: `tools/make_gear_sounds.py`, made from the
+recordings listed in `tools/wonder_sources/sources.csv`. Everyone needs 0.140.0 (it will not join a 0.139.0 game).
 
 ### The Ammo Cache (0.107.0)
 

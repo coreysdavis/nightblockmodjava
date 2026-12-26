@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "cracked=false": {
+   "model": "nightblock:block/gear_pad"
+  },
+  "cracked=true": {
+   "model": "nightblock:block/gear_pad_cracked"
+  }
+ }
+}

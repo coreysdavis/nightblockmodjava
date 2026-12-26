@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "34";
+    private static final String VERSION = "35";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -132,7 +132,87 @@ public final class Net {
     /** Server -> client: what lies on the ground in each zone's biome (GroundMist). */
     public record Ground(java.util.Map<ResourceLocation, GroundEffect> effects) {}
 
+    // ---- gear (0.140.0, see Gear)
+    /** Client -> server: the gear key (true), or let go of the line or the rope. */
+    public record GearKey(boolean use) {}
+    /** Server -> client: your own tool (0 none, else Gear.Kind + 1); charges -1 when it has none; ticks until ready or until the next charge. */
+    public record GearState(byte kind, byte charges, byte most, int left, int total) {}
+    public record GearWorn(java.util.UUID who, byte kind) {}
+    public record GearLine(org.joml.Vector3f a, org.joml.Vector3f b) {}
+    /** Server -> client: who wears what, and every line there is. */
+    public record GearAll(List<GearWorn> worn, List<GearLine> lines) {}
+    /** Server -> client: a rope went out to `at` and pulls its player to `to`; speed 0: nothing held; below 0: only the launcher's kick. */
+    public record GearHook(int who, org.joml.Vector3f at, org.joml.Vector3f to, float speed) {}
+    /** Server -> client: this player rides from there to there; speed 0: they have let go (of a rope as well). */
+    public record GearRide(int who, org.joml.Vector3f from, org.joml.Vector3f to, float speed) {
+        static GearRide off(int who) {
+            return new GearRide(who, new org.joml.Vector3f(), new org.joml.Vector3f(), 0F);
+        }
+    }
+
+    /** To the player and everyone who can see them. */
+    static void gear(ServerPlayer p, Object m) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p), m);
+    }
+
+    static void gearTo(ServerPlayer p, Object m) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), m);
+    }
+
+    private static void registerGear() {
+        CHANNEL.registerMessage(50, GearKey.class, (m, b) -> b.writeBoolean(m.use()), b -> new GearKey(b.readBoolean()), (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> {
+                if (m.use()) Gear.use(p);
+                else Gear.letGo(p);
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(51, GearState.class, (m, b) -> {
+            b.writeByte(m.kind());
+            b.writeByte(m.charges());
+            b.writeByte(m.most());
+            b.writeVarInt(m.left());
+            b.writeVarInt(m.total());
+        }, b -> new GearState(b.readByte(), b.readByte(), b.readByte(), b.readVarInt(), b.readVarInt()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> GearClient.state(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(52, GearAll.class, (m, b) -> {
+            b.writeCollection(m.worn(), (x, w) -> {
+                x.writeUUID(w.who());
+                x.writeByte(w.kind());
+            });
+            b.writeCollection(m.lines(), (x, l) -> {
+                x.writeVector3f(l.a());
+                x.writeVector3f(l.b());
+            });
+        }, b -> new GearAll(b.readList(x -> new GearWorn(x.readUUID(), x.readByte())), b.readList(x -> new GearLine(x.readVector3f(), x.readVector3f()))), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> GearClient.all(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(53, GearHook.class, (m, b) -> {
+            b.writeVarInt(m.who());
+            b.writeVector3f(m.at());
+            b.writeVector3f(m.to());
+            b.writeFloat(m.speed());
+        }, b -> new GearHook(b.readVarInt(), b.readVector3f(), b.readVector3f(), b.readFloat()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> GearClient.hook(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(54, GearRide.class, (m, b) -> {
+            b.writeVarInt(m.who());
+            b.writeVector3f(m.from());
+            b.writeVector3f(m.to());
+            b.writeFloat(m.speed());
+        }, b -> new GearRide(b.readVarInt(), b.readVector3f(), b.readVector3f(), b.readFloat()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> GearClient.ride(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+    }
+
     static void register() {
+        registerGear();
         CHANNEL.registerMessage(21, WorldMap.Data.class, WorldMap.Data::write, WorldMap.Data::read, (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MapClient.data = m));
             ctx.get().setPacketHandled(true);

@@ -36,6 +36,8 @@
     "nightblock:night_barricade",
     "nightblock:hen_house",
     "nightblock:zone_gate",
-    "nightblock:ammo_cache"
+    "nightblock:ammo_cache",
+    "nightblock:gear_stand",
+    "nightblock:zip_post"
   ]
 }

@@ -21,6 +21,8 @@ public class GameState extends SavedData {
     public static class RunPlayer {
         public Set<String> perks = new LinkedHashSet<>();
         public int selfRevives;
+        /** The tool they wear (Gear.Kind.id), or "" (0.140.0). */
+        public String gear = "";
         /** The night (counted from 1) they last filled up at the Ammo Cache. */
         public int cacheNight;
         /** How often they have bought from each Hen House this run, by where it stands (0.105.0). */
@@ -50,6 +52,8 @@ public class GameState extends SavedData {
     /** Where the Ammo Cache stands, or null. */
     public BlockPos cache;
     /** Hallow Lamps standing in the world (0.118.0), and the kinds of monster met this run (Progress). */
+    /** Ziplines (0.140.0). */
+    final java.util.List<Gear.Line> lines = new java.util.ArrayList<>();
     public final java.util.Set<BlockPos> lamps = new java.util.HashSet<>();
     public final java.util.Set<String> met = new java.util.HashSet<>();
     /** Every guardian is beaten (winOnAllBosses): the run is won at the next dawn. */
@@ -262,6 +266,11 @@ public class GameState extends SavedData {
         for (int i = 0; i < bl.size(); i++) g.boards.put(BlockPos.of(bl.getCompound(i).getLong("pos")), bl.getCompound(i).getString("gun"));
         for (long k : t.getLongArray("placedBlocks")) g.placedBlocks.add(k);
         for (long k : t.getLongArray("lamps")) g.lamps.add(BlockPos.of(k));
+        ListTag zl = t.getList("ziplines", Tag.TAG_COMPOUND);
+        for (int i = 0; i < zl.size(); i++) {
+            CompoundTag l = zl.getCompound(i);
+            g.lines.add(new Gear.Line(l.getInt("id"), BlockPos.of(l.getLong("a")), BlockPos.of(l.getLong("b")), l.getUUID("owner"), l.getInt("hpA"), l.getInt("hpB")));
+        }
         for (Tag x : t.getList("met", Tag.TAG_STRING)) g.met.add(x.getAsString());
         g.won = t.getBoolean("won");
         g.startZone = t.getString("startZone");
@@ -356,6 +365,7 @@ public class GameState extends SavedData {
             ListTag perks = pt.getList("perks", Tag.TAG_STRING);
             for (int j = 0; j < perks.size(); j++) rp.perks.add(perks.getString(j));
             rp.selfRevives = pt.getInt("selfRevives");
+            rp.gear = pt.getString("gear");
             rp.cacheNight = pt.getInt("cacheNight");
             long[] hens = pt.getLongArray("henHouses");
             for (int h = 0; h + 1 < hens.length; h += 2) rp.hens.put(hens[h], (int) hens[h + 1]);
@@ -433,6 +443,18 @@ public class GameState extends SavedData {
         t.put("sites", st);
         t.putLongArray("placedBlocks", placedBlocks.toLongArray());
         t.putLongArray("lamps", lamps.stream().mapToLong(BlockPos::asLong).toArray());
+        ListTag zl = new ListTag();
+        for (Gear.Line x : lines) {
+            CompoundTag l = new CompoundTag();
+            l.putInt("id", x.id);
+            l.putLong("a", x.a.asLong());
+            l.putLong("b", x.b.asLong());
+            l.putUUID("owner", x.owner);
+            l.putInt("hpA", x.hpA);
+            l.putInt("hpB", x.hpB);
+            zl.add(l);
+        }
+        t.put("ziplines", zl);
         ListTag metList = new ListTag();
         for (String m : met) metList.add(StringTag.valueOf(m));
         t.put("met", metList);
@@ -522,6 +544,7 @@ public class GameState extends SavedData {
             for (String s : rp.perks) perks.add(StringTag.valueOf(s));
             pt.put("perks", perks);
             pt.putInt("selfRevives", rp.selfRevives);
+            pt.putString("gear", rp.gear);
             pt.putInt("cacheNight", rp.cacheNight);
             pt.putLongArray("henHouses", rp.hens.entrySet().stream().flatMapToLong(x -> java.util.stream.LongStream.of(x.getKey(), x.getValue())).toArray());
             pt.putInt("assistRevives", rp.assistRevivesUsed);

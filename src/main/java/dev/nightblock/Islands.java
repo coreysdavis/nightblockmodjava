@@ -444,6 +444,10 @@ final class Islands {
             said = "A Hen House is here: it sells Disco Hens. " + said;
             full += " A Hen House is here: it sells Disco Hens, a little dearer each time. Monsters cannot resist them.";
         }
+        if (d.machines != null && d.machines.contains(Gear.STAND)) {
+            said = "A Gear Stand is here: zipline, grapple or platform launcher. " + said;
+            full += " A Gear Stand is here. Everyone can wear one tool for getting about: a zipline launcher, a grapple or a platform launcher.";
+        }
         Notices.Notice card = Notices.card(nest ? Items.ZOMBIE_HEAD : upgrades ? Items.ANVIL : Items.FILLED_MAP, ChatFormatting.AQUA, d.name, gs.grid ? said : way + " " + said, full);
         Notices.all(level, gs.grid ? card.map() : card);
         Machines.placeBoxIfNone(level, gs);

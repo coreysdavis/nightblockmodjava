@@ -96,6 +96,7 @@ final class IslandPlan {
             if (d.machines != null) machinePool.addAll(d.machines);
         }
         machinePool.remove(Grenades.HEN_HOUSE);
+        machinePool.remove(Gear.STAND);
         for (WeaponDef w : NbConfig.weapons) if (w != null && w.anyBoard && w.buyCost > 0 && Weapons.available(w)) gunPool.add(w.id);
         List<Integer> gunSlots = new ArrayList<>();   // one entry per slot: the island's index
         for (int i = 0; i < order.size(); i++) {
@@ -133,6 +134,11 @@ final class IslandPlan {
         // Hen Houses (0.99.0; several since 0.105.0) are on later islands, a few islands apart.
         if (s.henHouse) for (int k = 0; k < s.henHouses; k++) all.add(Math.min(all.size(), each * (2 + 4 * k + rng.nextInt(3))), Grenades.HEN_HOUSE);
         if (amplifier) all.add(Math.min(all.size(), each * (1 + rng.nextInt(2))), "nightblock:amplifier");
+        // Gear Stands (0.140.0): the first on the second island, so it comes early, the others well after it.
+        if (s.gear) {
+            Random own = new Random(seed ^ 0x6EA2L);
+            for (int k = 0; k < s.gearStands; k++) all.add(Math.min(all.size(), each * (k == 0 ? 1 : 5 * k + own.nextInt(3))), Gear.STAND);
+        }
         List<IslandDef> later = new ArrayList<>();
         for (IslandDef d : NbConfig.islands) if (pooled(d) && d.name != null && !order.contains(d)) later.add(d);
         Collections.shuffle(later, rng);
@@ -198,6 +204,7 @@ final class IslandPlan {
             c.machines = new ArrayList<>();
             // The machines are all somewhere already, but another Hen House never hurts.
             if (NbConfig.settings.henHouse && new Random(seed ^ (d.name.hashCode() * 0x2545F4914F6CDD1DL)).nextDouble() < NbConfig.settings.henHouseRepeatChance) c.machines.add(Grenades.HEN_HOUSE);
+            else if (NbConfig.settings.gear && new Random(seed ^ (d.name.hashCode() * 0x1F6A3B5D7L)).nextDouble() < NbConfig.settings.gearStandRepeatChance) c.machines.add(Gear.STAND);
             return c;
         }
         c.guns = new ArrayList<>(guns(d));
