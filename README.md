@@ -1279,7 +1279,8 @@ restart mid-trial gives it all back the next time you join. Eclipse weapons made
 hidden handicap gives more time and fewer, weaker monsters.
 
 The moon itself: a black sky thick with stars, and the Earth hanging over the craters, dark and split by glowing lava
-cracks, with a thin red ring of light around it. Everything weighs less there: jumps go higher, falls are slow, and
+cracks, with a thin red ring of light around it (the globe underneath is "Sun, Earth and Moon" by Umplix,
+CC0, from OpenGameArt, darkened and cracked by tools/make_moon.py; see tools/cc0/README.txt). Everything weighs less there: jumps go higher, falls are slow, and
 nothing is hurt by a fall. The ground is **Regolith** over **Moon Rock**, two new blocks that break into **Moon Dust**,
 and any Moon Dust you gather comes home with you (it does nothing yet: it is for amulets and the like later). An
 invisible wall rings each crater, and anyone who somehow gets past it is put back where they began. Each visit builds

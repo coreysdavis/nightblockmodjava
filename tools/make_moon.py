@@ -50,74 +50,77 @@ def dust_item():
     return img
 
 
+# The Earth's base picture: a CC0 pixel-art globe (tools/cc0/README.txt), drawn at 4 times its own pixel size.
+EARTH_SRC = os.path.join(HERE, "cc0", "earth_umplix.png")
+EARTH_SCALE = 4
+# its colours, as Nightblock's night has left them: the sea near black, the land scorched, the ice turned to ash
+RECOLOUR = {
+    (18, 78, 137): (10, 14, 28), (0, 153, 219): (20, 28, 46), (10, 43, 77): (4, 6, 14),
+    (99, 199, 77): (92, 52, 30), (62, 137, 72): (64, 36, 24), (38, 92, 66): (36, 21, 15), (137, 222, 118): (116, 64, 34),
+    (192, 203, 220): (74, 68, 66), (139, 155, 180): (46, 43, 43), (0, 0, 0): (0, 0, 0), (255, 255, 255): (112, 104, 100),
+}
+LAVA = [(120, 26, 10), (214, 70, 16), (255, 150, 40), (255, 222, 120)]
+
+
 def earth():
-    """The Earth seen from the moon in a Nightblock night: a dark ball split by glowing lava cracks, the faint ghosts of
-    land under them, and a thin red ring of light where the sun shines through its air from behind (an eclipse)."""
-    S, C, R = 256, 127.5, 92
+    """The Earth seen from the moon in a Nightblock night: the CC0 globe darkened, split along its plates by glowing
+    lava cracks, with a thin red ring of light where the sun shines through its air from behind (an eclipse). The
+    cracks and ring are drawn on the picture's own pixel grid, so it stays crisp pixel art."""
+    src = Image.open(EARTH_SRC).convert("RGBA")
+    k = EARTH_SCALE
+    n = src.size[0] // k
+    small = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    sp = small.load()
+    for y in range(n):
+        for x in range(n):
+            r, g, b, a = src.getpixel((x * k + k // 2, y * k + k // 2))
+            if a:
+                sp[x, y] = RECOLOUR.get((r, g, b), (r // 5, g // 5, b // 5)) + (255,)
+    box = small.getbbox()
+    cx, cy = (box[0] + box[2] - 1) / 2, (box[1] + box[3] - 1) / 2
+    rad = (box[2] - box[0]) / 2
     rng = random.Random(1999)
-    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    px = img.load()
-    # the land: a few blobs of noise, dark brown on near-black sea
-    blobs = [(rng.uniform(-70, 70), rng.uniform(-70, 70), rng.uniform(18, 40)) for _ in range(14)]
-    for y in range(S):
-        for x in range(S):
-            dx, dy = x - C, y - C
-            d = math.hypot(dx, dy)
-            if d <= R:
-                limb = math.sqrt(max(0.0, 1 - (d / R) ** 2))
-                land = sum(max(0.0, 1 - math.hypot(dx - bx, dy - by) / br) for bx, by, br in blobs)
-                land += 0.15 * math.sin(x * 0.31) * math.sin(y * 0.27)
-                if land > 0.55:
-                    c = (34, 22, 18)
-                else:
-                    c = (8, 12, 22)
-                k = 0.35 + 0.65 * limb
-                n = rng.uniform(0.85, 1.15)
-                px[x, y] = (clamp(c[0] * k * n), clamp(c[1] * k * n), clamp(c[2] * k * n), 255)
-            elif d <= R + 9:
-                # the red ring, brightest just off the edge and fading out
-                t = (d - R) / 9
-                a = (1 - t) ** 1.6
-                px[x, y] = (clamp(230 * (0.6 + 0.4 * (1 - t))), clamp(40 + 50 * (1 - t) ** 3), clamp(18), clamp(255 * a))
-    # the cracks: the edges between broken plates (Voronoi cells), jagged by a little noise; most edges glow, a
-    # few are dark seams, and the glow is hottest where they meet
+    # the cracks: the edges between broken plates (Voronoi cells), one pixel wide
     seeds = []
-    while len(seeds) < 13:
-        sx, sy = rng.uniform(C - R, C + R), rng.uniform(C - R, C + R)
-        if math.hypot(sx - C, sy - C) < R * 0.95:
-            seeds.append((sx, sy))
+    while len(seeds) < 7:
+        x, y = rng.uniform(cx - rad, cx + rad), rng.uniform(cy - rad, cy + rad)
+        if math.hypot(x - cx, y - cy) < rad * 0.9:
+            seeds.append((x, y))
     lit = {}
-    glow = {}
-    for y in range(S):
-        for x in range(S):
-            d = math.hypot(x - C, y - C)
-            if d > R:
+    heat = {}
+    for y in range(n):
+        for x in range(n):
+            if sp[x, y][3] == 0:
                 continue
-            jx = x + 3.2 * math.sin(y * 0.37 + 1.3) + 1.6 * math.sin(y * 1.1 + x * 0.3)
-            jy = y + 3.2 * math.sin(x * 0.41 + 0.7) + 1.6 * math.sin(x * 0.9 - y * 0.2)
-            ds = sorted((math.hypot(jx - sx, jy - sy), i) for i, (sx, sy) in enumerate(seeds))
-            gap = ds[1][0] - ds[0][0]
+            jx = x + 0.8 * math.sin(y * 1.7 + 0.4)
+            jy = y + 0.8 * math.sin(x * 1.3 + 1.1)
+            ds = sorted((math.hypot(jx - a, jy - b), i) for i, (a, b) in enumerate(seeds))
             pair = (min(ds[0][1], ds[1][1]), max(ds[0][1], ds[1][1]))
             if pair not in lit:
-                lit[pair] = rng.random() < 0.8
-            if gap < 3.2 and lit[pair]:
-                h = (1 - gap / 3.2) ** 1.4
-                if len(ds) > 2 and ds[2][0] - ds[0][0] < 6:
-                    h = min(1.0, h * 1.35)          # a junction
-                glow[(x, y)] = h
-            elif gap < 1.2:
-                glow[(x, y)] = -1                   # a dark seam
-    for (x, y), h in glow.items():
-        if h < 0:
-            r, g, b, a = px[x, y]
-            px[x, y] = (r // 3, g // 3, b // 3, 255)
-            continue
-        limb = math.sqrt(max(0.0, 1 - (math.hypot(x - C, y - C) / R) ** 2))
-        h *= 0.45 + 0.55 * limb
-        r, g, b, a = px[x, y]
-        hot = (255, 150 + 90 * h, 60 + 120 * max(0.0, h - 0.7) / 0.3) if h > 0.7 else (255, 90 + 80 * h, 20)
-        px[x, y] = (clamp(r + (hot[0] - r) * h), clamp(g + (hot[1] - g) * h), clamp(b + (hot[2] - b) * h), 255)
-    return img
+                lit[pair] = rng.random() < 0.7
+            if ds[1][0] - ds[0][0] < 0.78:
+                if not lit[pair]:
+                    c = sp[x, y]
+                    sp[x, y] = (c[0] // 3, c[1] // 3, c[2] // 3, 255)
+                    continue
+                limb = math.sqrt(max(0.0, 1 - (math.hypot(x - cx, y - cy) / rad) ** 2))
+                h = 2 + (1 if ds[2][0] - ds[0][0] < 2.2 else 0)     # hottest where cracks meet
+                if limb < 0.45:
+                    h -= 1
+                heat[(x, y)] = h
+    for (x, y), h in heat.items():
+        sp[x, y] = LAVA[h] + (255,)
+    # the eclipse ring, just outside the edge
+    for y in range(n):
+        for x in range(n):
+            if sp[x, y][3]:
+                continue
+            d = math.hypot(x - cx, y - cy) - rad
+            if d < 1.0:
+                sp[x, y] = (226, 54, 22, 255)
+            elif d < 2.0:
+                sp[x, y] = (130, 20, 10, 90)
+    return small.resize((n * k, n * k), Image.NEAREST)
 
 
 def write(path, obj):
