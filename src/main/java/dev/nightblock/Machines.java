@@ -364,7 +364,7 @@ final class Machines {
             }
             if (k.startsWith("workshop:")) return GunMods.hint(k.substring(9), held, def) + (def != null ? have : "");
             if (k.equals("gunsmith:")) return Gunsmith.hint(held) + have;
-            if (k.equals("wonder:")) return Wonders.hint(held) + (def != null ? have : "");
+            if (k.equals("wonder:")) return Wonders.hint(p, held) + (def != null ? have : "");
             if (k.equals("hens:")) return Grenades.henHouseHint(gs, p, pos);
             if (k.startsWith("relic:")) {
                 NbConfig.UpgradeDef u = s.metaUpgrades.get(k.substring(6));

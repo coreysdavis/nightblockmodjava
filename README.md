@@ -1237,7 +1237,7 @@ hit machines than players) are in `settings.json`.
 
 ![A Spitter's goo on a Sentry Gun; a Lanternjaw burning one from afar](docs/siege.png)
 
-**A gun that freezes comes back by itself, sturdier Sentries, no trapdoor pits, and Lobber shells only dig soil (0.140.0).** Online, a gun could still now and then stop firing until you
+**The moon trial, a gun that freezes comes back by itself, sturdier Sentries, no trapdoor pits, and Lobber shells only dig soil (0.140.0).** Online, a gun could still now and then stop firing until you
 switched to another item and back. Now your game notices and fixes it within a fraction of a second: one kind of jam is
 cleared on the spot (about a tenth of a second, no animation); otherwise, if you hold or pull the trigger with rounds in
 the gun and nothing to stop it (no reload, no bolt, no overheat, no sprint, no knife swipe) and nothing fires for one of
@@ -1258,7 +1258,21 @@ off something still takes the fall. The Dream Engine is now the **Eclipse Nexus*
 it was made from, and that gun's wall board refills it and calls it by its own name ("Refill your Stasis") instead of
 the gun's. A supply balloon's guns can now be bought with emeralds as well as stars: the emerald price is on
 the row beneath (15 emeralds a star unless a gun sets its own; settings: `balloonEmeraldsPerStar`, and
-`balloonEmeralds` on a gun in weapons.json). Everyone
+`balloonEmeralds` on a gun in weapons.json).
+
+**The moon trial (first step).** The Eclipse Nexus no longer changes a gun on the spot. Press F on it with a gun
+in hand (by day, and not within 45 seconds of nightfall) and you go alone to a crater on the moon, holding only the
+Eclipse weapon your gun would become. A crowd of monsters comes at you across the crater: clear them all within 25
+seconds (the bar at the top counts down). Win, and you come home, pay the 100 emeralds, and keep the weapon. Lose
+(time runs out, or you go down up there, which is not a real down), and you come home with your old gun and your
+emeralds exactly as they were. Trying again the same day costs 10 emeralds more; the next day it is the usual
+price. Nothing can be lost on the moon: your inventory is saved before you go, and a crash, a disconnect or a server
+restart mid-trial gives it all back the next time you join. Eclipse weapons made before this need no trial. The
+hidden handicap gives more time and fewer, weaker monsters. Settings: `moonTrials`, `trialSeconds`,
+`trialRetryExtra`, `trialNightMargin`, `trialRushMonsters`. The moon is a world of its own (a dimension), so a
+single-player world shows Minecraft's "experimental settings" warning once when first opened with 0.140.0; press
+Proceed, and it is not asked again. Servers do not show it. F also now works on the Eclipse Nexus with a gun in
+hand (it was missing from TaCZ's list of blocks F can use). Everyone
 needs 0.140.0 (it will not join a 0.139.0 game).
 
 **Three kinds of Sentry Gun, and nights that fill up faster (0.139.0).** The Sentry Gun now comes in three kinds on

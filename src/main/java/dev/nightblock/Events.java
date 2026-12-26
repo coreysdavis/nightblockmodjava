@@ -64,13 +64,17 @@ public class Events {
 
     @SubscribeEvent
     public void onTick(TickEvent.ServerTickEvent e) {
-        if (e.phase == TickEvent.Phase.END) Game.tick(e.getServer());
+        if (e.phase == TickEvent.Phase.END) {
+            Game.tick(e.getServer());
+            Trials.tick(e.getServer());
+        }
     }
 
     @SubscribeEvent
     public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {
             Game.onLogin(p);
+            Trials.onLogin(p);
             ZoneBiomes.sendGround(p);
             noShoving(p);
         }
@@ -78,7 +82,10 @@ public class Events {
 
     @SubscribeEvent
     public void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p) Game.onLogout(p);
+        if (e.getEntity() instanceof ServerPlayer p) {
+            Game.onLogout(p);
+            Trials.onLogout(p);
+        }
     }
 
     @SubscribeEvent
@@ -163,12 +170,13 @@ public class Events {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onPlayerDeath(LivingDeathEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p && Game.handleDeath(p)) e.setCanceled(true);
+        if (e.getEntity() instanceof ServerPlayer p && (Trials.absorb(p) || Game.handleDeath(p))) e.setCanceled(true);
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public void onMobDeath(LivingDeathEvent e) {
         if (e.getEntity() instanceof Mob mob && !mob.level().isClientSide && mob.getPersistentData().getBoolean(Game.WAVE)) {
+            if (mob.getPersistentData().getBoolean(Trials.MOB)) return;   // a moon echo: no pay, no drops
             Game.onWaveMobDeath(mob, e.getSource());
             Specials.onDeath(mob, e.getSource());
             HallowLamp.bossDrop(mob);

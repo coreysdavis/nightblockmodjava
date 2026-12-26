@@ -445,6 +445,16 @@ public final class NbConfig {
          */
         public int wonderCost = 100;
         public boolean wonderEngineInVaults = true;
+        /**
+         * 0.140.0: the moon trial. The Eclipse Nexus sends you alone to a crater on the moon with only the Eclipse
+         * weapon, for trialSeconds; win and you pay wonderCost and keep it, lose and nothing has changed. Trying again
+         * the same day costs trialRetryExtra more. Not while a night is on or due within trialNightMargin seconds.
+         */
+        public boolean moonTrials = true;
+        public int trialSeconds = 25;
+        public int trialRetryExtra = 10;
+        public int trialNightMargin = 45;
+        public int trialRushMonsters = 12;
         public List<WonderDef> wonders = Defaults.wonders();
         /** The Mystery Box: wanders between islands; costs mysteryCrateCost a go. */
         public boolean mysteryBox = true;

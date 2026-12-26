@@ -87,11 +87,31 @@ final class Wonders {
             Machines.refuse(p, "The Eclipse Nexus does not know what to make of your " + def.name + ".");
             return;
         }
-        if (!Game.pay(p, s.wonderCost)) {
-            Machines.refuse(p, "The Eclipse Nexus costs " + s.wonderCost + " emeralds. You have " + Game.emeralds(p) + ".");
+        int cost = Trials.cost(p, w);
+        if (Trials.on(p.server)) {
+            // 0.140.0: the moon trial. Nothing is paid or changed yet: that happens only if the trial is won.
+            String no = Trials.refusal(p);
+            if (no != null) {
+                Machines.refuse(p, no);
+                return;
+            }
+            if (!p.isCreative() && Game.emeralds(p) < cost) {
+                Machines.refuse(p, "The Eclipse Nexus costs " + cost + " emeralds" + (cost > s.wonderCost ? " to try again today" : "")
+                        + ". You have " + Game.emeralds(p) + ".");
+                return;
+            }
+            if (Trials.start(p, w, cost, at)) return;
+        }
+        if (!Game.pay(p, cost)) {
+            Machines.refuse(p, "The Eclipse Nexus costs " + cost + " emeralds. You have " + Game.emeralds(p) + ".");
             return;
         }
         become(held, w);
+        made(p, held, def, w, at);
+    }
+
+    /** The gun in hand has just become an Eclipse weapon (at once, or by winning its trial): pockets, cards, sounds. */
+    static void made(ServerPlayer p, ItemStack held, WeaponDef def, WonderDef w, BlockPos at) {
         int back = Gunsmith.dropUnfit(p, held);
         Notices.to(p, Notices.card(held.copy(), ChatFormatting.LIGHT_PURPLE, w.name + "!", net.minecraft.network.chat.Component.literal(w.desc),
                 net.minecraft.network.chat.Component.literal("The Eclipse Nexus hums... your " + def.name + " is now the " + w.name + "! " + w.desc
@@ -109,7 +129,7 @@ final class Wonders {
     }
 
     /** Makes a gun the given Eclipse weapon, as the Eclipse Nexus does. */
-    private static void become(ItemStack held, WonderDef w) {
+    static void become(ItemStack held, WonderDef w) {
         CompoundTag tag = held.getOrCreateTag();
         tag.putString("GunId", w.gun);
         tag.remove("GunDisplayId");
@@ -136,14 +156,20 @@ final class Wonders {
     }
 
     /** What the Eclipse Nexus would do to the gun in hand (the action-bar hint). */
-    static String hint(ItemStack held) {
+    static String hint(ServerPlayer p, ItemStack held) {
         WeaponDef def = Weapons.of(held);
-        int cost = NbConfig.settings.wonderCost;
+        WonderDef maybe = def == null ? null : forGun(def);
+        int cost = maybe == null ? NbConfig.settings.wonderCost : Trials.cost(p, maybe);
         if (def == null) return "Eclipse Nexus: hold a gun and press F (interact) to make it an Eclipse weapon, " + cost + " emeralds";
         WonderDef have = of(held);
         if (have != null) return "Your " + have.name + " is already an Eclipse weapon";
         WonderDef w = forGun(def);
         if (w == null || !isTaczGun(held)) return "The Eclipse Nexus cannot change your " + def.name;
+        if (Trials.on(p.server)) {
+            String no = Trials.refusal(p);
+            if (no != null) return no;
+            return "Eclipse Nexus: win the moon's trial and your " + def.name + " becomes the " + w.name + " (" + cost + " emeralds, paid only if you win), press F. " + w.desc;
+        }
         return "Eclipse Nexus: your " + def.name + " becomes the " + w.name + " for " + cost + " emeralds, press F. " + w.desc;
     }
 
