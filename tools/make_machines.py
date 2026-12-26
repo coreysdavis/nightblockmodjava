@@ -857,52 +857,84 @@ def tempest(name, title, seed):
 
 
 def wonder_engine(name, title, seed):
-    """The Eclipse Nexus (Eclipse weapons): a plum pedestal with a gun tray, a golden ring and a swirling dream orb in it."""
+    """The Eclipse Nexus (Eclipse weapons, 0.140.0): a black basalt plinth carved with the moon's phases, a tray lit by a
+    thin shaft of moonlight, and over it a floating black disc in front of a pale corona - a total eclipse."""
     m = Machine(name, title, seed, light=13)
-    plum, gold, deep = (88, 52, 120), (232, 190, 84), (40, 26, 60)
-    swirl = [(255, 140, 220), (140, 230, 255), (255, 236, 130), (180, 150, 255)]
-    base = m.part("base", 1, 0, 1, 14, 4, 14)
-    m.skin(base, deep, 5)
-    for f in ("north", "east", "west", "south"):
+    basalt, rim, silver = (30, 30, 40), (48, 48, 62), (190, 198, 214)
+    moon, corona, flare = (226, 230, 238), (246, 238, 214), (255, 206, 140)
+    night = (8, 8, 14)
+    base = m.part("base", 1, 0, 1, 14, 3, 14)
+    m.skin(base, basalt, 4)
+    for f in ("north", "east", "west", "south"):                 # a silver lip, and the moon's phases carved round it
         r = base.rect(f)
-        m.box(r, 0, 0, r[2], 1, mul(gold, SHADE[f]), 6)
-        for x in range(1, r[2] - 1, 3):                            # a row of little lit runes
-            m.put(r, x, 2, swirl[(x // 3) % len(swirl)])
-    column = m.part("column", 4, 4, 4, 8, 10, 8)
-    m.skin(column, plum, 6)
-    for f in ("north", "east", "west", "south"):                 # a window on every side, full of colour
+        m.box(r, 0, 0, r[2], 1, mul(silver, SHADE[f] * 0.8), 5)
+        phases = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (1, 1, 1), (0, 1, 1), (0, 0, 1)]
+        for k, ph in enumerate(phases):
+            x0 = 1 + k * 2
+            if x0 + 1 >= r[2]:
+                break
+            for i, lit in enumerate(ph[:2]):
+                m.put(r, x0 + i, 2, mul(moon, SHADE[f] * 0.9) if (lit or ph[2]) and (k % 3 != 0 or i) else mul(rim, SHADE[f]))
+    step = m.part("step", 3, 3, 3, 10, 3, 10)
+    m.skin(step, rim, 4)
+    for f in ("north", "east", "west", "south"):
+        r = step.rect(f)
+        m.box(r, 0, 0, r[2], 1, mul(silver, SHADE[f] * 0.6), 4)
+    column = m.part("column", 5, 6, 5, 6, 8, 6)
+    m.skin(column, basalt, 3)
+    for f in ("north", "east", "west", "south"):                 # a slit of cold light up each side
         r = column.rect(f)
-        for y in range(2, 8):
-            for x in range(2, 6):
-                c = swirl[(x + y + (y // 2)) % len(swirl)]
-                m.put(r, x, y, mix(c, (255, 255, 255), 0.15 if (x + y) % 3 else 0.5))
-        m.frame(r, 1, 1, 6, 8, gold)
+        for y in range(1, r[3] - 1):
+            c = mix(moon, (150, 170, 220), y / r[3])
+            m.put(r, 2, y, mul(c, SHADE[f]))
+            m.put(r, 3, y, mul(c, SHADE[f] * 0.85))
+        m.frame(r, 0, 0, r[2], r[3], mul(rim, SHADE[f]))
     tray = m.part("tray", 2, 14, 3, 12, 2, 10)
-    m.skin(tray, gold, 6)
+    m.skin(tray, rim, 4)
+    for f in ("north", "east", "west", "south"):
+        r = tray.rect(f)
+        m.box(r, 0, 0, r[2], 1, mul(silver, SHADE[f]), 5)
     r = tray.rect("up")
-    m.box(r, 2, 3, 8, 4, deep, 2)                                # where the gun lies
-    for x in range(3, 9):
-        m.put(r, x, 5, (255, 250, 210))
-    for side_x in (2, 12):
-        post = m.part("post", side_x, 16, 7, 2, 12, 2)
-        m.skin(post, gold, 6)
-        for f in ("north", "south", "east", "west"):
-            pr = post.rect(f)
-            for y in range(0, pr[3], 3):
-                m.put(pr, 0, y, mul(gold, 1.3))
-    top = m.part("arch", 2, 28, 7, 12, 2, 2)
-    m.skin(top, gold, 6)
-    orb = m.part("orb", 5, 19, 6, 6, 6, 4)
+    m.box(r, 1, 1, r[2] - 2, r[3] - 2, night, 2)                 # where the gun lies, in a pool of moonlight
+    for y in range(3, 7):
+        for x in range(3, 9):
+            m.put(r, x, y, mix(night, moon, 0.55 - 0.12 * abs(y - 4.5) - 0.06 * abs(x - 5.5)))
+    shaft = m.part("shaft", 7.5, 16, 7.5, 1, 3, 1)
     for f in SHADE:
-        r = orb.rect(f)
-        for y in range(r[3]):
+        m.fill(shaft.rect(f), moon, 3)
+    # the eclipse: a glowing corona between two black discs, each a square turned four ways (a 16-sided circle),
+    # with long faint rays behind - the moon over the sun, edge-on it is a ring of light
+    cx, cy, cz = 8, 23, 8
+    turns = (0, 22.5, 45, -22.5)
+    for k, (ang, ln) in enumerate(((0, 15), (45, 13), (-45, 13), (22.5, 11), (-22.5, 11))):
+        ray = m.part("ray", cx - ln / 2, cy - 0.5, cz - 0.5, ln, 1, 1, [[cx, cy, cz], "z", ang] if ang else None)
+        for f in SHADE:
+            r = ray.rect(f)
             for x in range(r[2]):
-                k = (math.sin(x * 1.3 + y * 0.7) + 1) / 2
-                c = mix(swirl[(x + 2 * y) % len(swirl)], (255, 255, 255), 0.25 + 0.4 * k)
-                m.put(r, x, y, c)
-    for x, y in ((3, 30), (12, 30), (7, 30)):
-        star = m.part("star", x, y, 7.5, 1, 1, 1)
-        m.skin(star, (255, 246, 190), 3)
+                t = abs(x - (r[2] - 1) / 2) / max(1, (r[2] - 1) / 2)
+                for y in range(r[3]):
+                    m.put(r, x, y, mix(corona, mix(flare, (70, 60, 70), 0.55), t ** 1.4))
+    for i, ang in enumerate(turns):
+        glow = m.part("corona", cx - 4.5, cy - 4.5, cz - 1 - 0.03 * i, 9, 9, 2, [[cx, cy, cz], "z", ang] if ang else None)
+        for f in SHADE:
+            r = glow.rect(f)
+            for y in range(r[3]):
+                for x in range(r[2]):
+                    d = math.hypot(x - (r[2] - 1) / 2, y - (r[3] - 1) / 2) / ((r[2] - 1) / 2)
+                    c = mix((255, 252, 244), mix(corona, flare, 0.6), min(1.0, max(0.0, d - 0.55) * 2.2))
+                    m.put(r, x, y, c)
+    for z0 in (cz - 3, cz + 1):
+        for j, ang in enumerate(turns):
+            disc = m.part("disc", cx - 3.5, cy - 3.5, z0 + (0.03 * j if z0 > cz else -0.03 * j), 7, 7, 2, [[cx, cy, cz], "z", ang] if ang else None)
+            for f in SHADE:
+                r = disc.rect(f)
+                m.fill(r, night, 2)
+                if f in ("north", "south") and ang == 0:          # the faintest earthshine on the moon's dark face
+                    for y in range(2, r[3] - 2):
+                        m.put(r, 1, y, (24, 26, 40))
+    for x, y, z in ((2.5, 27, 8), (13, 19, 7.5), (3.5, 18, 8.5), (12, 29, 8)):
+        mote = m.part("mote", x, y, z, 1, 1, 1)
+        m.skin(mote, moon, 3)
     return m.save()
 
 
