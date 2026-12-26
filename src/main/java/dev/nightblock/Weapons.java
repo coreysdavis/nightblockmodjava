@@ -88,6 +88,15 @@ public final class Weapons {
         ChatFormatting c = ChatFormatting.getByName(w.color);
         ChatFormatting colour = c == null || !c.isColor() ? ChatFormatting.GOLD : c;
         st.setHoverName(Component.literal(w.name + (lvl > 0 ? " Lv " + lvl : "")).withStyle(s -> s.withItalic(false).withBold(true).withColor(colour)));
+        // Which gun it was made from, so its wall board (which sells its ammo) can be found (0.140.0).
+        WeaponDef from = of(st);
+        net.minecraft.nbt.ListTag lore = new net.minecraft.nbt.ListTag();
+        lore.add(net.minecraft.nbt.StringTag.valueOf(Component.Serializer.toJson(Component.literal("A wonder weapon from the Dream Engine")
+                .withStyle(s -> s.withItalic(false).withColor(ChatFormatting.LIGHT_PURPLE)))));
+        if (from != null) lore.add(net.minecraft.nbt.StringTag.valueOf(Component.Serializer.toJson(
+                Component.literal("Made from the " + from.name + ": the " + from.name + "'s wall board sells its ammo")
+                        .withStyle(s -> s.withItalic(false).withColor(ChatFormatting.GRAY)))));
+        st.getOrCreateTagElement("display").put("Lore", lore);
     }
 
     /** What Nightblock calls the gun: its wonder weapon's name, or its own. */

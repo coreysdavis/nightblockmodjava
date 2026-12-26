@@ -126,7 +126,7 @@ public final class BenchRun {
                 CompoundTag t = new CompoundTag();
                 s.addAdditionalSaveData(t);
                 t.putIntArray("NbLevels", new int[]{NbConfig.settings.sentryUpgradeCosts.size(), NbConfig.settings.sentryUpgradeCosts.size(),
-                        NbConfig.settings.sentryUpgradeCosts.size(), NbConfig.settings.sentryUpgradeCosts.size(), NbConfig.settings.sentryHeavyCosts.size()});
+                        NbConfig.settings.sentryUpgradeCosts.size(), NbConfig.settings.sentryUpgradeCosts.size(), NbConfig.settings.sentryHeavyCosts.size(), NbConfig.settings.sentryPlatingCosts.size()});
                 t.putUUID("NbOwner", p.getUUID());
                 t.putInt("NbKind", "rtl".indexOf(kinds.charAt(si)) < 0 ? 0 : "rtl".indexOf(kinds.charAt(si)));
                 t.remove("NbAmmo");

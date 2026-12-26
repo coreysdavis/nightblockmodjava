@@ -113,6 +113,13 @@ public class Events {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onAttack(LivingAttackEvent e) {
+        if (e.getEntity() instanceof net.minecraft.world.entity.Mob mob && !mob.level().isClientSide && mob.getPersistentData().getBoolean(Game.WAVE)
+                && e.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FALL) && !(mob.getKillCredit() instanceof Player)) {
+            // A night monster that fell on its own (a trapdoor pit, a ledge) lands unhurt: a pit is no way out of a night (0.140.0).
+            // One a player threw or blew off something still takes the fall.
+            e.setCanceled(true);
+            return;
+        }
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         if (Game.isInvulnerable(p)) {
             e.setCanceled(true);
@@ -233,6 +240,7 @@ public class Events {
     /** Drops from the one block pop gently, so they settle on it or hang just off its edge, within reach. */
     @SubscribeEvent
     public void onEntityJoin(EntityJoinLevelEvent e) {
+        if (e.getEntity() instanceof net.minecraft.world.entity.Mob mob && e.getLevel() instanceof ServerLevel && mob.getPersistentData().getBoolean(Game.WAVE)) Wary.fit(mob);
         if (e.getLevel() instanceof ServerLevel sl && sl.dimension() == net.minecraft.world.level.Level.OVERWORLD && Workshop.leftOver(sl, e.getEntity(), e.loadedFromDisk())) {
             e.setCanceled(true);
             return;

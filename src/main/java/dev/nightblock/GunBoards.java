@@ -276,17 +276,20 @@ final class GunBoards {
         ItemStack carried = carried(p, def);
         if (carried != null) {
             def = Weapons.of(carried);
+            // A wonder weapon made from this board's gun is refilled here too, and called by its own name (0.140.0).
+            String name = Weapons.displayName(carried);
             if (full(carried, def)) {
-                Game.tell(p, "Your " + def.name + " is already full.", ChatFormatting.GRAY);
+                Game.tell(p, "Your " + name + " is already full.", ChatFormatting.GRAY);
                 return;
             }
             int cost = refillCost(def);
             if (!Game.pay(p, cost)) {
-                Game.tell(p, "Ammo for the " + def.name + " costs " + cost + " emeralds.", ChatFormatting.RED);
+                Game.tell(p, "Ammo for the " + name + " costs " + cost + " emeralds.", ChatFormatting.RED);
                 return;
             }
             Weapons.refill(carried);
-            Game.tell(p, def.name + " refilled.", ChatFormatting.GREEN);
+            Weapons.name(carried);
+            Game.tell(p, name + " refilled.", ChatFormatting.GREEN);
             level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_IRON, SoundSource.BLOCKS, 0.8F, 1.0F);
             return;
         }
@@ -308,7 +311,8 @@ final class GunBoards {
         ItemStack st = carried(p, def);
         if (st != null) {
             WeaponDef w = Weapons.of(st);
-            return full(st, w) ? "Your " + w.name + " is full" : "Refill your " + w.name + ": " + refillCost(w) + " emeralds, press F";
+            String name = Weapons.displayName(st);
+            return full(st, w) ? "Your " + name + " is full" : "Refill your " + name + ": " + refillCost(w) + " emeralds, press F";
         }
         return "Buy the " + def.name + ": " + price(def) + " emeralds, press F (or right-click with empty hands)";
     }

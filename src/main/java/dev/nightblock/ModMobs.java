@@ -384,8 +384,8 @@ public final class ModMobs {
         static boolean firing;
         /** While a shot lands: how much of an armoured monster's armour it ignores (Specials.onHurt reads it). */
         static double pierce;
-        static final String[] UPGRADES = {"range", "rate", "frost", "drum", "heavy"};
-        static final String[] UPGRADE_NAMES = {"Long Barrel", "Quick Feed", "Frost Rounds", "Bigger Drum", "Heavy Rounds"};
+        static final String[] UPGRADES = {"range", "rate", "frost", "drum", "heavy", "plating"};
+        static final String[] UPGRADE_NAMES = {"Long Barrel", "Quick Feed", "Frost Rounds", "Bigger Drum", "Heavy Rounds", "Armour Plating"};
 
         /** Its own sound names, so a player can give this creature alone their own sounds (see Voices). */
         @Override
@@ -829,11 +829,30 @@ public final class ModMobs {
 
         /** How many levels upgrade i has (Heavy Rounds has its own price list). */
         static int upgradeLevels(int i) {
-            return (i == 4 ? NbConfig.settings.sentryHeavyCosts : NbConfig.settings.sentryUpgradeCosts).size();
+            return costs(i).size();
+        }
+
+        /** An upgrade's prices: Heavy Rounds and Armour Plating have their own lists. */
+        static List<Integer> costs(int i) {
+            NbConfig.Settings s = NbConfig.settings;
+            List<Integer> l = i == 4 ? s.sentryHeavyCosts : i == 5 ? s.sentryPlatingCosts : s.sentryUpgradeCosts;
+            return l == null ? List.of() : l;
+        }
+
+        /** Its full health: sentryHealth, and sentryPlatingPerLevel more for each level of Armour Plating (0.140.0). */
+        double fullHealth() {
+            return Math.max(1.0, NbConfig.settings.sentryHealth + levels[5] * NbConfig.settings.sentryPlatingPerLevel);
+        }
+
+        /** Sets its full health from its plating, keeping how hurt it is. */
+        void fitHealth() {
+            float missing = Math.max(0, getMaxHealth() - getHealth());
+            getAttribute(Attributes.MAX_HEALTH).setBaseValue(fullHealth());
+            setHealth(Math.max(1.0F, getMaxHealth() - missing));
         }
 
         int upgradeCost(int i) {
-            List<Integer> costs = i == 4 ? NbConfig.settings.sentryHeavyCosts : NbConfig.settings.sentryUpgradeCosts;
+            List<Integer> costs = costs(i);
             return levels[i] < costs.size() ? costs.get(levels[i]) : -1;
         }
 
@@ -847,6 +866,7 @@ public final class ModMobs {
             int before = maxAmmo(), a = ammo();
             levels[i]++;
             if (i == 3) a += maxAmmo() - before;   // the bigger drum comes loaded
+            if (i == 5) fitHealth();               // the new plating goes on whole
             setAmmo(a);
             level().playSound(null, getX(), getY(), getZ(), Voices.voice(this, SoundEvents.SMITHING_TABLE_USE), SoundSource.NEUTRAL, 1.0F, 1.0F);
             return true;
@@ -888,26 +908,27 @@ public final class ModMobs {
             t.putInt("Ammo", ammo());
             t.putFloat("Health", getHealth());
             t.putInt("Kind", kind());
+            if (getHealth() <= 0) t.putBoolean("Wreck", true);
             boolean plain = ammo() >= maxAmmo() && getHealth() >= getMaxHealth() && java.util.Arrays.stream(levels).allMatch(l -> l == 0);
             if (!plain) t.putBoolean("Used", true);
             kit.getOrCreateTag().put("NbSentry", t);
             List<String> parts = new ArrayList<>();
             for (int i = 0; i < UPGRADES.length; i++) if (levels[i] > 0) parts.add(UPGRADE_NAMES[i] + " " + levels[i]);
             ChatFormatting colour = kind() == THUMPER ? ChatFormatting.GOLD : kind() == LOBBER ? ChatFormatting.AQUA : ChatFormatting.GREEN;
-            kit.setHoverName(Component.literal(kindName() + " Sentry" + (parts.isEmpty() ? "" : " (" + String.join(", ", parts) + ")"))
+            kit.setHoverName(Component.literal((getHealth() <= 0 ? "Wrecked " : "") + kindName() + " Sentry" + (parts.isEmpty() ? "" : " (" + String.join(", ", parts) + ")"))
                     .withStyle(net.minecraft.network.chat.Style.EMPTY.withItalic(false).withColor(colour)));
             return kit;
         }
 
         void unpack(@Nullable CompoundTag t) {
-            getAttribute(Attributes.MAX_HEALTH).setBaseValue(NbConfig.settings.sentryHealth);
-            setHealth(getMaxHealth());
             if (t != null) {
                 setKind(t.getInt("Kind"));
                 int[] l = t.getIntArray("Levels");
                 for (int i = 0; i < Math.min(l.length, levels.length); i++) levels[i] = l[i];
-                if (t.contains("Health")) setHealth(Math.max(1.0F, Math.min(getMaxHealth(), t.getFloat("Health"))));
             }
+            getAttribute(Attributes.MAX_HEALTH).setBaseValue(fullHealth());
+            setHealth(getMaxHealth());
+            if (t != null && t.contains("Health")) setHealth(Math.max(1.0F, Math.min(getMaxHealth(), t.getFloat("Health"))));
             setAmmo(t != null && t.contains("Ammo") ? t.getInt("Ammo") : maxAmmo());
             label();
         }
@@ -917,8 +938,31 @@ public final class ModMobs {
             super.die(cause);
             if (level() instanceof ServerLevel level && owner != null) {
                 ServerPlayer p = level.getServer().getPlayerList().getPlayer(owner);
-                if (p != null) p.displayClientMessage(Component.literal("Your " + kindName() + " Sentry was torn down!").withStyle(ChatFormatting.RED), true);
                 level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 0.8, getZ(), 12, 0.3, 0.4, 0.3, 0.02);
+                if (NbConfig.settings.sentryWrecks) {
+                    // 0.140.0: its wreck, upgrades and all, goes back to its owner: set it down again for
+                    // sentryRebuildCost, then mend it and fill its drum. Rebuilding every night cost too much.
+                    ItemStack wreck = packed();
+                    CompoundTag t = wreck.getOrCreateTag().getCompound("NbSentry");
+                    t.putInt("Ammo", 0);
+                    t.putFloat("Health", 0);
+                    t.putBoolean("Wreck", true);
+                    t.putBoolean("Used", true);
+                    if (p != null) {
+                        ItemHandlerHelper.giveItemToPlayer(p, wreck);
+                        p.displayClientMessage(Component.literal("Your " + kindName() + " Sentry was torn down! Its wreck is in your pockets: set it down again for "
+                                + NbConfig.settings.sentryRebuildCost + " emeralds, upgrades and all.").withStyle(ChatFormatting.RED), false);
+                    } else {
+                        // Its owner is away: the wreck waits on the one block, where the Coil does not reach.
+                        BlockPos o = GameState.get(level.getServer()).origin;
+                        net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(level, o.getX() + 0.5, o.getY() + 1.2, o.getZ() + 0.5, wreck);
+                        item.setDeltaMovement(0, 0.1, 0);
+                        item.setUnlimitedLifetime();
+                        level.addFreshEntity(item);
+                    }
+                } else if (p != null) {
+                    p.displayClientMessage(Component.literal("Your " + kindName() + " Sentry was torn down!").withStyle(ChatFormatting.RED), true);
+                }
             }
         }
 
@@ -968,8 +1012,10 @@ public final class ModMobs {
             for (int i = 0; i < Math.min(l.length, levels.length); i++) levels[i] = l[i];
             if (!tag.contains("NbAmmo")) {
                 // A Sentry from before 0.42.0: full drum, and the new health.
-                getAttribute(Attributes.MAX_HEALTH).setBaseValue(NbConfig.settings.sentryHealth);
+                getAttribute(Attributes.MAX_HEALTH).setBaseValue(fullHealth());
                 setHealth(getMaxHealth());
+            } else if (Math.abs(getMaxHealth() - fullHealth()) > 0.01) {
+                fitHealth();   // sentryHealth or its plating changed since it was saved
             }
             setAmmo(tag.contains("NbAmmo") ? tag.getInt("NbAmmo") : maxAmmo());
         }
@@ -998,9 +1044,16 @@ public final class ModMobs {
             sentry.setOwner(player.getUUID());
             sentry.getPersistentData().putString("NbOwnerName", player.getGameProfile().getName());
             ItemStack kit = ctx.getItemInHand();
+            boolean wreck = kit.getTag() != null && kit.getTag().getCompound("NbSentry").getBoolean("Wreck");
+            int rebuild = NbConfig.settings.sentryRebuildCost;
+            if (wreck && rebuild > 0 && !player.isCreative() && !Game.pay(player, rebuild)) {
+                player.displayClientMessage(Component.literal("Rebuilding this wreck costs " + rebuild + " emeralds.").withStyle(ChatFormatting.RED), true);
+                return InteractionResult.FAIL;
+            }
             sentry.unpack(kit.getTag() != null && kit.getTag().contains("NbSentry") ? kit.getTag().getCompound("NbSentry") : null);
             level.addFreshEntity(sentry);
             level.playSound(null, at, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.6F, 1.5F);
+            if (wreck) player.displayClientMessage(Component.literal("Rebuilt. It needs mending (iron or emeralds) and its drum filling.").withStyle(ChatFormatting.GOLD), true);
             kit.shrink(1);
             return InteractionResult.CONSUME;
         }

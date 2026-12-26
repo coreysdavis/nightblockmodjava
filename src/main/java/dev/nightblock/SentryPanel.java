@@ -8,13 +8,14 @@ import net.minecraft.world.item.Items;
 final class SentryPanel {
     private SentryPanel() {}
 
-    private static final net.minecraft.world.level.ItemLike[] ICONS = {Items.SPYGLASS, Items.HOPPER, Items.PACKED_ICE, Items.BARREL, Items.IRON_BLOCK};
+    private static final net.minecraft.world.level.ItemLike[] ICONS = {Items.SPYGLASS, Items.HOPPER, Items.PACKED_ICE, Items.BARREL, Items.IRON_BLOCK, Items.IRON_CHESTPLATE};
     private static final String[] WHAT = {
             "Shoots further: +%s blocks a level.",
             "Shoots faster: %s shots a second now.",
             "Its hits slow monsters down.",
             "Holds %s more shots a level.",
-            "Hits harder: +%s damage a shot a level."};
+            "Hits harder: +%s damage a shot a level.",
+            "Tougher: +%s health a level."};
 
     static void open(ServerPlayer player, ModMobs.Sentry sentry) {
         Gui.open(player, sentry.kindName() + " Sentry", 3, (page, p) -> {
@@ -38,9 +39,10 @@ final class SentryPanel {
                     case 1 -> fmt(Math.round(200.0 / sentry.interval()) / 10.0);
                     case 3 -> String.valueOf(s.sentryAmmoPerDrum);
                     case 4 -> fmt(Math.round(s.sentryDamagePerLevel * sentry.def().damageMult * 10) / 10.0);
+                    case 5 -> fmt(s.sentryPlatingPerLevel);
                     default -> "";
                 });
-                page.set(13 + i, Gui.icon(ICONS[i], upgradeName(i) + "  " + lvl + "/" + max, what,
+                page.set(i < 5 ? 13 + i : 12, Gui.icon(ICONS[i], upgradeName(i) + "  " + lvl + "/" + max, what,
                         cost < 0 ? "Fully upgraded." : "Next level: " + cost + " emeralds"), q -> sentry.upgrade(q, u));
             }
             page.set(4, Gui.icon(Items.BOOK, sentry.kindName(), about(sentry)), q -> {});

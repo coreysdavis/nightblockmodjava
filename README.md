@@ -1237,7 +1237,7 @@ hit machines than players) are in `settings.json`.
 
 ![A Spitter's goo on a Sentry Gun; a Lanternjaw burning one from afar](docs/siege.png)
 
-**A gun that freezes comes back by itself, and Lobber shells only dig soil (0.140.0).** Online, a gun could still now and then stop firing until you
+**A gun that freezes comes back by itself, sturdier Sentries, no trapdoor pits, and Lobber shells only dig soil (0.140.0).** Online, a gun could still now and then stop firing until you
 switched to another item and back. Now your game notices and fixes it within a fraction of a second: one kind of jam is
 cleared on the spot (about a tenth of a second, no animation); otherwise, if you hold or pull the trigger with rounds in
 the gun and nothing to stop it (no reload, no bolt, no overheat, no sprint, no knife swipe) and nothing fires for one of
@@ -1245,7 +1245,16 @@ the gun's own shot intervals and a little more (a quarter to a third of a second
 drawn again for you, as switching would do. Each time, the server's log gets a line
 with what TaCZ's states were on both sides, so the cause can be found and fixed for good. The Lobber Sentry's shells now
 blow up soil only: dirt, grass, sand, gravel, paths, farmland, clay, mud, moss and the like; wood, stone, glass and
-anything built are left alone (the list is `lobberBlocks` in settings.json, block ids or `#` block tags). Everyone
+anything built are left alone (the list is `lobberBlocks` in settings.json, block ids or `#` block tags).
+
+Sentry Guns are sturdier and no longer start from nothing when they fall: they have 120 health (was 80), a sixth
+upgrade, **Armour Plating** (+60 health a level; 40, 80 and 120 emeralds), and a Sentry that is torn down leaves its
+wreck in its owner's pockets, upgrades and all. Set the wreck down again for 25 emeralds, then mend it and fill its
+drum (settings: `sentryHealth`, `sentryPlatingPerLevel`, `sentryPlatingCosts`, `sentryWrecks`, `sentryRebuildCost`).
+Night monsters no longer walk onto open trapdoors (the game's pathfinding took them for floor), and one that falls on
+its own takes no fall damage, so a trapdoor pit can no longer end a night without a fight; a monster a player knocks
+off something still takes the fall. A wonder weapon's tooltip now says which gun the Dream Engine made it from, and
+that gun's wall board refills it and calls it by its wonder name ("Refill your Stasis") instead of the gun's. Everyone
 needs 0.140.0 (it will not join a 0.139.0 game).
 
 **Three kinds of Sentry Gun, and nights that fill up faster (0.139.0).** The Sentry Gun now comes in three kinds on

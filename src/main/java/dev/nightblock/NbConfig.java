@@ -1064,7 +1064,16 @@ public final class NbConfig {
          * when it runs dry. Right-click it holding emeralds to refill it (sentryRefillCost for a full drum, less for a
          * part-empty one), or holding iron ingots to mend sentryRepairPerIngot health each; empty-handed opens its panel.
          */
-        public double sentryHealth = 80.0;
+        public double sentryHealth = 120.0;
+        /**
+         * 0.140.0: Armour Plating, the Sentry's sixth upgrade: +sentryPlatingPerLevel health a level, at these prices.
+         * A torn-down Sentry leaves its wreck in its owner's pockets (sentryWrecks), upgrades and all: setting it down
+         * again costs sentryRebuildCost, and it comes back empty and nearly broken, to be mended and refilled.
+         */
+        public double sentryPlatingPerLevel = 60.0;
+        public List<Integer> sentryPlatingCosts = new ArrayList<>(List.of(40, 80, 120));
+        public boolean sentryWrecks = true;
+        public int sentryRebuildCost = 25;
         public int sentryAmmo = 200;
         public int sentryAmmoPerDrum = 150;
         public int sentryRefillCost = 8;
@@ -2016,6 +2025,9 @@ public final class NbConfig {
                 if (settings.sentryDamagePerNight == 0.5) settings.sentryDamagePerNight = 0.0;
                 if (settings.trapDamagePerNight == 0.5) settings.trapDamagePerNight = 0.0;
                 if (settings.fragDamagePerNight == 1.5) settings.fragDamagePerNight = 0.0;
+            }
+            if (settings.configVersion < 47) {                                                                   // 0.140.0: sturdier Sentries
+                if (settings.sentryHealth == 80.0) settings.sentryHealth = 120.0;
             }
             if (settings.configVersion < 46) {                                                                   // 0.140.0: soil only
                 // Lobber shells blow up soil only now: the shop's word for it follows.
