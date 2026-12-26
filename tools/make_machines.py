@@ -63,6 +63,11 @@ class Machine:
         if 0 <= x < r[2] and 0 <= y < r[3]:
             self.px[r[0] + x, r[1] + y] = (max(0, min(255, int(c[0]))), max(0, min(255, int(c[1]))), max(0, min(255, int(c[2]))), 255)
 
+    def clear(self, r, x, y):
+        """A see-through pixel (only for a machine with cutout set)."""
+        if 0 <= x < r[2] and 0 <= y < r[3]:
+            self.px[r[0] + x, r[1] + y] = (0, 0, 0, 0)
+
     def fill(self, r, c, noise=5):
         for y in range(r[3]):
             for x in range(r[2]):
@@ -192,7 +197,8 @@ class Machine:
             els.append(el)
         tall = max(p.y + p.h for p in self.parts) > 16
         gui = 0.36 if tall else 0.6
-        return {"credit": "Nightblock - made with devtools/machines/make_machines.py", "ambientocclusion": False,
+        extra = {"render_type": "minecraft:cutout"} if getattr(self, "cutout", False) else {}
+        return {"credit": "Nightblock - made with devtools/machines/make_machines.py", "ambientocclusion": False, **extra,
                 "textures": {"t": "nightblock:block/" + self.name, "particle": "nightblock:block/" + self.name},
                 "elements": els,
                 "display": {"gui": {"rotation": [30, 45, 0], "translation": [0, -3.2 if tall else 0, 0], "scale": [gui, gui, gui]},
@@ -858,7 +864,7 @@ def tempest(name, title, seed):
 
 def wonder_engine(name, title, seed):
     """The Eclipse Nexus (Eclipse weapons, 0.140.0): a black basalt plinth carved with the moon's phases, a tray lit by a
-    thin shaft of moonlight, and over it a floating black disc in front of a pale corona - a total eclipse."""
+    thin shaft of moonlight, and over it a floating blood moon - a lunar eclipse, the Earth's shadow across the moon."""
     m = Machine(name, title, seed, light=13)
     basalt, rim, silver = (30, 30, 40), (48, 48, 62), (190, 198, 214)
     moon, corona, flare = (226, 230, 238), (246, 238, 214), (255, 206, 140)
@@ -898,40 +904,49 @@ def wonder_engine(name, title, seed):
     m.box(r, 1, 1, r[2] - 2, r[3] - 2, night, 2)                 # where the gun lies, in a pool of moonlight
     for y in range(3, 7):
         for x in range(3, 9):
-            m.put(r, x, y, mix(night, moon, 0.55 - 0.12 * abs(y - 4.5) - 0.06 * abs(x - 5.5)))
+            m.put(r, x, y, mix(night, (196, 120, 100), 0.55 - 0.12 * abs(y - 4.5) - 0.06 * abs(x - 5.5)))
     shaft = m.part("shaft", 7.5, 16, 7.5, 1, 3, 1)
     for f in SHADE:
-        m.fill(shaft.rect(f), moon, 3)
-    # the eclipse: a glowing corona between two black discs, each a square turned four ways (a 16-sided circle),
-    # with long faint rays behind - the moon over the sun, edge-on it is a ring of light
-    cx, cy, cz = 8, 23, 8
-    turns = (0, 22.5, 45, -22.5)
-    for k, (ang, ln) in enumerate(((0, 15), (45, 13), (-45, 13), (22.5, 11), (-22.5, 11))):
-        ray = m.part("ray", cx - ln / 2, cy - 0.5, cz - 0.5, ln, 1, 1, [[cx, cy, cz], "z", ang] if ang else None)
-        for f in SHADE:
-            r = ray.rect(f)
+        m.fill(shaft.rect(f), (206, 140, 118), 3)
+    # a lunar eclipse: the Earth's round shadow over the moon, turning most of it the colour of old copper and blood,
+    # with one pale sliver still lit. One round disc (see-through corners, so the model is cut out).
+    m.cutout = True
+    cx, cy, cz, D = 8, 23, 8, 11
+    lit, rust, blood, umbra = (222, 222, 226), (150, 58, 40), (104, 24, 26), (46, 10, 16)
+    craters = [(3, 3, 1.3), (7, 4, 1.0), (5, 7, 1.6), (8, 8, 0.9), (2, 6, 0.8), (6, 2, 0.7)]
+    def moon_at(x, y):
+        c = (D - 1) / 2
+        r = math.hypot(x - c, y - c)
+        if r > c + 0.45:
+            return None
+        sd = math.hypot(x - (c + 2.4), y - (c + 1.9))          # the Earth's shadow, larger than the moon, low and right
+        edge = 7.4
+        if sd < edge - 1.2:
+            t = max(0.0, min(1.0, sd / (edge - 1.2)))
+            col = mix(umbra, mix(blood, rust, max(0.0, t - 0.55) * 2.2), t ** 0.8)
+        elif sd < edge:
+            col = mix(rust, lit, (sd - (edge - 1.2)) / 1.2 * 0.85)  # the soft edge of the shadow
+        else:
+            col = lit
+        for kx, ky, kr in craters:
+            if math.hypot(x - kx, y - ky) < kr:
+                col = mul(col, 0.8)
+        return mul(col, 1.0 - 0.22 * (r / c) ** 3)               # the moon's edge a little darker
+    moon_disc = m.part("moon", cx - D / 2, cy - D / 2, cz - 0.5, D, D, 1)
+    for f in SHADE:
+        r = moon_disc.rect(f)
+        for y in range(r[3]):
             for x in range(r[2]):
-                t = abs(x - (r[2] - 1) / 2) / max(1, (r[2] - 1) / 2)
-                for y in range(r[3]):
-                    m.put(r, x, y, mix(corona, mix(flare, (70, 60, 70), 0.55), t ** 1.4))
-    for i, ang in enumerate(turns):
-        glow = m.part("corona", cx - 4.5, cy - 4.5, cz - 1 - 0.03 * i, 9, 9, 2, [[cx, cy, cz], "z", ang] if ang else None)
-        for f in SHADE:
-            r = glow.rect(f)
-            for y in range(r[3]):
-                for x in range(r[2]):
-                    d = math.hypot(x - (r[2] - 1) / 2, y - (r[3] - 1) / 2) / ((r[2] - 1) / 2)
-                    c = mix((255, 252, 244), mix(corona, flare, 0.6), min(1.0, max(0.0, d - 0.55) * 2.2))
-                    m.put(r, x, y, c)
-    for z0 in (cz - 3, cz + 1):
-        for j, ang in enumerate(turns):
-            disc = m.part("disc", cx - 3.5, cy - 3.5, z0 + (0.03 * j if z0 > cz else -0.03 * j), 7, 7, 2, [[cx, cy, cz], "z", ang] if ang else None)
-            for f in SHADE:
-                r = disc.rect(f)
-                m.fill(r, night, 2)
-                if f in ("north", "south") and ang == 0:          # the faintest earthshine on the moon's dark face
-                    for y in range(2, r[3] - 2):
-                        m.put(r, 1, y, (24, 26, 40))
+                if f in ("north", "south"):
+                    col = moon_at(x if f == "north" else D - 1 - x, y)
+                elif f in ("east", "west"):                       # edge-on: only the middle of the rim is there
+                    col = mul(rust, 0.8) if abs(y - (D - 1) / 2) < 2 else None
+                else:
+                    col = mul(rust if f == "down" else lit, 0.8) if abs(x - (D - 1) / 2) < 2 else None
+                if col is None:
+                    m.clear(r, x, y)
+                else:
+                    m.put(r, x, y, col)
     for x, y, z in ((2.5, 27, 8), (13, 19, 7.5), (3.5, 18, 8.5), (12, 29, 8)):
         mote = m.part("mote", x, y, z, 1, 1, 1)
         m.skin(mote, moon, 3)
