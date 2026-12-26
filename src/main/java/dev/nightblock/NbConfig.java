@@ -949,6 +949,15 @@ public final class NbConfig {
         public int batWindupTicks = 9;
         public double batMachineRange = 40;
         public double batMachineDamage = 4.0;
+        /**
+         * Spitters and Lanternjaws against Sentry Guns and wardens (0.138.0): how far off they pick one out (0: they only go
+         * for players), how near a player must come to draw them off it, and at what part of their range they stop. A burn
+         * takes beamMachineDamage; a glob gooMachineHit, its puddle gooMachineDamage a second, and a Sentry Gun in goo waits
+         * gooSentrySlow times as long between shots.
+         */
+        public double siegeRange = 28, siegePlayerNear = 6, siegeHold = 0.8;
+        public double beamMachineDamage = 20;
+        public double gooMachineHit = 4, gooMachineDamage = 3, gooSentrySlow = 2;
         /** Internal: which built-in mob list this mobs.json has been brought up to. */
         public int mobsVersion = 0;
         public int slamIntervalTicks = 140;

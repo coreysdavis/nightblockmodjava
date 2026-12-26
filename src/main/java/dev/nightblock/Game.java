@@ -1164,6 +1164,8 @@ public final class Game {
                 // It cannot take its eyes off a Disco Hen.
             } else if (m instanceof EyeBats.EyeBat && tgt != null && tgt.isAlive() && EyeBats.EyeBat.machine(tgt)) {
                 // Eyeball Bats go for Sentry Guns and wardens of their own accord.
+            } else if (Siege.busy(m, tgt)) {
+                // A Spitter or Lanternjaw working on a machine from afar.
             } else if (ModMobs.Sentry.drawnTo(m, tgt)) {
                 // A firing Sentry Gun drew it in (0.42.0): it goes for the turret for a few seconds.
             } else if (!(tgt instanceof ServerPlayer sp) || !validTarget(sp, gs)) {

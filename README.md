@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.137.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.138.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.137.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.138.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.137.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.138.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.137.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.138.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1234,6 +1234,16 @@ The first time one turns up in a run, the game says what to do about it.
 after 12 seconds and pick something else. `batsMin`, `batsMax`, `batsPerPlayer` (8, 12 and 2 more for each further player),
 `batHealth`, `batSpeed`, `batStrikeTicks`, `batWindupTicks`, `batMachineRange` and `batMachineDamage` (how much harder they
 hit machines than players) are in `settings.json`.
+
+![A Spitter's goo on a Sentry Gun; a Lanternjaw burning one from afar](docs/siege.png)
+
+**Spitters and Lanternjaws go for your machines (0.138.0).** Either picks out a Sentry Gun it can see within 28 blocks, or
+else a warden, before it bothers with a player. A **Lanternjaw** stops about 19 blocks off, out of a plain Sentry Gun's
+range, and burns it for 20 of its 80 health every nine seconds or so: go and get it. A **Spitter** comes nearer, and its goo
+eats at the machine and makes a Sentry Gun fire half as fast. **Come within 6 blocks and they turn on you instead**, and a
+wall in between hides a machine from both. In `settings.json`: `siegeRange` (0: they only go for players, as before),
+`siegePlayerNear`, `siegeHold` (at what part of their range they stop), `beamMachineDamage`, `gooMachineHit`,
+`gooMachineDamage`, `gooSentrySlow`.
 
 #### The Coffinwright (0.47.0)
 

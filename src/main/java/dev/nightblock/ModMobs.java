@@ -230,6 +230,15 @@ public final class ModMobs {
             if (shoneBefore == null) shoneBefore = shone;
         }
 
+        @Override
+        protected void customServerAiStep() {
+            super.customServerAiStep();
+            if (!Siege.holds(this)) return;
+            getNavigation().stop();
+            getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0);
+            getLookControl().setLookAt(getTarget());
+        }
+
         public boolean isPlated() {
             return this.entityData.get(PLATED);
         }
@@ -379,6 +388,8 @@ public final class ModMobs {
         @Nullable
         private UUID owner;
         private int cooldown;
+        /** Ticks left with a Spitter's goo in the works. */
+        private int clogged;
         private int ammo = -1;
         private final int[] levels = new int[UPGRADES.length];
         private boolean warnedEmpty;
@@ -478,10 +489,16 @@ public final class ModMobs {
                     m -> m.isAlive() && m.getPersistentData().getBoolean(Game.WAVE)));
         }
 
+        void clog(int ticks) {
+            clogged = Math.max(clogged, ticks);
+        }
+
         @Override
         protected void customServerAiStep() {
             super.customServerAiStep();
             if (cooldown > 0) cooldown--;
+            if (clogged > 0 && clogged-- % 4 == 0 && level() instanceof ServerLevel sl)
+                sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(Goo.VIOLET, 1.0F), getX(), getY() + 1.2, getZ(), 2, 0.2, 0.2, 0.2, 0.0);
             LivingEntity t = getTarget();
             if (t == null || !t.isAlive()) return;
             double range = range();
@@ -494,6 +511,7 @@ public final class ModMobs {
             }
             NbConfig.Settings s = NbConfig.settings;
             cooldown = Math.max(2, s.sentryIntervalTicks - levels[1] * s.sentryIntervalPerLevel);
+            if (clogged > 0) cooldown = (int) Math.round(cooldown * Math.max(1, s.gooSentrySlow));
             setAmmo(ammo() - 1);
             ServerPlayer shooter = owner == null ? null : level.getServer().getPlayerList().getPlayer(owner);
             DamageSource src = shooter != null ? level.damageSources().playerAttack(shooter) : level.damageSources().mobAttack(this);

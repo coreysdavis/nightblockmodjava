@@ -111,13 +111,15 @@ public final class Goo {
         /** It flies over the rest of the horde. */
         @Override
         protected boolean canHitEntity(Entity e) {
-            return super.canHitEntity(e) && (e instanceof ServerPlayer || !(e instanceof LivingEntity));
+            return super.canHitEntity(e) && (e instanceof ServerPlayer || !(e instanceof LivingEntity x) || Siege.machine(x));
         }
 
         @Override
         protected void onHitEntity(EntityHitResult hit) {
             float dmg = (float) NbConfig.settings.gooHitDamage;
             if (dmg > 0 && hit.getEntity() instanceof ServerPlayer p) p.hurt(damageSources().thrown(this, getOwner()), dmg);
+            if (hit.getEntity() instanceof LivingEntity x && Siege.machine(x) && NbConfig.settings.gooMachineHit > 0)
+                Wardens.hitWithoutShove(x, damageSources().thrown(this, getOwner()), (float) NbConfig.settings.gooMachineHit);
         }
 
         @Override
@@ -185,6 +187,16 @@ public final class Goo {
                 if (dx * dx + dz * dz > r * r) continue;
                 if (s.gooSlow > 0) p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, s.gooSlow - 1, false, false, true));
                 if (tickCount % 20 == 0 && s.gooDamage > 0) p.hurt(damageSources().magic(), (float) s.gooDamage);
+            }
+            for (LivingEntity x : level().getEntitiesOfClass(LivingEntity.class, box, x -> x.isAlive() && Siege.machine(x))) {
+                double dx = x.getX() - getX(), dz = x.getZ() - getZ();
+                if (dx * dx + dz * dz > r * r) continue;
+                if (x instanceof ModMobs.Sentry gun) gun.clog(20);
+                // Two puddles do not eat twice as fast.
+                if (s.gooMachineDamage > 0 && level().getGameTime() >= x.getPersistentData().getLong("NbGooAt")) {
+                    x.getPersistentData().putLong("NbGooAt", level().getGameTime() + 20);
+                    Wardens.hitWithoutShove(x, damageSources().magic(), (float) s.gooMachineDamage);
+                }
             }
         }
 

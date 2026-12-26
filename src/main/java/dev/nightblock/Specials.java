@@ -90,10 +90,10 @@ final class Specials {
                 case "bile" -> "Do not stand where it dies.";
                 case "pounce" -> "It jumps from far away: keep moving!";
                 case "slam" -> "It smashes the ground. When it glows, back away!";
-                case "spit" -> "Keep moving, and stay out of its goo!";
+                case "spit" -> "Keep moving! Its goo clogs up Sentry Guns too.";
                 case "brood" -> "Little ones burst out when it falls. Be ready!";
                 case "swarm" -> "A shotgun takes a handful at once. They want your Sentry Guns!";
-                case "beam" -> "When the light stops moving, step aside!";
+                case "beam" -> "When the light stops moving, step aside! It outranges Sentry Guns.";
                 case "bridge" -> "It lays boards over the void for the horde to walk on. Shoot it down!";
                 default -> null;
             };
@@ -215,8 +215,9 @@ final class Specials {
                 }
             }
             case "spit" -> {
-                LivingEntity t = m.getTarget();
                 int wind = d.getInt(WINDUP);
+                if (wind <= 0) Siege.look(level, m, targets);
+                LivingEntity t = m.getTarget();
                 if (wind > 0) {
                     level.sendParticles(new DustParticleOptions(Goo.VIOLET, 1.3F), m.getX(), m.getY() + m.getBbHeight() * 0.8, m.getZ(), 10, 0.25, 0.2, 0.25, 0.0);
                     if (wind < s.spitWindupTicks) {
@@ -240,7 +241,10 @@ final class Specials {
                 m.addEffect(new MobEffectInstance(MobEffects.GLOWING, s.spitWindupTicks + 10, 0, false, false));
                 level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.LLAMA_ANGRY, SoundSource.HOSTILE, 1.6F, 0.5F);
             }
-            case "beam" -> beam(level, m, d, now, nextKey, s);
+            case "beam" -> {
+                if (d.getInt(WINDUP) <= 0) Siege.look(level, m, targets);
+                beam(level, m, d, now, nextKey, s);
+            }
             case "brood" -> {
                 if (Game.RNG.nextInt(8) == 0) level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.TURTLE_EGG_CRACK, SoundSource.HOSTILE, 1.2F, 0.6F);
             }
@@ -292,6 +296,11 @@ final class Specials {
         float dmg = (float) (s.beamDamage * Game.nightDamage(level));
         for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, new AABB(eye, end).inflate(1.5), x -> x.isAlive() && !x.isSpectator() && !x.isCreative())) {
             if (p.getBoundingBox().inflate(s.beamWidth - 0.3).clip(eye, end).isPresent()) p.hurt(level.damageSources().indirectMagic(m, m), dmg);
+        }
+        if (s.beamMachineDamage > 0) for (LivingEntity x : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, end).inflate(1.5), x -> x.isAlive() && Siege.machine(x))) {
+            if (x.getBoundingBox().inflate(s.beamWidth - 0.3).clip(eye, end).isEmpty()) continue;
+            Wardens.hitWithoutShove(x, level.damageSources().indirectMagic(m, m), (float) s.beamMachineDamage);
+            level.sendParticles(ParticleTypes.LAVA, x.getX(), x.getY() + x.getBbHeight() * 0.6, x.getZ(), 6, 0.2, 0.2, 0.2, 0.0);
         }
     }
 
