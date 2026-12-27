@@ -1355,6 +1355,31 @@ moon. For testing, an op can give the nearest structure the Toll Bridge (or make
 `/nb debug arena`, and set their own self-revives with `/nb debug revives <n>`. Everyone needs 0.141.0 (it will not
 join a 0.140.0 game).
 
+**The Sunken Nave: the Sexton's own arena (0.141.0).** The second of the guardians' arenas, under a newly built
+Hollow Chapel in the Cemetery, down the same stair and through the same mist into the guardians' realm. Past the
+gatehouse lies a buried cathedral nave, huge and dim: two rows of tall pillars (two broken off), a few pews by the
+door, open coffins standing in niches along the walls, barred red windows high up with the realm's dusk behind them,
+old graves set in the floor, a black runner down the middle to a smashed altar under a round red window, and over
+the middle of it all a giant bronze **bell**, hanging on rotten chains. **The Sexton** waits before the altar, a
+creature of his own: hunched and long-armed in a ragged black cassock, a pale long face with two pins of cold light
+for eyes in a pointed hood, candle stubs burning on his shoulders, a grave-digger's spade and a lantern with a blue
+light in it. His own music too ("Grave Light", a funeral waltz with the great bell in it). His moves, each marked
+first: a **spade sweep** (an arc), the **grave light** (a pale blue lane on the floor, then a cold light rolls slowly
+along it, striking and slowing anyone it passes; pillars and the fallen bell stop it), and **the raising** (he drives
+his spade into the floor, the graves he calls glow, and his dead climb out). The job for anyone: **light the four
+candle stands** along the walls (right-click; unlit ones twinkle so they are easy to find). When all four burn, his
+risen dead crumble, he cowers from the light for a few seconds (hits count for half again as much), and he can raise
+no more until the candles gutter out half a minute later; then light them again. At half health he goes back to his
+altar and **cuts the bell down**: its shadow spreads on the floor under it for three seconds (get out from under it),
+then it crashes down and stays there as a great piece of cover, the lamps die and the candles go out, so the nave is
+dark but for the candles you light again. From then on he is quicker. Everything else is as on the Toll Bridge: the
+mist, downs, falling back (the bell goes back up, the lamps come on again), the prize chest where he stood, the
+lodestone back up to the chapel's yard. Chapels built before 0.141.0 keep their old vault fight. Settings: the
+structure's `arena` ("sunken_nave"; existing settings files get it on the Hollow Chapel), and `sextonSpadeDamage`,
+`sextonBeamDamage`, `sextonBeamLength`, `sextonBeamSpeed`, `sextonBellDamage`, `sextonCandleSeconds`,
+`sextonCowerSeconds`. Any arena can go under any kind of structure: `/nb debug arena sunken_nave` (or `toll_bridge`)
+gives the nearest structure that one, or turns the one it has into it, for testing.
+
 **Three kinds of Sentry Gun, and nights that fill up faster (0.139.0).** The Sentry Gun now comes in three kinds on
 the same tripod, each with its own head. The **Rattler** (green gatling barrels; the old Sentry, 70 emeralds) fires
 quick light shots and swings to the next monster at once - best against swarms like Eyeball Bats. The **Thumper** (one

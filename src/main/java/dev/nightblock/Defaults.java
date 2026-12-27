@@ -1072,6 +1072,7 @@ final class Defaults {
         z.rooms.add(d);
         st = structure("The Hollow Chapel", "A chapel with no congregation. Its bell has not rung since the last of them was buried.", "chapel", 4,
                 "nightblock:gravecaller", "The Sexton", 90, 6, "minecraft:skeleton", "minecraft:skeleton", "minecraft:stray");
+        st.arena = "sunken_nave";
         st.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
         st.chestLoot.add(loot("minecraft:candle", 6, 8, 1));
         st.chestLoot.add(loot("minecraft:bread", 4, 6, 1));
@@ -1827,7 +1828,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 50;
+    static final int CONFIG_VERSION = 51;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

@@ -634,7 +634,7 @@ final class Structures {
                 if (inside && s.arena.isEmpty()) wake(level, gs, s);
                 else if (inside && gt >= s.hintAt) {
                     for (ServerPlayer p : level.players()) if (vault.contains(p.position())) {
-                        p.displayClientMessage(Component.literal(Arena.vaultHint()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
+                        p.displayClientMessage(Component.literal(Arena.vaultHint(s)).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
                     }
                     s.hintAt = gt + 160;
                 }

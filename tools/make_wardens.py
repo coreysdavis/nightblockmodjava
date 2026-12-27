@@ -1,4 +1,4 @@
-"""Paints the Stonewarden and the Frostwarden (0.38.0), and the Tollkeeper (0.140.0), from scratch, no outside art.
+"""Paints the Stonewarden and the Frostwarden (0.38.0), the Tollkeeper (0.140.0) and the Sexton (0.141.0), from scratch, no outside art.
 Run from the project folder:  python tools/make_wardens.py           (all)
                               python tools/make_wardens.py tollkeeper  (one)
 UV layouts match WardenModels.java and GuardianModels.java (all 128x64). Each also gets a "_eyes" glow layer.
@@ -490,11 +490,147 @@ def tollkeeper():
     glow("tollkeeper", 128, 64, spots)
 
 
+# ---------------------------------------------------------------- the Sexton (0.141.0)
+def sexton():
+    cloth, cloth_hi, cloth_lo = (30, 28, 34), (46, 43, 50), (16, 15, 19)
+    mantle_c, mantle_lo = (52, 50, 54), (34, 32, 36)
+    bone, bone_lo, bone_hi = (198, 190, 164), (146, 138, 116), (224, 218, 196)
+    wax, wax_lo = (226, 214, 176), (180, 166, 126)
+    wood, wood_lo = (92, 66, 40), (62, 44, 26)
+    iron, iron_lo, rust, dirt = (70, 72, 76), (40, 41, 45), (112, 70, 40), (66, 50, 34)
+    hand, hand_lo = (150, 146, 134), (108, 104, 94)
+    flame, soul = (255, 196, 96), (120, 220, 230)
+    t = Tex(128, 64, 1883)
+    spots = []
+
+    head, face, peak, candle = Box(0, 0, 8, 8, 8), Box(32, 0, 6, 7, 1), Box(48, 0, 4, 3, 5), Box(70, 0, 1, 3, 1)
+    mantle, body, skirt = Box(88, 0, 12, 3, 7), Box(0, 16, 10, 12, 6), Box(32, 16, 11, 11, 7)
+    lantern, hook = Box(68, 16, 3, 4, 3), Box(80, 16, 1, 4, 1)
+    arm, handle, blade, leg = Box(0, 36, 4, 14, 4), Box(16, 36, 1, 1, 22), Box(64, 36, 5, 1, 7), Box(100, 36, 4, 12, 4)
+
+    # The hood: black cloth, frayed; inside it, at the front, deep shadow round the face.
+    t.box(head, cloth, 6)
+    for f in head.sides():
+        t.speckle(f, cloth_hi, 8)
+        t.speckle(f, cloth_lo, 10)
+    hf = head.front()
+    t.fill(hf, (8, 7, 10), 3)
+    for x in range(hf[2]):
+        t.dot(hf, x, 0, cloth)
+    t.box(peak, cloth, 6)
+    for f in peak.sides():
+        t.speckle(f, cloth_lo, 5)
+
+    # The face: long and pale as old bone, two deep holes with a pin of cold light in each, a thin stitched mouth.
+    t.box(face, bone_lo, 5)
+    ff = face.front()
+    rows = ["BHHHHB",
+            "BBBBBB",
+            "BEEBEE",
+            "BELBEL",
+            "BBBBBB",
+            "BBNNBB",
+            "BSXSXB"]
+    t.stamp(ff, rows, {"B": bone, "H": bone_hi, "E": (12, 10, 12), "L": (12, 10, 12), "N": bone_lo, "S": (60, 50, 44), "X": bone_lo})
+    t.speckle(ff, bone_lo, 5)
+    spots.append((ff[0] + 2, ff[1] + 3, (200, 240, 255)))
+    spots.append((ff[0] + 5, ff[1] + 3, (200, 240, 255)))
+
+    # The mantle over his shoulders, wax run down it from the candles.
+    t.box(mantle, mantle_c, 6)
+    for f in mantle.faces():
+        t.speckle(f, mantle_lo, f[2] * f[3] // 6)
+    mt = mantle.top()
+    for (x, y) in ((1, 3), (2, 3), (1, 4), (10, 3), (9, 4), (10, 4)):
+        t.dot(mt, x, y, wax)
+    for f in (mantle.front(), mantle.back(), mantle.right(), mantle.left()):
+        for x in range(0, f[2], 3):
+            if t.rng.random() < 0.5:
+                t.dot(f, x, 0, wax_lo)
+                t.dot(f, x, 1, wax_lo)
+
+    # Candle stubs, their tips alight.
+    t.box(candle, wax, 4)
+    for f in candle.sides():
+        t.dot(f, 0, 0, (255, 220, 140))
+        spots.append((f[0], f[1], flame))
+    tp = candle.top()
+    t.dot(tp, 0, 0, (255, 220, 140))
+    spots.append((tp[0], tp[1], flame))
+
+    # The cassock: black, a row of small dull buttons, a cord at the waist.
+    t.box(body, cloth, 7)
+    for f in body.sides():
+        t.speckle(f, cloth_hi, f[2] * f[3] // 10)
+        t.speckle(f, cloth_lo, f[2] * f[3] // 8)
+        t.fill((f[0], f[1] + f[3] - 1, f[2], 1), (70, 62, 48), 5)
+    bf = body.front()
+    for y in range(1, 10, 2):
+        t.dot(bf, 5, y, (80, 76, 70))
+
+    # Its long skirts to the floor, ragged at the hem, dirt from the graves.
+    t.box(skirt, cloth, 7)
+    for f in skirt.sides():
+        t.speckle(f, cloth_lo, f[2] * f[3] // 6)
+        t.speckle(f, cloth_hi, f[2] * f[3] // 14)
+        t.fill((f[0], f[1] + f[3] - 3, f[2], 2), (36, 30, 26), 5)
+        for x in range(f[2]):
+            if t.rng.random() < 0.5:
+                t.clear(f[0] + x, f[1] + f[3] - 1)
+            if t.rng.random() < 0.2:
+                t.clear(f[0] + x, f[1] + f[3] - 2)
+            if t.rng.random() < 0.3:
+                t.dot(f, x, f[3] - 3, dirt)
+
+    # Long sleeves, and longer grey hands.
+    t.box(arm, cloth, 7)
+    for f in arm.sides():
+        t.speckle(f, cloth_lo, 6)
+        t.fill((f[0], f[1] + 10, f[2], 4), hand, 6)
+        t.fill((f[0], f[1] + 10, f[2], 1), cloth_lo, 3)
+        t.dot(f, 1, 13, hand_lo)
+        t.dot(f, 2, 13, hand_lo)
+    t.fill(arm.bottom(), hand_lo, 5)
+    t.fill(arm.top(), cloth_lo, 4)
+
+    # The spade: a worn wooden handle, an iron blade gone to rust, earth caked on it.
+    t.box(handle, wood, 6)
+    for f in handle.sides():
+        t.speckle(f, wood_lo, 6)
+    t.box(blade, iron, 8)
+    for f in blade.faces():
+        t.speckle(f, rust, f[2] * f[3] // 3)
+        t.speckle(f, iron_lo, f[2] * f[3] // 5)
+    for f in (blade.top(), blade.bottom()):
+        t.fill((f[0], f[1] + f[3] - 2, f[2], 2), dirt, 8)
+
+    # The lantern: a black iron cage with a cold blue light in it.
+    t.box(lantern, iron_lo, 4)
+    for f in lantern.sides():
+        t.dot(f, 1, 1, soul)
+        t.dot(f, 1, 2, soul)
+        spots.append((f[0] + 1, f[1] + 1, soul))
+        spots.append((f[0] + 1, f[1] + 2, soul))
+    t.box(hook, iron_lo, 3)
+
+    # Legs, mostly hidden: black, and bare grey feet.
+    t.box(leg, cloth_lo, 5)
+    for f in leg.sides():
+        t.fill((f[0], f[1] + 10, f[2], 2), hand_lo, 5)
+    t.fill(leg.bottom(), hand_lo, 4)
+
+    t.save("sexton")
+    glow("sexton", 128, 64, spots)
+
+
 import sys
 if sys.argv[1:] == ["tollkeeper"]:
     tollkeeper()
+elif sys.argv[1:] == ["sexton"]:
+    sexton()
 else:
     stonewarden()
     frostwarden()
     tollkeeper()
+    sexton()
 print("skins written to", OUT)

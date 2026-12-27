@@ -533,11 +533,17 @@ final class Commands {
                     return say(c, "Self-revives: " + gs.player(p.getUUID()).selfRevives);
                 })))
                 .then(literal("arena").executes(c -> {
-                    // Dev: the Toll Bridge under the nearest structure that has none, for testing.
+                    // Dev: an arena under the nearest structure that has none (or, near one that has, ready again), for testing.
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);
-                    return say(c, Arena.debugBuild(level, gs, net.minecraft.core.BlockPos.containing(c.getSource().getPosition())));
-                }))
+                    return say(c, Arena.debugBuild(level, gs, net.minecraft.core.BlockPos.containing(c.getSource().getPosition()), null));
+                }).then(argument("kind", StringArgumentType.word()).executes(c -> {
+                    // Dev: the same, of this kind (toll_bridge, sunken_nave).
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    return say(c, Arena.debugBuild(level, gs, net.minecraft.core.BlockPos.containing(c.getSource().getPosition()),
+                            StringArgumentType.getString(c, "kind")));
+                })))
                 .then(literal("destination").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);

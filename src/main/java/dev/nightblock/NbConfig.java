@@ -179,9 +179,10 @@ public final class NbConfig {
         public List<Loot> chestLoot = new ArrayList<>();
         public List<Loot> vaultLoot = new ArrayList<>();
         /**
-         * 0.140.0: where its guardian is fought. "" is the old way: the vault under the building. "toll_bridge" is the
-         * Toll Bridge (Arena): a stair winds down from the vault to a great bridge hanging below the islands, where the
-         * Tollkeeper waits; it is built under a "keep". When there is no room for it, the vault is used after all.
+         * 0.140.0: where its guardian is fought. "" is the old way: the vault under the building. Otherwise a stair winds
+         * down from the vault to a mist that takes you to the guardians' realm (Arena), to "toll_bridge" (the Toll Bridge,
+         * the Tollkeeper's) or "sunken_nave" (0.141.0: the Sunken Nave, the Sexton's). Any arena fits under any kind of
+         * structure. When there is no room for its stair (water or lava), the vault is used after all.
          * arenaHealth (plus so much for every night survived) is the guardian's health there, for one player.
          */
         public String arena = "";
@@ -1195,6 +1196,18 @@ public final class NbConfig {
         public double tollChargeLength = 14;
         public double tollChargeSpeed = 0.8;
         /**
+         * 0.141.0: the Sexton's moves in the Sunken Nave: the spade sweep, the grave light (how far it reaches, how fast
+         * it rolls along its lane, in blocks a tick) and the bell he cuts down at half health (on anyone still under it).
+         * All four candle stands lit hold his dead down for sextonCandleSeconds, and he cowers for sextonCowerSeconds.
+         */
+        public double sextonSpadeDamage = 6;
+        public double sextonBeamDamage = 5;
+        public double sextonBeamLength = 16;
+        public double sextonBeamSpeed = 0.6;
+        public double sextonBellDamage = 8;
+        public int sextonCandleSeconds = 25;
+        public int sextonCowerSeconds = 5;
+        /**
          * The blocks a Lobber shell blows up (0.140.0): soil only, by block id or "#" and a block tag. By default dirt
          * and everything like it (grass, podzol, mycelium, moss, mud, rooted dirt), sand, gravel, paths, farmland, clay
          * and soul sand and soil. Stone, wood, glass and everything built stay.
@@ -2121,6 +2134,20 @@ public final class NbConfig {
                     for (StructureDef sd : new StructureDef[]{u.structure, u.second}) {
                         if (sd != null && "The Tollkeep".equals(sd.name) && (sd.arena == null || sd.arena.isEmpty())) {
                             sd.arena = "toll_bridge";
+                            changed = true;
+                        }
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 51) {
+                // 0.141.0: the Sexton is fought in the Sunken Nave, under his chapel (Arena), not in its vault.
+                boolean changed = false;
+                for (ZoneDef u : zones) {
+                    if (u == null) continue;
+                    for (StructureDef sd : new StructureDef[]{u.structure, u.second}) {
+                        if (sd != null && "The Hollow Chapel".equals(sd.name) && (sd.arena == null || sd.arena.isEmpty())) {
+                            sd.arena = "sunken_nave";
                             changed = true;
                         }
                     }

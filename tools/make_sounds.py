@@ -341,7 +341,7 @@ SOUNDS = {
 }
 
 # Made by tools/make_music.py: long, so they are streamed, and they have no subtitle.
-MUSIC = ["music_day", "music_night", "music_guardian_tollkeeper"]
+MUSIC = ["music_day", "music_night", "music_guardian_tollkeeper", "music_guardian_sexton"]
 
 
 def build():

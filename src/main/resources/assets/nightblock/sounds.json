@@ -1014,6 +1014,14 @@
    }
   ]
  },
+ "music_guardian_sexton": {
+  "sounds": [
+   {
+    "name": "nightblock:music_guardian_sexton",
+    "stream": true
+   }
+  ]
+ },
  "guardian_stinger": {
   "subtitle": "subtitles.nightblock.guardian_stinger",
   "sounds": [

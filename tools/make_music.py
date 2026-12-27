@@ -5,6 +5,7 @@ Nothing is recorded, sampled or borrowed.
   music_day    "Lantern Waltz"   a slow music-box waltz in A minor for building by day     (3/4, 84 bpm, 32 bars)
   music_night  "They Are Coming" a driving piece in D minor for the fight at night        (4/4, 132 bpm, 32 bars)
   music_guardian_tollkeeper  "The Toll"  the Tollkeeper's fight on the Toll Bridge     (4/4, 100 bpm, 24 bars)
+  music_guardian_sexton      "Grave Light"  the Sexton's fight in the Sunken Nave     (3/4, 96 bpm, 32 bars)
   guardian_stinger           the hit when the mist is crossed: one great bell and a low blow (3.5 s, not a loop)
 
 Both loop without a seam: every note that rings past the end comes back in at the start.
@@ -372,6 +373,65 @@ def tollkeeper():
     return s.render(room=2.0, peak=0.7)
 
 
+SC = {"Dm": (38, (62, 65, 69)), "Bb": (34, (62, 65, 70)), "Gm": (31, (62, 67, 70)), "A": (33, (61, 64, 69))}
+SEXTON_CHORDS = ["Dm", "Dm", "Bb", "Bb", "Gm", "Gm", "A", "A"]
+# A slow waltz for the dead, in threes: it climbs and sinks back, and the leading note pulls it round again.
+SEXTON_TUNE = [
+    [(0, 74, 1), (1, 77, 1), (2, 81, 1)], [(0, 79, 2), (2, 77, 1)],
+    [(0, 74, 1), (1, 77, 1), (2, 82, 1)], [(0, 81, 3)],
+    [(0, 79, 1), (1, 77, 1), (2, 74, 1)], [(0, 70, 1.5), (1.5, 74, 1.5)],
+    [(0, 73, 1), (1, 76, 1), (2, 79, 1)], [(0, 76, 2), (2, 73, 1)],
+]
+
+
+def sexton():
+    """A funeral waltz in D minor: an organ, a music box, a choir, and the great bell on the first of every four bars."""
+    s = Song(96, 32 * 3)
+    k = kick()
+    for bar in range(32):
+        b = bar * 3
+        sec = bar // 8           # 0 organ and music box, 1 the choir and drums, 2 everything and higher, 3 thinning out again
+        root, chord = SC[SEXTON_CHORDS[bar % 8]]
+        # The organ: the chord held for two bars, with the bass under it on each first beat.
+        if bar % 2 == 0:
+            s.add(b, pad(chord, 6 * s.beat, 7, 0.002), 0.34, -0.1, 0.65)
+            s.add(b, pad((root + 12,), 6 * s.beat, 3, 0.0), 0.3, 0.0, 0.5)
+        s.add(b, drive_bass(root, 0.8), 0.5, 0.0, 0.1)
+        if sec in (1, 2):
+            s.add(b + 2, drive_bass(root + 7, 0.4), 0.3, 0.0, 0.1)
+        # The beat: a heavy kick on one, toms answering on three, like a slow procession.
+        if sec >= 1:
+            s.add(b, k, 0.8 if sec == 2 else 0.6, 0.0, 0.05)
+            s.add(b + 2, tom(41 if bar % 2 else 43), 0.4, 0.3, 0.2)
+            if sec == 2:
+                s.add(b + 1, tom(48), 0.22, -0.3, 0.2)
+                for beat in (1, 2):
+                    s.add(b + beat, stab(chord, 0.3), 0.18, 0.2, 0.35)
+        # The choir: low voices over the start of each phrase, in the middle sections.
+        if sec in (1, 2, 3) and bar % 4 == 0:
+            for j, n in enumerate((root + 24, root + 31, root + 36)):
+                s.add(b, voice(n, 4 * 3 * s.beat, 4.4, 0.004), 0.07, -0.5 + 0.5 * j, 0.85)
+        # The tune: a music box at first, then a lead over it; an octave up in the third section.
+        for beat, n, ln in SEXTON_TUNE[bar % 8]:
+            if sec in (0, 3):
+                s.add(b + beat, music_box(n, 1.8), 0.22 if sec == 0 else 0.16, 0.25, 0.5)
+            else:
+                up = 12 if sec == 2 else 0
+                s.add(b + beat, lead(n - 12 + up, ln * s.beat * 0.92), 0.17, 0.15, 0.4)
+                s.add(b + beat, music_box(n + up, 1.4), 0.1, -0.3, 0.5)
+        if bar % 8 == 7:
+            for i, n in enumerate((50, 48, 46, 45)):
+                s.add(b + 1.5 + i * 0.375, tom(n), 0.35 + 0.08 * sec, -0.4 + i * 0.25, 0.2)
+    # The great bell, deep, on the first of every four bars; and a smaller one on the third bar of each eight.
+    for bar in range(0, 32, 4):
+        s.add(bar * 3, toll(26, 5.5), 0.4, -0.25, 0.9)
+    for bar in range(2, 32, 8):
+        s.add(bar * 3 + 1, toll(50, 3.0), 0.12, 0.4, 0.8)
+    # Sparse, so softly limited to sit as loud as the other guardian's theme.
+    y = s.render(room=2.6, peak=0.7)
+    return np.tanh(y * 2.4) / np.tanh(0.7 * 2.4) * 0.7
+
+
 def guardian_stinger():
     """One great bell over a low blow and a rising rush of noise, for the moment the mist closes."""
     n = int(3.5 * SR)
@@ -412,4 +472,5 @@ if __name__ == "__main__":
         write("music_day", day())
         write("music_night", night())
     write("music_guardian_tollkeeper", tollkeeper())
+    write("music_guardian_sexton", sexton())
     write("guardian_stinger", guardian_stinger())

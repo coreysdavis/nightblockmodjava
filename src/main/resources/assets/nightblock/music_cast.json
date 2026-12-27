@@ -16,5 +16,6 @@
  {"id": "music/army_approaching", "pool": "boss", "title": "Army Approaching", "author": "Juhani Junkala (SubspaceAudio)", "url": "https://opengameart.org/content/jrpg-pack-5-action", "seconds": 124.24},
  {"id": "music/haunting_piano", "pool": "cemetery", "title": "Haunting piano", "author": "Emma M. Andersson (Emma_MA)", "url": "https://opengameart.org/content/haunting-piano", "seconds": 53.67},
  {"id": "music/aquaria", "pool": "sunken_garden", "title": "Aquaria", "author": "cynicmusic", "url": "https://opengameart.org/content/aquaria", "seconds": 43.96},
- {"id": "music_guardian_tollkeeper", "pool": "guardian_tollkeeper", "title": "The Toll", "author": "Nightblock", "url": "", "seconds": 57.6}
+ {"id": "music_guardian_tollkeeper", "pool": "guardian_tollkeeper", "title": "The Toll", "author": "Nightblock", "url": "", "seconds": 57.6},
+ {"id": "music_guardian_sexton", "pool": "guardian_sexton", "title": "Grave Light", "author": "Nightblock", "url": "", "seconds": 60.0}
 ]
