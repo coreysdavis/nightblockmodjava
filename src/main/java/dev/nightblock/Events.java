@@ -76,6 +76,7 @@ public class Events {
         if (e.getEntity() instanceof ServerPlayer p) {
             Game.onLogin(p);
             Trials.onLogin(p);
+            Arena.onLogin(p);
             ZoneBiomes.sendGround(p);
             noShoving(p);
         }

@@ -1321,34 +1321,39 @@ single-player world shows Minecraft's "experimental settings" warning once when 
 Proceed, and it is not asked again. Servers do not show it. F also now works on the Eclipse Nexus with a gun in
 hand (it was missing from TaCZ's list of blocks F can use).
 
-**The Toll Bridge: the Tollkeeper's own arena (0.141.0).** The first of the guardians' new arenas. Under a newly
-built Tollkeep, the vault no longer wakes anything: a stair winds down from it, inside a stone tower hanging under the
-island, to a gatehouse, and out of the gatehouse runs a great bridge over the void (fifteen blocks wide, forty long)
-to a dark gatehouse at the far end. **The Tollkeeper** waits at the toll gate halfway along, a creature of his own now:
-tall and gaunt in a long coat and an iron hat, a tarnished coin for a face, a toll box on his chest, a striped toll
-pole and a chain with a padlock. Walking through the mist in the gatehouse's mouth starts the fight, by day only (not
-in the last minute before nightfall, and the night waits while a fight is on): his name, his bar, a sting and his own
-music ("The Toll"). Anyone can walk in later to help; nobody inside gets back out through the mist until it ends. He
-has three moves, each marked on the ground before it lands so it can be stepped out of: a **chain sweep** (an arc in
-front of him), a **pole slam** (a ring) and a **charge** down the bridge (a lane), after which he stands winded. The
-job for anyone: right-click a **toll bell** (one near each end) and he turns and stamps off towards it, and while he
-does, hits on his back count for half again as much. He picks someone else to go after every so often, so everyone
-gets a turn. At half health he roars: from then on he is quicker and sweeps twice, his music goes up a gear, his husks
-come out of the far gatehouse, and the bridge's edges crumble into the void a stretch at a time (cracks and dust two
-seconds before). Downs and revives work as at night. Fall off and you are caught: back at the mist, down. If everyone
-inside is down, the team **falls back**: all wake at the mist with a little health, the bridge is whole again and so is
-he. Beat him and his toll is yours: the vault chest stands where he did, with the key and the stars as before. A
-lodestone in the near gatehouse lifts you back up to the keep's yard. The arena's blocks cannot be broken or built
-on; Sentries can be set down as anywhere. Keeps built before 0.141.0 keep their old vault fight. If there is no room
-under a keep (water falling from an island above, say), the bridge turns to whichever side is clear, or the vault is
-used after all. Settings: the structure's `arena` ("toll_bridge"), `arenaHealth`, `arenaHealthPerNight`; and
-`arenas`, `arenaHealthPerPlayer` (+60% for each player at the start beyond the first), `arenaNightMargin`,
-`arenaRetreatHealth`, `arenaRetargetSeconds`, `arenaLuredDamageMult`, `arenaBellSeconds`, `arenaHelperSeconds`,
-`arenaHelperSecondsPhaseTwo`, `arenaHelperMax`, `arenaHelperEmeralds`, `arenaCrumble`, `arenaPhaseTwoPitch`,
-`tollSweepDamage`, `tollSlamDamage`, `tollSlamRadius`, `tollChargeDamage`, `tollChargeLength`, `tollChargeSpeed`.
-For testing, an op can put a bridge under the nearest structure (or make a beaten one ready again) with
-`/nb debug arena`, and set their own self-revives with `/nb debug revives <n>`. Everyone
-needs 0.141.0 (it will not join a 0.140.0 game).
+**The Toll Bridge: the Tollkeeper's own arena, in the guardians' realm (0.141.0).** The first of the guardians'
+new arenas, and the first place in the **guardians' realm**: a world of its own where it is forever the last of the
+light, the sky going dark over a blood-red void, with nothing in it but the guardians' arenas. Under a newly built
+Tollkeep, the vault no longer wakes anything: a stair winds down from it, inside a stone tower hanging under the
+island, and at its foot a mist lies. Step into it (by day; by night it lies still) and you are in the realm, at the
+foot of the same stair in a gatehouse, and out of the gatehouse runs a great bridge over nothing (fifteen blocks
+wide, forty long) to a dark gatehouse at the far end. **The Tollkeeper** waits at the toll gate halfway along, a
+creature of his own now: tall and gaunt in a long coat and an iron hat, a tarnished coin for a face, a toll box on
+his chest, a striped toll pole and a chain with a padlock. Walking through the mist in the gatehouse's mouth starts
+the fight, by day only (not in the last minute before nightfall, and the night waits while a fight is on): his name,
+his bar, a sting and his own music ("The Toll"). Anyone can come down later to help; nobody inside gets back out
+through the mist until it ends. He has three moves, each marked on the ground before it lands so it can be stepped
+out of: a **chain sweep** (an arc in front of him), a **pole slam** (a ring) and a **charge** down the bridge (a
+lane), after which he stands winded. The job for anyone: right-click a **toll bell** (one near each end) and he
+turns and stamps off towards it, and while he does, hits on his back count for half again as much. He picks someone
+else to go after every so often, so everyone gets a turn. At half health he roars: from then on he is quicker and
+sweeps twice, his music goes up a gear, his husks come out of the far gatehouse, and the bridge's edges crumble into
+the void a stretch at a time (cracks and dust two seconds before). Downs and revives work as at night (the marker is
+on the bridge). Fall off and you are caught: back at the mist, down. If everyone inside is down, the team **falls
+back**: all wake at the mist with a little health, the bridge is whole again and so is he. Beat him and his toll is
+yours: the vault chest stands where he did, with the key and the stars as before. A lodestone in the near gatehouse
+takes you back up to the keep's yard, and any Sentries you set down in the realm come back with you, packed up. When
+night comes, anyone still in the realm is sent up to the keep. Nothing in the realm can be broken or built on, and
+worn gear does not work there; Sentries can be set down as anywhere. Keeps built before 0.141.0 keep their old vault
+fight, and so does a keep with water or lava where its stair would go. Settings: the structure's `arena`
+("toll_bridge"), `arenaHealth`, `arenaHealthPerNight`; and `arenas`, `arenaHealthPerPlayer` (+60% for each player at
+the start beyond the first), `arenaNightMargin`, `arenaRetreatHealth`, `arenaRetargetSeconds`,
+`arenaLuredDamageMult`, `arenaBellSeconds`, `arenaHelperSeconds`, `arenaHelperSecondsPhaseTwo`, `arenaHelperMax`,
+`arenaHelperEmeralds`, `arenaCrumble`, `arenaPhaseTwoPitch`, `tollSweepDamage`, `tollSlamDamage`, `tollSlamRadius`,
+`tollChargeDamage`, `tollChargeLength`, `tollChargeSpeed`. The realm is a world of its own (a dimension), like the
+moon. For testing, an op can give the nearest structure the Toll Bridge (or make a beaten one ready again) with
+`/nb debug arena`, and set their own self-revives with `/nb debug revives <n>`. Everyone needs 0.141.0 (it will not
+join a 0.140.0 game).
 
 **Three kinds of Sentry Gun, and nights that fill up faster (0.139.0).** The Sentry Gun now comes in three kinds on
 the same tripod, each with its own head. The **Rattler** (green gatling barrels; the old Sentry, 70 emeralds) fires

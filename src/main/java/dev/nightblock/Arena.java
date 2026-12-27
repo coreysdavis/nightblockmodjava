@@ -9,8 +9,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,7 +27,9 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -50,13 +55,15 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The guardians' arenas (0.140.0; the plan is boss-arena-design.md). The first is the Toll Bridge, under the Tollkeep:
- * from the vault a stair winds down inside a stone tower hanging under the island, into a gatehouse, and out of the
- * gatehouse runs a great bridge over the void, fifteen blocks wide and forty long, to a dark gatehouse at the far end.
- * The Tollkeeper (Guardians) stands at the toll gate halfway along.
+ * The guardians' arenas (0.141.0; the plan is boss-arena-design.md). They are built in a world of their own, the
+ * guardians' realm (a dimension: forever dusk, an ashen haze, nothing else in it), each at its own place there, so an
+ * arena has all the room it wants and nothing wanders in. The way there is a stair from the structure's vault, down
+ * inside a stone tower under the island: at its foot, the mist takes you to the arena. The first is the Toll Bridge,
+ * the Tollkeep's: you arrive in a gatehouse, and out of it runs a great bridge over nothing, fifteen blocks wide and
+ * forty long, to a dark gatehouse at the far end. The Tollkeeper (Guardians) stands at the toll gate halfway along. A
+ * lodestone in the near gatehouse takes you back up to the keep's yard.
  *
- * Positions are given along the bridge (u: 0 at the gatehouse's mouth, growing towards the far end) and across it (v),
- * and turned to match the keep, whose vault the stair starts from.
+ * Positions are given along the bridge (u: 0 at the gatehouse's mouth, growing towards the far end) and across it (v).
  *
  * The fight: walking through the mist in the gatehouse's mouth starts it, by day. The guardian's name, a bar, a sting
  * and his music. Anyone can walk in later to help, but nobody inside gets back out through the mist until it ends.
@@ -70,10 +77,18 @@ final class Arena {
 
     static final String TOLL_BRIDGE = "toll_bridge";
     static final String BOSS = "nb_arena_boss", HELPER = "nb_arena_helper";
+    /** The guardians' realm, where the arenas are. */
+    static final ResourceKey<Level> REALM = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(Nightblock.MODID, "guardians"));
+    /** Every arena's floor is at this height in the realm, each a long way from the next, and every bridge runs the same way. */
+    private static final int DECK_Y = 96, SPACING = 512, AS = 2, PX = AS % 2 == 0 ? 1 : 0, PZ = 1 - PX;
+    /** How far the stair goes down under the vault, in the overworld, to the mist at its foot. */
+    private static final int STAIR_DEPTH = 14;
+    /** Where you arrive in the near gatehouse, by the stair's foot. */
+    private static final int ARRIVE_U = -3, ARRIVE_V = -3;
 
     // The Toll Bridge, along u.
     private static final int BACK = -7, MOUTH = -1, LENGTH = 40, FAR_BACK = LENGTH + 6, GATE = 20, HALF = 7;
-    /** The stair's middle post, in the near gatehouse (and under the keep's vault). */
+    /** The stair's middle post, in the near gatehouse (and, in the overworld, under the keep's vault). */
     private static final int STAIR_U = -4, STAIR_V = 0;
     private static final int[][] RING = {{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}};
     private static final int[] BELL_U = {2, LENGTH - 3}, BELL_V = {-5, 5};
@@ -107,27 +122,32 @@ final class Arena {
 
     // ---------------------------------------------------------------- where things are
 
-    /**
-     * A block of the arena: u along the bridge, v across it, at world height y. The arena is laid out from its stair,
-     * which is always under the vault (where the keep's own frame puts a = -2, b = 0); its bridge runs towards
-     * arenaSide, whichever of the four ways had room for it.
-     */
-    private static BlockPos at(BlockPos c, int side, int aside, int u, int v, int y) {
-        BlockPos o = Structures.at(c, side, -2, 0, 0);
-        int px = aside % 2 == 0 ? 1 : 0, pz = 1 - px, du = u - STAIR_U, dv = v - STAIR_V;
-        return new BlockPos(o.getX() + Grid.DX[aside] * du + px * dv, y, o.getZ() + Grid.DZ[aside] * du + pz * dv);
+    @Nullable
+    static ServerLevel realm(MinecraftServer server) {
+        return server.getLevel(REALM);
     }
 
+    static boolean inRealm(Entity e) {
+        return e.level().dimension() == REALM;
+    }
+
+    /** The stair post's place in the realm, for this structure's arena. */
+    private static BlockPos origin(Structure s) {
+        return new BlockPos(s.arenaSlot * SPACING, DECK_Y, 0);
+    }
+
+    /** A block of the arena in the realm: u along the bridge, v across it, at height y. */
     private static BlockPos at(Structure s, int u, int v, int y) {
-        return at(s.center, s.side, s.arenaSide, u, v, y);
+        BlockPos o = origin(s);
+        int du = u - STAIR_U, dv = v - STAIR_V;
+        return new BlockPos(o.getX() + Grid.DX[AS] * du + PX * dv, y, o.getZ() + Grid.DZ[AS] * du + PZ * dv);
     }
 
-    /** Where a point is, along and across the bridge. */
+    /** Where a point in the realm is, along and across the bridge. */
     private static double[] local(Structure s, double x, double z) {
-        BlockPos o = Structures.at(s.center, s.side, -2, 0, 0);
-        int as = s.arenaSide, px = as % 2 == 0 ? 1 : 0, pz = 1 - px;
+        BlockPos o = origin(s);
         double rx = x - (o.getX() + 0.5), rz = z - (o.getZ() + 0.5);
-        return new double[]{rx * Grid.DX[as] + rz * Grid.DZ[as] + STAIR_U, rx * px + rz * pz + STAIR_V};
+        return new double[]{rx * Grid.DX[AS] + rz * Grid.DZ[AS] + STAIR_U, rx * PX + rz * PZ + STAIR_V};
     }
 
     private static Vec3 centre(Structure s, int u, int v, int y) {
@@ -137,31 +157,47 @@ final class Arena {
 
     /** The way along the bridge (towards the far end), as a facing. */
     private static float yawAlong(Structure s) {
-        return (float) Math.toDegrees(Math.atan2(-Grid.DX[s.arenaSide], Grid.DZ[s.arenaSide]));
+        return (float) Math.toDegrees(Math.atan2(-Grid.DX[AS], Grid.DZ[AS]));
     }
 
-    /** True while p is in the arena: the gatehouses, the bridge, the air round it, or the stair's tower. */
+    /** In the overworld: a block of the stair under the vault (where the keep's own frame puts a = -2, b = 0), dx/dz from its post. */
+    private static BlockPos stair(Structure s, int dx, int dz, int y) {
+        BlockPos o = Structures.at(s.center, s.side, -2, 0, 0);
+        return new BlockPos(o.getX() + dx, y, o.getZ() + dz);
+    }
+
+    private static int stairTop(Structure s) {
+        return s.center.getY() - 4;
+    }
+
+    private static int stairFoot(Structure s) {
+        return stairTop(s) - STAIR_DEPTH;
+    }
+
+    /** True while a point in the realm is in this arena: the gatehouses, the bridge and the air round it. */
     private static boolean inRegion(Structure s, double x, double y, double z) {
         double[] l = local(s, x, z);
-        if (l[0] >= BACK - 1 && l[0] <= FAR_BACK + 1 && Math.abs(l[1]) <= HALF + 2 && y >= s.deck - 16 && y <= s.deck + 9) return true;
-        return Math.abs(l[0] - STAIR_U) <= 2.5 && Math.abs(l[1] - STAIR_V) <= 2.5 && y > s.deck && y <= s.center.getY();
-    }
-
-    /** True when p is below the arena, over the void, near enough that it fell from it. */
-    private static boolean fellFrom(Structure s, double x, double y, double z) {
-        double[] l = local(s, x, z);
-        return l[0] >= BACK - 12 && l[0] <= FAR_BACK + 12 && Math.abs(l[1]) <= HALF + 24 && y < s.deck - 6 && y > s.deck - 120;
+        return l[0] >= BACK - 1 && l[0] <= FAR_BACK + 1 && Math.abs(l[1]) <= HALF + 2 && y >= s.deck - 40 && y <= s.deck + 24;
     }
 
     private static boolean pastMist(Structure s, double x, double z) {
         return local(s, x, z)[0] > MOUTH + 0.5;
     }
 
+    /** The arena whose part of the realm a point is in (each has a stretch SPACING wide to itself). */
     @Nullable
-    private static Structure arenaOf(ServerLevel level, double x, double y, double z) {
-        GameState gs = GameState.get(level.getServer());
-        for (Structure s : gs.structures) if (!s.arena.isEmpty() && inRegion(s, x, y, z)) return s;
+    private static Structure arenaOf(MinecraftServer server, double x) {
+        GameState gs = GameState.get(server);
+        int slot = (int) Math.floor((x + SPACING / 2.0) / SPACING);
+        for (Structure s : gs.structures) if (!s.arena.isEmpty() && s.arenaSlot == slot) return s;
         return null;
+    }
+
+    /** The players in the realm in this arena. */
+    private static List<ServerPlayer> here(ServerLevel realm, Structure s) {
+        List<ServerPlayer> out = new ArrayList<>();
+        for (ServerPlayer p : realm.players()) if (inRegion(s, p.getX(), p.getY(), p.getZ())) out.add(p);
+        return out;
     }
 
     // ---------------------------------------------------------------- building
@@ -171,54 +207,36 @@ final class Arena {
     }
 
     /**
-     * Where the arena goes under a structure at c: {the deck's height, the way the bridge runs}, or null when there is
-     * no room. As high as it can be (a shorter stair) while staying well below the lowest islands the map can ever have,
-     * and running out from the stair whichever way is clear (water falling from an island above can be in the way).
+     * The arena's place in the realm for a new structure at c, or -1 when it cannot have one: no realm (a world made
+     * without it), or water or lava where the stair would go down under the vault.
      */
-    static int[] place(ServerLevel level, GameState gs, BlockPos c, int side) {
-        String first = null;
-        for (int turn : new int[]{0, 1, 3, 2}) {
-            int as = (side + turn) % 4;
-            int d = deckFor(level, gs, c, side, as);
-            if (d != Integer.MIN_VALUE) return new int[]{d, as};
-            if (first == null) first = why;
+    static int place(ServerLevel level, GameState gs, BlockPos c, int side) {
+        why = "";
+        if (realm(level.getServer()) == null) {
+            why = "this world has no guardians' realm";
+            return -1;
         }
-        why = first;
-        return null;
+        BlockPos o = Structures.at(c, side, -2, 0, 0);
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int y = c.getY() - 5 - STAIR_DEPTH - 2; y <= c.getY() - 5; y++) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            m.set(o.getX() + dx, y, o.getZ() + dz);
+            if (!level.getFluidState(m).isEmpty()) {
+                why = "water or lava where the stair goes (" + m.toShortString() + ")";
+                return -1;
+            }
+        }
+        // Each run's arenas have places of their own, so nothing a past run left there is in the way.
+        int n = 0;
+        for (Structure s : gs.structures) if (!s.arena.isEmpty()) n++;
+        return gs.run * 8 + n + 1;
     }
 
-    /** Why the last deckFor said no (for /nb debug arena). */
+    /** Why the last place said no (for /nb debug arena). */
     private static String why = "";
 
-    private static int deckFor(ServerLevel level, GameState gs, BlockPos c, int side, int as) {
-        why = "";
-        int lowest = gs.origin.getY() - Grid.levelHeight() - 20;
-        int d = Math.min(c.getY() - 22, lowest);
-        if (d - 16 < level.getMinBuildHeight() + 4) {
-            why = "too near the bottom of the world (deck " + d + ")";
-            return Integer.MIN_VALUE;
-        }
-        int solid = 0;
-        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int u = BACK - 1; u <= FAR_BACK + 1; u++) for (int v = -HALF - 2; v <= HALF + 2; v++) for (int y = d - 14; y <= d + 9; y += 2) {
-            m.set(at(c, side, as, u, v, y));
-            if (!level.getBlockState(m).isAir() && ++solid > 20) {
-                why = "the bridge's space is taken (" + level.getBlockState(m).getBlock().getName().getString() + " at " + m.toShortString() + ", deck " + d + ")";
-                return Integer.MIN_VALUE;
-            }
-        }
-        for (int y = d + 9; y <= c.getY() - 7; y++) for (int du = -2; du <= 2; du++) for (int dv = -2; dv <= 2; dv++) {
-            m.set(at(c, side, as, STAIR_U + du, STAIR_V + dv, y));
-            if (!level.getBlockState(m).isAir() && ++solid > 20) {
-                why = "the stair's space is taken (" + level.getBlockState(m).getBlock().getName().getString() + " at " + m.toShortString() + ")";
-                return Integer.MIN_VALUE;
-            }
-        }
-        return d;
-    }
-
     private static void set(ServerLevel level, BlockPos p, BlockState st) {
-        if (!level.getBlockState(p).equals(st)) level.setBlock(p, st, 2);
+        // No knock-on: rebuilding next to a lantern must not knock it off its post and drop it (fit joins walls up after).
+        if (!level.getBlockState(p).equals(st)) level.setBlock(p, st, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
     private static void set(ServerLevel level, BlockPos p, Block b) {
@@ -229,47 +247,94 @@ final class Arena {
         return from[rng.nextInt(from.length)];
     }
 
-    /** Builds the whole arena for a structure that has just been recorded with its deck height. */
+    /** In the overworld, for a structure just recorded with its arena: the stair down from the vault to the mist. */
     static void build(ServerLevel level, Structure s) {
         Random rng = new Random(s.center.asLong() * 31 + 7);
-        int d = s.deck, top = s.center.getY() - 4;
-        // The stair: a post in the middle and a step on each of the eight blocks round it, one lower every time.
-        for (int y = d + 1; y <= top; y++) {
-            for (int[] r : RING) set(level, at(s, STAIR_U + r[0], STAIR_V + r[1], y), Blocks.AIR);
-            set(level, at(s, STAIR_U, STAIR_V, y), y == top ? Blocks.DEEPSLATE_TILES : y % 4 == 0 ? Blocks.CHISELED_DEEPSLATE : Blocks.POLISHED_DEEPSLATE);
+        int top = stairTop(s), foot = stairFoot(s);
+        steps(level, rng, top, foot - 1, (dx, dz, y) -> stair(s, dx, dz, y));
+        // The tower round it, hanging under the island, with barred slits; a floor at its foot where the mist lies.
+        for (int y = foot - 1; y <= s.center.getY() - 5; y++) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            BlockPos p = stair(s, dx, dz, y);
+            boolean ring = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+            if (y == foot - 1) {
+                set(level, p, ring ? pick(DARK, rng) : Blocks.DEEPSLATE_TILES);
+                continue;
+            }
+            if (!ring) continue;
+            if (!level.getBlockState(p).isAir() && y >= s.center.getY() - 6) continue;   // the island's own rock
+            boolean slit = (dx == 0 || dz == 0) && y > foot + 1 && (y - foot) % 5 == 0;
+            set(level, p, slit ? Blocks.IRON_BARS.defaultBlockState() : pick(DARK, rng).defaultBlockState());
         }
-        for (int k = 0; top - k >= d; k++) {
+        set(level, stair(s, 0, 0, foot - 2), Blocks.POLISHED_DEEPSLATE);
+        for (int k = 0; k < 4; k++) {   // hanging stones under the tower's foot
+            int[] r = RING[k * 2];
+            if (rng.nextBoolean()) set(level, stair(s, r[0] * 2, r[1] * 2, foot - 2), Blocks.POINTED_DRIPSTONE.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.PointedDripstoneBlock.TIP_DIRECTION, Direction.DOWN));
+        }
+        for (int y = foot; y <= s.center.getY() - 5; y++) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            if (Math.abs(dx) == 2 || Math.abs(dz) == 2) fit(level, stair(s, dx, dz, y));
+        }
+        Areas.addRun(level.getServer(), s.name + " - the stair", stair(s, -2, -2, foot - 1), stair(s, 2, 2, s.center.getY() - 5));
+        BUILT.remove(s.name);
+    }
+
+    private interface Where {
+        BlockPos at(int dx, int dz, int y);
+    }
+
+    /** A winding stair down to a floor at foot: a post in the middle and a step on each of the eight blocks round it, one lower every time. */
+    private static void steps(ServerLevel level, Random rng, int top, int foot, Where w) {
+        for (int y = foot + 1; y <= top; y++) {
+            for (int[] r : RING) set(level, w.at(r[0], r[1], y), Blocks.AIR);
+            set(level, w.at(0, 0, y), y == top ? Blocks.DEEPSLATE_TILES : y % 4 == 0 ? Blocks.CHISELED_DEEPSLATE : Blocks.POLISHED_DEEPSLATE);
+        }
+        for (int k = 0; top - k > foot; k++) {
             int[] r = RING[k % 8];
             int y = top - k;
-            set(level, at(s, STAIR_U + r[0], STAIR_V + r[1], y), k == 0 ? Blocks.DEEPSLATE_TILES : Blocks.POLISHED_DEEPSLATE);
+            set(level, w.at(r[0], r[1], y), k == 0 ? Blocks.DEEPSLATE_TILES : Blocks.POLISHED_DEEPSLATE);
             // A little light every so often, two blocks over a step.
             if (k % 4 == 2 && y + 2 <= top - 1) {
-                BlockPos l = at(s, STAIR_U + r[0], STAIR_V + r[1], y + 2);
+                BlockPos l = w.at(r[0], r[1], y + 2);
                 if (level.getBlockState(l).isAir()) set(level, l, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 11));
             }
         }
-        // The tower round it, hanging under the island down to the gatehouse roof, with barred slits towards the bridge.
-        for (int y = d + 7; y <= s.center.getY() - 5; y++) for (int du = -2; du <= 2; du++) for (int dv = -2; dv <= 2; dv++) {
-            if (Math.abs(du) != 2 && Math.abs(dv) != 2) continue;
-            BlockPos p = at(s, STAIR_U + du, STAIR_V + dv, y);
-            if (y > d + 7 && !level.getBlockState(p).isAir() && y >= s.center.getY() - 6) continue;   // the island's own rock
-            boolean slit = du == 2 && dv == 0 && y > d + 8 && (y - d) % 5 == 0;
-            set(level, p, slit ? Blocks.IRON_BARS.defaultBlockState() : pick(DARK, rng).defaultBlockState());
-        }
-        for (int dv = -1; dv <= 1; dv++) {   // hanging stones under the tower's foot
-            if (rng.nextBoolean()) set(level, at(s, STAIR_U - 2, STAIR_V + dv * 2, d + 6), Blocks.POINTED_DRIPSTONE.defaultBlockState()
-                    .setValue(net.minecraft.world.level.block.PointedDripstoneBlock.TIP_DIRECTION, Direction.DOWN));
-        }
-        gatehouse(level, s, rng, BACK, MOUTH, true);
-        gatehouse(level, s, rng, LENGTH + 0, FAR_BACK, false);
-        bridge(level, s);
-        // Walls and bars join up with what is beside them.
-        for (int u = BACK; u <= FAR_BACK; u++) for (int v = -HALF; v <= HALF; v++) for (int y = d + 1; y <= d + 3; y++) fit(level, at(s, u, v, y));
-        for (int y = d + 7; y <= s.center.getY() - 5; y++) fit(level, at(s, STAIR_U + 2, STAIR_V, y));
+    }
 
-        Structures.label(level, at(s, MOUTH, 0, d + 6), "The Toll Bridge", ChatFormatting.GOLD, true, Structures.LABEL_TAG);
-        Structures.label(level, at(s, LIFT_U, LIFT_V, d + 2), "Stand here to go back up", ChatFormatting.GRAY, false, Structures.LABEL_TAG);
-        protect(level, s);
+    /** The arenas built in the realm since the server started (each is built afresh once a server session, on first use). */
+    private static final Set<String> BUILT = new HashSet<>();
+
+    /** In the realm: the whole arena, gatehouses, bridge and all. */
+    private static void buildRealm(ServerLevel realm, Structure s) {
+        if (!BUILT.add(s.name)) return;
+        Random rng = new Random(s.center.asLong() * 31 + 11);
+        int d = s.deck;
+        // Clear the air first: whatever a past run left in this place is gone.
+        for (int u = BACK - 2; u <= FAR_BACK + 2; u++) for (int v = -HALF - 2; v <= HALF + 2; v++) for (int y = d - 16; y <= d + 24; y++) {
+            BlockPos p = at(s, u, v, y);
+            if (!realm.getBlockState(p).isAir()) realm.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+        gatehouse(realm, s, rng, BACK, MOUTH, true);
+        gatehouse(realm, s, rng, LENGTH, FAR_BACK, false);
+        // The foot of the stair you came down, coming through the roof, and its tower rising into the haze above, broken off.
+        steps(realm, rng, d + 6, d, (du, dv, y) -> at(s, STAIR_U + du, STAIR_V + dv, y));
+        for (int y = d + 8; y <= d + 22; y++) for (int du = -2; du <= 2; du++) for (int dv = -2; dv <= 2; dv++) {
+            if (Math.abs(du) != 2 && Math.abs(dv) != 2) continue;
+            if (y > d + 16 && rng.nextInt(d + 23 - y) == 0) continue;
+            boolean slit = du == 2 && dv == 0 && (y - d) % 5 == 0;
+            set(realm, at(s, STAIR_U + du, STAIR_V + dv, y), slit ? Blocks.IRON_BARS.defaultBlockState() : pick(DARK, rng).defaultBlockState());
+        }
+        bridge(realm, s);
+        // Walls and bars join up with what is beside them.
+        for (int u = BACK; u <= FAR_BACK; u++) for (int v = -HALF; v <= HALF; v++) for (int y = d + 1; y <= d + 3; y++) fit(realm, at(s, u, v, y));
+        for (int y = d + 8; y <= d + 22; y++) fit(realm, at(s, STAIR_U + 2, STAIR_V, y));
+        for (Entity e : realm.getEntitiesOfClass(Entity.class, box(s).inflate(4),
+                e -> e.getTags().contains(Structures.LABEL_TAG) || e instanceof net.minecraft.world.entity.item.ItemEntity)) e.discard();
+        Structures.label(realm, at(s, MOUTH, 0, d + 6), "The Toll Bridge", ChatFormatting.GOLD, true, Structures.LABEL_TAG);
+        Structures.label(realm, at(s, LIFT_U, LIFT_V, d + 2), "Stand here to go back up", ChatFormatting.GRAY, false, Structures.LABEL_TAG);
+    }
+
+    private static AABB box(Structure s) {
+        return new AABB(at(s, BACK, -HALF, s.deck - 16)).minmax(new AABB(at(s, FAR_BACK, HALF, s.deck + 24)));
     }
 
     private static void fit(ServerLevel level, BlockPos p) {
@@ -277,13 +342,6 @@ final class Arena {
         if (st.is(Blocks.STONE_BRICK_WALL) || st.is(Blocks.IRON_BARS) || st.is(Blocks.DEEPSLATE_BRICK_WALL)) {
             set(level, p, Block.updateFromNeighbourShapes(st, level, p));
         }
-    }
-
-    /** Its blocks cannot be broken or built on: no pillaring up, digging in or pits. */
-    static void protect(ServerLevel level, Structure s) {
-        BlockPos a = at(s, BACK - 1, -HALF - 1, s.deck - 14), b = at(s, FAR_BACK + 1, HALF + 1, s.deck + 8);
-        Areas.addRun(level.getServer(), s.name + " - the bridge", a, b);
-        Areas.addRun(level.getServer(), s.name + " - the stair", at(s, STAIR_U - 2, STAIR_V - 2, s.deck + 8), at(s, STAIR_U + 2, STAIR_V + 2, s.center.getY() - 5));
     }
 
     /** A gatehouse from u0 to u1 (the near one has its mouth at u1, the far one at u0). */
@@ -296,20 +354,18 @@ final class Arena {
             boolean wall = u == back || Math.abs(v) == HALF || (u == mouth && (Math.abs(v) >= 4));
             for (int y = d + 1; y <= d + 6; y++) {
                 boolean arch = u == mouth && Math.abs(v) <= 3 && (y >= d + 5 || (y == d + 4 && Math.abs(v) == 3));
-                if (stair) {
-                    if (!(u == STAIR_U && v == STAIR_V) && !level.getBlockState(at(s, u, v, y)).is(Blocks.POLISHED_DEEPSLATE)) set(level, at(s, u, v, y), Blocks.AIR);
-                    continue;
-                }
+                if (stair) continue;   // the stair's own (built after)
                 set(level, at(s, u, v, y), wall || arch ? pick(DARK, rng) : Blocks.AIR);
             }
             // The roof, with the stair coming down through it.
-            if (!stair) set(level, at(s, u, v, d + 7), pick(DARK, rng));
+            if (!stair || u == STAIR_U && v == STAIR_V) set(level, at(s, u, v, d + 7), pick(DARK, rng));
         }
         if (near) {
             for (int[] l : new int[][]{{BACK + 1, -5}, {BACK + 1, 5}, {MOUTH - 1, -5}, {MOUTH - 1, 5}}) {
                 set(level, at(s, l[0], l[1], d + 6), Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
             }
             set(level, at(s, LIFT_U, LIFT_V, d), Blocks.LODESTONE);
+            set(level, at(s, ARRIVE_U, ARRIVE_V, d), Blocks.CHISELED_DEEPSLATE);
             set(level, at(s, LIFT_U, LIFT_V, d + 4), Blocks.CHAIN.defaultBlockState());
             set(level, at(s, LIFT_U, LIFT_V, d + 5), Blocks.CHAIN.defaultBlockState());
             set(level, at(s, LIFT_U, LIFT_V, d + 6), Blocks.CHAIN.defaultBlockState());
@@ -375,9 +431,9 @@ final class Arena {
             }
         }
         for (int v = -3; v <= -1; v++) set(level, at(s, GATE + 2, v, d + 1), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState()
-                .setValue(RotatedPillarBlock.AXIS, s.arenaSide % 2 == 0 ? Direction.Axis.X : Direction.Axis.Z));
+                .setValue(RotatedPillarBlock.AXIS, AS % 2 == 0 ? Direction.Axis.X : Direction.Axis.Z));
         set(level, at(s, GATE + 3, 2, d + 1), Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState()
-                .setValue(RotatedPillarBlock.AXIS, s.arenaSide % 2 == 0 ? Direction.Axis.Z : Direction.Axis.X));
+                .setValue(RotatedPillarBlock.AXIS, AS % 2 == 0 ? Direction.Axis.Z : Direction.Axis.X));
         // A fallen statue: its plinth, its body lying along the bridge, its head rolled off.
         for (int v = -4; v <= -2; v++) set(level, at(s, 10, v, d + 1), Blocks.STONE_BRICKS);
         for (int u = 11; u <= 13; u++) set(level, at(s, u, -3, d + 1), Blocks.CHISELED_STONE_BRICKS);
@@ -403,34 +459,127 @@ final class Arena {
 
     /** A facing across the bridge, towards +v when v > 0. */
     private static Direction sideways(Structure s, int v) {
-        int px = s.arenaSide % 2 == 0 ? 1 : 0, pz = 1 - px;
-        Direction d = Direction.fromDelta(px, 0, pz);
+        Direction d = Direction.fromDelta(PX, 0, PZ);
         return v > 0 ? d : d.getOpposite();
     }
 
     // ---------------------------------------------------------------- the fight
 
-    static void tick(ServerLevel level, GameState gs) {
-        if (gs.structures.isEmpty()) return;
+    /** Each server tick, from Game (with the overworld): the stairs down, the fights in the realm, and anyone there. */
+    static void tick(ServerLevel overworld, GameState gs) {
+        ServerLevel realm = realm(overworld.getServer());
+        if (realm == null) return;
         for (Structure s : gs.structures) {
             if (s.arena.isEmpty()) continue;
-            if (!level.isPositionEntityTicking(at(s, GATE, 0, s.deck))) continue;
+            stairTick(overworld, realm, gs, s);
+            if (!realm.isPositionEntityTicking(at(s, GATE, 0, s.deck))) continue;
             Fight f = FIGHTS.computeIfAbsent(s.name, k -> new Fight());
             if (!f.started) {
                 // Once a server session: mend anything a fight left half done before a restart.
                 f.started = true;
-                bridge(level, s);
-                clearHelpers(level, s);
+                buildRealm(realm, s);
+                bridge(realm, s);
+                clearHelpers(realm, s);
             }
-            tick(level, gs, s, f);
+            tick(realm, gs, s, f);
         }
+        if (overworld.getGameTime() % 5 == 0 && !realm.players().isEmpty()) realmTick(overworld, realm, gs);
+    }
+
+    private static final Map<UUID, Long> TOLD = new HashMap<>();
+
+    /** The stair under the vault: the mist at its foot, and anyone stepping into it. */
+    private static void stairTick(ServerLevel overworld, ServerLevel realm, GameState gs, Structure s) {
+        int foot = stairFoot(s);
+        BlockPos post = stair(s, 0, 0, foot);
+        if (!overworld.isPositionEntityTicking(post)) return;
+        long gt = overworld.getGameTime();
+        boolean anyone = false;
+        for (ServerPlayer p : new ArrayList<>(overworld.players())) {
+            double dx = p.getX() - (post.getX() + 0.5), dz = p.getZ() - (post.getZ() + 0.5);
+            if (Math.abs(dx) > 24 || Math.abs(dz) > 24) continue;
+            anyone = true;
+            if (p.isSpectator() || Math.abs(dx) > 1.7 || Math.abs(dz) > 1.7 || p.getY() < foot - 0.5 || p.getY() > foot + 0.5) continue;
+            if (gs.roundActive) {
+                Long t = TOLD.get(p.getUUID());
+                if (t == null || gt - t > 60) {
+                    TOLD.put(p.getUUID(), gt);
+                    p.displayClientMessage(Component.literal("By night the mist lies still. It will take you down by day.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
+                }
+                continue;
+            }
+            buildRealm(realm, s);
+            Vec3 to = centre(s, ARRIVE_U, ARRIVE_V, s.deck + 1);
+            p.teleportTo(realm, to.x, to.y, to.z, yawAlong(s), 0F);
+            p.resetFallDistance();
+            p.setDeltaMovement(Vec3.ZERO);
+            realm.playSound(null, BlockPos.containing(to), SoundEvents.SOUL_ESCAPE, SoundSource.AMBIENT, 2.0F, 0.6F);
+        }
+        if (anyone && gt % 4 == 0) {
+            for (int i = 0; i < 6; i++) {
+                double x = post.getX() + 0.5 + overworld.random.nextDouble() * 3 - 1.5, z = post.getZ() + 0.5 + overworld.random.nextDouble() * 3 - 1.5;
+                overworld.sendParticles(i % 3 == 0 ? ParticleTypes.SOUL : ParticleTypes.WHITE_ASH, x, foot + overworld.random.nextDouble() * 1.5, z, 2, 0.05, 0.05, 0.05, 0.002);
+            }
+            if (overworld.random.nextInt(3) == 0) overworld.sendParticles(ParticleTypes.CLOUD, post.getX() + 0.5, foot + 0.2, post.getZ() + 0.5, 1, 0.6, 0.02, 0.6, 0);
+        }
+    }
+
+    /**
+     * Anyone in the realm: caught if they fall, sent home if their arena is gone (a new run), and sent up to the keep
+     * when night comes (the night waits for a fight, so nobody is fighting then).
+     */
+    private static void realmTick(ServerLevel overworld, ServerLevel realm, GameState gs) {
+        for (ServerPlayer p : new ArrayList<>(realm.players())) {
+            Structure s = arenaOf(overworld.getServer(), p.getX());
+            if (s == null) {
+                if (!isDowned(gs, p)) leave(p, overworld, null, gs);
+                continue;
+            }
+            if (!p.isSpectator() && !p.isCreative() && p.getY() < s.deck - 6) {
+                catchFall(p, realm, gs, s);
+                continue;
+            }
+            Fight f = FIGHTS.get(s.name);
+            if (gs.roundActive && (f == null || !f.active) && !isDowned(gs, p)) {
+                leave(p, overworld, s, gs);
+                p.displayClientMessage(Component.literal("Night falls. The mist sends you back up.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
+            }
+        }
+    }
+
+    private static boolean isDowned(GameState gs, ServerPlayer p) {
+        RunPlayer rp = gs.players.get(p.getUUID());
+        return rp != null && rp.downed;
+    }
+
+    /**
+     * Back up to the keep's yard (or the island, with no keep to go to). Their Sentries in the realm come with them,
+     * packed up, so none are left behind in a place they may never see again.
+     */
+    private static void leave(ServerPlayer p, ServerLevel overworld, @Nullable Structure s, GameState gs) {
+        if (p.level() instanceof ServerLevel realm && realm.dimension() == REALM) {
+            for (ModMobs.Sentry sentry : realm.getEntitiesOfClass(ModMobs.Sentry.class, p.getBoundingBox().inflate(SPACING),
+                    e -> e.isAlive() && p.getUUID().equals(e.owner()))) {
+                ItemStack kit = sentry.packed();
+                sentry.discard();
+                if (!p.getInventory().add(kit) && !kit.isEmpty()) p.drop(kit, false);
+            }
+        }
+        if (s == null) {
+            Game.toIsland(p, overworld, gs);
+            return;
+        }
+        BlockPos up = Structures.at(s.center, s.side, 5, 0, 1);
+        p.teleportTo(overworld, up.getX() + 0.5, up.getY(), up.getZ() + 0.5, p.getYRot(), p.getXRot());
+        p.resetFallDistance();
+        p.setDeltaMovement(Vec3.ZERO);
+        overworld.playSound(null, up, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1.0F, 0.8F);
     }
 
     private static void tick(ServerLevel level, GameState gs, Structure s, Fight f) {
         Settings set = NbConfig.settings;
         long gt = level.getGameTime();
-        List<ServerPlayer> here = new ArrayList<>();
-        for (ServerPlayer p : level.players()) if (inRegion(s, p.getX(), p.getY(), p.getZ())) here.add(p);
+        List<ServerPlayer> here = here(level, s);
         boolean cleared = s.state == 2;
 
         if (!cleared && gt % 4 == 0 && !here.isEmpty()) mist(level, s, f.active);
@@ -445,7 +594,7 @@ final class Arena {
                 // Through the mist, onto the bridge.
                 if (f.active) join(level, s, f, p);
                 else {
-                    String no = refusal(level, gs);
+                    String no = refusal(level.getServer().overworld(), gs);
                     if (no != null || boss == null) {
                         pushBack(s, p, false);
                         f.inside.put(p.getUUID(), false);
@@ -528,9 +677,7 @@ final class Arena {
         if (!(boss.level() instanceof ServerLevel level)) return List.of();
         Structure s = byName(level, boss.getPersistentData().getString(Structures.OF));
         if (s == null) return List.of();
-        List<ServerPlayer> here = new ArrayList<>();
-        for (ServerPlayer p : level.players()) if (inRegion(s, p.getX(), p.getY(), p.getZ())) here.add(p);
-        return fighters(s, here);
+        return fighters(s, here(level, s));
     }
 
     @Nullable
@@ -561,13 +708,21 @@ final class Arena {
         Entity e = f.boss == null ? null : level.getEntity(f.boss);
         if (e instanceof Tollkeeper t && t.isAlive()) return t;
         if (!wanted) return null;
-        AABB box = new AABB(at(s, BACK, -HALF, s.deck - 16)).minmax(new AABB(at(s, FAR_BACK, HALF, s.deck + 9)));
-        for (Tollkeeper t : level.getEntitiesOfClass(Tollkeeper.class, box, m -> m.isAlive() && s.name.equals(m.getPersistentData().getString(Structures.OF)))) {
-            if (f.boss == null || !t.getUUID().equals(f.boss)) {
-                f.boss = t.getUUID();
-                if (!f.active) t.sleep(centre(s, GATE, 0, s.deck + 1), yawAlong(s) + 180F);
+        Tollkeeper found = null;
+        for (Tollkeeper t : level.getEntitiesOfClass(Tollkeeper.class, box(s), Entity::isAlive)) {
+            // One of a past run's (its place has been given to this one), or a second of his: gone.
+            if (found != null || !s.name.equals(t.getPersistentData().getString(Structures.OF))) {
+                t.discard();
+                continue;
             }
-            return t;
+            found = t;
+        }
+        if (found != null) {
+            if (f.boss == null || !found.getUUID().equals(f.boss)) {
+                f.boss = found.getUUID();
+                if (!f.active) found.sleep(centre(s, GATE, 0, s.deck + 1), yawAlong(s) + 180F);
+            }
+            return found;
         }
         if (f.active) return null;   // killed (or gone) in the fight: the fight is won
         Tollkeeper t = Guardians.TOLLKEEPER.get().create(level);
@@ -704,8 +859,7 @@ final class Arena {
         Settings set = NbConfig.settings;
         if (--f.helperIn > 0) return;
         f.helperIn = 20 * (f.phaseTwo ? set.arenaHelperSecondsPhaseTwo : set.arenaHelperSeconds);
-        AABB box = new AABB(at(s, BACK, -HALF, s.deck - 16)).minmax(new AABB(at(s, FAR_BACK, HALF, s.deck + 9)));
-        int alive = level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && m.getTags().contains(HELPER)).size();
+        int alive = level.getEntitiesOfClass(Mob.class, box(s), m -> m.isAlive() && m.getTags().contains(HELPER)).size();
         int room = set.arenaHelperMax - alive;
         if (room <= 0) return;
         StructureDef sd = Structures.def(s.name);
@@ -737,8 +891,7 @@ final class Arena {
     }
 
     private static void clearHelpers(ServerLevel level, Structure s) {
-        AABB box = new AABB(at(s, BACK, -HALF, s.deck - 40)).minmax(new AABB(at(s, FAR_BACK, HALF, s.deck + 9))).inflate(16, 0, 16);
-        for (Mob m : level.getEntitiesOfClass(Mob.class, box, m -> m.getTags().contains(HELPER) && s.name.equals(m.getPersistentData().getString(Structures.OF)))) {
+        for (Mob m : level.getEntitiesOfClass(Mob.class, box(s).inflate(16, 40, 16), m -> m.getTags().contains(HELPER))) {
             level.sendParticles(ParticleTypes.POOF, m.getX(), m.getY() + 1, m.getZ(), 8, 0.3, 0.5, 0.3, 0.02);
             m.discard();
         }
@@ -758,6 +911,7 @@ final class Arena {
         f.heard.clear();
         clearHelpers(level, s);
         bridge(level, s);
+        for (Entity e : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box(s).inflate(4))) e.discard();
     }
 
     /** Everyone inside went down: they all wake at the mist with a little health, and he is whole again at his gate. */
@@ -771,6 +925,7 @@ final class Arena {
             Vec3 m = centre(s, MOUTH - 2, 0, s.deck + 1);
             if (rp != null && rp.downed) {
                 rp.downPos = BlockPos.containing(m);
+                rp.downDim = REALM.location().toString();
                 Game.revive(p, gs, true);
             } else if (!p.isSpectator()) {
                 p.teleportTo(level, m.x, m.y, m.z, yawAlong(s), 0);
@@ -787,8 +942,7 @@ final class Arena {
     }
 
     private static void win(ServerLevel level, GameState gs, Structure s, Fight f) {
-        List<ServerPlayer> here = new ArrayList<>();
-        for (ServerPlayer p : level.players()) if (inRegion(s, p.getX(), p.getY(), p.getZ())) here.add(p);
+        List<ServerPlayer> here = here(level, s);
         end(level, s, f, here);
         f.boss = null;
         for (ServerPlayer p : here) {
@@ -800,7 +954,7 @@ final class Arena {
         BlockPos chest = at(s, GATE, 0, s.deck + 1);
         if (sd != null) Structures.chest(level, chest, sd.vaultLoot);
         level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, chest.getX() + 0.5, chest.getY() + 1, chest.getZ() + 0.5, 60, 0.6, 1.0, 0.6, 0.3);
-        Structures.cleared(level, gs, s);
+        Structures.cleared(level.getServer().overworld(), gs, s);
     }
 
     // ---------------------------------------------------------------- the mist, the lift, the bells
@@ -821,7 +975,7 @@ final class Arena {
         }
     }
 
-    /** Standing on the lodestone in the near gatehouse for a second takes you back up to the keep's yard. */
+    /** Standing on the lodestone in the near gatehouse for a second takes you back up to the keep's yard, in the overworld. */
     private static void lift(ServerLevel level, GameState gs, Structure s, Fight f, List<ServerPlayer> here) {
         BlockPos stone = at(s, LIFT_U, LIFT_V, s.deck);
         if (level.getGameTime() % 10 == 0) {
@@ -836,10 +990,7 @@ final class Arena {
             if (t == 1) level.playSound(null, stone, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.0F, 0.6F);
             if (t >= 25) {
                 f.onLift.remove(p.getUUID());
-                BlockPos up = Structures.at(s.center, s.side, 5, 0, 1);
-                p.teleportTo(level, up.getX() + 0.5, up.getY(), up.getZ() + 0.5, p.getYRot(), p.getXRot());
-                p.resetFallDistance();
-                level.playSound(null, up, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1.0F, 0.8F);
+                leave(p, level.getServer().overworld(), s, gs);
             }
         }
     }
@@ -857,7 +1008,8 @@ final class Arena {
     static void onRightClick(PlayerInteractEvent.RightClickBlock e) {
         if (!(e.getEntity() instanceof ServerPlayer p) || !(p.level() instanceof ServerLevel level) || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
         if (!level.getBlockState(e.getPos()).is(Blocks.BELL)) return;
-        Structure s = arenaOf(level, e.getPos().getX() + 0.5, e.getPos().getY(), e.getPos().getZ() + 0.5);
+        if (level.dimension() != REALM) return;
+        Structure s = arenaOf(level.getServer(), e.getPos().getX() + 0.5);
         if (s == null) return;
         Fight f = FIGHTS.get(s.name);
         if (f == null || !f.active) return;
@@ -874,9 +1026,7 @@ final class Arena {
         f.bellReady[i] = gt + NbConfig.settings.arenaBellSeconds * 20L;
         boss.lure(centre(s, BELL_U[i], BELL_V[i] > 0 ? BELL_V[i] - 2 : BELL_V[i] + 2, s.deck + 1));
         level.playSound(null, e.getPos(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 3.0F, 0.7F);
-        List<ServerPlayer> here = new ArrayList<>();
-        for (ServerPlayer q : level.players()) if (inRegion(s, q.getX(), q.getY(), q.getZ())) here.add(q);
-        for (ServerPlayer q : here) {
+        for (ServerPlayer q : here(level, s)) {
             q.displayClientMessage(Component.literal(p.getGameProfile().getName() + " rang the toll bell! Hit his back!").withStyle(ChatFormatting.GOLD), true);
         }
     }
@@ -895,62 +1045,47 @@ final class Arena {
      */
     @Nullable
     static BlockPos downSpot(ServerPlayer p) {
-        if (!(p.level() instanceof ServerLevel level) || level != p.server.overworld()) return null;
-        GameState gs = GameState.get(level.getServer());
-        for (Structure s : gs.structures) {
-            if (s.arena.isEmpty()) continue;
-            Fight f = FIGHTS.get(s.name);
-            if (f == null || !f.active) continue;
-            if (inRegion(s, p.getX(), p.getY(), p.getZ())) {
-                return p.getY() < s.deck - 1 ? BlockPos.containing(centre(s, MOUTH + 1, 0, s.deck + 1)) : p.blockPosition();
-            }
-            if (fellFrom(s, p.getX(), p.getY(), p.getZ())) return BlockPos.containing(centre(s, MOUTH + 1, 0, s.deck + 1));
-        }
-        return null;
+        if (!(p.level() instanceof ServerLevel level) || level.dimension() != REALM) return null;
+        Structure s = arenaOf(level.getServer(), p.getX());
+        Fight f = s == null ? null : FIGHTS.get(s.name);
+        if (f == null || !f.active) return null;
+        return p.getY() < s.deck - 1 || !inRegion(s, p.getX(), p.getY(), p.getZ()) ? BlockPos.containing(centre(s, MOUTH + 1, 0, s.deck + 1)) : p.blockPosition();
     }
 
     /** For a self-revive in a fight: up again at the mist's inner side. */
     static void toMist(ServerPlayer p) {
-        if (!(p.level() instanceof ServerLevel level)) return;
+        if (!(p.level() instanceof ServerLevel level) || level.dimension() != REALM) return;
+        Structure s = arenaOf(level.getServer(), p.getX());
+        if (s == null) return;
+        Vec3 m = centre(s, MOUTH + 1, 0, s.deck + 1);
+        p.teleportTo(level, m.x, m.y, m.z, yawAlong(s), 0);
+        p.resetFallDistance();
+    }
+
+    /** Fallen off: back at the mist (and down, if they were in the fight), or outside it if not. */
+    private static void catchFall(ServerPlayer p, ServerLevel realm, GameState gs, Structure s) {
+        Fight f = FIGHTS.get(s.name);
+        boolean fighting = f != null && f.active && Boolean.TRUE.equals(f.inside.get(p.getUUID()));
+        Vec3 m = centre(s, fighting ? MOUTH + 1 : MOUTH - 2, 0, s.deck + 1);
+        p.teleportTo(realm, m.x, m.y, m.z, yawAlong(s), 0);
+        p.setDeltaMovement(Vec3.ZERO);
+        p.resetFallDistance();
+        if (fighting) Game.down(p, gs);
+        else p.displayClientMessage(Component.literal("You scramble back up.").withStyle(ChatFormatting.GRAY), true);
+    }
+
+    /** No fall damage in the realm, or on the stair down to it: it is open in the middle, and a child will jump down it. */
+    static boolean softLanding(ServerPlayer p) {
+        if (inRealm(p)) return true;
+        if (!(p.level() instanceof ServerLevel level) || level != p.server.overworld()) return false;
         GameState gs = GameState.get(level.getServer());
         for (Structure s : gs.structures) {
-            if (s.arena.isEmpty() || !(inRegion(s, p.getX(), p.getY(), p.getZ()) || fellFrom(s, p.getX(), p.getY(), p.getZ()))) continue;
-            Vec3 m = centre(s, MOUTH + 1, 0, s.deck + 1);
-            p.teleportTo(level, m.x, m.y, m.z, yawAlong(s), 0);
-            p.resetFallDistance();
-            return;
-        }
-    }
-
-    /**
-     * For Game.voidCheck: a player in or under an arena is the arena's business. Fallen off: back at the mist (and
-     * down, if they were in a fight). True when the void check should leave them be.
-     */
-    static boolean catchFall(ServerPlayer p, ServerLevel level, GameState gs) {
-        for (Structure s : gs.structures) {
             if (s.arena.isEmpty()) continue;
-            if (inRegion(s, p.getX(), p.getY(), p.getZ()) && p.getY() >= s.deck - 6) return true;
-            if (!fellFrom(s, p.getX(), p.getY(), p.getZ()) && !(inRegion(s, p.getX(), p.getY(), p.getZ()))) continue;
-            Fight f = FIGHTS.get(s.name);
-            boolean fighting = f != null && f.active && Boolean.TRUE.equals(f.inside.get(p.getUUID()));
-            Vec3 m = centre(s, fighting ? MOUTH + 1 : MOUTH - 2, 0, s.deck + 1);
-            p.teleportTo(level, m.x, m.y, m.z, yawAlong(s), 0);
-            p.setDeltaMovement(Vec3.ZERO);
-            p.resetFallDistance();
-            if (fighting) {
-                Game.down(p, gs);
-            } else {
-                p.displayClientMessage(Component.literal("You scramble back up.").withStyle(ChatFormatting.GRAY), true);
-            }
-            return true;
+            BlockPos post = stair(s, 0, 0, 0);
+            if (Math.abs(p.getX() - post.getX() - 0.5) <= 2.5 && Math.abs(p.getZ() - post.getZ() - 0.5) <= 2.5
+                    && p.getY() >= stairFoot(s) - 1 && p.getY() <= s.center.getY() + 1) return true;
         }
         return false;
-    }
-
-    /** No fall damage anywhere in an arena: the stair is open in the middle, and a child will jump down it. */
-    static boolean softLanding(ServerPlayer p) {
-        if (!(p.level() instanceof ServerLevel level) || level != p.server.overworld()) return false;
-        return arenaOf(level, p.getX(), p.getY(), p.getZ()) != null;
     }
 
     /** For Structures: the vault of a keep with a bridge under it says so instead of waking anything. */
@@ -958,7 +1093,7 @@ final class Arena {
         return "A stair winds down into the dark. Far below, something waits on a bridge over nothing...";
     }
 
-    /** /nb debug arena: the Toll Bridge under the nearest structure without an arena (or, near one that has it, ready again), for testing. */
+    /** /nb debug arena: an arena for the nearest structure without one (or, near one that has it, ready again), for testing. */
     static String debugBuild(ServerLevel level, GameState gs, BlockPos near) {
         Structure best = null;
         for (Structure s : gs.structures) {
@@ -967,30 +1102,52 @@ final class Arena {
                 s.state = 0;
                 gs.setDirty();
                 FIGHTS.remove(s.name);
-                return s.name + "'s arena is ready again.";
+                if (s.deck != DECK_Y) {   // from before the realm (a test world): its new place, and the stair to it
+                    s.deck = DECK_Y;
+                    if (s.arenaSlot <= 0) s.arenaSlot = place(level, gs, s.center, s.side);
+                }
+                build(level, s);
+                return s.name + "'s arena is ready again: the stair's foot is at " + stair(s, 0, 0, stairFoot(s)).toShortString() + ".";
             }
             if (!s.arena.isEmpty()) continue;   // any kind: all vaults are alike, so the stair fits under any of them
             if (best == null || s.center.distSqr(near) < best.center.distSqr(near)) best = s;
         }
         if (best == null) return "No structure without an arena.";
-        int[] pl = place(level, gs, best.center, best.side);
-        if (pl == null) return "No room for a bridge under " + best.name + ": " + why + ".";
-        int d = pl[0];
+        int slot = place(level, gs, best.center, best.side);
+        if (slot < 0) return "No arena for " + best.name + ": " + why + ".";
         best.arena = TOLL_BRIDGE;
-        best.deck = d;
-        best.arenaSide = pl[1];
+        best.deck = DECK_Y;
+        best.arenaSlot = slot;
         if (best.state == 2) best.state = 0;
-        // Its vault chest (and the old ladder hatch) stay; the fight is on the bridge from now on.
+        // Its vault chest (and the old ladder hatch) stay; the fight is in the realm from now on.
         build(level, best);
         gs.setDirty();
-        BlockPos m = at(best, MOUTH - 2, 0, d + 1);
-        return "The Toll Bridge is under " + best.name + ", deck at y " + d + ". The mist: " + m.getX() + " " + m.getY() + " " + m.getZ();
+        return "The Toll Bridge is " + best.name + "'s now. The stair's foot: " + stair(best, 0, 0, stairFoot(best)).toShortString() + ".";
+    }
+
+    /** For Structures: where a new structure's arena goes in the realm, and its floor. */
+    static void record(Structure s, String arena, int slot) {
+        s.arena = arena;
+        s.deck = DECK_Y;
+        s.arenaSlot = slot;
     }
 
     /** A new run (or a fresh world): nothing carried over. */
     static void reset() {
         for (Fight f : FIGHTS.values()) if (f.bar != null) f.bar.removeAllPlayers();
         FIGHTS.clear();
+        BUILT.clear();
+    }
+
+    /** Back in the world in the realm: home, unless their arena is still there (they can take the lift). */
+    static void onLogin(ServerPlayer p) {
+        if (!inRealm(p)) return;
+        p.server.tell(new net.minecraft.server.TickTask(p.server.getTickCount() + 2, () -> {
+            if (!inRealm(p)) return;
+            GameState gs = GameState.get(p.server);
+            Structure s = arenaOf(p.server, p.getX());
+            if (s == null || gs.roundActive) leave(p, p.server.overworld(), s, gs);
+        }));
     }
 
     /** Leaving the world: the client stops the guardian's music (Net handler on the client side calls Soundtrack). */

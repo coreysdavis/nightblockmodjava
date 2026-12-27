@@ -35,6 +35,8 @@ public class GameState extends SavedData {
         public double emeraldCarry;
         public boolean downed;
         public BlockPos downPos = BlockPos.ZERO;
+        /** 0.141.0: the world downPos is in ("" for the overworld; the guardians' realm when downed in a guardian's fight). */
+        public String downDim = "";
         public long lastDown;
     }
 
@@ -204,9 +206,9 @@ public class GameState extends SavedData {
         public transient long wokeAt, hintAt;
         /** The foundry's levers: how many were down at the last look. */
         public transient int progress;
-        /** 0.140.0: the guardian's arena under it ("toll_bridge"; "" for the old vault fight), and the arena's floor height. */
+        /** 0.140.0: the guardian's arena ("toll_bridge"; "" for the old vault fight); its floor height and its place in the realm (0.141.0). */
         public String arena = "";
-        public int deck, arenaSide;
+        public int deck, arenaSlot;
     }
 
     public final java.util.List<Structure> structures = new java.util.ArrayList<>();
@@ -348,7 +350,7 @@ public class GameState extends SavedData {
             x.state = it.getInt("state");
             x.arena = it.getString("arena");
             x.deck = it.getInt("deck");
-            x.arenaSide = it.getInt("arenaSide") & 3;
+            x.arenaSlot = it.getInt("arenaSlot");
             g.structures.add(x);
         }
         for (long src : t.getLongArray("sources")) g.sources.add(src);
@@ -383,6 +385,7 @@ public class GameState extends SavedData {
             rp.emeraldCarry = pt.getDouble("carry");
             rp.downed = pt.getBoolean("downed");
             rp.downPos = BlockPos.of(pt.getLong("downPos"));
+            rp.downDim = pt.getString("downDim");
             rp.lastDown = pt.getLong("lastDown");
             g.players.put(pt.getUUID("id"), rp);
         }
@@ -521,7 +524,7 @@ public class GameState extends SavedData {
             if (!x.arena.isEmpty()) {
                 it.putString("arena", x.arena);
                 it.putInt("deck", x.deck);
-                it.putInt("arenaSide", x.arenaSide);
+                it.putInt("arenaSlot", x.arenaSlot);
             }
             sl.add(it);
         }
@@ -566,6 +569,7 @@ public class GameState extends SavedData {
             pt.putDouble("carry", rp.emeraldCarry);
             pt.putBoolean("downed", rp.downed);
             pt.putLong("downPos", rp.downPos.asLong());
+            if (!rp.downDim.isEmpty()) pt.putString("downDim", rp.downDim);
             pt.putLong("lastDown", rp.lastDown);
             list.add(pt);
         }

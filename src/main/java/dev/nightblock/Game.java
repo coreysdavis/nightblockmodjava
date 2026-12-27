@@ -390,7 +390,6 @@ public final class Game {
         Settings s = NbConfig.settings;
         if (p.isSpectator() || p.isCreative() || p.level() != level) return;
         if (p.getY() >= gs.origin.getY() - s.voidDepth) return;
-        if (Arena.catchFall(p, level, gs)) return;     // 0.140.0: on (or off) a guardian's bridge
         boolean emptyColumn = level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ()) <= level.getMinBuildHeight();
         if (!emptyColumn && p.getY() > level.getMinBuildHeight() - 4) return;
         int assist = Profiles.get(p).assist;
@@ -553,10 +552,11 @@ public final class Game {
             RunPlayer rp = gs.players.get(d.getUUID());
             if (rp == null || !rp.downed) continue;
             Vec3 spot = Vec3.atBottomCenterOf(rp.downPos);
+            ServerLevel where = downLevel(level.getServer(), rp);
             ServerPlayer helper = null;
             for (ServerPlayer h : all) {
                 RunPlayer hr = gs.players.get(h.getUUID());
-                if (h == d || h.isSpectator() || h.level() != level || (hr != null && hr.downed)) continue;
+                if (h == d || h.isSpectator() || h.level() != where || (hr != null && hr.downed)) continue;
                 if (h.position().distanceToSqr(spot) >= 9.0) continue;
                 nearNow.add(h.getUUID());
                 boolean holding = reviveKeys.contains(h.getUUID()) || (s.reviveBySneaking && h.isShiftKeyDown());
@@ -673,13 +673,15 @@ public final class Game {
         rp.downs++;
         boolean lost = p.level() != level || p.getY() < gs.origin.getY() - 8;
         rp.downPos = arena != null ? arena : lost ? islandTop(level, gs) : p.blockPosition();
+        // 0.141.0: down in a guardian's fight is down in the guardians' realm, and the marker is there.
+        rp.downDim = arena != null ? Arena.REALM.location().toString() : "";
         if (s.losePerksOnDown) {
             rp.perks.clear();
             applyAttributes(p, gs);
         }
         p.getPersistentData().putBoolean(DOWNED, true);
         p.setGameMode(GameType.SPECTATOR);
-        spawnMarker(level, rp.downPos, p);
+        spawnMarker(downLevel(server, rp), rp.downPos, p);
         // Friends see it under the night bar for as long as it lasts (NoticeHud.dangers); the list on the map keeps it.
         Notices.all(level, Notices.about(p, ChatFormatting.RED, p.getGameProfile().getName() + " is down!", "Stand at their marker and hold E.", "").logOnly());
         gs.setDirty();
@@ -693,7 +695,7 @@ public final class Game {
         p.getPersistentData().remove(DOWNED);
         p.setGameMode(GameType.SURVIVAL);
         if (atMarker) {
-            p.teleportTo(level, rp.downPos.getX() + 0.5, rp.downPos.getY(), rp.downPos.getZ() + 0.5, p.getYRot(), p.getXRot());
+            p.teleportTo(downLevel(p.server, rp), rp.downPos.getX() + 0.5, rp.downPos.getY(), rp.downPos.getZ() + 0.5, p.getYRot(), p.getXRot());
         } else {
             toIsland(p, level, gs);
         }
@@ -702,8 +704,19 @@ public final class Game {
         invuln(p, 60);
         if (atMarker) Sfx.at(level, p.getX(), p.getY(), p.getZ(), "revive", 1.0F, 1.0F);
         removeMarkers(level, p.getUUID());
+        ServerLevel realm = Arena.realm(p.server);
+        if (realm != null) removeMarkers(realm, p.getUUID());
+        rp.downDim = "";
         applyAttributes(p, gs);
         gs.setDirty();
+    }
+
+    /** The world a downed player lies in (the overworld, or the guardians' realm). */
+    static ServerLevel downLevel(net.minecraft.server.MinecraftServer server, RunPlayer rp) {
+        if (rp.downDim == null || rp.downDim.isEmpty()) return server.overworld();
+        ResourceLocation dim = ResourceLocation.tryParse(rp.downDim);
+        ServerLevel l = dim == null ? null : server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, dim));
+        return l == null ? server.overworld() : l;
     }
 
     private static void spawnMarker(ServerLevel level, BlockPos pos, ServerPlayer owner) {

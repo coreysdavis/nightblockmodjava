@@ -71,6 +71,7 @@ public class Nightblock {
             OwnAudio.init(bus);
             GroundMist.init();
             bus.addListener(MoonSky::register);
+            bus.addListener(GuardianSky::register);
             bus.addListener(ClientModels::layers);
             bus.addListener(ClientModels::renderers);
             bus.addListener(ClientModels::colours);

@@ -138,9 +138,9 @@ final class Structures {
         Block[] rock = blocks(z == null ? null : z.rock, new Block[]{Blocks.STONE});
         WALL = blocks(z == null ? null : z.paving, STONE);
         String kind = kind(sd);
-        // 0.140.0: the guardian's arena under it, if it has one and there is room (Arena).
-        int[] place = Arena.wants(sd) && gs == GameState.get(level.getServer()) ? Arena.place(level, gs, c, side) : null;
-        int deck = place == null ? Integer.MIN_VALUE : place[0];
+        // 0.140.0: the guardian's arena, if it has one (0.141.0: in the guardians' realm, down a stair from the vault; Arena).
+        int slot = Arena.wants(sd) && gs == GameState.get(level.getServer()) ? Arena.place(level, gs, c, side) : -1;
+        boolean arena = slot >= 0;
         switch (kind) {
             case "chapel" -> {
                 foundation(level, c, side, paving, verge, rock, 2, 3, Blocks.POLISHED_ANDESITE, rng);
@@ -166,7 +166,7 @@ final class Structures {
         weeds(level, c, side, rng);
 
         chest(level, at(c, side, -1, -2, 1), sd.chestLoot);
-        if (deck == Integer.MIN_VALUE) chest(level, at(c, side, -6, 0, -3), sd.vaultLoot);   // with an arena, the prize is won there
+        if (!arena) chest(level, at(c, side, -6, 0, -3), sd.vaultLoot);   // with an arena, the prize is won there
         // 0.40.0: an Eclipse Nexus beside the vault chest, facing the room.
         if (NbConfig.settings.wonderEngineInVaults) Machines.put(level, at(c, side, -6, 2, -3), ModContent.WONDER_ENGINE.get(), DIR[side]);
 
@@ -175,13 +175,9 @@ final class Structures {
         s.zone = zone;
         s.center = c;
         s.side = side;
-        if (deck != Integer.MIN_VALUE) {
-            s.arena = sd.arena;
-            s.deck = deck;
-            s.arenaSide = place[1];
-        }
+        if (arena) Arena.record(s, sd.arena, slot);
         gs.structures.add(s);
-        if (deck != Integer.MIN_VALUE) Arena.build(level, s);
+        if (arena) Arena.build(level, s);
         if (sd.sourceBlock && NbConfig.settings.sourceBlocks) source(level, gs, at(c, side, 4, -5, 1));
         label(level, at(c, side, -3, 0, kind.equals("keep") ? 14 : 11), sd.name, ChatFormatting.GOLD, true, LABEL_TAG);
         gs.setDirty();

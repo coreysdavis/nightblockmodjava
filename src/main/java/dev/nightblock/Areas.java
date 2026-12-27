@@ -124,9 +124,14 @@ public final class Areas extends SavedData {
 
     // ------------------------------------------------------------------ asking
 
+    /** The whole of the guardians' realm, as an area (it is never saved or listed). */
+    private static final Area REALM = new Area("the guardians' realm", new BlockPos(-30000000, -64, -30000000), new BlockPos(30000000, 320, 30000000));
+
     /** The area at a spot in the overworld, if any (null when areas are switched off). */
     @Nullable
     public static Area at(Level level, BlockPos pos) {
+        // 0.141.0: the guardians' realm is all arena, and none of it can be broken or built on.
+        if (level instanceof ServerLevel r && r.dimension() == Arena.REALM) return REALM;
         if (!(level instanceof ServerLevel sl) || !NbConfig.settings.protectedAreas || sl != sl.getServer().overworld()) return null;
         for (Area a : get(sl.getServer()).list) if (a.contains(pos)) return a;
         return null;
