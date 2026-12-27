@@ -19,6 +19,7 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.AABB;
@@ -142,6 +143,7 @@ public final class ClientHooks {
             return;
         }
         digEnd(mc);
+        holdInteract(mc);
         if (!keysFreed) freeGunKeys(mc);
         if (!mc.options.keyUse.isDown()) bridging = false;
         if (mc.player == null || mc.getConnection() == null) {
@@ -252,6 +254,29 @@ public final class ClientHooks {
                 p.swing(InteractionHand.MAIN_HAND);
             }
         }
+    }
+
+    private static KeyMapping interactKey;
+    private static boolean interactLooked;
+    private static int interactHeld;
+
+    /**
+     * Hold to buy (Hold): a held right-click uses the block again every 4 ticks by itself, TaCZ's F (interact) key does
+     * not. So while F is held on a machine or wall gun, use it again every 4 ticks, as right-click would.
+     */
+    private static void holdInteract(Minecraft mc) {
+        if (!interactLooked) {
+            interactLooked = true;
+            for (KeyMapping k : mc.options.keyMappings) if (k.getName().equals("key.tacz.interact.desc")) interactKey = k;
+        }
+        if (interactKey == null || !interactKey.isDown() || mc.player == null || mc.screen != null || mc.gameMode == null
+                || !(mc.hitResult instanceof BlockHitResult b) || b.getType() != HitResult.Type.BLOCK
+                || !Hold.buys(mc.level.getBlockState(b.getBlockPos()))) {
+            interactHeld = 0;
+            return;
+        }
+        // the first use is TaCZ's own, on the press
+        if (++interactHeld % 4 == 0) mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, b);
     }
 
     /** Right-click with a teammate in the crosshair goes to the block behind them: the chest, a shop board, a normal placement. */

@@ -166,7 +166,7 @@ final class Machines {
         @Override
         @SuppressWarnings("deprecation")
         public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-            if (!level.isClientSide && player instanceof ServerPlayer sp) {
+            if (!level.isClientSide && player instanceof ServerPlayer sp && Hold.press(sp, pos)) {
                 if (perk == null) amplifier(sp);
                 else if (perk.startsWith("relic:")) GunMods.relic(sp, perk.substring(6));
                 else if (perk.startsWith("workshop:")) GunMods.workshop(sp, perk.substring(9));
@@ -175,6 +175,7 @@ final class Machines {
                 else if (perk.equals("hens:")) Grenades.henHouse(sp, pos);
                 else if (perk.equals("gear:")) Gear.stand(sp, pos, hit.getLocation());
                 else perkMachine(sp, perk);
+                Hold.after(sp);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -248,7 +249,10 @@ final class Machines {
         @Override
         @SuppressWarnings("deprecation")
         public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-            if (!level.isClientSide && player instanceof ServerPlayer sp && level instanceof ServerLevel sl) useBox(sl, sp, pos, state);
+            if (!level.isClientSide && player instanceof ServerPlayer sp && level instanceof ServerLevel sl && Hold.press(sp, pos)) {
+                useBox(sl, sp, pos, state);
+                Hold.after(sp);
+            }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
     }
@@ -273,6 +277,11 @@ final class Machines {
             refuse(p, consumable ? "You already hold two Second Winds, the most you can." : "You already have " + def.name + ".");
             return;
         }
+        if (Game.emeralds(p) < def.cost && !p.isCreative()) {
+            refuse(p, def.name + " costs " + def.cost + " emeralds. You have " + Game.emeralds(p) + ".");
+            return;
+        }
+        if (!Hold.ready(p, def.name)) return;
         if (!Menus.buyPerk(p, id)) {
             refuse(p, def.name + " costs " + def.cost + " emeralds. You have " + Game.emeralds(p) + ".");
             return;
@@ -297,6 +306,11 @@ final class Machines {
             return;
         }
         int cost = s.weaponTierCosts[tier];
+        if (Game.emeralds(p) < cost && !p.isCreative()) {
+            refuse(p, "Amplifying the " + def.name + " costs " + cost + " emeralds. You have " + Game.emeralds(p) + ".");
+            return;
+        }
+        if (!Hold.ready(p, "level " + (tier + 1))) return;
         if (!Menus.upgrade(p, p.getInventory().selected)) {
             refuse(p, "Amplifying the " + def.name + " costs " + cost + " emeralds. You have " + Game.emeralds(p) + ".");
             return;
@@ -329,7 +343,7 @@ final class Machines {
     static void hints(ServerLevel level, GameState gs) {
         if (level.getGameTime() % 5 != 0) return;
         for (ServerPlayer p : level.players()) {
-            if (p.isSpectator() || p.containerMenu != p.inventoryMenu) continue;
+            if (p.isSpectator() || p.containerMenu != p.inventoryMenu || Hold.busy(p)) continue;
             if (roll != null && roll.hit != null && roll.hit.isAlive()) {
                 // Aiming at the floating gun counts as looking at the box.
                 net.minecraft.world.phys.Vec3 eye = p.getEyePosition(), end = eye.add(p.getViewVector(1.0F).scale(p.isCreative() ? 5.0 : 4.5));
@@ -365,7 +379,7 @@ final class Machines {
                 if (def == null) return "Amplifier: hold a gun and press F (interact) to make it stronger";
                 int tier = Weapons.tier(held);
                 if (tier >= s.weaponTierCosts.length) return def.name + " is at the top level";
-                return "Amplifier: " + def.name + " level " + tier + " -> " + (tier + 1) + " for " + s.weaponTierCosts[tier] + " emeralds: press F" + have;
+                return "Amplifier: " + def.name + " level " + tier + " -> " + (tier + 1) + " for " + s.weaponTierCosts[tier] + " emeralds: hold F" + have;
             }
             if (k.startsWith("workshop:")) return GunMods.hint(k.substring(9), held, def) + (def != null ? have : "");
             if (k.equals("gunsmith:")) return Gunsmith.hint(held) + have;
@@ -384,7 +398,7 @@ final class Machines {
             if (rp != null && (k.equals("second_wind") ? rp.selfRevives >= 2 : rp.perks.contains(k))) {
                 return k.equals("second_wind") ? "Second Wind: you hold two, the most you can" : "You have " + perk.name + ": " + perk.desc;
             }
-            return perk.name + ": " + perk.desc + ", " + perk.cost + " emeralds" + have;
+            return perk.name + ": " + perk.desc + ", " + perk.cost + " emeralds: hold F" + have;
         }
         if (st.getBlock() instanceof Gear.Post) return "Zipline: press F to ride. Jump or sneak to let go.";
         if (st.getBlock() instanceof AmmoCache.CacheBlock) return AmmoCache.hint(gs, p, st);
@@ -685,6 +699,7 @@ final class Machines {
             pool.add(Grenades.BOX_HEN);
             if (Game.RNG.nextDouble() < s.boxHenChance) pick = Grenades.BOX_HEN;
         }
+        if (Game.emeralds(p) >= s.mysteryCrateCost && !Hold.ready(p, "a Mystery Box roll")) return;
         if (!Game.pay(p, s.mysteryCrateCost)) {
             refuse(p, "The Mystery Box costs " + s.mysteryCrateCost + " emeralds. You have " + Game.emeralds(p) + ".");
             return;
@@ -844,7 +859,7 @@ final class Machines {
     private static String boxHint(ServerPlayer p) {
         NbConfig.Settings s = NbConfig.settings;
         Roll r = roll;
-        if (r == null) return "Mystery Box: a random weapon for " + s.mysteryCrateCost + " emeralds, press F  (you have " + Game.emeralds(p) + ")";
+        if (r == null) return "Mystery Box: a random weapon for " + s.mysteryCrateCost + " emeralds, hold F  (you have " + Game.emeralds(p) + ")";
         if (r.readyAt == 0) return "Rolling...";
         if (!r.player.equals(p.getUUID())) return r.playerName + "'s roll: " + r.pick.name;
         NbConfig.WeaponDef held = Weapons.of(p.getMainHandItem());

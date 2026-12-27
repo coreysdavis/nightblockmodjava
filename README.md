@@ -404,6 +404,14 @@ at once if you can pay. The gun stations (the Amplifier, the workshops, the gun 
 work on the gun in your hand: walk up holding it, press F, and if you have the emeralds it happens at once. No menus.
 If something is missing (no gun in hand, not enough emeralds, already at the top level) a line over the hotbar says so.
 
+**Hold to buy (0.148.0).** Players kept buying by accident, so the perk vending machines, the Amplifier, the Hen House,
+the Mystery Box and the wall guns (buying and refilling) want F, or right-click, **held** for about a second: a bar
+fills over the hotbar, ticking as it goes, and the purchase happens when it is full. Let go early and nothing is
+bought; keep holding after and nothing more is bought until you let go and press again. Short of emeralds, you are
+told at once, without the hold. Menus (the workshops, the Gunsmith, the Eclipse Nexus, star stands) open on a press as
+before. Setting: `holdToBuyTicks` (16 ticks; 0 buys on a press, as before). TaCZ's F does not repeat by itself while
+held, so the client sends the use again every 4 ticks while F is held on one of these (`Hold.java`, `ClientHooks`).
+
 The machines: **Vigor** (+4 hearts), **Swift** (move faster), **Ironskin** (take less damage), **Second Wind** (get
 back up by yourself, hold up to two), **Deadeye** (more damage), **Scavenger** (more emeralds from kills), the
 **Amplifier** (weapon upgrades: 3 levels, +50% damage each, full refill) and the three

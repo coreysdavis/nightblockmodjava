@@ -109,6 +109,7 @@ public final class Grenades {
             return;
         }
         int cost = henCost(rp, house);
+        if (Game.emeralds(p) >= cost && !Hold.ready(p, some())) return;
         if (!Game.pay(p, cost)) {
             Machines.refuse(p, "It wants " + cost + " emeralds for " + some() + ". You have " + Game.emeralds(p) + ".");
             return;
@@ -120,7 +121,7 @@ public final class Grenades {
     }
 
     static String henHouseHint(GameState gs, ServerPlayer p, BlockPos house) {
-        return "Hen House: " + some() + ", " + henCost(gs.players.get(p.getUUID()), house) + " emeralds: press F  (you have " + Game.emeralds(p) + ")";
+        return "Hen House: " + some() + ", " + henCost(gs.players.get(p.getUUID()), house) + " emeralds: hold F  (you have " + Game.emeralds(p) + ")";
     }
 
     // ---------------------------------------------------------------- luring

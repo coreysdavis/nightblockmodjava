@@ -1267,6 +1267,12 @@ public final class NbConfig {
          * blocks below it there. 0 as the limit: falls for ever, as in vanilla.
          */
         public int fluidFallLimit = 8;
+        /**
+         * Hold to buy (0.148.0, Hold): how many ticks F (or right-click) must be held on a vending machine, the
+         * Amplifier, the Hen House, the Mystery Box or a wall gun before it charges, so nothing is bought by accident.
+         * 0: a press buys at once, as before.
+         */
+        public int holdToBuyTicks = 16;
         public int fluidLandingRange = 32;
         /**
          * The Bellringer (the Belfry, 0.141.0): his toll, his rope lash (it pulls you in), the small bells he brings down

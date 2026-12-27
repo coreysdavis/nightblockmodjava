@@ -266,6 +266,15 @@ final class GunBoards {
     }
 
     private static void useBoard(ServerLevel level, ServerPlayer p, BlockPos pos) {
+        if (!Hold.press(p, pos)) return;
+        try {
+            board(level, p, pos);
+        } finally {
+            Hold.after(p);
+        }
+    }
+
+    private static void board(ServerLevel level, ServerPlayer p, BlockPos pos) {
         GameState gs = GameState.get(level);
         String id = gs.boards.get(pos);
         WeaponDef def = id == null ? null : weapon(id);
@@ -283,6 +292,7 @@ final class GunBoards {
                 return;
             }
             int cost = refillCost(def);
+            if (Game.emeralds(p) >= cost && !Hold.ready(p, "ammo")) return;
             if (!Game.pay(p, cost)) {
                 Game.tell(p, "Ammo for the " + name + " costs " + cost + " emeralds.", ChatFormatting.RED);
                 return;
@@ -293,12 +303,13 @@ final class GunBoards {
             level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_IRON, SoundSource.BLOCKS, 0.8F, 1.0F);
             return;
         }
+        if (Game.emeralds(p) >= price(def) && !Hold.ready(p, "the " + def.name)) return;
         if (!Game.pay(p, price(def))) {
             Game.tell(p, "The " + def.name + " costs " + price(def) + " emeralds.", ChatFormatting.RED);
             return;
         }
         Weapons.give(p, def);
-        Game.tell(p, "You bought the " + def.name + ". Right-click the board again for ammo (" + refillCost(def) + " emeralds).", ChatFormatting.GREEN);
+        Game.tell(p, "You bought the " + def.name + ". Hold F on the board again for ammo (" + refillCost(def) + " emeralds).", ChatFormatting.GREEN);
         level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_CHAIN, SoundSource.BLOCKS, 0.9F, 1.0F);
         level.sendParticles(ParticleTypes.WHITE_ASH, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 25, 0.4, 0.3, 0.4, 0.02);
     }
@@ -312,9 +323,9 @@ final class GunBoards {
         if (st != null) {
             WeaponDef w = Weapons.of(st);
             String name = Weapons.displayName(st);
-            return full(st, w) ? "Your " + name + " is full" : "Refill your " + name + ": " + refillCost(w) + " emeralds, press F";
+            return full(st, w) ? "Your " + name + " is full" : "Refill your " + name + ": " + refillCost(w) + " emeralds, hold F";
         }
-        return "Buy the " + def.name + ": " + price(def) + " emeralds, press F (or right-click with empty hands)";
+        return "Buy the " + def.name + ": " + price(def) + " emeralds, hold F (or right-click with empty hands)";
     }
 
     private static boolean full(ItemStack st, WeaponDef def) {

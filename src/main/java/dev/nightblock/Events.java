@@ -95,6 +95,7 @@ public class Events {
             Game.onLogout(p);
             Trials.onLogout(p);
             Arena.onLogout(p);
+            Hold.forget(p);
         }
     }
 
