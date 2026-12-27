@@ -32,6 +32,9 @@ out vec2 coord1;
 
 //Nightblock: 1 on anything drawn on the sky sphere the Coil is painted on.
 out float nb_coil;
+//Nightblock: the block's id (block.properties; 2 is lava) and how level its face is (1 facing up).
+flat out float nb_id;
+out float nb_up;
 
 void main()
 {
@@ -62,6 +65,8 @@ void main()
 
     //Use flat for flat "blocks" or world space normal for solid blocks.
     normal = (mc_Entity==1.) ? vec3(0,1,0) : (gbufferModelViewInverse * vec4(normal,0)).xyz;
+    nb_id = mc_Entity;
+    nb_up = clamp(normalize(normal).y, 0.0, 1.0);
 
     //Calculate simple lighting. Thanks to @PepperCode1
     light = min(normal.x * normal.x * 0.6 + normal.y * normal.y * 0.25 * (3.0f + normal.y) + normal.z * normal.z * 0.8, 1.0);

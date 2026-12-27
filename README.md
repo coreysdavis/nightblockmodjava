@@ -117,10 +117,29 @@ has an **About** page saying so). What is changed, all marked "Nightblock" in th
 | The void | the fog colour | a deeper shade below the horizon |
 | Colours | 16 levels per channel, cut twice: dark scenes lose most steps | 24 levels, counted so the dark end keeps its steps, dithered |
 | Pixels, wobble, scan lines | 1/4, coarse, strong (darken the picture by an eighth) | 1/3, finer, light and even |
+| Lava | the texture, as flat as stone | a dark crust in drifting plates of their own thickness, glowing seams, its light spilling into the air round it, the air shimmering above it (0.144.0) |
 
 Every one of those is an option in Options -> Video Settings -> Shader Packs -> Nightblock PSX -> Shader Pack Settings
 (pixelation, colours, dithering, wobble, scan lines; and under **Haze, night and hands**: cold nights, night
-brightness, void brightness, soft haze edge, held-item light, Coil without fog).
+brightness, void brightness, soft haze edge, held-item light, Coil without fog, **lava glow**, **heat shimmer**).
+
+**Lava** (0.144.0): `block.properties` gives lava its own id (2), and `gbuffers_terrain` draws it with `lib/lava.glsl`:
+plates of crust drift slowly over it, each its own thickness (some cooled near black, some thin and glowing through),
+the seams between them bright and pulsing; on a falling stream the crust is thinner. Haze lies on it at less than
+half strength, so a pit of lava glows through the dark. It also writes its light into a second buffer, which
+`final.fsh` spreads into a soft glow round it and uses to make the air shimmer just above it. Embers are the game's
+own lava pops.
+
+**Wonder weapons with a shader on** (0.144.0). A shader draws anything blended (glows, glowing parts, the Nixie
+digits) on a gun in your hand with the world's programs, behind the gun, so those were hidden: the Quartermaster's
+digits did not show at all, and halos only round the edges of what was in front of them. With a shader in use
+(`Shaders.java` asks Oculus, by reflection, so the mod needs neither) those layers on your own held gun are drawn as
+cut-outs: the digits from `nixie_soft.png`, glows as a dither from `wonder_glow_soft.png`, lit parts as solid lit
+faces. With no shader, and on guns held by others and effects out in the world (which a shader draws fine), nothing
+changes. Glass on a held gun is still not seen under a shader. (A gun also sits a little differently in the hand
+with a shader on; that is the shader's own hand view, the same for plain TaCZ guns.)
+
+![The Quartermaster's digits and lava, with and without the shader](docs/shader_fixes.png)
 
 | | |
 |---|---|

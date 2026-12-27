@@ -494,6 +494,23 @@ def spots():
         sheet.paste(Image.composite(cell, halo, cell), (d * W, 0))
     Image.merge("RGBA", (sheet, sheet, sheet, Image.new("L", sheet.size, 255))).save(os.path.join(folder, "nixie.png"))
     glow.save(os.path.join(folder, "wonder_glow.png"))
+    # 0.144.0: the same two as cut-outs, the light in their alpha, for when a shader is on (WonderParts.glowing): a
+    # shader draws anything blended on a held gun behind the gun (Shaders.java)
+    white = Image.new("L", sheet.size, 255)
+    # cut out, so only the wire itself and not its halo (which only reaches 150)
+    Image.merge("RGBA", (white, white, white, sheet.point(lambda v: 255 if v > 160 else 0))).save(os.path.join(folder, "nixie_soft.png"))
+    # the glow as a dither: a cut-out keeps alpha * vertex alpha > 0.1, so alpha = 0.1 * light / threshold draws a texel
+    # where light * strength beats its 4 x 4 ordered threshold - thinner towards the edge, and as the glow fades
+    bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+    m = 32
+    soft = Image.new("RGBA", (m, m))
+    for y in range(m):
+        for x in range(m):
+            d = min(1, ((x - m / 2 + 0.5) ** 2 + (y - m / 2 + 0.5) ** 2) ** 0.5 / (m / 2 - 1))
+            light = 0.65 * (1 - d) ** 2.4 + 0.35 * max(0, 1 - d * 3)
+            th = (bayer[(y % 4) * 4 + x % 4] + 0.5) / 16
+            soft.putpixel((x, y), (255, 255, 255, min(255, round(255 * 0.1 * light / th * 1.6))))
+    soft.save(os.path.join(folder, "wonder_glow_soft.png"))
     smoke.save(os.path.join(folder, "wonder_smoke.png"))
 
 

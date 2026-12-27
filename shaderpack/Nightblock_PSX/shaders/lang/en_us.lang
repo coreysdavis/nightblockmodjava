@@ -58,3 +58,7 @@ option.ZONE_THEMES.comment = Each Nightblock zone (Old Road, Cemetery, Sunken Ga
 value.ZONE_THEMES.0 = Off
 value.ZONE_THEMES.1 = On
 option.ZONE_STRENGTH = Zone Look Strength
+option.LAVA_GLOW = Lava Glow
+option.LAVA_GLOW.comment = How much lava's light spills into the air round it.
+option.LAVA_HEAT = Heat Shimmer
+option.LAVA_HEAT.comment = How much the air shimmers over lava.

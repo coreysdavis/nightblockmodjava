@@ -4,6 +4,15 @@
 uniform sampler2D texture;
 uniform sampler2D depthtex0;
 
+//Nightblock: lava's light (gbuffers_terrain writes it), for its bloom and the heat over it. Cleared every frame.
+uniform sampler2D colortex1;
+/*
+const int colortex1Format = RGBA16F;
+*/
+const bool colortex1Clear = true;
+const vec4 colortex1ClearColor = vec4(0.0, 0.0, 0.0, 0.0);
+const bool colortex1MipmapEnabled = true;
+
 uniform float viewWidth;
 uniform float viewHeight;
 
@@ -52,7 +61,24 @@ void main()
         txcoord.x += (sway + heat) * ZONE_STRENGTH;
     }
 
+    //Nightblock: the air shimmers over lava: wherever there is lava a little below on the screen.
+    if (LAVA_HEAT > 0.0) {
+        float below = textureLod(colortex1, txcoord, 3.0).a * 0.5;
+        for (int k = 1; k <= 4; k++) below = max(below, textureLod(colortex1, txcoord - vec2(0.0, 0.022 * float(k)), 3.0).a * (1.0 - 0.17 * float(k)));
+        below = clamp(below * 1.6, 0.0, 1.0) * LAVA_HEAT;
+        float t2 = frameTimeCounter;
+        txcoord.x += below * 0.0045 * sin(txcoord.y * 120.0 - t2 * 7.0);
+        txcoord.y += below * 0.002 * sin(txcoord.x * 95.0 + t2 * 5.0);
+    }
+
     vec4 outcolor = texture2D(texture, txcoord);
+
+    //Nightblock: lava's light spills into the air round it.
+    if (LAVA_GLOW > 0.0) {
+        vec3 glow = textureLod(colortex1, txcoord, 2.0).rgb * 0.45 + textureLod(colortex1, txcoord, 4.0).rgb * 0.6
+                  + textureLod(colortex1, txcoord, 6.0).rgb * 0.5;
+        outcolor.rgb += glow * 0.4 * LAVA_GLOW;
+    }
 
     //Nightblock: below the horizon the sky is the void: let it go deeper there.
     float depth = texture2D(depthtex0, txcoord).r;

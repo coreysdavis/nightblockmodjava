@@ -109,6 +109,9 @@ final class WonderParts {
 
     /** With a colour laid over the faces that take one (Gun.tinted in the tool). */
     static void part(String part, PoseStack pose, MultiBufferSource buf, int light, RenderType type, float r, float g, float b, boolean glows) {
+        // a lit part on a gun in your hand, with a shader on, as a cut-out: blended, the shader draws it behind the gun
+        // (Shaders). Glass (not glowing) stays as it is: behind the gun it is only not seen, cut out it would be solid.
+        if (glows && held && type == RenderType.entityTranslucentEmissive(InventoryMenu.BLOCK_ATLAS)) type = RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS);
         Minecraft mc = Minecraft.getInstance();
         mc.getBlockRenderer().getModelRenderer().renderModel(pose.last(), buf.getBuffer(type), null, mc.getModelManager().getModel(id(part)),
                 r, g, b, glows ? LightTexture.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
@@ -117,6 +120,20 @@ final class WonderParts {
     private static final ResourceLocation HALO = new ResourceLocation(Nightblock.MODID, "textures/misc/wonder_glow.png");
     /** Added to what is behind it, so it only ever brightens. */
     static final RenderType GLOW = RenderType.eyes(HALO);
+    /**
+     * GLOW for when a shader is on (Shaders): a cut-out spot, dithered, thinner towards its edge and as it fades. A
+     * shader keeps a cut-out with the gun (in the hand's program, at the hand's depth); anything blended it draws with
+     * the world, behind the gun.
+     */
+    static final RenderType GLOW_SOFT = RenderType.entityCutoutNoCull(new ResourceLocation(Nightblock.MODID, "textures/misc/wonder_glow_soft.png"));
+
+    /** Whether a gun in your own hand is being drawn with a shader on (Shaders): set round each look while it draws. */
+    static boolean held;
+
+    /** The glow to draw a gun's light with: added, or on a gun in your hand with a shader on a cut-out (Shaders). */
+    static RenderType glowing() {
+        return held ? GLOW_SOFT : GLOW;
+    }
     static final RenderType SMOKE = RenderType.entityTranslucent(new ResourceLocation(Nightblock.MODID, "textures/misc/wonder_smoke.png"));
 
     /** A place in the gun's measure, x to the left of whoever holds it. */
@@ -134,6 +151,7 @@ final class WonderParts {
         float z = c.z + 0.12F * unit;       // just before the flame
         // an added colour is dimmed by its colour, the smoke by its alpha
         strength = Math.min(1, strength);      // more would run over and turn another colour
+        if (type == GLOW) type = glowing();   // with a shader on, by its alpha (Shaders)
         float dim = type == GLOW ? strength : 1, alpha = type == GLOW ? 1 : strength;
         float red = (color >> 16 & 255) / 255F * dim, green = (color >> 8 & 255) / 255F * dim, blue = (color & 255) / 255F * dim;
         VertexConsumer v = buf.getBuffer(type);
@@ -312,6 +330,8 @@ final class WonderParts {
     private static final class Quartermaster {
         private static final ResourceLocation DIGITS = new ResourceLocation(Nightblock.MODID, "textures/misc/nixie.png");
         private static final RenderType LIT = RenderType.eyes(DIGITS);
+        /** The digits cut out by their alpha, for when a shader is on (Shaders, GLOW_SOFT). */
+        private static final RenderType LIT_SOFT = RenderType.entityCutoutNoCull(new ResourceLocation(Nightblock.MODID, "textures/misc/nixie_soft.png"));
         private static final int AMBER = 0xFF8A2A, GREEN = 0x5CFF7A;
         private static final Map<Integer, Integer> stock = new HashMap<>();
         private static int other, had = -1;
@@ -355,7 +375,8 @@ final class WonderParts {
                 int d = spin ? (int) (time() * 1.5F + i * 4) % 10 : i == 0 ? Math.min(99, shown) / 10 : Math.min(99, shown) % 10;
                 if (d < 0) d += 10;
                 digit(pose, buf, d, x, 9.05F, 4.32F, color, bright);
-                puff(at(pose, x, 10.05F, 4.1F), pose.last().pose(), GLOW, buf, supply ? 1.9F : 1.45F, color, supply ? 0.4F : 0.26F);
+                // the tube's glow; a shader draws it as a dither, which would only hide the figure
+                if (!held) puff(at(pose, x, 10.05F, 4.1F), pose.last().pose(), GLOW, buf, supply ? 1.9F : 1.45F, color, supply ? 0.4F : 0.26F);
             }
             // the valves along the handguard flare one after another, away from the shooter, as it fires
             part("quartermaster/wires", pose, buf, light, true);
@@ -376,15 +397,17 @@ final class WonderParts {
 
         /** A figure of bent wire, read from behind the gun. */
         private static void digit(PoseStack pose, MultiBufferSource buf, int d, float x, float y, float z, int color, float strength) {
-            float red = (color >> 16 & 255) / 255F * strength, green = (color >> 8 & 255) / 255F * strength, blue = (color & 255) / 255F * strength;
-            VertexConsumer v = buf.getBuffer(LIT);
+            boolean soft = held;
+            float dim = soft ? 1 : strength, alpha = soft ? Math.min(1, strength) : 1;
+            float red = (color >> 16 & 255) / 255F * dim, green = (color >> 8 & 255) / 255F * dim, blue = (color & 255) / 255F * dim;
+            VertexConsumer v = buf.getBuffer(soft ? LIT_SOFT : LIT);
             Matrix4f m = pose.last().pose();
             float w = 0.56F, h = 1.75F;
             // twice, wound both ways: the parts are turned by half a turn and either side may be the front
             for (int side = 0; side < 2; side++) for (int k = 0; k < 4; k++) {
                 int c = side == 0 ? k : 3 - k;
                 boolean left = c == 0 || c == 3, low = c < 2;
-                v.vertex(m, (-x + (left ? -w : w)) / 16, (low ? y : y + h) / 16, z / 16).color(red, green, blue, 1).uv((d + (left ? 0 : 1)) / 10F, low ? 1 : 0)
+                v.vertex(m, (-x + (left ? -w : w)) / 16, (low ? y : y + h) / 16, z / 16).color(red, green, blue, alpha).uv((d + (left ? 0 : 1)) / 10F, low ? 1 : 0)
                         .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT).normal(0, 1, 0).endVertex();
             }
         }
@@ -539,7 +562,7 @@ final class WonderParts {
             }
             // you, a small warm spot in the middle
             puff(at(pose, X, Y, Z + 0.05F), pose.last().pose(), GLOW, buf, 0.2F, 0xFFC86A, 0.7F);
-            VertexConsumer v = buf.getBuffer(GLOW);
+            VertexConsumer v = buf.getBuffer(glowing());
             Matrix4f m = pose.last().pose();
             for (ShotFx.Star s : ShotFx.stars()) {
                 float[] a = at.get(s.id), b = at.get(s.before);
@@ -632,12 +655,19 @@ final class WonderParts {
                 int light = (Integer) a[3];
                 later.invoke(model, proxy(b -> {
                     MultiBufferSource.BufferSource buf = Minecraft.getInstance().renderBuffers().bufferSource();
-                    look.draw(gun == null ? ItemStack.EMPTY : gun, pose, buf, light, where);
+                    held = where.firstPerson() && Shaders.on();
+                    try {
+                        look.draw(gun == null ? ItemStack.EMPTY : gun, pose, buf, light, where);
+                    } finally {
+                        held = false;
+                    }
                     buf.endBatch(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
                     buf.endBatch(RenderType.entityTranslucentEmissive(InventoryMenu.BLOCK_ATLAS));
                     buf.endBatch(SMOKE);
                     buf.endBatch(GLOW);
                     buf.endBatch(Quartermaster.LIT);
+                    buf.endBatch(GLOW_SOFT);
+                    buf.endBatch(Quartermaster.LIT_SOFT);
                     buf.endBatch(RenderType.entityTranslucent(InventoryMenu.BLOCK_ATLAS));
                 }));
             });

@@ -2,6 +2,12 @@
 #include "/settings.glsl"
 #include "/utility.glsl"
 #include "/lib/noise/classicnoise3D.glsl"
+#include "/lib/lava.glsl"
+
+/* DRAWBUFFERS:01 */
+uniform float frameTimeCounter;
+flat in float nb_id;
+in float nb_up;
 
 //Texture atlas size.
 uniform ivec2 atlasSize;
@@ -72,6 +78,19 @@ void main()
 
     albedo.rgb -= sharpen;
 
+    //Nightblock: lava has its own look, keeps its glow and shows through the haze, and lights the bloom buffer.
+    bool lava = nb_id > 1.5 && nb_id < 2.5;
+    float heat = 0.0;
+    if (lava) {
+        albedo.rgb = nb_lava(albedo.rgb, vertex_coord0 + cameraPosition, nb_up, frameTimeCounter, heat);
+        float fogL = (isEyeInWater >= 1) ? 1.-clamp(exp(-gl_FogFragCoord * gl_Fog.density), 0., 1.) : nb_fog(gl_FogFragCoord);
+        albedo.rgb = mix(albedo.rgb, gl_Fog.color.rgb, fogL * 0.4);
+        if (dist_xz > 0.975) discard;
+        gl_FragData[0] = albedo;
+        gl_FragData[1] = vec4(albedo.rgb * heat, 1.0);
+        return;
+    }
+
     vec3 noise_coord = (vertex_coord0 + cameraPosition) * 16;
     noise_coord = round(noise_coord);
     noise_coord /= 16;
@@ -98,4 +117,5 @@ void main()
     }
 
     gl_FragData[0] = albedo;
+    gl_FragData[1] = vec4(0.0);
 }

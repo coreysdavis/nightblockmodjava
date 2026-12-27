@@ -13,6 +13,8 @@
 #define ZONE_THEMES 1 // Each Nightblock zone its own look [0 1]
 #define ZONE_STRENGTH 1.0 // How strong the zone looks are [0.5 0.75 1.0 1.25]
 #define COIL_CLEAR 1 // Nightblock's Coil is drawn without fog, as in the game without shaders [0 1]
+#define LAVA_GLOW 1.0 // How much lava's light spills into the air round it [0.0 0.5 1.0 1.5 2.0]
+#define LAVA_HEAT 1.0 // How much the air shimmers over lava [0.0 0.5 1.0 1.5 2.0]
 
 // Credits, shown on the options screen only.
 #define CREDIT_PSX 0 // [0]
