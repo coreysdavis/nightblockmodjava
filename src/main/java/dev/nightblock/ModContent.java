@@ -211,6 +211,7 @@ public final class ModContent {
         Props.register();
         Keepers.register();
         Charred.register();
+        Wares.register();
     }
 
     static void creativeTab(BuildCreativeModeTabContentsEvent e) {
@@ -220,6 +221,7 @@ public final class ModContent {
             e.accept(MOON_AMULET);
             e.accept(HALLOW_LAMP);
             e.accept(NIGHT_BONE);
+            for (RegistryObject<Item> i : Wares.ALL) e.accept(i);
             e.accept(ATTACHMENT_CASE);
             e.accept(ARSENAL_BENCH);
             e.accept(PERK_SHRINE);

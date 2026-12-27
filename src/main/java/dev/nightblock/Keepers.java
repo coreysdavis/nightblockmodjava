@@ -330,6 +330,20 @@ public final class Keepers {
                 "Don't touch. I'd know. I'd feel it in all of them.", "You're worth more than you were yesterday.", "Never enough hands."));
         LINES.put("baker_cemetery", List.of("Bone meal loaf. Ground it myself.", "Warm yourself. It's only me burning.", "I baked for their funerals. Then for them.",
                 "The dead don't mind it stale.", "Blue flame. Bakes them through and never lets go.", "They still come up for breakfast."));
+        LINES.put("gardener_cemetery", List.of("Mind where you kneel.", "They planted me. I took.", "The lilies see you. I'm told you look tired.",
+                "Dig a little. Somebody will take your hand.", "I water them from underneath.", "There's a bed made up for you."));
+        LINES.put("mason_cemetery", List.of("I'll need a name for the stone. Never mind. I have it.", "Granite lasts. You'd know, in time.", "It's cut. We're only waiting on the date.",
+                "Stand still. I'm measuring.", "I spell them all right. Nobody complains.", "Yours came out lovely."));
+        LINES.put("fletcher_cemetery", List.of("Don't mind the cage. It's the only thing holding me up.", "Come closer. My arms go through.", "They never came to cut me down.",
+                "The crows left when there was nothing in it for them.", "Stand under me a while. It's company.", "The key? One of you had it."));
+        LINES.put("painter_cemetery", List.of("Close your eyes. No? Then I'll wait.", "This isn't my face. I was only minding it.", "Hold still. The plaster has to set.",
+                "They're all watching you. Say something kind.", "I've a nail on the wall for you already.", "What was mine? I forget. I've tried them all."));
+        LINES.put("smith_cemetery", List.of("Shut the lid. You're letting the cold in.", "I drove the last nail from in here.", "They all fit. I make sure they fit.",
+                "What are you, five foot something?", "Knocking's not extra.", "It's roomier than it looks. Get in."));
+        LINES.put("brewer_cemetery", List.of("Mask? What mask?", "Lie back. You won't need any of that where you're going.", "I keep the best part in the jars.",
+                "He was a customer. He still is.", "You'd keep. You'd keep beautifully.", "Breathe out. Good. Now don't."));
+        LINES.put("collector_cemetery", List.of("Don't talk to him. He's only carrying me.", "Everything here had a finger in it.", "He dug me up. He's been so quiet since.",
+                "There's room in here for one more.", "Is that ring loose?", "I ate the last one who asked where I got it."));
         LINES.put("baker_garden", List.of("He's not in. We're minding the shop.", "We were so small when he ate us.", "Take a loaf. Take a breath.",
                 "It doesn't hurt once it opens.", "The toad found those teeth. Don't ask for them back.", "There's room in yours too."));
         LINES.put("baker_foundry", List.of("Hot buns. Hotter baker.", "Don't open the visor. There's not much holding it in.", "Stand by the fan. Go on. I'll share.",
@@ -405,6 +419,16 @@ public final class Keepers {
                     yield new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.FALLING_DUST, Blocks.BONE_BLOCK.defaultBlockState());
                 }
                 case "baker_cemetery" -> net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME;
+                case "smith_cemetery" -> {
+                    side = 0;
+                    out = 0.45;
+                    up = 1.5;
+                    yield stare > 0.6F ? net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME : null;
+                }
+                case "mason_cemetery" -> {
+                    side = -0.28;
+                    yield stare > 0.3F ? null : new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, Blocks.DEEPSLATE.defaultBlockState());
+                }
                 case "baker_garden" -> {
                     side = 0;
                     out = 0.1;

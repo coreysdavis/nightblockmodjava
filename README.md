@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.144.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.145.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.144.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.145.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.144.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.145.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.144.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.145.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -984,7 +984,7 @@ stars instead.
 | Zone | Its paths | Its islands | Its structure and the way into its vault |
 |---|---|---|---|
 | **The Old Road** (home) | mossy stone brick | the islands of `islands.json` | **The Tollkeep**: dig through the cracked brick in the tower floor |
-| **The Cemetery** | dark deepslate, headstones, blue lanterns | *Mourner's Rest* (stall: lanterns, candles, deepslate bricks, iron bars, healing, golden apples, a Totem of Undying, bookshelves), *The Ossuary* (a nest of skeletons), *Gravedigger's Yard* (clay, bone and ore) | **The Hollow Chapel**: climb the belfry and ring the bell, and a carved slab in the chapel floor slides away |
+| **The Cemetery** | dark deepslate, headstones, blue lanterns | *Mourner's Rest* (stall: lanterns, candles, deepslate bricks, iron bars, healing, golden apples, a Totem of Undying, bookshelves), *The Ossuary* (a nest of skeletons), *Gravedigger's Yard* (clay, bone and ore), and three of its eight own shops (see "The Cemetery's shops") | **The Hollow Chapel**: climb the belfry and ring the bell, and a carved slab in the chapel floor slides away |
 | **The Sunken Garden** | mossy brick, mud brick and prismarine, azaleas and flowers | *The Lily Stall* (moss blocks, scaffolding, glow berries, bone meal, saplings, a water bucket, regeneration, an enchanted golden apple), *The Mire* (a nest of drowned, with a trident in its chest), *Beekeeper's Knoll* (bees, clay, ore) | **The Overgrown Glasshouse**: the way down is an open hole under the big azalea in the back corner; cut the leaves away |
 | **The Foundry** | blackstone and copper, chains and cauldrons | *The Tinker's Stall* (blackstone bricks, iron, an iron door, a shield, a crossbow, arrows, a diamond pickaxe), *The Slag Heap* (a nest), *The Ore Tip* (deepslate ores, a little diamond) | **The Great Furnace**: throw its three levers, one in the yard, one behind the barrels in the hall, one on the roof, and an iron plate drops out of the floor |
 
@@ -1174,10 +1174,30 @@ work stops dead, and what is wrong with them shows.
 
 An island's `keeper` field picks one by name (`nightblock:smith`); left empty, the island's name decides. Shops already
 standing in a run get theirs too. `/nb debug keeper <look>` puts up a booth with one in it. The figures are described in
-`tools/make_keepers.py` (`--preview file.png` draws them without the game). The Baker also has a look for each other zone
-(`baker_cemetery`, `baker_garden`, `baker_foundry`), which no shop uses yet.
+`tools/make_keepers.py` (`--preview file.png` draws them without the game). The Baker also has a look for the Sunken
+Garden and the Foundry (`baker_garden`, `baker_foundry`), which no shop uses yet.
 
 ![The Baker at home, in the Cemetery, the Sunken Garden and the Foundry](docs/bakers.png)
+
+**The Cemetery's shops (0.145.0).** Every trade has a dead counterpart there. Each run draws three of the eight, and they
+come by turns with the Cemetery's other islands; the ones left out may still turn up as a bonus once the zone is finished.
+What the dead have no use for is cheap, what they miss is dear, and each shop has one thing that is sold nowhere else.
+
+![The Cemetery's eight keepers](docs/keepers_cemetery.png)
+
+| Shop | Cheap | Dear | Only here |
+|---|---|---|---|
+| The Wake Table | bread, cookies, cake | steak, honey, milk | **Funeral Loaf** (12): eat it and you will not be hungry again for ten minutes |
+| The Weeping Plot | bone meal, beetroot seeds, saplings | carrots, wheat seeds, water | **Corpse Meal** (2 for 12): everything planted within three blocks is ripe at once |
+| The Tombcutter's | deepslate and stone bricks, iron bars | glass, ladders, scaffolding | **Burial Wall** (2 for 12): use it on the ground and a brick wall comes up across your way, five wide and three high |
+| The Gibbet Stand | arrows, spectral arrows, a bow | a crossbow, leads, a spyglass | **Gibbet Chain** (2 for 10): hangs down up to 24 blocks from an edge, and can be climbed |
+| The Last Likeness | black and white dye, candles | red and yellow dye, paintings | **Death Mask** (10): for twenty seconds every monster within 48 blocks can be seen through walls |
+| The Coffin Forge | shovel, axe, shield, boots | helmet, chestplate | **Coffin Nails** (14): mends all the armour, shields and tools you carry; not guns |
+| The Embalmer's | healing splash, night vision, slow falling | regeneration, swiftness | **Embalming Fluid** (12): poison, wither, slowness and the like leave you and stay away for three minutes |
+| The Grave Robber's | bones, gold, a Totem of Undying | diamonds, golden apples | **Grave Robber's Spade** (25): there is always something under a grave, an urn or old bones broken with it; sixty blocks and it is done |
+
+They are ordinary islands in `zones.json` with the pool `cemetery_shop`; `islandPicks` in `settings.json` says how many come.
+Any zone's islands can have a pool now, and settings from before get these shops added.
 
 **Their voices.** Each has its own lines, shown over the hotbar, and a sound name for every one of them
 (`nightblock:keeper_smith.line_2`) as well as for a greeting, its shop opening, a sale, a refusal and its work. None has a

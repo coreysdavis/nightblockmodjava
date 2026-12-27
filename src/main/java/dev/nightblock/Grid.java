@@ -286,7 +286,7 @@ final class Grid {
         ZoneDef start = NbConfig.zone("");
         // 0.132.0: the home zone's own islands (zones.json "rooms") come too, once the run's own are all here.
         if (start != null && !came && plan.order.stream().allMatch(d -> Islands.has(gs, d.name))) {
-            IslandDef own = nextRoom(gs, start);
+            IslandDef own = nextRoom(gs, plan, start);
             if (own != null) came |= room(level, gs, "", own, -1, false);
         }
         if (start != null) came |= structureDue(level, gs, "", start, gs.round);
@@ -323,7 +323,7 @@ final class Grid {
     private static boolean homeFinished(GameState gs, IslandPlan plan, ZoneDef start) {
         for (IslandDef d : plan.order) if (!Islands.has(gs, d.name)) return false;
         for (IslandDef d : NbConfig.islands) if (d != null && d.name != null && !IslandPlan.pooled(d) && !Islands.has(gs, d.name)) return false;
-        if (start != null && nextRoom(gs, start) != null) return false;
+        if (start != null && nextRoom(gs, plan, start) != null) return false;
         if (start == null || start.structure == null || start.structure.name == null || start.structure.name.isEmpty()) return true;
         GameState.Structure st = Structures.byName(gs, start.structure.name);
         return st != null && st.state == 2;
@@ -338,13 +338,17 @@ final class Grid {
         for (IslandDef d : NbConfig.islands) {
             if (d != null && d.name != null && IslandPlan.pooled(d) && !plan.order.contains(d) && !Islands.has(gs, d.name)) spare.add(d);
         }
+        // A zone with shops of its own has those it left out before anybody else's (0.145.0).
+        List<IslandDef> own = new ArrayList<>(), come = plan.rooms(z);
+        if (z != null && z.rooms != null) for (IslandDef d : z.rooms) if (d != null && d.name != null && IslandPlan.pooled(d) && !come.contains(d) && !Islands.has(gs, d.name)) own.add(d);
+        if (!own.isEmpty()) spare = own;
         if (canSecond && (spare.isEmpty() || rng.nextBoolean()) && structure(level, gs, zone, second)) return true;
         if (spare.isEmpty()) return false;
         return room(level, gs, zone, plan.dressed(spare.get(rng.nextInt(spare.size()))), -1, false);
     }
 
-    private static IslandDef nextRoom(GameState gs, ZoneDef z) {
-        if (z.rooms != null) for (IslandDef d : z.rooms) if (d != null && d.name != null && !d.name.isEmpty() && !Islands.has(gs, d.name)) return d;
+    private static IslandDef nextRoom(GameState gs, IslandPlan plan, ZoneDef z) {
+        for (IslandDef d : plan.rooms(z)) if (!Islands.has(gs, d.name)) return plan.dressed(d);
         return null;
     }
 
@@ -356,7 +360,7 @@ final class Grid {
     private static int zoneNight(ServerLevel level, GameState gs, ZoneDef z, int nights) {
         if (structureDue(level, gs, z.name, z, nights)) return 1;
         if (destinationDue(level, gs, z.name, z, nights)) return 1;
-        IslandDef next = nextRoom(gs, z);
+        IslandDef next = nextRoom(gs, Islands.plan(level, gs), z);
         boolean has = z.structure != null && z.structure.name != null && !z.structure.name.isEmpty();
         GameState.Structure st = has ? Structures.byName(gs, z.structure.name) : null;
         if (next == null) {
@@ -536,7 +540,7 @@ final class Grid {
         for (int i = 1; i < NbConfig.zones.size(); i++) {
             ZoneDef z = NbConfig.zones.get(i);
             if (!gs.zoneOpened.containsKey(z.name)) continue;
-            IslandDef next = nextRoom(gs, z);
+            IslandDef next = nextRoom(gs, Islands.plan(level, gs), z);
             any |= next != null ? room(level, gs, z.name, next, -1, false) : road(level, gs, z.name, 1, null, true) != null;
         }
         return any;

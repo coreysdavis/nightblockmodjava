@@ -758,6 +758,7 @@ final class Defaults {
         LinkedHashMap<String, Integer> m = new LinkedHashMap<>();
         m.put("shop", 4);
         m.put("feature", 2);
+        m.put("cemetery_shop", 3);
         return m;
     }
 
@@ -1094,6 +1095,7 @@ final class Defaults {
         st.groundsLoot.add(loot("minecraft:arrow", 16, 24, 1));
         st.groundsLoot.add(loot("minecraft:iron_ingot", 4, 6, 1));
         z.second = st;
+        z.rooms.addAll(cemeteryShops());
         z.destinations.add(sextonsLodge());
         z.destinations.add(chapelOfRest());
         z.destinations.add(gravediggersCottage());
@@ -1278,6 +1280,95 @@ final class Defaults {
         st.guardianHealthPerNight = healthPerNight;
         st.guards.addAll(List.of(guards));
         return st;
+    }
+
+    /**
+     * The Cemetery's own shops (0.145.0), three to a run: each the home trade gone wrong, with its own prices (what the dead
+     * have no use for is cheap, what they miss is dear) and, last on the counter, one thing sold nowhere else (Wares).
+     */
+    static List<NbConfig.IslandDef> cemeteryShops() {
+        List<NbConfig.IslandDef> l = new ArrayList<>();
+        NbConfig.IslandDef d = grave(l, "The Wake Table", "baker", "Everything was baked for the mourners. None of them are left to eat it.", "minecraft:gray_wool", "round", "soul_lanterns", "graves", "barrels");
+        d.shop.add(sale("Stale Bread", "Twelve loaves. It keeps.", "minecraft:bread", 12, 2, 1));
+        d.shop.add(sale("Cookies", "Sixteen cookies.", "minecraft:cookie", 16, 2, 1));
+        d.shop.add(sale("Cake", "It says SORRY FOR YOUR LOSS.", "minecraft:cake", 1, 3, 1));
+        d.shop.add(sale("Steak", "Four, cooked. Better not ask.", "minecraft:cooked_beef", 4, 9, 1));
+        d.shop.add(sale("Honey Bottles", "Two. Honey cures poison. There are no bees here.", "minecraft:honey_bottle", 2, 8, 1));
+        d.shop.add(sale("Milk", "Washes off every potion effect, good and bad.", "minecraft:milk_bucket", 1, 8, 1));
+        d.shop.add(sale("Funeral Loaf", "Only here. Eat it, and you will not be hungry again for ten minutes.", "nightblock:funeral_loaf", 1, 12, 1));
+
+        d = grave(l, "The Weeping Plot", "gardener", "A flower bed the length of a person.", "minecraft:green_wool", "rugged", "graves", "flowers", "roots");
+        d.shop.add(sale("Bone Meal", "Sixteen. There is plenty.", "minecraft:bone_meal", 16, 2, 1));
+        d.shop.add(sale("Beetroot Seeds", "Eight. They come up red.", "minecraft:beetroot_seeds", 8, 1, 1));
+        d.shop.add(sale("Dark Oak Saplings", "Four. They only grow standing together.", "minecraft:dark_oak_sapling", 4, 3, 1));
+        d.shop.add(sale("Carrots", "Four carrots to plant.", "minecraft:carrot", 4, 6, 1));
+        d.shop.add(sale("Wheat Seeds", "Eight seeds.", "minecraft:wheat_seeds", 8, 5, 1));
+        d.shop.add(sale("Water Bucket", "It was hard to come by.", "minecraft:water_bucket", 1, 12, 1));
+        d.shop.add(sale("Corpse Meal", "Only here. One handful, and everything planted within three blocks is ripe at once.", "nightblock:corpse_meal", 2, 12, 1));
+
+        d = grave(l, "The Tombcutter's", "mason", "Headstones cut while you wait. The name goes on last.", "minecraft:light_gray_wool", "tiered", "graves", "ruins", "soul_lanterns");
+        d.shop.add(sale("Deepslate Bricks", "Forty-eight bricks, harder to claw through than stone.", "minecraft:deepslate_bricks", 48, 5, 1));
+        d.shop.add(sale("Stone Bricks", "Forty-eight bricks.", "minecraft:stone_bricks", 48, 4, 1));
+        d.shop.add(sale("Iron Bars", "Sixteen bars, off somebody's plot. You can shoot through them.", "minecraft:iron_bars", 16, 5, 1));
+        d.shop.add(sale("Ladders", "Sixteen. Most who come here only go down.", "minecraft:ladder", 16, 7, 1));
+        d.shop.add(sale("Glass", "Sixteen blocks.", "minecraft:glass", 16, 9, 1));
+        d.shop.add(sale("Scaffolding", "Sixteen scaffolding.", "minecraft:scaffolding", 16, 11, 1));
+        d.shop.add(sale("Burial Wall", "Only here. Use it on the ground: a wall of deepslate brick comes up across your way, five wide and three high.", "nightblock:burial_wall", 2, 12, 1));
+
+        d = grave(l, "The Gibbet Stand", "fletcher", "They hung him up beside his own stall. He still opens on time.", "minecraft:brown_wool", "crescent", "graves", "bones", "cobwebs");
+        d.shop.add(sale("Arrows", "Thirty-two, pulled out of people.", "minecraft:arrow", 32, 4, 1));
+        d.shop.add(sale("Spectral Arrows", "Eight. What they hit glows through walls.", "minecraft:spectral_arrow", 8, 4, 1));
+        d.shop.add(sale("Bow", "One owner.", "minecraft:bow", 1, 5, 1));
+        d.shop.add(sale("Crossbow", "", "minecraft:crossbow", 1, 18, 1));
+        d.shop.add(sale("Leads", "Two.", "minecraft:lead", 2, 8, 1));
+        d.shop.add(sale("Spyglass", "He watched you come all the way here.", "minecraft:spyglass", 1, 12, 1));
+        d.shop.add(sale("Gibbet Chain", "Only here. Use it at an edge: it hangs down up to 24 blocks and can be climbed.", "nightblock:gibbet_chain", 2, 10, 1));
+
+        d = grave(l, "The Last Likeness", "painter", "She takes your face while it is still warm.", "minecraft:black_wool", "twin", "graves", "soul_lanterns", "carpets");
+        d.shop.add(sale("Black Dye", "Sixteen.", "minecraft:black_dye", 16, 2, 1));
+        d.shop.add(sale("White Dye", "Sixteen.", "minecraft:white_dye", 16, 2, 1));
+        d.shop.add(sale("Candles", "Eight. For the sitting.", "minecraft:candle", 8, 2, 1));
+        d.shop.add(sale("Red Dye", "Eight.", "minecraft:red_dye", 8, 5, 1));
+        d.shop.add(sale("Yellow Dye", "Eight.", "minecraft:yellow_dye", 8, 5, 1));
+        d.shop.add(sale("Paintings", "Four. They were all somebody.", "minecraft:painting", 4, 7, 1));
+        d.shop.add(sale("Death Mask", "Only here. Look through it once: for twenty seconds every monster within 48 blocks can be seen through walls.", "nightblock:death_mask", 1, 10, 1));
+
+        d = grave(l, "The Coffin Forge", "smith", "Nails, hinges, handles. The hammering comes from inside.", "minecraft:blue_wool", "rugged", "graves", "soul_lanterns", "barrels");
+        d.shop.add(sale("Iron Shovel", "The one thing everybody here needed.", "minecraft:iron_shovel", 1, 3, 1));
+        d.shop.add(sale("Iron Axe", "", "minecraft:iron_axe", 1, 5, 1));
+        d.shop.add(sale("Shield", "It was a lid. Hold right-click to block.", "minecraft:shield", 1, 5, 1));
+        d.shop.add(sale("Iron Boots", "Nobody is buried in their good boots.", "minecraft:iron_boots", 1, 7, 1));
+        d.shop.add(sale("Iron Helmet", "", "minecraft:iron_helmet", 1, 18, 1));
+        d.shop.add(sale("Iron Chestplate", "", "minecraft:iron_chestplate", 1, 30, 1));
+        d.shop.add(sale("Coffin Nails", "Only here. Mends all the armour, shields and tools you carry, as good as new. Not guns.", "nightblock:coffin_nails", 1, 14, 1));
+
+        d = grave(l, "The Embalmer's", "brewer", "Come in and lie down.", "minecraft:purple_wool", "round", "graves", "bones", "soul_lanterns");
+        d.shop.add(potion("Healing Splash", "Throw it at your feet, or at a friend.", "minecraft:splash_potion", "minecraft:strong_healing", 7));
+        d.shop.add(potion("Night Vision", "For 8 minutes. You will see them all.", "minecraft:potion", "minecraft:long_night_vision", 5));
+        d.shop.add(potion("Slow Falling", "For 4 minutes. It is a long way down.", "minecraft:potion", "minecraft:long_slow_falling", 6));
+        d.shop.add(potion("Regeneration", "", "minecraft:potion", "minecraft:long_regeneration", 18));
+        d.shop.add(potion("Swiftness", "", "minecraft:potion", "minecraft:long_swiftness", 14));
+        d.shop.add(sale("Embalming Fluid", "Only here. Drink it: poison, wither, slowness and the like leave you, and stay away for three minutes.", "nightblock:embalming_fluid", 1, 12, 1));
+
+        d = grave(l, "The Grave Robber's", "collector", "All of it was somebody's. All of it is for sale.", "minecraft:yellow_wool", "long", "graves", "bones", "barrels");
+        d.shop.add(sale("Bones", "Sixteen.", "minecraft:bone", 16, 1, 1));
+        d.shop.add(sale("Gold Ingots", "Eight. They were teeth.", "minecraft:gold_ingot", 8, 6, 1));
+        d.shop.add(sale("Bottles o' Enchanting", "Sixteen.", "minecraft:experience_bottle", 16, 12, 1));
+        d.shop.add(sale("Diamonds", "Three, still in their rings.", "minecraft:diamond", 3, 38, 1));
+        d.shop.add(sale("Golden Apples", "Two.", "minecraft:golden_apple", 2, 26, 1));
+        d.shop.add(sale("Totem of Undying", "Saves you once. It did not save the last one.", "minecraft:totem_of_undying", 1, 50, 1));
+        d.shop.add(sale("Grave Robber's Spade", "Only here. Break graves, urns and old bones with it: there is always something under them. Sixty blocks and it is done.", "nightblock:robbers_spade", 1, 25, 1));
+        return l;
+    }
+
+    private static NbConfig.IslandDef grave(List<NbConfig.IslandDef> l, String name, String trade, String desc, String awning, String shape, String... decor) {
+        NbConfig.IslandDef d = look(island(name, desc, 1, 22, 1, 4, "minecraft:podzol", "minecraft:coarse_dirt", awning, ""), "cemetery_shop", shape, decor);
+        d.coreBlock = "minecraft:deepslate";
+        d.keeper = "nightblock:" + trade + "_cemetery";
+        d.chestLoot.add(loot("minecraft:emerald", 10, 16, 1));
+        d.chestLoot.add(loot("minecraft:candle", 2, 4, 1));
+        l.add(d);
+        return d;
     }
 
     private static NbConfig.IslandDef look(NbConfig.IslandDef d, String pool, String shape, String... decor) {
@@ -1824,7 +1915,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 45;
+    static final int CONFIG_VERSION = 46;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

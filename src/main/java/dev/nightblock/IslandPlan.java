@@ -151,6 +151,32 @@ final class IslandPlan {
         }
     }
 
+    /**
+     * A zone's islands in the order they come (0.145.0): those without a pool all come; of each pool so many are drawn
+     * ("islandPicks", all when it says nothing), and take turns with them so that no zone is one long market.
+     */
+    List<IslandDef> rooms(NbConfig.ZoneDef z) {
+        List<IslandDef> always = new ArrayList<>(), drawn = new ArrayList<>(), out = new ArrayList<>();
+        if (z == null || z.rooms == null) return out;
+        LinkedHashMap<String, List<IslandDef>> pools = new LinkedHashMap<>();
+        for (IslandDef d : z.rooms) {
+            if (d == null || d.name == null || d.name.isEmpty()) continue;
+            if (pooled(d)) pools.computeIfAbsent(d.pool, k -> new ArrayList<>()).add(d);
+            else always.add(d);
+        }
+        Random rng = new Random(seed ^ z.name.hashCode() * 0x5DEECE66DL);
+        for (Map.Entry<String, List<IslandDef>> e : pools.entrySet()) {
+            Collections.shuffle(e.getValue(), rng);
+            Integer n = NbConfig.settings.islandPicks == null ? null : NbConfig.settings.islandPicks.get(e.getKey());
+            drawn.addAll(n == null ? e.getValue() : e.getValue().subList(0, Math.max(0, Math.min(e.getValue().size(), n))));
+        }
+        for (int i = 0; i < Math.max(always.size(), drawn.size()); i++) {
+            if (i < always.size()) out.add(always.get(i));
+            if (i < drawn.size()) out.add(drawn.get(i));
+        }
+        return out;
+    }
+
     private static int late(String machine) {
         if (machine.contains("upgrade_tempest") || machine.contains("wonder_engine")) return 3;
         if (machine.contains("upgrade_ember")) return 2;

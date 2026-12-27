@@ -747,7 +747,7 @@ final class Props {
             level.getServer().execute(() -> monster(level, pos, p));
             return;
         }
-        if (roll >= s.propMonsterChance + s.propLootChance || s.propLoot == null || s.propLoot.isEmpty()) return;
+        if (roll >= s.propMonsterChance + s.propLootChance && !Wares.spade(p) || s.propLoot == null || s.propLoot.isEmpty()) return;
         int total = 0;
         for (Loot l : s.propLoot) total += Math.max(0, l.weight);
         if (total <= 0) return;

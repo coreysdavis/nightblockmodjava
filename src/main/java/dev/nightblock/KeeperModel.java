@@ -32,7 +32,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
 
     KeeperModel(ModelPart root, String look) {
         this.root = root;
-        trade = look.contains("_") ? look.substring(0, look.indexOf('_')) : look;
+        trade = look.startsWith("baker") ? "baker" : look;             // the four bakers move alike; the others have each their own way
         Map<String, ModelPart> byWay = new HashMap<>();
         for (String way : KeeperMeshes.parts(look)) {
             int cut = way.lastIndexOf('/');
@@ -160,6 +160,105 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 p("left_arm").xRot -= stare * 0.35F;
                 p("right_fore").xRot += stare * 0.40F;
                 p("left_fore").xRot += stare * 0.40F;
+            }
+            // ---- the Cemetery's
+            case "gardener_cemetery" -> {
+                head.yRot += yaw;
+                head.xRot += 0.34F * work + pitch;
+                hands(t, work, 0.10F, 0.14F);
+                boolean open = stare > 0.45F;
+                for (String s : new String[]{"r", "l"}) {
+                    float out = s.equals("r") ? 1 : -1;
+                    p("bud_" + s).visible = !open;
+                    p("bloom_" + s).visible = open;
+                    p("bloom_" + s).yRot = -0.55F * out;                  // the stalks grow apart, the flowers both face you
+                    p("bloom_" + s).zRot = Mth.sin(t * 0.04F) * 0.3F * out;
+                    float grown = Mth.clamp((stare - 0.45F) * 2, 0.15F, 1);
+                    p("bloom_" + s).xScale = grown;
+                    p("bloom_" + s).yScale = grown;
+                    p("stalk_" + s).xRot += 0.5F * work + Mth.sin(t * 0.07F + out) * 0.06F;
+                }
+            }
+            case "mason_cemetery" -> {
+                float up = blow(t, 30) * work;                            // he does it himself, chisel to the face
+                p("left_arm").xRot -= 0.75F * work;
+                p("left_fore").xRot -= 0.35F * work;
+                p("left_arm").yRot += -0.35F * work;
+                p("right_arm").xRot -= (0.70F + up * 0.25F) * work;
+                p("right_fore").xRot -= (0.10F + up * 0.55F) * work;
+                p("blank").visible = stare < 0.6F;
+                p("named").visible = stare >= 0.6F;
+                head.yRot += yaw * 0.7F;
+                head.xRot += 0.12F * work + 0.10F * stare;
+                head.z += Math.max(0, 1 - Math.abs(t % 30 / 30 - 0.80F) * 18) * 0.5F * work;
+            }
+            case "fletcher_cemetery" -> {
+                ModelPart cage = p("cage");
+                cage.zRot = Mth.sin(t * 0.045F) * 0.05F;
+                cage.yRot = Mth.sin(t * 0.021F) * 0.25F * work;
+                cage.xRot = 0.16F * stare + Mth.cos(t * 0.045F) * 0.02F;      // swings in to look at you
+                head.yRot += yaw - cage.yRot;
+                head.xRot += 0.35F * work + pitch;
+                head.z -= 2.6F * stare;
+                p("jaw").xRot += 0.45F * stare;
+                hands(t, work, 0.08F, 0.12F);
+                p("right_arm").xRot -= 0.55F * stare;
+                p("left_arm").xRot -= 0.55F * stare;
+                p("right_fore").xRot += 0.55F * stare;
+                p("left_fore").xRot += 0.55F * stare;
+            }
+            case "painter_cemetery" -> {
+                head.yRot += yaw + Mth.sin(t * 0.035F) * 0.15F * work;
+                head.xRot += 0.16F * work + pitch;
+                float off = stare * stare * (3 - 2 * stare);
+                ModelPart mask = p("mask");
+                mask.y += 9.5F * off;
+                mask.x += 4.5F * side * off;
+                mask.z -= 2.0F * off;
+                mask.zRot = 0.45F * side * off;
+                p("eyes").visible = stare > 0.25F && Mth.sin(t * 0.13F) > -0.97F;
+                p("right_fore").xRot += Mth.sin(t * 0.21F) * 0.16F * work;
+                p("right_arm").yRot += Mth.sin(t * 0.09F) * 0.16F * work;
+            }
+            case "smith_cemetery" -> {
+                float up = blow(t, 28) * work;
+                p("right_arm").xRot -= up * 0.45F;
+                p("right_fore").xRot -= up * 0.75F;
+                float open = stare * stare * (3 - 2 * stare);
+                p("lid").yRot = 1.95F * open + (stare < 0.05F ? Math.max(0, Mth.sin(t * 0.23F)) * 0.04F : 0);
+                p("inside").z -= 2.2F * open;
+                p("inside").visible = stare > 0.02F;
+                head.yRot += yaw;
+                head.xRot += pitch;
+                p("jaw").xRot += 0.40F * open;
+            }
+            case "brewer_cemetery" -> {
+                head.yRot += yaw + Mth.sin(t * 0.04F) * 0.12F * work;
+                head.xRot += 0.22F * work + pitch;
+                head.zRot += side * 0.16F * stare;
+                p("beak").xRot -= 0.42F * stare;
+                p("jaw").xRot += 0.50F * stare;
+                p("tongue").xRot = -0.22F * stare + Mth.sin(t * 0.25F) * 0.10F * stare;
+                p("tongue").yRot = Mth.sin(t * 0.17F) * 0.14F * stare;
+                p("tongue").visible = stare > 0.1F;
+                p("awake").visible = stare > 0.5F;
+                p("jarred").y += Mth.sin(t * 0.05F) * 0.5F;
+                p("jarred").yRot = yaw * 0.6F;
+                hands(t, work, 0.05F, 0.10F);
+            }
+            case "collector_cemetery" -> {
+                head.zRot += Mth.sin(t * 0.05F) * 0.05F;                   // he does not look up; it does
+                hands(t, work, 0.06F, 0.10F);
+                boolean awake = stare > 0.4F;
+                p("shut").visible = !awake;
+                p("agape").visible = awake;
+                ModelPart sack = p("sack");
+                float breath = Mth.sin(t * 0.07F) * 0.015F;
+                sack.xScale = 1 + breath;
+                sack.yScale = 1 - breath;
+                sack.xRot += 0.18F * stare;
+                sack.yRot += yaw * 0.35F;
+                sack.y -= 4.0F * stare;                                    // it rears up over him
             }
             default -> head.yRot += yaw;
         }

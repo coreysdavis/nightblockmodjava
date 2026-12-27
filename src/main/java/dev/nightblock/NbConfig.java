@@ -132,8 +132,8 @@ public final class NbConfig {
         /** Its colour, "#rrggbb"; empty: a pale shade of the zone's haze. */
         public String groundColor = "";
         /**
-         * Its islands, same fields as islands.json (pool is ignored: they all come, in this order, one every other
-         * night once the zone is open). The zone around the home block uses islands.json instead.
+         * Its islands, same fields as islands.json: one every other night once the zone is open. Those without a pool all
+         * come, in this order; of those with one, so many a run as settings "islandPicks" says for it (0.145.0). The zone around the home block uses islands.json instead.
          */
         public List<IslandDef> rooms = new ArrayList<>();
         /** Its structure, or null for none. */
@@ -2070,6 +2070,20 @@ public final class NbConfig {
                 if (settings.healthPerRound == 0.10) settings.healthPerRound = 0.22;
                 if (settings.damagePerRound == 0.03) settings.damagePerRound = 0.05;
                 if (settings.mobsPerRound == 2.5) settings.mobsPerRound = 3.0;
+            }
+            if (settings.configVersion < 46) {                                                                   // 0.145.0: the Cemetery's own shops
+                if (settings.islandPicks != null) settings.islandPicks.putIfAbsent("cemetery_shop", 3);
+                boolean changed = false;
+                for (ZoneDef u : zonesInFile) {
+                    if (u == null || !"the Cemetery".equalsIgnoreCase(u.name)) continue;
+                    if (u.rooms == null) u.rooms = new ArrayList<>();
+                    for (IslandDef d : Defaults.cemeteryShops()) {
+                        if (u.rooms.stream().anyMatch(x -> x != null && d.name.equalsIgnoreCase(x.name))) continue;
+                        u.rooms.add(d);
+                        changed = true;
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
