@@ -200,6 +200,9 @@ public class GameState extends SavedData {
         public transient long wokeAt, hintAt;
         /** The foundry's levers: how many were down at the last look. */
         public transient int progress;
+        /** 0.140.0: the guardian's arena under it ("toll_bridge"; "" for the old vault fight), and the arena's floor height. */
+        public String arena = "";
+        public int deck, arenaSide;
     }
 
     public final java.util.List<Structure> structures = new java.util.ArrayList<>();
@@ -334,6 +337,9 @@ public class GameState extends SavedData {
             x.center = BlockPos.of(it.getLong("center"));
             x.side = it.getInt("side");
             x.state = it.getInt("state");
+            x.arena = it.getString("arena");
+            x.deck = it.getInt("deck");
+            x.arenaSide = it.getInt("arenaSide") & 3;
             g.structures.add(x);
         }
         for (long src : t.getLongArray("sources")) g.sources.add(src);
@@ -490,6 +496,11 @@ public class GameState extends SavedData {
             it.putLong("center", x.center.asLong());
             it.putInt("side", x.side);
             it.putInt("state", x.state);
+            if (!x.arena.isEmpty()) {
+                it.putString("arena", x.arena);
+                it.putInt("deck", x.deck);
+                it.putInt("arenaSide", x.arenaSide);
+            }
             sl.add(it);
         }
         t.put("structures", sl);

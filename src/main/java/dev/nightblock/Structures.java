@@ -69,7 +69,7 @@ final class Structures {
     private Structures() {}
 
     static final String TAG = "nightblock_structure";
-    private static final String OF = "nightblock_structure_of";
+    static final String OF = "nightblock_structure_of";
     static final String LABEL_TAG = "nightblock_structure_label";
     /** Half the width of the foundation. */
     static final int HALF = 8;
@@ -138,6 +138,9 @@ final class Structures {
         Block[] rock = blocks(z == null ? null : z.rock, new Block[]{Blocks.STONE});
         WALL = blocks(z == null ? null : z.paving, STONE);
         String kind = kind(sd);
+        // 0.140.0: the guardian's arena under it, if it has one and there is room (Arena).
+        int[] place = Arena.wants(sd) && gs == GameState.get(level.getServer()) ? Arena.place(level, gs, c, side) : null;
+        int deck = place == null ? Integer.MIN_VALUE : place[0];
         switch (kind) {
             case "chapel" -> {
                 foundation(level, c, side, paving, verge, rock, 2, 3, Blocks.POLISHED_ANDESITE, rng);
@@ -163,7 +166,7 @@ final class Structures {
         weeds(level, c, side, rng);
 
         chest(level, at(c, side, -1, -2, 1), sd.chestLoot);
-        chest(level, at(c, side, -6, 0, -3), sd.vaultLoot);
+        if (deck == Integer.MIN_VALUE) chest(level, at(c, side, -6, 0, -3), sd.vaultLoot);   // with an arena, the prize is won there
         // 0.40.0: an Eclipse Nexus beside the vault chest, facing the room.
         if (NbConfig.settings.wonderEngineInVaults) Machines.put(level, at(c, side, -6, 2, -3), ModContent.WONDER_ENGINE.get(), DIR[side]);
 
@@ -172,7 +175,13 @@ final class Structures {
         s.zone = zone;
         s.center = c;
         s.side = side;
+        if (deck != Integer.MIN_VALUE) {
+            s.arena = sd.arena;
+            s.deck = deck;
+            s.arenaSide = place[1];
+        }
         gs.structures.add(s);
+        if (deck != Integer.MIN_VALUE) Arena.build(level, s);
         if (sd.sourceBlock && NbConfig.settings.sourceBlocks) source(level, gs, at(c, side, 4, -5, 1));
         label(level, at(c, side, -3, 0, kind.equals("keep") ? 14 : 11), sd.name, ChatFormatting.GOLD, true, LABEL_TAG);
         gs.setDirty();
@@ -626,7 +635,13 @@ final class Structures {
                         inside = true;
                     }
                 }
-                if (inside) wake(level, gs, s);
+                if (inside && s.arena.isEmpty()) wake(level, gs, s);
+                else if (inside && gt >= s.hintAt) {
+                    for (ServerPlayer p : level.players()) if (vault.contains(p.position())) {
+                        p.displayClientMessage(Component.literal(Arena.vaultHint()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
+                    }
+                    s.hintAt = gt + 160;
+                }
             } else if (s.state == 1) {
                 if (gt < s.wokeAt + 40) continue;
                 List<? extends Mob> left = level.getEntities(EntityTypeTest.forClass(Mob.class),
@@ -718,7 +733,7 @@ final class Structures {
         level.playSound(null, at(s, 0, 0, -3), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.5F, 1.4F);
     }
 
-    private static void cleared(ServerLevel level, GameState gs, Structure s) {
+    static void cleared(ServerLevel level, GameState gs, Structure s) {
         StructureDef sd = def(s.name);
         s.state = 2;
         gs.setDirty();

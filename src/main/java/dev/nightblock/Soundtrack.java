@@ -70,6 +70,14 @@ final class Soundtrack {
     /** /nbsong auto: say each new piece in the chat as it starts (for testing the music). */
     private static boolean announce;
     private static String pieceKey = "";
+    /** 0.140.0: the guardian's fight the player is in, if any: its pool, and how fast and high it plays (phase two is quicker). */
+    private static String guardian = "";
+    private static float guardianPitch = 1.0F;
+
+    static void guardian(String pool, float pitch) {
+        guardian = pool == null ? "" : pool;
+        guardianPitch = Mth.clamp(pitch, 0.5F, 2.0F);
+    }
 
     static void init() {
         try (InputStream in = Soundtrack.class.getResourceAsStream("/assets/nightblock/music_cast.json")) {
@@ -115,6 +123,7 @@ final class Soundtrack {
         @Override
         public void tick() {
             age++;
+            if (goal > 0 && playing != null && playing.startsWith("guardian_")) pitch += (guardianPitch - pitch) * 0.05F;
             float to = henTicks > 0 ? 0 : goal;
             volume = to > volume ? Math.min(to, volume + step) : Math.max(to, volume - 0.012F);
             if (goal <= 0 && volume <= 0.001F) stop();
@@ -148,6 +157,7 @@ final class Soundtrack {
         track = null;
         playing = null;
         zone = zoneSeen = "";
+        guardian = "";
     }
 
     /** True when settings.json "sounds" points this name somewhere else, or the player has their own files for it. */
@@ -159,6 +169,7 @@ final class Soundtrack {
     /** What should be playing now. phase and night are what the server last said (Gloom). */
     private static String want(Minecraft mc, int phase, int night) {
         if (mc.level == null) return mc.getOverlay() != null || OwnAudio.hasMenu() ? null : "menu";
+        if (!guardian.isEmpty() && CAST.containsKey(guardian)) return guardian;
         if (phase < 0) return null;
         if (phase == 0) return own("music_day") ? "own music_day" : zone.isEmpty() ? "day" : zone;
         if (phase >= 2 && own("music_boss")) return "own music_boss";
@@ -207,7 +218,7 @@ final class Soundtrack {
             gapNext = false;
         }
         if (want == null) return;
-        boolean own = want.startsWith("own "), byDay = !own && phase == 0 && !want.equals("menu");
+        boolean own = want.startsWith("own "), byDay = !own && phase == 0 && !want.equals("menu") && !want.startsWith("guardian_");
         boolean over = false;
         if (track != null) {
             track.aim(vol);

@@ -178,6 +178,15 @@ public final class NbConfig {
         /** The chest on the tower's ground floor, and the chest in the vault. */
         public List<Loot> chestLoot = new ArrayList<>();
         public List<Loot> vaultLoot = new ArrayList<>();
+        /**
+         * 0.140.0: where its guardian is fought. "" is the old way: the vault under the building. "toll_bridge" is the
+         * Toll Bridge (Arena): a stair winds down from the vault to a great bridge hanging below the islands, where the
+         * Tollkeeper waits; it is built under a "keep". When there is no room for it, the vault is used after all.
+         * arenaHealth (plus so much for every night survived) is the guardian's health there, for one player.
+         */
+        public String arena = "";
+        public double arenaHealth = 400;
+        public double arenaHealthPerNight = 25;
         /** Clearing it gives the team a key - while a locked zone is left for it; after that, settings "keyStars" stars each instead. */
         public boolean key = true;
         /** Stars for every player when it is cleared. */
@@ -1137,6 +1146,39 @@ public final class NbConfig {
         public double lobberBlockRadius = 1.6;
         /** 0.140.0: wood a Lobber shell lands on (logs, planks, wooden stairs, slabs, fences) is burnt to charred wood. */
         public boolean lobberCharsWood = true;
+
+        /*
+         * 0.140.0: guardian arenas (Arena; a structure's "arena" says which). The fight starts when someone walks through
+         * the mist at the arena's mouth, by day only (not within arenaNightMargin seconds of nightfall, and the night waits
+         * while a fight is on). Anyone may walk in to help; the mist only keeps people from leaving. If everyone inside
+         * is down, the team falls back: all wake at the mist with arenaRetreatHealth, and the guardian is whole again.
+         * Its health grows by arenaHealthPerPlayer for each player at the start beyond the first.
+         */
+        public boolean arenas = true;
+        public double arenaHealthPerPlayer = 0.6;
+        public int arenaNightMargin = 60;
+        public float arenaRetreatHealth = 6;
+        /** The guardian picks someone else to go after this often, so everyone gets a turn. */
+        public int arenaRetargetSeconds = 12;
+        /** A toll bell turns the Tollkeeper towards it; while he goes, hits on him count this much more. Each bell rings once in so long. */
+        public double arenaLuredDamageMult = 1.5;
+        public int arenaBellSeconds = 20;
+        /** His helpers: one or two now and then (more often after half health), never more than so many at once, and what each pays. */
+        public int arenaHelperSeconds = 14;
+        public int arenaHelperSecondsPhaseTwo = 9;
+        public int arenaHelperMax = 3;
+        public int arenaHelperEmeralds = 2;
+        /** After half health the bridge's edges crumble away, a stretch at a time, with cracks a couple of seconds before. */
+        public boolean arenaCrumble = true;
+        /** After half health the guardian's music plays this much faster and higher. */
+        public float arenaPhaseTwoPitch = 1.12F;
+        /** The Tollkeeper's moves: the chain sweep, the pole slam (and how wide its ring is), and the charge (how far, how fast). */
+        public double tollSweepDamage = 6;
+        public double tollSlamDamage = 9;
+        public double tollSlamRadius = 3.5;
+        public double tollChargeDamage = 8;
+        public double tollChargeLength = 14;
+        public double tollChargeSpeed = 0.8;
         /**
          * The blocks a Lobber shell blows up (0.140.0): soil only, by block id or "#" and a block tag. By default dirt
          * and everything like it (grass, podzol, mycelium, moss, mud, rooted dirt), sand, gravel, paths, farmland, clay
@@ -2055,6 +2097,20 @@ public final class NbConfig {
                 if (settings.sentryDamagePerNight == 0.5) settings.sentryDamagePerNight = 0.0;
                 if (settings.trapDamagePerNight == 0.5) settings.trapDamagePerNight = 0.0;
                 if (settings.fragDamagePerNight == 1.5) settings.fragDamagePerNight = 0.0;
+            }
+            if (settings.configVersion < 50) {
+                // 0.140.0: the Tollkeeper is fought on the Toll Bridge under his keep (Arena), not in its vault.
+                boolean changed = false;
+                for (ZoneDef u : zones) {
+                    if (u == null) continue;
+                    for (StructureDef sd : new StructureDef[]{u.structure, u.second}) {
+                        if (sd != null && "The Tollkeep".equals(sd.name) && (sd.arena == null || sd.arena.isEmpty())) {
+                            sd.arena = "toll_bridge";
+                            changed = true;
+                        }
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
             }
             if (settings.configVersion < 49) {
                 // 0.140.0: the impaled props: a corpse on a stake and a head on a pike by the Old Road (and a row of pikes now

@@ -4,11 +4,14 @@ Nothing is recorded, sampled or borrowed.
 
   music_day    "Lantern Waltz"   a slow music-box waltz in A minor for building by day     (3/4, 84 bpm, 32 bars)
   music_night  "They Are Coming" a driving piece in D minor for the fight at night        (4/4, 132 bpm, 32 bars)
+  music_guardian_tollkeeper  "The Toll"  the Tollkeeper's fight on the Toll Bridge     (4/4, 100 bpm, 24 bars)
+  guardian_stinger           the hit when the mist is crossed: one great bell and a low blow (3.5 s, not a loop)
 
 Both loop without a seam: every note that rings past the end comes back in at the start.
 Writes  src/main/resources/assets/nightblock/sounds/music_*.ogg ; run tools/make_sounds.py afterwards for sounds.json.
 
-    python tools/make_music.py
+    python tools/make_music.py              all of them
+    python tools/make_music.py guardians    only the guardian pieces (0.140.0)
 """
 import os
 
@@ -297,6 +300,101 @@ def night():
     return s.render(room=1.1, peak=0.7)
 
 
+# ---------------------------------------------------------------- the guardians (0.140.0)
+
+TC = {"Cm": (36, (60, 63, 67)), "Ab": (32, (60, 63, 68)), "Fm": (29, (60, 65, 68)), "G": (31, (59, 62, 67))}
+TOLL_CHORDS = ["Cm", "Cm", "Ab", "Ab", "Fm", "Fm", "G", "G"]
+G4, Ab4, B4, C5t, D5t, Eb5, F5t, G5t, Ab5 = 67, 68, 71, 72, 74, 75, 77, 79, 80
+# A toll in the tune: the same note struck again and again, as if counting coins.
+TOLL_TUNE = [
+    [(0, G4, 1), (1, C5t, 1), (2, Eb5, 1.5), (3.5, D5t, 0.5)], [(0, C5t, 1), (1, C5t, 0.5), (1.5, C5t, 0.5), (2, C5t, 2)],
+    [(0, Eb5, 1), (1, C5t, 1), (2, Ab4, 1.5), (3.5, C5t, 0.5)], [(0, Eb5, 1), (1, Eb5, 0.5), (1.5, Eb5, 0.5), (2, F5t, 2)],
+    [(0, F5t, 1), (1, Ab5, 1), (2, G5t, 1.5), (3.5, F5t, 0.5)], [(0, C5t, 1), (1, C5t, 0.5), (1.5, C5t, 0.5), (2, F5t, 2)],
+    [(0, G5t, 1), (1, F5t, 1), (2, D5t, 1), (3, B4, 1)], [(0, D5t, 1), (1, D5t, 0.5), (1.5, D5t, 0.5), (2, B4, 1), (3, G4, 1)],
+]
+
+
+def chain_rattle(length=0.35):
+    """A shake of a heavy chain: clinks of metal in a burst of noise."""
+    x = tt(length)
+    y = spectrum_filter(rng.uniform(-1, 1, len(x)), lambda f: ((f > 1800) & (f < 9000)) * 1.0) * half(x, 0.06) * 0.5
+    for _ in range(6):
+        at = int(rng.uniform(0, length * 0.7) * SR)
+        f = rng.uniform(2400, 4200)
+        k = tt(0.08)
+        y[at:at + len(k)] += (np.sin(2 * np.pi * f * k) + 0.5 * np.sin(2 * np.pi * f * 2.76 * k))[:len(y) - at] * half(k, 0.015)[:len(y) - at]
+    return y
+
+
+def tollkeeper():
+    """Heavy and slow, a bell counting through it: C minor, half-time drums, the chain shaken on the off-beats."""
+    s = Song(100, 24 * 4)
+    k, sn = kick(), snare()
+    for bar in range(24):
+        b = bar * 4
+        sec = bar // 8           # 0 the bell and the bass, 1 the drums and the tune, 2 everything, higher
+        root, chord = TC[TOLL_CHORDS[bar % 8]]
+        last = bar % 8 == 7
+        for i, step in enumerate((0, 0, 0, 12, 0, 0, 7, 0)):
+            s.add(b + i * 0.5, drive_bass(root + step, 0.32), 0.55 if i % 2 == 0 else 0.42, 0.0, 0.05)
+        # Half-time: the kick on one and the and of two, the snare on three. It sounds like walking in armour.
+        for beat in ((0, 1.5) if sec == 0 else (0, 1.5, 2.75)):
+            s.add(b + beat, k, 0.85, 0.0, 0.03)
+        if sec >= 1:
+            s.add(b + 2, sn, 0.5, 0.1, 0.35)
+            for i in range(8):
+                s.add(b + i * 0.5, hat(), 0.08 if i % 2 else 0.05, 0.35, 0.1)
+        for beat in (1, 3):
+            s.add(b + beat, chain_rattle(), 0.16 if sec else 0.1, -0.45 if beat == 1 else 0.45, 0.3)
+        if last:
+            for i, n in enumerate((48, 48, 46, 46, 43, 43, 41, 41)):
+                s.add(b + 2 + i * 0.25, tom(n), 0.55, -0.5 + i * 0.14, 0.2)
+        if sec >= 1:
+            for beat in ((0, 2.5) if sec == 1 else (0, 1.5, 2.5, 3.5)):
+                s.add(b + beat, stab(chord), 0.28, -0.25, 0.3)
+        if bar % 2 == 0:
+            s.add(b, pad(chord, 8 * s.beat, 4, 0.003), 0.32, 0.15, 0.6)
+        # The choir: two low voices a fifth apart over the start of each phrase.
+        if bar % 8 in (0, 4):
+            for j, n in enumerate((root + 24, root + 31)):
+                s.add(b, voice(n, 4 * 4 * s.beat, 4.6, 0.004), 0.09, -0.4 + 0.8 * j, 0.8)
+        if sec >= 1:
+            up = 12 if sec == 2 else 0
+            for beat, n, ln in TOLL_TUNE[bar % 8]:
+                s.add(b + beat, lead(n + up - 12 if sec == 1 else n, ln * s.beat * 0.9), 0.2, 0.2, 0.35)
+                if sec == 2:
+                    s.add(b + beat, lead(n - 12, ln * s.beat * 0.9), 0.1, -0.3, 0.4)
+    # The toll itself: once every two bars at first, then every bar.
+    for bar in range(24):
+        if bar < 8 and bar % 2:
+            continue
+        s.add(bar * 4, toll(36, 4.5), 0.34 if bar % 8 == 0 else 0.22, -0.3, 0.85)
+    return s.render(room=2.0, peak=0.7)
+
+
+def guardian_stinger():
+    """One great bell over a low blow and a rising rush of noise, for the moment the mist closes."""
+    n = int(3.5 * SR)
+    y = np.zeros(n)
+    def put(at, snd, gain):
+        i = int(at * SR)
+        m = min(len(snd), n - i)
+        y[i:i + m] += snd[:m] * gain
+    x = tt(0.6)
+    swell = spectrum_filter(rng.uniform(-1, 1, len(x)), lambda f: (f > 300) * 1.0 / (1 + (f / 3000.0) ** 2)) * (x / x[-1]) ** 2
+    put(0.0, swell, 0.35)
+    put(0.6, toll(36, 2.9), 0.9)
+    put(0.6, toll(48, 2.9), 0.35)
+    put(0.6, kick(), 1.0)
+    put(0.6, stab((36, 43, 48, 51), 1.6) * np.clip(1 - tt(1.6) / 1.6, 0, 1), 0.5)
+    put(0.62, chain_rattle(0.6), 0.3)
+    y = np.tanh(y / np.max(np.abs(y)) * 1.3)
+    fade = int(0.4 * SR)
+    y[-fade:] *= np.linspace(1, 0, fade)
+    y = y / np.max(np.abs(y)) * 0.8
+    return np.stack([y, y], axis=1)
+
+
 def write(name, y):
     path = os.path.join(OUT, name + ".ogg")
     # In pieces: writing a long Vorbis file in one call can crash the encoder.
@@ -308,6 +406,10 @@ def write(name, y):
 
 
 if __name__ == "__main__":
+    import sys
     os.makedirs(OUT, exist_ok=True)
-    write("music_day", day())
-    write("music_night", night())
+    if sys.argv[1:] != ["guardians"]:
+        write("music_day", day())
+        write("music_night", night())
+    write("music_guardian_tollkeeper", tollkeeper())
+    write("guardian_stinger", guardian_stinger())

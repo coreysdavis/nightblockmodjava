@@ -517,6 +517,20 @@ final class Commands {
                     if (!gs.grid) return say(c, "This run's islands are not on the grid.");
                     return say(c, Grid.forceStructure(level, gs) ? "A structure drifts in." : "No structure left to bring in (or nowhere to put it).");
                 }))
+                .then(literal("revives").then(argument("n", IntegerArgumentType.integer(0, 999)).executes(c -> {
+                    // Dev: how many times you get yourself back up (the bench leaves a pile of them).
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    GameState gs = GameState.get(c.getSource().getServer().overworld());
+                    gs.player(p.getUUID()).selfRevives = IntegerArgumentType.getInteger(c, "n");
+                    gs.setDirty();
+                    return say(c, "Self-revives: " + gs.player(p.getUUID()).selfRevives);
+                })))
+                .then(literal("arena").executes(c -> {
+                    // Dev: the Toll Bridge under the nearest structure that has none, for testing.
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    return say(c, Arena.debugBuild(level, gs, net.minecraft.core.BlockPos.containing(c.getSource().getPosition())));
+                }))
                 .then(literal("destination").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);

@@ -80,6 +80,8 @@ public final class Net {
     public record Recall(int owner, boolean home) {}
     public record Star(int id, int owner, org.joml.Vector3f at, int before, int ticks) {}
     public record Powerups(int doubleLeft, int instaLeft) {}
+    /** Server to client (0.140.0): a guardian's music to play ("" for none) and how fast and high (Arena, Soundtrack). */
+    public record ArenaMusic(String pool, float pitch) {}
     public record Bolt(float ax, float ay, float az, float bx, float by, float bz, int straight) {}
     /** Client to server (0.54.0): the knife's heavy wind-up began (true) or was dropped without a swing (false). */
     public record MeleeCharge(boolean on) {}
@@ -254,6 +256,14 @@ public final class Net {
             if (p != null) ctx.get().enqueueWork(() -> TaczJam.stuck(p, m.state()));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+
+        CHANNEL.registerMessage(44, ArenaMusic.class, (m, b) -> {
+            b.writeUtf(m.pool(), 64);
+            b.writeFloat(m.pitch());
+        }, b -> new ArenaMusic(b.readUtf(64), b.readFloat()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> Soundtrack.guardian(m.pool(), m.pitch())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
         CHANNEL.registerMessage(13, MeleeSwing.class, (m, b) -> {
             b.writeByte(m.kind());

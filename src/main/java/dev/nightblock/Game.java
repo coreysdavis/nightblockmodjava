@@ -104,6 +104,7 @@ public final class Game {
 
     public static void reset() {
         if (bar != null) bar.removeAllPlayers();
+        Arena.reset();
         Powerups.reset();
         Claw.reset();
         Movement.reset();
@@ -170,6 +171,7 @@ public final class Game {
         Machines.tick(level, gs);
         Islands.tick(level, gs);
         Structures.tick(level, gs);
+        Arena.tick(level, gs);
         Grid.tick(level, gs);
         if (gt % 100 == 0 || gt % 10 == 0 && !gs.oldBarricades.isEmpty()) Gates.sync(level, gs);
         if (gt % 20 == 0) Destinations.ends(level, gs);
@@ -386,6 +388,7 @@ public final class Game {
         Settings s = NbConfig.settings;
         if (p.isSpectator() || p.isCreative() || p.level() != level) return;
         if (p.getY() >= gs.origin.getY() - s.voidDepth) return;
+        if (Arena.catchFall(p, level, gs)) return;     // 0.140.0: on (or off) a guardian's bridge
         boolean emptyColumn = level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ()) <= level.getMinBuildHeight();
         if (!emptyColumn && p.getY() > level.getMinBuildHeight() - 4) return;
         int assist = Profiles.get(p).assist;
@@ -644,16 +647,19 @@ public final class Game {
         rp.lastDown = level.getGameTime();
         int assist = Profiles.get(p).assist;
         boolean free = assist > 0 && assist >= s.assistFreeReviveLevel && rp.assistRevivesUsed < (assist >= MAX_ASSIST ? 2 : 1);
+        // 0.140.0: in a guardian's fight a down is a down by day too, as at night (Arena), and getting up is at the mist.
+        BlockPos arena = eaten ? null : Arena.downSpot(p);
 
-        if (!gs.roundActive || !eaten && (free || rp.selfRevives > 0)) {
-            if (gs.roundActive) {
+        if ((!gs.roundActive && arena == null) || !eaten && (free || rp.selfRevives > 0)) {
+            if (gs.roundActive || arena != null) {
                 if (free) rp.assistRevivesUsed++;
                 else rp.selfRevives--;
             }
             invuln(p, 80);
             p.setHealth(p.getMaxHealth());
             server.tell(new TickTask(server.getTickCount() + 1, () -> {
-                toIsland(p, level, gs);
+                if (arena != null) Arena.toMist(p);
+                else toIsland(p, level, gs);
                 p.clearFire();
             }));
             if (!eaten) tell(p, "You got back up!", ChatFormatting.GREEN);
@@ -664,7 +670,7 @@ public final class Game {
         rp.downed = true;
         rp.downs++;
         boolean lost = p.level() != level || p.getY() < gs.origin.getY() - 8;
-        rp.downPos = lost ? islandTop(level, gs) : p.blockPosition();
+        rp.downPos = arena != null ? arena : lost ? islandTop(level, gs) : p.blockPosition();
         if (s.losePerksOnDown) {
             rp.perks.clear();
             applyAttributes(p, gs);
@@ -746,7 +752,11 @@ public final class Game {
                 gs.nightCleared = false;
                 gs.setDirty();
             }
-            if (night && !gs.nightCleared) startRound(level, gs, all);
+            if (night && !gs.nightCleared && Arena.busy()) {
+                // 0.140.0: a guardian fight is on, and the night waits for it.
+                level.setDayTime(t - dayTime + s.nightStartTime - 1);
+                if (gt % 200 == 0) for (ServerPlayer p : all) p.displayClientMessage(Component.literal("The night waits for the guardian's fight to end.").withStyle(ChatFormatting.GRAY), true);
+            } else if (night && !gs.nightCleared) startRound(level, gs, all);
             else if (!ready.isEmpty() && gt % 20 == 0) checkReady(level, gs, all);
             return;
         }
@@ -1012,6 +1022,10 @@ public final class Game {
         }
         if (dayTime >= NbConfig.settings.nightStartTime && dayTime < 23000) {
             tell(p, "Rest. Dawn is coming.", ChatFormatting.GRAY);
+            return false;
+        }
+        if (Arena.busy()) {
+            tell(p, "Not while a guardian's fight is on.", ChatFormatting.RED);
             return false;
         }
         return true;

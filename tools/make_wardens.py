@@ -1,6 +1,7 @@
-"""Paints the Stonewarden and the Frostwarden (0.38.0) from scratch, no outside art.
-Run from the project folder:  python tools/make_wardens.py
-UV layouts match WardenModels.java (both 128x64). Each also gets a "_eyes" glow layer.
+"""Paints the Stonewarden and the Frostwarden (0.38.0), and the Tollkeeper (0.140.0), from scratch, no outside art.
+Run from the project folder:  python tools/make_wardens.py           (all)
+                              python tools/make_wardens.py tollkeeper  (one)
+UV layouts match WardenModels.java and GuardianModels.java (all 128x64). Each also gets a "_eyes" glow layer.
 """
 import os, random
 from PIL import Image
@@ -337,6 +338,163 @@ def frostwarden():
     glow("frostwarden", 128, 64, spots)
 
 
-stonewarden()
-frostwarden()
-print("warden skins written to", OUT)
+# ---------------------------------------------------------------- the Tollkeeper (0.140.0)
+def tollkeeper():
+    coat, coat_hi, coat_lo = (40, 42, 54), (58, 60, 74), (24, 25, 32)
+    hood = (28, 27, 32)
+    brass, brass_lo, brass_hi, verdigris = (150, 118, 58), (96, 72, 34), (196, 164, 92), (72, 128, 108)
+    iron, iron_lo, rivet, rust = (54, 56, 62), (34, 35, 40), (128, 132, 140), (112, 66, 36)
+    band = (104, 32, 28)
+    skin, skin_lo = (146, 142, 130), (104, 100, 92)
+    red, white = (128, 38, 32), (188, 178, 156)
+    gold, ember = (255, 214, 120), (255, 150, 60)
+    t = Tex(128, 64, 1709)
+    spots = []
+
+    head, mask, brim, crown = Box(0, 0, 7, 7, 7), Box(28, 0, 8, 8, 1), Box(48, 0, 11, 1, 11), Box(92, 0, 7, 3, 7)
+    body, lockbox, skirt = Box(0, 16, 10, 12, 6), Box(32, 16, 6, 5, 3), Box(52, 16, 11, 9, 7)
+    arm, pole, chain, lock, leg = Box(0, 36, 4, 13, 4), Box(16, 36, 2, 2, 20), Box(60, 36, 2, 10, 2), Box(68, 36, 4, 4, 3), Box(84, 36, 4, 12, 4)
+
+    # Under the mask: a dark hood, all you see of his head from the side and behind.
+    t.box(head, hood, 6)
+    for f in head.sides():
+        t.speckle(f, coat_lo, 6)
+
+    # The face: a tarnished coin, round, with two holes for eyes and a slot for a mouth.
+    t.box(mask, brass_lo, 6)
+    mf = mask.front()
+    rows = ["  RRRR  ",
+            " RBBBBR ",
+            "RBEBBEBR",
+            "RBBHBBBR",
+            "RBBBBBBR",
+            "RBSSSSBR",
+            " RBBBBR ",
+            "  RRRR  "]
+    t.stamp(mf, rows, {"R": brass_lo, "B": brass, "E": (10, 8, 6), "S": (12, 8, 6), "H": brass_hi})
+    t.speckle((mf[0] + 1, mf[1] + 1, 6, 6), verdigris, 7)
+    t.dot(mf, 2, 1, brass_hi)
+    t.dot(mf, 3, 1, brass_hi)
+    for (x, y) in ((2, 2), (5, 2)):
+        spots.append((mf[0] + x, mf[1] + y, gold))
+    for x in range(2, 6):
+        spots.append((mf[0] + x, mf[1] + 5, ember))
+    bk = mask.back()
+    t.stamp(bk, rows, {"R": brass_lo, "B": brass_lo, "E": brass_lo, "S": brass_lo, "H": brass_lo})
+
+    # The hat: a wide iron brim and a crown with a faded red band and a little brass badge.
+    t.box(brim, iron, 6)
+    t.speckle(brim.top(), rust, 14)
+    t.speckle(brim.bottom(), iron_lo, 20)
+    t.box(crown, iron, 6)
+    for f in crown.sides():
+        t.fill((f[0], f[1] + 2, f[2], 1), band, 6)
+        t.speckle(f, rust, 2)
+    cf = crown.front()
+    t.dot(cf, 3, 1, brass_hi)
+    t.dot(cf, 3, 2, brass)
+    spots.append((cf[0] + 3, cf[1] + 1, (200, 170, 100)))
+    t.speckle(crown.top(), rust, 8)
+
+    # The coat: a high collar, a row of brass buttons, worn seams.
+    t.box(body, coat, 7)
+    for f in body.sides():
+        t.fill((f[0], f[1], f[2], 2), coat_lo, 5)
+        t.speckle(f, coat_hi, f[2] * f[3] // 12)
+        t.speckle(f, coat_lo, f[2] * f[3] // 10)
+    bf = body.front()
+    for y in range(3, 12, 2):
+        t.dot(bf, 4, y, brass)
+        t.dot(bf, 5, y, brass_lo)
+    for y in range(bf[3]):
+        t.dot(bf, 4 if y % 2 else 5, y, coat_lo) if y % 2 == 0 else None
+    t.fill(body.top(), coat_lo, 5)
+
+    # The toll box on his chest: riveted iron, a padlock, and a slot for coins that glows a little.
+    t.box(lockbox, iron, 6)
+    lf = lockbox.front()
+    for x in (0, 5):
+        t.dot(lf, x, 0, rivet)
+        t.dot(lf, x, 4, rivet)
+    t.fill((lf[0] + 2, lf[1] + 2, 2, 2), brass, 4)
+    t.dot(lf, 2, 3, (14, 10, 8))
+    t.speckle(lf, rust, 4)
+    lt = lockbox.top()
+    for x in range(1, 5):
+        t.dot(lt, x, 1, (16, 10, 8))
+        spots.append((lt[0] + x, lt[1] + 1, (220, 150, 70)))
+
+    # The skirts of the coat, split at the front and ragged at the hem.
+    t.box(skirt, coat, 7)
+    for f in skirt.sides():
+        t.speckle(f, coat_lo, f[2] * f[3] // 8)
+        t.fill((f[0], f[1] + f[3] - 2, f[2], 1), coat_lo, 4)
+        for x in range(f[2]):
+            if t.rng.random() < 0.45:
+                t.clear(f[0] + x, f[1] + f[3] - 1)
+            if t.rng.random() < 0.15:
+                t.clear(f[0] + x, f[1] + f[3] - 2)
+    sf_ = skirt.front()
+    for y in range(sf_[3] - 1):
+        t.dot(sf_, 5, y, coat_lo)
+    t.clear(sf_[0] + 5, sf_[1] + sf_[3] - 1)
+    t.clear(sf_[0] + 5, sf_[1] + sf_[3] - 2)
+
+    # Sleeves, and long grey hands.
+    t.box(arm, coat, 7)
+    for f in arm.sides():
+        t.fill((f[0], f[1] + 10, f[2], 3), skin, 6)
+        t.fill((f[0], f[1] + 9, f[2], 1), coat_lo, 4)
+        t.dot(f, 1, 12, skin_lo)
+    t.fill(arm.bottom(), skin_lo, 5)
+    t.fill(arm.top(), coat_lo, 4)
+
+    # The toll pole: faded red and white bands, iron at both ends.
+    t.box(pole, white, 6)
+    for f in (pole.right(), pole.left()):
+        for x in range(f[2]):
+            if (x // 3) % 2 == 0:
+                t.fill((f[0] + x, f[1], 1, f[3]), red, 6)
+        t.fill((f[0], f[1], 1, f[3]), iron, 4)
+        t.fill((f[0] + f[2] - 1, f[1], 1, f[3]), iron, 4)
+        t.speckle(f, (110, 104, 92), 4)
+    for f in (pole.top(), pole.bottom()):
+        for y in range(f[3]):
+            if (y // 3) % 2 == 0:
+                t.fill((f[0], f[1] + y, f[2], 1), red, 6)
+        t.fill((f[0], f[1], f[2], 1), iron, 4)
+        t.fill((f[0], f[1] + f[3] - 1, f[2], 1), iron, 4)
+    t.fill(pole.front(), iron, 4)
+    t.fill(pole.back(), iron, 4)
+
+    # The chain: links, light and dark; and its padlock, brass gone dull, a keyhole.
+    t.box(chain, iron, 4)
+    for f in chain.sides():
+        for y in range(f[3]):
+            t.fill((f[0], f[1] + y, f[2], 1), rivet if y % 2 == 0 else iron_lo, 4)
+    t.box(lock, brass_lo, 6)
+    kf = lock.front()
+    t.fill((kf[0] + 1, kf[1] + 1, 2, 2), brass, 4)
+    t.dot(kf, 1, 2, (12, 8, 6))
+    t.dot(kf, 2, 1, brass_hi)
+    t.speckle(kf, verdigris, 2)
+
+    # Legs: dark breeches and old boots.
+    t.box(leg, (34, 32, 36), 6)
+    for f in leg.sides():
+        t.fill((f[0], f[1] + 8, f[2], 4), (26, 20, 16), 5)
+        t.fill((f[0], f[1] + 8, f[2], 1), (46, 36, 28), 4)
+    t.fill(leg.bottom(), (18, 14, 12), 4)
+
+    t.save("tollkeeper")
+    glow("tollkeeper", 128, 64, spots)
+
+
+import sys
+if sys.argv[1:] == ["tollkeeper"]:
+    tollkeeper()
+else:
+    stonewarden()
+    frostwarden()
+    tollkeeper()
+print("skins written to", OUT)

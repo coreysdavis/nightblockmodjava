@@ -125,6 +125,7 @@ public final class ModMobs {
         egg("coffinwright", COFFINWRIGHT, 0xC9C6BC, 0x1A1820);
         egg("eye_bat", EYE_BAT, 0xE8DECD, 0x7A1C28);
         Wardens.init();
+        Guardians.init();
         NightTrap.init();
         Grenades.init();
         Goo.init();
@@ -164,6 +165,7 @@ public final class ModMobs {
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.FOLLOW_RANGE, 20.0).build());
         e.put(Grenades.DISCO_HEN.get(), Grenades.DiscoHen.attributes().build());
         Wardens.attributes(e);
+        Guardians.attributes(e);
     }
 
     static void creativeTab(BuildCreativeModeTabContentsEvent e) {

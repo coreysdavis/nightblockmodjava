@@ -969,6 +969,7 @@ final class Defaults {
         st.afterNight = 5;
         st.guardian = "nightblock:brute";
         st.guardianName = "The Tollkeeper";
+        st.arena = "toll_bridge";
         st.guards.addAll(List.of("minecraft:husk", "minecraft:husk"));
         st.chestLoot.add(loot("minecraft:emerald", 10, 16, 1));
         st.chestLoot.add(loot("minecraft:bread", 4, 6, 1));
@@ -1826,7 +1827,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 49;
+    static final int CONFIG_VERSION = 50;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

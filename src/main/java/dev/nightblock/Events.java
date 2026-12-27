@@ -85,6 +85,7 @@ public class Events {
         if (e.getEntity() instanceof ServerPlayer p) {
             Game.onLogout(p);
             Trials.onLogout(p);
+            Arena.onLogout(p);
         }
     }
 
@@ -129,6 +130,10 @@ public class Events {
         }
         if (e.getEntity().level().dimension() == Trials.MOON && e.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
             e.setCanceled(true);     // 0.140.0: nothing is hurt by a fall on the moon
+            return;
+        }
+        if (e.getEntity() instanceof ServerPlayer fp && e.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FALL) && Arena.softLanding(fp)) {
+            e.setCanceled(true);     // 0.140.0: nor in a guardian's arena (the stair is open down the middle)
             return;
         }
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
@@ -216,6 +221,7 @@ public class Events {
 
     @SubscribeEvent
     public void onUseBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
+        if (!e.getLevel().isClientSide) Arena.onRightClick(e);     // 0.140.0: a toll bell rung in a guardian's fight
         if (!(e.getEntity() instanceof ServerPlayer p) || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
         if (OneBlock.menu(p, e.getPos())) {
             e.setCanceled(true);

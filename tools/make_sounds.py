@@ -341,7 +341,7 @@ SOUNDS = {
 }
 
 # Made by tools/make_music.py: long, so they are streamed, and they have no subtitle.
-MUSIC = ["music_day", "music_night"]
+MUSIC = ["music_day", "music_night", "music_guardian_tollkeeper"]
 
 
 def build():
@@ -358,6 +358,9 @@ def build():
         rms = float(np.sqrt(np.mean(back ** 2)))
         print(f"{name:20s} {len(back) / sr:5.2f} s  peak {np.max(np.abs(back)):.2f}  rms {rms:.3f}  {os.path.getsize(path)} bytes")
         index[name] = {"subtitle": "subtitles.nightblock." + name, "sounds": ["nightblock:" + name]}
+    # The guardian's stinger (tools/make_music.py): a short sound, so not streamed.
+    if os.path.exists(os.path.join(OUT, "sounds", "guardian_stinger.ogg")):
+        index["guardian_stinger"] = {"subtitle": "subtitles.nightblock.guardian_stinger", "sounds": ["nightblock:guardian_stinger"]}
     for name in MUSIC:
         if os.path.exists(os.path.join(OUT, "sounds", name + ".ogg")):
             index[name] = {"sounds": [{"name": "nightblock:" + name, "stream": True}]}

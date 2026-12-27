@@ -45,7 +45,8 @@ CAST = {
     "aquaria": ("sunken_garden", "Aquaria", "cynicmusic", "aquaria", ["TylerSong3_Normal.wav"], "fade"),
 }
 # The mod's own two, written by make_music.py: part of the same pools, their files left alone.
-OWN = {"music_day": ("day", "Lantern Waltz"), "music_night": ("early", "They Are Coming")}
+OWN = {"music_day": ("day", "Lantern Waltz"), "music_night": ("early", "They Are Coming"),
+       "music_guardian_tollkeeper": ("guardian_tollkeeper", "The Toll")}
 
 
 def read(path):
