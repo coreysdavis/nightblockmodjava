@@ -182,7 +182,7 @@ public final class NbConfig {
          * 0.140.0: where its guardian is fought. "" is the old way: the vault under the building. Otherwise a stair winds
          * down from the vault to a mist that takes you to the guardians' realm (Arena), to "toll_bridge" (the Toll Bridge,
          * the Tollkeeper's) or "sunken_nave" (0.141.0: the Sunken Nave, the Sexton's) or "root_hall" (0.141.0: the Root
-         * Hall, the Old Gardener's). Any arena fits under any kind of
+         * Hall, the Old Gardener's) or "crucible" (0.141.0: the Crucible, the Furnace Master's). Any arena fits under any kind of
          * structure. When there is no room for its stair (water or lava), the vault is used after all.
          * arenaHealth (plus so much for every night survived) is the guardian's health there, for one player.
          */
@@ -1225,6 +1225,26 @@ public final class NbConfig {
         public int gardenerValveSeconds = 25;
         public int gardenerSoakSeconds = 5;
         /**
+         * The Furnace Master (the Crucible, 0.141.0): his hammer slam, his thrown slag (furnaceSlagDamage, and he sets
+         * you alight), the ladle he makes pour (furnacePourDamage, also when it falls into the pit at half health), and
+         * in phase two how often he glows white-hot (every furnaceHotEverySeconds, for furnaceHotSeconds, scorching anyone
+         * close for furnaceHotBurn a second). A channel in the floor fills every furnaceChannelSeconds
+         * (furnaceChannelSecondsPhaseTwo after the ladle falls). Both valves shut at once cool the floor for
+         * furnaceCoolSeconds and make him stagger for furnaceSteamSeconds (hits count for more); each valve stays shut
+         * for furnaceValveSeconds.
+         */
+        public double furnaceHammerDamage = 7;
+        public double furnaceSlagDamage = 4;
+        public double furnacePourDamage = 8;
+        public double furnaceHotBurn = 2;
+        public int furnaceHotSeconds = 6;
+        public int furnaceHotEverySeconds = 16;
+        public int furnaceChannelSeconds = 8;
+        public int furnaceChannelSecondsPhaseTwo = 5;
+        public int furnaceValveSeconds = 20;
+        public int furnaceCoolSeconds = 12;
+        public int furnaceSteamSeconds = 5;
+        /**
          * The blocks a Lobber shell blows up (0.140.0): soil only, by block id or "#" and a block tag. By default dirt
          * and everything like it (grass, podzol, mycelium, moss, mud, rooted dirt), sand, gravel, paths, farmland, clay
          * and soul sand and soil. Stone, wood, glass and everything built stay.
@@ -2151,6 +2171,20 @@ public final class NbConfig {
                     for (StructureDef sd : new StructureDef[]{u.structure, u.second}) {
                         if (sd != null && "The Tollkeep".equals(sd.name) && (sd.arena == null || sd.arena.isEmpty())) {
                             sd.arena = "toll_bridge";
+                            changed = true;
+                        }
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 53) {
+                // 0.141.0: the Furnace Master is fought in the Crucible, under his Great Furnace (Arena), not in its vault.
+                boolean changed = false;
+                for (ZoneDef u : zones) {
+                    if (u == null) continue;
+                    for (StructureDef sd : new StructureDef[]{u.structure, u.second}) {
+                        if (sd != null && "The Great Furnace".equals(sd.name) && (sd.arena == null || sd.arena.isEmpty())) {
+                            sd.arena = "crucible";
                             changed = true;
                         }
                     }

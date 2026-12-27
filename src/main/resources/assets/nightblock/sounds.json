@@ -1030,6 +1030,14 @@
    }
   ]
  },
+ "music_guardian_furnace": {
+  "sounds": [
+   {
+    "name": "nightblock:music_guardian_furnace",
+    "stream": true
+   }
+  ]
+ },
  "guardian_stinger": {
   "subtitle": "subtitles.nightblock.guardian_stinger",
   "sounds": [

@@ -1378,7 +1378,7 @@ lodestone back up to the chapel's yard. Chapels built before 0.141.0 keep their 
 structure's `arena` ("sunken_nave"; existing settings files get it on the Hollow Chapel), and `sextonSpadeDamage`,
 `sextonBeamDamage`, `sextonBeamLength`, `sextonBeamSpeed`, `sextonBellDamage`, `sextonCandleSeconds`,
 `sextonCowerSeconds`. Any arena can go under any kind of structure: `/nb debug arena sunken_nave` (or `toll_bridge`,
-or `root_hall`) gives the nearest structure that one, or turns the one it has into it, for testing.
+or `root_hall`) gives the nearest structure that one, or turns the one it has into it, for testing (`crucible` too).
 
 **The Root Hall: the Old Gardener's own arena (0.141.0).** The third of the guardians' arenas, under a newly built
 Overgrown Glasshouse in the Sunken Garden. Past the gatehouse lies a vast cavern held up by the roots of something
@@ -1403,6 +1403,29 @@ spores and roots go after more of you at once. Everything else is as in the othe
 the Overgrown Glasshouse), and `gardenerRakeDamage`, `gardenerEmergeDamage`, `gardenerSporeDamage`,
 `gardenerSporeSeconds`, `gardenerGrabSeconds`, `gardenerRootDamage`, `gardenerRootSeconds`, `gardenerValveSeconds`,
 `gardenerSoakSeconds`.
+
+**The Crucible: the Furnace Master's own arena (0.141.0).** The fourth of the guardians' arenas, under a newly built
+Great Furnace in the Foundry. Past the gatehouse lies a deep foundry hall of soot-black stone: a round pit of molten
+iron in the middle behind a high iron rail, an iron catwalk round it, a great ladle hanging over it from a crane, furnaces
+glowing in the walls and molten iron behind barred windows high up. Across the floor run **channels**: every few
+seconds one starts to glow (sparks and a warning hiss: keep off it!), fills with molten iron for a few seconds, and
+cools to safe floor again. **The Furnace Master** waits beyond the pit, a creature of his own: huge and broad,
+bare-chested and scarred by burns in a scorched leather apron with embers caught in it, an iron smith's mask with one
+glowing slit, a little furnace chimney smoking on his back, and a great sledgehammer. His own music too ("Hammer and
+Slag": an anvil keeping time, bellows breathing, low brass and a choir). His moves, each marked first: the **hammer
+slam** (a ring where it will come down), **thrown slag** (rings where the gobs will land; they set you alight and leave
+a little molten iron there for a while) and **kicking the crane** (the ladle runs out along its rails until it hangs
+over someone, a ring on the floor under it, and after a moment it tips and pours). The job for anyone: **the two
+valves**, one on each side wall. Right-click a valve's lever to shut it; when both are shut at once, steam bursts out:
+the channels cool (and stay cool for a while), any molten iron on the floor sets, the ladle runs back over the pit,
+and he staggers in the steam for a few seconds (hits count for half again as much). Each valve springs open again after
+20 seconds. At half health **the crane's chain snaps**: the ladle's shadow on the pit, then it falls in with a great
+wave of heat (keep back from the rail!). After that the channels fill more often, and every so often he glows
+**white-hot**: hits count for more then, but standing close scorches you. Everything else is as in the other arenas.
+Great Furnaces built before 0.141.0 keep their old vault fight. Settings: the structure's `arena` ("crucible"; existing
+settings files get it on the Great Furnace), and `furnaceHammerDamage`, `furnaceSlagDamage`, `furnacePourDamage`,
+`furnaceHotBurn`, `furnaceHotSeconds`, `furnaceHotEverySeconds`, `furnaceChannelSeconds`,
+`furnaceChannelSecondsPhaseTwo`, `furnaceValveSeconds`, `furnaceCoolSeconds`, `furnaceSteamSeconds`.
 
 **The way down opens only the proper way (0.141.0).** Under a structure with an arena, the mist at the foot of the stair
 lies still until the vault's hatch has been opened as the place asks: the keep's cracked brick dug, the chapel's bell

@@ -5,6 +5,9 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -59,6 +62,13 @@ import java.util.UUID;
  * then they hang there and sting), and the grabbing roots (a ring under someone; stay in it and the roots hold you until
  * a friend tears them away). When all three of the hall's valves run at once he is soaked (hits count for more). At
  * half health the hall's tree wakes; after that he is quicker, and his spores and roots go after more of you at once.
+ *
+ * The Furnace Master (0.141.0) keeps the Crucible: huge and broad in a scorched leather apron, an iron smith's mask
+ * with a glowing slit, forearms like anvils and a great sledgehammer. The hammer slam (a ring where it comes down),
+ * thrown slag (rings where the gobs land, a little molten iron left there) and kicking the crane so the ladle pours
+ * (Crucible). When both valves are shut he staggers in the steam (hits count for more). At half health the crane's
+ * chain snaps; after that he is quicker, throws more slag, and every so often glows white-hot: hits count for more
+ * then, but he scorches anyone close.
  */
 final class Guardians {
     private Guardians() {}
@@ -69,11 +79,14 @@ final class Guardians {
             () -> EntityType.Builder.<Sexton>of(Sexton::new, MobCategory.MONSTER).sized(1.2F, 3.0F).clientTrackingRange(12).build("nightblock:sexton"));
     public static final RegistryObject<EntityType<Gardener>> GARDENER = ModMobs.ENTITIES.register("old_gardener",
             () -> EntityType.Builder.<Gardener>of(Gardener::new, MobCategory.MONSTER).sized(1.2F, 3.1F).clientTrackingRange(12).build("nightblock:old_gardener"));
+    public static final RegistryObject<EntityType<FurnaceMaster>> FURNACE_MASTER = ModMobs.ENTITIES.register("furnace_master",
+            () -> EntityType.Builder.<FurnaceMaster>of(FurnaceMaster::new, MobCategory.MONSTER).sized(1.5F, 3.3F).fireImmune().clientTrackingRange(12).build("nightblock:furnace_master"));
 
     static {
         ModMobs.egg("tollkeeper", TOLLKEEPER, 0x2A2C36, 0xB89A4A);
         ModMobs.egg("sexton", SEXTON, 0x17151A, 0xD8CFAE);
         ModMobs.egg("old_gardener", GARDENER, 0x3B4A22, 0xC9B26A);
+        ModMobs.egg("furnace_master", FURNACE_MASTER, 0x2B211C, 0xFF7A1E);
     }
 
     /** Loads the class, which registers the entities: called from ModMobs while the registers are being filled. */
@@ -89,6 +102,9 @@ final class Guardians {
         e.put(GARDENER.get(), Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 400.0).add(Attributes.MOVEMENT_SPEED, 0.24)
                 .add(Attributes.ARMOR, 5.0).add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ATTACK_DAMAGE, 6.0)
                 .add(Attributes.FOLLOW_RANGE, 48.0).build());
+        e.put(FURNACE_MASTER.get(), Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 400.0).add(Attributes.MOVEMENT_SPEED, 0.22)
+                .add(Attributes.ARMOR, 8.0).add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ATTACK_DAMAGE, 7.0)
+                .add(Attributes.FOLLOW_RANGE, 48.0).build());
     }
 
     // Entity events: which pose to play. The roar is everyone's; the rest are each guardian's own.
@@ -96,6 +112,7 @@ final class Guardians {
     static final byte SWEEP = 70, SLAM = 71, CHARGE = 72, STAMP = 74;
     static final byte SPADE = 75, BEAM = 76, RAISE = 77, COWER = 78, REST = 79;
     static final byte RAKE = 80, SINK = 81, EMERGE = 82, SPORES = 83, GRAB = 84, SOAK = 85, DRY = 86;
+    static final byte HAMMER = 87, SLAG = 88, KICK = 89, STEAM = 90, STEADY = 91;
 
     private static final DustParticleOptions WARN = new DustParticleOptions(new Vector3f(1.0F, 0.42F, 0.08F), 1.6F);
     private static final DustParticleOptions WARN_HOT = new DustParticleOptions(new Vector3f(1.0F, 0.15F, 0.1F), 2.0F);
@@ -1323,6 +1340,288 @@ final class Guardians {
         @Override
         public float getVoicePitch() {
             return 0.55F;
+        }
+    }
+
+
+    // ================================================================ the Furnace Master
+
+    public static class FurnaceMaster extends Guardian {
+        private static final EntityDataAccessor<Boolean> HOT = SynchedEntityData.defineId(FurnaceMaster.class, EntityDataSerializers.BOOLEAN);
+        private static final double SLAM_R = 3.4, SLAG_R = 1.7;
+        /** Where the slam comes down, and where the gobs of slag will land. */
+        private Vec3 slam = Vec3.ZERO;
+        private final List<Vec3> gobs = new ArrayList<>();
+        private int steamTicks;
+        /** Phase two: white-hot until hotUntil; the next time at nextHot (ticks of his own life). */
+        private int hotUntil, nextHot;
+
+        public FurnaceMaster(EntityType<? extends Monster> type, Level level) {
+            super(type, level);
+        }
+
+        @Override
+        protected void defineSynchedData() {
+            super.defineSynchedData();
+            entityData.define(HOT, false);
+        }
+
+        /** For the renderer: glowing white-hot. */
+        boolean hot() {
+            return entityData.get(HOT);
+        }
+
+        @Override
+        protected double damageMult() {
+            return move == STEAM || hot() ? NbConfig.settings.arenaLuredDamageMult : 1.0;
+        }
+
+        /** Arena (Crucible): both valves shut. He staggers in the steam, dropping whatever he was doing. */
+        void steam(int ticks) {
+            if (asleep || move == ROAR) return;
+            gobs.clear();
+            steamTicks = Math.max(20, ticks);
+            getNavigation().stop();
+            startMove(STEAM);
+            playSound(SoundEvents.IRON_GOLEM_DAMAGE, 2.0F, 0.5F);
+        }
+
+        @Override
+        protected void onSleep() {
+            gobs.clear();
+            entityData.set(HOT, false);
+            hotUntil = 0;
+            nextHot = 0;
+        }
+
+        @Override
+        protected void onPhaseTwo() {
+            nextHot = tickCount + 120;
+        }
+
+        @Override
+        protected boolean isPose(byte id) {
+            return id >= HAMMER && id <= STEADY;
+        }
+
+        @Override
+        protected int hitTick(byte m) {
+            return switch (m) {
+                case HAMMER -> 24;
+                case SLAG -> 28;
+                case KICK -> 12;
+                default -> 0;
+            };
+        }
+
+        @Override
+        protected int length(byte m) {
+            return switch (m) {
+                case HAMMER -> 38;
+                case SLAG -> 36;
+                case KICK -> 26;
+                case STEAM -> steamTicks > 0 ? steamTicks : 100;
+                case STEADY -> 1;
+                case ROAR -> 40;
+                default -> 0;
+            };
+        }
+
+        @Override
+        protected int animLength(byte m) {
+            return m == STEAM ? NbConfig.settings.furnaceSteamSeconds * 20 : length(m);
+        }
+
+        @Override
+        protected void customServerAiStep() {
+            super.customServerAiStep();
+            if (!(level() instanceof ServerLevel level) || asleep) return;
+            NbConfig.Settings s = NbConfig.settings;
+            // Phase two: now and then he glows white-hot, scorching whoever is close.
+            if (phaseTwo && !hot() && nextHot > 0 && tickCount >= nextHot && move != STEAM) {
+                entityData.set(HOT, true);
+                hotUntil = tickCount + s.furnaceHotSeconds * 20;
+                playSound(SoundEvents.BLAZE_SHOOT, 2.0F, 0.5F);
+                playSound(SoundEvents.FIRECHARGE_USE, 2.0F, 0.6F);
+                for (ServerPlayer p : Arena.fighters(this)) {
+                    p.displayClientMessage(net.minecraft.network.chat.Component.literal("He glows white-hot! Hit him hard, but keep your distance!")
+                            .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+                }
+            }
+            if (hot()) {
+                if (tickCount % 3 == 0) {
+                    ring(level, position(), 2.6, false);
+                    level.sendParticles(ParticleTypes.FLAME, getX(), getY() + 1.6, getZ(), 6, 0.6, 1.0, 0.6, 0.02);
+                }
+                if (tickCount % 20 == 0) for (ServerPlayer p : Arena.fighters(this)) {
+                    if (p.distanceTo(this) > 2.6 + getBbWidth() / 2) continue;
+                    if (p.hurt(damageSources().onFire(), (float) s.furnaceHotBurn)) p.setSecondsOnFire(2);
+                }
+                if (tickCount >= hotUntil || move == STEAM) {
+                    entityData.set(HOT, false);
+                    nextHot = tickCount + s.furnaceHotEverySeconds * 20;
+                    playSound(SoundEvents.FIRE_EXTINGUISH, 1.5F, 0.6F);
+                }
+            }
+        }
+
+        @Override
+        protected void act(ServerLevel level, @Nullable LivingEntity tgt) {
+            if (tgt == null) {
+                getNavigation().stop();
+                return;
+            }
+            getLookControl().setLookAt(tgt, 30F, 30F);
+            double d = distanceTo(tgt);
+            if (--cooldown <= 0) {
+                boolean ladle = Crucible.canPour(this);
+                int r = random.nextInt(6);
+                if (d < 4.5) startMove(r < 4 ? HAMMER : SLAG);
+                else if (d < 14) startMove(ladle && r < 2 ? KICK : r < 5 ? SLAG : HAMMER);
+                else startMove(ladle && r < 3 ? KICK : SLAG);
+                if (move == HAMMER && d > 6) move = 0;   // too far for the hammer: walk in first
+                if (move != 0) {
+                    getNavigation().stop();
+                    aimAt(level, tgt);
+                    return;
+                }
+                cooldown = 10;
+            }
+            getNavigation().moveTo(tgt, 1.0);
+        }
+
+        private void aimAt(ServerLevel level, LivingEntity tgt) {
+            face(tgt.position().subtract(position()));
+            aim = tgt.position();
+            gobs.clear();
+            if (move == HAMMER) {
+                double reach = Math.min(2.6, Math.max(1.6, distanceTo(tgt) - 0.5));
+                slam = Arena.keepOnDeck(this, position().add(dir.scale(reach)));
+            } else if (move == SLAG) {
+                gobs.add(Arena.keepOnDeck(this, tgt.position()));
+                if (phaseTwo) {
+                    // Two more gobs: on others if there are others, else either side of the first.
+                    List<ServerPlayer> others = new ArrayList<>(Arena.fighters(this));
+                    others.remove(tgt);
+                    for (int i = 0; i < 2; i++) {
+                        if (!others.isEmpty()) gobs.add(Arena.keepOnDeck(this, others.remove(random.nextInt(others.size())).position()));
+                        else {
+                            double a = Math.toRadians(random.nextInt(360));
+                            gobs.add(Arena.keepOnDeck(this, tgt.position().add(Math.cos(a) * 3.5, 0, Math.sin(a) * 3.5)));
+                        }
+                    }
+                }
+            }
+        }
+
+        @Override
+        protected void tickMove(ServerLevel level, @Nullable LivingEntity tgt) {
+            int t = ++moveTick;
+            setYHeadRot(getYRot());
+            setYBodyRot(getYRot());
+            NbConfig.Settings s = NbConfig.settings;
+            switch (move) {
+                case HAMMER -> {
+                    if (t < 24 && t % 3 == 1) ring(level, slam, SLAM_R, t > 14);
+                    if (t == 8) playSound(SoundEvents.ANVIL_PLACE, 1.2F, 0.5F);
+                    if (t == 24) {
+                        playSound(SoundEvents.ANVIL_LAND, 2.5F, 0.5F);
+                        playSound(SoundEvents.GENERIC_EXPLODE, 1.2F, 0.7F);
+                        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BLACKSTONE.defaultBlockState()),
+                                slam.x, slam.y + 0.2, slam.z, 40, SLAM_R * 0.4, 0.1, SLAM_R * 0.4, 0.2);
+                        level.sendParticles(ParticleTypes.LAVA, slam.x, slam.y + 0.2, slam.z, 10, 0.8, 0.1, 0.8, 0);
+                        for (ServerPlayer p : Arena.fighters(this)) {
+                            Vec3 off = new Vec3(p.getX() - slam.x, 0, p.getZ() - slam.z);
+                            if (off.length() > SLAM_R || p.getY() > slam.y + 2.5) continue;
+                            Vec3 out = off.lengthSqr() < 0.01 ? dir : off.normalize();
+                            hit(p, s.furnaceHammerDamage, out.scale(0.5), 0.45);
+                        }
+                        if (phaseTwo) Crucible.slag(this, slam);
+                    }
+                }
+                case SLAG -> {
+                    if (t < 28 && t % 3 == 1) for (Vec3 g : gobs) ring(level, g, SLAG_R, t > 18);
+                    if (t == 6) playSound(SoundEvents.BUCKET_FILL_LAVA, 1.5F, 0.6F);
+                    if (t == 16) playSound(SoundEvents.BLAZE_SHOOT, 1.5F, 0.5F);
+                    if (t >= 16 && t < 28) {
+                        // The gobs flying in a high arc from his hand.
+                        double k = (t - 16) / 12.0;
+                        Vec3 hand = position().add(0, 3.2, 0);
+                        for (Vec3 g : gobs) {
+                            Vec3 at = hand.lerp(g, k).add(0, Math.sin(k * Math.PI) * 4.0, 0);
+                            level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 2, 0.1, 0.1, 0.1, 0);
+                            level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 2, 0.15, 0.15, 0.15, 0.01);
+                        }
+                    }
+                    if (t == 28) {
+                        for (Vec3 g : gobs) {
+                            level.playSound(null, BlockPos.containing(g), SoundEvents.LAVA_POP, SoundSource.HOSTILE, 2.0F, 0.6F);
+                            level.playSound(null, BlockPos.containing(g), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.0F, 0.8F);
+                            level.sendParticles(ParticleTypes.LAVA, g.x, g.y + 0.2, g.z, 12, 0.6, 0.1, 0.6, 0);
+                            for (ServerPlayer p : Arena.fighters(this)) {
+                                if (Math.hypot(p.getX() - g.x, p.getZ() - g.z) > SLAG_R || p.getY() > g.y + 2.5) continue;
+                                if (struck.add(p.getUUID()) && p.hurt(damageSources().mobAttack(this), (float) s.furnaceSlagDamage)) p.setSecondsOnFire(3);
+                            }
+                            Crucible.slag(this, g);
+                        }
+                        gobs.clear();
+                    }
+                }
+                case KICK -> {
+                    if (t == 12) {
+                        playSound(SoundEvents.ANVIL_LAND, 2.0F, 0.7F);
+                        playSound(SoundEvents.CHAIN_PLACE, 2.0F, 0.5F);
+                        Crucible.pour(this, aim);
+                    }
+                }
+                case STEAM -> {
+                    if (t % 4 == 0) level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 1.8, getZ(), 6, 0.6, 0.8, 0.6, 0.02);
+                    if (t % 20 == 0) playSound(SoundEvents.LAVA_EXTINGUISH, 1.0F, 0.6F);
+                    if (t >= length(STEAM)) {
+                        steamTicks = 0;
+                        endMove(20);
+                        level.broadcastEntityEvent(this, STEADY);   // the client lets go of the pose
+                        return;
+                    }
+                }
+                default -> {}
+            }
+            if (move != STEAM && t >= length(move)) endMove(move == KICK ? 40 : move == SLAG ? 30 : 30 + random.nextInt(20));
+        }
+
+        @Override
+        protected void clientTick() {
+            if (tickCount % 5 == 0) {
+                // Sparks off his apron, and the slit of his mask smouldering.
+                level().addParticle(hot() ? ParticleTypes.FLAME : ParticleTypes.SMALL_FLAME, getX() + (random.nextDouble() - 0.5) * 1.2,
+                        getY() + 1.2 + random.nextDouble() * 1.6, getZ() + (random.nextDouble() - 0.5) * 1.2, 0, 0.02, 0);
+            }
+            if (tickCount % 9 == 0) level().addParticle(ParticleTypes.SMOKE, getX(), getY() + 4.4, getZ(), 0, 0.04, 0);
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+            return asleep ? null : SoundEvents.BLAZE_AMBIENT;
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource src) {
+            return SoundEvents.IRON_GOLEM_HURT;
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent getDeathSound() {
+            return SoundEvents.IRON_GOLEM_DEATH;
+        }
+
+        @Override
+        protected void playStepSound(BlockPos pos, BlockState state) {
+            playSound(SoundEvents.IRON_GOLEM_STEP, 0.7F, 0.6F);
+        }
+
+        @Override
+        public float getVoicePitch() {
+            return 0.5F;
         }
     }
 }

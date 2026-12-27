@@ -1249,6 +1249,7 @@ final class Defaults {
 
         st = structure("The Great Furnace", "The furnace that fed the whole foundry. It is cold, but not empty.", "foundry", 4,
                 "nightblock:juggernaut", "The Furnace Master", 130, 8, "minecraft:husk", "minecraft:husk", "minecraft:vindicator");
+        st.arena = "crucible";
         st.chestLoot.add(loot("minecraft:emerald", 14, 20, 1));
         st.chestLoot.add(loot("minecraft:iron_ingot", 8, 12, 1));
         st.chestLoot.add(loot("minecraft:coal", 12, 16, 1));
@@ -1829,7 +1830,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 52;
+    static final int CONFIG_VERSION = 53;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

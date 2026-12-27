@@ -57,7 +57,7 @@ import java.util.UUID;
  * inside a stone tower under the island: at its foot, the mist takes you to the arena. Every arena starts the same: you
  * arrive in a gatehouse (the porch), with the stair's foot behind you, a lodestone that takes you back up to the yard,
  * and a mist across its mouth. What lies past the mist is the arena's own (a {@link Kind}): the Toll Bridge
- * (TollBridge), the Sunken Nave (SunkenNave), the Root Hall (RootHall).
+ * (TollBridge), the Sunken Nave (SunkenNave), the Root Hall (RootHall), the Crucible (Crucible).
  *
  * Positions are given along the arena (u: 0 just past the porch's mouth, growing away from it) and across it (v).
  *
@@ -156,6 +156,7 @@ final class Arena {
         KINDS.put(TollBridge.ID, TollBridge.KIND);
         KINDS.put(SunkenNave.ID, SunkenNave.KIND);
         KINDS.put(RootHall.ID, RootHall.KIND);
+        KINDS.put(Crucible.ID, Crucible.KIND);
     }
 
     @Nullable
@@ -847,6 +848,21 @@ final class Arena {
         if (!fs.isEmpty()) m.setTarget(fs.get(level.random.nextInt(fs.size())));
         level.addFreshEntity(m);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 1, at.z, 14, 0.3, 0.6, 0.3, 0.01);
+    }
+
+    /** The structure a guardian (or helper) belongs to, if it is an arena's. */
+    @Nullable
+    static Structure structureOf(Mob m) {
+        if (!(m.level() instanceof ServerLevel level)) return null;
+        Structure s = byName(level, m.getPersistentData().getString(Structures.OF));
+        return s != null && kind(s) != null ? s : null;
+    }
+
+    /** The fight on in that structure's arena, if one is. */
+    @Nullable
+    static Fight fightIn(Structure s) {
+        Fight f = FIGHTS.get(s.name);
+        return f != null && f.active ? f : null;
     }
 
     /** For a guardian that calls its helpers up itself (the Sexton): they come now, at these points. */

@@ -6,6 +6,8 @@ Nothing is recorded, sampled or borrowed.
   music_night  "They Are Coming" a driving piece in D minor for the fight at night        (4/4, 132 bpm, 32 bars)
   music_guardian_tollkeeper  "The Toll"  the Tollkeeper's fight on the Toll Bridge     (4/4, 100 bpm, 24 bars)
   music_guardian_sexton      "Grave Light"  the Sexton's fight in the Sunken Nave     (3/4, 96 bpm, 32 bars)
+  music_guardian_gardener    "Root and Rot"  the Old Gardener's fight in the Root Hall (4/4, 88 bpm, 24 bars)
+  music_guardian_furnace     "Hammer and Slag"  the Furnace Master's fight in the Crucible (4/4, 108 bpm, 24 bars)
   guardian_stinger           the hit when the mist is crossed: one great bell and a low blow (3.5 s, not a loop)
 
 Both loop without a seam: every note that rings past the end comes back in at the start.
@@ -531,6 +533,102 @@ def gardener():
     return np.tanh(y * 2.4) / np.tanh(0.7 * 2.4) * 0.65   # as loud as the other guardians' themes
 
 
+FC = {"A": (33, (61, 64, 69)), "Bb": (34, (62, 65, 70)), "Gm": (31, (62, 67, 70)), "Dm": (38, (62, 65, 69)), "E": (40, (64, 68, 71))}
+FURNACE_CHORDS = ["A", "Bb", "A", "Gm", "A", "Bb", "Dm", "E"]
+# A hot, foreign-sounding tune: A phrygian dominant (the B flat and the C sharp side by side), climbing and falling back.
+FURNACE_TUNE = [
+    [(0, 76, 1.5), (1.5, 77, 0.5), (2, 76, 1), (3, 73, 1)], [(0, 74, 2), (2, 73, 1), (3, 70, 1)],
+    [(0, 69, 1), (1, 73, 1), (2, 76, 1), (3, 81, 1)], [(0, 79, 2), (2, 77, 1), (3, 74, 1)],
+    [(0, 76, 1.5), (1.5, 77, 0.5), (2, 79, 1), (3, 77, 1)], [(0, 76, 2), (2, 74, 1), (3, 73, 1)],
+    [(0, 74, 1), (1, 77, 1), (2, 81, 1), (3, 77, 1)], [(0, 76, 3), (3, 73, 1)],
+]
+
+
+def anvil(n, length=0.9, hard=1.0):
+    """A hammer on an anvil: a bright clang of out-of-tune partials over a dull thud."""
+    x = tt(length)
+    f = hz(n)
+    y = np.zeros_like(x)
+    for mult, amp, h in ((1.0, 1.0, 0.25), (2.76, 0.6, 0.16), (5.40, 0.35, 0.1), (8.93, 0.2, 0.06), (13.3, 0.1, 0.04)):
+        y += amp * np.sin(2 * np.pi * f * mult * x + rng.uniform(0, 6.28)) * half(x, h)
+    thud = np.sin(2 * np.pi * np.cumsum(70 + 90 * half(x, 0.02)) / SR) * half(x, 0.05)
+    click = rng.uniform(-1, 1, len(x)) * half(x, 0.003)
+    return (y * 0.5 * hard + thud * 0.6 + click * 0.4 * hard) * np.clip((x[-1] - x) / 0.05, 0, 1)
+
+
+def bellows(length=1.6):
+    """The great bellows breathing: a swell of low, rushing air and a sigh out."""
+    x = tt(length)
+    nz = spectrum_filter(rng.uniform(-1, 1, len(x)), lambda f: (f > 60) * 1.0 / (1 + (f / 500.0) ** 2))
+    shape = np.sin(np.pi * np.clip(x / length, 0, 1)) ** 2
+    return nz * shape
+
+
+def hiss(length=0.8):
+    """Hot iron dropped in water."""
+    x = tt(length)
+    return spectrum_filter(rng.uniform(-1, 1, len(x)), lambda f: (f > 3000) * 1.0 / (1 + (f / 9000.0) ** 2)) * half(x, 0.25) * np.clip(x / 0.02, 0, 1)
+
+
+def brass(n, length):
+    """A low, rough horn: a saw softened, swelling in."""
+    x = tt(length)
+    ph = 2 * np.pi * np.cumsum(hz(n) * (1 + 0.004 * np.sin(2 * np.pi * 4.8 * x))) / SR
+    y = sum(np.sin(ph * k) / k ** 1.3 for k in range(1, 10))
+    return y * env(x, 0.12, 0.25)
+
+
+def furnace():
+    """In the Crucible: a smith's anvil keeping time, bellows breathing, low brass and a choir, A phrygian dominant."""
+    s = Song(108, 24 * 4)
+    k = kick()
+    steam = random.Random(11)
+    for bar in range(24):
+        b = bar * 4
+        sec = bar // 8           # 0 anvil, bellows and the bass; 1 drums and the brass tune; 2 everything, the tune an octave up
+        root, chord = FC[FURNACE_CHORDS[bar % 8]]
+        # The anvil: strike, strike, rest, a light tap; like a smith at work, never quite still.
+        for beat, hard in ((0, 1.0), (1, 0.7), (2.5, 0.45), (3, 0.8)):
+            s.add(b + beat, anvil(81 if beat != 2.5 else 88, 0.8, hard), 0.17, 0.35, 0.4)
+        # The bass, heavy on the beat, with the fifth on the and of two.
+        s.add(b, drive_bass(root, 0.6), 0.55, 0.0, 0.05)
+        s.add(b + 1.5, drive_bass(root + 7, 0.3), 0.38, 0.0, 0.05)
+        s.add(b + 2, drive_bass(root, 0.5), 0.48, 0.0, 0.05)
+        if sec >= 1:
+            s.add(b + 3.5, drive_bass(root + 12, 0.25), 0.35, 0.0, 0.05)
+        # The bellows every two bars; a low chord held over them.
+        if bar % 2 == 0:
+            s.add(b, bellows(2 * 4 * s.beat * 0.9), 0.2, -0.3, 0.6)
+            s.add(b, pad(chord, 8 * s.beat, 3, 0.003), 0.22 + 0.05 * sec, 0.2, 0.65)
+        # The drums: a kick under the anvil's strikes, toms rolling into each phrase.
+        if sec >= 1:
+            for beat in (0, 1, 2.5):
+                s.add(b + beat, k, 0.75 if beat == 0 else 0.55, 0.0, 0.05)
+            s.add(b + 2, tom(38), 0.4, -0.25, 0.2)
+            if sec == 2:
+                s.add(b + 3.5, tom(41), 0.3, 0.25, 0.2)
+                for i in range(8):
+                    s.add(b + i * 0.5, hat(), 0.05 if i % 2 else 0.035, 0.4, 0.1)
+        if bar % 8 == 7:
+            for i, n in enumerate((45, 45, 43, 43, 41, 40, 38, 36)):
+                s.add(b + 2 + i * 0.25, tom(n), 0.45, -0.5 + i * 0.14, 0.2)
+        # The tune: low brass in the middle, joined an octave up at the end.
+        if sec >= 1:
+            for beat, n, ln in FURNACE_TUNE[bar % 8]:
+                s.add(b + beat, brass(n - 24, ln * s.beat * 0.92), 0.2, -0.15, 0.4)
+                if sec == 2:
+                    s.add(b + beat, lead(n - 12, ln * s.beat * 0.9), 0.13, 0.25, 0.4)
+        # The choir: deep voices over the start of each phrase.
+        if bar % 4 == 0:
+            for j, n in enumerate((root + 24, root + 31)):
+                s.add(b, voice(n, 4 * 4 * s.beat, 4.2, 0.004), 0.07 + 0.02 * sec, -0.4 + 0.8 * j, 0.8)
+        # Now and then hot iron goes into the water.
+        if bar % 4 == 3:
+            s.add(b + steam.choice((1.5, 2.5)), hiss(steam.uniform(0.6, 1.0)), 0.06, steam.uniform(-0.7, 0.7), 0.6)
+    y = s.render(room=2.2, peak=0.7)
+    return np.tanh(y * 2.2) / np.tanh(0.7 * 2.2) * 0.68   # as loud as the other guardians' themes
+
+
 def guardian_stinger():
     """One great bell over a low blow and a rising rush of noise, for the moment the mist closes."""
     n = int(3.5 * SR)
@@ -573,4 +671,5 @@ if __name__ == "__main__":
     write("music_guardian_tollkeeper", tollkeeper())
     write("music_guardian_sexton", sexton())
     write("music_guardian_gardener", gardener())
+    write("music_guardian_furnace", furnace())
     write("guardian_stinger", guardian_stinger())

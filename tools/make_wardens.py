@@ -754,6 +754,127 @@ def old_gardener():
     glow("old_gardener", 128, 64, spots)
 
 
+def furnace_master():
+    leather, leather_lo, leather_hi = (92, 58, 34), (58, 36, 22), (122, 80, 48)
+    scorch = (30, 22, 18)
+    skin, skin_lo, skin_hi = (122, 84, 64), (82, 54, 40), (150, 108, 84)
+    iron, iron_lo, iron_hi = (70, 68, 66), (40, 38, 38), (112, 108, 104)
+    soot = (26, 24, 24)
+    wood, wood_lo = (78, 56, 36), (50, 36, 24)
+    ember, ember_hi = (255, 110, 30), (255, 200, 90)
+    t = Tex(128, 64, 9137)
+    spots = []
+
+    head, mask, paul, pipe = Box(0, 0, 8, 7, 8), Box(32, 0, 9, 5, 1), Box(52, 0, 6, 4, 8), Box(80, 0, 3, 6, 3)
+    body, apron = Box(0, 16, 14, 13, 8), Box(44, 16, 12, 15, 1)
+    arm, handle, hhead, leg = Box(0, 37, 6, 15, 6), Box(24, 37, 2, 2, 22), Box(72, 37, 8, 6, 6), Box(100, 37, 6, 12, 6)
+
+    # The head: a bald scalp gone black with soot, mostly hidden behind the mask.
+    t.box(head, skin_lo, 8)
+    for f in head.faces():
+        t.speckle(f, soot, f[2] * f[3] // 3)
+        t.speckle(f, skin, f[2] * f[3] // 8)
+    # The mask: a riveted iron plate with one glowing slit across the eyes.
+    t.box(mask, iron, 8)
+    for f in mask.faces():
+        t.speckle(f, iron_lo, f[2] * f[3] // 4)
+        t.speckle(f, iron_hi, f[2] * f[3] // 10)
+    mf = mask.front()
+    rows = ["HiiiiiiiH",
+            "iSSSSSSSi",
+            "iiiiiiiii",
+            "iLiLiLiLi",
+            "HiiiiiiiH"]
+    t.stamp(mf, rows, {"H": iron_hi, "i": iron, "S": (40, 18, 8), "L": iron_lo})
+    for x in range(1, 8):
+        spots.append((mf[0] + x, mf[1] + 1, ember_hi if 2 <= x <= 6 else ember))
+
+    # The pauldrons: scorched iron, blackened at the edge.
+    t.box(paul, iron, 10)
+    for f in paul.faces():
+        t.speckle(f, iron_lo, f[2] * f[3] // 3)
+        t.speckle(f, scorch, f[2] * f[3] // 6)
+    # The pipe on his back: a little furnace chimney, glowing in its mouth.
+    t.box(pipe, iron_lo, 6)
+    for f in pipe.sides():
+        t.speckle(f, soot, 6)
+    pt = pipe.top()
+    t.fill((pt[0] + 1, pt[1] + 1, 1, 1), ember, 0)
+    spots.append((pt[0] + 1, pt[1] + 1, ember))
+
+    # The body: huge and bare-chested, scarred by burns, a belt of iron rings.
+    t.box(body, skin, 10)
+    for f in body.faces():
+        t.speckle(f, skin_lo, f[2] * f[3] // 4)
+        t.speckle(f, skin_hi, f[2] * f[3] // 10)
+        t.speckle(f, soot, f[2] * f[3] // 8)
+    for f in body.sides():
+        t.fill((f[0], f[1] + f[3] - 3, f[2], 2), iron_lo, 6)
+        for x in range(0, f[2], 3):
+            t.dot(f, x, f[3] - 3, iron_hi)
+    bf = body.front()
+    for _ in range(3):
+        t.crack(bf, (96, 52, 40), 6)
+    # The apron: thick old leather, burned through in places, embers caught in the holes.
+    t.box(apron, leather, 10)
+    for f in apron.faces():
+        t.speckle(f, leather_lo, f[2] * f[3] // 4)
+        t.speckle(f, leather_hi, f[2] * f[3] // 10)
+        t.speckle(f, scorch, f[2] * f[3] // 7)
+    af = apron.front()
+    for (x, y) in ((3, 6), (8, 10), (5, 12), (9, 4)):
+        t.dot(af, x, y, (60, 24, 10))
+        spots.append((af[0] + x, af[1] + y, ember))
+    for x in range(af[2]):
+        if t.rng.random() < 0.4:
+            t.clear(af[0] + x, af[1] + af[3] - 1)
+
+    # Arms like anvils: bare, burned, the forearms wrapped in sooty leather.
+    t.box(arm, skin, 10)
+    for f in arm.sides():
+        t.speckle(f, skin_lo, 10)
+        t.speckle(f, soot, 8)
+        t.fill((f[0], f[1] + 7, f[2], 7), leather_lo, 8)
+        t.speckle((f[0], f[1] + 7, f[2], 7), scorch, 6)
+    t.fill(arm.bottom(), skin_lo, 6)
+
+    # The hammer: a long ashwood handle, a head of black iron with a glowing crack.
+    t.box(handle, wood, 6)
+    for f in handle.sides():
+        t.speckle(f, wood_lo, 10)
+    t.box(hhead, iron_lo, 8)
+    for f in hhead.faces():
+        t.speckle(f, soot, f[2] * f[3] // 3)
+        t.speckle(f, iron, f[2] * f[3] // 6)
+    for f in hhead.sides():
+        x, y = 1 + t.rng.randrange(f[2] - 2), 0
+        for _ in range(f[3]):
+            t.dot(f, x, y, (80, 30, 10))
+            spots.append((f[0] + x, f[1] + y, ember))
+            x = max(0, min(f[2] - 1, x + t.rng.choice((-1, 0, 1))))
+            y += 1
+
+    # Legs: leather breeches and iron-shod boots.
+    t.box(leg, leather_lo, 8)
+    for f in leg.sides():
+        t.speckle(f, scorch, 8)
+        t.fill((f[0], f[1] + 8, f[2], 4), iron_lo, 6)
+    t.fill(leg.bottom(), iron_lo, 4)
+
+    t.save("furnace_master")
+    glow("furnace_master", 128, 64, spots)
+    # White-hot (phase two): every part of him glowing, brightest where the skin was lightest.
+    hot = Tex(128, 64, 5)
+    for y in range(64):
+        for x in range(128):
+            r, g, b, a = t.px[x, y]
+            if a == 0:
+                continue
+            k = 0.35 + 0.65 * (r + g + b) / (3 * 160)
+            hot.put(x, y, (255 * min(1, k), 190 * min(1, k), 110 * min(1, k)))
+    hot.save("furnace_master_hot")
+
+
 import sys
 if sys.argv[1:] == ["tollkeeper"]:
     tollkeeper()
@@ -761,10 +882,13 @@ elif sys.argv[1:] == ["sexton"]:
     sexton()
 elif sys.argv[1:] == ["old_gardener"]:
     old_gardener()
+elif sys.argv[1:] == ["furnace_master"]:
+    furnace_master()
 else:
     stonewarden()
     frostwarden()
     tollkeeper()
     sexton()
     old_gardener()
+    furnace_master()
 print("skins written to", OUT)

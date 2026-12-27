@@ -10,6 +10,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -30,6 +31,7 @@ public final class GuardianModels {
     private static final ModelLayerLocation TOLL = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "tollkeeper"), "main");
     private static final ModelLayerLocation SEXTON = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "sexton"), "main");
     private static final ModelLayerLocation GARDENER = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "old_gardener"), "main");
+    private static final ModelLayerLocation FURNACE = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "furnace_master"), "main");
 
     private static ResourceLocation skin(String name) {
         return new ResourceLocation(Nightblock.MODID, "textures/entity/" + name + ".png");
@@ -39,12 +41,14 @@ public final class GuardianModels {
         e.registerLayerDefinition(TOLL, GuardianModels::tollkeeper);
         e.registerLayerDefinition(SEXTON, GuardianModels::sexton);
         e.registerLayerDefinition(GARDENER, GuardianModels::gardener);
+        e.registerLayerDefinition(FURNACE, GuardianModels::furnace);
     }
 
     static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(Guardians.TOLLKEEPER.get(), TollRenderer::new);
         e.registerEntityRenderer(Guardians.SEXTON.get(), SextonRenderer::new);
         e.registerEntityRenderer(Guardians.GARDENER.get(), GardenerRenderer::new);
+        e.registerEntityRenderer(Guardians.FURNACE_MASTER.get(), FurnaceRenderer::new);
     }
 
     // ------------------------------------------------------------------ the Tollkeeper
@@ -535,6 +539,177 @@ public final class GuardianModels {
         @Override
         public ResourceLocation getTextureLocation(Guardians.Gardener t) {
             return TEXTURE;
+        }
+    }
+
+    // ------------------------------------------------------------------ the Furnace Master (0.141.0)
+
+    /**
+     * Huge and broad, bare-chested and burned, in a scorched leather apron: an iron smith's mask with one glowing slit,
+     * scorched iron pauldrons, a little furnace chimney smoking on his back, forearms wrapped in leather, and a great
+     * sledgehammer with a glowing crack in its head.
+     */
+    private static LayerDefinition furnace() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 16).addBox(-7.0F, -13.0F, -4.0F, 14.0F, 13.0F, 8.0F), PartPose.offset(0.0F, 12.0F, 0.0F));
+        body.addOrReplaceChild("apron", CubeListBuilder.create().texOffs(44, 16).addBox(-6.0F, 0.0F, 0.0F, 12.0F, 15.0F, 1.0F),
+                PartPose.offset(0.0F, -6.0F, -4.6F));
+        body.addOrReplaceChild("pipe", CubeListBuilder.create().texOffs(80, 0).addBox(-1.5F, -6.0F, -1.5F, 3.0F, 6.0F, 3.0F),
+                PartPose.offsetAndRotation(3.0F, -12.0F, 3.0F, -0.15F, 0.0F, 0.1F));
+        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -7.0F, -4.0F, 8.0F, 7.0F, 8.0F),
+                PartPose.offset(0.0F, 0.0F, -1.5F));
+        head.addOrReplaceChild("mask", CubeListBuilder.create().texOffs(32, 0).addBox(-4.5F, -6.0F, -5.0F, 9.0F, 5.0F, 1.0F), PartPose.ZERO);
+        PartDefinition right = root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(0, 37).addBox(-3.0F, -1.0F, -3.0F, 6.0F, 15.0F, 6.0F),
+                PartPose.offset(-10.0F, 1.0F, 0.0F));
+        PartDefinition left = root.addOrReplaceChild("left_arm", CubeListBuilder.create().mirror().texOffs(0, 37).addBox(-3.0F, -1.0F, -3.0F, 6.0F, 15.0F, 6.0F),
+                PartPose.offset(10.0F, 1.0F, 0.0F));
+        right.addOrReplaceChild("pauldron", CubeListBuilder.create().texOffs(52, 0).addBox(-4.0F, -3.0F, -4.0F, 6.0F, 4.0F, 8.0F),
+                PartPose.rotation(0.0F, 0.0F, 0.25F));
+        left.addOrReplaceChild("pauldron", CubeListBuilder.create().mirror().texOffs(52, 0).addBox(-2.0F, -3.0F, -4.0F, 6.0F, 4.0F, 8.0F),
+                PartPose.rotation(0.0F, 0.0F, -0.25F));
+        PartDefinition hammer = right.addOrReplaceChild("hammer", CubeListBuilder.create().texOffs(24, 37).addBox(-1.0F, -1.0F, -2.0F, 2.0F, 2.0F, 22.0F),
+                PartPose.offsetAndRotation(0.0F, 13.0F, -1.0F, Mth.PI - 0.6F, 0.0F, 0.0F));   // forward and down, its head on the floor
+        hammer.addOrReplaceChild("hammer_head", CubeListBuilder.create().texOffs(72, 37).addBox(-4.0F, -3.0F, 0.0F, 8.0F, 6.0F, 6.0F),
+                PartPose.offset(0.0F, 0.0F, 15.0F));
+        root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(100, 37).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 12.0F, 6.0F),
+                PartPose.offset(-3.6F, 12.0F, 0.0F));
+        root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(100, 37).mirror().addBox(-3.0F, 0.0F, -3.0F, 6.0F, 12.0F, 6.0F),
+                PartPose.offset(3.6F, 12.0F, 0.0F));
+        return LayerDefinition.create(mesh, 128, 64);
+    }
+
+    private static final class FurnaceModel extends HierarchicalModel<Guardians.FurnaceMaster> {
+        private final ModelPart root, body, head, rightArm, leftArm, hammer, rightLeg, leftLeg;
+
+        FurnaceModel(ModelPart root) {
+            this.root = root;
+            this.body = root.getChild("body");
+            this.head = root.getChild("head");
+            this.rightArm = root.getChild("right_arm");
+            this.leftArm = root.getChild("left_arm");
+            this.hammer = rightArm.getChild("hammer");
+            this.rightLeg = root.getChild("right_leg");
+            this.leftLeg = root.getChild("left_leg");
+        }
+
+        @Override
+        public ModelPart root() {
+            return root;
+        }
+
+        @Override
+        public void setupAnim(Guardians.FurnaceMaster t, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
+            root.getAllParts().forEach(ModelPart::resetPose);
+            float partial = age - t.tickCount;
+            head.yRot = headYaw * Mth.DEG_TO_RAD;
+            head.xRot = headPitch * Mth.DEG_TO_RAD;
+            float walk = Mth.cos(limbSwing * 0.3F) * 0.55F * limbSwingAmount;
+            rightLeg.xRot = walk;
+            leftLeg.xRot = -walk;
+            float breathe = Mth.sin(age * 0.05F) * 0.04F;
+            body.xRot = 0.12F + breathe;
+            rightArm.xRot = -walk * 0.2F - 0.1F;
+            leftArm.xRot = walk * 0.35F + breathe;
+            rightArm.zRot = 0.08F;
+            leftArm.zRot = -0.1F;
+
+            float p = t.animProgress(partial);
+            switch (t.anim()) {
+                case Guardians.HAMMER -> {
+                    // Both hands on the hammer, raised high overhead, then brought down hard in front of him.
+                    float up = span(p, 0.0F, 0.55F) * (1 - span(p, 0.58F, 0.66F));
+                    float down = span(p, 0.58F, 0.66F) * (1 - span(p, 0.85F, 1.0F));
+                    rightArm.xRot = -3.0F * up - 1.1F * down;
+                    leftArm.xRot = -3.0F * up - 1.1F * down;
+                    rightArm.zRot = 0.08F - 0.35F * (up + down);
+                    leftArm.zRot = -0.1F + 0.45F * (up + down);
+                    hammer.xRot = (Mth.PI - 0.6F) + 1.2F * up + 1.4F * down;   // over his shoulder, then down in front
+                    body.xRot = 0.12F - 0.25F * up + 0.45F * down;
+                    head.xRot -= 0.3F * up;
+                }
+                case Guardians.SLAG -> {
+                    // A scoop of slag from the floor with his free hand, then thrown overarm.
+                    float scoop = span(p, 0.0F, 0.35F) * (1 - span(p, 0.4F, 0.6F));
+                    float wind = span(p, 0.4F, 0.6F) * (1 - span(p, 0.62F, 0.75F));
+                    float throwIt = span(p, 0.62F, 0.75F) * (1 - span(p, 0.85F, 1.0F));
+                    leftArm.xRot = -0.9F * scoop - 2.9F * wind - 1.2F * throwIt;
+                    leftArm.zRot = -0.1F - 0.2F * wind;
+                    body.xRot = 0.12F + 0.5F * scoop - 0.2F * wind + 0.3F * throwIt;
+                    body.yRot = -0.4F * wind + 0.3F * throwIt;
+                }
+                case Guardians.KICK -> {
+                    // A great stamp of his boot, and a yank on the hammer as if on a chain.
+                    float lift = span(p, 0.0F, 0.4F) * (1 - span(p, 0.42F, 0.5F));
+                    float stamp = span(p, 0.42F, 0.5F) * (1 - span(p, 0.8F, 1.0F));
+                    rightLeg.xRot = -1.1F * lift - 0.2F * stamp;
+                    rightArm.xRot = -1.2F * lift + 0.4F * stamp;
+                    body.xRot = 0.12F - 0.2F * lift + 0.2F * stamp;
+                    head.xRot += 0.2F * stamp;
+                }
+                case Guardians.STEAM -> {
+                    // Staggering, an arm over his mask against the steam.
+                    float in = span(p, 0.0F, 0.08F);
+                    float shake = Mth.sin(age * 1.6F) * 0.06F * in;
+                    leftArm.xRot = -2.2F * in + shake;
+                    leftArm.zRot = 0.5F * in;
+                    rightArm.xRot = 0.3F * in;
+                    body.xRot = 0.12F + 0.35F * in + shake;
+                    body.zRot = Mth.sin(age * 0.4F) * 0.08F * in;
+                    head.xRot += 0.4F * in;
+                }
+                case Guardians.ROAR -> {
+                    float r = span(p, 0.0F, 0.2F) * (1 - span(p, 0.8F, 1.0F));
+                    head.xRot -= 0.8F * r;
+                    body.xRot = 0.12F - 0.4F * r;
+                    rightArm.zRot = 1.2F * r;
+                    leftArm.zRot = -1.2F * r;
+                    rightArm.xRot = -0.6F * r;
+                    leftArm.xRot = -0.6F * r;
+                }
+                default -> {}
+            }
+        }
+    }
+
+    private static final class FurnaceRenderer extends MobRenderer<Guardians.FurnaceMaster, FurnaceModel> {
+        private static final ResourceLocation TEXTURE = skin("furnace_master");
+
+        FurnaceRenderer(EntityRendererProvider.Context ctx) {
+            super(ctx, new FurnaceModel(ctx.bakeLayer(FURNACE)), 1.2F);
+            addLayer(new Glow<>(this, "furnace_master"));
+            addLayer(new Hot(this));
+        }
+
+        @Override
+        protected void scale(Guardians.FurnaceMaster t, PoseStack pose, float partialTick) {
+            pose.scale(1.5F, 1.5F, 1.5F);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Guardians.FurnaceMaster t) {
+            return TEXTURE;
+        }
+    }
+
+    /** The Furnace Master white-hot (phase two): all of him glowing, only while it lasts. */
+    private static final class Hot extends EyesLayer<Guardians.FurnaceMaster, FurnaceModel> {
+        private static final RenderType TYPE = RenderType.eyes(skin("furnace_master_hot"));
+
+        Hot(RenderLayerParent<Guardians.FurnaceMaster, FurnaceModel> parent) {
+            super(parent);
+        }
+
+        @Override
+        public void render(PoseStack pose, MultiBufferSource buffers, int light, Guardians.FurnaceMaster t, float limbSwing, float limbSwingAmount,
+                           float partial, float age, float headYaw, float headPitch) {
+            if (t.hot()) super.render(pose, buffers, light, t, limbSwing, limbSwingAmount, partial, age, headYaw, headPitch);
+        }
+
+        @Override
+        public RenderType renderType() {
+            return TYPE;
         }
     }
 
