@@ -1463,6 +1463,23 @@ Settings: the structure's `arena` ("grave_pit"; existing settings files get it o
 `wardenHookDamage`, `wardenBashDamage`, `wardenStoneDamage`, `wardenGraveDamage`, `wardenStoneSeconds`,
 `wardenCageSeconds`, `wardenCageRearmSeconds`, `wardenGraveSeconds`, `wardenGraveOpenSeconds`.
 
+**Lava from the Foundry, water from the Sunken Garden (0.144.0).** Each zone has a new destination with a merchant who
+is always there. **The Tapping Floor** (the Foundry, from night 4): the last furnace still tapped, a tall brick stack
+with its runner of lava behind iron bars and a step up (nobody walks into it by accident), lava cauldrons beside it, and
+the keeper selling through the barred window of his hut: Lava Bucket 10, Fire Resistance 10, Obsidian (4) 12, Flint and
+Steel 4, Campfires (2) 5, Polished Blackstone (32) 5, Healing 12. **The Pump House** (the Sunken Garden, from night 2):
+a little brick pump house over the old well, a long trough in front of it that spills off down a mossy channel, the
+keeper at the door: Water Bucket 4 (the cheapest anywhere), Cauldron 6, Sponge 10, Packed Ice (8) 8, Kelp (16) 3,
+Water Breathing 8, Healing 12. Lava and water side by side still make cobblestone, and fire still spreads. Existing
+settings files get both places (config version 55).
+
+**Streams over the void stop (0.144.0).** Water or lava that runs over an island's edge no longer falls for ever into
+the void. A stream falls at most 8 blocks; if there is nothing to land on within 32 blocks below it there, it stops and
+its end breaks up into spray (mist and drips, or embers and smoke). With something in range below (a lower island, a
+ledge) it falls on and lands as ever, so waterfalls between islands still work. Only in the islands' world. Settings:
+`fluidFallLimit` (8; 0 falls for ever, as in vanilla) and `fluidLandingRange` (32). This is the mod's first Mixin
+(`nightblock.mixins.json`, one small hook into how a fluid spreads downward).
+
 **The way down opens only the proper way (0.141.0).** Under a structure with an arena, the mist at the foot of the stair
 lies still until the vault's hatch has been opened as the place asks: the keep's cracked brick dug, the chapel's bell
 rung, the foundry's three levers pulled (the glasshouse's hatch under the azalea is open from the start). Digging into

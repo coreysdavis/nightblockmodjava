@@ -24,6 +24,7 @@ minecraft {
             property 'nightblock.debug', 'true'
             property 'mixin.env.remapRefMap', 'true'
             property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            arg '-mixin.config=nightblock.mixins.json'
             mods {
                 nightblock {
                     source sourceSets.main
@@ -71,7 +72,8 @@ tasks.named('jar', Jar).configure {
                 'Specification-Title'   : 'nightblock',
                 'Specification-Version' : '1',
                 'Implementation-Title'  : project.name,
-                'Implementation-Version': project.jar.archiveVersion
+                'Implementation-Version': project.jar.archiveVersion,
+                'MixinConfigs'          : 'nightblock.mixins.json'
         ])
     }
     // The dev-only test driver never ships.

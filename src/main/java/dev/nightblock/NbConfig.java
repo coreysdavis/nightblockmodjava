@@ -1245,6 +1245,13 @@ public final class NbConfig {
         public int furnaceCoolSeconds = 12;
         public int furnaceSteamSeconds = 5;
         /**
+         * Streams over the void (0.144.0, Streams): water or lava running over an island's edge falls at most
+         * fluidFallLimit blocks and ends in spray, unless there is something to land on within fluidLandingRange
+         * blocks below it there. 0 as the limit: falls for ever, as in vanilla.
+         */
+        public int fluidFallLimit = 8;
+        public int fluidLandingRange = 32;
+        /**
          * The Bellringer (the Belfry, 0.141.0): his toll, his rope lash (it pulls you in), the small bells he brings down
          * (they stay bellFallenSeconds), and in phase two the great bell's toll every bellTollSeconds, its wave doing
          * bellWaveDamage to whoever it catches on the ground. A corner bell stays wrapped for bellWrapSeconds; all four
@@ -2203,6 +2210,19 @@ public final class NbConfig {
                             changed = true;
                         }
                     }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 55) {
+                // 0.144.0: the Pump House (the Sunken Garden's water) and the Tapping Floor (the Foundry's lava).
+                boolean changed = false;
+                for (ZoneDef u : zones) {
+                    if (u == null || u.destinations == null) continue;
+                    DestinationDef add = "the Sunken Garden".equals(u.name) ? Defaults.pumpHouse()
+                            : "the Foundry".equals(u.name) ? Defaults.tappingFloor() : null;
+                    if (add == null || u.destinations.stream().anyMatch(d -> d != null && add.map.equals(d.map))) continue;
+                    u.destinations.add(add);
+                    changed = true;
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
             }

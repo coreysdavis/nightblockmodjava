@@ -902,6 +902,68 @@ final class Defaults {
         return d;
     }
 
+    /**
+     * 0.144.0: the Foundry's lava seller (destinations/tapping_floor.tmj). The keeper sells through the barred window of
+     * the hut beside the last furnace still tapped; the map's water is lava here, behind iron bars. Always a merchant.
+     */
+    static NbConfig.DestinationDef tappingFloor() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Tapping Floor";
+        d.desc = "Where the furnaces were tapped. One still burns, and the keeper fills buckets at its runner.";
+        d.map = "tapping_floor";
+        d.afterNight = 4;
+        d.shopOdds = new double[]{1, 0, 0, 0};
+        d.palette.put("water", "minecraft:lava");
+        d.palette.put("fence", "minecraft:iron_bars");
+        d.palette.put("wall", "minecraft:bricks");
+        d.palette.put("floor", "minecraft:polished_blackstone_bricks");
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:armorer";
+        s.awningBlock = "minecraft:red_wool";
+        s.shop.add(sale("Lava Bucket", "Straight from the tap. Mind your fingers.", "minecraft:lava_bucket", 1, 10, 1));
+        s.shop.add(potion("Fire Resistance", "For when you can't mind them.", "minecraft:potion", "minecraft:fire_resistance", 10));
+        s.shop.add(sale("Obsidian", "Four blocks. The toughest wall there is.", "minecraft:obsidian", 4, 12, 1));
+        s.shop.add(sale("Flint and Steel", "", "minecraft:flint_and_steel", 1, 4, 1));
+        s.shop.add(sale("Campfires", "Two. They cook, they light, and they burn whatever stands in them.", "minecraft:campfire", 2, 5, 1));
+        s.shop.add(sale("Polished Blackstone", "Thirty-two blocks off the slag heap.", "minecraft:polished_blackstone", 32, 5, 1));
+        s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
+        d.stall = s;
+        d.chestLoot.add(loot("minecraft:emerald", 14, 22, 1));
+        d.chestLoot.add(loot("minecraft:magma_cream", 1, 3, 1));
+        d.chestLoot.add(loot("minecraft:fire_charge", 1, 2, 1));
+        return d;
+    }
+
+    /**
+     * 0.144.0: the Sunken Garden's water seller (destinations/pump_house.tmj). The keeper sells through the door of the
+     * pump house over the old well; the cheapest water anywhere. Always a merchant.
+     */
+    static NbConfig.DestinationDef pumpHouse() {
+        NbConfig.DestinationDef d = new NbConfig.DestinationDef();
+        d.name = "The Pump House";
+        d.desc = "A brick pump house over the garden's old well, still pumping. The keeper fills buckets at the spout.";
+        d.map = "pump_house";
+        d.afterNight = 2;
+        d.shopOdds = new double[]{1, 0, 0, 0};
+        d.palette.put("wall", "minecraft:bricks");
+        d.palette.put("lowwall", "minecraft:mossy_stone_brick_wall");
+        NbConfig.IslandDef s = new NbConfig.IslandDef();
+        s.keeper = "minecraft:leatherworker";
+        s.awningBlock = "minecraft:blue_wool";
+        s.shop.add(sale("Water Bucket", "Fresh from the well.", "minecraft:water_bucket", 1, 4, 1));
+        s.shop.add(sale("Cauldron", "Keeps a bucket's worth for later.", "minecraft:cauldron", 1, 6, 1));
+        s.shop.add(sale("Sponge", "Soaks up a flood. Dry it in a furnace and use it again.", "minecraft:sponge", 1, 10, 1));
+        s.shop.add(sale("Packed Ice", "Eight blocks. It never melts, and it makes a very fast path.", "minecraft:packed_ice", 8, 8, 1));
+        s.shop.add(sale("Kelp", "Sixteen. Dry it in a furnace for a snack.", "minecraft:kelp", 16, 3, 1));
+        s.shop.add(potion("Water Breathing", "For a long look under the water.", "minecraft:potion", "minecraft:water_breathing", 8));
+        s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
+        d.stall = s;
+        d.chestLoot.add(loot("minecraft:emerald", 8, 14, 1));
+        d.chestLoot.add(loot("minecraft:sea_pickle", 2, 4, 1));
+        d.chestLoot.add(loot("minecraft:nautilus_shell", 1, 1, 1));
+        return d;
+    }
+
     /** The zone around the home block (the Old Road, with the Tollkeep), and the Cemetery behind its gates. */
     /**
      * The Old Road's own islands (0.132.0). When the run starts in another zone (settings "startZone") the Old Road
@@ -1185,6 +1247,7 @@ final class Defaults {
         z.destinations.add(kitchenGarden());
         z.destinations.add(willowMere());
         z.destinations.add(drownedParterre());
+        z.destinations.add(pumpHouse());
         l.add(z);
 
         // ------------------------------------------------------------ the Foundry
@@ -1267,6 +1330,7 @@ final class Defaults {
         z.destinations.add(shiftCanteen());
         z.destinations.add(castingHall());
         z.destinations.add(goodsYard());
+        z.destinations.add(tappingFloor());
         l.add(z);
         for (NbConfig.ZoneDef zz : l) amulets(zz.rooms);
         gunsmith(new ArrayList<>(), l);
@@ -1832,7 +1896,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 54;
+    static final int CONFIG_VERSION = 55;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

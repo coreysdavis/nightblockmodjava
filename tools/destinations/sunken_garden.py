@@ -389,5 +389,71 @@ def drowned_parterre():
     m.mark("ambush", 3, 3)
     m.save("drowned_parterre", {"cell": 28, "gap": 8})
 
+def pump_house():
+    """The Pump House (1 cell, 0.144.0): a little brick pump house over the garden's old well, still pumping. Its roof
+    has fallen in and its walls stand ragged. A long stone trough runs in front of it, fed from a spout, shallow enough
+    to wade, and its overflow runs off east and down a mossy channel into the drowned lawn. The keeper sells through the
+    pump house door. The old well in the east yard, a pipe out of the ground by the trough, ferns and moss. In from the
+    south, or from the east."""
+    m = Map(20, 20)
+    m.rect("ground", 0, 0, 19, 19, GROUND)
+    ragged(m, [(0, 0), (1, 0), (0, 1), (19, 0), (18, 0), (19, 1), (0, 19), (1, 19), (0, 18), (19, 19), (18, 19), (19, 18), (12, 0), (0, 13)])
+    # The pump house: brick, ragged at the top where the roof came down, boards inside, the door south.
+    m.rect("ground", 4, 3, 8, 7, FLOOR)
+    m.box("walls", 3, 2, 9, 8, WALL)
+    m.box("height", 3, 2, 9, 8, H(5))
+    for (x, z), hh in [((3, 2), 3), ((4, 2), 4), ((9, 4), 3), ((9, 5), 2), ((7, 2), 4), ((3, 6), 4)]:
+        m.put("height", x, z, H(hh))
+    for x in (5, 6, 7):
+        m.put("walls", x, 8, None)
+        m.put("height", x, 8, None)
+    m.mark("shop", 6, 7, facing="s")
+    m.mark("prop", 4, 3, name="minecraft:water_cauldron[level=3]")
+    m.mark("prop", 8, 3, name="minecraft:barrel")
+    m.mark("prop", 4, 5, name="pressure_valve", facing="e")   # the pump's works
+    # The trough: a low stone kerb round a line of water in front of the house, a spout at its west end.
+    m.box("walls", 2, 10, 13, 12, LOWWALL)
+    m.rect("ground", 3, 11, 13, 11, WATER)
+    m.put("walls", 13, 11, None)   # where it spills over into the channel
+    m.mark("prop", 2, 11, name="drowned_trough")
+    # The overflow: east along the house's yard, then down the mossy channel to the south rim.
+    m.rect("ground", 14, 11, 16, 11, WATER)
+    m.rect("ground", 16, 12, 16, 18, WATER)
+    m.rect("ground", 15, 13, 15, 17, RUBBLE)
+    m.rect("ground", 17, 13, 17, 17, RUBBLE)
+    for x, z in [(15, 11), (16, 14), (16, 17)]:
+        m.mark("prop", x, z, name="minecraft:lily_pad")
+    # The path: up from the south gate to the door, round the trough's west end; in from the east over a stone bridge.
+    m.rect("ground", 6, 13, 8, 19, PATH)
+    m.rect("ground", 5, 9, 9, 9, PATH)
+    m.rect("ground", 1, 9, 1, 13, PATH)
+    m.rect("ground", 14, 6, 19, 7, PATH)
+    m.rect("ground", 10, 8, 14, 8, PATH)
+    # The old well the pump draws on, east of the house; buckets and cauldrons by the trough.
+    m.mark("prop", 14, 3, name="old_well")
+    m.mark("prop", 10, 13, name="minecraft:water_cauldron[level=3]")
+    m.mark("prop", 11, 13, name="minecraft:cauldron")
+    m.mark("prop", 4, 14, name="wilted_pot")
+    m.mark("prop", 12, 17, name="drowned_basket")
+    # Ferns and moss everywhere the water reaches.
+    for x, z in [(2, 15), (3, 17), (10, 15), (13, 14), (18, 9), (11, 2), (1, 5), (14, 16)]:
+        m.mark("prop", x, z, name="minecraft:fern")
+    for x, z in [(4, 16), (11, 16), (13, 9), (2, 7), (18, 12)]:
+        m.mark("prop", x, z, name="minecraft:moss_carpet")
+    m.mark("chest", 2, 17, facing="e")
+    for x, z in [(10, 9), (2, 9), (13, 18), (17, 5)]:
+        m.mark("lamp", x, z)
+    # The ways in: from the south up the path, and from the east.
+    m.mark("entrance", 7, 19)
+    m.mark("entrance", 19, 6)
+    # Monsters: one at the north-east rim; ambushes behind the house (west and north), behind the well and down the
+    # channel. The door looks down the path; the house's own walls hide the rest.
+    m.mark("spawn", 17, 2)
+    m.mark("ambush", 1, 3)
+    m.mark("ambush", 6, 0)
+    m.mark("ambush", 18, 15)
+    m.mark("ambush", 10, 4)
+    m.save("pump_house", {"cell": 28, "gap": 8})
 
-MAPS = [kitchen_garden, willow_mere, drowned_parterre]
+
+MAPS = [kitchen_garden, willow_mere, drowned_parterre, pump_house]

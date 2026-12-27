@@ -273,4 +273,80 @@ def goods_yard():
     m.save("goods_yard", {"cell": 28, "gap": 8})
 
 
-MAPS = [shift_canteen, casting_hall, goods_yard]
+def tapping_floor():
+    """The Tapping Floor (1 cell, 0.144.0): where the furnaces were tapped, and one still is. A tall brick furnace stack on
+    the north side with its tap-hole glowing at the foot; a short runner of lava from it, a step up and behind iron bars
+    two high, so nobody walks into it; lava cauldrons beside it like buckets waiting. The keeper sells through the barred
+    window of a brick hut east of the stack. Slag heaps in the west yard, an anvil, the smokestack's stump. In from the
+    south up the yard, or from the west."""
+    m = Map(20, 20)
+    m.rect("ground", 0, 0, 19, 19, GROUND)
+    ragged(m, [(0, 0), (1, 0), (0, 1), (19, 0), (18, 0), (19, 1), (0, 19), (1, 19), (0, 18), (19, 19), (18, 19), (19, 18), (13, 0), (19, 12)])
+    # The yard: paving up from the south gate to the runner, and in from the west.
+    m.rect("ground", 9, 10, 11, 19, PATH)
+    m.rect("ground", 0, 10, 11, 11, PATH)
+    for x, z in [(4, 16), (15, 15), (7, 13), (16, 9)]:
+        m.put("ground", x, z, RUBBLE)
+    # The furnace stack: solid brick, eight high, its top courses fallen on one side.
+    m.rect("ground", 6, 1, 12, 3, FLOOR)
+    m.rect("walls", 6, 1, 12, 3, WALL)
+    m.rect("height", 6, 1, 12, 3, H(8))
+    for x, hh in [(6, 6), (12, 7), (11, 8)]:
+        m.put("height", x, 1, H(hh))
+    m.mark("prop", 9, 3, name="minecraft:magma_block")   # the tap-hole, glowing at the stack's foot
+    m.mark("prop", 8, 3, name="minecraft:blast_furnace", facing="s")
+    m.mark("prop", 10, 3, name="minecraft:blast_furnace", facing="s")
+    # The runner: lava (this map's water) a step up, iron bars two high on both sides and across its end.
+    m.rect("elevation", 8, 4, 10, 8, H(1))
+    m.rect("ground", 8, 4, 10, 8, FLOOR)
+    m.rect("ground", 9, 4, 9, 7, WATER)
+    m.rect("walls", 8, 4, 8, 8, FENCE)
+    m.rect("walls", 10, 4, 10, 8, FENCE)
+    m.rect("walls", 8, 8, 10, 8, FENCE)
+    m.rect("height", 8, 4, 10, 8, H(2))
+    # Lava cauldrons beside the runner, waiting like buckets; a step up too, so nobody blunders in.
+    m.rect("elevation", 5, 5, 7, 7, H(1))
+    m.rect("ground", 5, 5, 7, 7, FLOOR)
+    for z in (5, 6, 7):
+        m.mark("prop", 6, z, name="minecraft:lava_cauldron")
+    m.mark("prop", 5, 7, name="minecraft:cauldron")
+    # The keeper's hut: brick, four high, east of the stack; the barred window is the gap the counter fills.
+    m.rect("ground", 14, 2, 17, 5, FLOOR)
+    m.box("walls", 13, 1, 18, 6, WALL)
+    for x in (14, 15, 16):
+        m.put("walls", x, 6, None)
+    m.put("walls", 18, 3, None)   # the hut's back door
+    m.put("ground", 19, 3, PATH)
+    m.mark("shop", 15, 5, facing="s")
+    m.mark("prop", 14, 2, name="minecraft:barrel")
+    m.mark("prop", 17, 2, name="empty_pegs", facing="s")   # tongs and ladles on their pegs
+    m.mark("prop", 17, 5, name="minecraft:blast_furnace", facing="w")
+    # The west yard: slag heaps, an anvil, the smokestack's stump, a mould tray.
+    m.rect("elevation", 1, 3, 4, 6, H(1))
+    m.rect("elevation", 2, 4, 3, 5, H(2))
+    m.rect("ground", 1, 3, 4, 6, RUBBLE)
+    m.mark("prop", 2, 4, name="stokers_heap")
+    m.mark("prop", 4, 3, name="minecraft:blackstone")
+    m.mark("prop", 3, 6, name="minecraft:basalt")
+    m.mark("prop", 6, 9, name="struck_anvil", facing="e")
+    m.mark("prop", 4, 14, name="smokestack_stump")
+    m.mark("prop", 14, 9, name="mould_tray")
+    m.mark("prop", 16, 14, name="spilled_crucible")
+    m.mark("prop", 13, 17, name="leaking_drum")
+    m.mark("chest", 2, 16, facing="e")
+    for x, z in [(7, 12), (12, 12), (12, 7), (2, 8)]:
+        m.mark("lamp", x, z)
+    # The ways in: up the yard from the south, and from the west.
+    m.mark("entrance", 10, 19)
+    m.mark("entrance", 0, 10)
+    # Monsters: one at the north-east rim behind the hut; ambushes behind the stack, behind the hut, round the slag heaps
+    # and in the south-east corner. The hut's window looks down the yard, the stack hides the north.
+    m.mark("spawn", 17, 18)
+    m.mark("ambush", 5, 0)
+    m.mark("ambush", 16, 0)
+    m.mark("ambush", 1, 2)
+    m.mark("ambush", 18, 16)
+    m.save("tapping_floor", {"cell": 28, "gap": 8})
+
+
+MAPS = [shift_canteen, casting_hall, goods_yard, tapping_floor]
