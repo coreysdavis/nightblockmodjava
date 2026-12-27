@@ -66,7 +66,7 @@ final class TaczHeat {
             for (int i = 0; i < inv.getContainerSize(); i++) {
                 ItemStack st = inv.getItem(i);
                 if (st.isEmpty() || !st.hasTag()) continue;
-                if (i == inv.selected) {
+                if (i == inv.selected && i != Gear.SLOT) {
                     // In hand: TaCZ's to cool. Forget when it was put away.
                     if (st.getTag().contains(AWAY)) {
                         st.getTag().remove(AWAY);

@@ -46,6 +46,10 @@ import java.util.UUID;
  * Gear (0.140.0): one worn tool for getting about, in a slot of its own and used with a key of its own (X). It is bought
  * at a Gear Stand; another one takes its place, by day only. None of them hurts anything or grows stronger.
  *
+ * Held like any other item since 0.141.0: X takes it in hand, a click uses it, the wheel or a number key puts it away. In
+ * hand means that the chosen slot is SLOT, one past the hotbar. The game takes the main hand for empty then, so a gun is
+ * put away by TaCZ itself, nothing can be dropped or used by mistake, and no real item ever moves.
+ *
  * The moving itself is done by the player's own game (GearClient), as all walking is; the server decides what was hit,
  * keeps the time, and sees to it that nobody is hurt by the landing.
  */
@@ -69,6 +73,13 @@ final class Gear {
             for (Kind k : values()) if (k.id.equals(id)) return k;
             return null;
         }
+    }
+
+    /** The chosen slot while the tool is in hand. */
+    static final int SLOT = net.minecraft.world.entity.player.Inventory.getSelectionSize();
+
+    static boolean drawn(Player p) {
+        return p.getInventory().selected == SLOT;
     }
 
     static final String STAND = "nightblock:gear_stand";
@@ -110,6 +121,8 @@ final class Gear {
 
     private static final Map<UUID, Clock> CLOCKS = new HashMap<>();
     private static final Map<UUID, Trip> TRIPS = new HashMap<>();
+    /** The slot to go back to. */
+    private static final Map<UUID, Integer> HAD = new HashMap<>();
     /** Just let go: no harm from the fall until they have landed, or this time is up. */
     private static final Map<UUID, Long> SOFT = new HashMap<>();
     /** What each player has been told, and what there is to tell. */
@@ -119,6 +132,7 @@ final class Gear {
 
     static void reset() {
         CLOCKS.clear();
+        HAD.clear();
         TRIPS.clear();
         SOFT.clear();
         TOLD.clear();
@@ -126,6 +140,7 @@ final class Gear {
     }
 
     static void forget(ServerPlayer p) {
+        if (drawn(p)) away(p);                       // saved with it in hand: the client starts at the first slot
         TOLD.remove(p.getUUID());
         TRIPS.remove(p.getUUID());
         SOFT.remove(p.getUUID());
@@ -196,14 +211,14 @@ final class Gear {
         ServerLevel level = p.serverLevel();
         Sfx.at(level, p.getX(), p.getY() + 1, p.getZ(), "gear_buckle", 1F, 1F);
         level.sendParticles(ParticleTypes.WAX_ON, p.getX(), p.getY() + 1, p.getZ(), 12, 0.4, 0.5, 0.4, 0.3);
-        p.displayClientMessage(Component.literal(k.title + ": press ").append(Component.keybind("key.nightblock.gear")).append(" to use it")
+        p.displayClientMessage(Component.literal(k.title + ": press ").append(Component.keybind("key.nightblock.gear")).append(" to hold it, click to use it")
                 .withStyle(ChatFormatting.AQUA), true);
     }
 
     static Component hint(GameState gs, ServerPlayer p, BlockPos stand, Vec3 at) {
         Kind k = shelf(stand, at);
         GameState.RunPlayer rp = gs.players.get(p.getUUID());
-        if (rp != null && k.id.equals(rp.gear)) return Component.literal(k.title + ": yours. Press ").append(Component.keybind("key.nightblock.gear")).append(" to use it");
+        if (rp != null && k.id.equals(rp.gear)) return Component.literal(k.title + ": yours. Press ").append(Component.keybind("key.nightblock.gear")).append(" to hold it");
         return Component.literal(offer(gs, p, stand, at));
     }
 
@@ -221,7 +236,36 @@ final class Gear {
         return rp != null && !rp.downed && !gs.over && !p.isSpectator() && p.isAlive() && !p.isPassenger() && p.level().dimension() == Level.OVERWORLD;
     }
 
+    /** X: the tool comes to hand. A client that thought so in vain is told its slot again. */
+    static void draw(ServerPlayer p) {
+        GameState gs = GameState.get(p.server);
+        GameState.RunPlayer rp = gs.players.get(p.getUUID());
+        if (!able(p, gs, rp) || Kind.of(rp.gear) == null) {
+            if (drawn(p)) away(p);
+            else p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(p.getInventory().selected));
+            return;
+        }
+        if (drawn(p)) return;
+        p.stopUsingItem();
+        HAD.put(p.getUUID(), p.getInventory().selected);
+        p.getInventory().selected = SLOT;
+        Sfx.at(p.serverLevel(), p.getX(), p.getY() + 1, p.getZ(), "gear_buckle", 0.5F, 1.25F);
+    }
+
+    /** Back to what was in hand before, because the tool is gone or they are. */
+    private static void away(ServerPlayer p) {
+        Integer had = HAD.get(p.getUUID());
+        p.getInventory().selected = had == null || had < 0 || had >= SLOT ? 0 : had;
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(p.getInventory().selected));
+    }
+
+    /** The key that swaps the hands would put the off hand's item into the backpack, over what is there. */
+    static void onSwap(net.minecraftforge.event.entity.living.LivingSwapItemsEvent.Hands e) {
+        if (e.getEntity() instanceof Player p && drawn(p)) e.setCanceled(true);
+    }
+
     static void use(ServerPlayer p) {
+        if (!drawn(p)) return;
         GameState gs = GameState.get(p.server);
         GameState.RunPlayer rp = gs.players.get(p.getUUID());
         if (!able(p, gs, rp)) return;
@@ -478,6 +522,7 @@ final class Gear {
                 if (now > soft || p.onGround()) SOFT.remove(id);
             }
             Kind k = rp == null ? null : Kind.of(rp.gear);
+            if (drawn(p) && (k == null || !able(p, gs, rp))) away(p);
             Clock c = clock(p, k);
             int most = NbConfig.settings.padCharges;
             if (k == Kind.PADS && c.charges < most && now >= c.chargeAt) {
@@ -528,12 +573,19 @@ final class Gear {
         }
     }
 
+    /** 0 nothing, else the kind + 1, and 8 more with the tool in hand. */
+    private static byte worn(String k) {
+        boolean hand = k.startsWith("+");
+        Kind kind = Kind.of(hand ? k.substring(1) : k);
+        return (byte) (kind == null ? 0 : kind.ordinal() + 1 + (hand ? 8 : 0));
+    }
+
     /** Everyone knows every line, and who wears what. */
     private static void tellAll(GameState gs, List<ServerPlayer> all) {
         Map<UUID, String> now = new HashMap<>();
         for (ServerPlayer p : all) {
             GameState.RunPlayer rp = gs.players.get(p.getUUID());
-            if (rp != null && !rp.gear.isEmpty()) now.put(p.getUUID(), rp.gear);
+            if (rp != null && !rp.gear.isEmpty()) now.put(p.getUUID(), (drawn(p) ? "+" : "") + rp.gear);
         }
         if (!now.equals(worn)) {
             worn = now;
@@ -545,7 +597,7 @@ final class Gear {
             if (told != null && told == version) continue;
             if (m == null) {
                 List<Net.GearWorn> w = new ArrayList<>();
-                now.forEach((id, k) -> w.add(new Net.GearWorn(id, (byte) (Kind.of(k) == null ? 0 : Kind.of(k).ordinal() + 1))));
+                now.forEach((id, k) -> w.add(new Net.GearWorn(id, worn(k))));
                 List<Net.GearLine> ls = new ArrayList<>();
                 for (Line l : gs.lines) ls.add(new Net.GearLine(top(l.a).toVector3f(), top(l.b).toVector3f()));
                 m = new Net.GearAll(w, ls);

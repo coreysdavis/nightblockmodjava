@@ -46,6 +46,11 @@ public class Events {
     }
 
     @SubscribeEvent
+    public void onSwapHands(net.minecraftforge.event.entity.living.LivingSwapItemsEvent.Hands e) {
+        Gear.onSwap(e);
+    }
+
+    @SubscribeEvent
     public void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent e) {
         Balance.autoImport(e.getServer());
     }

@@ -501,7 +501,7 @@
   "nightblock.gun.faultline.desc": "A wonder weapon: where it hits, the ground splits open and the crack runs on.",
   "nightblock.gun.exit_wound.name": "Exit Wound",
   "nightblock.gun.exit_wound.desc": "A wonder weapon: crouch and fire to mark a way out; the next standing shot takes you there as the bolt closes.",
-  "key.nightblock.gear": "Use your gear",
+  "key.nightblock.gear": "Hold your gear",
   "block.nightblock.gear_stand": "Gear Stand",
   "block.nightblock.zip_post": "Zipline Post",
   "block.nightblock.gear_pad": "Launched Platform",
