@@ -204,6 +204,14 @@ final class Commands {
                                     ServerLevel level = c.getSource().getServer().overworld();
                                     GameState gs = GameState.get(level.getServer());
                                     NbConfig.MobEntry m = Game.entryByName(StringArgumentType.getString(c, "mob"));
+                                    if (m != null && Carrier.NAME.equals(m.name)) {
+                                        // It needs somewhere to go: the perch of whoever asks.
+                                        java.util.List<ServerPlayer> all = Game.targets(level, gs);
+                                        ServerPlayer at = c.getSource().getPlayer() != null ? c.getSource().getPlayer() : all.isEmpty() ? null : all.get(0);
+                                        if (at != null && Carrier.summon(level, gs, all, at, m) != null) return say(c, "Spawned " + m.name);
+                                        c.getSource().sendFailure(Component.literal("A Pallbearer only comes to a roof or platform that nothing can walk to."));
+                                        return 0;
+                                    }
                                     if (m == null || !Game.spawnEntry(level, gs, Game.targets(level, gs), m, m.boss)) {
                                         c.getSource().sendFailure(Component.literal("Could not spawn that (unknown name, or nobody to hunt)."));
                                         return 0;
@@ -410,6 +418,17 @@ final class Commands {
                     }
                     Profiles.save(t.getUUID());
                     return 1;
+                }))))
+                .then(literal("perch").executes(c -> {
+                    ServerPlayer t = Game.targets(c.getSource().getServer().overworld(), GameState.get(c.getSource().getServer())).get(0);
+                    boolean on = Carrier.perch(t.serverLevel(), GameState.get(t.server), t) != null;
+                    return say(c, "perch " + on + ": " + Carrier.why);
+                }))
+                .then(literal("placed").then(argument("from", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos()).then(argument("to", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos()).executes(c -> {
+                    GameState gs = GameState.get(c.getSource().getServer());
+                    for (net.minecraft.core.BlockPos q : net.minecraft.core.BlockPos.betweenClosed(net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(c, "from"), net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(c, "to")))
+                        gs.placedBlocks.add(q.asLong());
+                    return say(c, "placed " + gs.placedBlocks.size());
                 }))))
                 .then(literal("earn").then(argument("stars", IntegerArgumentType.integer()).executes(c -> {
                     ServerPlayer t = c.getSource().getPlayerOrException();

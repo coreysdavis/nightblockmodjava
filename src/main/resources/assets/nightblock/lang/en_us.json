@@ -45,6 +45,8 @@
   "item.nightblock.rattler_spawn_egg": "Rattler Spawn Egg",
   "entity.nightblock.gravebow": "Gravebow",
   "item.nightblock.gravebow_spawn_egg": "Gravebow Spawn Egg",
+  "entity.nightblock.pallbearer": "Pallbearer",
+  "item.nightblock.pallbearer_spawn_egg": "Pallbearer Spawn Egg",
   "entity.nightblock.eye_bat": "Eyeball Bat",
   "item.nightblock.eye_bat_spawn_egg": "Eyeball Bat Spawn Egg",
   "entity.nightblock.leaper": "Leaper",
@@ -537,5 +539,9 @@
   "item.nightblock.look_sparks": "Sparks",
   "item.nightblock.look_ghostlight": "Ghostlight",
   "item.nightblock.look_emberlight": "Emberlight",
-  "item.nightblock.look_starlight": "Starlight"
+  "item.nightblock.look_starlight": "Starlight",
+  "subtitles.nightblock.carrier_call": "Pallbearer sounds its horn",
+  "subtitles.nightblock.carrier_wing": "Pallbearer beats its wings",
+  "subtitles.nightblock.carrier_drop": "Pallbearer lets go",
+  "subtitles.nightblock.carrier_dies": "Pallbearer falls"
 }

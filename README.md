@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.142.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.143.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.142.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.143.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.142.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.143.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.142.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.143.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -603,6 +603,28 @@ Settings: `gear` (off: no stands), `gearStands`, `gearStandRepeatChance`, `zipli
 `zipRange`, `zipCooldown`, `zipSpeed`, `zipPostHealth`, `grappleRange`, `grappleCooldown`, `grappleSpeed`, `padRange`,
 `padCharges`, `padRecharge`, `padLife`. Models: `tools/make_gear.py`. Sounds: `tools/make_gear_sounds.py`, made from the
 recordings listed in `tools/wonder_sources/sources.csv`. Everyone needs 0.141.0 (it will not join a 0.140.0 game).
+
+### The Pallbearer (0.143.0)
+
+![A Pallbearer with three on its hooks](docs/pallbearer.png)
+
+A base up in the sky is no longer out of reach. From night 8 (`carrierFromNight`), a player who stays 20 seconds
+(`carrierPerchSeconds`) on something they built that nothing can walk to is sent a **Pallbearer**: a big, slow flyer with a
+coffin lid for a back and two or three of the night's ordinary monsters on its hooks. Its horn sounds as it sets out, some 45
+blocks off.
+
+- **What counts as out of reach:** a platform, roof or tower top, mostly built by players, with the void or a drop of seven
+  blocks or more from the player's feet nearly all round. The lower floors of a house on the ground never do, and neither
+  does a platform joined to an island by a bridge or steps, nor one so small that there is no spot 4 blocks
+  (`carrierClear`) from every player.
+- **Where it lands:** under the open sky only, never inside a room, never by a Hallow Lamp, and on one of the spots farthest
+  from the players. Smoke blows out over the spot while it comes down.
+- **Shoot it down first:** what it carries falls with it. Over the void that is the end of them all, and whoever shot it gets
+  the kills. Sentry Guns shoot at it and at its passengers. After one load it flies off.
+- **How many:** one at a time, two from night 14 (`carrierMax`; 0 turns them off), and one every 50 seconds at most. It and
+  its passengers are part of the night's count, not extra.
+
+Its model and sounds are ours (`tools/make_pallbearer.py`, `tools/make_pallbearer_sounds.py`). Everyone needs 0.143.0.
 
 ### Prestige (0.142.0)
 

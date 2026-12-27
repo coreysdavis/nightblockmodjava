@@ -35,6 +35,7 @@ public final class Voices {
         BASE.put("night_hound", "wolf");
         BASE.put("coffinwright", "vex");
         BASE.put("eye_bat", "bat");
+        BASE.put("pallbearer", "phantom");
         BASE.put("tamed_night_hound", "wolf");
         BASE.put("leaper", "spider");
         BASE.put("keeper", "villager");

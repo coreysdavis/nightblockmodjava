@@ -1,4 +1,28 @@
 {
+ "carrier_call": {
+  "subtitle": "subtitles.nightblock.carrier_call",
+  "sounds": [
+   "nightblock:carrier_call"
+  ]
+ },
+ "carrier_wing": {
+  "subtitle": "subtitles.nightblock.carrier_wing",
+  "sounds": [
+   "nightblock:carrier_wing"
+  ]
+ },
+ "carrier_drop": {
+  "subtitle": "subtitles.nightblock.carrier_drop",
+  "sounds": [
+   "nightblock:carrier_drop"
+  ]
+ },
+ "carrier_dies": {
+  "subtitle": "subtitles.nightblock.carrier_dies",
+  "sounds": [
+   "nightblock:carrier_dies"
+  ]
+ },
  "gear_buckle": {
   "subtitle": "subtitles.nightblock.gear_buckle",
   "sounds": [

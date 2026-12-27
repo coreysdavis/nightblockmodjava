@@ -22,14 +22,15 @@ final class Sfx {
             "powerup_drop", "perk_buy", "star_buy", "workshop_buy", "box_open", "revive",
             "monster_leap", "night_bell", "ambient_whisper", "ambient_moan", "ambient_wind", "coil_call", "music_day", "music_night", "hen_dance",
             "gear_buckle", "gear_ready", "gear_empty", "gear_hook_fire", "gear_hook_bite", "gear_hook_reel", "gear_zip_fire", "gear_zip_grab", "gear_zip_ride", "gear_zip_snap",
-            "gear_pad_fire", "gear_pad_open", "gear_pad_crack", "gear_pad_break"};
+            "gear_pad_fire", "gear_pad_open", "gear_pad_crack", "gear_pad_break",
+            "carrier_call", "carrier_wing", "carrier_drop", "carrier_dies"};
 
     /**
      * What happens at the far end of a shot must carry to the one who fired: a sound is sent no further than 16 blocks
      * otherwise. sounds.json gives the same distance ("attenuation_distance"), over which it fades.
      */
     static final float FAR = 40;
-    static final Set<String> CARRY = Set.of("wonder_collapse", "wonder_rupture", "wonder_rumble", "wonder_upheaval", "wonder_gumpop");
+    static final Set<String> CARRY = Set.of("wonder_collapse", "wonder_rupture", "wonder_rumble", "wonder_upheaval", "wonder_gumpop", "carrier_call", "carrier_dies");
 
     static {
         for (String k : KEYS) {

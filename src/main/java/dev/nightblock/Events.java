@@ -43,6 +43,7 @@ public class Events {
         Game.reset();
         Gear.reset();
         Looks.reset();
+        Carrier.reset();
         Profiles.clearCache();
     }
 

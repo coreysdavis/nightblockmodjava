@@ -758,6 +758,7 @@ public final class Game {
             level.setDayTime(t - dayTime + 18000);
         }
         List<ServerPlayer> targets = targets(level, gs);
+        if (gt % 20 == 0) Carrier.watch(level, gs, targets);
         if (gt % 10 == 0) {
             List<? extends Mob> wave = waveMobs(level);
             alive = EyeBats.count(wave);
@@ -1148,7 +1149,7 @@ public final class Game {
             CompoundTag data = m.getPersistentData();
             boolean emptyColumn = level.getHeight(Heightmap.Types.MOTION_BLOCKING, m.getBlockX(), m.getBlockZ()) <= level.getMinBuildHeight();
             if (m.getY() < level.getMinBuildHeight() - 8 || (emptyColumn && m.getY() < gs.origin.getY() - s.voidDepth)) {
-                if (m.getKillCredit() instanceof ServerPlayer) {
+                if (Carrier.fell(level, m) || m.getKillCredit() instanceof ServerPlayer) {
                     m.hurt(level.damageSources().fellOutOfWorld(), Float.MAX_VALUE);
                 } else {
                     // Walked off on its own: it comes back, like a zombie respawning out of bounds.
@@ -1157,6 +1158,11 @@ public final class Game {
                     else gs.toSpawn++;
                     gs.setDirty();
                 }
+                continue;
+            }
+            if (m instanceof Carrier.Bearer || m.getVehicle() instanceof Carrier.Bearer) {
+                // On its way with its load: nothing here moves it, or takes one off its hooks.
+                if (lastFew) m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false));
                 continue;
             }
             LivingEntity tgt = m.getTarget();
@@ -1337,6 +1343,7 @@ public final class Game {
         int specials = 0;
         for (Mob m : waveMobs(level)) if (m.getPersistentData().getBoolean(SPECIAL)) specials++;
         if (targets.isEmpty()) return false;
+        if (!boss && Carrier.send(level, gs, targets)) return true;
         // Who it is sent at is settled first: what comes depends on where they are.
         ServerPlayer anchor = targets.get(RNG.nextInt(targets.size()));
         red = gs.bloodMoon;
@@ -1348,8 +1355,16 @@ public final class Game {
         return made;
     }
 
+    /** One of tonight's plain monsters, for a Pallbearer to bring to that player. */
+    static MobEntry ordinary(int night, ServerPlayer to) {
+        GameState gs = GameState.get(to.server);
+        MobEntry e = chooseEntry(night, false, Integer.MAX_VALUE, Grid.zoneAt(gs, to.getX(), to.getY(), to.getZ()));
+        return e == null || e.special ? null : e;
+    }
+
     /** The mob entry with this name, for /nb spawn. */
     static MobEntry entryByName(String name) {
+        if (name.equalsIgnoreCase(Carrier.NAME) || name.equalsIgnoreCase("nightblock:pallbearer")) return Carrier.entry();
         for (MobEntry e : NbConfig.mobs) {
             if (e != null && e.name != null && (e.name.replace(" ", "_").equalsIgnoreCase(name.replace(" ", "_")) || name.equalsIgnoreCase(e.entity))) return e;
         }
@@ -1368,14 +1383,23 @@ public final class Game {
         return spawnEntry(level, gs, targets, e, boss, null);
     }
 
+    /** The monster the last spawnEntry made. */
+    static Mob lastMade;
+
     static boolean spawnEntry(ServerLevel level, GameState gs, List<ServerPlayer> targets, MobEntry e, boolean boss, ServerPlayer near) {
+        return spawnEntry(level, gs, targets, e, boss, near, null);
+    }
+
+    /** at: just there, or null for somewhere fair. */
+    static boolean spawnEntry(ServerLevel level, GameState gs, List<ServerPlayer> targets, MobEntry e, boolean boss, ServerPlayer near, BlockPos at) {
+        lastMade = null;
         Settings s = NbConfig.settings;
         int night = gs.round + 1;
         noRoom = false;
         if (e == null || targets.isEmpty()) return false;
         ServerPlayer anchor = near != null ? near : targets.get(RNG.nextInt(targets.size()));
         // Eyeball Bats come in from the open air; with no room there, from the ground like the rest.
-        BlockPos pos = EyeBats.swarms(e) ? airSpot(level, targets, anchor) : null;
+        BlockPos pos = at != null ? at : EyeBats.swarms(e) ? airSpot(level, targets, anchor) : null;
         if (pos == null) pos = findSpawn(level, gs, targets, anchor, true);
         if (pos == null) {
             // Nowhere fair to stand (players out on a long bridge or up a tower): a Coffinwright floats in from the open
@@ -1437,6 +1461,7 @@ public final class Game {
             mob.setCustomNameVisible(boss);
         }
         level.addFreshEntityWithPassengers(mob);
+        lastMade = mob;
         mob.setTarget(pickTarget(mob.position(), targets));
         Specials.onSpawn(level, gs, mob, e);
         if (mob instanceof EyeBats.EyeBat && EyeBats.swarms(e)) EyeBats.gather(level, mob, e, pc);

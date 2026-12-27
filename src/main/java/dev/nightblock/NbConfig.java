@@ -1005,6 +1005,16 @@ public final class NbConfig {
         public double batMachineRange = 40;
         public double batMachineDamage = 4.0;
         /**
+         * The Pallbearer (0.143.0, Carrier): from this night on, a player who has stayed carrierPerchSeconds on something
+         * they built that nothing can walk to is sent one, carrying carrierLoadMin to carrierLoadMax (3 at most) of the
+         * night's ordinary monsters. At most carrierMax at once (one for its first six nights; 0: never), one every
+         * carrierEverySeconds. It lets nobody down nearer than carrierClear blocks to a player.
+         */
+        public int carrierFromNight = 8, carrierMax = 2, carrierLoadMin = 2, carrierLoadMax = 3;
+        public int carrierPerchSeconds = 20, carrierEverySeconds = 50;
+        public double carrierHealth = 45.0, carrierSpeed = 0.17, carrierClear = 4.0;
+        public int carrierEmeralds = 4;
+        /**
          * Spitters and Lanternjaws against Sentry Guns and wardens (0.138.0): how far off they pick one out (0: they only go
          * for players), how near a player must come to draw them off it, and at what part of their range they stop. A burn
          * takes beamMachineDamage; a glob gooMachineHit, its puddle gooMachineDamage a second, and a Sentry Gun in goo waits
