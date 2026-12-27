@@ -1,0 +1,23 @@
+{
+ "parent": "nightblock:block/gear_zipline",
+ "display": {
+  "gui": {
+   "rotation": [
+    18,
+    128,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.78,
+    0.78,
+    0.78
+   ]
+  },
+  "none": {}
+ }
+}

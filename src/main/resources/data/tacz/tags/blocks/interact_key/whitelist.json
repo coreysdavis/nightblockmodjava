@@ -37,6 +37,8 @@
     "nightblock:hen_house",
     "nightblock:zone_gate",
     "nightblock:ammo_cache",
-    "nightblock:wonder_engine"
+    "nightblock:wonder_engine",
+    "nightblock:gear_stand",
+    "nightblock:zip_post"
   ]
 }

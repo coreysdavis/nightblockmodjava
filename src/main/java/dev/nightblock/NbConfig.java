@@ -503,6 +503,21 @@ public final class NbConfig {
         /** How many Hen Houses are dealt over a run's islands, and how often an endless repeat of an island has one. */
         public int henHouses = 2;
         public double henHouseRepeatChance = 0.35;
+        /**
+         * Gear (0.140.0): one worn tool each for getting about. gearStands of them are dealt over a run's islands. Ranges are
+         * blocks, speeds blocks a tick, the rest ticks (20 to a second). ziplines: lines one player can have up; zipPostHealth:
+         * how often monsters have to pull at a post (each twice a second). A platform lasts padLife; padCharges in a row, one
+         * back every padRecharge.
+         */
+        public boolean gear = true;
+        public int gearStands = 2;
+        public double gearStandRepeatChance = 0.35;
+        public int ziplineCost = 25, grappleCost = 25, padsCost = 25;
+        public int ziplines = 2, zipRange = 48, zipCooldown = 100, zipPostHealth = 24;
+        public double zipSpeed = 0.75;
+        public int grappleRange = 32, grappleCooldown = 160;
+        public double grappleSpeed = 1.3;
+        public int padRange = 24, padCharges = 3, padRecharge = 280, padLife = 240;
         public int boxHenCount = 3;
         public double henRadius = 24, henDamage = 28, henBlastRadius = 6, boxHenChance = 0.08;
         /** Food in chests (0.99.0). Off: only the chests of the block's first phase have any. */

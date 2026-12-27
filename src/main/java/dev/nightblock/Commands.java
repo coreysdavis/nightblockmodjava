@@ -399,6 +399,13 @@ final class Commands {
                                 .then(argument("n", IntegerArgumentType.integer(1, 100000)).executes(c -> say(c, Sources.sample(c.getSource().getServer().overworld(),
                                         GameState.get(c.getSource().getServer()), net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(c, "at"),
                                         IntegerArgumentType.getInteger(c, "n")))))))
+                .then(literal("gear").then(argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {
+                    GameState gs = GameState.get(c.getSource().getServer());
+                    String k = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "kind");
+                    gs.player(c.getSource().getPlayerOrException().getUUID()).gear = Gear.Kind.of(k) == null ? "" : k;
+                    gs.setDirty();
+                    return say(c, Gear.describe(gs));
+                })))
                 .then(literal("feedhere").executes(c -> say(c, "summoned: " + Devour.summon(c.getSource().getPlayerOrException(), c.getSource().getServer().overworld(),
                         GameState.get(c.getSource().getServer())))))
                 .then(literal("coilpace").executes(c -> {

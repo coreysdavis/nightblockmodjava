@@ -189,6 +189,7 @@ public final class Game {
         coil(server, level, gs, all);
         GunMods.tick(level);
         Movement.tick(level);
+        Gear.tick(level, gs);
         Machines.hints(level, gs);
         ZoneBanner.tick(level, gs);
         WorldMap.tick(level, gs);
@@ -257,6 +258,7 @@ public final class Game {
         gs.oldBarricades.clear();
         gs.sites.clear();
         gs.placedBlocks.clear();
+        Gear.clear(level, gs);
         gs.lamps.clear();
         gs.met.clear();
         gs.won = false;
@@ -1538,6 +1540,7 @@ public final class Game {
                 if (x == gs.origin.getX() && z == gs.origin.getZ()) continue;
                 if (Islands.idle(gs, x, z, targets) || HallowLamp.covers(gs, x + 0.5, y, z + 0.5)) continue;
                 m.set(x, y - 1, z);
+                if (level.getBlockState(m).getBlock() instanceof Gear.Pad) continue;       // it will not be there long
                 if (level.getBlockState(m).getCollisionShape(level, m).isEmpty() || !level.getFluidState(m).isEmpty()) continue;
                 double nearest = Double.MAX_VALUE;
                 for (ServerPlayer p : targets) nearest = Math.min(nearest, p.distanceToSqr(x + 0.5, y, z + 0.5));
@@ -1830,6 +1833,7 @@ public final class Game {
     static void onLogin(ServerPlayer p) {
         syncStars(p, true);
         WorldMap.forget(p);
+        Gear.forget(p);
         GameState gs = GameState.get(p.server);
         RunPlayer rp = gs.players.get(p.getUUID());
         if (rp == null) return;

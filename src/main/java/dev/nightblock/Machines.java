@@ -173,6 +173,7 @@ final class Machines {
                 else if (perk.equals("gunsmith:")) Gunsmith.open(sp);
                 else if (perk.equals("wonder:")) Wonders.engine(sp, pos);
                 else if (perk.equals("hens:")) Grenades.henHouse(sp, pos);
+                else if (perk.equals("gear:")) Gear.stand(sp, pos, hit.getLocation());
                 else perkMachine(sp, perk);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -344,6 +345,10 @@ final class Machines {
                 pos = pos.below();
                 st = level.getBlockState(pos);
             }
+            if (st.is(ModContent.GEAR_STAND.get())) {
+                p.displayClientMessage(Gear.hint(gs, p, pos, hit.getLocation()).copy().withStyle(ChatFormatting.YELLOW), true);
+                continue;
+            }
             String text = hint(level, gs, p, pos, st);
             if (text != null) p.displayClientMessage(net.minecraft.network.chat.Component.literal(text).withStyle(ChatFormatting.YELLOW), true);
         }
@@ -381,6 +386,7 @@ final class Machines {
             }
             return perk.name + ": " + perk.desc + ", " + perk.cost + " emeralds" + have;
         }
+        if (st.getBlock() instanceof Gear.Post) return "Zipline: press F to ride. Jump or sneak to let go.";
         if (st.getBlock() instanceof AmmoCache.CacheBlock) return AmmoCache.hint(gs, p, st);
         if (st.getBlock() instanceof BoxBlock) return boxHint(p);
         if (st.getBlock() instanceof Gates.Barricade) return Gates.hint(level, gs, pos, have);
@@ -520,6 +526,7 @@ final class Machines {
             case "amplifier" -> "Makes the gun in your hand stronger, level by level.";
             case "gunsmith" -> "Attachments for your guns.";
             case "wonder_engine" -> "Turns the gun in your hand into an Eclipse weapon.";
+            case "gear_stand" -> "One tool to wear for getting about: zipline, grapple or platform launcher. Change it by day.";
             case "hen_house" -> "Disco Hens: throw one and the monsters go to look. A tenth dearer every time you buy.";
             case "upgrade_stockpile" -> GunMods.desc(GunMods.STOCKPILE);
             case "upgrade_ember" -> GunMods.desc(GunMods.EMBER);

@@ -310,6 +310,7 @@ public final class MapScreen extends Screen {
         l.add(new Key("Amplifier", new ItemStack(ModContent.AMPLIFIER.get()), has("nightblock:amplifier")));
         l.add(new Key("Eclipse Nexus", new ItemStack(ModContent.WONDER_ENGINE.get()), has("nightblock:wonder_engine")));
         l.add(new Key("Hen House", new ItemStack(ModContent.HEN_HOUSE.get()), has(Grenades.HEN_HOUSE)));
+        l.add(new Key("Gear Stand", new ItemStack(ModContent.GEAR_STAND.get()), has(Gear.STAND)));
         l.add(new Key("Star stands", new ItemStack(Items.NETHER_STAR), icon(WorldMap.STARS)));
         l.add(new Key("Nests", new ItemStack(Items.ZOMBIE_HEAD), icon(WorldMap.NEST)));
         l.add(new Key("Vaults", new ItemStack(ModContent.OLD_KEY.get()), icon(WorldMap.VAULT)));

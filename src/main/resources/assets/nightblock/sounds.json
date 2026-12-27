@@ -1,4 +1,88 @@
 {
+ "gear_buckle": {
+  "subtitle": "subtitles.nightblock.gear_buckle",
+  "sounds": [
+   "nightblock:gear_buckle"
+  ]
+ },
+ "gear_ready": {
+  "subtitle": "subtitles.nightblock.gear_ready",
+  "sounds": [
+   "nightblock:gear_ready"
+  ]
+ },
+ "gear_empty": {
+  "subtitle": "subtitles.nightblock.gear_empty",
+  "sounds": [
+   "nightblock:gear_empty"
+  ]
+ },
+ "gear_hook_fire": {
+  "subtitle": "subtitles.nightblock.gear_hook_fire",
+  "sounds": [
+   "nightblock:gear_hook_fire"
+  ]
+ },
+ "gear_hook_bite": {
+  "subtitle": "subtitles.nightblock.gear_hook_bite",
+  "sounds": [
+   {"name": "nightblock:gear_hook_bite", "attenuation_distance": 32}
+  ]
+ },
+ "gear_hook_reel": {
+  "subtitle": "subtitles.nightblock.gear_hook_reel",
+  "sounds": [
+   "nightblock:gear_hook_reel"
+  ]
+ },
+ "gear_zip_fire": {
+  "subtitle": "subtitles.nightblock.gear_zip_fire",
+  "sounds": [
+   "nightblock:gear_zip_fire"
+  ]
+ },
+ "gear_zip_grab": {
+  "subtitle": "subtitles.nightblock.gear_zip_grab",
+  "sounds": [
+   "nightblock:gear_zip_grab"
+  ]
+ },
+ "gear_zip_ride": {
+  "subtitle": "subtitles.nightblock.gear_zip_ride",
+  "sounds": [
+   "nightblock:gear_zip_ride"
+  ]
+ },
+ "gear_zip_snap": {
+  "subtitle": "subtitles.nightblock.gear_zip_snap",
+  "sounds": [
+   {"name": "nightblock:gear_zip_snap", "attenuation_distance": 32}
+  ]
+ },
+ "gear_pad_fire": {
+  "subtitle": "subtitles.nightblock.gear_pad_fire",
+  "sounds": [
+   "nightblock:gear_pad_fire"
+  ]
+ },
+ "gear_pad_open": {
+  "subtitle": "subtitles.nightblock.gear_pad_open",
+  "sounds": [
+   "nightblock:gear_pad_open"
+  ]
+ },
+ "gear_pad_crack": {
+  "subtitle": "subtitles.nightblock.gear_pad_crack",
+  "sounds": [
+   "nightblock:gear_pad_crack"
+  ]
+ },
+ "gear_pad_break": {
+  "subtitle": "subtitles.nightblock.gear_pad_break",
+  "sounds": [
+   "nightblock:gear_pad_break"
+  ]
+ },
  "hen_dance": {
   "subtitle": "subtitles.nightblock.hen_dance",
   "sounds": [
