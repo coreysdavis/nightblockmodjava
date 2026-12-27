@@ -1038,6 +1038,22 @@
    }
   ]
  },
+ "music_guardian_bellringer": {
+  "sounds": [
+   {
+    "name": "nightblock:music_guardian_bellringer",
+    "stream": true
+   }
+  ]
+ },
+ "music_guardian_warden": {
+  "sounds": [
+   {
+    "name": "nightblock:music_guardian_warden",
+    "stream": true
+   }
+  ]
+ },
  "guardian_stinger": {
   "subtitle": "subtitles.nightblock.guardian_stinger",
   "sounds": [

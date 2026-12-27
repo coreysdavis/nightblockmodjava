@@ -19,5 +19,7 @@
  {"id": "music_guardian_tollkeeper", "pool": "guardian_tollkeeper", "title": "The Toll", "author": "Nightblock", "url": "", "seconds": 57.6},
  {"id": "music_guardian_sexton", "pool": "guardian_sexton", "title": "Grave Light", "author": "Nightblock", "url": "", "seconds": 60.0},
  {"id": "music_guardian_gardener", "pool": "guardian_gardener", "title": "Root and Rot", "author": "Nightblock", "url": "", "seconds": 65.45},
- {"id": "music_guardian_furnace", "pool": "guardian_furnace", "title": "Hammer and Slag", "author": "Nightblock", "url": "", "seconds": 53.33}
+ {"id": "music_guardian_furnace", "pool": "guardian_furnace", "title": "Hammer and Slag", "author": "Nightblock", "url": "", "seconds": 53.33},
+ {"id": "music_guardian_bellringer", "pool": "guardian_bellringer", "title": "The Last Peal", "author": "Nightblock", "url": "", "seconds": 45.71},
+ {"id": "music_guardian_warden", "pool": "guardian_warden", "title": "The Long Watch", "author": "Nightblock", "url": "", "seconds": 72.0}
 ]

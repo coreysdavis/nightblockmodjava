@@ -8,6 +8,8 @@ Nothing is recorded, sampled or borrowed.
   music_guardian_sexton      "Grave Light"  the Sexton's fight in the Sunken Nave     (3/4, 96 bpm, 32 bars)
   music_guardian_gardener    "Root and Rot"  the Old Gardener's fight in the Root Hall (4/4, 88 bpm, 24 bars)
   music_guardian_furnace     "Hammer and Slag"  the Furnace Master's fight in the Crucible (4/4, 108 bpm, 24 bars)
+  music_guardian_bellringer  "The Last Peal"  the Bellringer's fight in the Belfry       (3/4, 126 bpm, 32 bars)
+  music_guardian_warden      "The Long Watch"  the Grave Warden's fight in the Grave Pit (4/4, 80 bpm, 24 bars)
   guardian_stinger           the hit when the mist is crossed: one great bell and a low blow (3.5 s, not a loop)
 
 Both loop without a seam: every note that rings past the end comes back in at the start.
@@ -629,6 +631,116 @@ def furnace():
     return np.tanh(y * 2.2) / np.tanh(0.7 * 2.2) * 0.68   # as loud as the other guardians' themes
 
 
+BC = {"Em": (40, (64, 67, 71)), "C": (36, (64, 67, 72)), "D": (38, (62, 66, 69)), "B": (35, (63, 66, 71)), "Am": (45, (64, 69, 72))}
+BELL_CHORDS = ["Em", "Em", "C", "C", "Am", "Am", "B", "B"]
+# Eight bells, rung in rounds (high to low), then in a changed order each phrase, as ringers do.
+ROUNDS = [88, 86, 84, 83, 81, 79, 78, 76]
+CHANGES = [[0, 1, 2, 3, 4, 5, 6, 7], [1, 0, 3, 2, 5, 4, 7, 6], [1, 3, 0, 5, 2, 7, 4, 6], [3, 1, 5, 0, 7, 2, 6, 4]]
+BELL_TUNE = [
+    [(0, 76, 2), (2, 79, 1)], [(0, 83, 3)], [(0, 84, 1), (1, 83, 1), (2, 79, 1)], [(0, 76, 3)],
+    [(0, 81, 2), (2, 84, 1)], [(0, 83, 1), (1, 81, 1), (2, 78, 1)], [(0, 75, 1.5), (1.5, 78, 1.5)], [(0, 71, 3)],
+]
+
+
+def handbell(n, length=1.4):
+    """A small bright bell: a hum and a strike tone, quickly fading."""
+    x = tt(length)
+    f = hz(n)
+    y = np.zeros_like(x)
+    for mult, amp, h in ((0.5, 0.35, 0.6), (1.0, 1.0, 0.45), (1.2, 0.5, 0.3), (1.5, 0.3, 0.25), (2.0, 0.4, 0.2), (2.7, 0.15, 0.1)):
+        y += amp * np.sin(2 * np.pi * f * mult * x) * half(x, h)
+    return y * np.clip(x / 0.003, 0, 1) * np.clip((x[-1] - x) / 0.1, 0, 1)
+
+
+def bellringer():
+    """In the Belfry: eight bells ringing rounds and changes in threes over a choir, strings, and the great bell below."""
+    s = Song(126, 32 * 3)
+    k = kick()
+    for bar in range(32):
+        b = bar * 3
+        sec = bar // 8           # 0 bells and strings, 1 drums and the choir's tune, 2 everything higher, 3 the bells alone again
+        root, chord = BC[BELL_CHORDS[bar % 8]]
+        # The ringing: eighth notes, eight bells round and round (so the pattern drifts across the bar), a new change each phrase.
+        order = CHANGES[(bar // 4) % len(CHANGES)]
+        for i in range(6):
+            n = ROUNDS[order[(bar * 6 + i) % 8]]
+            s.add(b + i * 0.5, handbell(n - 12, 1.3), 0.11 if sec in (0, 3) else 0.08, -0.6 + 1.2 * ((bar * 6 + i) % 8) / 7, 0.6)
+        if bar % 2 == 0:
+            s.add(b, pad(chord, 6 * s.beat, 5, 0.004), 0.26 + 0.04 * (sec == 2), 0.1, 0.65)
+            s.add(b, pad((root + 12,), 6 * s.beat, 3, 0.0), 0.24, 0.0, 0.5)
+        s.add(b, drive_bass(root, 0.7), 0.42, 0.0, 0.1)
+        if sec in (1, 2):
+            s.add(b, k, 0.7, 0.0, 0.05)
+            s.add(b + 1.5, tom(43), 0.32, 0.3, 0.2)
+            s.add(b + 2, k, 0.45, 0.0, 0.05)
+            if sec == 2:
+                for i in range(6):
+                    s.add(b + i * 0.5, hat(), 0.05 if i % 2 else 0.035, 0.4, 0.1)
+            up = 12 if sec == 2 else 0
+            for beat, n, ln in BELL_TUNE[bar % 8]:
+                s.add(b + beat, voice(n - 12 + up, ln * s.beat * 0.95, 4.8, 0.006), 0.15, -0.2, 0.6)
+                s.add(b + beat, lead(n - 24 + up, ln * s.beat * 0.9), 0.08, 0.25, 0.4)
+        if bar % 8 == 7:
+            for i, n in enumerate((52, 50, 48, 47)):
+                s.add(b + 1 + i * 0.5, tom(n), 0.35 + 0.05 * sec, -0.4 + i * 0.25, 0.2)
+    # The great bell, deep, on the first of every four bars.
+    for bar in range(0, 32, 4):
+        s.add(bar * 3, toll(28, 5.0), 0.38, 0.0, 0.9)
+    y = s.render(room=3.0, peak=0.7)
+    return np.tanh(y * 2.4) / np.tanh(0.7 * 2.4) * 0.68
+
+
+WC = {"Gm": (31, (62, 67, 70)), "Eb": (39, (63, 67, 70)), "Cm": (36, (63, 67, 72)), "D": (38, (62, 66, 69))}
+WARDEN_CHORDS = ["Gm", "Gm", "Eb", "Eb", "Cm", "Cm", "D", "D"]
+# A slow watchman's tune, low and heavy, sinking to the leading note and back.
+WARDEN_TUNE = [
+    [(0, 67, 2), (2, 70, 1), (3, 69, 1)], [(0, 67, 4)], [(0, 70, 2), (2, 72, 1), (3, 70, 1)], [(0, 67, 3), (3, 63, 1)],
+    [(0, 63, 2), (2, 67, 1), (3, 72, 1)], [(0, 70, 2), (2, 67, 2)], [(0, 66, 2), (2, 69, 1), (3, 72, 1)], [(0, 69, 2), (2, 66, 2)],
+]
+
+
+def warden():
+    """In the Grave Pit: a slow march of heavy boots and chains, a low horn and a cello-like line, a lantern creaking."""
+    s = Song(80, 24 * 4)
+    k, sn = kick(), snare()
+    creaks = random.Random(5)
+    for bar in range(24):
+        b = bar * 4
+        sec = bar // 8           # 0 the boots, chains and drone; 1 the tune; 2 all of it, heavier
+        root, chord = WC[WARDEN_CHORDS[bar % 8]]
+        # The boots: heavy on one and three, a shuffle of chain after each.
+        for beat in (0, 2):
+            s.add(b + beat, k, 0.85, 0.0, 0.08)
+            s.add(b + beat + 0.5, chain_rattle(0.3), 0.1, -0.4 if beat == 0 else 0.4, 0.3)
+        if sec >= 1:
+            s.add(b + 3, sn, 0.22, 0.15, 0.4)
+            s.add(b + 3.5, sn, 0.12, 0.15, 0.4)
+        if sec == 2:
+            s.add(b + 1, tom(36), 0.4, -0.2, 0.2)
+            s.add(b + 3, tom(38), 0.35, 0.2, 0.2)
+        # The drone and the chord, held two bars.
+        if bar % 2 == 0:
+            s.add(b, pad((root, root + 7), 8 * s.beat, 3, 0.002), 0.34, 0.0, 0.6)
+            s.add(b, pad(chord, 8 * s.beat, 4, 0.003), 0.2 + 0.05 * sec, 0.15, 0.7)
+        s.add(b, soft_bass(root, 2.6), 0.4, 0.0, 0.1)
+        # The tune: a low horn, joined by a voice an octave up at the end.
+        if sec >= 1:
+            for beat, n, ln in WARDEN_TUNE[bar % 8]:
+                s.add(b + beat, brass(n - 24, ln * s.beat * 0.95), 0.24, -0.1, 0.45)
+                if sec == 2:
+                    s.add(b + beat, voice(n - 12, ln * s.beat * 0.95, 4.4, 0.005), 0.1, 0.3, 0.7)
+        # A lantern creaking on its post now and then; a far bell at each phrase.
+        if bar % 4 == 2:
+            s.add(b + creaks.choice((1.5, 2.5)), creak(creaks.uniform(0.5, 0.8)), 0.18, creaks.uniform(-0.7, 0.7), 0.7)
+        if bar % 8 == 0:
+            s.add(b, toll(43, 4.0), 0.14, 0.5, 0.9)
+        if bar % 8 == 7:
+            for i, n in enumerate((43, 41, 39, 38)):
+                s.add(b + 2 + i * 0.5, tom(n), 0.4, -0.3 + i * 0.2, 0.2)
+    y = s.render(room=2.6, peak=0.7)
+    return np.tanh(y * 2.4) / np.tanh(0.7 * 2.4) * 0.68
+
+
 def guardian_stinger():
     """One great bell over a low blow and a rising rush of noise, for the moment the mist closes."""
     n = int(3.5 * SR)
@@ -672,4 +784,6 @@ if __name__ == "__main__":
     write("music_guardian_sexton", sexton())
     write("music_guardian_gardener", gardener())
     write("music_guardian_furnace", furnace())
+    write("music_guardian_bellringer", bellringer())
+    write("music_guardian_warden", warden())
     write("guardian_stinger", guardian_stinger())

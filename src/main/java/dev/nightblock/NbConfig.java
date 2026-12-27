@@ -182,7 +182,7 @@ public final class NbConfig {
          * 0.140.0: where its guardian is fought. "" is the old way: the vault under the building. Otherwise a stair winds
          * down from the vault to a mist that takes you to the guardians' realm (Arena), to "toll_bridge" (the Toll Bridge,
          * the Tollkeeper's) or "sunken_nave" (0.141.0: the Sunken Nave, the Sexton's) or "root_hall" (0.141.0: the Root
-         * Hall, the Old Gardener's) or "crucible" (0.141.0: the Crucible, the Furnace Master's). Any arena fits under any kind of
+         * Hall, the Old Gardener's) or "crucible" (0.141.0: the Crucible, the Furnace Master's) or "belfry" (the Bellringer's) or "grave_pit" (the Grave Warden's). Any arena fits under any kind of
          * structure. When there is no room for its stair (water or lava), the vault is used after all.
          * arenaHealth (plus so much for every night survived) is the guardian's health there, for one player.
          */
@@ -1245,6 +1245,35 @@ public final class NbConfig {
         public int furnaceCoolSeconds = 12;
         public int furnaceSteamSeconds = 5;
         /**
+         * The Bellringer (the Belfry, 0.141.0): his toll, his rope lash (it pulls you in), the small bells he brings down
+         * (they stay bellFallenSeconds), and in phase two the great bell's toll every bellTollSeconds, its wave doing
+         * bellWaveDamage to whoever it catches on the ground. A corner bell stays wrapped for bellWrapSeconds; all four
+         * at once make him stagger for bellStaggerSeconds (hits count for more).
+         */
+        public double bellTollDamage = 6;
+        public double bellLashDamage = 4;
+        public double bellDropDamage = 5;
+        public double bellWaveDamage = 4;
+        public int bellFallenSeconds = 8;
+        public int bellTollSeconds = 7;
+        public int bellWrapSeconds = 25;
+        public int bellStaggerSeconds = 5;
+        /**
+         * The Grave Warden (the Grave Pit, 0.141.0): his hook sweep, shield bash and stamped headstones (they stay
+         * wardenStoneSeconds). The cage holds him wardenCageSeconds (hits count for more), then needs
+         * wardenCageRearmSeconds before it can drop again. In phase two a grave opens every wardenGraveSeconds
+         * (wardenGraveDamage to whoever is on it) and stays open wardenGraveOpenSeconds.
+         */
+        public double wardenHookDamage = 6;
+        public double wardenBashDamage = 5;
+        public double wardenStoneDamage = 5;
+        public double wardenGraveDamage = 3;
+        public int wardenStoneSeconds = 10;
+        public int wardenCageSeconds = 6;
+        public int wardenCageRearmSeconds = 12;
+        public int wardenGraveSeconds = 5;
+        public int wardenGraveOpenSeconds = 6;
+        /**
          * The blocks a Lobber shell blows up (0.140.0): soil only, by block id or "#" and a block tag. By default dirt
          * and everything like it (grass, podzol, mycelium, moss, mud, rooted dirt), sand, gravel, paths, farmland, clay
          * and soul sand and soil. Stone, wood, glass and everything built stay.
@@ -2173,6 +2202,21 @@ public final class NbConfig {
                             sd.arena = "toll_bridge";
                             changed = true;
                         }
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 54) {
+                // 0.141.0: the Bellringer and the Grave Warden are fought in their own arenas (Arena), not in their vaults.
+                boolean changed = false;
+                for (ZoneDef u : zones) {
+                    if (u == null) continue;
+                    for (StructureDef sd : new StructureDef[]{u.structure, u.second}) {
+                        if (sd == null || (sd.arena != null && !sd.arena.isEmpty())) continue;
+                        if ("The Wayside Chapel".equals(sd.name)) sd.arena = "belfry";
+                        else if ("The Warden's Keep".equals(sd.name)) sd.arena = "grave_pit";
+                        else continue;
+                        changed = true;
                     }
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);

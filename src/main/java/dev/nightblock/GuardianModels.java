@@ -32,6 +32,8 @@ public final class GuardianModels {
     private static final ModelLayerLocation SEXTON = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "sexton"), "main");
     private static final ModelLayerLocation GARDENER = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "old_gardener"), "main");
     private static final ModelLayerLocation FURNACE = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "furnace_master"), "main");
+    private static final ModelLayerLocation BELLRINGER = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "bellringer"), "main");
+    private static final ModelLayerLocation WARDEN = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "grave_warden"), "main");
 
     private static ResourceLocation skin(String name) {
         return new ResourceLocation(Nightblock.MODID, "textures/entity/" + name + ".png");
@@ -42,6 +44,8 @@ public final class GuardianModels {
         e.registerLayerDefinition(SEXTON, GuardianModels::sexton);
         e.registerLayerDefinition(GARDENER, GuardianModels::gardener);
         e.registerLayerDefinition(FURNACE, GuardianModels::furnace);
+        e.registerLayerDefinition(BELLRINGER, GuardianModels::bellringer);
+        e.registerLayerDefinition(WARDEN, GuardianModels::warden);
     }
 
     static void renderers(EntityRenderersEvent.RegisterRenderers e) {
@@ -49,6 +53,8 @@ public final class GuardianModels {
         e.registerEntityRenderer(Guardians.SEXTON.get(), SextonRenderer::new);
         e.registerEntityRenderer(Guardians.GARDENER.get(), GardenerRenderer::new);
         e.registerEntityRenderer(Guardians.FURNACE_MASTER.get(), FurnaceRenderer::new);
+        e.registerEntityRenderer(Guardians.BELLRINGER.get(), BellringerRenderer::new);
+        e.registerEntityRenderer(Guardians.GRAVE_WARDEN.get(), WardenRenderer::new);
     }
 
     // ------------------------------------------------------------------ the Tollkeeper
@@ -710,6 +716,304 @@ public final class GuardianModels {
         @Override
         public RenderType renderType() {
             return TYPE;
+        }
+    }
+
+    // ------------------------------------------------------------------ the Bellringer (0.141.0)
+
+    /**
+     * Tall and gaunt in a ragged grey robe: his head a great cracked bronze bell, two pale lights deep in its mouth and
+     * the clapper hanging out under it like a tongue; long arms, bell rope coiled round one forearm and trailing from his
+     * hand.
+     */
+    private static LayerDefinition bellringer() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 16).addBox(-4.0F, -12.0F, -2.5F, 8.0F, 12.0F, 5.0F),
+                PartPose.offset(0.0F, 12.0F, 0.0F));
+        root.addOrReplaceChild("skirt", CubeListBuilder.create().texOffs(26, 16).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 12.0F, 6.0F),
+                PartPose.offset(0.0F, 12.0F, 0.0F));
+        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(72, 0).addBox(-4.5F, -2.0F, -4.5F, 9.0F, 2.0F, 9.0F)
+                .texOffs(40, 0).addBox(-4.0F, -6.0F, -4.0F, 8.0F, 4.0F, 8.0F)
+                .texOffs(16, 0).addBox(-3.0F, -9.0F, -3.0F, 6.0F, 3.0F, 6.0F)
+                .texOffs(0, 0).addBox(-1.5F, -11.0F, -1.5F, 3.0F, 2.0F, 3.0F), PartPose.offset(0.0F, 0.5F, -0.5F));
+        head.addOrReplaceChild("clapper", CubeListBuilder.create().texOffs(60, 16).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
+                PartPose.offsetAndRotation(0.0F, -1.5F, -1.5F, -0.25F, 0.0F, 0.0F));
+        PartDefinition right = root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(0, 36).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 17.0F, 3.0F),
+                PartPose.offset(-5.5F, 1.0F, 0.0F));
+        PartDefinition left = root.addOrReplaceChild("left_arm", CubeListBuilder.create().mirror().texOffs(0, 36).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 17.0F, 3.0F),
+                PartPose.offset(5.5F, 1.0F, 0.0F));
+        left.addOrReplaceChild("coil", CubeListBuilder.create().texOffs(14, 36).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 4.0F, 4.0F), PartPose.offset(0.0F, 7.0F, 0.0F));
+        right.addOrReplaceChild("rope", CubeListBuilder.create().texOffs(32, 36).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 14.0F, 1.0F),
+                PartPose.offsetAndRotation(0.0F, 15.5F, 0.0F, 0.15F, 0.0F, 0.0F));
+        root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(100, 36).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 12.0F, 3.0F),
+                PartPose.offset(-2.0F, 12.0F, 0.0F));
+        root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(100, 36).mirror().addBox(-1.5F, 0.0F, -1.5F, 3.0F, 12.0F, 3.0F),
+                PartPose.offset(2.0F, 12.0F, 0.0F));
+        return LayerDefinition.create(mesh, 128, 64);
+    }
+
+    private static final class BellringerModel extends HierarchicalModel<Guardians.Bellringer> {
+        private final ModelPart root, body, skirt, head, clapper, rightArm, leftArm, rope, rightLeg, leftLeg;
+
+        BellringerModel(ModelPart root) {
+            this.root = root;
+            this.body = root.getChild("body");
+            this.skirt = root.getChild("skirt");
+            this.head = root.getChild("head");
+            this.clapper = head.getChild("clapper");
+            this.rightArm = root.getChild("right_arm");
+            this.leftArm = root.getChild("left_arm");
+            this.rope = rightArm.getChild("rope");
+            this.rightLeg = root.getChild("right_leg");
+            this.leftLeg = root.getChild("left_leg");
+        }
+
+        @Override
+        public ModelPart root() {
+            return root;
+        }
+
+        @Override
+        public void setupAnim(Guardians.Bellringer t, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
+            root.getAllParts().forEach(ModelPart::resetPose);
+            float partial = age - t.tickCount;
+            head.yRot = headYaw * Mth.DEG_TO_RAD;
+            head.xRot = headPitch * Mth.DEG_TO_RAD * 0.5F;
+            float walk = Mth.cos(limbSwing * 0.4F) * 0.6F * limbSwingAmount;
+            rightLeg.xRot = walk;
+            leftLeg.xRot = -walk;
+            skirt.xRot = Math.abs(walk) * 0.1F;
+            float sway = Mth.sin(age * 0.05F);
+            body.xRot = 0.08F;
+            head.zRot = sway * 0.04F;
+            clapper.xRot = -0.25F + Mth.sin(age * 0.11F) * 0.15F + walk * 0.3F;   // the tongue swings as he goes
+            rightArm.xRot = -walk * 0.3F;
+            leftArm.xRot = walk * 0.3F;
+            rightArm.zRot = 0.06F;
+            leftArm.zRot = -0.06F;
+            rope.xRot = 0.15F + walk * 0.4F;
+
+            float p = t.animProgress(partial);
+            switch (t.anim()) {
+                case Guardians.TOLL -> {
+                    // Both hands raised, then brought down on his own head: it rings and shakes.
+                    float up = span(p, 0.0F, 0.55F) * (1 - span(p, 0.6F, 0.66F));
+                    float hit = span(p, 0.6F, 0.66F) * (1 - span(p, 0.85F, 1.0F));
+                    rightArm.xRot = -2.9F * up - 2.3F * hit;
+                    leftArm.xRot = -2.9F * up - 2.3F * hit;
+                    rightArm.zRot = 0.06F - 0.5F * up - 0.25F * hit;
+                    leftArm.zRot = -0.06F + 0.5F * up + 0.25F * hit;
+                    head.zRot += Mth.sin(age * 2.2F) * 0.15F * hit;
+                    clapper.xRot = -0.25F + Mth.sin(age * 2.6F) * 0.6F * hit;
+                    body.xRot = 0.08F - 0.15F * up + 0.2F * hit;
+                }
+                case Guardians.LASH -> {
+                    // The rope swung back over his shoulder, then whipped out in front.
+                    float back = span(p, 0.0F, 0.55F) * (1 - span(p, 0.62F, 0.7F));
+                    float out = span(p, 0.62F, 0.7F) * (1 - span(p, 0.85F, 1.0F));
+                    rightArm.xRot = -2.6F * back - 1.5F * out;
+                    rightArm.zRot = 0.06F - 0.3F * back;
+                    rope.xRot = 0.15F + 1.4F * back - 1.2F * out;
+                    body.yRot = 0.3F * back - 0.3F * out;
+                }
+                case Guardians.DROP -> {
+                    // Reaching up as if for the ropes of the bells overhead, and hauling down hard.
+                    float up = span(p, 0.0F, 0.45F) * (1 - span(p, 0.5F, 0.62F));
+                    float down = span(p, 0.5F, 0.62F) * (1 - span(p, 0.85F, 1.0F));
+                    rightArm.xRot = -3.0F * up - 1.0F * down;
+                    leftArm.xRot = -3.0F * up - 1.0F * down;
+                    head.xRot -= 0.4F * up;
+                    body.xRot = 0.08F - 0.15F * up + 0.25F * down;
+                }
+                case Guardians.DEAF -> {
+                    // Hands clamped over his bell, bent and shaking.
+                    float in = span(p, 0.0F, 0.08F);
+                    float shake = Mth.sin(age * 1.8F) * 0.07F * in;
+                    rightArm.xRot = -2.7F * in + shake;
+                    leftArm.xRot = -2.7F * in - shake;
+                    rightArm.zRot = -0.35F * in;
+                    leftArm.zRot = 0.35F * in;
+                    body.xRot = 0.08F + 0.4F * in;
+                    head.xRot += 0.35F * in;
+                    head.zRot += shake;
+                }
+                case Guardians.ROAR -> {
+                    float r = span(p, 0.0F, 0.2F) * (1 - span(p, 0.8F, 1.0F));
+                    head.xRot -= 0.6F * r;
+                    clapper.xRot = -0.25F + Mth.sin(age * 2.0F) * 0.5F * r;
+                    rightArm.zRot = 1.3F * r;
+                    leftArm.zRot = -1.3F * r;
+                    rightArm.xRot = -0.6F * r;
+                    leftArm.xRot = -0.6F * r;
+                }
+                default -> {}
+            }
+        }
+    }
+
+    private static final class BellringerRenderer extends MobRenderer<Guardians.Bellringer, BellringerModel> {
+        private static final ResourceLocation TEXTURE = skin("bellringer");
+
+        BellringerRenderer(EntityRendererProvider.Context ctx) {
+            super(ctx, new BellringerModel(ctx.bakeLayer(BELLRINGER)), 0.9F);
+            addLayer(new Glow<>(this, "bellringer"));
+        }
+
+        @Override
+        protected void scale(Guardians.Bellringer t, PoseStack pose, float partialTick) {
+            pose.scale(1.45F, 1.45F, 1.45F);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Guardians.Bellringer t) {
+            return TEXTURE;
+        }
+    }
+
+    // ------------------------------------------------------------------ the Grave Warden (0.141.0)
+
+    /**
+     * A hulking gaoler: a heavy mourning cloak, a rusted iron cage of a helm over a dark head with two cold lights in it,
+     * a whole tombstone strapped to his left arm as a shield and a long iron grave hook in his right.
+     */
+    private static LayerDefinition warden() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 18).addBox(-6.0F, -13.0F, -3.5F, 12.0F, 13.0F, 7.0F),
+                PartPose.offset(0.0F, 12.0F, 0.0F));
+        body.addOrReplaceChild("cloak", CubeListBuilder.create().texOffs(38, 27).addBox(-6.5F, 0.0F, 0.0F, 13.0F, 18.0F, 1.0F),
+                PartPose.offsetAndRotation(0.0F, -13.0F, 3.6F, 0.08F, 0.0F, 0.0F));
+        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-3.5F, -7.0F, -3.5F, 7.0F, 7.0F, 7.0F),
+                PartPose.offset(0.0F, -1.0F, -1.0F));
+        head.addOrReplaceChild("helm", CubeListBuilder.create().texOffs(28, 0).addBox(-4.5F, -8.0F, -4.5F, 9.0F, 9.0F, 9.0F), PartPose.ZERO);
+        PartDefinition right = root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(0, 38).addBox(-2.5F, -1.0F, -2.5F, 5.0F, 14.0F, 5.0F),
+                PartPose.offset(-8.5F, 1.0F, 0.0F));
+        PartDefinition left = root.addOrReplaceChild("left_arm", CubeListBuilder.create().mirror().texOffs(0, 38).addBox(-2.5F, -1.0F, -2.5F, 5.0F, 14.0F, 5.0F),
+                PartPose.offset(8.5F, 1.0F, 0.0F));
+        left.addOrReplaceChild("shield", CubeListBuilder.create().texOffs(66, 28).addBox(-4.5F, -6.0F, -1.0F, 9.0F, 13.0F, 2.0F),
+                PartPose.offsetAndRotation(2.5F, 7.0F, -1.0F, 0.0F, -Mth.HALF_PI, 0.0F));
+        PartDefinition pole = right.addOrReplaceChild("hook", CubeListBuilder.create().texOffs(64, 0).addBox(-0.5F, -0.5F, -16.0F, 1.0F, 1.0F, 26.0F),
+                PartPose.offsetAndRotation(0.0F, 12.0F, -1.0F, -Mth.HALF_PI + 0.15F, 0.0F, 0.0F));
+        PartDefinition blade = pole.addOrReplaceChild("blade", CubeListBuilder.create().texOffs(88, 28).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 5.0F, 1.0F),
+                PartPose.offset(0.0F, 0.0F, -15.5F));
+        blade.addOrReplaceChild("tip", CubeListBuilder.create().texOffs(92, 28).addBox(-0.5F, 4.0F, -0.5F, 1.0F, 1.0F, 4.0F), PartPose.ZERO);
+        root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(100, 30).addBox(-2.5F, 0.0F, -2.5F, 5.0F, 12.0F, 5.0F),
+                PartPose.offset(-3.0F, 12.0F, 0.0F));
+        root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(100, 30).mirror().addBox(-2.5F, 0.0F, -2.5F, 5.0F, 12.0F, 5.0F),
+                PartPose.offset(3.0F, 12.0F, 0.0F));
+        return LayerDefinition.create(mesh, 128, 64);
+    }
+
+    private static final class WardenModel extends HierarchicalModel<Guardians.GraveWarden> {
+        private final ModelPart root, body, head, rightArm, leftArm, hook, rightLeg, leftLeg;
+
+        WardenModel(ModelPart root) {
+            this.root = root;
+            this.body = root.getChild("body");
+            this.head = root.getChild("head");
+            this.rightArm = root.getChild("right_arm");
+            this.leftArm = root.getChild("left_arm");
+            this.hook = rightArm.getChild("hook");
+            this.rightLeg = root.getChild("right_leg");
+            this.leftLeg = root.getChild("left_leg");
+        }
+
+        @Override
+        public ModelPart root() {
+            return root;
+        }
+
+        @Override
+        public void setupAnim(Guardians.GraveWarden t, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
+            root.getAllParts().forEach(ModelPart::resetPose);
+            float partial = age - t.tickCount;
+            head.yRot = headYaw * Mth.DEG_TO_RAD;
+            head.xRot = headPitch * Mth.DEG_TO_RAD;
+            float walk = Mth.cos(limbSwing * 0.3F) * 0.5F * limbSwingAmount;
+            rightLeg.xRot = walk;
+            leftLeg.xRot = -walk;
+            float breathe = Mth.sin(age * 0.045F) * 0.03F;
+            body.xRot = 0.1F + breathe;
+            rightArm.xRot = -walk * 0.2F - 0.15F;
+            leftArm.xRot = -0.55F + breathe;   // the tombstone held up before him
+            leftArm.yRot = -0.25F;
+            rightArm.zRot = 0.08F;
+
+            float p = t.animProgress(partial);
+            switch (t.anim()) {
+                case Guardians.HOOK -> {
+                    // The hook swung up and out to his side, then raked across in front of him.
+                    float wind = span(p, 0.0F, 0.5F) * (1 - span(p, 0.56F, 0.68F));
+                    float sweep = span(p, 0.56F, 0.68F) * (1 - span(p, 0.85F, 1.0F));
+                    rightArm.zRot = 0.08F + 1.2F * wind;
+                    rightArm.yRot = 0.8F * wind - 1.2F * sweep;
+                    rightArm.xRot = -0.15F - 0.6F * wind - 1.2F * sweep;
+                    body.yRot = 0.4F * wind - 0.5F * sweep;
+                }
+                case Guardians.BASH -> {
+                    // Crouched behind the tombstone, then a lunge with it thrust out.
+                    float crouch = span(p, 0.0F, 0.55F) * (1 - span(p, 0.6F, 0.68F));
+                    float thrust = span(p, 0.6F, 0.68F) * (1 - span(p, 0.85F, 1.0F));
+                    leftArm.xRot = -0.55F - 0.5F * crouch - 1.0F * thrust;
+                    leftArm.yRot = -0.25F + 0.25F * (crouch + thrust);
+                    body.xRot = 0.1F + 0.35F * crouch + 0.25F * thrust;
+                    rightLeg.xRot = -0.5F * thrust;
+                    leftLeg.xRot = 0.4F * thrust;
+                }
+                case Guardians.STONES -> {
+                    // A great stamp, the hook's butt driven down into the earth beside it.
+                    float lift = span(p, 0.0F, 0.6F) * (1 - span(p, 0.64F, 0.7F));
+                    float stamp = span(p, 0.64F, 0.7F) * (1 - span(p, 0.9F, 1.0F));
+                    rightLeg.xRot = -1.2F * lift;
+                    rightArm.xRot = -0.15F - 1.4F * lift + 0.4F * stamp;
+                    hook.xRot = (-Mth.HALF_PI + 0.15F) + 0.9F * lift;
+                    body.xRot = 0.1F - 0.2F * lift + 0.35F * stamp;
+                    head.xRot += 0.3F * stamp;
+                }
+                case Guardians.CAGED -> {
+                    // Gripping the bars and shaking them.
+                    float in = span(p, 0.0F, 0.06F);
+                    float shake = Mth.sin(age * 1.5F) * 0.12F * in;
+                    rightArm.xRot = -1.6F * in + shake;
+                    leftArm.xRot = -1.6F * in - shake;
+                    leftArm.yRot = -0.25F * (1 - in);
+                    rightArm.zRot = 0.08F - 0.2F * in;
+                    leftArm.zRot = 0.2F * in;
+                    body.xRot = 0.1F + shake * 0.5F;
+                    head.yRot += Mth.sin(age * 0.3F) * 0.4F * in;
+                }
+                case Guardians.ROAR -> {
+                    float r = span(p, 0.0F, 0.2F) * (1 - span(p, 0.8F, 1.0F));
+                    head.xRot -= 0.7F * r;
+                    body.xRot = 0.1F - 0.4F * r;
+                    rightArm.zRot = 1.2F * r;
+                    leftArm.zRot = -1.2F * r;
+                    rightArm.xRot = -0.6F * r;
+                    leftArm.xRot = -0.6F * r;
+                }
+                default -> {}
+            }
+        }
+    }
+
+    private static final class WardenRenderer extends MobRenderer<Guardians.GraveWarden, WardenModel> {
+        private static final ResourceLocation TEXTURE = skin("grave_warden");
+
+        WardenRenderer(EntityRendererProvider.Context ctx) {
+            super(ctx, new WardenModel(ctx.bakeLayer(WARDEN)), 1.2F);
+            addLayer(new Glow<>(this, "grave_warden"));
+        }
+
+        @Override
+        protected void scale(Guardians.GraveWarden t, PoseStack pose, float partialTick) {
+            pose.scale(1.5F, 1.5F, 1.5F);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Guardians.GraveWarden t) {
+            return TEXTURE;
         }
     }
 

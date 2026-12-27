@@ -48,7 +48,9 @@ CAST = {
 OWN = {"music_day": ("day", "Lantern Waltz"), "music_night": ("early", "They Are Coming"),
        "music_guardian_tollkeeper": ("guardian_tollkeeper", "The Toll"), "music_guardian_sexton": ("guardian_sexton", "Grave Light"),
        "music_guardian_gardener": ("guardian_gardener", "Root and Rot"),
-       "music_guardian_furnace": ("guardian_furnace", "Hammer and Slag")}
+       "music_guardian_furnace": ("guardian_furnace", "Hammer and Slag"),
+       "music_guardian_bellringer": ("guardian_bellringer", "The Last Peal"),
+       "music_guardian_warden": ("guardian_warden", "The Long Watch")}
 
 
 def read(path):

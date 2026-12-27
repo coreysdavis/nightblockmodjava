@@ -986,6 +986,7 @@ final class Defaults {
         z.structure = st;
         st = structure("The Wayside Chapel", "A chapel beside the old road, its bell long silent.", "chapel", 0,
                 "nightblock:wailer", "The Bellringer", 130, 8, "minecraft:skeleton", "minecraft:skeleton", "minecraft:husk");
+        st.arena = "belfry";
         st.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
         st.chestLoot.add(loot("minecraft:candle", 4, 6, 1));
         st.vaultLoot.add(loot("minecraft:emerald", 55, 70, 1));
@@ -1087,6 +1088,7 @@ final class Defaults {
         z.structure = st;
         st = structure("The Warden's Keep", "The keep of whoever once watched over the graves. Someone still does.", "keep", 0,
                 "nightblock:brute", "The Grave Warden", 140, 8, "minecraft:skeleton", "minecraft:skeleton", "minecraft:stray");
+        st.arena = "grave_pit";
         st.chestLoot.add(loot("minecraft:emerald", 14, 20, 1));
         st.chestLoot.add(loot("minecraft:arrow", 16, 24, 1));
         st.vaultLoot.add(loot("minecraft:emerald", 60, 80, 1));
@@ -1830,7 +1832,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 53;
+    static final int CONFIG_VERSION = 54;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

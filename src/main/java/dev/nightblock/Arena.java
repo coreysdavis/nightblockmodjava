@@ -57,7 +57,7 @@ import java.util.UUID;
  * inside a stone tower under the island: at its foot, the mist takes you to the arena. Every arena starts the same: you
  * arrive in a gatehouse (the porch), with the stair's foot behind you, a lodestone that takes you back up to the yard,
  * and a mist across its mouth. What lies past the mist is the arena's own (a {@link Kind}): the Toll Bridge
- * (TollBridge), the Sunken Nave (SunkenNave), the Root Hall (RootHall), the Crucible (Crucible).
+ * (TollBridge), the Sunken Nave (SunkenNave), the Root Hall (RootHall), the Crucible (Crucible), the Belfry (Belfry), the Grave Pit (GravePit).
  *
  * Positions are given along the arena (u: 0 just past the porch's mouth, growing away from it) and across it (v).
  *
@@ -157,6 +157,8 @@ final class Arena {
         KINDS.put(SunkenNave.ID, SunkenNave.KIND);
         KINDS.put(RootHall.ID, RootHall.KIND);
         KINDS.put(Crucible.ID, Crucible.KIND);
+        KINDS.put(Belfry.ID, Belfry.KIND);
+        KINDS.put(GravePit.ID, GravePit.KIND);
     }
 
     @Nullable

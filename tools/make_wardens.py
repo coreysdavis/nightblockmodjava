@@ -875,6 +875,177 @@ def furnace_master():
     hot.save("furnace_master_hot")
 
 
+def bellringer():
+    bronze, bronze_lo, bronze_hi = (146, 98, 48), (98, 64, 30), (188, 134, 72)
+    verd, verd_lo = (78, 138, 116), (54, 98, 84)
+    robe, robe_lo, robe_hi = (92, 90, 86), (60, 58, 56), (118, 116, 110)
+    rope, rope_lo = (150, 122, 80), (104, 82, 52)
+    flesh, flesh_lo = (156, 160, 150), (110, 114, 108)
+    eye = (230, 240, 200)
+    t = Tex(128, 64, 4417)
+    spots = []
+    crown, shoulder, bell, lip = Box(0, 0, 3, 2, 3), Box(16, 0, 6, 3, 6), Box(40, 0, 8, 4, 8), Box(72, 0, 9, 2, 9)
+    body, skirt, clapper = Box(0, 16, 8, 12, 5), Box(26, 16, 9, 12, 6), Box(60, 16, 2, 4, 2)
+    arm, coil, ropeb, leg = Box(0, 36, 3, 17, 3), Box(14, 36, 4, 4, 4), Box(32, 36, 1, 14, 1), Box(100, 36, 3, 12, 3)
+
+    # The bell: old bronze gone green in streaks, a crack down the front, the mouth dark with two pale lights in it.
+    for b in (crown, shoulder, bell, lip):
+        t.box(b, bronze, 10)
+        for f in b.faces():
+            t.speckle(f, bronze_lo, f[2] * f[3] // 5)
+            t.speckle(f, bronze_hi, f[2] * f[3] // 10)
+        for f in b.sides():
+            for _ in range(max(1, f[2] // 3)):
+                x = t.rng.randrange(f[2])
+                for y in range(t.rng.randrange(1, f[3] + 1)):
+                    t.dot(f, x, y, verd if t.rng.random() < 0.7 else verd_lo)
+    bf = bell.front()
+    t.fill((bf[0] + 1, bf[1] + 2, 6, 2), (16, 12, 8), 2)
+    for x in (2, 5):
+        t.dot(bf, x, 2, eye)
+        spots.append((bf[0] + x, bf[1] + 2, eye))
+    t.crack(bf, (50, 30, 14), 5)
+    t.crack(shoulder.front(), (50, 30, 14), 3)
+    t.fill(lip.bottom(), (14, 10, 8), 2)          # inside the bell: dark
+    t.box(clapper, (70, 66, 62), 6)
+
+    # The robe: ragged grey, darker at the hem, torn.
+    for b in (body, skirt):
+        t.box(b, robe, 10)
+        for f in b.faces():
+            t.speckle(f, robe_lo, f[2] * f[3] // 5)
+            t.speckle(f, robe_hi, f[2] * f[3] // 12)
+    for f in skirt.sides():
+        t.fill((f[0], f[1] + f[3] - 3, f[2], 3), robe_lo, 6)
+        for x in range(f[2]):
+            if t.rng.random() < 0.5:
+                t.clear(f[0] + x, f[1] + f[3] - 1)
+            if t.rng.random() < 0.25:
+                t.clear(f[0] + x, f[1] + f[3] - 2)
+    for f in body.sides():                     # a rope belt
+        t.fill((f[0], f[1] + f[3] - 2, f[2], 1), rope_lo, 5)
+
+    # Long sleeves and grey hands; the rope.
+    t.box(arm, robe, 10)
+    for f in arm.sides():
+        t.speckle(f, robe_lo, 10)
+        t.fill((f[0], f[1] + 14, f[2], 3), flesh, 6)
+        t.dot(f, 1, 16, flesh_lo)
+    t.fill(arm.bottom(), flesh_lo, 4)
+    for b in (coil, ropeb):
+        t.box(b, rope, 8)
+        for f in b.sides():
+            for y in range(0, f[3], 2):
+                for x in range(f[2]):
+                    t.dot(f, x, y, rope_lo)
+    t.box(leg, robe_lo, 6)
+
+    t.save("bellringer")
+    glow("bellringer", 128, 64, spots)
+
+
+def grave_warden():
+    cloak, cloak_lo, cloak_hi = (38, 38, 42), (22, 22, 26), (58, 58, 64)
+    iron, iron_lo, rust = (78, 74, 72), (44, 42, 42), (112, 66, 40)
+    dark = (16, 18, 22)
+    stone, stone_lo, stone_hi, moss = (128, 128, 124), (92, 92, 90), (156, 156, 150), (72, 96, 52)
+    leather = (58, 44, 32)
+    eye = (170, 225, 255)
+    t = Tex(128, 64, 6151)
+    spots = []
+    head, helm, pole = Box(0, 0, 7, 7, 7), Box(28, 0, 9, 9, 9), Box(64, 0, 1, 1, 26)
+    body, cloakb, arm, shield = Box(0, 18, 12, 13, 7), Box(38, 27, 13, 18, 1), Box(0, 38, 5, 14, 5), Box(66, 28, 9, 13, 2)
+    blade, tip, leg = Box(88, 28, 1, 5, 1), Box(92, 28, 4, 1, 1), Box(100, 30, 5, 12, 5)
+
+    # The head inside the helm: shadow, and two cold lights.
+    t.box(head, dark, 4)
+    hf = head.front()
+    for x in (2, 4):
+        t.dot(hf, x, 3, eye)
+        spots.append((hf[0] + x, hf[1] + 3, eye))
+    # The helm: a cage of rusted iron straps, open between them.
+    t.box(helm, iron, 10)
+    for f in helm.faces():
+        t.speckle(f, rust, f[2] * f[3] // 4)
+        t.speckle(f, iron_lo, f[2] * f[3] // 6)
+    for f in helm.sides():
+        for y in range(1, f[3] - 1):
+            for x in range(f[2]):
+                if x % 2 == 1 and y not in (4,):
+                    t.clear(f[0] + x, f[1] + y)
+    for f in (helm.top(),):
+        for y in range(1, f[3] - 1):
+            for x in range(1, f[2] - 1):
+                if (x + y) % 3:
+                    t.clear(f[0] + x, f[1] + y)
+    t.fill(helm.bottom(), (0, 0, 0), 0)
+    hb = helm.bottom()
+    for y in range(hb[3]):
+        for x in range(hb[2]):
+            t.clear(hb[0] + x, hb[1] + y)
+
+    # The body and cloak: heavy black mourning cloth over a leather jerkin, a ring of keys at the belt.
+    t.box(body, cloak, 8)
+    for f in body.faces():
+        t.speckle(f, cloak_lo, f[2] * f[3] // 4)
+        t.speckle(f, cloak_hi, f[2] * f[3] // 10)
+    bf = body.front()
+    t.fill((bf[0] + 3, bf[1] + 1, 6, 9), leather, 8)
+    t.fill((bf[0], bf[1] + 10, bf[2], 1), leather, 4)
+    for x in (4, 5, 7):
+        t.dot(bf, x, 11, iron)
+    t.box(cloakb, cloak_lo, 6)
+    for f in cloakb.faces():
+        t.speckle(f, cloak, f[2] * f[3] // 5)
+    cf = cloakb.front()
+    for x in range(cf[2]):
+        if t.rng.random() < 0.5:
+            t.clear(cf[0] + x, cf[1] + cf[3] - 1)
+    cb = cloakb.back()
+    for x in range(cb[2]):
+        if t.rng.random() < 0.5:
+            t.clear(cb[0] + x, cb[1] + cb[3] - 1)
+
+    # Arms in the cloak's sleeves, iron gauntlets.
+    t.box(arm, cloak, 8)
+    for f in arm.sides():
+        t.speckle(f, cloak_lo, 10)
+        t.fill((f[0], f[1] + 9, f[2], 5), iron, 8)
+        t.speckle((f[0], f[1] + 9, f[2], 5), rust, 4)
+    t.fill(arm.bottom(), iron_lo, 4)
+
+    # The tombstone shield: weathered stone, mossy at the foot, a worn cross cut in it, its top corners rounded off.
+    t.box(shield, stone, 10)
+    for f in shield.faces():
+        t.speckle(f, stone_lo, f[2] * f[3] // 4)
+        t.speckle(f, stone_hi, f[2] * f[3] // 10)
+    for f in (shield.front(), shield.back()):
+        t.fill((f[0], f[1] + f[3] - 3, f[2], 3), moss, 10)
+        for (x, y) in ((0, 0), (1, 0), (0, 1), (f[2] - 1, 0), (f[2] - 2, 0), (f[2] - 1, 1)):
+            t.clear(f[0] + x, f[1] + y)
+        for y in range(2, 9):
+            t.dot(f, 4, y, stone_lo)
+        for x in range(2, 7):
+            t.dot(f, x, 4, stone_lo)
+
+    # The grave hook: black iron, rusted at the blade.
+    t.box(pole, iron_lo, 6)
+    for f in pole.sides():
+        t.speckle(f, iron, 10)
+    for b in (blade, tip):
+        t.box(b, iron, 8)
+        for f in b.faces():
+            t.speckle(f, rust, 2)
+
+    t.box(leg, cloak_lo, 6)
+    for f in leg.sides():
+        t.fill((f[0], f[1] + 8, f[2], 4), iron_lo, 6)
+    t.fill(leg.bottom(), iron_lo, 4)
+
+    t.save("grave_warden")
+    glow("grave_warden", 128, 64, spots)
+
+
 import sys
 if sys.argv[1:] == ["tollkeeper"]:
     tollkeeper()
@@ -884,6 +1055,10 @@ elif sys.argv[1:] == ["old_gardener"]:
     old_gardener()
 elif sys.argv[1:] == ["furnace_master"]:
     furnace_master()
+elif sys.argv[1:] == ["bellringer"]:
+    bellringer()
+elif sys.argv[1:] == ["grave_warden"]:
+    grave_warden()
 else:
     stonewarden()
     frostwarden()
@@ -891,4 +1066,6 @@ else:
     sexton()
     old_gardener()
     furnace_master()
+    bellringer()
+    grave_warden()
 print("skins written to", OUT)

@@ -1427,6 +1427,42 @@ settings files get it on the Great Furnace), and `furnaceHammerDamage`, `furnace
 `furnaceHotBurn`, `furnaceHotSeconds`, `furnaceHotEverySeconds`, `furnaceChannelSeconds`,
 `furnaceChannelSecondsPhaseTwo`, `furnaceValveSeconds`, `furnaceCoolSeconds`, `furnaceSteamSeconds`.
 
+**The Belfry: the Bellringer's own arena (0.141.0).** Under the Wayside Chapel on the Old Road. Past the gatehouse lies
+the inside of a great bell tower: grey stone walls open to the dusk in tall railed arches, a floor of old boards and
+beams, a dark roof, and hanging over the middle on its beams a huge cracked bronze bell. In the four corners hang smaller
+bells on posts, ringing by themselves in the wind. **The Bellringer** is a creature of his own: tall and gaunt in a
+ragged grey robe, his head a cracked bronze bell with two pale lights deep in its mouth and its clapper hanging out like
+a tongue, bell ropes wound round his long arms. His own music too ("The Last Peal": eight bells ringing rounds and
+changes over a choir, the great bell underneath). His moves, each marked first: **the toll** (a ring round him: he
+strikes his own head and it rings out, pushing you away), **the rope lash** (a lane: whoever it catches is hauled in to
+him) and **falling bells** (rings where small bells will crash down; the fallen bells stay a while and are in the way,
+or are cover). The job for anyone: **wrap the corner bells**. Right-click a corner bell to wrap it in cloth so it stops
+ringing; when all four are quiet at once he staggers, clutching his head, for a few seconds (hits count for half again
+as much). The cloths slip off after 25 seconds. At half health **the great bell starts to toll by itself**: a marked
+moment, then a ring-shaped wave rolls out across the floor, hurting whoever it catches on the ground and pushing them
+outward, so jump it or be far off. He drops more bells at once then too. Settings: the structure's `arena` ("belfry";
+existing settings files get it on the Wayside Chapel), and `bellTollDamage`, `bellLashDamage`, `bellDropDamage`,
+`bellWaveDamage`, `bellFallenSeconds`, `bellTollSeconds`, `bellWrapSeconds`, `bellStaggerSeconds`.
+
+**The Grave Pit: the Grave Warden's own arena (0.141.0).** Under the Warden's Keep in the Cemetery. Past the gatehouse
+lies a walled graveyard open to the sky: rows of graves with their headstones in the earth, lantern posts, dead trees, a
+gravel path down the middle, and over a ring of tuff in the middle a gallows-like gantry with a great iron cage hanging
+from it on chains. **The Grave Warden** is a creature of his own: a hulking gaoler in a heavy mourning cloak and a
+rusted cage of a helm with two cold lights inside it, a whole tombstone strapped to one arm as a shield and a long iron
+grave hook in the other. His own music too ("The Long Watch": a slow march of heavy boots and chains, a low horn,
+lanterns creaking). His moves, each marked first: **the hook sweep** (an arc in front of him), **the shield bash** (a
+lane, then he charges a few steps along it) and **the stamp** (a lane, then headstones burst up out of the ground along
+it one after another, knocking you up; they stay a while). The job for anyone: **drop the cage on him**. When he
+stands in the ring under the cage (it sparkles and says so), pull either of the two levers on the gantry's posts: the
+cage drops, and he is caught in it for a few seconds (hits count for half again as much; shoot through the bars). Anyone
+standing under it is pushed out first, so it never lands on a player. Then the cage winds back up and needs a little
+while before it can drop again. At half health **the graves start to open**: a grave near someone is marked, then
+opens, hurting whoever is on it and letting something out; an open grave slows you and hurts a little while you stand
+in it, and closes again after a few seconds (pushing you up out of it). His headstones come in two lanes then.
+Settings: the structure's `arena` ("grave_pit"; existing settings files get it on the Warden's Keep), and
+`wardenHookDamage`, `wardenBashDamage`, `wardenStoneDamage`, `wardenGraveDamage`, `wardenStoneSeconds`,
+`wardenCageSeconds`, `wardenCageRearmSeconds`, `wardenGraveSeconds`, `wardenGraveOpenSeconds`.
+
 **The way down opens only the proper way (0.141.0).** Under a structure with an arena, the mist at the foot of the stair
 lies still until the vault's hatch has been opened as the place asks: the keep's cracked brick dug, the chapel's bell
 rung, the foundry's three levers pulled (the glasshouse's hatch under the azalea is open from the start). Digging into

@@ -69,6 +69,20 @@ import java.util.UUID;
  * (Crucible). When both valves are shut he staggers in the steam (hits count for more). At half health the crane's
  * chain snaps; after that he is quicker, throws more slag, and every so often glows white-hot: hits count for more
  * then, but he scorches anyone close.
+ *
+ * The Bellringer (0.141.0) keeps the Belfry: tall and gaunt in a ragged grey robe, his head a great cracked bronze bell
+ * with two pale lights deep in its mouth and the clapper hanging out like a tongue, bell ropes wound round his long arms.
+ * The toll (he strikes his own head: a ring round him), the rope lash (a lane: whoever it catches is pulled in to him)
+ * and the falling bells (rings where small bells will crash down; they stay a while, in the way). When the four corner
+ * bells are wrapped at once the silence makes him stagger (hits count for more). At half health the great bell starts to
+ * toll by itself (Belfry); he is quicker, and brings down more bells at once.
+ *
+ * The Grave Warden (0.141.0) keeps the Grave Pit: a hulking gaoler in a heavy mourning cloak and a rusted iron cage of a
+ * helm, two cold lights inside it, a whole tombstone strapped to one arm as a shield and a long iron grave hook in the
+ * other. The hook sweep (an arc), the shield bash (a lane, then he charges a few steps along it) and the stamp (a lane,
+ * then headstones burst up out of the floor along it, one after another, and stay a while). When the hanging cage is
+ * dropped on him he is caught (hits count for more). At half health the graves start to open (GravePit); he is quicker,
+ * and his headstones come in two lanes.
  */
 final class Guardians {
     private Guardians() {}
@@ -81,12 +95,18 @@ final class Guardians {
             () -> EntityType.Builder.<Gardener>of(Gardener::new, MobCategory.MONSTER).sized(1.2F, 3.1F).clientTrackingRange(12).build("nightblock:old_gardener"));
     public static final RegistryObject<EntityType<FurnaceMaster>> FURNACE_MASTER = ModMobs.ENTITIES.register("furnace_master",
             () -> EntityType.Builder.<FurnaceMaster>of(FurnaceMaster::new, MobCategory.MONSTER).sized(1.5F, 3.3F).fireImmune().clientTrackingRange(12).build("nightblock:furnace_master"));
+    public static final RegistryObject<EntityType<Bellringer>> BELLRINGER = ModMobs.ENTITIES.register("bellringer",
+            () -> EntityType.Builder.<Bellringer>of(Bellringer::new, MobCategory.MONSTER).sized(1.2F, 3.4F).clientTrackingRange(12).build("nightblock:bellringer"));
+    public static final RegistryObject<EntityType<GraveWarden>> GRAVE_WARDEN = ModMobs.ENTITIES.register("grave_warden",
+            () -> EntityType.Builder.<GraveWarden>of(GraveWarden::new, MobCategory.MONSTER).sized(1.5F, 3.3F).clientTrackingRange(12).build("nightblock:grave_warden"));
 
     static {
         ModMobs.egg("tollkeeper", TOLLKEEPER, 0x2A2C36, 0xB89A4A);
         ModMobs.egg("sexton", SEXTON, 0x17151A, 0xD8CFAE);
         ModMobs.egg("old_gardener", GARDENER, 0x3B4A22, 0xC9B26A);
         ModMobs.egg("furnace_master", FURNACE_MASTER, 0x2B211C, 0xFF7A1E);
+        ModMobs.egg("bellringer", BELLRINGER, 0x5A5650, 0xB07A3A);
+        ModMobs.egg("grave_warden", GRAVE_WARDEN, 0x26282A, 0x7FA0A8);
     }
 
     /** Loads the class, which registers the entities: called from ModMobs while the registers are being filled. */
@@ -105,6 +125,12 @@ final class Guardians {
         e.put(FURNACE_MASTER.get(), Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 400.0).add(Attributes.MOVEMENT_SPEED, 0.22)
                 .add(Attributes.ARMOR, 8.0).add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ATTACK_DAMAGE, 7.0)
                 .add(Attributes.FOLLOW_RANGE, 48.0).build());
+        e.put(BELLRINGER.get(), Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 400.0).add(Attributes.MOVEMENT_SPEED, 0.25)
+                .add(Attributes.ARMOR, 4.0).add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ATTACK_DAMAGE, 6.0)
+                .add(Attributes.FOLLOW_RANGE, 48.0).build());
+        e.put(GRAVE_WARDEN.get(), Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 400.0).add(Attributes.MOVEMENT_SPEED, 0.22)
+                .add(Attributes.ARMOR, 8.0).add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ATTACK_DAMAGE, 7.0)
+                .add(Attributes.FOLLOW_RANGE, 48.0).build());
     }
 
     // Entity events: which pose to play. The roar is everyone's; the rest are each guardian's own.
@@ -113,6 +139,8 @@ final class Guardians {
     static final byte SPADE = 75, BEAM = 76, RAISE = 77, COWER = 78, REST = 79;
     static final byte RAKE = 80, SINK = 81, EMERGE = 82, SPORES = 83, GRAB = 84, SOAK = 85, DRY = 86;
     static final byte HAMMER = 87, SLAG = 88, KICK = 89, STEAM = 90, STEADY = 91;
+    static final byte TOLL = 93, LASH = 94, DROP = 95, DEAF = 96, HEAR = 97;
+    static final byte HOOK = 98, BASH = 99, STONES = 100, CAGED = 101, FREED = 102;
 
     private static final DustParticleOptions WARN = new DustParticleOptions(new Vector3f(1.0F, 0.42F, 0.08F), 1.6F);
     private static final DustParticleOptions WARN_HOT = new DustParticleOptions(new Vector3f(1.0F, 0.15F, 0.1F), 2.0F);
@@ -1622,6 +1650,447 @@ final class Guardians {
         @Override
         public float getVoicePitch() {
             return 0.5F;
+        }
+    }
+
+
+    // ================================================================ the Bellringer
+
+    public static class Bellringer extends Guardian {
+        private static final double TOLL_R = 5.0, LASH_LEN = 10.0, LASH_W = 1.1, DROP_R = 1.6;
+        private final List<Vec3> drops = new ArrayList<>();
+        private Vec3 lashEnd = Vec3.ZERO;
+        private int deafTicks;
+
+        public Bellringer(EntityType<? extends Monster> type, Level level) {
+            super(type, level);
+        }
+
+        @Override
+        protected double damageMult() {
+            return move == DEAF ? NbConfig.settings.arenaLuredDamageMult : 1.0;
+        }
+
+        /** Arena (Belfry): all four corner bells wrapped. The silence makes him stagger, dropping whatever he was doing. */
+        void deafen(int ticks) {
+            if (asleep || move == ROAR) return;
+            drops.clear();
+            deafTicks = Math.max(20, ticks);
+            getNavigation().stop();
+            startMove(DEAF);
+            playSound(SoundEvents.BELL_RESONATE, 1.0F, 0.4F);
+        }
+
+        @Override
+        protected void onSleep() {
+            drops.clear();
+        }
+
+        @Override
+        protected boolean isPose(byte id) {
+            return id >= TOLL && id <= HEAR;
+        }
+
+        @Override
+        protected int hitTick(byte m) {
+            return switch (m) {
+                case TOLL -> 22;
+                case LASH -> 20;
+                case DROP -> 30;
+                default -> 0;
+            };
+        }
+
+        @Override
+        protected int length(byte m) {
+            return switch (m) {
+                case TOLL -> 34;
+                case LASH -> 30;
+                case DROP -> 40;
+                case DEAF -> deafTicks > 0 ? deafTicks : 100;
+                case HEAR -> 1;
+                case ROAR -> 40;
+                default -> 0;
+            };
+        }
+
+        @Override
+        protected int animLength(byte m) {
+            return m == DEAF ? NbConfig.settings.bellStaggerSeconds * 20 : length(m);
+        }
+
+        @Override
+        protected void act(ServerLevel level, @Nullable LivingEntity tgt) {
+            if (tgt == null) {
+                getNavigation().stop();
+                return;
+            }
+            getLookControl().setLookAt(tgt, 30F, 30F);
+            double d = distanceTo(tgt);
+            if (--cooldown <= 0) {
+                int r = random.nextInt(6);
+                if (d < 4.5) startMove(r < 4 ? TOLL : LASH);
+                else if (d < LASH_LEN) startMove(r < 3 ? LASH : DROP);
+                else startMove(DROP);
+                if (move != 0) {
+                    getNavigation().stop();
+                    aimAt(tgt);
+                    return;
+                }
+                cooldown = 10;
+            }
+            getNavigation().moveTo(tgt, 1.0);
+        }
+
+        private void aimAt(LivingEntity tgt) {
+            face(tgt.position().subtract(position()));
+            aim = position();
+            drops.clear();
+            if (move == LASH) lashEnd = Arena.keepOnDeck(this, position().add(dir.scale(LASH_LEN)));
+            else if (move == DROP) {
+                drops.add(Arena.keepOnDeck(this, tgt.position()));
+                if (phaseTwo) {
+                    List<ServerPlayer> others = new ArrayList<>(Arena.fighters(this));
+                    others.remove(tgt);
+                    for (int i = 0; i < 2; i++) {
+                        if (!others.isEmpty()) drops.add(Arena.keepOnDeck(this, others.remove(random.nextInt(others.size())).position()));
+                        else {
+                            double a = Math.toRadians(random.nextInt(360));
+                            drops.add(Arena.keepOnDeck(this, tgt.position().add(Math.cos(a) * 3.5, 0, Math.sin(a) * 3.5)));
+                        }
+                    }
+                }
+            }
+        }
+
+        @Override
+        protected void tickMove(ServerLevel level, @Nullable LivingEntity tgt) {
+            int t = ++moveTick;
+            setYHeadRot(getYRot());
+            setYBodyRot(getYRot());
+            NbConfig.Settings s = NbConfig.settings;
+            switch (move) {
+                case TOLL -> {
+                    if (t < 22 && t % 3 == 1) ring(level, position(), TOLL_R, t > 12);
+                    if (t == 6) playSound(SoundEvents.BELL_RESONATE, 1.5F, 0.5F);
+                    if (t == 22) {
+                        playSound(SoundEvents.BELL_BLOCK, 3.0F, 0.4F);
+                        playSound(SoundEvents.ANVIL_LAND, 1.0F, 0.4F);
+                        level.sendParticles(ParticleTypes.SONIC_BOOM, getX(), getY() + 1.0, getZ(), 1, 0, 0, 0, 0);
+                        for (ServerPlayer p : Arena.fighters(this)) {
+                            Vec3 off = new Vec3(p.getX() - getX(), 0, p.getZ() - getZ());
+                            if (off.length() > TOLL_R || p.getY() > getY() + 3) continue;
+                            Vec3 out = off.lengthSqr() < 0.01 ? dir : off.normalize();
+                            hit(p, s.bellTollDamage, out.scale(0.8), 0.3);
+                        }
+                    }
+                }
+                case LASH -> {
+                    if (t < 20 && t % 3 == 1) lane(level, aim, lashEnd, LASH_W, t > 12);
+                    if (t == 4) playSound(SoundEvents.LEASH_KNOT_PLACE, 2.0F, 0.5F);
+                    if (t == 20) {
+                        playSound(SoundEvents.FISHING_BOBBER_RETRIEVE, 2.0F, 0.4F);
+                        playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.5F, 0.6F);
+                        Vec3 run = new Vec3(lashEnd.x - aim.x, 0, lashEnd.z - aim.z);
+                        double len = run.length();
+                        if (len > 0.5) {
+                            Vec3 u = run.normalize(), side = new Vec3(-u.z, 0, u.x);
+                            for (double k = 1; k <= len; k += 0.8) {
+                                Vec3 pt = aim.add(u.scale(k));
+                                level.sendParticles(ParticleTypes.CRIT, pt.x, aim.y + 1.2, pt.z, 1, 0.05, 0.05, 0.05, 0);
+                            }
+                            for (ServerPlayer p : Arena.fighters(this)) {
+                                Vec3 rel = new Vec3(p.getX() - aim.x, 0, p.getZ() - aim.z);
+                                double along = rel.dot(u), across = Math.abs(rel.dot(side));
+                                if (along < 0 || along > len + 0.5 || across > LASH_W + 0.3) continue;
+                                // Caught by the rope: hauled in towards him.
+                                hit(p, s.bellLashDamage, u.scale(-Math.min(1.4, 0.15 * along)), 0.25);
+                            }
+                        }
+                    }
+                }
+                case DROP -> {
+                    if (t < 30 && t % 3 == 1) for (Vec3 g : drops) ring(level, g, DROP_R, t > 20);
+                    if (t == 4) playSound(SoundEvents.BELL_RESONATE, 1.2F, 0.9F);
+                    if (t >= 18 && t < 30) for (Vec3 g : drops) {
+                        double h = (30 - t) * 0.9 + 0.5;
+                        level.sendParticles(ParticleTypes.END_ROD, g.x, g.y + h, g.z, 2, 0.15, 0.1, 0.15, 0);
+                    }
+                    if (t == 30) {
+                        for (Vec3 g : drops) {
+                            level.playSound(null, BlockPos.containing(g), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 2.0F, 0.9F);
+                            level.playSound(null, BlockPos.containing(g), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.2F, 0.8F);
+                            level.sendParticles(ParticleTypes.CRIT, g.x, g.y + 0.3, g.z, 12, 0.6, 0.2, 0.6, 0.1);
+                            for (ServerPlayer p : Arena.fighters(this)) {
+                                if (Math.hypot(p.getX() - g.x, p.getZ() - g.z) > DROP_R || p.getY() > g.y + 2.5) continue;
+                                hit(p, s.bellDropDamage, Vec3.ZERO, 0.1);
+                            }
+                            Belfry.fallen(this, g);
+                        }
+                        drops.clear();
+                    }
+                }
+                case DEAF -> {
+                    if (t % 6 == 0) level.sendParticles(ParticleTypes.NOTE, getX(), getY() + 3.4, getZ(), 2, 0.4, 0.2, 0.4, 0.5);
+                    if (t >= length(DEAF)) {
+                        deafTicks = 0;
+                        endMove(20);
+                        level.broadcastEntityEvent(this, HEAR);   // the client lets go of the pose
+                        return;
+                    }
+                }
+                default -> {}
+            }
+            if (move != DEAF && t >= length(move)) endMove(move == DROP ? 30 : 30 + random.nextInt(20));
+        }
+
+        @Override
+        protected void clientTick() {
+            if (tickCount % 10 == 0) {
+                // A faint hum of notes about his head.
+                level().addParticle(ParticleTypes.NOTE, getX() + (random.nextDouble() - 0.5) * 0.8, getY() + 3.6, getZ() + (random.nextDouble() - 0.5) * 0.8,
+                        random.nextDouble(), 0, 0);
+            }
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+            return asleep ? null : SoundEvents.BELL_RESONATE;
+        }
+
+        @Override
+        protected float getSoundVolume() {
+            return 0.6F;
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource src) {
+            return SoundEvents.BELL_BLOCK;
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent getDeathSound() {
+            return SoundEvents.WITHER_SKELETON_DEATH;
+        }
+
+        @Override
+        protected void playStepSound(BlockPos pos, BlockState state) {
+            playSound(SoundEvents.WOOD_STEP, 0.5F, 0.6F);
+        }
+
+        @Override
+        public float getVoicePitch() {
+            return 0.5F;
+        }
+    }
+
+    // ================================================================ the Grave Warden
+
+    public static class GraveWarden extends Guardian {
+        private static final double HOOK_R = 4.8, BASH_LEN = 6.0, BASH_W = 1.4, STONE_LEN = 13.0;
+        private final List<Vec3> lanes = new ArrayList<>();
+        private int cageTicks;
+        private Vec3 cageAt = Vec3.ZERO;
+
+        public GraveWarden(EntityType<? extends Monster> type, Level level) {
+            super(type, level);
+        }
+
+        @Override
+        protected double damageMult() {
+            return move == CAGED ? NbConfig.settings.arenaLuredDamageMult : 1.0;
+        }
+
+        /** Arena (GravePit): the cage has dropped on him. He is held in it, dropping whatever he was doing. */
+        void caged(int ticks, Vec3 at) {
+            if (asleep) return;
+            lanes.clear();
+            cageTicks = Math.max(20, ticks);
+            cageAt = at;
+            getNavigation().stop();
+            startMove(CAGED);
+            teleportTo(at.x, at.y, at.z);
+            playSound(SoundEvents.IRON_GOLEM_DAMAGE, 2.0F, 0.5F);
+        }
+
+        @Override
+        protected void onSleep() {
+            lanes.clear();
+        }
+
+        @Override
+        protected boolean isPose(byte id) {
+            return id >= HOOK && id <= FREED;
+        }
+
+        @Override
+        protected int hitTick(byte m) {
+            return switch (m) {
+                case HOOK -> 18;
+                case BASH -> 22;
+                case STONES -> 26;
+                default -> 0;
+            };
+        }
+
+        @Override
+        protected int length(byte m) {
+            return switch (m) {
+                case HOOK -> 30;
+                case BASH -> 36;
+                case STONES -> 26 + (int) STONE_LEN + 8;
+                case CAGED -> cageTicks > 0 ? cageTicks : 100;
+                case FREED -> 1;
+                case ROAR -> 40;
+                default -> 0;
+            };
+        }
+
+        @Override
+        protected int animLength(byte m) {
+            return m == CAGED ? NbConfig.settings.wardenCageSeconds * 20 : length(m);
+        }
+
+        @Override
+        protected void act(ServerLevel level, @Nullable LivingEntity tgt) {
+            if (tgt == null) {
+                getNavigation().stop();
+                return;
+            }
+            getLookControl().setLookAt(tgt, 30F, 30F);
+            double d = distanceTo(tgt);
+            if (--cooldown <= 0) {
+                int r = random.nextInt(6);
+                if (d < 4.5) startMove(r < 4 ? HOOK : BASH);
+                else if (d < 9) startMove(r < 3 ? BASH : STONES);
+                else startMove(STONES);
+                if (move != 0) {
+                    getNavigation().stop();
+                    aimAt(tgt);
+                    return;
+                }
+                cooldown = 10;
+            }
+            getNavigation().moveTo(tgt, 1.0);
+        }
+
+        private void aimAt(LivingEntity tgt) {
+            face(tgt.position().subtract(position()));
+            aim = position();
+            lanes.clear();
+            if (move == BASH) lanes.add(Arena.keepOnDeck(this, position().add(dir.scale(BASH_LEN))));
+            else if (move == STONES) {
+                double[] turns = phaseTwo ? new double[]{-20, 20} : new double[]{0};
+                for (double a : turns) {
+                    double r = Math.toRadians(a);
+                    Vec3 d = new Vec3(dir.x * Math.cos(r) - dir.z * Math.sin(r), 0, dir.x * Math.sin(r) + dir.z * Math.cos(r));
+                    lanes.add(Arena.keepOnDeck(this, position().add(d.scale(STONE_LEN))));
+                }
+            }
+        }
+
+        @Override
+        protected void tickMove(ServerLevel level, @Nullable LivingEntity tgt) {
+            int t = ++moveTick;
+            setYHeadRot(getYRot());
+            setYBodyRot(getYRot());
+            NbConfig.Settings s = NbConfig.settings;
+            switch (move) {
+                case HOOK -> {
+                    if (t < 18 && t % 3 == 1) arc(level, HOOK_R, 85);
+                    if (t == 8) playSound(SoundEvents.CHAIN_PLACE, 1.5F, 0.5F);
+                    if (t == 18) {
+                        playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2.0F, 0.5F);
+                        arcHit(HOOK_R, 85, s.wardenHookDamage);
+                    }
+                }
+                case BASH -> {
+                    Vec3 end = lanes.isEmpty() ? position() : lanes.get(0);
+                    if (t < 22 && t % 3 == 1) lane(level, aim, end, BASH_W, t > 12);
+                    if (t == 6) playSound(SoundEvents.SHIELD_BLOCK, 2.0F, 0.5F);
+                    if (t >= 22 && t < 28) {
+                        // The charge: a few heavy steps along the lane behind the tombstone, shoving whoever is in front.
+                        Vec3 step = new Vec3(end.x - getX(), 0, end.z - getZ());
+                        if (step.length() > 0.4) move(net.minecraft.world.entity.MoverType.SELF, step.normalize().scale(Math.min(1.0, step.length())));
+                        if (t == 22) playSound(SoundEvents.RAVAGER_STEP, 2.0F, 0.6F);
+                        for (ServerPlayer p : Arena.fighters(this)) {
+                            Vec3 rel = new Vec3(p.getX() - getX(), 0, p.getZ() - getZ());
+                            if (rel.length() > 2.2 || rel.dot(dir) < -0.3) continue;
+                            hit(p, s.wardenBashDamage, dir.scale(1.0), 0.35);
+                        }
+                    }
+                }
+                case STONES -> {
+                    if (t < 26 && t % 3 == 1) for (Vec3 e : lanes) lane(level, aim, e, 0.8, t > 16);
+                    if (t == 10) playSound(SoundEvents.RAVAGER_STEP, 2.5F, 0.4F);
+                    if (t >= 26) {
+                        int k = t - 25;
+                        if (k == 1) playSound(SoundEvents.ROOTED_DIRT_BREAK, 2.5F, 0.5F);
+                        for (Vec3 e : lanes) {
+                            Vec3 run = new Vec3(e.x - aim.x, 0, e.z - aim.z);
+                            double len = run.length();
+                            if (k > len || len < 0.5) continue;
+                            Vec3 pt = aim.add(run.normalize().scale(k));
+                            if (GravePit.raise(this, pt) && k % 3 == 0) {
+                                level.playSound(null, BlockPos.containing(pt), SoundEvents.STONE_PLACE, SoundSource.HOSTILE, 1.5F, 0.5F);
+                            }
+                            for (ServerPlayer p : Arena.fighters(this)) {
+                                if (Math.hypot(p.getX() - pt.x, p.getZ() - pt.z) > 1.0 || p.getY() > aim.y + 2) continue;
+                                hit(p, s.wardenStoneDamage, run.normalize().scale(0.3), 0.55);
+                            }
+                        }
+                    }
+                }
+                case CAGED -> {
+                    if (position().distanceToSqr(cageAt) > 0.04) teleportTo(cageAt.x, cageAt.y, cageAt.z);
+                    if (t % 12 == 0) {
+                        playSound(SoundEvents.IRON_GOLEM_DAMAGE, 1.0F, 0.5F);
+                        level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 2.0, getZ(), 6, 0.8, 0.6, 0.8, 0.1);
+                    }
+                    if (t >= length(CAGED)) {
+                        cageTicks = 0;
+                        endMove(20);
+                        level.broadcastEntityEvent(this, FREED);   // the client lets go of the pose
+                        return;
+                    }
+                }
+                default -> {}
+            }
+            if (move != CAGED && t >= length(move)) endMove(move == STONES ? 30 : 30 + random.nextInt(20));
+        }
+
+        @Override
+        protected void clientTick() {
+            if (tickCount % 8 == 0) {
+                // Cold breath from inside the cage of his helm.
+                double yr = Math.toRadians(yBodyRot);
+                level().addParticle(ParticleTypes.SOUL, getX() - Math.sin(yr) * 0.4, getY() + 3.2, getZ() + Math.cos(yr) * 0.4, 0, 0.01, 0);
+            }
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+            return asleep ? null : SoundEvents.SKELETON_HORSE_AMBIENT;
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource src) {
+            return SoundEvents.IRON_GOLEM_HURT;
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent getDeathSound() {
+            return SoundEvents.SKELETON_HORSE_DEATH;
+        }
+
+        @Override
+        protected void playStepSound(BlockPos pos, BlockState state) {
+            playSound(SoundEvents.NETHERITE_BLOCK_STEP, 0.8F, 0.5F);
+        }
+
+        @Override
+        public float getVoicePitch() {
+            return 0.45F;
         }
     }
 }
