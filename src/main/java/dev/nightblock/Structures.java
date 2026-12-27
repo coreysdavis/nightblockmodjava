@@ -500,6 +500,30 @@ final class Structures {
         return n;
     }
 
+    /** A structure with an arena: its way down is open, and the mist at the stair's foot wakes. */
+    private static void opened(ServerLevel level, GameState gs, Structure s) {
+        s.opened = true;
+        gs.setDirty();
+        for (ServerPlayer p : level.players()) {
+            if (p.blockPosition().distManhattan(s.center) > 48) continue;
+            p.displayClientMessage(Component.literal("The way down is open. Far below, the mist stirs...").withStyle(ChatFormatting.GOLD), true);
+        }
+        level.playSound(null, s.center, SoundEvents.SOUL_ESCAPE, SoundSource.BLOCKS, 2.0F, 0.6F);
+    }
+
+    /**
+     * The chapel's slab and the foundry's plate open only by their bell and levers: a pick does not mark them (while the
+     * vault is still shut). The keep's brick is meant to be dug; the glasshouse's hatch is open.
+     */
+    static boolean sealedHatch(GameState gs, BlockPos pos) {
+        for (Structure s : gs.structures) {
+            if (s.state != 0 || s.opened) continue;
+            String k = kind(s);
+            if ((k.equals("chapel") || k.equals("foundry")) && at(s, -3, 2, 0).equals(pos)) return true;
+        }
+        return false;
+    }
+
     /** The hatch over the vault's ladder gives way. */
     private static void openHatch(ServerLevel level, Structure s) {
         BlockPos hatch = at(s, -3, 2, 0);
@@ -515,6 +539,12 @@ final class Structures {
         if (gs.structures.isEmpty() || !p.serverLevel().getBlockState(pos).is(Blocks.BELL)) return;
         for (Structure s : gs.structures) {
             if (s.state != 0 || !kind(s).equals("chapel") || !at(s, 5, 5, 11).equals(pos)) continue;
+            if (!s.arena.isEmpty()) {
+                if (s.opened) return;
+                openHatch(p.serverLevel(), s);
+                opened(p.serverLevel(), gs, s);
+                return;
+            }
             openHatch(p.serverLevel(), s);
             wake(p.serverLevel(), gs, s);
             return;
@@ -631,6 +661,9 @@ final class Structures {
                         inside = true;
                     }
                 }
+                // With an arena: the way down counts as opened once the hatch is gone (the keep's brick dug, the bell
+                // rung, the levers down; the glasshouse's is open from the start). Digging round it opens nothing.
+                if (!s.arena.isEmpty() && !s.opened && level.getBlockState(at(s, -3, 2, 0)).isAir()) opened(level, gs, s);
                 if (inside && s.arena.isEmpty()) wake(level, gs, s);
                 else if (inside && gt >= s.hintAt) {
                     for (ServerPlayer p : level.players()) if (vault.contains(p.position())) {

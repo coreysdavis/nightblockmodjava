@@ -181,7 +181,8 @@ public final class NbConfig {
         /**
          * 0.140.0: where its guardian is fought. "" is the old way: the vault under the building. Otherwise a stair winds
          * down from the vault to a mist that takes you to the guardians' realm (Arena), to "toll_bridge" (the Toll Bridge,
-         * the Tollkeeper's) or "sunken_nave" (0.141.0: the Sunken Nave, the Sexton's). Any arena fits under any kind of
+         * the Tollkeeper's) or "sunken_nave" (0.141.0: the Sunken Nave, the Sexton's) or "root_hall" (0.141.0: the Root
+         * Hall, the Old Gardener's). Any arena fits under any kind of
          * structure. When there is no room for its stair (water or lava), the vault is used after all.
          * arenaHealth (plus so much for every night survived) is the guardian's health there, for one player.
          */
@@ -1208,6 +1209,22 @@ public final class NbConfig {
         public int sextonCandleSeconds = 25;
         public int sextonCowerSeconds = 5;
         /**
+         * 0.141.0: the Old Gardener's moves in the Root Hall: the rake sweep, coming up out of the roots (on whoever
+         * stands where the ripple was), his spore clouds (each second in one, and how long one lingers), the roots that
+         * grab and hold a player (for at most gardenerGrabSeconds, if nobody tears them away sooner), and in phase two the
+         * tree's roots crawling across the floor (every gardenerRootSeconds, on whoever they reach). All three valves
+         * running at once soak him for gardenerSoakSeconds (hits count for more); each runs for gardenerValveSeconds.
+         */
+        public double gardenerRakeDamage = 6;
+        public double gardenerEmergeDamage = 7;
+        public double gardenerSporeDamage = 2;
+        public int gardenerSporeSeconds = 12;
+        public int gardenerGrabSeconds = 5;
+        public double gardenerRootDamage = 5;
+        public int gardenerRootSeconds = 6;
+        public int gardenerValveSeconds = 25;
+        public int gardenerSoakSeconds = 5;
+        /**
          * The blocks a Lobber shell blows up (0.140.0): soil only, by block id or "#" and a block tag. By default dirt
          * and everything like it (grass, podzol, mycelium, moss, mud, rooted dirt), sand, gravel, paths, farmland, clay
          * and soul sand and soil. Stone, wood, glass and everything built stay.
@@ -2134,6 +2151,20 @@ public final class NbConfig {
                     for (StructureDef sd : new StructureDef[]{u.structure, u.second}) {
                         if (sd != null && "The Tollkeep".equals(sd.name) && (sd.arena == null || sd.arena.isEmpty())) {
                             sd.arena = "toll_bridge";
+                            changed = true;
+                        }
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zones);
+            }
+            if (settings.configVersion < 52) {
+                // 0.141.0: the Old Gardener is fought in the Root Hall, under his glasshouse (Arena), not in its vault.
+                boolean changed = false;
+                for (ZoneDef u : zones) {
+                    if (u == null) continue;
+                    for (StructureDef sd : new StructureDef[]{u.structure, u.second}) {
+                        if (sd != null && "The Overgrown Glasshouse".equals(sd.name) && (sd.arena == null || sd.arena.isEmpty())) {
+                            sd.arena = "root_hall";
                             changed = true;
                         }
                     }

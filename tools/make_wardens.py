@@ -1,4 +1,4 @@
-"""Paints the Stonewarden and the Frostwarden (0.38.0), the Tollkeeper (0.140.0) and the Sexton (0.141.0), from scratch, no outside art.
+"""Paints the Stonewarden and the Frostwarden (0.38.0), the Tollkeeper (0.140.0), the Sexton and the Old Gardener (0.141.0), from scratch, no outside art.
 Run from the project folder:  python tools/make_wardens.py           (all)
                               python tools/make_wardens.py tollkeeper  (one)
 UV layouts match WardenModels.java and GuardianModels.java (all 128x64). Each also gets a "_eyes" glow layer.
@@ -623,14 +623,148 @@ def sexton():
     glow("sexton", 128, 64, spots)
 
 
+def old_gardener():
+    moss, moss_hi, moss_lo = (58, 72, 34), (82, 98, 44), (34, 44, 22)
+    coat, coat_lo = (66, 58, 40), (42, 36, 24)
+    straw, straw_lo, straw_hi, rot = (176, 158, 100), (120, 104, 62), (204, 188, 134), (82, 70, 44)
+    bark, bark_lo, bark_hi = (74, 54, 36), (44, 32, 22), (102, 78, 52)
+    root, root_lo = (96, 70, 46), (64, 46, 30)
+    cap, cap_lo, gill = (150, 60, 42), (104, 40, 30), (214, 200, 160)
+    wood, wood_lo = (92, 70, 44), (60, 44, 28)
+    rust, rust_lo, iron = (128, 70, 38), (84, 46, 26), (82, 78, 74)
+    eye = (190, 255, 120)
+    t = Tex(128, 64, 2741)
+    spots = []
+
+    head, brim, crown = Box(0, 0, 8, 8, 8), Box(32, 0, 14, 1, 14), Box(88, 0, 8, 4, 8)
+    body, skirt, stem, capb, trail = Box(0, 16, 10, 12, 6), Box(32, 16, 11, 11, 7), Box(68, 16, 2, 2, 2), Box(76, 16, 4, 1, 4), Box(92, 16, 1, 6, 1)
+    arm, handle, rhead, tines, finger, leg = Box(0, 36, 4, 14, 4), Box(16, 36, 1, 1, 24), Box(66, 36, 9, 1, 1), Box(66, 40, 9, 3, 1), Box(86, 36, 1, 4, 1), Box(100, 36, 4, 12, 4)
+
+    # The head: old bark, ridged and split, moss in the cracks. In front, under the brim, a face of knots with two pale green lights.
+    t.box(head, bark, 8)
+    for f in head.sides():
+        for x in range(0, f[2], 2):
+            for y in range(f[3]):
+                if t.rng.random() < 0.55:
+                    t.dot(f, x, y, bark_lo)
+        t.speckle(f, bark_hi, 6)
+        t.speckle(f, moss, 4)
+    hf = head.front()
+    rows = ["dddddddd",
+            "dKbbbbKd",
+            "bdEbbEdb",
+            "bbEbbEbb",
+            "bbbKKbbb",
+            "bbLbbLbb",
+            "bLmmmmLb",
+            "bbLLLLbb"]
+    t.stamp(hf, rows, {"d": (20, 16, 12), "b": bark, "K": bark_hi, "E": (10, 12, 8), "L": bark_lo, "m": (18, 14, 10)})
+    spots.append((hf[0] + 2, hf[1] + 2, eye))
+    spots.append((hf[0] + 5, hf[1] + 2, eye))
+    spots.append((hf[0] + 2, hf[1] + 3, (120, 200, 80)))
+    spots.append((hf[0] + 5, hf[1] + 3, (120, 200, 80)))
+
+    # The hat: straw bleached and rotting, holes through the brim, a dark band round the crown.
+    t.box(brim, straw, 12)
+    for f in brim.faces():
+        t.speckle(f, straw_lo, f[2] * f[3] // 5)
+        t.speckle(f, straw_hi, f[2] * f[3] // 10)
+        t.speckle(f, rot, f[2] * f[3] // 12)
+    for f in (brim.top(), brim.bottom()):
+        for _ in range(9):
+            t.clear(f[0] + t.rng.randrange(f[2]), f[1] + t.rng.randrange(f[3]))
+        for x in range(f[2]):              # frayed at the edge
+            if t.rng.random() < 0.35:
+                t.clear(f[0] + x, f[1])
+            if t.rng.random() < 0.35:
+                t.clear(f[0] + x, f[1] + f[3] - 1)
+    t.box(crown, straw, 12)
+    for f in crown.sides():
+        t.speckle(f, straw_lo, 8)
+        t.speckle(f, rot, 5)
+        t.fill((f[0], f[1] + f[3] - 1, f[2], 1), (46, 34, 24), 4)
+    t.speckle(crown.top(), rot, 10)
+
+    # The coat: moss over old brown cloth, gone green almost everywhere, a frayed hem.
+    for b in (body, skirt):
+        t.box(b, moss, 10)
+        for f in b.faces():
+            t.speckle(f, coat, f[2] * f[3] // 5)
+            t.speckle(f, moss_lo, f[2] * f[3] // 6)
+            t.speckle(f, moss_hi, f[2] * f[3] // 12)
+    bf = body.front()
+    for y in range(2, 11, 3):
+        t.dot(bf, 5, y, (40, 30, 20))
+    for f in skirt.sides():
+        t.fill((f[0], f[1] + f[3] - 2, f[2], 2), coat_lo, 6)
+        for x in range(f[2]):
+            if t.rng.random() < 0.45:
+                t.clear(f[0] + x, f[1] + f[3] - 1)
+
+    # Roots trailing from his hem; root fingers.
+    for b in (trail, finger):
+        t.box(b, root, 8)
+        for f in b.sides():
+            t.speckle(f, root_lo, 2)
+
+    # The mushrooms on his shoulders: pale stems, dull red caps with pale spots that glow faintly.
+    t.box(stem, gill, 6)
+    t.box(capb, cap, 8)
+    for f in capb.faces():
+        t.speckle(f, cap_lo, 3)
+    ct = capb.top()
+    for (x, y) in ((0, 1), (2, 0), (3, 2), (1, 3)):
+        t.dot(ct, x, y, gill)
+        spots.append((ct[0] + x, ct[1] + y, (120, 150, 110)))
+
+    # Long sleeves of moss, bark hands.
+    t.box(arm, moss, 10)
+    for f in arm.sides():
+        t.speckle(f, moss_lo, 8)
+        t.speckle(f, coat, 6)
+        t.fill((f[0], f[1] + 11, f[2], 3), bark, 6)
+        t.dot(f, 1, 12, bark_lo)
+    t.fill(arm.bottom(), bark_lo, 5)
+
+    # The rake: a grey old handle, the head rusted through.
+    t.box(handle, wood, 6)
+    for f in handle.sides():
+        t.speckle(f, wood_lo, 8)
+    for b in (rhead, tines):
+        t.box(b, rust, 10)
+        for f in b.faces():
+            t.speckle(f, rust_lo, f[2] * f[3] // 3)
+            t.speckle(f, iron, f[2] * f[3] // 8)
+    tf = tines.front()
+    for x in range(1, tf[2], 2):           # gaps between the tines
+        for y in range(tf[3]):
+            t.clear(tf[0] + x, tf[1] + y)
+    tb = tines.back()
+    for x in range(1, tb[2], 2):
+        for y in range(tb[3]):
+            t.clear(tb[0] + x, tb[1] + y)
+
+    # Legs, mostly hidden: dark cloth and root feet.
+    t.box(leg, coat_lo, 6)
+    for f in leg.sides():
+        t.fill((f[0], f[1] + 10, f[2], 2), root_lo, 5)
+    t.fill(leg.bottom(), root_lo, 4)
+
+    t.save("old_gardener")
+    glow("old_gardener", 128, 64, spots)
+
+
 import sys
 if sys.argv[1:] == ["tollkeeper"]:
     tollkeeper()
 elif sys.argv[1:] == ["sexton"]:
     sexton()
+elif sys.argv[1:] == ["old_gardener"]:
+    old_gardener()
 else:
     stonewarden()
     frostwarden()
     tollkeeper()
     sexton()
+    old_gardener()
 print("skins written to", OUT)

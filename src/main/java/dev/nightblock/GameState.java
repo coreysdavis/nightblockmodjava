@@ -209,6 +209,8 @@ public class GameState extends SavedData {
         /** 0.140.0: the guardian's arena ("toll_bridge"; "" for the old vault fight); its floor height and its place in the realm (0.141.0). */
         public String arena = "";
         public int deck, arenaSlot;
+        /** 0.141.0: the way down was opened as its place asks (the hatch); until then the mist at the stair's foot lies still. */
+        public boolean opened;
     }
 
     public final java.util.List<Structure> structures = new java.util.ArrayList<>();
@@ -351,6 +353,7 @@ public class GameState extends SavedData {
             x.arena = it.getString("arena");
             x.deck = it.getInt("deck");
             x.arenaSlot = it.getInt("arenaSlot");
+            x.opened = it.getBoolean("opened");
             g.structures.add(x);
         }
         for (long src : t.getLongArray("sources")) g.sources.add(src);
@@ -525,6 +528,7 @@ public class GameState extends SavedData {
                 it.putString("arena", x.arena);
                 it.putInt("deck", x.deck);
                 it.putInt("arenaSlot", x.arenaSlot);
+                if (x.opened) it.putBoolean("opened", true);
             }
             sl.add(it);
         }

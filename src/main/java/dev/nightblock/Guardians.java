@@ -1,6 +1,7 @@
 package dev.nightblock;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -19,6 +20,9 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.registries.RegistryObject;
@@ -48,6 +52,13 @@ import java.util.UUID;
  * drives his spade into the floor and the graves he calls glow, then his dead climb out). When all four candles burn
  * he cowers from the light (hits count for more). At half health he cuts the nave's bell down; after that he is
  * quicker and his grave light comes in pairs.
+ *
+ * The Old Gardener (0.141.0) keeps the Root Hall: stooped and tall under a rotten straw hat, a face of old bark with
+ * two pale green lights deep under the brim, a long coat gone to moss, roots for fingers and a rusted rake. The rake
+ * sweep (an arc), sinking into the roots and coming up under someone (a ripple shows where), spore clouds (marked first,
+ * then they hang there and sting), and the grabbing roots (a ring under someone; stay in it and the roots hold you until
+ * a friend tears them away). When all three of the hall's valves run at once he is soaked (hits count for more). At
+ * half health the hall's tree wakes; after that he is quicker, and his spores and roots go after more of you at once.
  */
 final class Guardians {
     private Guardians() {}
@@ -56,10 +67,13 @@ final class Guardians {
             () -> EntityType.Builder.<Tollkeeper>of(Tollkeeper::new, MobCategory.MONSTER).sized(1.2F, 3.1F).clientTrackingRange(12).build("nightblock:tollkeeper"));
     public static final RegistryObject<EntityType<Sexton>> SEXTON = ModMobs.ENTITIES.register("sexton",
             () -> EntityType.Builder.<Sexton>of(Sexton::new, MobCategory.MONSTER).sized(1.2F, 3.0F).clientTrackingRange(12).build("nightblock:sexton"));
+    public static final RegistryObject<EntityType<Gardener>> GARDENER = ModMobs.ENTITIES.register("old_gardener",
+            () -> EntityType.Builder.<Gardener>of(Gardener::new, MobCategory.MONSTER).sized(1.2F, 3.1F).clientTrackingRange(12).build("nightblock:old_gardener"));
 
     static {
         ModMobs.egg("tollkeeper", TOLLKEEPER, 0x2A2C36, 0xB89A4A);
         ModMobs.egg("sexton", SEXTON, 0x17151A, 0xD8CFAE);
+        ModMobs.egg("old_gardener", GARDENER, 0x3B4A22, 0xC9B26A);
     }
 
     /** Loads the class, which registers the entities: called from ModMobs while the registers are being filled. */
@@ -72,12 +86,16 @@ final class Guardians {
         e.put(SEXTON.get(), Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 400.0).add(Attributes.MOVEMENT_SPEED, 0.23)
                 .add(Attributes.ARMOR, 4.0).add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ATTACK_DAMAGE, 6.0)
                 .add(Attributes.FOLLOW_RANGE, 48.0).build());
+        e.put(GARDENER.get(), Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 400.0).add(Attributes.MOVEMENT_SPEED, 0.24)
+                .add(Attributes.ARMOR, 5.0).add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ATTACK_DAMAGE, 6.0)
+                .add(Attributes.FOLLOW_RANGE, 48.0).build());
     }
 
     // Entity events: which pose to play. The roar is everyone's; the rest are each guardian's own.
     static final byte ROAR = 73;
     static final byte SWEEP = 70, SLAM = 71, CHARGE = 72, STAMP = 74;
     static final byte SPADE = 75, BEAM = 76, RAISE = 77, COWER = 78, REST = 79;
+    static final byte RAKE = 80, SINK = 81, EMERGE = 82, SPORES = 83, GRAB = 84, SOAK = 85, DRY = 86;
 
     private static final DustParticleOptions WARN = new DustParticleOptions(new Vector3f(1.0F, 0.42F, 0.08F), 1.6F);
     private static final DustParticleOptions WARN_HOT = new DustParticleOptions(new Vector3f(1.0F, 0.15F, 0.1F), 2.0F);
@@ -852,6 +870,459 @@ final class Guardians {
         @Override
         public float getVoicePitch() {
             return 0.6F;
+        }
+    }
+
+    // ================================================================ the Old Gardener
+
+    public static class Gardener extends Guardian {
+        private static final DustParticleOptions SPORE = new DustParticleOptions(new Vector3f(0.6F, 0.74F, 0.16F), 2.6F);
+        private static final DustParticleOptions SPORE_MARK = new DustParticleOptions(new Vector3f(0.75F, 1.0F, 0.15F), 1.6F);
+        private static final double CLOUD_R = 2.6, GRAB_R = 1.5, EMERGE_R = 2.6;
+        private static final int SUNK = 16, RIPPLE_FIXED = 44, UP = 62;
+
+        /** A spore cloud: where it hangs, and until when. */
+        private record Cloud(Vec3 at, long until) {}
+
+        /** A player the roots hold: where, until when, and the root blocks round them. */
+        private static final class Held {
+            Vec3 at = Vec3.ZERO;
+            long until;
+            final List<BlockPos> roots = new ArrayList<>();
+        }
+
+        private final List<Cloud> clouds = new ArrayList<>();
+        /** Where the move under way will put its spore clouds or its grabbing roots. */
+        private final List<Vec3> marks = new ArrayList<>();
+        /** Where a sprinkler runs just now (RootHall), {x, z, radius}: no spores can hang there. */
+        private final List<double[]> wet = new ArrayList<>();
+        private final java.util.Map<UUID, Held> held = new java.util.HashMap<>();
+        private Vec3 ripple = Vec3.ZERO;
+        private boolean nameShown;
+        private int soakTicks;
+
+        public Gardener(EntityType<? extends Monster> type, Level level) {
+            super(type, level);
+        }
+
+        @Override
+        public boolean hurt(DamageSource src, float amount) {
+            // Down in the roots, nothing reaches him.
+            if (move == SINK && moveTick >= SUNK && moveTick < UP && !src.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
+            return super.hurt(src, amount);
+        }
+
+        @Override
+        protected double damageMult() {
+            return move == SOAK ? NbConfig.settings.arenaLuredDamageMult : 1.0;
+        }
+
+        /** RootHall: where the sprinklers run now. Clouds there wash away, and none can settle there. */
+        void wet(List<double[]> zones) {
+            wet.clear();
+            wet.addAll(zones);
+        }
+
+        /** RootHall: a valve opened; its water washes away any cloud within r of (x, z). */
+        void wash(double x, double z, double r) {
+            clouds.removeIf(c -> {
+                boolean gone = Math.hypot(c.at.x - x, c.at.z - z) <= r + CLOUD_R * 0.5;
+                if (gone && level() instanceof ServerLevel level) {
+                    level.sendParticles(ParticleTypes.SPLASH, c.at.x, c.at.y + 0.5, c.at.z, 30, 1.2, 0.3, 1.2, 0.1);
+                }
+                return gone;
+            });
+        }
+
+        private boolean isWet(Vec3 p) {
+            for (double[] w : wet) if (Math.hypot(p.x - w[0], p.z - w[1]) <= w[2]) return true;
+            return false;
+        }
+
+        /** RootHall: all three valves run. Drenched, he stands spluttering (and comes up out of the roots if he was down there). */
+        void soak(int ticks) {
+            if (asleep || move == ROAR) return;
+            if (move == SINK && moveTick >= SUNK) surface();
+            marks.clear();
+            soakTicks = Math.max(20, ticks);
+            getNavigation().stop();
+            startMove(SOAK);
+            playSound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 2.0F, 0.6F);
+            playSound(SoundEvents.ZOMBIE_VILLAGER_HURT, 2.0F, 0.5F);
+        }
+
+        /** RootHall: a root block right-clicked. Someone else's roots: torn away. Your own: you cannot reach. True when it was a root of his. */
+        boolean free(ServerPlayer by, BlockPos pos) {
+            for (java.util.Map.Entry<UUID, Held> e : new ArrayList<>(held.entrySet())) {
+                if (!e.getValue().roots.contains(pos)) continue;
+                if (e.getKey().equals(by.getUUID())) {
+                    by.displayClientMessage(net.minecraft.network.chat.Component.literal("You can't reach to pull them off: a friend has to tear them away!")
+                            .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+                    return true;
+                }
+                release(e.getKey(), by);
+                return true;
+            }
+            return false;
+        }
+
+        boolean holds(UUID who) {
+            return held.containsKey(who);
+        }
+
+        @Override
+        protected void onSleep() {
+            clouds.clear();
+            marks.clear();
+            wet.clear();
+            releaseAll();
+            if (isInvisible()) {
+                setInvisible(false);
+                setCustomNameVisible(nameShown);
+            }
+        }
+
+        @Override
+        public void die(DamageSource src) {
+            releaseAll();
+            clouds.clear();
+            super.die(src);
+        }
+
+        @Override
+        protected boolean isPose(byte id) {
+            return id >= RAKE && id <= DRY;
+        }
+
+        @Override
+        protected int hitTick(byte m) {
+            return switch (m) {
+                case RAKE -> 16;
+                case SPORES -> 22;
+                case GRAB -> 24;
+                case SINK -> UP;
+                default -> 0;
+            };
+        }
+
+        @Override
+        protected int length(byte m) {
+            return switch (m) {
+                case RAKE -> 28;
+                case SPORES -> 34;
+                case GRAB -> 40;
+                case SINK -> UP + 14;
+                case SOAK -> soakTicks > 0 ? soakTicks : 80;
+                case DRY -> 1;
+                case ROAR -> 40;
+                default -> 0;
+            };
+        }
+
+        @Override
+        protected int animLength(byte m) {
+            return switch (m) {
+                case SINK -> SUNK + 2;
+                case EMERGE -> 14;
+                case SOAK -> NbConfig.settings.gardenerSoakSeconds * 20;
+                default -> length(m);
+            };
+        }
+
+        @Override
+        protected void customServerAiStep() {
+            super.customServerAiStep();
+            if (!(level() instanceof ServerLevel level) || asleep) return;
+            tickClouds(level);
+            tickHeld(level);
+        }
+
+        @Override
+        protected void act(ServerLevel level, @Nullable LivingEntity tgt) {
+            if (tgt == null) {
+                getNavigation().stop();
+                return;
+            }
+            getLookControl().setLookAt(tgt, 30F, 30F);
+            double d = distanceTo(tgt);
+            if (--cooldown <= 0) {
+                int r = random.nextInt(10);
+                boolean canGrab = !held.containsKey(tgt.getUUID());
+                if (d < 4.0) startMove(r < 6 ? RAKE : r < 8 && canGrab ? GRAB : SPORES);
+                else if (d < 16) startMove(r < 4 ? SPORES : r < 7 && canGrab ? GRAB : SINK);
+                else startMove(r < 6 ? SINK : SPORES);
+                getNavigation().stop();
+                aimAt(tgt);
+                return;
+            }
+            getNavigation().moveTo(tgt, 1.0);
+        }
+
+        private void aimAt(LivingEntity tgt) {
+            face(tgt.position().subtract(position()));
+            aim = position();
+            marks.clear();
+            if (move == SPORES || move == GRAB) {
+                marks.add(Arena.keepOnDeck(this, tgt.position()));
+                if (phaseTwo) {
+                    // From now on more of you at once: two more clouds, or a second grab.
+                    int more = move == SPORES ? 2 : 1;
+                    for (ServerPlayer p : Arena.fighters(this)) {
+                        if (more <= 0) break;
+                        if (p == tgt || held.containsKey(p.getUUID())) continue;
+                        marks.add(Arena.keepOnDeck(this, p.position()));
+                        more--;
+                    }
+                }
+            }
+            if (move == SINK) ripple = clearSpot(Arena.keepOnDeck(this, tgt.position()));
+        }
+
+        /** A place he fits (not in the tree or a root), near p; where he is if there is none. */
+        private Vec3 clearSpot(Vec3 p) {
+            for (int r = 0; r <= 3; r++) for (int i = 0; i < (r == 0 ? 1 : 8); i++) {
+                double a = Math.PI * 2 * i / 8;
+                Vec3 q = p.add(Math.cos(a) * r, 0, Math.sin(a) * r);
+                if (level().noCollision(this, getBoundingBox().move(q.subtract(position())))) return q;
+            }
+            return position();
+        }
+
+        @Override
+        protected void tickMove(ServerLevel level, @Nullable LivingEntity tgt) {
+            int t = ++moveTick;
+            setYHeadRot(getYRot());
+            setYBodyRot(getYRot());
+            NbConfig.Settings s = NbConfig.settings;
+            switch (move) {
+                case RAKE -> {
+                    if (t < 16 && t % 3 == 1) arc(level, 4.5, 80);
+                    if (t == 8) playSound(SoundEvents.HOE_TILL, 2.0F, 0.5F);
+                    if (t == 16) {
+                        playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2.0F, 0.6F);
+                        playSound(SoundEvents.ROOTED_DIRT_BREAK, 2.0F, 0.7F);
+                        arcHit(4.5, 80, s.gardenerRakeDamage);
+                    }
+                }
+                case SINK -> {
+                    BlockParticleOption dirt = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState());
+                    if (t < SUNK && t % 2 == 0) level.sendParticles(dirt, getX(), getY() + 0.2, getZ(), 8, 0.7, 0.1, 0.7, 0.1);
+                    if (t == 2) playSound(SoundEvents.ROOTED_DIRT_BREAK, 2.0F, 0.5F);
+                    if (t == SUNK) {
+                        nameShown = isCustomNameVisible();
+                        setCustomNameVisible(false);
+                        setInvisible(true);
+                        playSound(SoundEvents.MUD_BREAK, 2.0F, 0.5F);
+                    }
+                    // The ripple follows whoever he is after for a while, then holds still: that is where he will come up.
+                    if (t > SUNK && t < RIPPLE_FIXED && tgt != null && tgt.isAlive()) ripple = clearSpot(Arena.keepOnDeck(this, tgt.position()));
+                    if (t > SUNK && t < UP && t % 3 == 0) {
+                        ring(level, ripple, EMERGE_R, t >= RIPPLE_FIXED);
+                        level.sendParticles(dirt, ripple.x, ripple.y + 0.2, ripple.z, 6, 0.9, 0.05, 0.9, 0.05);
+                        if (t % 9 == 0) level.playSound(null, BlockPos.containing(ripple), SoundEvents.ROOTED_DIRT_STEP, SoundSource.HOSTILE, 2.0F, 0.5F);
+                    }
+                    if (t == UP) {
+                        surface();
+                        playSound(SoundEvents.ROOTED_DIRT_BREAK, 2.5F, 0.4F);
+                        playSound(SoundEvents.ZOMBIE_VILLAGER_AMBIENT, 2.0F, 0.45F);
+                        level.sendParticles(dirt, getX(), getY() + 0.5, getZ(), 50, 1.2, 0.6, 1.2, 0.2);
+                        for (ServerPlayer p : Arena.fighters(this)) {
+                            Vec3 off = new Vec3(p.getX() - getX(), 0, p.getZ() - getZ());
+                            if (off.length() > EMERGE_R || Math.abs(p.getY() - getY()) > 2.5) continue;
+                            Vec3 out = off.lengthSqr() < 0.01 ? dir : off.normalize();
+                            hit(p, s.gardenerEmergeDamage, out.scale(0.8), 0.5);
+                        }
+                    }
+                }
+                case SPORES -> {
+                    if (t < 22 && t % 3 == 1) for (Vec3 m : marks) sporeRing(level, m);
+                    if (t % 4 == 0 && t < 22) level.sendParticles(SPORE, getX(), getY() + 2.6, getZ(), 6, 0.5, 0.3, 0.5, 0);
+                    if (t == 2) playSound(SoundEvents.PUFFER_FISH_BLOW_UP, 2.0F, 0.4F);
+                    if (t == 22) {
+                        playSound(SoundEvents.PUFFER_FISH_BLOW_OUT, 2.0F, 0.4F);
+                        long until = level.getGameTime() + s.gardenerSporeSeconds * 20L;
+                        for (Vec3 m : marks) {
+                            if (isWet(m)) {
+                                level.sendParticles(ParticleTypes.SPLASH, m.x, m.y + 0.5, m.z, 20, 1.0, 0.3, 1.0, 0.1);
+                                continue;
+                            }
+                            clouds.add(new Cloud(m, until));
+                            level.sendParticles(SPORE, m.x, m.y + 0.8, m.z, 40, 1.4, 0.6, 1.4, 0);
+                        }
+                    }
+                }
+                case GRAB -> {
+                    if (t == 6) playSound(SoundEvents.ROOTED_DIRT_BREAK, 2.0F, 0.6F);
+                    if (t < 24 && t % 3 == 1) for (Vec3 m : marks) {
+                        ring(level, m, GRAB_R, t > 15);
+                        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_ROOTS.defaultBlockState()), m.x, m.y + 0.2, m.z, 4, 0.6, 0.05, 0.6, 0.05);
+                    }
+                    if (t == 24) {
+                        playSound(SoundEvents.MANGROVE_ROOTS_PLACE, 2.5F, 0.5F);
+                        for (ServerPlayer p : Arena.fighters(this)) for (Vec3 m : marks) {
+                            if (Math.hypot(p.getX() - m.x, p.getZ() - m.z) <= GRAB_R && Math.abs(p.getY() - m.y) < 2.0) {
+                                hold(level, p);
+                                break;
+                            }
+                        }
+                    }
+                }
+                case SOAK -> {
+                    if (t % 3 == 0) {
+                        level.sendParticles(ParticleTypes.FALLING_WATER, getX(), getY() + 3.0, getZ(), 8, 0.6, 0.2, 0.6, 0);
+                        level.sendParticles(ParticleTypes.SPLASH, getX(), getY() + 0.2, getZ(), 6, 0.6, 0.0, 0.6, 0.05);
+                    }
+                    if (t >= length(SOAK)) {
+                        soakTicks = 0;
+                        endMove(20);
+                        level.broadcastEntityEvent(this, DRY);   // the client lets go of the pose
+                        return;
+                    }
+                }
+                default -> {}
+            }
+            if (move != SOAK && t >= length(move)) endMove(move == SINK ? 30 : 30 + random.nextInt(20));
+        }
+
+        /** Up out of the roots where the ripple was. */
+        private void surface() {
+            moveTo(ripple.x, ripple.y, ripple.z, getYRot(), 0);
+            setInvisible(false);
+            setCustomNameVisible(nameShown);
+            level().broadcastEntityEvent(this, EMERGE);
+            moveTick = Math.max(moveTick, UP);
+        }
+
+        private void sporeRing(ServerLevel level, Vec3 m) {
+            int n = (int) (CLOUD_R * 10);
+            for (int i = 0; i < n; i++) {
+                double a = Math.PI * 2 * i / n;
+                level.sendParticles(SPORE_MARK, m.x + Math.cos(a) * CLOUD_R, m.y + 0.15, m.z + Math.sin(a) * CLOUD_R, 1, 0, 0, 0, 0);
+            }
+            level.sendParticles(SPORE_MARK, m.x, m.y + 0.15, m.z, 6, 0.8, 0, 0.8, 0);
+        }
+
+        private void tickClouds(ServerLevel level) {
+            long gt = level.getGameTime();
+            clouds.removeIf(c -> gt >= c.until || isWet(c.at));
+            if (clouds.isEmpty()) return;
+            if (gt % 4 == 0) for (Cloud c : clouds) {
+                level.sendParticles(SPORE, c.at.x, c.at.y + 0.7, c.at.z, 7, 1.3, 0.5, 1.3, 0);
+                level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, c.at.x, c.at.y + 1.2, c.at.z, 2, 1.2, 0.5, 1.2, 0);
+            }
+            if (gt % 20 != 0) return;
+            for (ServerPlayer p : Arena.fighters(this)) for (Cloud c : clouds) {
+                if (Math.hypot(p.getX() - c.at.x, p.getZ() - c.at.z) > CLOUD_R || Math.abs(p.getY() - c.at.y) > 2.5) continue;
+                p.hurt(damageSources().magic(), (float) NbConfig.settings.gardenerSporeDamage);
+                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 0));
+                break;
+            }
+        }
+
+        private void hold(ServerLevel level, ServerPlayer p) {
+            if (held.containsKey(p.getUUID())) return;
+            Held h = new Held();
+            h.at = p.position();
+            h.until = level.getGameTime() + NbConfig.settings.gardenerGrabSeconds * 20L;
+            BlockPos feet = BlockPos.containing(p.position());
+            for (int dy = 0; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                if (dx == 0 && dz == 0) continue;
+                BlockPos q = feet.offset(dx, dy, dz);
+                BlockState here = level.getBlockState(q);
+                boolean water = here.is(Blocks.WATER) && here.getFluidState().isSource();
+                if (!here.isAir() && !water) continue;
+                if (!level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(q)).isEmpty()) continue;
+                level.setBlock(q, Blocks.MANGROVE_ROOTS.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, water), 2);
+                h.roots.add(q.immutable());
+            }
+            held.put(p.getUUID(), h);
+            p.setDeltaMovement(Vec3.ZERO);
+            p.hurtMarked = true;
+            Game.title(p, net.minecraft.network.chat.Component.empty(), net.minecraft.network.chat.Component.literal("The roots have you! A friend can tear them away!")
+                    .withStyle(net.minecraft.ChatFormatting.GOLD));
+            String name = p.getGameProfile().getName();
+            for (ServerPlayer q : Arena.fighters(this)) if (q != p) {
+                q.displayClientMessage(net.minecraft.network.chat.Component.literal("The roots have " + name + "! Right-click the roots to tear them away!")
+                        .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+            }
+        }
+
+        private void tickHeld(ServerLevel level) {
+            if (held.isEmpty()) return;
+            long gt = level.getGameTime();
+            List<ServerPlayer> fs = Arena.fighters(this);
+            for (java.util.Map.Entry<UUID, Held> e : new ArrayList<>(held.entrySet())) {
+                ServerPlayer p = level.getServer().getPlayerList().getPlayer(e.getKey());
+                Held h = e.getValue();
+                if (p == null || !fs.contains(p) || p.level() != level || gt >= h.until) {
+                    release(e.getKey(), null);
+                    continue;
+                }
+                if (Math.hypot(p.getX() - h.at.x, p.getZ() - h.at.z) > 0.25) p.teleportTo(h.at.x, p.getY(), h.at.z);
+                p.setDeltaMovement(0, Math.min(0, p.getDeltaMovement().y), 0);
+                p.hurtMarked = true;
+                if (gt % 10 == 0) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_ROOTS.defaultBlockState()),
+                        p.getX(), p.getY() + 0.4, p.getZ(), 4, 0.4, 0.3, 0.4, 0.02);
+            }
+        }
+
+        private void release(UUID who, @Nullable ServerPlayer by) {
+            Held h = held.remove(who);
+            if (h == null || !(level() instanceof ServerLevel level)) return;
+            for (BlockPos q : h.roots) {
+                BlockState st = level.getBlockState(q);
+                if (!st.is(Blocks.MANGROVE_ROOTS)) continue;
+                level.setBlock(q, st.getValue(BlockStateProperties.WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, st), q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.05);
+            }
+            Vec3 at = h.at;
+            level.playSound(null, BlockPos.containing(at), SoundEvents.MANGROVE_ROOTS_BREAK, SoundSource.BLOCKS, 2.0F, 0.8F);
+            ServerPlayer p = level.getServer().getPlayerList().getPlayer(who);
+            if (p != null && by != null) {
+                String msg = by.getGameProfile().getName() + " tore the roots away from " + p.getGameProfile().getName() + "!";
+                for (ServerPlayer q : Arena.fighters(this)) q.displayClientMessage(net.minecraft.network.chat.Component.literal(msg).withStyle(net.minecraft.ChatFormatting.GOLD), true);
+            } else if (p != null) {
+                p.displayClientMessage(net.minecraft.network.chat.Component.literal("The roots let go.").withStyle(net.minecraft.ChatFormatting.GRAY), true);
+            }
+        }
+
+        private void releaseAll() {
+            for (UUID who : new ArrayList<>(held.keySet())) release(who, null);
+        }
+
+        @Override
+        protected void clientTick() {
+            if (isInvisible()) return;
+            if (tickCount % 6 == 0) {
+                // Spores drifting off his coat.
+                level().addParticle(ParticleTypes.SPORE_BLOSSOM_AIR, getX() + (random.nextDouble() - 0.5) * 1.4, getY() + 1.5 + random.nextDouble() * 1.5,
+                        getZ() + (random.nextDouble() - 0.5) * 1.4, 0, 0, 0);
+            }
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+            return asleep || isInvisible() ? null : SoundEvents.ZOMBIE_VILLAGER_AMBIENT;
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource src) {
+            return SoundEvents.HUSK_HURT;
+        }
+
+        @Override
+        protected net.minecraft.sounds.SoundEvent getDeathSound() {
+            return SoundEvents.ZOMBIE_VILLAGER_DEATH;
+        }
+
+        @Override
+        protected void playStepSound(BlockPos pos, BlockState state) {
+            playSound(SoundEvents.ROOTED_DIRT_STEP, 0.6F, 0.5F);
+        }
+
+        @Override
+        public float getVoicePitch() {
+            return 0.55F;
         }
     }
 }

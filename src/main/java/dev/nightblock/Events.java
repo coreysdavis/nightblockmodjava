@@ -215,6 +215,11 @@ public class Events {
             if (p.serverLevel().getBlockState(m).getBlock() instanceof Props.BigProp) Props.broken(p.serverLevel(), m, p);
             return;
         }
+        if (Structures.sealedHatch(GameState.get(p.server), e.getPos())) {
+            e.setCanceled(true);
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("It will not budge. Something else here must open it...").withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC), true);
+            return;
+        }
         GameState.Tile t = Grid.gate(GameState.get(p.server), e.getPos());
         if (t == null) return;
         e.setCanceled(true);

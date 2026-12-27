@@ -1377,8 +1377,39 @@ mist, downs, falling back (the bell goes back up, the lamps come on again), the 
 lodestone back up to the chapel's yard. Chapels built before 0.141.0 keep their old vault fight. Settings: the
 structure's `arena` ("sunken_nave"; existing settings files get it on the Hollow Chapel), and `sextonSpadeDamage`,
 `sextonBeamDamage`, `sextonBeamLength`, `sextonBeamSpeed`, `sextonBellDamage`, `sextonCandleSeconds`,
-`sextonCowerSeconds`. Any arena can go under any kind of structure: `/nb debug arena sunken_nave` (or `toll_bridge`)
-gives the nearest structure that one, or turns the one it has into it, for testing.
+`sextonCowerSeconds`. Any arena can go under any kind of structure: `/nb debug arena sunken_nave` (or `toll_bridge`,
+or `root_hall`) gives the nearest structure that one, or turns the one it has into it, for testing.
+
+**The Root Hall: the Old Gardener's own arena (0.141.0).** The third of the guardians' arenas, under a newly built
+Overgrown Glasshouse in the Sunken Garden. Past the gatehouse lies a vast cavern held up by the roots of something
+enormous: a dead giant tree in the middle with its bare branches spread under the roof, thick roots coming down from
+above like pillars, shafts of pale light falling through cracks in the roof onto little patches of flowers, glowing
+berries hanging in the dark, and shallow water over half the floor, where his drowned dead climb out. **The Old
+Gardener** waits in front of his tree, a creature of his own: tall and stooped under a rotten straw hat, a face of old
+bark with two pale green lights deep under the brim, a long coat gone to moss with roots trailing from its hem,
+mushrooms growing on his shoulders, roots for fingers and a rusted rake. His own music too ("Root and Rot": marimba, a
+breathy flute, log drums, creaking wood and dripping water). His moves, each marked first: a **rake sweep** (an arc),
+**sinking into the roots** (he is gone, and nothing can hurt him; an orange ripple follows someone across the floor,
+stops, and he bursts up there), **spore clouds** (green rings on the floor, then clouds that hang there for a while and
+sting anyone standing in them) and the **grabbing roots** (a ring under someone; still in it when it closes and the
+roots hold you, for five seconds or until a friend right-clicks the roots away). The job for anyone: **the three
+sprinkler valves** (right-click each lever by the walls; shut ones twinkle). A running valve rains on its part of the
+hall for 25 seconds: it washes his spore clouds away and no new ones can settle there. All three running at once soak
+him: he stands spluttering for a few seconds (hits count for half again as much). At half health **the tree wakes**:
+its eyes open, and from then on its roots crawl across the floor towards one of you every few seconds, down a marked
+path, striking whoever is in the way and staying a while as low walls before they wither. He is quicker then, and his
+spores and roots go after more of you at once. Everything else is as in the other arenas. Glasshouses built before
+0.141.0 keep their old vault fight. Settings: the structure's `arena` ("root_hall"; existing settings files get it on
+the Overgrown Glasshouse), and `gardenerRakeDamage`, `gardenerEmergeDamage`, `gardenerSporeDamage`,
+`gardenerSporeSeconds`, `gardenerGrabSeconds`, `gardenerRootDamage`, `gardenerRootSeconds`, `gardenerValveSeconds`,
+`gardenerSoakSeconds`.
+
+**The way down opens only the proper way (0.141.0).** Under a structure with an arena, the mist at the foot of the stair
+lies still until the vault's hatch has been opened as the place asks: the keep's cracked brick dug, the chapel's bell
+rung, the foundry's three levers pulled (the glasshouse's hatch under the azalea is open from the start). Digging into
+the vault or the stair from the side gets you nowhere ("The mist lies still..."), and the chapel's slab and the
+foundry's iron plate cannot be dug out while they are shut. Ringing the bell of a chapel with an arena no longer wakes
+the old guardian in its vault.
 
 **Three kinds of Sentry Gun, and nights that fill up faster (0.139.0).** The Sentry Gun now comes in three kinds on
 the same tripod, each with its own head. The **Rattler** (green gatling barrels; the old Sentry, 70 emeralds) fires

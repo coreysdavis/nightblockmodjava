@@ -1022,6 +1022,14 @@
    }
   ]
  },
+ "music_guardian_gardener": {
+  "sounds": [
+   {
+    "name": "nightblock:music_guardian_gardener",
+    "stream": true
+   }
+  ]
+ },
  "guardian_stinger": {
   "subtitle": "subtitles.nightblock.guardian_stinger",
   "sounds": [

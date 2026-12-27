@@ -1167,6 +1167,7 @@ final class Defaults {
 
         st = structure("The Overgrown Glasshouse", "A glasshouse nobody has tended for a hundred years. Something in it is still growing.", "glasshouse", 4,
                 "nightblock:rotgut", "The Old Gardener", 110, 7, "minecraft:drowned", "minecraft:drowned", "minecraft:husk");
+        st.arena = "root_hall";
         st.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
         st.chestLoot.add(loot("minecraft:golden_carrot", 6, 8, 1));
         st.chestLoot.add(loot("minecraft:bone_meal", 10, 16, 1));
@@ -1828,7 +1829,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 51;
+    static final int CONFIG_VERSION = 52;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

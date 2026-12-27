@@ -46,7 +46,8 @@ CAST = {
 }
 # The mod's own two, written by make_music.py: part of the same pools, their files left alone.
 OWN = {"music_day": ("day", "Lantern Waltz"), "music_night": ("early", "They Are Coming"),
-       "music_guardian_tollkeeper": ("guardian_tollkeeper", "The Toll"), "music_guardian_sexton": ("guardian_sexton", "Grave Light")}
+       "music_guardian_tollkeeper": ("guardian_tollkeeper", "The Toll"), "music_guardian_sexton": ("guardian_sexton", "Grave Light"),
+       "music_guardian_gardener": ("guardian_gardener", "Root and Rot")}
 
 
 def read(path):

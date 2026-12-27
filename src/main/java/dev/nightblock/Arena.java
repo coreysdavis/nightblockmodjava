@@ -57,7 +57,7 @@ import java.util.UUID;
  * inside a stone tower under the island: at its foot, the mist takes you to the arena. Every arena starts the same: you
  * arrive in a gatehouse (the porch), with the stair's foot behind you, a lodestone that takes you back up to the yard,
  * and a mist across its mouth. What lies past the mist is the arena's own (a {@link Kind}): the Toll Bridge
- * (TollBridge), the Sunken Nave (SunkenNave).
+ * (TollBridge), the Sunken Nave (SunkenNave), the Root Hall (RootHall).
  *
  * Positions are given along the arena (u: 0 just past the porch's mouth, growing away from it) and across it (v).
  *
@@ -155,6 +155,7 @@ final class Arena {
     static {
         KINDS.put(TollBridge.ID, TollBridge.KIND);
         KINDS.put(SunkenNave.ID, SunkenNave.KIND);
+        KINDS.put(RootHall.ID, RootHall.KIND);
     }
 
     @Nullable
@@ -508,11 +509,13 @@ final class Arena {
             if (Math.abs(dx) > 24 || Math.abs(dz) > 24) continue;
             anyone = true;
             if (p.isSpectator() || Math.abs(dx) > 1.7 || Math.abs(dz) > 1.7 || p.getY() < foot - 0.5 || p.getY() > foot + 0.5) continue;
-            if (gs.roundActive) {
+            if (gs.roundActive || !s.opened) {
                 Long t = TOLD.get(p.getUUID());
                 if (t == null || gt - t > 60) {
                     TOLD.put(p.getUUID(), gt);
-                    p.displayClientMessage(Component.literal("By night the mist lies still. It will take you down by day.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
+                    p.displayClientMessage(Component.literal(!s.opened
+                            ? "The mist lies still. The way down was never opened from above: open the hatch up there first."
+                            : "By night the mist lies still. It will take you down by day.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
                 }
                 continue;
             }
@@ -523,7 +526,7 @@ final class Arena {
             p.setDeltaMovement(Vec3.ZERO);
             realm.playSound(null, BlockPos.containing(to), SoundEvents.SOUL_ESCAPE, SoundSource.AMBIENT, 2.0F, 0.6F);
         }
-        if (anyone && gt % 4 == 0) {
+        if (anyone && s.opened && gt % 4 == 0) {   // the mist stirs only once the way is opened
             for (int i = 0; i < 6; i++) {
                 double x = post.getX() + 0.5 + overworld.random.nextDouble() * 3 - 1.5, z = post.getZ() + 0.5 + overworld.random.nextDouble() * 3 - 1.5;
                 overworld.sendParticles(i % 3 == 0 ? ParticleTypes.SOUL : ParticleTypes.WHITE_ASH, x, foot + overworld.random.nextDouble() * 1.5, z, 2, 0.05, 0.05, 0.05, 0.002);
@@ -1066,6 +1069,7 @@ final class Arena {
             if (kind(s) != null && s.center.distSqr(near) < 80 * 80) {
                 // Already has one, close by: wake it again, as if it had never been beaten.
                 s.state = 0;
+                s.opened = true;   // for testing: as if its hatch had been opened
                 gs.setDirty();
                 Fight old = FIGHTS.remove(s.name);
                 if (old != null && old.bar != null) old.bar.removeAllPlayers();
@@ -1087,6 +1091,7 @@ final class Arena {
         String id = want != null ? want : sd != null && kind(sd.arena) != null ? sd.arena : TollBridge.ID;
         record(best, id, slot);
         if (best.state == 2) best.state = 0;
+        best.opened = true;
         // Its vault chest (and the old ladder hatch) stay; the fight is in the realm from now on.
         build(level, best);
         gs.setDirty();

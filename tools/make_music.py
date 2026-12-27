@@ -15,6 +15,7 @@ Writes  src/main/resources/assets/nightblock/sounds/music_*.ogg ; run tools/make
     python tools/make_music.py guardians    only the guardian pieces (0.140.0)
 """
 import os
+import random
 
 import numpy as np
 import soundfile as sf
@@ -432,6 +433,104 @@ def sexton():
     return np.tanh(y * 2.4) / np.tanh(0.7 * 2.4) * 0.7
 
 
+GC = {"Em": (40, (64, 67, 71)), "F": (41, (65, 69, 72)), "Dm": (38, (62, 65, 69)), "C": (36, (64, 67, 72))}
+GARDENER_CHORDS = ["Em", "F", "Em", "Dm", "Em", "F", "C", "F"]
+# A slow, crooked tune for a flute in the dark: phrygian, so the F leans on the E like a branch on a wall.
+GARDENER_TUNE = [
+    [(0, 76, 2), (2, 79, 1), (3, 77, 1)], [(0, 76, 3), (3, 72, 1)],
+    [(0, 71, 1.5), (1.5, 72, 0.5), (2, 74, 2)], [(0, 72, 4)],
+    [(0, 76, 2), (2, 79, 1), (3, 81, 1)], [(0, 77, 3), (3, 76, 1)],
+    [(0, 72, 1), (1, 71, 1), (2, 69, 2)], [(0, 77, 2), (2, 76, 2)],
+]
+
+
+def marimba(n, length=0.9):
+    """A hollow wooden bar, struck: a few inharmonic partials that die away fast."""
+    x = tt(length)
+    f = hz(n)
+    y = (np.sin(2 * np.pi * f * x) * half(x, 0.22) + 0.35 * np.sin(2 * np.pi * 3.93 * f * x) * half(x, 0.05)
+         + 0.12 * np.sin(2 * np.pi * 9.2 * f * x) * half(x, 0.015))
+    return y * np.clip(x / 0.002, 0, 1)
+
+
+def flute(n, length):
+    """A breathy wooden flute: a wavering tone with air in it."""
+    x = tt(length)
+    f = hz(n) * (1 + 0.005 * np.sin(2 * np.pi * 4.8 * x) * np.clip((x - 0.2) / 0.3, 0, 1))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    air = spectrum_filter(rng.uniform(-1, 1, len(x)), lambda q: np.exp(-((q - hz(n) * 2) / 900.0) ** 2))
+    return (np.sin(ph) + 0.18 * np.sin(2 * ph) + 0.05 * np.sin(3 * ph) + 0.25 * air) * env(x, 0.09, 0.15)
+
+
+def creak(length=0.6):
+    """Old wood bending: a slow, uneven train of clicks through a resonance."""
+    x = tt(length)
+    y = np.zeros_like(x)
+    t, rate = 0.0, 38.0
+    while t < length:
+        i = int(t * SR)
+        y[i:i + 40] += np.hanning(40) * rng.uniform(0.6, 1.0)
+        rate *= rng.uniform(0.9, 1.12)
+        t += 1.0 / max(12, min(90, rate))
+    y = spectrum_filter(y, lambda q: np.exp(-((q - 520) / 260.0) ** 2) + 0.4 * np.exp(-((q - 1300) / 400.0) ** 2))
+    return y * env(x, 0.05, 0.15)
+
+
+def drip(n):
+    """A drop falling into still water."""
+    x = tt(0.35)
+    f = hz(n) * (1 + 0.6 * half(x, 0.02))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * half(x, 0.05)
+
+
+def gardener():
+    """In the Root Hall: a woody, swaying piece in E phrygian. Marimba, a breathy flute, log drums, creaking wood, drips."""
+    s = Song(88, 24 * 4)
+    k = kick()
+    drops = random.Random(7)
+    for bar in range(24):
+        b = bar * 4
+        sec = bar // 8           # 0 the drone, marimba and creaks; 1 drums and the flute; 2 all of it, a fifth up for the tune
+        root, chord = GC[GARDENER_CHORDS[bar % 8]]
+        # A low drone on the root for two bars at a time, and a hollow chord over it.
+        if bar % 2 == 0:
+            s.add(b, pad((root, root + 7), 8 * s.beat, 3, 0.003), 0.32, 0.0, 0.6)
+            s.add(b, pad(chord, 8 * s.beat, 4, 0.004), 0.16 + 0.06 * sec, 0.2, 0.7)
+        # The marimba: an uneven figure of eighths, like something picking through the roots.
+        figure = [chord[0], chord[2], chord[1] + 12, chord[2], chord[0] + 12, chord[2], chord[1] + 12, chord[1]]
+        for i, n in enumerate(figure):
+            if sec == 0 and i in (3, 7):
+                continue
+            s.add(b + i * 0.5, marimba(n - 12, 0.8), 0.22 if i % 2 == 0 else 0.14, -0.35 + 0.1 * (i % 4), 0.35)
+        s.add(b, soft_bass(root, 1.6), 0.45, 0.0, 0.1)
+        # Log drums: a heavy one and an answer, like a slow heart.
+        if sec >= 1:
+            s.add(b, k, 0.55 if sec == 1 else 0.7, 0.0, 0.05)
+            s.add(b + 1.5, tom(40), 0.4, -0.3, 0.2)
+            s.add(b + 2.5, tom(43), 0.32, 0.3, 0.2)
+            if sec == 2:
+                s.add(b + 3, k, 0.45, 0.0, 0.05)
+                s.add(b + 3.5, tom(47), 0.25, 0.4, 0.2)
+        # The flute's tune over the middle and the end, a fifth higher at the last.
+        if sec >= 1:
+            up = 7 if sec == 2 else 0
+            for beat, n, ln in GARDENER_TUNE[bar % 8]:
+                s.add(b + beat, flute(n + up - 12, ln * s.beat * 0.95), 0.2, 0.15, 0.55)
+            if sec == 2 and bar % 2 == 0:
+                for j, n in enumerate((root + 24, root + 31)):
+                    s.add(b, voice(n, 8 * s.beat, 4.0, 0.004), 0.06, -0.4 + 0.8 * j, 0.85)
+        # Old wood creaking now and then, and drops of water falling into the pool.
+        if bar % 4 == 1:
+            s.add(b + 2.25, creak(drops.uniform(0.5, 0.9)), 0.22, drops.uniform(-0.7, 0.7), 0.7)
+        for _ in range(2):
+            s.add(b + drops.choice((0.75, 1.25, 2.75, 3.25)), drip(drops.choice((84, 86, 88, 91))), 0.08, drops.uniform(-0.8, 0.8), 0.9)
+        if bar % 8 == 7:
+            for i, n in enumerate((52, 50, 47, 45)):
+                s.add(b + 2 + i * 0.5, marimba(n, 0.6), 0.25, -0.3 + i * 0.2, 0.3)
+    y = s.render(room=3.0, peak=0.7)
+    return np.tanh(y * 2.4) / np.tanh(0.7 * 2.4) * 0.65   # as loud as the other guardians' themes
+
+
 def guardian_stinger():
     """One great bell over a low blow and a rising rush of noise, for the moment the mist closes."""
     n = int(3.5 * SR)
@@ -473,4 +572,5 @@ if __name__ == "__main__":
         write("music_night", night())
     write("music_guardian_tollkeeper", tollkeeper())
     write("music_guardian_sexton", sexton())
+    write("music_guardian_gardener", gardener())
     write("guardian_stinger", guardian_stinger())

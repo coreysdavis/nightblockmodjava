@@ -29,6 +29,7 @@ public final class GuardianModels {
 
     private static final ModelLayerLocation TOLL = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "tollkeeper"), "main");
     private static final ModelLayerLocation SEXTON = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "sexton"), "main");
+    private static final ModelLayerLocation GARDENER = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "old_gardener"), "main");
 
     private static ResourceLocation skin(String name) {
         return new ResourceLocation(Nightblock.MODID, "textures/entity/" + name + ".png");
@@ -37,11 +38,13 @@ public final class GuardianModels {
     static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
         e.registerLayerDefinition(TOLL, GuardianModels::tollkeeper);
         e.registerLayerDefinition(SEXTON, GuardianModels::sexton);
+        e.registerLayerDefinition(GARDENER, GuardianModels::gardener);
     }
 
     static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(Guardians.TOLLKEEPER.get(), TollRenderer::new);
         e.registerEntityRenderer(Guardians.SEXTON.get(), SextonRenderer::new);
+        e.registerEntityRenderer(Guardians.GARDENER.get(), GardenerRenderer::new);
     }
 
     // ------------------------------------------------------------------ the Tollkeeper
@@ -350,6 +353,187 @@ public final class GuardianModels {
 
         @Override
         public ResourceLocation getTextureLocation(Guardians.Sexton t) {
+            return TEXTURE;
+        }
+    }
+
+    // ------------------------------------------------------------------ the Old Gardener (0.141.0)
+
+    /**
+     * Tall and stooped in a long coat gone to moss, roots trailing from its hem: a face of old bark under a wide, rotten
+     * straw hat, two pale green lights deep in it, mushrooms growing on his shoulders, root fingers, and a rusted rake.
+     */
+    private static LayerDefinition gardener() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 16).addBox(-5.0F, -12.0F, -3.0F, 10.0F, 12.0F, 6.0F), PartPose.offset(0.0F, 12.0F, 0.0F));
+        PartDefinition stem = body.addOrReplaceChild("mushroom", CubeListBuilder.create().texOffs(68, 16).addBox(-1.0F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F),
+                PartPose.offsetAndRotation(3.5F, -12.0F, 0.5F, 0.0F, 0.0F, 0.2F));
+        stem.addOrReplaceChild("cap", CubeListBuilder.create().texOffs(76, 16).addBox(-2.0F, -3.0F, -2.0F, 4.0F, 1.0F, 4.0F), PartPose.ZERO);
+        PartDefinition stem2 = body.addOrReplaceChild("mushroom2", CubeListBuilder.create().texOffs(68, 16).addBox(-1.0F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F),
+                PartPose.offsetAndRotation(-4.0F, -11.5F, 1.5F, 0.15F, 0.0F, -0.35F));
+        stem2.addOrReplaceChild("cap2", CubeListBuilder.create().texOffs(76, 16).addBox(-2.0F, -3.0F, -2.0F, 4.0F, 1.0F, 4.0F), PartPose.ZERO);
+        PartDefinition coat = root.addOrReplaceChild("skirt", CubeListBuilder.create().texOffs(32, 16).addBox(-5.5F, 0.0F, -3.5F, 11.0F, 11.0F, 7.0F),
+                PartPose.offset(0.0F, 12.0F, 0.0F));
+        for (int i = 0; i < 3; i++) {
+            coat.addOrReplaceChild("trail" + i, CubeListBuilder.create().texOffs(92, 16).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 6.0F, 1.0F),
+                    PartPose.offsetAndRotation(-3.5F + 3.5F * i, 10.0F, 3.0F, 1.15F + 0.1F * i, 0.0F, 0.15F * (i - 1)));
+        }
+        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F),
+                PartPose.offset(0.0F, 1.0F, -3.0F));
+        head.addOrReplaceChild("brim", CubeListBuilder.create().texOffs(32, 0).addBox(-7.0F, -7.5F, -7.0F, 14.0F, 1.0F, 14.0F),
+                PartPose.rotation(0.08F, 0.0F, 0.04F));
+        head.addOrReplaceChild("crown", CubeListBuilder.create().texOffs(88, 0).addBox(-4.0F, -11.5F, -4.0F, 8.0F, 4.0F, 8.0F),
+                PartPose.rotation(0.0F, 0.0F, 0.1F));
+        PartDefinition right = root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(0, 36).addBox(-2.0F, -1.0F, -2.0F, 4.0F, 14.0F, 4.0F),
+                PartPose.offset(-6.5F, 2.0F, -1.0F));
+        PartDefinition left = root.addOrReplaceChild("left_arm", CubeListBuilder.create().mirror().texOffs(0, 36).addBox(-2.0F, -1.0F, -2.0F, 4.0F, 14.0F, 4.0F),
+                PartPose.offset(6.5F, 2.0F, -1.0F));
+        for (PartDefinition arm : new PartDefinition[]{right, left}) for (int i = 0; i < 3; i++) {
+            arm.addOrReplaceChild("finger" + i, CubeListBuilder.create().texOffs(86, 36).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 4.0F, 1.0F),
+                    PartPose.offsetAndRotation(-1.2F + 1.2F * i, 12.5F, -1.0F, -0.2F, 0.0F, 0.25F * (i - 1)));
+        }
+        PartDefinition rake = right.addOrReplaceChild("rake", CubeListBuilder.create().texOffs(16, 36).addBox(-0.5F, -0.5F, -18.0F, 1.0F, 1.0F, 24.0F),
+                PartPose.offsetAndRotation(0.0F, 12.0F, -1.0F, -Mth.HALF_PI + 0.2F, 0.0F, 0.0F));
+        PartDefinition rakeHead = rake.addOrReplaceChild("rake_head", CubeListBuilder.create().texOffs(66, 36).addBox(-4.5F, -0.5F, 0.0F, 9.0F, 1.0F, 1.0F),
+                PartPose.offset(0.0F, 0.0F, 6.0F));
+        rakeHead.addOrReplaceChild("tines", CubeListBuilder.create().texOffs(66, 40).addBox(-4.5F, 0.5F, 0.0F, 9.0F, 3.0F, 1.0F), PartPose.ZERO);
+        root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(100, 36).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                PartPose.offset(-2.5F, 12.0F, 0.0F));
+        root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(100, 36).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                PartPose.offset(2.5F, 12.0F, 0.0F));
+        return LayerDefinition.create(mesh, 128, 64);
+    }
+
+    private static final class GardenerModel extends HierarchicalModel<Guardians.Gardener> {
+        private final ModelPart root, body, skirt, head, rightArm, leftArm, rake, rightLeg, leftLeg;
+
+        GardenerModel(ModelPart root) {
+            this.root = root;
+            this.body = root.getChild("body");
+            this.skirt = root.getChild("skirt");
+            this.head = root.getChild("head");
+            this.rightArm = root.getChild("right_arm");
+            this.leftArm = root.getChild("left_arm");
+            this.rake = rightArm.getChild("rake");
+            this.rightLeg = root.getChild("right_leg");
+            this.leftLeg = root.getChild("left_leg");
+        }
+
+        @Override
+        public ModelPart root() {
+            return root;
+        }
+
+        @Override
+        public void setupAnim(Guardians.Gardener t, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch) {
+            root.getAllParts().forEach(ModelPart::resetPose);
+            float partial = age - t.tickCount;
+            head.yRot = headYaw * Mth.DEG_TO_RAD;
+            head.xRot = headPitch * Mth.DEG_TO_RAD + 0.3F;
+            float walk = Mth.cos(limbSwing * 0.35F) * 0.6F * limbSwingAmount;
+            rightLeg.xRot = walk;
+            leftLeg.xRot = -walk;
+            skirt.xRot = Math.abs(walk) * 0.12F;
+            float breathe = Mth.sin(age * 0.04F) * 0.035F;
+            body.xRot = 0.32F + breathe;   // stooped
+            body.zRot = Mth.sin(age * 0.023F) * 0.03F;
+            rightArm.xRot = -walk * 0.25F - 0.25F;
+            leftArm.xRot = walk * 0.4F + breathe;
+            leftArm.zRot = -0.12F;
+
+            float p = t.animProgress(partial);
+            switch (t.anim()) {
+                case Guardians.RAKE -> {
+                    // The rake swung up and round, then dragged across in front of him.
+                    float up = span(p, 0.0F, 0.5F) * (1 - span(p, 0.85F, 1.0F));
+                    rightArm.zRot = 0.1F + 1.3F * up;
+                    rightArm.yRot = 0.9F * span(p, 0.0F, 0.55F) - 2.6F * span(p, 0.58F, 0.72F) + 1.7F * span(p, 0.85F, 1.0F);
+                    rightArm.xRot = -0.5F * up;
+                    rake.xRot = (-Mth.HALF_PI + 0.2F) + 1.3F * up;
+                    body.yRot = 0.35F * span(p, 0.0F, 0.55F) - 0.8F * span(p, 0.58F, 0.72F) + 0.45F * span(p, 0.85F, 1.0F);
+                }
+                case Guardians.SINK -> {
+                    // Down into the roots, arms going up last.
+                    root.y = 40.0F * p * p;
+                    rightArm.xRot = -2.6F * p;
+                    leftArm.xRot = -2.6F * p;
+                    head.xRot += 0.5F * p;
+                }
+                case Guardians.EMERGE -> {
+                    // Bursting up out of the floor, arms flung wide.
+                    float in = span(p, 0.0F, 0.45F);
+                    root.y = 40.0F * (1 - in);
+                    float wide = (1 - span(p, 0.6F, 1.0F));
+                    rightArm.zRot = 1.4F * wide;
+                    leftArm.zRot = -1.4F * wide;
+                    rightArm.xRot = -1.2F * wide;
+                    leftArm.xRot = -1.2F * wide;
+                    head.xRot -= 0.6F * wide;
+                    body.xRot = 0.32F - 0.4F * wide;
+                }
+                case Guardians.SPORES -> {
+                    // Bent double, shaking, and then the spores burst from his back.
+                    float in = span(p, 0.0F, 0.3F) * (1 - span(p, 0.75F, 1.0F));
+                    float shake = Mth.sin(age * 1.9F) * 0.05F * in;
+                    body.xRot = 0.32F + 0.5F * in + shake;
+                    head.xRot += 0.4F * in;
+                    rightArm.zRot = 0.6F * in;
+                    leftArm.zRot = -0.6F * in;
+                    rightArm.xRot = -0.25F + 0.3F * in;
+                    leftArm.xRot = 0.3F * in;
+                }
+                case Guardians.GRAB -> {
+                    // Both hands plunged into the floor in front of him, and held there.
+                    float down = span(p, 0.1F, 0.55F) * (1 - span(p, 0.85F, 1.0F));
+                    body.xRot = 0.32F + 0.6F * down;
+                    rightArm.xRot = -0.25F - 0.9F * down;
+                    leftArm.xRot = -0.9F * down;
+                    rightArm.zRot = 0.15F * down;
+                    leftArm.zRot = -0.15F * down;
+                    head.xRot += 0.2F * down;
+                }
+                case Guardians.SOAK -> {
+                    // Arms over his hat against the water, shivering.
+                    float in = span(p, 0.0F, 0.08F);
+                    float shake = Mth.sin(age * 1.7F) * 0.06F * in;
+                    rightArm.xRot = -2.4F * in + shake;
+                    leftArm.xRot = -2.4F * in - shake;
+                    rightArm.zRot = -0.4F * in;
+                    leftArm.zRot = 0.4F * in;
+                    head.xRot += 0.45F * in;
+                    body.xRot = 0.32F + 0.25F * in;
+                }
+                case Guardians.ROAR -> {
+                    float r = span(p, 0.0F, 0.2F) * (1 - span(p, 0.8F, 1.0F));
+                    head.xRot -= 0.8F * r;
+                    body.xRot = 0.32F - 0.45F * r;
+                    rightArm.zRot = 1.3F * r;
+                    leftArm.zRot = -1.3F * r;
+                    rightArm.xRot = -0.8F * r;
+                    leftArm.xRot = -0.8F * r;
+                }
+                default -> {}
+            }
+        }
+    }
+
+    private static final class GardenerRenderer extends MobRenderer<Guardians.Gardener, GardenerModel> {
+        private static final ResourceLocation TEXTURE = skin("old_gardener");
+
+        GardenerRenderer(EntityRendererProvider.Context ctx) {
+            super(ctx, new GardenerModel(ctx.bakeLayer(GARDENER)), 1.0F);
+            addLayer(new Glow<>(this, "old_gardener"));
+        }
+
+        @Override
+        protected void scale(Guardians.Gardener t, PoseStack pose, float partialTick) {
+            pose.scale(1.4F, 1.4F, 1.4F);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Guardians.Gardener t) {
             return TEXTURE;
         }
     }
