@@ -24,6 +24,11 @@ public final class FKey {
         MinecraftForge.EVENT_BUS.register(FKey.class);
     }
 
+    /** The Use key is down only because F is. */
+    static boolean holding() {
+        return holding;
+    }
+
     static boolean gunInHand(Minecraft mc) {
         ItemStack st = mc.player.getMainHandItem();
         if (st.isEmpty()) return false;

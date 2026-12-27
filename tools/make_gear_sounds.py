@@ -119,7 +119,9 @@ SOUNDS = {"gear_buckle": (buckle, -17, "Gear buckled on", 0), "gear_ready": (rea
           "gear_zip_snap": (zip_snap, -13, "Zipline snaps", 32), "gear_pad_fire": (pad_fire, -14, "Platform launched", 0), "gear_pad_open": (pad_open, -14, "Boards clap open", 0),
           "gear_pad_crack": (pad_crack, -18, "Platform cracks", 0), "gear_pad_break": (pad_break, -16, "Platform falls apart", 0)}
 
-if __name__ == "__main__":
+
+def save(sounds):
+    """Writes them, their names for the subtitles and their lines in sounds.json."""
     table = os.path.join(ASSETS, "sounds.json")
     with open(table, encoding="utf-8", newline="") as f:
         text = f.read()
@@ -127,7 +129,7 @@ if __name__ == "__main__":
     lang = os.path.join(ASSETS, "lang", "en_us.json")
     names = json.load(open(lang, encoding="utf-8"))
     add = ""
-    for name, (make, level, words, far) in SOUNDS.items():
+    for name, (make, level, words, far) in sounds.items():
         y = make(rng(name))
         if name in ("gear_hook_reel", "gear_zip_ride"):
             y = limit(y * db(level - loudness(y)), -1.5)          # no fades: it goes round
@@ -149,3 +151,7 @@ if __name__ == "__main__":
     with open(lang, "w", encoding="utf-8", newline="\n") as f:
         json.dump(names, f, indent=2, ensure_ascii=False)
         f.write("\n")
+
+
+if __name__ == "__main__":
+    save(SOUNDS)

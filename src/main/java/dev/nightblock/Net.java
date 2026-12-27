@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "35";
+    private static final String VERSION = "40";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -137,8 +137,8 @@ public final class Net {
     public record Ground(java.util.Map<ResourceLocation, GroundEffect> effects) {}
 
     // ---- gear (0.140.0, see Gear)
-    /** Client -> server: the gear key (true), or let go of the line or the rope. */
-    public record GearKey(boolean use) {}
+    /** Client -> server: 0 let go of the line or the rope, 1 use the tool, 2 take it in hand. Putting it away is choosing a hotbar slot. */
+    public record GearKey(byte what) {}
     /** Server -> client: your own tool (0 none, else Gear.Kind + 1); charges -1 when it has none; ticks until ready or until the next charge. */
     public record GearState(byte kind, byte charges, byte most, int left, int total) {}
     public record GearWorn(java.util.UUID who, byte kind) {}
@@ -155,6 +155,10 @@ public final class Net {
     }
 
     /** To the player and everyone who can see them. */
+    /** Server -> client: what everyone wears from their prestiges (Looks), by slot; "" for nothing. */
+    public record LooksOf(java.util.UUID who, List<String> worn) {}
+    public record LooksAll(List<LooksOf> all) {}
+
     static void gear(ServerPlayer p, Object m) {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> p), m);
     }
@@ -164,10 +168,11 @@ public final class Net {
     }
 
     private static void registerGear() {
-        CHANNEL.registerMessage(50, GearKey.class, (m, b) -> b.writeBoolean(m.use()), b -> new GearKey(b.readBoolean()), (m, ctx) -> {
+        CHANNEL.registerMessage(50, GearKey.class, (m, b) -> b.writeByte(m.what()), b -> new GearKey(b.readByte()), (m, ctx) -> {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) ctx.get().enqueueWork(() -> {
-                if (m.use()) Gear.use(p);
+                if (m.what() == 1) Gear.use(p);
+                else if (m.what() == 2) Gear.draw(p);
                 else Gear.letGo(p);
             });
             ctx.get().setPacketHandled(true);
@@ -217,6 +222,13 @@ public final class Net {
 
     static void register() {
         registerGear();
+        CHANNEL.registerMessage(55, LooksAll.class, (m, b) -> b.writeCollection(m.all(), (x, l) -> {
+            x.writeUUID(l.who());
+            x.writeCollection(l.worn(), net.minecraft.network.FriendlyByteBuf::writeUtf);
+        }), b -> new LooksAll(b.readList(x -> new LooksOf(x.readUUID(), x.readList(net.minecraft.network.FriendlyByteBuf::readUtf)))), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LooksClient.all(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(21, WorldMap.Data.class, WorldMap.Data::write, WorldMap.Data::read, (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MapClient.data = m));
             ctx.get().setPacketHandled(true);

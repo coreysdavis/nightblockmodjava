@@ -32,6 +32,11 @@ public final class Profiles {
         public int runs = 0;
         /** Runs won (0.129.0: every boss beaten). */
         public int wins = 0;
+        /** Stars earned towards the next prestige (Looks); -1: not counted yet, from before 0.142.0. How often; what was chosen; what is worn, by slot. */
+        public int earned = -1;
+        public int prestiges = 0;
+        public LinkedHashSet<String> looks = new LinkedHashSet<>();
+        public LinkedHashMap<String, String> wearing = new LinkedHashMap<>();
         public String loadout = "";
         public LinkedHashMap<String, Integer> upgrades = new LinkedHashMap<>();
         public LinkedHashSet<String> unlockedWeapons = new LinkedHashSet<>();
@@ -94,6 +99,8 @@ public final class Profiles {
                     if (p.upgrades == null) p.upgrades = new LinkedHashMap<>();
                     if (p.unlockedWeapons == null) p.unlockedWeapons = new LinkedHashSet<>();
                     if (p.loadout == null) p.loadout = "";
+                    if (p.looks == null) p.looks = new LinkedHashSet<>();
+                    if (p.wearing == null) p.wearing = new LinkedHashMap<>();
                     if (p.hints == null) p.hints = new LinkedHashMap<>();
                     return p;
                 }

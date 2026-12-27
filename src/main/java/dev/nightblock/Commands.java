@@ -204,6 +204,14 @@ final class Commands {
                                     ServerLevel level = c.getSource().getServer().overworld();
                                     GameState gs = GameState.get(level.getServer());
                                     NbConfig.MobEntry m = Game.entryByName(StringArgumentType.getString(c, "mob"));
+                                    if (m != null && Carrier.NAME.equals(m.name)) {
+                                        // It needs somewhere to go: the perch of whoever asks.
+                                        java.util.List<ServerPlayer> all = Game.targets(level, gs);
+                                        ServerPlayer at = c.getSource().getPlayer() != null ? c.getSource().getPlayer() : all.isEmpty() ? null : all.get(0);
+                                        if (at != null && Carrier.summon(level, gs, all, at, m) != null) return say(c, "Spawned " + m.name);
+                                        c.getSource().sendFailure(Component.literal("A Pallbearer only comes to a roof or platform that nothing can walk to."));
+                                        return 0;
+                                    }
                                     if (m == null || !Game.spawnEntry(level, gs, Game.targets(level, gs), m, m.boss)) {
                                         c.getSource().sendFailure(Component.literal("Could not spawn that (unknown name, or nobody to hunt)."));
                                         return 0;
@@ -399,6 +407,46 @@ final class Commands {
                                 .then(argument("n", IntegerArgumentType.integer(1, 100000)).executes(c -> say(c, Sources.sample(c.getSource().getServer().overworld(),
                                         GameState.get(c.getSource().getServer()), net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(c, "at"),
                                         IntegerArgumentType.getInteger(c, "n")))))))
+                .then(literal("wear").then(argument("player", EntityArgument.player()).then(argument("look", StringArgumentType.word()).executes(c -> {
+                    ServerPlayer t = EntityArgument.getPlayer(c, "player");
+                    Profile pr = Profiles.get(t);
+                    Looks.Look l = Looks.Look.of(StringArgumentType.getString(c, "look"));
+                    if (l == null) pr.wearing.clear();
+                    else {
+                        pr.looks.add(l.id());
+                        pr.wearing.put(l.slot.name(), l.id());
+                    }
+                    Profiles.save(t.getUUID());
+                    return 1;
+                }))))
+                .then(literal("keeper").then(argument("look", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {
+                    // A booth with that keeper in it, facing whoever asks from five blocks off.
+                    ServerPlayer t = c.getSource().getPlayerOrException();
+                    net.minecraft.core.Direction f = t.getDirection();
+                    NbConfig.IslandDef isl = new NbConfig.IslandDef();
+                    isl.name = "Test";
+                    isl.keeper = "nightblock:" + com.mojang.brigadier.arguments.StringArgumentType.getString(c, "look");
+                    isl.awningBlock = isl.keeper.endsWith("cemetery") ? "minecraft:light_blue_wool" : isl.keeper.endsWith("garden") ? "minecraft:green_wool" : isl.keeper.endsWith("foundry") ? "minecraft:orange_wool" : "minecraft:pink_wool";
+                    Keepers.build(t.serverLevel(), t.blockPosition().relative(f, 5), isl, f.getOpposite());
+                    return say(c, "A booth with " + isl.keeper);
+                })))
+                .then(literal("perch").executes(c -> {
+                    ServerPlayer t = Game.targets(c.getSource().getServer().overworld(), GameState.get(c.getSource().getServer())).get(0);
+                    boolean on = Carrier.perch(t.serverLevel(), GameState.get(t.server), t) != null;
+                    return say(c, "perch " + on + ": " + Carrier.why);
+                }))
+                .then(literal("placed").then(argument("from", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos()).then(argument("to", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos()).executes(c -> {
+                    GameState gs = GameState.get(c.getSource().getServer());
+                    for (net.minecraft.core.BlockPos q : net.minecraft.core.BlockPos.betweenClosed(net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(c, "from"), net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(c, "to")))
+                        gs.placedBlocks.add(q.asLong());
+                    return say(c, "placed " + gs.placedBlocks.size());
+                }))))
+                .then(literal("earn").then(argument("stars", IntegerArgumentType.integer()).executes(c -> {
+                    ServerPlayer t = c.getSource().getPlayerOrException();
+                    Looks.earn(Profiles.get(t), IntegerArgumentType.getInteger(c, "stars"));
+                    Profiles.save(t.getUUID());
+                    return say(c, "earned " + Profiles.get(t).earned + ", stars " + Profiles.get(t).shards + ", prestiges " + Profiles.get(t).prestiges + ", " + Profiles.get(t).looks + " " + Profiles.get(t).wearing);
+                })))
                 .then(literal("gear").then(argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {
                     GameState gs = GameState.get(c.getSource().getServer());
                     String k = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "kind");

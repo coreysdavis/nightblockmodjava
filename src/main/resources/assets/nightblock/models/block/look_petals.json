@@ -1,0 +1,363 @@
+{
+ "credit": "Nightblock - made with devtools/machines/make_machines.py",
+ "ambientocclusion": false,
+ "textures": {
+  "t": "nightblock:block/look_petals",
+  "particle": "nightblock:block/look_petals"
+ },
+ "elements": [
+  {
+   "name": "lit",
+   "from": [
+    5,
+    2,
+    5
+   ],
+   "to": [
+    11,
+    8,
+    11
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      6.75,
+      1.0,
+      7.5,
+      1.75
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      9.5,
+      1.0,
+      10.25,
+      1.75
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      12.25,
+      1.0,
+      13.0,
+      1.75
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      1.0,
+      3.875,
+      1.75,
+      4.625
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      3.75,
+      3.875,
+      4.5,
+      4.625
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      6.5,
+      3.875,
+      7.25,
+      4.625
+     ],
+     "texture": "#t"
+    }
+   },
+   "forge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "shade": false
+  },
+  {
+   "name": "foot",
+   "from": [
+    4.5,
+    1,
+    4.5
+   ],
+   "to": [
+    11.5,
+    2,
+    11.5
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      1.0,
+      1.0,
+      1.875,
+      1.875
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      8.5,
+      9.0,
+      9.375,
+      9.125
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      11.375,
+      9.0,
+      12.25,
+      9.125
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      1.0,
+      11.25,
+      1.875,
+      11.375
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      3.875,
+      11.25,
+      4.75,
+      11.375
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      3.875,
+      1.0,
+      4.75,
+      1.875
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "neck",
+   "from": [
+    6.5,
+    8,
+    6.5
+   ],
+   "to": [
+    9.5,
+    10,
+    9.5
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      14.25,
+      3.875,
+      14.625,
+      4.25
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      3.375,
+      6.625,
+      3.75,
+      6.875
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      5.75,
+      6.625,
+      6.125,
+      6.875
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      8.125,
+      6.625,
+      8.5,
+      6.875
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      10.5,
+      6.625,
+      10.875,
+      6.875
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      1.0,
+      6.625,
+      1.375,
+      7.0
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "cork",
+   "from": [
+    6,
+    10,
+    6
+   ],
+   "to": [
+    10,
+    12,
+    10
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      9.25,
+      3.875,
+      9.75,
+      4.375
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      12.875,
+      6.625,
+      13.375,
+      6.875
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      1.0,
+      9.0,
+      1.5,
+      9.25
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      3.5,
+      9.0,
+      4.0,
+      9.25
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      6.0,
+      9.0,
+      6.5,
+      9.25
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      11.75,
+      3.875,
+      12.25,
+      4.375
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ],
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    135,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  }
+ }
+}

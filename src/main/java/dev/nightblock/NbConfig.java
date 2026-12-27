@@ -132,8 +132,8 @@ public final class NbConfig {
         /** Its colour, "#rrggbb"; empty: a pale shade of the zone's haze. */
         public String groundColor = "";
         /**
-         * Its islands, same fields as islands.json (pool is ignored: they all come, in this order, one every other
-         * night once the zone is open). The zone around the home block uses islands.json instead.
+         * Its islands, same fields as islands.json: one every other night once the zone is open. Those without a pool all
+         * come, in this order; of those with one, so many a run as settings "islandPicks" says for it (0.145.0). The zone around the home block uses islands.json instead.
          */
         public List<IslandDef> rooms = new ArrayList<>();
         /** Its structure, or null for none. */
@@ -909,6 +909,13 @@ public final class NbConfig {
          */
         public boolean winOnAllBosses = true;
         public int winStars = 25;
+        /**
+         * Prestige (0.142.0, Looks): every so many stars earned, a player may choose a hat, a cape, a trail or a weapon
+         * glow at the Relic Shrine, for good. The stars stay theirs. 0: off.
+         */
+        public int prestigeStars = 100;
+        /** Draw what players wear from their prestiges. Read on each player's own computer. */
+        public boolean looks = true;
         public double damagePerRound = 0.05;
         /** 0.118.0: every monster is this much faster each night, up to speedRoundMax, but never faster than a player sprints. */
         public double speedPerRound = 0.01;
@@ -1032,6 +1039,16 @@ public final class NbConfig {
         public int batWindupTicks = 9;
         public double batMachineRange = 40;
         public double batMachineDamage = 4.0;
+        /**
+         * The Pallbearer (0.143.0, Carrier): from this night on, a player who has stayed carrierPerchSeconds on something
+         * they built that nothing can walk to is sent one, carrying carrierLoadMin to carrierLoadMax (3 at most) of the
+         * night's ordinary monsters. At most carrierMax at once (one for its first six nights; 0: never), one every
+         * carrierEverySeconds. It lets nobody down nearer than carrierClear blocks to a player.
+         */
+        public int carrierFromNight = 8, carrierMax = 2, carrierLoadMin = 2, carrierLoadMax = 3;
+        public int carrierPerchSeconds = 20, carrierEverySeconds = 50;
+        public double carrierHealth = 45.0, carrierSpeed = 0.17, carrierClear = 4.0;
+        public int carrierEmeralds = 4;
         /**
          * Spitters and Lanternjaws against Sentry Guns and wardens (0.138.0): how far off they pick one out (0: they only go
          * for players), how near a player must come to draw them off it, and at what part of their range they stop. A burn
@@ -2314,7 +2331,7 @@ public final class NbConfig {
             if (settings.configVersion < 47) {                                                                   // 0.140.0: sturdier Sentries
                 if (settings.sentryHealth == 80.0) settings.sentryHealth = 120.0;
             }
-            if (settings.configVersion < 46) {                                                                   // 0.140.0: soil only
+            if (settings.configVersion < 47) {                                                                   // 0.140.0: soil only (47, not 46: 0.145.0's 46 came from the other branch; this one only rewrites the old words)
                 // Lobber shells blow up soil only now: the shop's word for it follows.
                 boolean changed = false;
                 for (ShopEntry e : shop) {
@@ -2353,6 +2370,20 @@ public final class NbConfig {
                 if (settings.healthPerRound == 0.10) settings.healthPerRound = 0.22;
                 if (settings.damagePerRound == 0.03) settings.damagePerRound = 0.05;
                 if (settings.mobsPerRound == 2.5) settings.mobsPerRound = 3.0;
+            }
+            if (settings.configVersion < 56) {                                                                   // 0.145.0: the Cemetery's own shops (56: the 0.146.0 merge, so files that went up to 55 on the other branch get them too; adds only what is missing)
+                if (settings.islandPicks != null) settings.islandPicks.putIfAbsent("cemetery_shop", 3);
+                boolean changed = false;
+                for (ZoneDef u : zonesInFile) {
+                    if (u == null || !"the Cemetery".equalsIgnoreCase(u.name)) continue;
+                    if (u.rooms == null) u.rooms = new ArrayList<>();
+                    for (IslandDef d : Defaults.cemeteryShops()) {
+                        if (u.rooms.stream().anyMatch(x -> x != null && d.name.equalsIgnoreCase(x.name))) continue;
+                        u.rooms.add(d);
+                        changed = true;
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);

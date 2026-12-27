@@ -328,6 +328,11 @@ public final class ClientDriver {
             case "scroll" -> {
                 if (mc.screen != null) mc.screen.mouseScrolled(mc.screen.width / 2.0, mc.screen.height / 2.0, Double.parseDouble(arg));
             }
+            // One notch of the wheel in the world, as the game gets it: wheel <1|-1>
+            case "wheel" -> {
+                double d = Double.parseDouble(arg);
+                if (!net.minecraftforge.client.ForgeHooksClient.onMouseScroll(mc.mouseHandler, d)) p.getInventory().swapPaint(d);
+            }
             case "grab" -> mc.mouseHandler.grabMouse();
             case "ungrab" -> mc.mouseHandler.releaseMouse();
             // The window of a driven client never has focus, so the game would not let a held attack key dig.

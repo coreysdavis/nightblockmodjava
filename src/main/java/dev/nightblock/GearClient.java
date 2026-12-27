@@ -90,8 +90,11 @@ public final class GearClient {
     private static int kind, charges = -1, most, total = 1;
     private static float left;
     private static int flash;
-    /** The tool is drawn in the left hand for so many ticks after it was used. */
+    /** Counts down from 14 after the tool was used: the kick. */
     private static int shown;
+    /** In hand for so many ticks; the slot to go back to; Use or Attack was pressed, and was down a tick ago; how often it was drawn. */
+    private static int out, had, draws;
+    private static boolean pressed, downWas;
 
     // my own rope
     private static Vec3 pullTo;
@@ -267,7 +270,17 @@ public final class GearClient {
             else if (climb > 0) climb(p);
             return;
         }
-        while (KEY.consumeClick()) if (kind != 0 && mc.screen == null && !p.isSpectator()) Net.CHANNEL.sendToServer(new Net.GearKey(true));
+        while (KEY.consumeClick()) if (mc.screen == null && !p.isSpectator()) {
+            if (Gear.drawn(p)) p.getInventory().selected = had;
+            else if (kind != 0) draw(mc, p);
+        }
+        boolean down = mc.options.keyUse.isDown() || mc.options.keyAttack.isDown();
+        if (Gear.drawn(p)) {
+            out++;
+            if (pressed && !downWas && mc.screen == null) Net.CHANNEL.sendToServer(new Net.GearKey((byte) 1));
+        } else out = 0;
+        pressed = false;
+        downWas = down;
         if (left > 0) {
             left--;
             if (left <= 0 && charges < 0) ready();
@@ -294,6 +307,52 @@ public final class GearClient {
         });
     }
 
+    // ------------------------------------------------------------------ taking it in hand
+
+    private static java.lang.reflect.Field carried;
+
+    private static void draw(Minecraft mc, LocalPlayer p) {
+        if (p.getInventory().selected < Gear.SLOT) had = p.getInventory().selected;
+        Net.CHANNEL.sendToServer(new Net.GearKey((byte) 2));
+        p.stopUsingItem();
+        p.getInventory().selected = Gear.SLOT;
+        out = 0;
+        try {
+            // The server has just been told in our own way; the game's own message is refused for a slot past the hotbar.
+            if (carried == null) carried = net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(net.minecraft.client.multiplayer.MultiPlayerGameMode.class, "f_105200_");
+            carried.setInt(mc.gameMode, Gear.SLOT);
+        } catch (Exception e) {
+            Nightblock.LOG.warn("Nightblock: gear slot: {}", e.toString());
+        }
+        if (draws++ < 3) p.displayClientMessage(net.minecraft.network.chat.Component.literal("Click to use it. Mouse wheel or a number key puts it away."), true);
+    }
+
+    /** The wheel leads back to what was in hand before. */
+    @SubscribeEvent
+    public static void onWheel(net.minecraftforge.client.event.InputEvent.MouseScrollingEvent e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.screen != null || !Gear.drawn(mc.player) || e.getScrollDelta() == 0) return;
+        mc.player.getInventory().selected = had;
+        e.setCanceled(true);
+    }
+
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> USABLE =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, new ResourceLocation("tacz", "interact_key/whitelist"));
+
+    /** Either button uses the tool, but Use at a stand, a post, a chest or a door is meant for that. */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
+    public static void onClick(net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || !Gear.drawn(mc.player)) return;
+        if (e.isUseItem() && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b && b.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            var st = mc.level.getBlockState(b.getBlockPos());
+            if (st.is(USABLE) || st.getMenuProvider(mc.level, b.getBlockPos()) != null) return;
+        }
+        e.setCanceled(true);
+        e.setSwingHand(false);
+        if (!e.isPickBlock() && !FKey.holding()) pressed = true;
+    }
+
     private static double along(Ride r, Vec3 at) {
         Vec3 d = r.to.subtract(r.from);
         double len = d.length();
@@ -301,7 +360,7 @@ public final class GearClient {
     }
 
     private static void letGo(LocalPlayer p) {
-        Net.CHANNEL.sendToServer(new Net.GearKey(false));
+        Net.CHANNEL.sendToServer(new Net.GearKey((byte) 0));
         Rope r = ROPES.get(p.getId());
         if (r != null && r.back < 0) r.back = 0;
         pullTo = null;
@@ -474,14 +533,15 @@ public final class GearClient {
         pose.popPose();
     }
 
-    /** Where the rope comes out: beside my view, or at the hip of someone else. */
+    /** Where the rope comes out: beside my view, or at the right side of someone else. */
     private static Vec3 hand(Minecraft mc, RenderLevelStageEvent e, Player p, float part) {
         if (p == mc.player && mc.options.getCameraType().isFirstPerson()) {
+            double side = p.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? -0.36 : 0.36;
             Vec3 left = new Vec3(e.getCamera().getLeftVector()), up = new Vec3(e.getCamera().getUpVector()), on = new Vec3(e.getCamera().getLookVector());
-            return e.getCamera().getPosition().add(left.scale(0.36)).add(up.scale(-0.27)).add(on.scale(0.75));
+            return e.getCamera().getPosition().add(left.scale(side)).add(up.scale(-0.27)).add(on.scale(0.75));
         }
         float yaw = Mth.lerp(part, p.yBodyRotO, p.yBodyRot) * Mth.DEG_TO_RAD;
-        return p.getPosition(part).add(Math.cos(yaw) * 0.38, p.getBbHeight() * 0.62, Math.sin(yaw) * 0.38);
+        return p.getPosition(part).add(-Math.cos(yaw) * 0.38, p.getBbHeight() * 0.62, -Math.sin(yaw) * 0.38);
     }
 
     // ------------------------------------------------------------------ on the belt, in the hand
@@ -490,7 +550,22 @@ public final class GearClient {
         for (String skin : e.getSkins()) if (e.getSkin(skin) instanceof PlayerRenderer r) r.addLayer(new Belt(r));
     }
 
-    /** The tool across the small of the back, for everyone to see who has which. */
+    static boolean inHand(Player p) {
+        if (p == Minecraft.getInstance().player) return Gear.drawn(p);
+        Byte k = worn.get(p.getUUID());
+        return k != null && k > 8;
+    }
+
+    /** Held out in both hands, like a crossbow. */
+    @SubscribeEvent
+    public static void onPlayer(net.minecraftforge.client.event.RenderPlayerEvent.Pre e) {
+        if (!inHand(e.getEntity()) || e.getEntity().isSpectator()) return;
+        var pose = net.minecraft.client.model.HumanoidModel.ArmPose.CROSSBOW_HOLD;
+        if (e.getEntity().getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT) e.getRenderer().getModel().rightArmPose = pose;
+        else e.getRenderer().getModel().leftArmPose = pose;
+    }
+
+    /** The tool in the hand that holds it out, or across the small of the back, for everyone to see who has which. */
     private static final class Belt extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
         Belt(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> r) {
             super(r);
@@ -501,26 +576,41 @@ public final class GearClient {
             Byte k = worn.get(p.getUUID());
             if (k == null || k == 0 || p.isInvisible() || p.isSpectator()) return;
             pose.pushPose();
+            if (inHand(p)) {
+                boolean right = p.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+                getParentModel().translateToHand(p.getMainArm(), pose);
+                pose.mulPose(Axis.XP.rotationDegrees(-90));
+                pose.mulPose(Axis.YP.rotationDegrees(180));
+                pose.translate(right ? 0.0625 : -0.0625, 0.1, -0.7);
+                pose.scale(0.75F, 0.75F, 0.75F);
+                Minecraft.getInstance().getItemRenderer().renderStatic(stack(k & 7), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buf, p.level(), 0);
+                pose.popPose();
+                return;
+            }
             getParentModel().body.translateAndRotate(pose);
             pose.translate(0, 0.52, 0.24);
             pose.mulPose(Axis.ZP.rotationDegrees(180 + 14));
             pose.mulPose(Axis.YP.rotationDegrees(90));
             pose.scale(0.62F, 0.62F, 0.62F);
-            Minecraft.getInstance().getItemRenderer().renderStatic(stack(k), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buf, p.level(), 0);
+            Minecraft.getInstance().getItemRenderer().renderStatic(stack(k & 7), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buf, p.level(), 0);
             pose.popPose();
         }
     }
 
-    /** For a moment after it is used, and as long as it pulls, the launcher is held out at the left of the view. */
-    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST, receiveCanceled = true)      // before a gun takes the hand over
+    /** The launcher in the main hand, in place of the empty hand the game sees there. */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
     public static void onHand(RenderHandEvent e) {
-        if (e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || shown <= 0 || kind == 0) return;
-        float f = e.getPartialTick(), since = 14 - shown + f, up = pullTo != null ? 1 : Math.min(1, (shown - f) / 5F);
-        float kick = pullTo != null ? 0.02F * Mth.sin((pullAge + f) * 2.1F) : Math.max(0, 1 - since / 5F) * 0.12F;
+        if (e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || kind == 0) return;
+        LocalPlayer me = Minecraft.getInstance().player;
+        if (me == null || !Gear.drawn(me) || MeleeClient.quick()) return;
+        e.setCanceled(true);
+        int side = me.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1;
+        float f = e.getPartialTick(), since = 14 - shown + f, up = Math.min(1, (out + f) / 5F);
+        float kick = pullTo != null ? 0.02F * Mth.sin((pullAge + f) * 2.1F) : shown <= 0 ? 0 : Math.max(0, 1 - since / 5F) * 0.12F;
         PoseStack pose = e.getPoseStack();
         pose.pushPose();
-        pose.translate(-0.4, -0.31 - 0.5 * (1 - up), -0.72 + kick);
-        pose.mulPose(Axis.YP.rotationDegrees(-6));
+        pose.translate(0.34 * side, -0.235 - 0.5 * (1 - up) * (1 - up), -0.72 + kick);
+        pose.mulPose(Axis.YP.rotationDegrees(6 * side));
         pose.mulPose(Axis.XP.rotationDegrees(4 + kick * 90));
         pose.scale(0.42F, 0.42F, 0.42F);
         Minecraft mc = Minecraft.getInstance();
@@ -529,6 +619,21 @@ public final class GearClient {
     }
 
     // ------------------------------------------------------------------ beside the hotbar
+
+    /** While the tool is in hand the frame of the chosen slot is around its box: the hotbar draws its own out of sight. */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void onHotbar(net.minecraftforge.client.event.RenderGuiOverlayEvent.Pre e) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p != null && Gear.drawn(p) && e.getOverlay().id().equals(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.HOTBAR.id())) p.getInventory().selected = FAR;
+    }
+
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
+    public static void onHotbarDone(net.minecraftforge.client.event.RenderGuiOverlayEvent.Post e) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p != null && p.getInventory().selected == FAR) p.getInventory().selected = Gear.SLOT;
+    }
+
+    private static final int FAR = 1000;
 
     @SubscribeEvent
     public static void onGui(RenderGuiEvent.Post e) {
@@ -541,6 +646,10 @@ public final class GearClient {
         g.fill(x, y, x + 22, y + 22, 0x90101418);
         int edge = flash > 0 ? 0xFFFFFFFF : ready ? 0xFF59E0D0 : 0xFF4A5056;
         g.renderOutline(x, y, 22, 22, edge);
+        if (Gear.drawn(mc.player)) {
+            g.renderOutline(x - 1, y - 1, 24, 24, 0xFFFFFFFF);
+            g.renderOutline(x - 2, y - 2, 26, 26, 0xFF202428);
+        }
         g.renderItem(stack(kind), x + 3, y + 3);
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
@@ -551,7 +660,7 @@ public final class GearClient {
         }
         if (charges >= 0) for (int i = 0; i < most; i++) g.fill(x + 3 + i * 6, y + 18, x + 7 + i * 6, y + 20, i < charges ? 0xFF7CFFB0 : 0xFF30383C);
         String key = KEY.getTranslatedKeyMessage().getString().toUpperCase();
-        g.pose().translate(x + 11, y - 7, 0);
+        g.pose().translate(x + 11, y - 9, 0);
         g.pose().scale(0.75F, 0.75F, 1);
         g.drawCenteredString(mc.font, key, 0, 0, ready ? 0xFFFFFF : 0x909498);
         g.pose().popPose();
@@ -559,6 +668,6 @@ public final class GearClient {
 
     /** For the test driver. */
     public static String debugState() {
-        return "gear=" + kind + " left=" + (int) left + " charges=" + charges + " lines=" + lines.size() + " ropes=" + ROPES.size() + " rides=" + RIDES.size() + " pull=" + (pullTo != null) + " worn=" + worn.size();
+        return "drawn=" + (Minecraft.getInstance().player != null && Gear.drawn(Minecraft.getInstance().player)) + " gear=" + kind + " left=" + (int) left + " charges=" + charges + " lines=" + lines.size() + " ropes=" + ROPES.size() + " rides=" + RIDES.size() + " pull=" + (pullTo != null) + " worn=" + worn.size();
     }
 }

@@ -42,7 +42,14 @@ public class Events {
         NbConfig.load();
         Game.reset();
         Gear.reset();
+        Looks.reset();
+        Carrier.reset();
         Profiles.clearCache();
+    }
+
+    @SubscribeEvent
+    public void onSwapHands(net.minecraftforge.event.entity.living.LivingSwapItemsEvent.Hands e) {
+        Gear.onSwap(e);
     }
 
     @SubscribeEvent

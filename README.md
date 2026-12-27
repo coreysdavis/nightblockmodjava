@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.141.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.146.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.141.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.146.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.140.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.146.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.140.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.146.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -117,20 +117,20 @@ has an **About** page saying so). What is changed, all marked "Nightblock" in th
 | The void | the fog colour | a deeper shade below the horizon |
 | Colours | 16 levels per channel, cut twice: dark scenes lose most steps | 24 levels, counted so the dark end keeps its steps, dithered |
 | Pixels, wobble, scan lines | 1/4, coarse, strong (darken the picture by an eighth) | 1/3, finer, light and even |
-| Lava | the texture, as flat as stone | a dark crust in drifting plates of their own thickness, glowing seams, its light spilling into the air round it, the air shimmering above it (0.144.0) |
+| Lava | the texture, as flat as stone | a dark crust in drifting plates of their own thickness, glowing seams, its light spilling into the air round it, the air shimmering above it (0.146.0) |
 
 Every one of those is an option in Options -> Video Settings -> Shader Packs -> Nightblock PSX -> Shader Pack Settings
 (pixelation, colours, dithering, wobble, scan lines; and under **Haze, night and hands**: cold nights, night
 brightness, void brightness, soft haze edge, held-item light, Coil without fog, **lava glow**, **heat shimmer**).
 
-**Lava** (0.144.0): `block.properties` gives lava its own id (2), and `gbuffers_terrain` draws it with `lib/lava.glsl`:
+**Lava** (0.146.0): `block.properties` gives lava its own id (2), and `gbuffers_terrain` draws it with `lib/lava.glsl`:
 plates of crust drift slowly over it, each its own thickness (some cooled near black, some thin and glowing through),
 the seams between them bright and pulsing; on a falling stream the crust is thinner. Haze lies on it at less than
 half strength, so a pit of lava glows through the dark. It also writes its light into a second buffer, which
 `final.fsh` spreads into a soft glow round it and uses to make the air shimmer just above it. Embers are the game's
 own lava pops.
 
-**Wonder weapons with a shader on** (0.144.0). A shader draws anything blended (glows, glowing parts, the Nixie
+**Wonder weapons with a shader on** (0.146.0). A shader draws anything blended (glows, glowing parts, the Nixie
 digits) on a gun in your hand with the world's programs, behind the gun, so those were hidden: the Quartermaster's
 digits did not show at all, and halos only round the edges of what was in front of them. With a shader in use
 (`Shaders.java` asks Oculus, by reflection, so the mod needs neither) those layers on your own held gun are drawn as
@@ -596,21 +596,23 @@ Choices (in `settings.json` and `islands.json`):
   `nightblock:perk_vigor`). With `shuffleIslands: false` each island brings exactly the ones its entry lists.
 - `mysteryBox: false` turns the box off.
 
-### Gear (0.140.0)
+### Gear (0.140.0, held in hand since 0.141.0)
 
 ![The Gear Stand and its three tools](docs/gear.png)
 
-Everyone can wear **one** tool for getting about. It has a slot of its own beside the hotbar and a key of its own (**X**, under
-Options > Controls > Nightblock), and everyone can see it on your back. It is bought at a **Gear Stand**: the first one stands on
+Everyone can wear **one** tool for getting about. It has a slot of its own beside the hotbar. **X** (under Options > Controls >
+Nightblock) takes it in hand like any other item: a click of either button uses it, and the mouse wheel, a number key or X again
+puts it away - the wheel goes back to the slot you came from. While you hold it your gun is put away. F or right-click at a
+post, a shop or a chest still does what it always does. Everyone can see the tool in your hands, or on your back. It is bought at a **Gear Stand**: the first one stands on
 the second island of the run, another further on. Look at the shelf you want and press F; each costs 25 emeralds and takes the
 place of what you wore. At night you keep what you have on (with nothing on, you can still buy one). If the Coil eats you, it
 is gone. None of the three does any damage, and none grows stronger.
 
 - **Zipline Launcher** - stand on the ground, aim at another island up to 48 blocks away and a line goes up between two posts.
   Aim at the side of an island and the post still goes on top. Anyone can ride it both ways: F at a post, jump or sneak to let
-  go. Guns work on the way. Each player can have two lines; a third takes down the oldest. At night monsters close to a post
+  go. Scroll back to your gun to shoot on the way. Each player can have two lines; a third takes down the oldest. At night monsters close to a post
   pull at it until the line snaps (posts mend by day). Dig a post out to take a line down.
-- **Grapple** - pulls you to whatever it bites within 32 blocks and up over the edge, also in the middle of a fall. Jump or
+- **Grapple** - pulls you to whatever it bites within 32 blocks and up over the edge, also in the middle of a fall (X, then click). Jump or
   sneak lets go early. 8 seconds between shots.
 - **Platform Launcher** - throws a three by three platform of coffin boards against a wall, or into the empty air in front of
   you. Landing on one never hurts, you can jump up through it from below, and it cracks and falls apart after 12 seconds. Three
@@ -619,7 +621,50 @@ is gone. None of the three does any damage, and none grows stronger.
 Settings: `gear` (off: no stands), `gearStands`, `gearStandRepeatChance`, `ziplineCost`, `grappleCost`, `padsCost`, `ziplines`,
 `zipRange`, `zipCooldown`, `zipSpeed`, `zipPostHealth`, `grappleRange`, `grappleCooldown`, `grappleSpeed`, `padRange`,
 `padCharges`, `padRecharge`, `padLife`. Models: `tools/make_gear.py`. Sounds: `tools/make_gear_sounds.py`, made from the
-recordings listed in `tools/wonder_sources/sources.csv`. Everyone needs 0.140.0 (it will not join a 0.139.0 game).
+recordings listed in `tools/wonder_sources/sources.csv`. Everyone needs 0.141.0 (it will not join a 0.140.0 game).
+
+### The Pallbearer (0.143.0)
+
+![A Pallbearer with three on its hooks](docs/pallbearer.png)
+
+A base up in the sky is no longer out of reach. From night 8 (`carrierFromNight`), a player who stays 20 seconds
+(`carrierPerchSeconds`) on something they built that nothing can walk to is sent a **Pallbearer**: a big, slow flyer with a
+coffin lid for a back and two or three of the night's ordinary monsters on its hooks. Its horn sounds as it sets out, some 45
+blocks off.
+
+- **What counts as out of reach:** a platform, roof or tower top, mostly built by players, with the void or a drop of seven
+  blocks or more from the player's feet nearly all round. The lower floors of a house on the ground never do, and neither
+  does a platform joined to an island by a bridge or steps, nor one so small that there is no spot 4 blocks
+  (`carrierClear`) from every player.
+- **Where it lands:** under the open sky only, never inside a room, never by a Hallow Lamp, and on one of the spots farthest
+  from the players. Smoke blows out over the spot while it comes down.
+- **Shoot it down first:** what it carries falls with it. Over the void that is the end of them all, and whoever shot it gets
+  the kills. Sentry Guns shoot at it and at its passengers. After one load it flies off.
+- **How many:** one at a time, two from night 14 (`carrierMax`; 0 turns them off), and one every 50 seconds at most. It and
+  its passengers are part of the night's count, not extra.
+
+Its model and sounds are ours (`tools/make_pallbearer.py`, `tools/make_pallbearer_sounds.py`). Everyone needs 0.143.0.
+
+### Prestige (0.142.0)
+
+![Hats, capes, trails and glows, and the page at the Relic Shrine](docs/prestige.png)
+
+Every star a player earns (for nights, structures and won runs) also counts towards their next **prestige**. At 100 of them
+(`prestigeStars`; 0 turns it off) a card says so, and on the **Prestige** page of the Relic Shrine, or of `/nb menu`, they
+choose one thing to wear for good. **The stars stay, and so does everything bought with them:** only the count goes down by
+100. Stars that were already spent count too, and a profile from before 0.142.0 starts with what it had earned by then, up to
+one prestige.
+
+| Slot | To choose from |
+|---|---|
+| Hat | Broody Hen, Candle Crown, Bat Ears, Little Moon |
+| Cape | Night Sky Cape, Ember Cape, Moth Wings (they flap) |
+| Footsteps | Stardust, Petals, Little Tunes, Sparks |
+| Weapon glow | Ghostlight, Emberlight, Starlight: a light around whatever is in hand, gone while you aim |
+
+One of each slot can be worn at a time, changed on the same page as often as you like, in this run and all later ones. Everyone
+sees it; it helps nobody in a fight. A name floats above the hat, hats sit on top of helmets, and an elytra hides a cape. `looks` =
+false on a player's own computer draws none of them there. The models are ours (`tools/make_looks.py`). Everyone needs 0.142.0.
 
 ### The Ammo Cache (0.107.0)
 
@@ -958,7 +1003,7 @@ stars instead.
 | Zone | Its paths | Its islands | Its structure and the way into its vault |
 |---|---|---|---|
 | **The Old Road** (home) | mossy stone brick | the islands of `islands.json` | **The Tollkeep**: dig through the cracked brick in the tower floor |
-| **The Cemetery** | dark deepslate, headstones, blue lanterns | *Mourner's Rest* (stall: lanterns, candles, deepslate bricks, iron bars, healing, golden apples, a Totem of Undying, bookshelves), *The Ossuary* (a nest of skeletons), *Gravedigger's Yard* (clay, bone and ore) | **The Hollow Chapel**: climb the belfry and ring the bell, and a carved slab in the chapel floor slides away |
+| **The Cemetery** | dark deepslate, headstones, blue lanterns | *Mourner's Rest* (stall: lanterns, candles, deepslate bricks, iron bars, healing, golden apples, a Totem of Undying, bookshelves), *The Ossuary* (a nest of skeletons), *Gravedigger's Yard* (clay, bone and ore), and three of its eight own shops (see "The Cemetery's shops") | **The Hollow Chapel**: climb the belfry and ring the bell, and a carved slab in the chapel floor slides away |
 | **The Sunken Garden** | mossy brick, mud brick and prismarine, azaleas and flowers | *The Lily Stall* (moss blocks, scaffolding, glow berries, bone meal, saplings, a water bucket, regeneration, an enchanted golden apple), *The Mire* (a nest of drowned, with a trident in its chest), *Beekeeper's Knoll* (bees, clay, ore) | **The Overgrown Glasshouse**: the way down is an open hole under the big azalea in the back corner; cut the leaves away |
 | **The Foundry** | blackstone and copper, chains and cauldrons | *The Tinker's Stall* (blackstone bricks, iron, an iron door, a shield, a crossbow, arrows, a diamond pickaxe), *The Slag Heap* (a nest), *The Ore Tip* (deepslate ores, a little diamond) | **The Great Furnace**: throw its three levers, one in the yard, one behind the barrels in the hall, one on the roof, and an iron plate drops out of the floor |
 
@@ -1130,7 +1175,56 @@ a run stay as they are: a new run gets the new ones.
 
 ![The booth on Smithy Crag](docs/booth.png)
 
-The keeper is **the Peddler** (0.32.0): Nightblock's own figure, a short hooded traveller bent under a pack as big as
+**Every trade has a keeper of its own (0.144.0).** They work at the counter until somebody comes within five blocks. Then the
+work stops dead, and what is wrong with them shows.
+
+![The eight keepers of the Old Road](docs/keepers.png)
+
+| Shop | Its keeper |
+|---|---|
+| Baker's Bluff | the **Baker**, kneading; his head comes up off his collar and his jaw stays behind |
+| Orchard Isle | the **Gardener**, a scarecrow still on its post, with its crow; its head turns upside down in the shade of the hat |
+| Mason's Rock | the **Mason**, who has walled himself in; one brick slides aside |
+| Fletcher's Roost | the **Fletcher**, with an arrow in at one eye and out at the back, and a great deal of neck |
+| Painter's Isle | the **Painter**, a portrait in a gilt frame for a head, until it sees you |
+| Smithy Crag | the **Smith**, whose head is the anvil |
+| Brewer's Perch | the **Brewer**, asleep or worse; what is awake is in the glass |
+| Gilded Isle | the **Collector**, a gold mask and six hands, so as not to lose count |
+
+An island's `keeper` field picks one by name (`nightblock:smith`); left empty, the island's name decides. Shops already
+standing in a run get theirs too. `/nb debug keeper <look>` puts up a booth with one in it. The figures are described in
+`tools/make_keepers.py` (`--preview file.png` draws them without the game). The Baker also has a look for the Sunken
+Garden and the Foundry (`baker_garden`, `baker_foundry`), which no shop uses yet.
+
+![The Baker at home, in the Cemetery, the Sunken Garden and the Foundry](docs/bakers.png)
+
+**The Cemetery's shops (0.145.0).** Every trade has a dead counterpart there. Each run draws three of the eight, and they
+come by turns with the Cemetery's other islands; the ones left out may still turn up as a bonus once the zone is finished.
+What the dead have no use for is cheap, what they miss is dear, and each shop has one thing that is sold nowhere else.
+
+![The Cemetery's eight keepers](docs/keepers_cemetery.png)
+
+| Shop | Cheap | Dear | Only here |
+|---|---|---|---|
+| The Wake Table | bread, cookies, cake | steak, honey, milk | **Funeral Loaf** (12): eat it and you will not be hungry again for ten minutes |
+| The Weeping Plot | bone meal, beetroot seeds, saplings | carrots, wheat seeds, water | **Corpse Meal** (2 for 12): everything planted within three blocks is ripe at once |
+| The Tombcutter's | deepslate and stone bricks, iron bars | glass, ladders, scaffolding | **Burial Wall** (2 for 12): use it on the ground and a brick wall comes up across your way, five wide and three high |
+| The Gibbet Stand | arrows, spectral arrows, a bow | a crossbow, leads, a spyglass | **Gibbet Chain** (2 for 10): hangs down up to 24 blocks from an edge, and can be climbed |
+| The Last Likeness | black and white dye, candles | red and yellow dye, paintings | **Death Mask** (10): for twenty seconds every monster within 48 blocks can be seen through walls |
+| The Coffin Forge | shovel, axe, shield, boots | helmet, chestplate | **Coffin Nails** (14): mends all the armour, shields and tools you carry; not guns |
+| The Embalmer's | healing splash, night vision, slow falling | regeneration, swiftness | **Embalming Fluid** (12): poison, wither, slowness and the like leave you and stay away for three minutes |
+| The Grave Robber's | bones, gold, a Totem of Undying | diamonds, golden apples | **Grave Robber's Spade** (25): there is always something under a grave, an urn or old bones broken with it; sixty blocks and it is done |
+
+They are ordinary islands in `zones.json` with the pool `cemetery_shop`; `islandPicks` in `settings.json` says how many come.
+Any zone's islands can have a pool now, and settings from before get these shops added.
+
+**Their voices.** Each has its own lines, shown over the hotbar, and a sound name for every one of them
+(`nightblock:keeper_smith.line_2`) as well as for a greeting, its shop opening, a sale, a refusal and its work. None has a
+recording yet, so they sound like villagers. A recording takes over by itself, whether it ships in the mod's `sounds.json`
+or is a player's own in `nightblock/sounds/keeper_smith/line_2/` (`NAMING.md` there lists every line). What is missing falls
+back a step at a time: a line on that keeper's `greet`, a zone's keeper on its trade's, and then the villager.
+
+Every other shop is minded by **the Peddler** (0.32.0): Nightblock's own figure, a short hooded traveller bent under a pack as big as
 they are, a lantern on a crooked staff, two warm eyes in the hood and no face. They breathe, watch you, and beckon now
 and then.
 
@@ -1281,7 +1375,7 @@ hit machines than players) are in `settings.json`.
 
 ![A Spitter's goo on a Sentry Gun; a Lanternjaw burning one from afar](docs/siege.png)
 
-**The moon trial, a gun that freezes comes back by itself, sturdier Sentries, no trapdoor pits, and Lobber shells only dig soil (0.141.0).** Online, a gun could still now and then stop firing until you
+**The moon trial, a gun that freezes comes back by itself, sturdier Sentries, no trapdoor pits, and Lobber shells only dig soil (0.146.0).** Online, a gun could still now and then stop firing until you
 switched to another item and back. Now your game notices and fixes it within a fraction of a second: one kind of jam is
 cleared on the spot (about a tenth of a second, no animation); otherwise, if you hold or pull the trigger with rounds in
 the gun and nothing to stop it (no reload, no bolt, no overheat, no sprint, no knife swipe) and nothing fires for one of
@@ -1336,11 +1430,11 @@ in the Cemetery too), and now and then a **Row of Pikes** stands beside the road
 `trialSeconds` (the Rush, and any kind not listed), `trialKindSeconds`, `trialRetryExtra`, `trialNightMargin`,
 `trialRushMonsters`, `trialBruteHealth`, `trialSidearm`, `moonGravityLoss`. An op can try any crater with the held gun,
 free: `/nb debug trial <kind>`. The moon is a world of its own (a dimension), so a
-single-player world shows Minecraft's "experimental settings" warning once when first opened with 0.141.0; press
+single-player world shows Minecraft's "experimental settings" warning once when first opened with 0.146.0; press
 Proceed, and it is not asked again. Servers do not show it. F also now works on the Eclipse Nexus with a gun in
 hand (it was missing from TaCZ's list of blocks F can use).
 
-**The Toll Bridge: the Tollkeeper's own arena, in the guardians' realm (0.141.0).** The first of the guardians'
+**The Toll Bridge: the Tollkeeper's own arena, in the guardians' realm (0.146.0).** The first of the guardians'
 new arenas, and the first place in the **guardians' realm**: a world of its own where it is forever the last of the
 light, the sky going dark over a blood-red void, with nothing in it but the guardians' arenas. Under a newly built
 Tollkeep, the vault no longer wakes anything: a stair winds down from it, inside a stone tower hanging under the
@@ -1363,7 +1457,7 @@ back**: all wake at the mist with a little health, the bridge is whole again and
 yours: the vault chest stands where he did, with the key and the stars as before. A lodestone in the near gatehouse
 takes you back up to the keep's yard, and any Sentries you set down in the realm come back with you, packed up. When
 night comes, anyone still in the realm is sent up to the keep. Nothing in the realm can be broken or built on, and
-worn gear does not work there; Sentries can be set down as anywhere. Keeps built before 0.141.0 keep their old vault
+worn gear does not work there; Sentries can be set down as anywhere. Keeps built before 0.146.0 keep their old vault
 fight, and so does a keep with water or lava where its stair would go. Settings: the structure's `arena`
 ("toll_bridge"), `arenaHealth`, `arenaHealthPerNight`; and `arenas`, `arenaHealthPerPlayer` (+60% for each player at
 the start beyond the first), `arenaNightMargin`, `arenaRetreatHealth`, `arenaRetargetSeconds`,
@@ -1371,10 +1465,10 @@ the start beyond the first), `arenaNightMargin`, `arenaRetreatHealth`, `arenaRet
 `arenaHelperEmeralds`, `arenaCrumble`, `arenaPhaseTwoPitch`, `tollSweepDamage`, `tollSlamDamage`, `tollSlamRadius`,
 `tollChargeDamage`, `tollChargeLength`, `tollChargeSpeed`. The realm is a world of its own (a dimension), like the
 moon. For testing, an op can give the nearest structure the Toll Bridge (or make a beaten one ready again) with
-`/nb debug arena`, and set their own self-revives with `/nb debug revives <n>`. Everyone needs 0.141.0 (it will not
-join a 0.140.0 game).
+`/nb debug arena`, and set their own self-revives with `/nb debug revives <n>`. Everyone needs 0.146.0 (it will not
+join a 0.145.0 game).
 
-**The Sunken Nave: the Sexton's own arena (0.141.0).** The second of the guardians' arenas, under a newly built
+**The Sunken Nave: the Sexton's own arena (0.146.0).** The second of the guardians' arenas, under a newly built
 Hollow Chapel in the Cemetery, down the same stair and through the same mist into the guardians' realm. Past the
 gatehouse lies a buried cathedral nave, huge and dim: two rows of tall pillars (two broken off), a few pews by the
 door, open coffins standing in niches along the walls, barred red windows high up with the realm's dusk behind them,
@@ -1393,13 +1487,13 @@ altar and **cuts the bell down**: its shadow spreads on the floor under it for t
 then it crashes down and stays there as a great piece of cover, the lamps die and the candles go out, so the nave is
 dark but for the candles you light again. From then on he is quicker. Everything else is as on the Toll Bridge: the
 mist, downs, falling back (the bell goes back up, the lamps come on again), the prize chest where he stood, the
-lodestone back up to the chapel's yard. Chapels built before 0.141.0 keep their old vault fight. Settings: the
+lodestone back up to the chapel's yard. Chapels built before 0.146.0 keep their old vault fight. Settings: the
 structure's `arena` ("sunken_nave"; existing settings files get it on the Hollow Chapel), and `sextonSpadeDamage`,
 `sextonBeamDamage`, `sextonBeamLength`, `sextonBeamSpeed`, `sextonBellDamage`, `sextonCandleSeconds`,
 `sextonCowerSeconds`. Any arena can go under any kind of structure: `/nb debug arena sunken_nave` (or `toll_bridge`,
 or `root_hall`) gives the nearest structure that one, or turns the one it has into it, for testing (`crucible` too).
 
-**The Root Hall: the Old Gardener's own arena (0.141.0).** The third of the guardians' arenas, under a newly built
+**The Root Hall: the Old Gardener's own arena (0.146.0).** The third of the guardians' arenas, under a newly built
 Overgrown Glasshouse in the Sunken Garden. Past the gatehouse lies a vast cavern held up by the roots of something
 enormous: a dead giant tree in the middle with its bare branches spread under the roof, thick roots coming down from
 above like pillars, shafts of pale light falling through cracks in the roof onto little patches of flowers, glowing
@@ -1418,12 +1512,12 @@ him: he stands spluttering for a few seconds (hits count for half again as much)
 its eyes open, and from then on its roots crawl across the floor towards one of you every few seconds, down a marked
 path, striking whoever is in the way and staying a while as low walls before they wither. He is quicker then, and his
 spores and roots go after more of you at once. Everything else is as in the other arenas. Glasshouses built before
-0.141.0 keep their old vault fight. Settings: the structure's `arena` ("root_hall"; existing settings files get it on
+0.146.0 keep their old vault fight. Settings: the structure's `arena` ("root_hall"; existing settings files get it on
 the Overgrown Glasshouse), and `gardenerRakeDamage`, `gardenerEmergeDamage`, `gardenerSporeDamage`,
 `gardenerSporeSeconds`, `gardenerGrabSeconds`, `gardenerRootDamage`, `gardenerRootSeconds`, `gardenerValveSeconds`,
 `gardenerSoakSeconds`.
 
-**The Crucible: the Furnace Master's own arena (0.141.0).** The fourth of the guardians' arenas, under a newly built
+**The Crucible: the Furnace Master's own arena (0.146.0).** The fourth of the guardians' arenas, under a newly built
 Great Furnace in the Foundry. Past the gatehouse lies a deep foundry hall of soot-black stone: a round pit of molten
 iron in the middle behind a high iron rail, an iron catwalk round it, a great ladle hanging over it from a crane, furnaces
 glowing in the walls and molten iron behind barred windows high up. Across the floor run **channels**: every few
@@ -1441,12 +1535,12 @@ and he staggers in the steam for a few seconds (hits count for half again as muc
 20 seconds. At half health **the crane's chain snaps**: the ladle's shadow on the pit, then it falls in with a great
 wave of heat (keep back from the rail!). After that the channels fill more often, and every so often he glows
 **white-hot**: hits count for more then, but standing close scorches you. Everything else is as in the other arenas.
-Great Furnaces built before 0.141.0 keep their old vault fight. Settings: the structure's `arena` ("crucible"; existing
+Great Furnaces built before 0.146.0 keep their old vault fight. Settings: the structure's `arena` ("crucible"; existing
 settings files get it on the Great Furnace), and `furnaceHammerDamage`, `furnaceSlagDamage`, `furnacePourDamage`,
 `furnaceHotBurn`, `furnaceHotSeconds`, `furnaceHotEverySeconds`, `furnaceChannelSeconds`,
 `furnaceChannelSecondsPhaseTwo`, `furnaceValveSeconds`, `furnaceCoolSeconds`, `furnaceSteamSeconds`.
 
-**The Belfry: the Bellringer's own arena (0.141.0).** Under the Wayside Chapel on the Old Road. Past the gatehouse lies
+**The Belfry: the Bellringer's own arena (0.146.0).** Under the Wayside Chapel on the Old Road. Past the gatehouse lies
 the inside of a great bell tower: grey stone walls open to the dusk in tall railed arches, a floor of old boards and
 beams, a dark roof, and hanging over the middle on its beams a huge cracked bronze bell. In the four corners hang smaller
 bells on posts, ringing by themselves in the wind. **The Bellringer** is a creature of his own: tall and gaunt in a
@@ -1463,7 +1557,7 @@ outward, so jump it or be far off. He drops more bells at once then too. Setting
 existing settings files get it on the Wayside Chapel), and `bellTollDamage`, `bellLashDamage`, `bellDropDamage`,
 `bellWaveDamage`, `bellFallenSeconds`, `bellTollSeconds`, `bellWrapSeconds`, `bellStaggerSeconds`.
 
-**The Grave Pit: the Grave Warden's own arena (0.141.0).** Under the Warden's Keep in the Cemetery. Past the gatehouse
+**The Grave Pit: the Grave Warden's own arena (0.146.0).** Under the Warden's Keep in the Cemetery. Past the gatehouse
 lies a walled graveyard open to the sky: rows of graves with their headstones in the earth, lantern posts, dead trees, a
 gravel path down the middle, and over a ring of tuff in the middle a gallows-like gantry with a great iron cage hanging
 from it on chains. **The Grave Warden** is a creature of his own: a hulking gaoler in a heavy mourning cloak and a
@@ -1482,7 +1576,7 @@ Settings: the structure's `arena` ("grave_pit"; existing settings files get it o
 `wardenHookDamage`, `wardenBashDamage`, `wardenStoneDamage`, `wardenGraveDamage`, `wardenStoneSeconds`,
 `wardenCageSeconds`, `wardenCageRearmSeconds`, `wardenGraveSeconds`, `wardenGraveOpenSeconds`.
 
-**Lava from the Foundry, water from the Sunken Garden (0.144.0).** Each zone has a new destination with a merchant who
+**Lava from the Foundry, water from the Sunken Garden (0.146.0).** Each zone has a new destination with a merchant who
 is always there. **The Tapping Floor** (the Foundry, from night 4): the last furnace still tapped, a tall brick stack
 with its runner of lava behind iron bars and a step up (nobody walks into it by accident), lava cauldrons beside it, and
 the keeper selling through the barred window of his hut: Lava Bucket 10, Fire Resistance 10, Obsidian (4) 12, Flint and
@@ -1492,14 +1586,14 @@ keeper at the door: Water Bucket 4 (the cheapest anywhere), Cauldron 6, Sponge 1
 Water Breathing 8, Healing 12. Lava and water side by side still make cobblestone, and fire still spreads. Existing
 settings files get both places (config version 55).
 
-**Streams over the void stop (0.144.0).** Water or lava that runs over an island's edge no longer falls for ever into
+**Streams over the void stop (0.146.0).** Water or lava that runs over an island's edge no longer falls for ever into
 the void. A stream falls at most 8 blocks; if there is nothing to land on within 32 blocks below it there, it stops and
 its end breaks up into spray (mist and drips, or embers and smoke). With something in range below (a lower island, a
 ledge) it falls on and lands as ever, so waterfalls between islands still work. Only in the islands' world. Settings:
 `fluidFallLimit` (8; 0 falls for ever, as in vanilla) and `fluidLandingRange` (32). This is the mod's first Mixin
 (`nightblock.mixins.json`, one small hook into how a fluid spreads downward).
 
-**The way down opens only the proper way (0.141.0).** Under a structure with an arena, the mist at the foot of the stair
+**The way down opens only the proper way (0.146.0).** Under a structure with an arena, the mist at the foot of the stair
 lies still until the vault's hatch has been opened as the place asks: the keep's cracked brick dug, the chapel's bell
 rung, the foundry's three levers pulled (the glasshouse's hatch under the azalea is open from the start). Digging into
 the vault or the stair from the side gets you nowhere ("The mist lies still..."), and the chapel's slab and the

@@ -24,7 +24,7 @@ import java.util.Map;
 final class Relics {
     private Relics() {}
 
-    static final int FOREVER = 3, START = 4, SPARE = 5, SIDEARM = 6, RECORD = 7;
+    static final int FOREVER = 3, START = 4, SPARE = 5, SIDEARM = 6, RECORD = 7, LOOK = 8;
     /** Row.up of a starting gun: not unlocked yet, unlocked, the one in use. */
     static final int LOCKED = 0, OWNED = 1, USED = 2;
 
@@ -80,9 +80,11 @@ final class Relics {
             ItemStack st = Weapons.create(side);
             if (!st.isEmpty()) rows.add(new Row(SIDEARM, 0, side.id, "spares", st, side.name, "No gun left? Start again with this one.", s.sidearmCost, "", 0, 0, 0, List.of()));
         }
+        Looks.rows(pr, rows);
         rows.add(record(Items.CLOCK, "Best run", pr.bestNight + (pr.bestNight == 1 ? " night" : " nights"), "The most nights you have lived through in one run."));
         rows.add(record(Items.ZOMBIE_HEAD, "Monsters killed", String.valueOf(pr.totalKills), "In all your runs together."));
         rows.add(record(Items.GRASS_BLOCK, "Runs finished", String.valueOf(pr.runs), "Every one of them left you stars."));
+        if (Looks.need() > 0) rows.add(record(ModContent.LOOKS.get(Looks.Look.HEN).get(), "Prestiges", String.valueOf(pr.prestiges), "Each one gave you something to wear."));
         return new Arsenal.View(open, Arsenal.RELIC, Game.emeralds(p), pr.shards, rows);
     }
 
@@ -107,6 +109,7 @@ final class Relics {
                 Profiles.save(p.getUUID());
                 ok = true;
             }
+            case LOOK -> ok = Looks.act(p, a.id());
             case SPARE -> {
                 for (ItemStack bench : Menus.spareBenches(gs)) {
                     if (!a.id().equals(String.valueOf(ForgeRegistries.ITEMS.getKey(bench.getItem())))) continue;

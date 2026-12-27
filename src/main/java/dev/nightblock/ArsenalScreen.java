@@ -95,6 +95,7 @@ public final class ArsenalScreen extends Screen {
             List<Arsenal.Row> guns = rows("start");
             l.add(new Page("forever", "Upgrades", new ItemStack(Items.NETHER_STAR)));
             l.add(new Page("start", "First gun", guns.isEmpty() ? Gui.gunPicture() : guns.get(0).icon()));
+            l.add(new Page("looks", "Prestige", new ItemStack(ModContent.LOOKS.get(Looks.Look.HEN).get())));
             l.add(new Page("spares", "Spares", new ItemStack(ModContent.ARSENAL_BENCH.get())));
             l.add(new Page("record", "Record", new ItemStack(Items.WRITTEN_BOOK)));
             l.removeIf(p -> rows(p.id).isEmpty());
@@ -273,6 +274,11 @@ public final class ArsenalScreen extends Screen {
                 right -= font.width(s);
                 g.drawString(font, s, right, ry + 7, done || r.kind() == Relics.RECORD ? GOLD : DIM, false);
                 right -= 4;
+            } else if (r.kind() == Relics.LOOK) {
+                String s = r.up() == Relics.USED ? "Worn" : r.up() == Relics.OWNED ? "Yours" : "";
+                right -= font.width(s);
+                g.drawString(font, s, right, ry + 7, r.up() == Relics.USED ? GOLD : DIM, false);
+                right -= 4;
             } else if (r.kind() == Gunsmith.PART && r.up() == Gunsmith.ON) {
                 right -= font.width("Fitted");
                 g.drawString(font, "Fitted", right, ry + 7, GOLD, false);
@@ -318,8 +324,16 @@ public final class ArsenalScreen extends Screen {
         boolean gun = r.kind() == Arsenal.GUN, forever = r.kind() == Relics.FOREVER, record = r.kind() == Relics.RECORD, locked = !gun && !r.no().isEmpty();
         boolean loose = r.kind() == Gunsmith.LOOSE, part = r.kind() == Gunsmith.PART;
         boolean small = h < 215;
-        icon(g, r.icon(), x + sw / 2F, y + (small ? 18 : 25), small ? 28 : 42, locked && !forever && !record);
-        y += small ? 36 : 50;
+        boolean look = r.kind() == Relics.LOOK, figure = look && !small && LooksClient.hasFigure(r.id());
+        if (figure) {
+            // Myself with it on. A cape or a hat hides nothing of the rest: room above for the moon.
+            g.flush();
+            LooksClient.figure(g, x + sw / 2, y + 78, 28, r.id());
+            y += 84;
+        } else {
+            icon(g, r.icon(), x + sw / 2F, y + (small ? 18 : 25), small ? 28 : 42, locked && !forever && !record);
+            y += small ? 36 : 50;
+        }
         for (FormattedCharSequence s : font.split(Component.literal(name(r)), sw - 12)) {
             g.drawString(font, s, x + (sw - font.width(s)) / 2, y, GOLD, false);
             y += 10;
@@ -333,7 +347,7 @@ public final class ArsenalScreen extends Screen {
             y += 13;
         }
         y += 2;
-        int end = (gun && r.up() > 0 ? buttonY() - 22 : buttonY()) - 3;
+        int end = (gun && r.up() > 0 ? buttonY() - 22 : look && r.up() == Relics.LOCKED ? buttonY() - 14 : buttonY()) - 3;
         List<String> lines = new ArrayList<>(r.notes());
         if (!r.desc().isEmpty()) lines.add(0, r.desc());
         for (String line : lines) {
@@ -345,6 +359,18 @@ public final class ArsenalScreen extends Screen {
             y += 2;
         }
         if (record) return;
+        if (look) {
+            boolean ready = r.level() >= r.levels();
+            if (r.up() == Relics.LOCKED) {
+                int bx = x + 5, bw = sw - 10, by = buttonY() - 12;
+                String s = r.level() + " / " + r.levels();
+                g.fill(bx, by, bx + bw, by + 9, 0xFF24212A);
+                g.fill(bx, by, bx + bw * Math.min(r.level(), r.levels()) / Math.max(1, r.levels()), by + 9, ready ? 0xFF7A5CC0 : EDGE);
+                g.drawString(font, s, bx + (bw - font.width(s)) / 2, by + 1, 0xFFFFFFFF, false);
+                button(g, mx, my, buttonY(), !ready ? r.levels() - r.level() + " more stars" : asking() ? "This one?" : "Prestige", -1, ready, asking() ? 0xFF6A4AB0 : 0xFF4A3580);
+            } else button(g, mx, my, buttonY(), r.up() == Relics.USED ? "Take it off" : "Wear it", -1, true, r.up() == Relics.USED ? 0xFF3A3345 : 0xFF2F4A35);
+            return;
+        }
         if (part && r.up() == Gunsmith.ON) {
             button(g, mx, my, buttonY(), "Take it off", -1, true, 0xFF2E3F4A);
         } else if (loose) {
@@ -404,7 +430,15 @@ public final class ArsenalScreen extends Screen {
     private void main() {
         Arsenal.Row r = row();
         if (r == null || !r.no().isEmpty()) return;
-        if (r.kind() == Gunsmith.PART && r.up() == Gunsmith.ON) {
+        if (r.kind() == Relics.LOOK) {
+            if (r.up() != Relics.LOCKED || asking()) {
+                sure = 0;
+                send(Arsenal.BUY, r);
+            } else if (r.level() >= r.levels()) {
+                sure = net.minecraft.Util.getMillis() + 3000;
+                tick(0.8F);
+            }
+        } else if (r.kind() == Gunsmith.PART && r.up() == Gunsmith.ON) {
             send(Arsenal.UPGRADE, r);
         } else if (!selling(r)) {
             if (canPay(r) || r.kind() == Relics.START && r.up() > 0) send(Arsenal.BUY, r);

@@ -117,6 +117,10 @@ public final class ModMobs {
     public static final RegistryObject<EntityType<EyeBats.EyeBat>> EYE_BAT = ENTITIES.register("eye_bat",
             () -> EntityType.Builder.<EyeBats.EyeBat>of(EyeBats.EyeBat::new, MobCategory.MONSTER).sized(0.6F, 0.6F).clientTrackingRange(8)
                     .updateInterval(2).build("nightblock:eye_bat"));
+    /** 0.143.0: the big flyer that brings others (Carrier). */
+    public static final RegistryObject<EntityType<Carrier.Bearer>> PALLBEARER = ENTITIES.register("pallbearer",
+            () -> EntityType.Builder.<Carrier.Bearer>of(Carrier.Bearer::new, MobCategory.MONSTER).sized(2.8F, 1.9F).clientTrackingRange(10)
+                    .updateInterval(2).build("nightblock:pallbearer"));
     public static final RegistryObject<Item> SENTRY_KIT = ModContent.ITEMS.register("sentry_kit", () -> new SentryKit(new Item.Properties().stacksTo(4)));
 
     static {
@@ -124,6 +128,7 @@ public final class ModMobs {
         egg("leaper", LEAPER, 0xCEC4AA, 0x8C1E1E);
         egg("coffinwright", COFFINWRIGHT, 0xC9C6BC, 0x1A1820);
         egg("eye_bat", EYE_BAT, 0xE8DECD, 0x7A1C28);
+        egg("pallbearer", PALLBEARER, 0x2C2834, 0xA8FF96);
         Wardens.init();
         Guardians.init();
         NightTrap.init();
@@ -151,6 +156,12 @@ public final class ModMobs {
         EGGS.add(ModContent.ITEMS.register(name + "_spawn_egg", () -> new ForgeSpawnEggItem(type, a, b, new Item.Properties())));
     }
 
+    /** That creature's spawn egg, as a picture of it for a card. */
+    static Item egg(String name) {
+        for (RegistryObject<Item> egg : EGGS) if (egg.getId().getPath().equals(name + "_spawn_egg")) return egg.get();
+        return net.minecraft.world.item.Items.ZOMBIE_HEAD;
+    }
+
     static void attributes(EntityAttributeCreationEvent e) {
         attributeEvent = e;
         for (Runnable r : ATTRIBUTES) r.run();
@@ -160,6 +171,7 @@ public final class ModMobs {
         e.put(LEAPER.get(), Spider.createAttributes().build());
         e.put(COFFINWRIGHT.get(), Coffinwright.attributes().build());
         e.put(EYE_BAT.get(), EyeBats.attributes().build());
+        e.put(PALLBEARER.get(), Carrier.attributes().build());
         e.put(KEEPER.get(), Keepers.Keeper.attributes().build());
         e.put(SENTRY.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 80.0).add(Attributes.MOVEMENT_SPEED, 0.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.FOLLOW_RANGE, 20.0).build());

@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/chain", "render_type": "minecraft:cutout", "textures": {"all": "nightblock:block/gibbet_chain", "particle": "nightblock:block/gibbet_chain"}}

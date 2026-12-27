@@ -253,7 +253,7 @@ def stand():
 def words():
     lang = os.path.join(OUT, "lang", "en_us.json")
     names = json.load(open(lang, encoding="utf-8"))
-    names.update({"key.nightblock.gear": "Use your gear", "block.nightblock.gear_stand": "Gear Stand", "block.nightblock.zip_post": "Zipline Post", "block.nightblock.gear_pad": "Launched Platform",
+    names.update({"key.nightblock.gear": "Hold your gear", "block.nightblock.gear_stand": "Gear Stand", "block.nightblock.zip_post": "Zipline Post", "block.nightblock.gear_pad": "Launched Platform",
                   "item.nightblock.gear_zipline": "Zipline Launcher", "item.nightblock.gear_grapple": "Grapple", "item.nightblock.gear_pads": "Platform Launcher",
                   "item.nightblock.gear_claw": "Grapple Claw", "item.nightblock.gear_trolley": "Zipline Wheel"})
     write(lang, names, 2)
