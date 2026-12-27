@@ -232,6 +232,8 @@ public final class NbConfig {
          * from the island's name.
          */
         public String keeper = "";
+        /** 0.148.0: when its shop is open: "day", "night" or "always"; empty leaves it to the keeper (the Cemetery's keep the night). */
+        public String hours = "";
         /** Build a market stall (false for islands that only hold machines). */
         public boolean stall = true;
         /** A configured feature id grown on the island, e.g. minecraft:oak. Empty for none. */
@@ -755,6 +757,17 @@ public final class NbConfig {
          * old market-stall block. Read when an island drifts in.
          */
         public boolean shopkeepers = true;
+        /**
+         * 0.148.0: shopkeepers have hours. Most shut at nightfall; the Cemetery's dead open shortly before it and shut after
+         * dawn (an island's "hours" field says otherwise: day, night or always). Machines are always open.
+         */
+        public boolean shopsCloseAtNight = true;
+        /** Shops, by their island's name, that never shut. */
+        public List<String> shopsAlwaysOpen = new ArrayList<>();
+        /** What heals or cures is sold through the shutter at any hour. */
+        public boolean shopsNightMedicine = true;
+        /** How long before nightfall a keeper says it is about to shut. */
+        public int shopWarnSeconds = 30;
         /**
          * 0.70.0: islands built as small arenas - the stall on the far rim facing the way in, machines and gun boards
          * round the sides facing the middle, one set-piece in the middle, the rest of the decoration kept to the rim.
@@ -2392,6 +2405,20 @@ public final class NbConfig {
                     if (u == null || !"the Sunken Garden".equalsIgnoreCase(u.name)) continue;
                     if (u.rooms == null) u.rooms = new ArrayList<>();
                     for (IslandDef d : Defaults.gardenShops()) {
+                        if (u.rooms.stream().anyMatch(x -> x != null && d.name.equalsIgnoreCase(x.name))) continue;
+                        u.rooms.add(d);
+                        changed = true;
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+            }
+            if (settings.configVersion < 58) {                                                                   // 0.148.0: the Foundry's own shops
+                if (settings.islandPicks != null) settings.islandPicks.putIfAbsent("foundry_shop", 3);
+                boolean changed = false;
+                for (ZoneDef u : zonesInFile) {
+                    if (u == null || !"the Foundry".equalsIgnoreCase(u.name)) continue;
+                    if (u.rooms == null) u.rooms = new ArrayList<>();
+                    for (IslandDef d : Defaults.foundryShops()) {
                         if (u.rooms.stream().anyMatch(x -> x != null && d.name.equalsIgnoreCase(x.name))) continue;
                         u.rooms.add(d);
                         changed = true;

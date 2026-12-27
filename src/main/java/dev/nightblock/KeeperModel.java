@@ -68,7 +68,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
     @Override
     public void setupAnim(Keepers.Keeper k, float swing, float amount, float age, float headYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
-        float t = age + k.getId() * 37 % 200;
+        float t = (k.shutter(1) > 0.95F ? 0 : age) + k.getId() * 37 % 200;             // dead still behind a shut gate, until it sees you
         float stare = k.stare(age - k.tickCount), work = 1 - stare;
         float yaw = Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD * stare, pitch = Mth.clamp(headPitch, -30, 35) * Mth.DEG_TO_RAD * stare;
         float side = (k.getId() & 1) == 0 ? 1 : -1;
@@ -380,6 +380,107 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 p("slack").visible = stare >= 0.5F;
                 p("wave_l").zRot = -0.6F - 1.5F * work - Mth.sin(t * 0.30F) * 0.5F * work + 0.55F * open;
                 p("wave_r").zRot = 0.6F * work;
+            }
+            // ---- the Foundry's
+            case "gardener_foundry" -> {
+                body.zRot += Mth.sin(t * 0.04F) * 0.04F;
+                head.yRot += yaw;
+                head.xRot += 0.35F * work + pitch;
+                p("blade").zRot = t * (0.02F + 0.75F * stare);               // it spins up when it sees you
+                p("blade2").zRot = -t * (0.03F + 0.95F * stare);
+                p("awake").visible = stare > 0.4F;
+                p("shut").visible = stare <= 0.4F;
+                head.x += Mth.sin(t * 2.7F) * 0.12F * stare;
+                p("leaf_r").zRot += Mth.sin(t * 0.07F) * 0.08F + 0.35F * stare;
+                p("leaf_l").zRot -= Mth.sin(t * 0.07F) * 0.08F + 0.35F * stare;
+                hands(t, work, 0.10F, 0.14F);
+                float snip = 0.10F + 0.30F * Math.max(0, Mth.sin(t * 0.33F));
+                for (String s : new String[]{"right", "left"}) {
+                    p(s + "_snip0").zRot = -snip;
+                    p(s + "_snip1").zRot = snip;
+                }
+            }
+            case "mason_foundry" -> {
+                float open = stare * stare * (3 - 2 * stare);
+                head.yRot += yaw * 0.7F;
+                head.xRot += 0.10F * work + pitch * 0.5F;
+                p("half_r").yRot = 1.55F * open;
+                p("half_l").yRot = -1.55F * open;
+                p("core").visible = stare > 0.02F;
+                for (int i = 0; i < 3; i++) p("drip" + i).yScale = 0.4F + 0.9F * ((t * (0.012F + i * 0.004F) + i * 0.4F) % 1);
+                hands(t, work, 0.06F, 0.10F);
+                p("tool").zRot = Mth.sin(t * 0.08F) * 0.5F * work;             // pouring
+            }
+            case "fletcher_foundry" -> {
+                head.yRot += yaw;
+                head.xRot += 0.28F * work + pitch;
+                float out = Mth.clamp((stare - 0.55F) * 5, 0, 1);             // all at once
+                ModelPart nails = p("nails");
+                nails.visible = out > 0.02F;
+                nails.xScale = nails.zScale = 0.52F + 0.48F * out;
+                nails.yScale = 0.70F + 0.30F * out;
+                nails.y -= 1.8F * (1 - out);
+                head.zRot += Mth.sin(t * 3.1F) * 0.02F * stare;
+                hands(t, work, 0.09F, 0.16F);
+                p("piece").yRot = Mth.sin(t * 0.05F) * 0.3F * work;
+            }
+            case "painter_foundry" -> {
+                float near = stare * stare * (3 - 2 * stare);
+                body.z -= 7.5F * near;                                      // it comes off the wall
+                body.xScale = body.yScale = 1 + 0.10F * near;
+                head.zRot += Mth.sin(t * 0.03F) * 0.08F + side * 0.42F * near;
+                head.y -= 1.5F * near;
+                p("eyes").visible = Mth.sin(t * 0.09F) > -0.97F;
+                p("grin").visible = stare > 0.55F;
+                p("right_arm").zRot += Mth.sin(t * 0.11F) * 0.22F * work - 1.05F * near;
+                p("left_arm").zRot += Mth.cos(t * 0.09F) * 0.16F * work + 1.05F * near;
+                p("right_fore").zRot += Mth.sin(t * 0.16F) * 0.25F * work - 0.9F * near;
+                p("left_fore").zRot += 0.9F * near;
+                ModelPart brush = p("brush");                                // paints by itself
+                brush.x += Mth.sin(t * 0.16F) * 2.2F * work;
+                brush.z += Mth.cos(t * 0.11F) * 1.4F * work;
+                brush.zRot = Mth.sin(t * 0.16F) * 0.35F * work;
+                brush.y += 1.6F * Math.min(1, stare * 4);
+                brush.xRot = 1.45F * Math.min(1, stare * 4);                 // and is dropped
+            }
+            case "smith_foundry" -> {
+                float up = blow(t, 32) * work, hit = work * Math.max(0, 1 - Math.abs(t % 32 / 32 - 0.80F) * 16);
+                p("right_arm").xRot -= 1.25F * work - up * 0.15F;              // his own head is the anvil
+                p("right_arm").zRot += 0.15F * work;
+                p("right_fore").xRot -= 0.75F * work - up * 0.65F;
+                p("right_fore").zRot += 0.45F * work;
+                head.xRot += 0.30F * work + pitch + hit * 0.10F;
+                head.y += hit * 1.2F;
+                head.yRot += yaw;
+                head.zRot += side * 0.14F * stare;
+                p("calm").visible = stare <= 0.5F;
+                p("awake").visible = stare > 0.5F;
+            }
+            case "brewer_foundry" -> {
+                float rise = Mth.clamp(stare * 1.4F - 0.2F, 0, 1);
+                p("face").visible = rise > 0.05F;
+                p("face").xScale = p("face").yScale = 0.35F + 0.65F * rise;
+                p("face").x += yaw * 1.6F;
+                p("palm").visible = stare > 0.8F;
+                for (int i = 0; i < 3; i++) p("bubble" + i).y -= (t * (0.09F + i * 0.03F) + i * 2.3F) % 7;
+                body.xRot += Mth.sin(t * 1.3F) * 0.006F;                      // under pressure
+                p("lidtop").y -= Math.max(0, Mth.sin(t * 0.5F)) * 0.5F * (0.3F + stare);
+                hands(t, work, 0.10F, 0.14F);
+                p("right_arm").xRot -= 0.45F * stare;
+                p("left_arm").xRot -= 0.45F * stare;
+            }
+            case "collector_foundry" -> {
+                head.yRot += yaw * 0.8F;
+                head.xRot += 0.12F * work + pitch * 0.6F;
+                float late = stare * stare * (3 - 2 * stare);
+                p("minute").zRot = Mth.lerp(late, (float) Math.floor(t / 20) * 0.105F % Mth.TWO_PI, 0);
+                p("hour").zRot = Mth.lerp(late, 2.1F, 0);                    // both hands to twelve
+                p("glare").visible = stare > 0.6F;
+                p("card").visible = stare > 0.05F;
+                p("card").yScale = Math.max(0.02F, late);
+                p("card").xRot = -0.16F - Mth.sin(t * 0.2F) * 0.04F;
+                p("bell").zRot = Mth.sin(t * 2.4F) * 0.14F * (stare > 0.5F && stare < 1 ? 1 : 0);
+                hands(t, work, 0.07F, 0.12F);
             }
             default -> head.yRot += yaw;
         }

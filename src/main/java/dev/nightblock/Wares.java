@@ -79,7 +79,8 @@ import java.util.UUID;
 
 /**
  * What only one shop sells (0.145.0): each of a zone's shops has one thing of its own. Food, supplies and tools; nothing here
- * makes a gun or a player hit harder. The first eight are the Cemetery's, the next eight the Sunken Garden's (0.147.0).
+ * makes a gun or a player hit harder. The first eight are the Cemetery's, the next eight the Sunken Garden's (0.147.0),
+ * the last eight the Foundry's (0.148.0).
  */
 final class Wares {
     private Wares() {}
@@ -137,6 +138,18 @@ final class Wares {
     static final RegistryObject<Item> BARNACLE_SOLES = ware("barnacle_soles", () -> new Soles());
     static final RegistryObject<Item> ROYAL_JELLY = ware("royal_jelly", () -> new Jelly());
     static final RegistryObject<Item> DREDGE_NET = ware("dredge_net", () -> new DredgeNet());
+
+    // ---- the Foundry's
+
+    static final int GIRDER = 16, PAINT_TICKS = 12000, OVERTIME_TICKS = 6000, CARD_TICKS = 2400;
+    static final RegistryObject<Item> LUNCH_TIN = ware("lunch_tin", () -> new LunchTin());
+    static final RegistryObject<Item> SLAG_SAPLING = ware("slag_sapling", () -> new SlagSapling());
+    static final RegistryObject<Item> GIRDER_ITEM = ware("girder", () -> new Girder());
+    static final RegistryObject<Item> HOMING_RIVET = ware("homing_rivet", () -> new Rivet());
+    static final RegistryObject<Item> HIVIS_PAINT = ware("hivis_paint", () -> new Paint());
+    static final RegistryObject<Item> POCKET_CRUCIBLE = ware("pocket_crucible", () -> new Crucible());
+    static final RegistryObject<Item> OVERTIME_TONIC = ware("overtime_tonic", () -> new Overtime());
+    static final RegistryObject<Item> TIME_CARD = ware("time_card", () -> new TimeCard());
 
     private static RegistryObject<Item> ware(String id, java.util.function.Supplier<Item> s) {
         RegistryObject<Item> r = ModContent.ITEMS.register(id, s);
@@ -298,7 +311,7 @@ final class Wares {
         }
     }
 
-    private record Rising(net.minecraft.resources.ResourceKey<Level> where, BlockPos at, long when) {}
+    private record Rising(net.minecraft.resources.ResourceKey<Level> where, BlockPos at, long when, BlockState what) {}
 
     private static final List<Rising> RISING = new ArrayList<>();
 
@@ -312,10 +325,10 @@ final class Wares {
             if (level != null && level.getGameTime() < r.when) continue;
             i.remove();
             if (level == null || !level.getBlockState(r.at).canBeReplaced() || !level.getEntitiesOfClass(LivingEntity.class, new AABB(r.at)).isEmpty()) continue;
-            BlockState b = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+            BlockState b = r.what;
             level.setBlock(r.at, b, 3);
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, b), r.at.getX() + 0.5, r.at.getY() + 0.1, r.at.getZ() + 0.5, 6, 0.4, 0.1, 0.4, 0.05);
-            level.playSound(null, r.at, SoundEvents.DEEPSLATE_BRICKS_PLACE, SoundSource.BLOCKS, 0.7F, 0.6F);
+            level.playSound(null, r.at, b.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.7F, 0.6F);
         }
     }
 
@@ -335,7 +348,7 @@ final class Wares {
                 for (int i = -2; i <= 2; i++) {
                     BlockPos at = foot.relative(across, i).above(y);
                     if (!level.getBlockState(at).canBeReplaced() || !level.mayInteract(p, at)) continue;
-                    RISING.add(new Rising(level.dimension(), at, level.getGameTime() + 1 + y * 4L + Math.abs(i)));
+                    RISING.add(new Rising(level.dimension(), at, level.getGameTime() + 1 + y * 4L + Math.abs(i), Blocks.DEEPSLATE_BRICKS.defaultBlockState()));
                     n++;
                 }
             }
@@ -793,6 +806,300 @@ final class Wares {
             sound(level, p.blockPosition(), SoundEvents.PLAYER_SPLASH, 0.7F, 0.8F);
             p.getCooldowns().addCooldown(this, 40);
             st.hurtAndBreak(1, p, x -> x.broadcastBreakEvent(hand));
+            return InteractionResultHolder.consume(st);
+        }
+    }
+
+    // ================================================================ the Foundry's
+
+    static final class LunchTin extends Ware {
+        LunchTin() {
+            super(new Properties().stacksTo(1), "A full meal, once a day, for as long as you have it.", "Nobody has seen who packs it.");
+        }
+
+        private static int today(ServerLevel level) {
+            return GameState.get(level.getServer()).round + 1;
+        }
+
+        @Override
+        public UseAnim getUseAnimation(ItemStack st) {
+            return UseAnim.EAT;
+        }
+
+        @Override
+        public int getUseDuration(ItemStack st) {
+            return 32;
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+            ItemStack st = p.getItemInHand(hand);
+            if (level instanceof ServerLevel sl) {
+                if (st.hasTag() && st.getTag().getInt("NbDay") == today(sl)) {
+                    tell(p, "Empty. It is packed again after the night.");
+                    return InteractionResultHolder.fail(st);
+                }
+                if (!p.getFoodData().needsFood()) {
+                    tell(p, "You are not hungry. It will keep.");
+                    return InteractionResultHolder.fail(st);
+                }
+            }
+            return net.minecraft.world.item.ItemUtils.startUsingInstantly(level, p, hand);
+        }
+
+        @Override
+        public ItemStack finishUsingItem(ItemStack st, Level level, LivingEntity e) {
+            if (level instanceof ServerLevel sl && e instanceof Player p) {
+                p.getFoodData().eat(20, 0.7F);
+                st.getOrCreateTag().putInt("NbDay", today(sl));
+                sound(level, p.blockPosition(), SoundEvents.PLAYER_BURP, 0.5F, 0.9F);
+            }
+            return st;
+        }
+    }
+
+    static final class SlagSapling extends Ware {
+        SlagSapling() {
+            super(new Properties().stacksTo(16), "Plant it: up comes a tree with ore in its crown,", "iron, copper, coal and a little gold.", "Bring a pickaxe.");
+        }
+
+        private static final int[][] CROWN = {{1, 3, 0}, {-1, 3, 0}, {0, 3, 1}, {0, 3, -1}, {1, 4, 0}, {-1, 4, 0}, {0, 4, 1}, {0, 4, -1}, {1, 3, 1}, {-1, 3, -1}, {0, 5, 0}};
+
+        @Override
+        public InteractionResult useOn(UseOnContext c) {
+            if (!(c.getLevel() instanceof ServerLevel level)) return InteractionResult.SUCCESS;
+            Player p = c.getPlayer();
+            BlockPos foot = level.getBlockState(c.getClickedPos()).canBeReplaced() ? c.getClickedPos() : c.getClickedPos().relative(c.getClickedFace());
+            boolean room = level.getBlockState(foot.below()).isFaceSturdy(level, foot.below(), Direction.UP);
+            for (int y = 0; y < 5; y++) room &= level.getBlockState(foot.above(y)).canBeReplaced() && (p == null || level.mayInteract(p, foot.above(y)));
+            for (int[] o : CROWN) room &= level.getBlockState(foot.offset(o[0], o[1], o[2])).canBeReplaced();
+            if (!room) {
+                if (p != null) tell(p, "It needs a floor, and six blocks of room above it.");
+                return InteractionResult.FAIL;
+            }
+            long now = level.getGameTime();
+            for (int y = 0; y < 5; y++) RISING.add(new Rising(level.dimension(), foot.above(y), now + 2 + y * 5L, Blocks.POLISHED_BASALT.defaultBlockState()));
+            Block[] ores = {Blocks.IRON_ORE, Blocks.IRON_ORE, Blocks.IRON_ORE, Blocks.COPPER_ORE, Blocks.COPPER_ORE, Blocks.COAL_ORE, Blocks.COAL_ORE, Blocks.COAL_ORE, Blocks.IRON_ORE, Blocks.COAL_ORE, Blocks.GOLD_ORE};
+            for (int i = 0; i < CROWN.length; i++) RISING.add(new Rising(level.dimension(), foot.offset(CROWN[i][0], CROWN[i][1], CROWN[i][2]), now + 26 + i * 3L, ores[i].defaultBlockState()));
+            sound(level, foot, SoundEvents.BASALT_BREAK, 1.2F, 0.5F);
+            if (p != null) used(p, c.getItemInHand());
+            return InteractionResult.CONSUME;
+        }
+    }
+
+    static final class Girder extends Ware {
+        Girder() {
+            super(new Properties().stacksTo(16), "Use it at an edge: a steel deck runs out ahead of you,", "two wide and up to " + GIRDER + " blocks long, or until it meets something.");
+        }
+
+        @Override
+        public InteractionResult useOn(UseOnContext c) {
+            Player p = c.getPlayer();
+            if (!(c.getLevel() instanceof ServerLevel level) || p == null) return InteractionResult.SUCCESS;
+            Direction out = c.getHorizontalDirection(), beside = out.getClockWise();
+            BlockPos from = c.getClickedPos();
+            int n = 0;
+            for (int i = 1; i <= GIRDER; i++) {
+                BlockPos at = from.relative(out, i);
+                if (!level.getBlockState(at).canBeReplaced() || !level.mayInteract(p, at)) break;
+                for (BlockPos q : new BlockPos[]{at, at.relative(beside)}) {
+                    if (level.getBlockState(q).canBeReplaced() && level.mayInteract(p, q)) RISING.add(new Rising(level.dimension(), q, level.getGameTime() + i * 2L, Blocks.WAXED_WEATHERED_CUT_COPPER.defaultBlockState()));
+                }
+                n++;
+            }
+            if (n == 0) {
+                tell(p, "It has to start at an edge.");
+                return InteractionResult.FAIL;
+            }
+            sound(level, from, SoundEvents.PISTON_EXTEND, 1.2F, 0.5F);
+            sound(level, from, SoundEvents.ANVIL_LAND, 0.4F, 0.6F);
+            used(p, c.getItemInHand());
+            return InteractionResult.CONSUME;
+        }
+    }
+
+    static final class Rivet extends Ware {
+        Rivet() {
+            super(new Properties().stacksTo(1), "Use it once to mark where you stand.", "Use it again, from anywhere, and it pulls you back.", "Then it is spent.");
+        }
+
+        @Override
+        public boolean isFoil(ItemStack st) {
+            return st.hasTag() && st.getTag().contains("NbX");
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+            ItemStack st = p.getItemInHand(hand);
+            if (!(p instanceof ServerPlayer sp)) return InteractionResultHolder.success(st);
+            if (!isFoil(st)) {
+                if (!sp.onGround()) {
+                    tell(p, "Stand on something first.");
+                    return InteractionResultHolder.fail(st);
+                }
+                net.minecraft.nbt.CompoundTag t = st.getOrCreateTag();
+                t.putDouble("NbX", p.getX());
+                t.putDouble("NbY", p.getY());
+                t.putDouble("NbZ", p.getZ());
+                t.putString("NbWhere", level.dimension().location().toString());
+                sound(level, p.blockPosition(), SoundEvents.ANVIL_PLACE, 0.5F, 1.5F);
+                tell(p, "Marked. Use it again to come back here.");
+                p.getCooldowns().addCooldown(this, 20);
+                return InteractionResultHolder.consume(st);
+            }
+            net.minecraft.nbt.CompoundTag t = st.getTag();
+            if (!level.dimension().location().toString().equals(t.getString("NbWhere"))) {
+                tell(p, "It cannot find the way from here.");
+                return InteractionResultHolder.fail(st);
+            }
+            double x = t.getDouble("NbX"), y = t.getDouble("NbY"), z = t.getDouble("NbZ");
+            BlockPos at = BlockPos.containing(x, y, z);
+            level.getChunk(at);
+            if (!level.getBlockState(at).getCollisionShape(level, at).isEmpty() || !level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty()
+                    || level.getBlockState(BlockPos.containing(x, y - 0.2, z)).getCollisionShape(level, BlockPos.containing(x, y - 0.2, z)).isEmpty()) {
+                tell(p, "There is nowhere to stand there any more.");
+                return InteractionResultHolder.fail(st);
+            }
+            sound(level, p.blockPosition(), SoundEvents.CHAIN_BREAK, 1.0F, 0.6F);
+            p.stopRiding();
+            sp.teleportTo(x, y, z);
+            p.setDeltaMovement(Vec3.ZERO);
+            p.resetFallDistance();
+            ((ServerLevel) level).sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y + 1, z, 20, 0.3, 0.6, 0.3, 0.1);
+            sound(level, at, SoundEvents.ANVIL_LAND, 0.6F, 1.2F);
+            used(p, st);
+            return InteractionResultHolder.consume(st);
+        }
+    }
+
+    static final class Paint extends Ware {
+        Paint() {
+            super(new Properties().stacksTo(8), "For ten minutes every player can be seen", "through walls by all the others.");
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+            ItemStack st = p.getItemInHand(hand);
+            if (!(level instanceof ServerLevel sl)) return InteractionResultHolder.success(st);
+            for (ServerPlayer o : sl.getServer().getPlayerList().getPlayers()) {
+                if (o.isSpectator()) continue;
+                o.addEffect(new MobEffectInstance(MobEffects.GLOWING, PAINT_TICKS, 0, false, false, true));
+                sound(o.level(), o.blockPosition(), SoundEvents.SLIME_BLOCK_PLACE, 0.8F, 1.3F);
+            }
+            used(p, st);
+            return InteractionResultHolder.consume(st);
+        }
+    }
+
+    static final class Crucible extends Ware {
+        Crucible() {
+            super(new Properties().durability(8), "Smelts all the ore and cooks all the food", "you carry, at once. Eight times.");
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+            ItemStack st = p.getItemInHand(hand);
+            if (!(level instanceof ServerLevel sl)) return InteractionResultHolder.success(st);
+            Inventory inv = p.getInventory();
+            int n = 0;
+            for (int i = 0; i < inv.items.size(); i++) {
+                ItemStack in = inv.items.get(i);
+                boolean ore = in.is(net.minecraftforge.common.Tags.Items.RAW_MATERIALS) || in.is(net.minecraftforge.common.Tags.Items.ORES);
+                if (in.isEmpty() || !ore && !in.isEdible()) continue;
+                ItemStack out = sl.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING, new net.minecraft.world.SimpleContainer(in.copyWithCount(1)), sl)
+                        .map(r -> r.getResultItem(sl.registryAccess()).copy()).orElse(ItemStack.EMPTY);
+                if (out.isEmpty() || !ore && !out.isEdible()) continue;
+                out.setCount(Math.min(out.getMaxStackSize(), out.getCount() * in.getCount()));
+                n += in.getCount();
+                inv.items.set(i, out);
+            }
+            if (n == 0) {
+                tell(p, "You carry no ore and nothing raw.");
+                return InteractionResultHolder.fail(st);
+            }
+            sl.sendParticles(ParticleTypes.FLAME, p.getX(), p.getY() + 1, p.getZ(), 12, 0.3, 0.3, 0.3, 0.02);
+            sound(level, p.blockPosition(), SoundEvents.BLASTFURNACE_FIRE_CRACKLE, 1.4F, 0.8F);
+            sound(level, p.blockPosition(), SoundEvents.LAVA_EXTINGUISH, 0.5F, 1.2F);
+            p.getCooldowns().addCooldown(this, 20);
+            st.hurtAndBreak(1, p, x -> x.broadcastBreakEvent(hand));
+            return InteractionResultHolder.consume(st);
+        }
+    }
+
+    static final class Overtime extends Ware {
+        Overtime() {
+            super(new Properties().stacksTo(8), "Drink it: the good potion effects you have now", "last five minutes longer. Not strength or resistance.");
+        }
+
+        private static List<MobEffectInstance> stretch(LivingEntity e) {
+            List<MobEffectInstance> l = new ArrayList<>();
+            for (MobEffectInstance i : e.getActiveEffects()) {
+                MobEffect m = i.getEffect();
+                if (m.isBeneficial() && !m.isInstantenous() && !i.isInfiniteDuration() && !i.isAmbient() && i.getDuration() > 40
+                        && m != MobEffects.DAMAGE_BOOST && m != MobEffects.DAMAGE_RESISTANCE && m != MobEffects.ABSORPTION) l.add(i);
+            }
+            return l;
+        }
+
+        @Override
+        public UseAnim getUseAnimation(ItemStack st) {
+            return UseAnim.DRINK;
+        }
+
+        @Override
+        public int getUseDuration(ItemStack st) {
+            return 32;
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+            return net.minecraft.world.item.ItemUtils.startUsingInstantly(level, p, hand);
+        }
+
+        @Override
+        public ItemStack finishUsingItem(ItemStack st, Level level, LivingEntity e) {
+            if (level.isClientSide || !(e instanceof Player p)) return st;
+            List<MobEffectInstance> l = stretch(p);
+            if (l.isEmpty()) {
+                tell(p, "Nothing is working in you that could work longer.");
+                return st;
+            }
+            for (MobEffectInstance i : l) p.addEffect(new MobEffectInstance(i.getEffect(), i.getDuration() + OVERTIME_TICKS, i.getAmplifier(), false, i.isVisible(), i.showIcon()));
+            sound(level, p.blockPosition(), SoundEvents.BREWING_STAND_BREW, 1.0F, 0.8F);
+            used(p, st);
+            return st;
+        }
+    }
+
+    static final class TimeCard extends Ware {
+        private static String punched = "";
+
+        TimeCard() {
+            super(new Properties().stacksTo(8), "Punch it by day: the night comes two minutes later.", "Once a day, for everybody.");
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+            ItemStack st = p.getItemInHand(hand);
+            if (!(level instanceof ServerLevel sl)) return InteractionResultHolder.success(st);
+            GameState gs = GameState.get(sl.getServer());
+            ServerLevel over = sl.getServer().overworld();
+            long t = over.getDayTime(), day = t % 24000L, spent = day - Game.morning();
+            String today = gs.origin.asLong() + "/" + gs.round;
+            String no = gs.roundActive || day >= NbConfig.settings.nightStartTime ? "Too late. The night shift is on." : today.equals(punched) ? "Already punched today."
+                    : spent < CARD_TICKS ? "The day has hardly begun. Keep it for later." : null;
+            if (no != null) {
+                tell(p, no);
+                return InteractionResultHolder.fail(st);
+            }
+            punched = today;
+            over.setDayTime(t - CARD_TICKS);
+            for (ServerPlayer o : sl.getServer().getPlayerList().getPlayers()) {
+                tell(o, "Two more minutes of daylight.");
+                sound(o.level(), o.blockPosition(), SoundEvents.BELL_BLOCK, 0.8F, 0.8F);
+            }
+            sound(level, p.blockPosition(), SoundEvents.UI_STONECUTTER_TAKE_RESULT, 1.0F, 0.7F);
+            used(p, st);
             return InteractionResultHolder.consume(st);
         }
     }

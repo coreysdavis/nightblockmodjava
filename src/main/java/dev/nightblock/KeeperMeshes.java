@@ -11,7 +11,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 final class KeeperMeshes {
     private KeeperMeshes() {}
 
-    static final String[] LOOKS = {"baker", "baker_cemetery", "baker_garden", "baker_foundry", "gardener", "mason", "fletcher", "painter", "smith", "brewer", "collector", "gardener_cemetery", "mason_cemetery", "fletcher_cemetery", "painter_cemetery", "smith_cemetery", "brewer_cemetery", "collector_cemetery", "gardener_garden", "mason_garden", "fletcher_garden", "painter_garden", "smith_garden", "brewer_garden", "collector_garden"};
+    static final String[] LOOKS = {"baker", "baker_cemetery", "baker_garden", "baker_foundry", "gardener", "mason", "fletcher", "painter", "smith", "brewer", "collector", "gardener_cemetery", "mason_cemetery", "fletcher_cemetery", "painter_cemetery", "smith_cemetery", "brewer_cemetery", "collector_cemetery", "gardener_garden", "mason_garden", "fletcher_garden", "painter_garden", "smith_garden", "brewer_garden", "collector_garden", "gardener_foundry", "mason_foundry", "fletcher_foundry", "painter_foundry", "smith_foundry", "brewer_foundry", "collector_foundry"};
 
     static LayerDefinition create(String look) {
         return switch (look) {
@@ -40,6 +40,13 @@ final class KeeperMeshes {
             case "smith_garden" -> smith_garden();
             case "brewer_garden" -> brewer_garden();
             case "collector_garden" -> collector_garden();
+            case "gardener_foundry" -> gardener_foundry();
+            case "mason_foundry" -> mason_foundry();
+            case "fletcher_foundry" -> fletcher_foundry();
+            case "painter_foundry" -> painter_foundry();
+            case "smith_foundry" -> smith_foundry();
+            case "brewer_foundry" -> brewer_foundry();
+            case "collector_foundry" -> collector_foundry();
             default -> throw new IllegalArgumentException(look);
         };
     }
@@ -72,6 +79,13 @@ final class KeeperMeshes {
             case "smith_garden" -> new String[]{"body", "body/leg_r0", "body/leg_r0/leg_r0b", "body/leg_r1", "body/leg_r1/leg_r1b", "body/leg_r2", "body/leg_r2/leg_r2b", "body/leg_l0", "body/leg_l0/leg_l0b", "body/leg_l1", "body/leg_l1/leg_l1b", "body/leg_l2", "body/leg_l2/leg_l2b", "body/face", "body/face/stalk_r", "body/face/whisk_r", "body/face/stalk_l", "body/face/whisk_l", "body/helm", "body/right_arm", "body/right_arm/right_fore", "body/right_arm/right_fore/nip_right", "body/left_arm", "body/left_arm/left_fore", "body/left_arm/left_fore/nip_left", "counter", "counter/piece"};
             case "brewer_garden" -> new String[]{"body", "body/head", "body/head/cells", "body/head/veil", "body/right_arm", "body/right_arm/right_fore", "body/left_arm", "body/left_arm/left_fore", "body/right_arm/right_fore/tool", "body/bee0", "body/bee1", "body/bee2", "body/bee3", "counter", "counter/piece"};
             case "collector_garden" -> new String[]{"body", "body/jaw", "body/jaw/teeth_b", "body/brow", "body/brow/teeth_t", "body/brow/eyes", "body/brow/rod", "body/brow/rod/rod2", "body/brow/rod/rod2/string", "body/brow/rod/rod2/string/puppet", "body/brow/rod/rod2/string/puppet/nod", "body/brow/rod/rod2/string/puppet/nod/smile", "body/brow/rod/rod2/string/puppet/nod/slack", "body/brow/rod/rod2/string/puppet/wave_r", "body/brow/rod/rod2/string/puppet/wave_l", "counter", "counter/piece"};
+            case "gardener_foundry" -> new String[]{"body", "body/leaf_r", "body/leaf_l", "body/head", "body/head/blade", "body/head/blade2", "body/head/shut", "body/head/awake", "body/right_arm", "body/right_arm/right_fore", "body/left_arm", "body/left_arm/left_fore", "body/right_arm/right_fore/right_snip0", "body/right_arm/right_fore/right_snip1", "body/left_arm/left_fore/left_snip0", "body/left_arm/left_fore/left_snip1", "counter", "counter/piece"};
+            case "mason_foundry" -> new String[]{"body", "body/head", "body/head/core", "body/head/core/drip0", "body/head/core/drip1", "body/head/core/drip2", "body/head/half_r", "body/head/half_l", "body/head/spout", "body/right_arm", "body/right_arm/right_fore", "body/left_arm", "body/left_arm/left_fore", "body/right_arm/right_fore/tool", "counter", "counter/piece"};
+            case "fletcher_foundry" -> new String[]{"body", "body/head", "body/head/slit", "body/head/nails", "body/right_arm", "body/right_arm/right_fore", "body/left_arm", "body/left_arm/left_fore", "counter", "counter/piece"};
+            case "painter_foundry" -> new String[]{"scorch", "body", "body/head", "body/head/eyes", "body/head/grin", "body/right_arm", "body/right_arm/right_fore", "body/left_arm", "body/left_arm/left_fore", "counter", "counter/piece", "counter/brush"};
+            case "smith_foundry" -> new String[]{"body", "body/head", "body/head/calm", "body/head/awake", "body/right_arm", "body/right_arm/right_fore", "body/left_arm", "body/left_arm/left_fore", "body/right_arm/right_fore/tool", "counter", "counter/piece"};
+            case "brewer_foundry" -> new String[]{"body", "body/lidtop", "body/glass", "body/glass/bubble0", "body/glass/bubble1", "body/glass/bubble2", "body/glass/face", "body/glass/palm", "body/right_arm", "body/right_arm/right_fore", "body/left_arm", "body/left_arm/left_fore", "body/dial", "counter", "counter/piece"};
+            case "collector_foundry" -> new String[]{"body", "body/head", "body/head/hour", "body/head/minute", "body/head/glare", "body/head/card", "body/head/bell", "body/right_arm", "body/right_arm/right_fore", "body/left_arm", "body/left_arm/left_fore", "counter", "counter/piece"};
             default -> new String[0];
         };
     }
@@ -1543,6 +1557,369 @@ final class KeeperMeshes {
         PartDefinition piece = counter.addOrReplaceChild("piece", CubeListBuilder.create()
                 .texOffs(72, 105).addBox(-3.0F, -1.0F, -1.5F, 3.0F, 1.0F, 3.0F, new CubeDeformation(0.0F))
                 .texOffs(84, 105).addBox(1.0F, -1.0F, -1.0F, 2.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-4.5F, -1.0F, -15.0F, 0.0F, 0.0F, 0.0F));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    private static LayerDefinition gardener_foundry() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-7.0F, 0.0F, -5.0F, 14.0F, 11.0F, 10.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 35).addBox(-6.0F, -1.0F, -4.0F, 12.0F, 1.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(88, 0).addBox(-1.5F, -14.0F, -1.5F, 3.0F, 14.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 44).addBox(-2.5F, -8.0F, -2.5F, 5.0F, 2.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 13.0F, 1.0F, 0.06F, 0.0F, 0.0F));
+        PartDefinition leaf_r = body.addOrReplaceChild("leaf_r", CubeListBuilder.create()
+                .texOffs(24, 44).addBox(-8.0F, 0.0F, -2.5F, 8.0F, 1.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-1.5F, -4.0F, 0.0F, 0.0F, 0.0F, 0.45F));
+        PartDefinition leaf_l = body.addOrReplaceChild("leaf_l", CubeListBuilder.create()
+                .texOffs(50, 44).addBox(0.0F, 0.0F, -2.5F, 8.0F, 1.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(1.5F, -4.0F, 0.0F, 0.0F, 0.0F, -0.45F));
+        PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(98, 35).addBox(-3.0F, -3.0F, -2.5F, 6.0F, 6.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -16.0F, -1.5F, 0.05F, 0.0F, 0.0F));
+        PartDefinition blade = head.addOrReplaceChild("blade", CubeListBuilder.create()
+                .texOffs(48, 0).addBox(-10.0F, -10.0F, 0.0F, 20.0F, 20.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition blade2 = head.addOrReplaceChild("blade2", CubeListBuilder.create()
+                .texOffs(100, 0).addBox(-7.0F, -7.0F, 0.0F, 14.0F, 14.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, -1.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition shut = head.addOrReplaceChild("shut", CubeListBuilder.create()
+                .texOffs(76, 44).addBox(-3.0F, -3.0F, -2.7F, 6.0F, 6.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition awake = head.addOrReplaceChild("awake", CubeListBuilder.create()
+                .texOffs(88, 44).addBox(-3.0F, -3.0F, -2.7F, 6.0F, 6.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(76, 21).addBox(-1.0F, -2.0F, -1.0F, 2.0F, 8.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-6.0F, -9.0F, 0.0F, -0.62F, -0.1F, 0.0F));
+        PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
+                .texOffs(60, 21).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 9.0F, 2.0F, new CubeDeformation(0.0F))
+                .texOffs(100, 44).addBox(-1.5F, 8.0F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 6.5F, 0.0F, -1.0F, 0.0F, 0.0F));
+        PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                .texOffs(84, 21).addBox(-1.0F, -2.0F, -1.0F, 2.0F, 8.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.0F, -9.0F, 0.0F, -0.62F, 0.62F, 0.0F));
+        PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
+                .texOffs(68, 21).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 9.0F, 2.0F, new CubeDeformation(0.0F))
+                .texOffs(112, 44).addBox(-1.5F, 8.0F, -1.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 6.5F, 0.0F, -1.0F, 0.0F, 0.0F));
+        PartDefinition right_snip0 = right_fore.addOrReplaceChild("right_snip0", CubeListBuilder.create()
+                .texOffs(40, 35).addBox(-0.5F, 0.0F, -1.0F, 1.0F, 7.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 9.0F, 0.0F, 0.0F, 0.0F, -0.22F));
+        PartDefinition right_snip1 = right_fore.addOrReplaceChild("right_snip1", CubeListBuilder.create()
+                .texOffs(46, 35).addBox(-0.5F, 0.0F, -1.0F, 1.0F, 7.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 9.0F, 0.0F, 0.0F, 0.0F, 0.22F));
+        PartDefinition left_snip0 = left_fore.addOrReplaceChild("left_snip0", CubeListBuilder.create()
+                .texOffs(52, 35).addBox(-0.5F, 0.0F, -1.0F, 1.0F, 7.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 9.0F, 0.0F, 0.0F, 0.0F, -0.22F));
+        PartDefinition left_snip1 = left_fore.addOrReplaceChild("left_snip1", CubeListBuilder.create()
+                .texOffs(58, 35).addBox(-0.5F, 0.0F, -1.0F, 1.0F, 7.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 9.0F, 0.0F, 0.0F, 0.0F, 0.22F));
+        PartDefinition counter = root.addOrReplaceChild("counter", CubeListBuilder.create()
+                .texOffs(64, 35).addBox(-9.0F, -1.0F, -19.0F, 9.0F, 1.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 21).addBox(-1.0F, -6.0F, -22.0F, 8.0F, 6.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 51).addBox(0.0F, -8.0F, -21.0F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(12, 51).addBox(3.5F, -8.0F, -21.0F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(24, 51).addBox(0.0F, -8.0F, -17.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(36, 51).addBox(3.5F, -8.0F, -17.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(32, 21).addBox(8.0F, -5.0F, -20.0F, 7.0F, 5.0F, 7.0F, new CubeDeformation(0.0F))
+                .texOffs(20, 44).addBox(11.0F, -11.0F, -17.0F, 1.0F, 6.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(70, 51).addBox(9.5F, -13.0F, -16.6F, 4.0F, 4.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 8.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition piece = counter.addOrReplaceChild("piece", CubeListBuilder.create()
+                .texOffs(48, 51).addBox(-2.5F, -1.0F, -2.0F, 5.0F, 1.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(66, 51).addBox(-0.5F, -4.0F, -0.5F, 1.0F, 3.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-4.5F, -1.0F, -15.0F, 0.0F, 0.0F, 0.0F));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    private static LayerDefinition mason_foundry() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-8.0F, -13.0F, -5.0F, 16.0F, 24.0F, 10.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 13.0F, 0.0F, 0.05F, 0.0F, 0.0F));
+        PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -13.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition core = head.addOrReplaceChild("core", CubeListBuilder.create()
+                .texOffs(0, 34).addBox(-4.0F, -11.0F, -4.0F, 8.0F, 11.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(32, 53).addBox(-4.0F, -11.0F, -4.2F, 8.0F, 11.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition drip0 = core.addOrReplaceChild("drip0", CubeListBuilder.create()
+                .texOffs(118, 65).addBox(0.0F, 0.0F, 0.0F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-3.0F, -1.0F, -4.2F, 0.0F, 0.0F, 0.0F));
+        PartDefinition drip1 = core.addOrReplaceChild("drip1", CubeListBuilder.create()
+                .texOffs(40, 65).addBox(0.0F, 0.0F, 0.0F, 1.0F, 6.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.5F, -1.0F, -4.2F, 0.0F, 0.0F, 0.0F));
+        PartDefinition drip2 = core.addOrReplaceChild("drip2", CubeListBuilder.create()
+                .texOffs(122, 65).addBox(0.0F, 0.0F, 0.0F, 1.0F, 3.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(2.5F, -1.0F, -4.2F, 0.0F, 0.0F, 0.0F));
+        PartDefinition half_r = head.addOrReplaceChild("half_r", CubeListBuilder.create()
+                .texOffs(52, 0).addBox(0.0F, -14.0F, -11.0F, 7.0F, 14.0F, 12.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 73).addBox(5.0F, -12.0F, -12.0F, 2.0F, 3.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(6, 73).addBox(5.0F, -5.0F, -12.0F, 2.0F, 3.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-7.0F, 0.0F, 5.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition half_l = head.addOrReplaceChild("half_l", CubeListBuilder.create()
+                .texOffs(90, 0).addBox(-7.0F, -14.0F, -11.0F, 7.0F, 14.0F, 12.0F, new CubeDeformation(0.0F))
+                .texOffs(12, 73).addBox(-7.0F, -12.0F, -12.0F, 2.0F, 3.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(18, 73).addBox(-7.0F, -5.0F, -12.0F, 2.0F, 3.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(7.0F, 0.0F, 5.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition spout = head.addOrReplaceChild("spout", CubeListBuilder.create()
+                .texOffs(104, 53).addBox(-2.5F, -3.0F, -2.5F, 5.0F, 3.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -14.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(0, 53).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 8.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-9.0F, -11.0F, 0.0F, -0.62F, -0.1F, 0.0F));
+        PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
+                .texOffs(64, 34).addBox(-2.0F, -1.0F, -2.0F, 4.0F, 9.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 65).addBox(-2.5F, 8.0F, -2.5F, 5.0F, 3.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 6.5F, 0.0F, -1.0F, 0.0F, 0.0F));
+        PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                .texOffs(16, 53).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 8.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(9.0F, -11.0F, 0.0F, -0.62F, 0.62F, 0.0F));
+        PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
+                .texOffs(80, 34).addBox(-2.0F, -1.0F, -2.0F, 4.0F, 9.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(20, 65).addBox(-2.5F, 8.0F, -2.5F, 5.0F, 3.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 6.5F, 0.0F, -1.0F, 0.0F, 0.0F));
+        PartDefinition tool = right_fore.addOrReplaceChild("tool", CubeListBuilder.create()
+                .texOffs(48, 53).addBox(-0.5F, -0.5F, -8.0F, 1.0F, 1.0F, 10.0F, new CubeDeformation(0.0F))
+                .texOffs(44, 65).addBox(-2.0F, -2.0F, -11.0F, 4.0F, 3.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 10.0F, 0.0F, 0.1F, 0.0F, 0.0F));
+        PartDefinition counter = root.addOrReplaceChild("counter", CubeListBuilder.create()
+                .texOffs(70, 53).addBox(-9.0F, -1.0F, -19.0F, 9.0F, 1.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(32, 34).addBox(-1.0F, -6.0F, -22.0F, 8.0F, 6.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(82, 65).addBox(0.0F, -9.0F, -21.0F, 6.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(100, 65).addBox(0.5F, -9.0F, -17.5F, 6.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(96, 34).addBox(8.0F, -7.0F, -20.0F, 6.0F, 7.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 8.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition piece = counter.addOrReplaceChild("piece", CubeListBuilder.create()
+                .texOffs(60, 65).addBox(-3.5F, -3.0F, -2.0F, 7.0F, 3.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-4.5F, -1.0F, -15.0F, 0.0F, 0.0F, 0.0F));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    private static LayerDefinition fletcher_foundry() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-6.0F, -13.0F, -4.0F, 12.0F, 24.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 32).addBox(-7.0F, -14.0F, -5.0F, 14.0F, 4.0F, 10.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 13.0F, 0.0F, 0.06F, 0.0F, 0.0F));
+        PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(40, 0).addBox(-6.0F, -12.0F, -6.0F, 12.0F, 12.0F, 12.0F, new CubeDeformation(0.0F))
+                .texOffs(48, 32).addBox(-6.5F, -7.0F, -6.5F, 13.0F, 1.0F, 13.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -14.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition slit = head.addOrReplaceChild("slit", CubeListBuilder.create()
+                .texOffs(48, 85).addBox(-4.0F, -8.0F, -6.7F, 8.0F, 1.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition nails = head.addOrReplaceChild("nails", CubeListBuilder.create()
+                .texOffs(42, 60).addBox(-5.0F, -11.0F, -11.0F, 1.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(56, 60).addBox(-2.0F, -11.0F, -11.0F, 1.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(70, 60).addBox(1.0F, -11.0F, -11.0F, 1.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(84, 60).addBox(4.0F, -11.0F, -11.0F, 1.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(98, 60).addBox(-4.0F, -8.0F, -11.0F, 1.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(112, 60).addBox(2.0F, -8.0F, -11.0F, 1.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 69).addBox(-5.0F, -5.0F, -11.0F, 1.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(14, 69).addBox(-2.0F, -5.0F, -11.0F, 1.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(28, 69).addBox(1.0F, -5.0F, -11.0F, 1.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(42, 69).addBox(4.0F, -5.0F, -11.0F, 1.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(56, 69).addBox(-4.0F, -2.0F, -11.0F, 1.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(70, 69).addBox(-1.0F, -2.0F, -11.0F, 1.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(84, 69).addBox(2.0F, -2.0F, -11.0F, 1.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(86, 76).addBox(5.0F, -11.0F, -5.0F, 6.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(100, 76).addBox(-11.0F, -11.0F, -5.0F, 6.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(98, 69).addBox(-5.0F, -17.0F, -5.0F, 1.0F, 6.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(114, 76).addBox(5.0F, -11.0F, 1.0F, 6.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 83).addBox(-11.0F, -11.0F, 1.0F, 6.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(102, 69).addBox(1.0F, -17.0F, -5.0F, 1.0F, 6.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(14, 83).addBox(5.0F, -8.0F, -4.0F, 6.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(28, 83).addBox(-11.0F, -8.0F, -4.0F, 6.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(106, 69).addBox(-4.0F, -17.0F, -2.0F, 1.0F, 6.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(42, 83).addBox(5.0F, -8.0F, 2.0F, 6.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(56, 83).addBox(-11.0F, -8.0F, 2.0F, 6.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(110, 69).addBox(2.0F, -17.0F, -2.0F, 1.0F, 6.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(70, 83).addBox(5.0F, -5.0F, -2.0F, 6.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(84, 83).addBox(-11.0F, -5.0F, -2.0F, 6.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(114, 69).addBox(-2.0F, -17.0F, 1.0F, 1.0F, 6.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(98, 83).addBox(5.0F, -5.0F, 4.0F, 6.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(112, 83).addBox(-11.0F, -5.0F, 4.0F, 6.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(118, 69).addBox(4.0F, -17.0F, 1.0F, 1.0F, 6.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 85).addBox(5.0F, -2.0F, -1.0F, 6.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(14, 85).addBox(-11.0F, -2.0F, -1.0F, 6.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(122, 69).addBox(-1.0F, -17.0F, 4.0F, 1.0F, 6.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(80, 46).addBox(-1.5F, -2.0F, -1.5F, 3.0F, 8.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-7.0F, -11.0F, 0.0F, -0.62F, -0.1F, 0.0F));
+        PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
+                .texOffs(32, 46).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 9.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(8, 76).addBox(-1.6F, 8.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(12, 76).addBox(-0.5F, 8.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(16, 76).addBox(0.6F, 8.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 6.5F, 0.0F, -1.0F, 0.0F, 0.0F));
+        PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                .texOffs(92, 46).addBox(-1.5F, -2.0F, -1.5F, 3.0F, 8.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(7.0F, -11.0F, 0.0F, -0.62F, 0.62F, 0.0F));
+        PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
+                .texOffs(44, 46).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 9.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(20, 76).addBox(-1.6F, 8.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(24, 76).addBox(-0.5F, 8.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(28, 76).addBox(0.6F, 8.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 6.5F, 0.0F, -1.0F, 0.0F, 0.0F));
+        PartDefinition counter = root.addOrReplaceChild("counter", CubeListBuilder.create()
+                .texOffs(0, 60).addBox(-9.0F, -1.0F, -19.0F, 9.0F, 1.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 46).addBox(-1.0F, -6.0F, -22.0F, 8.0F, 6.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(56, 46).addBox(9.0F, -6.0F, -19.0F, 6.0F, 6.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 76).addBox(10.0F, -12.0F, -18.0F, 1.0F, 6.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(38, 76).addBox(9.0F, -13.0F, -19.0F, 3.0F, 1.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(34, 60).addBox(12.0F, -14.0F, -18.5F, 1.0F, 8.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(50, 76).addBox(11.0F, -15.0F, -19.5F, 3.0F, 1.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(4, 76).addBox(13.0F, -11.0F, -16.0F, 1.0F, 5.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(62, 76).addBox(12.0F, -12.0F, -17.0F, 3.0F, 1.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(38, 60).addBox(10.5F, -13.0F, -15.5F, 1.0F, 7.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(74, 76).addBox(9.5F, -14.0F, -16.5F, 3.0F, 1.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 8.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition piece = counter.addOrReplaceChild("piece", CubeListBuilder.create()
+                .texOffs(28, 85).addBox(-4.0F, -1.0F, -0.5F, 9.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(32, 76).addBox(-5.0F, -1.5F, -1.0F, 1.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-4.5F, -1.0F, -15.0F, 0.0F, 0.0F, 0.0F));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    private static LayerDefinition painter_foundry() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition scorch = root.addOrReplaceChild("scorch", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-16.0F, -22.0F, 0.0F, 32.0F, 36.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 4.0F, 14.5F, 0.0F, 0.0F, 0.0F));
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(64, 0).addBox(-7.0F, -12.0F, 0.0F, 14.0F, 26.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 13.0F, 14.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(12, 36).addBox(-5.0F, -11.0F, 0.0F, 10.0F, 12.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -12.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition eyes = head.addOrReplaceChild("eyes", CubeListBuilder.create()
+                .texOffs(32, 36).addBox(-5.0F, -11.0F, 0.0F, 10.0F, 12.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, -0.15F, 0.0F, 0.0F, 0.0F));
+        PartDefinition grin = head.addOrReplaceChild("grin", CubeListBuilder.create()
+                .texOffs(52, 36).addBox(-5.0F, -11.0F, 0.0F, 10.0F, 12.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, -0.15F, 0.0F, 0.0F, 0.0F));
+        PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(0, 36).addBox(-1.5F, 0.0F, 0.0F, 3.0F, 13.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-5.5F, -9.0F, 0.05F, 0.0F, 0.0F, 0.55F));
+        PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
+                .texOffs(72, 36).addBox(-1.0F, 0.0F, 0.0F, 2.0F, 11.0F, 0.0F, new CubeDeformation(0.0F))
+                .texOffs(12, 49).addBox(-2.5F, 10.0F, 0.0F, 5.0F, 7.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 12.0F, 0.02F, 0.0F, 0.0F, -0.95F));
+        PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                .texOffs(6, 36).addBox(-1.5F, 0.0F, 0.0F, 3.0F, 13.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(5.5F, -9.0F, 0.05F, 0.0F, 0.0F, -0.55F));
+        PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
+                .texOffs(76, 36).addBox(-1.0F, 0.0F, 0.0F, 2.0F, 11.0F, 0.0F, new CubeDeformation(0.0F))
+                .texOffs(22, 49).addBox(-2.5F, 10.0F, 0.0F, 5.0F, 7.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 12.0F, 0.02F, 0.0F, 0.0F, 0.95F));
+        PartDefinition counter = root.addOrReplaceChild("counter", CubeListBuilder.create()
+                .texOffs(80, 36).addBox(-9.0F, -1.0F, -19.0F, 9.0F, 1.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(92, 0).addBox(-1.0F, -6.0F, -22.0F, 8.0F, 6.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(68, 49).addBox(-0.5F, -8.5F, -21.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(80, 49).addBox(3.5F, -8.5F, -21.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(92, 49).addBox(-0.5F, -8.5F, -17.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(104, 49).addBox(3.5F, -8.5F, -17.5F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 49).addBox(8.0F, -5.0F, -20.0F, 3.0F, 5.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(56, 49).addBox(12.0F, -4.0F, -18.0F, 3.0F, 4.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 8.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition piece = counter.addOrReplaceChild("piece", CubeListBuilder.create()
+                .texOffs(32, 49).addBox(-3.0F, -1.0F, -3.0F, 6.0F, 1.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-4.5F, -1.0F, -15.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition brush = counter.addOrReplaceChild("brush", CubeListBuilder.create()
+                .texOffs(114, 36).addBox(-0.5F, -7.0F, -0.5F, 1.0F, 8.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(116, 49).addBox(-1.0F, 1.0F, -1.0F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-4.5F, -3.0F, -13.0F, 0.0F, 0.0F, 0.0F));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    private static LayerDefinition smith_foundry() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-9.0F, -13.0F, -5.0F, 18.0F, 24.0F, 11.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 13.0F, 0.0F, 0.05F, 0.0F, 0.0F));
+        PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(56, 50).addBox(-4.0F, -3.0F, -3.5F, 8.0F, 3.0F, 7.0F, new CubeDeformation(0.0F))
+                .texOffs(86, 50).addBox(-3.0F, -7.0F, -3.0F, 6.0F, 4.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 35).addBox(-7.0F, -13.0F, -4.5F, 14.0F, 6.0F, 9.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 63).addBox(7.0F, -12.0F, -3.0F, 4.0F, 4.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(80, 73).addBox(11.0F, -11.5F, -1.5F, 3.0F, 2.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(34, 50).addBox(-10.0F, -12.0F, -4.0F, 3.0F, 3.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -13.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition calm = head.addOrReplaceChild("calm", CubeListBuilder.create()
+                .texOffs(24, 73).addBox(-7.0F, -13.0F, -4.7F, 14.0F, 6.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition awake = head.addOrReplaceChild("awake", CubeListBuilder.create()
+                .texOffs(52, 73).addBox(-7.0F, -13.0F, -4.7F, 14.0F, 6.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(58, 0).addBox(-2.5F, -2.0F, -2.5F, 5.0F, 12.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-10.0F, -10.0F, 0.0F, -0.55F, 0.0F, 0.12F));
+        PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
+                .texOffs(106, 35).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 9.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(20, 63).addBox(-2.5F, 7.0F, -2.5F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 9.0F, 0.0F, -0.95F, 0.0F, -0.2F));
+        PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                .texOffs(78, 0).addBox(-2.5F, -2.0F, -2.5F, 5.0F, 12.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(10.0F, -10.0F, 0.0F, -0.55F, 0.0F, -0.12F));
+        PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
+                .texOffs(0, 50).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 9.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(40, 63).addBox(-2.5F, 7.0F, -2.5F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 9.0F, 0.0F, -0.95F, 0.0F, 0.2F));
+        PartDefinition tool = right_fore.addOrReplaceChild("tool", CubeListBuilder.create()
+                .texOffs(46, 35).addBox(-1.0F, -1.0F, -9.0F, 2.0F, 2.0F, 12.0F, new CubeDeformation(0.0F))
+                .texOffs(16, 50).addBox(-2.5F, -4.0F, -12.0F, 5.0F, 8.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 10.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition counter = root.addOrReplaceChild("counter", CubeListBuilder.create()
+                .texOffs(86, 63).addBox(-9.0F, -1.0F, -19.0F, 9.0F, 1.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(74, 35).addBox(-1.0F, -6.0F, -22.0F, 8.0F, 6.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 73).addBox(0.0F, -8.0F, -21.0F, 6.0F, 3.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(60, 63).addBox(8.0F, -4.0F, -20.0F, 7.0F, 4.0F, 6.0F, new CubeDeformation(0.0F))
+                .texOffs(112, 73).addBox(9.0F, -5.0F, -19.0F, 5.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 82).addBox(9.0F, -5.0F, -17.0F, 5.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 8.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition piece = counter.addOrReplaceChild("piece", CubeListBuilder.create()
+                .texOffs(92, 73).addBox(-4.0F, -1.0F, -1.0F, 8.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-4.5F, -1.0F, -15.0F, 0.0F, 0.0F, 0.0F));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    private static LayerDefinition brewer_foundry() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-8.0F, -21.0F, -7.0F, 16.0F, 32.0F, 14.0F, new CubeDeformation(0.0F))
+                .texOffs(60, 0).addBox(-9.0F, -2.0F, -8.0F, 18.0F, 2.0F, 16.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 13.0F, 1.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition lidtop = body.addOrReplaceChild("lidtop", CubeListBuilder.create()
+                .texOffs(12, 46).addBox(-6.0F, -4.0F, -5.0F, 12.0F, 4.0F, 10.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 75).addBox(-1.5F, -9.0F, -1.5F, 3.0F, 5.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 83).addBox(-1.5F, -10.0F, -1.5F, 13.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 46).addBox(9.0F, -7.0F, -1.5F, 3.0F, 14.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -21.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition glass = body.addOrReplaceChild("glass", CubeListBuilder.create()
+                .texOffs(24, 63).addBox(-5.0F, -6.0F, 0.0F, 10.0F, 11.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -14.5F, -7.4F, 0.0F, 0.0F, 0.0F));
+        PartDefinition bubble0 = glass.addOrReplaceChild("bubble0", CubeListBuilder.create()
+                .texOffs(66, 83).addBox(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-2.0F, 3.0F, -0.2F, 0.0F, 0.0F, 0.0F));
+        PartDefinition bubble1 = glass.addOrReplaceChild("bubble1", CubeListBuilder.create()
+                .texOffs(68, 83).addBox(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(1.0F, 2.0F, -0.2F, 0.0F, 0.0F, 0.0F));
+        PartDefinition bubble2 = glass.addOrReplaceChild("bubble2", CubeListBuilder.create()
+                .texOffs(70, 83).addBox(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(2.5F, 3.5F, -0.2F, 0.0F, 0.0F, 0.0F));
+        PartDefinition face = glass.addOrReplaceChild("face", CubeListBuilder.create()
+                .texOffs(68, 63).addBox(-4.0F, -5.0F, 0.0F, 8.0F, 9.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, -0.3F, 0.0F, 0.0F, 0.0F));
+        PartDefinition palm = glass.addOrReplaceChild("palm", CubeListBuilder.create()
+                .texOffs(52, 83).addBox(1.5F, 0.0F, 0.0F, 4.0F, 5.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, -0.35F, 0.0F, 0.0F, 0.0F));
+        PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(12, 75).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(88, 46).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 10.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-8.0F, -5.0F, -2.0F, -0.65F, 0.0F, 0.12F));
+        PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
+                .texOffs(44, 63).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 8.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(32, 83).addBox(-1.5F, 8.0F, -1.5F, 3.0F, 4.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 9.0F, 0.0F, -0.75F, 0.0F, -0.12F));
+        PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                .texOffs(28, 75).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
+                .texOffs(100, 46).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 10.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(8.0F, -5.0F, -2.0F, -0.65F, 0.0F, -0.12F));
+        PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
+                .texOffs(56, 63).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 8.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(42, 83).addBox(-1.5F, 8.0F, -1.5F, 3.0F, 4.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 9.0F, 0.0F, -0.75F, 0.0F, 0.12F));
+        PartDefinition dial = body.addOrReplaceChild("dial", CubeListBuilder.create()
+                .texOffs(60, 83).addBox(-1.5F, -1.5F, 0.0F, 3.0F, 3.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(5.7F, -1.0F, -7.3F, 0.0F, 0.0F, 0.0F));
+        PartDefinition counter = root.addOrReplaceChild("counter", CubeListBuilder.create()
+                .texOffs(84, 63).addBox(-9.0F, -1.0F, -19.0F, 9.0F, 1.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(56, 46).addBox(-1.0F, -6.0F, -22.0F, 8.0F, 6.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(44, 75).addBox(0.0F, -9.0F, -21.0F, 3.0F, 4.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(56, 75).addBox(3.5F, -9.0F, -21.0F, 3.0F, 4.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(68, 75).addBox(0.0F, -9.0F, -17.5F, 3.0F, 4.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(80, 75).addBox(3.5F, -9.0F, -17.5F, 3.0F, 4.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 63).addBox(8.5F, -6.0F, -19.5F, 6.0F, 6.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 8.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition piece = counter.addOrReplaceChild("piece", CubeListBuilder.create()
+                .texOffs(92, 75).addBox(-1.5F, -4.0F, -1.5F, 3.0F, 4.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-4.5F, -1.0F, -15.0F, 0.0F, 0.0F, 0.0F));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    private static LayerDefinition collector_foundry() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-6.0F, -13.0F, -4.0F, 12.0F, 24.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(56, 32).addBox(-7.5F, -14.0F, -4.5F, 15.0F, 3.0F, 9.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 13.0F, 0.0F, 0.03F, 0.0F, 0.0F));
+        PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(40, 0).addBox(-7.0F, -20.0F, -5.0F, 14.0F, 20.0F, 10.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 32).addBox(-8.0F, -21.0F, -6.0F, 16.0F, 1.0F, 12.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 45).addBox(-6.0F, -23.0F, -5.0F, 12.0F, 2.0F, 10.0F, new CubeDeformation(0.0F))
+                .texOffs(44, 45).addBox(-6.0F, -19.0F, -5.3F, 12.0F, 12.0F, 0.0F, new CubeDeformation(0.0F))
+                .texOffs(0, 74).addBox(-9.5F, -7.0F, -6.0F, 19.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -14.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition hour = head.addOrReplaceChild("hour", CubeListBuilder.create()
+                .texOffs(50, 74).addBox(-0.5F, -3.0F, 0.0F, 1.0F, 3.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -13.0F, -5.5F, 0.0F, 0.0F, 0.0F));
+        PartDefinition minute = head.addOrReplaceChild("minute", CubeListBuilder.create()
+                .texOffs(42, 68).addBox(-0.5F, -5.0F, 0.0F, 1.0F, 5.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -13.0F, -5.6F, 0.0F, 0.0F, 0.0F));
+        PartDefinition glare = head.addOrReplaceChild("glare", CubeListBuilder.create()
+                .texOffs(78, 57).addBox(-4.0F, -3.0F, 0.0F, 8.0F, 7.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -13.0F, -5.45F, 0.0F, 0.0F, 0.0F));
+        PartDefinition card = head.addOrReplaceChild("card", CubeListBuilder.create()
+                .texOffs(0, 68).addBox(-8.5F, 0.0F, 0.0F, 17.0F, 6.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -5.2F, -6.2F, 0.0F, 0.0F, 0.0F));
+        PartDefinition bell = head.addOrReplaceChild("bell", CubeListBuilder.create()
+                .texOffs(58, 57).addBox(-2.5F, -3.0F, -2.5F, 5.0F, 3.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -23.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(0, 57).addBox(-1.5F, -2.0F, -1.5F, 3.0F, 8.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-7.0F, -11.0F, 0.0F, -0.62F, -0.1F, 0.0F));
+        PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
+                .texOffs(68, 45).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 9.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(44, 68).addBox(-1.6F, 8.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(48, 68).addBox(-0.5F, 8.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(52, 68).addBox(0.6F, 8.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 6.5F, 0.0F, -1.0F, 0.0F, 0.0F));
+        PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                .texOffs(12, 57).addBox(-1.5F, -2.0F, -1.5F, 3.0F, 8.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(7.0F, -11.0F, 0.0F, -0.62F, 0.62F, 0.0F));
+        PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
+                .texOffs(80, 45).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 9.0F, 3.0F, new CubeDeformation(0.0F))
+                .texOffs(56, 68).addBox(-1.6F, 8.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(60, 68).addBox(-0.5F, 8.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.0F))
+                .texOffs(64, 68).addBox(0.6F, 8.0F, -0.5F, 1.0F, 4.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 6.5F, 0.0F, -1.0F, 0.0F, 0.0F));
+        PartDefinition counter = root.addOrReplaceChild("counter", CubeListBuilder.create()
+                .texOffs(24, 57).addBox(-9.0F, -1.0F, -19.0F, 9.0F, 1.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(88, 0).addBox(-1.0F, -6.0F, -22.0F, 8.0F, 6.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(68, 68).addBox(0.0F, -8.0F, -21.0F, 2.0F, 3.0F, 2.0F, new CubeDeformation(0.0F))
+                .texOffs(94, 57).addBox(3.0F, -10.0F, -21.0F, 2.0F, 5.0F, 2.0F, new CubeDeformation(0.0F))
+                .texOffs(34, 68).addBox(0.0F, -9.0F, -18.0F, 2.0F, 4.0F, 2.0F, new CubeDeformation(0.0F))
+                .texOffs(42, 74).addBox(3.5F, -7.0F, -17.5F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.0F))
+                .texOffs(92, 45).addBox(8.0F, -6.0F, -20.0F, 7.0F, 6.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 8.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition piece = counter.addOrReplaceChild("piece", CubeListBuilder.create()
+                .texOffs(76, 68).addBox(-3.0F, -1.0F, -2.0F, 6.0F, 1.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-4.5F, -1.0F, -15.0F, 0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
 }

@@ -1337,12 +1337,297 @@ def garden_collector():
     return f.finish()
 
 
+# --------------------------------------------------------------------------------------------------------- the Foundry's
+
+STEEL, RUST, HOT, SOOT, BRICK, COPPER = (118, 122, 130), (142, 82, 50), (255, 150, 50), (22, 20, 24), (138, 78, 60), (196, 116, 74)
+
+
+def plate_of(f, c, rust=13):
+    """Sheet metal with rivets along its edges."""
+    return f.over(f.cloth(c, 6), (ALL, lambda x, y, w, h: RUST if math.sin(x * 0.9 + rust) + math.sin(y * 0.8 + rust * 2) + math.sin((x + y) * 0.45) > 1.75 else None),
+                  (ALL, lambda x, y, w, h: mul(c, 1.35) if w > 4 and h > 4 and x in (1, w - 2) and y % 4 == 1 else None))
+
+
+def iron_gardener():
+    """Something came up between the plates. It is all cutting edge."""
+    f = Figure(4701)
+    cloth, over = f.cloth, f.over
+    pipe, saw = plate_of(f, (92, 104, 92)), (176, 180, 188)
+    f.part("body", None, (0, 13, 1), (0.06, 0, 0))
+    f.box("body", (-7, 0, -5), (14, 11, 10), plate_of(f, STEEL, 7))                                    # an oil drum for a pot
+    f.box("body", (-6, -1, -4), (12, 1, 8), cloth((40, 34, 34), 12))
+    f.box("body", (-1.5, -14, -1.5), (3, 14, 3), pipe)
+    f.box("body", (-2.5, -8, -2.5), (5, 2, 5), cloth(RUST, 8))
+    for s in (-1, 1):                                                                                 # leaves of torn sheet
+        n = "leaf_" + ("r" if s < 0 else "l")
+        f.part(n, "body", (1.5 * s, -4, 0), (0, 0, -0.45 * s))
+        f.box(n, (-8 if s < 0 else 0, 0, -2.5), (8, 1, 5), over(cloth((98, 116, 96), 8), (ALL, lambda x, y, w, h: "hole" if h > 1 and (x + y) % 5 == 0 and y in (0, h - 1) else None)))
+    f.part("head", "body", (0, -16, -1.5), (0.05, 0, 0))
+    def disc(r0, teeth):
+        def p(face, x, y, w, h):
+            if face not in ("front", "back"):
+                return None
+            u, v = x - (w - 1) / 2, y - (h - 1) / 2
+            d, a = math.hypot(u, v), math.atan2(v, u)
+            edge = r0 - 1.6 * (((a / (2 * math.pi)) * teeth) % 1)
+            return None if d > edge else mul(saw, 1.25) if d > edge - 1.2 else mul(saw, 0.72) if int(d) == 5 else (150, 60, 44) if (x * 7 + y * 3) % 19 == 0 and d > 6 else mul(saw, f.rng.uniform(0.94, 1.04))
+        return p
+    f.part("blade", "head", (0, 0, 0))
+    f.box("blade", (-10, -10, 0), (20, 20, 0), disc(10, 14))
+    f.part("blade2", "head", (0, 0, -1))
+    f.box("blade2", (-7, -7, 0), (14, 14, 0), disc(7, 9))
+    f.box("head", (-3, -3, -2.5), (6, 6, 2), cloth((58, 50, 46), 8))
+    f.part("shut", "head", (0, 0, 0))
+    f.box("shut", (-3, -3, -2.7), (6, 6, 0), pixelface(["......", "......", "kkkkkk", "......", "......", "......"], {"k": PIT}))
+    f.part("awake", "head", (0, 0, 0))
+    f.box("awake", (-3, -3, -2.7), (6, 6, 0), pixelface([".wwww.", "wwrrww", "wrkkrw", "wrkkrw", "wwrrww", ".wwww."], {"w": lit((255, 226, 170)), "r": lit(HOT), "k": PIT}))
+    reach(f, 6, -9, (2, 2), pipe, pipe, cloth(RUST, 8))
+    for side in ("right", "left"):                                                                    # shears for hands
+        for s in (-1, 1):
+            f.part("%s_snip%d" % (side, max(s, 0)), side + "_fore", (0, 9, 0), (0, 0, 0.22 * s))
+            f.box("%s_snip%d" % (side, max(s, 0)), (-0.5, 0, -1), (1, 7, 2), cloth(saw, 4))
+    bench(f, IRON, (92, 84, 80), lambda x, y, w, h: SOIL)
+    for i, (x, z) in enumerate(((0, -21), (3.5, -21), (0, -17.5), (3.5, -17.5))):
+        f.box("counter", (x, -8, z), (3, 3, 3), cloth(((60, 58, 66), COPPER, (214, 190, 150), (60, 58, 66))[i], 14))
+    f.box("piece", (-2.5, -1, -2), (5, 1, 4), cloth(SOIL))
+    f.box("piece", (-0.5, -4, -0.5), (1, 3, 1), cloth(STEEL))
+    f.box("counter", (8, -5, -20), (7, 5, 7), plate_of(f, STEEL, 7))
+    f.box("counter", (11, -11, -17), (1, 6, 1), cloth(STEEL))
+    f.box("counter", (9.5, -13, -16.6), (4, 4, 0), disc(2.4, 7))
+    return f.finish()
+
+
+def iron_mason():
+    """Everything here is cast. So is she, and she is not set yet."""
+    f = Figure(4702)
+    cloth, over = f.cloth, f.over
+    apron, sand = (96, 84, 76), (150, 122, 86)
+    f.part("body", None, (0, 13, 0), (0.05, 0, 0))
+    f.box("body", (-8, -13, -5), (16, 24, 10), over(cloth((70, 66, 70), folds=5), (("front",), lambda x, y, w, h: mul(apron, 0.94 if x % 4 else 0.8) if 2 < x < 13 else None)))
+    f.part("head", "body", (0, -13, 0))
+    glow = lambda face, x, y, w, h: lit((255, 196, 90)) if (x + y * 2) % 5 else lit(HOT)
+    f.part("core", "head", (0, 0, 0))                                                                 # what is in the mould
+    f.box("core", (-4, -11, -4), (8, 11, 8), glow)
+    f.box("core", (-4, -11, -4.2), (8, 11, 0), pixelface(["........", "........", "kkk..kkk", "k.k..k.k", "kkk..kkk", "........", "..kkkk..", ".kkkkkk.", ".kkkkkk.", "..kkkk..", "........"], {"k": (60, 16, 6)}))
+    for i, (x, h) in enumerate(((-3, 4), (0.5, 6), (2.5, 3))):                                        # it runs
+        f.part("drip%d" % i, "core", (x, -1, -4.2))
+        f.box("drip%d" % i, (0, 0, 0), (1, h, 1), glow)
+    iron = plate_of(f, (104, 98, 96), 9)
+    for s, side in ((-1, "r"), (1, "l")):
+        f.part("half_" + side, "head", (7 * s, 0, 5))                                                 # hinged at the back
+        f.box("half_" + side, (-7 if s > 0 else 0, -14, -11), (7, 14, 12), over(iron, (("right" if s > 0 else "left",), lambda x, y, w, h: sand if 0 < x < w - 1 and 0 < y < h - 1 else None)))
+        for y in (-12, -5):
+            f.box("half_" + side, (-7 if s > 0 else 5, y, -12), (2, 3, 1), cloth(RUST, 8))
+    f.part("spout", "head", (0, -14, 0))
+    f.box("spout", (-2.5, -3, -2.5), (5, 3, 5), over(iron, (("top",), lambda x, y, w, h: lit(HOT) if 0 < x < 4 and 0 < y < 4 else None)))
+    reach(f, 9, -11, (4, 4), cloth((70, 66, 70)), cloth((86, 80, 80)), cloth((120, 96, 70)))
+    f.part("tool", "right_fore", (0, 10, 0), (0.1, 0, 0))
+    f.box("tool", (-0.5, -0.5, -8), (1, 1, 10), cloth(IRON))
+    f.box("tool", (-2, -2, -11), (4, 3, 4), over(cloth(IRON), (("top",), lambda x, y, w, h: lit(HOT) if 0 < x < 3 and 0 < y < 3 else None)))
+    bench(f, IRON, (92, 84, 80), lambda x, y, w, h: (60, 54, 54))
+    f.box("counter", (0, -9, -21), (6, 3, 3), cloth((58, 54, 62)))
+    f.box("counter", (0.5, -9, -17.5), (6, 3, 3), cloth(COPPER, 10))
+    f.box("piece", (-3.5, -3, -2), (7, 3, 4), over(cloth(sand), (("top",), lambda x, y, w, h: lit((255, 180, 80)) if 0 < x < 6 and 0 < y < 3 else None)))
+    f.box("counter", (8, -7, -20), (6, 7, 6), over(cloth(sand, 8), (("front",), pixels(["......", ".kkkk.", ".k..k.", ".k..k.", ".k..k.", ".kkkk.", "......"], {"k": (104, 82, 56)}))))
+    return f.finish()
+
+
+def iron_fletcher():
+    """A smooth iron head with a great many small holes in it."""
+    f = Figure(4703)
+    cloth, over = f.cloth, f.over
+    coat = (84, 70, 58)
+    f.part("body", None, (0, 13, 0), (0.06, 0, 0))
+    f.box("body", (-6, -13, -4), (12, 24, 8), over(cloth(coat, folds=4), (("front",), lambda x, y, w, h: (196, 172, 90) if x in (3, 8) and y % 3 == 1 else (54, 44, 38) if x in (3, 8) else None)))
+    f.box("body", (-7, -14, -5), (14, 4, 10), plate_of(f, STEEL))
+    f.part("head", "body", (0, -14, 0))
+    holes = [(x, y) for y in range(1, 11, 3) for x in range(1 + (y // 3) % 2, 11, 3)]
+    f.box("head", (-6, -12, -6), (12, 12, 12), over(plate_of(f, (134, 138, 146), 29), (ALL, lambda x, y, w, h: PIT if (x, y) in holes else None)))
+    f.box("head", (-6.5, -7, -6.5), (13, 1, 13), cloth(IRON, 5))
+    f.part("slit", "head", (0, 0, 0))
+    f.box("slit", (-4, -8, -6.7), (8, 1, 0), lambda *a: lit((255, 236, 190)))
+    nail = cloth((198, 202, 210), 4)
+    f.part("nails", "head", (0, 0, 0))                                                                # each stays in its hole until it is wanted
+    for (x, y) in holes:
+        if y not in (4,) or x not in (4, 5, 7):
+            f.box("nails", (-6 + x, -12 + y, -11), (1, 1, 6), nail)
+    for (x, y) in holes[::2]:
+        f.box("nails", (5, -12 + y, -6 + x), (6, 1, 1), nail)
+        f.box("nails", (-11, -12 + y, -6 + x), (6, 1, 1), nail)
+        f.box("nails", (-6 + x, -17, -6 + y), (1, 6, 1), nail)
+    reach(f, 7, -11, (3, 3), cloth(coat), cloth(mul(coat, 0.85)), cloth((120, 96, 70)), True)
+    bench(f, IRON, (92, 84, 80), lambda x, y, w, h: ((190, 194, 200), RUST, (120, 124, 130))[(x + y * 2) % 3])
+    f.box("piece", (-4, -1, -0.5), (9, 1, 1), cloth((198, 202, 210)))
+    f.box("piece", (-5, -1.5, -1), (1, 2, 2), cloth((198, 202, 210)))
+    f.box("counter", (9, -6, -19), (6, 6, 6), plate_of(f, STEEL, 7))
+    for (x, z, h) in ((10, -18, 6), (12, -18.5, 8), (13, -16, 5), (10.5, -15.5, 7)):
+        f.box("counter", (x, -6 - h, z), (1, h, 1), nail)
+        f.box("counter", (x - 1, -7 - h, z - 1), (3, 1, 3), nail)
+    return f.finish()
+
+
+def iron_painter():
+    """There was a flash. This is the mark it left on the wall, and it is still working."""
+    f = Figure(4704)
+    cloth, over = f.cloth, f.over
+    ash = lambda x, y: SOOT if (x * 5 + y * 3) % 9 else (34, 30, 34)
+
+    def shade(rows):
+        return lambda face, x, y, w, h: ash(x, y) if face in ("front", "back") and rows(x, y, w, h) else None
+    f.part("scorch", None, (0, 4, 14.5))                                                              # the wall round it, burnt pale
+    f.box("scorch", (-16, -22, 0), (32, 36, 0), lambda face, x, y, w, h: ((86, 58, 40) if (x + y) % 2 else (64, 44, 32)) if face == "front" and 11 < math.hypot(x - 15.5, (y - 18) * 0.85) + f.rng.uniform(-1.5, 1.5) < 16 else None)
+    f.part("body", None, (0, 13, 14))
+    f.box("body", (-7, -12, 0), (14, 26, 0), shade(lambda x, y, w, h: abs(x - 6.5) < 4.5 + min(2.5, y * 0.6)))
+    f.part("head", "body", (0, -12, 0))
+    f.box("head", (-5, -11, 0), (10, 12, 0), shade(lambda x, y, w, h: math.hypot((x - 4.5) * 1.15, y - 5) < 5.4 or y > 8 and abs(x - 4.5) < 2))
+    f.part("eyes", "head", (0, 0, -0.15))
+    f.box("eyes", (-5, -11, 0), (10, 12, 0), pixelface(["..........", "..........", "..........", "..........", ".ww....ww.", ".ww....ww.", "..........", "..........", "..........", "..........", "..........", ".........."], {"w": lit((255, 250, 236))}))
+    f.part("grin", "head", (0, 0, -0.15))
+    f.box("grin", (-5, -11, 0), (10, 12, 0), pixelface(["..........", "..........", "..........", "..........", "..........", "..........", "..........", ".w......w.", ".ww.ww.ww.", "...ww.ww..", "..........", ".........."], {"w": lit((255, 250, 236))}))
+    for s, side in ((-1, "right"), (1, "left")):                                                    # the arms lie along the wall, much too long
+        f.part(side + "_arm", "body", (5.5 * s, -9, 0.05), (0, 0, -0.55 * s))
+        f.box(side + "_arm", (-1.5, 0, 0), (3, 13, 0), shade(lambda *a: True))
+        f.part(side + "_fore", side + "_arm", (0, 12, 0.02), (0, 0, 0.95 * s))
+        f.box(side + "_fore", (-1, 0, 0), (2, 11, 0), shade(lambda *a: True))
+        f.box(side + "_fore", (-2.5, 10, 0), (5, 7, 0), shade(lambda x, y, w, h: y < 2 or x % 2 == 0))
+    bench(f, IRON, (92, 84, 80), lambda x, y, w, h: (60, 54, 54))
+    dabs = [(226, 90, 40), (240, 196, 60), (60, 60, 70), (214, 214, 214)]
+    for i, (x, z) in enumerate(((-0.5, -21.5), (3.5, -21.5), (-0.5, -17.5), (3.5, -17.5))):
+        f.box("counter", (x, -8.5, z), (3, 3, 3), over(cloth(STEEL), (("top",), lambda x, y, w, h, c=dabs[i]: c), (SIDES, lambda x, y, w, h, c=dabs[i]: c if y < 1 + x % 2 else None)))
+    f.box("piece", (-3, -1, -3), (6, 1, 6), over(cloth((214, 206, 190)), (("top",), pixels(["......", ".kk.k.", ".kkkk.", ".kkkk.", "..kk..", "......"], {"k": SOOT}))))      # a hand, printed
+    f.part("brush", "counter", (-4.5, -3, -13))                                                        # nobody is holding it
+    f.box("brush", (-0.5, -7, -0.5), (1, 8, 1), cloth(WOOD))
+    f.box("brush", (-1, 1, -1), (2, 2, 2), cloth(SOOT))
+    f.box("counter", (8, -5, -20), (3, 5, 3), over(cloth((70, 60, 60)), (("front",), lambda x, y, w, h: (240, 196, 60) if y > 1 and (x + y) % 2 else None)))
+    f.box("counter", (12, -4, -18), (3, 4, 3), cloth((70, 60, 60)))
+    return f.finish()
+
+
+def iron_smith():
+    """The anvil was always free, and it was always the right height."""
+    f = Figure(4706)
+    cloth, over = f.cloth, f.over
+    skin, hide = (150, 104, 84), (78, 52, 38)
+    f.part("body", None, (0, 13, 0), (0.05, 0, 0))
+    f.box("body", (-9, -13, -5), (18, 24, 11), over(cloth(skin, 8), (("front", "left", "right"), lambda x, y, w, h: hide if y > 5 or w > 12 and 4 < x < 13 else None), (("front",), lambda x, y, w, h: (110, 40, 30) if y < 2 and 5 < x < 12 else None)))
+    f.part("head", "body", (0, -13, 0))
+    iron = over(cloth((74, 76, 84), 6), (ALL, lambda x, y, w, h: (104, 106, 116) if (x * 7 + y * 5) % 23 == 0 else None))
+    f.box("head", (-4, -3, -3.5), (8, 3, 7), iron)
+    f.box("head", (-3, -7, -3), (6, 4, 6), iron)
+    f.box("head", (-7, -13, -4.5), (14, 6, 9), over(iron, (("top",), lambda x, y, w, h: lit(HOT) if 4 < x < 10 and 2 < y < 7 else (150, 152, 160) if x in (0, 13) else None)))
+    f.box("head", (7, -12, -3), (4, 4, 6), iron)
+    f.box("head", (11, -11.5, -1.5), (3, 2, 3), iron)
+    f.box("head", (-10, -12, -4), (3, 3, 8), iron)
+    f.part("calm", "head", (0, 0, 0))
+    f.box("calm", (-7, -13, -4.7), (14, 6, 0), pixelface(["..............", "...kk....kk...", "..............", "..............", "....kkkkkk....", ".............."], {"k": PIT}))
+    f.part("awake", "head", (0, 0, 0))
+    f.box("awake", (-7, -13, -4.7), (14, 6, 0), pixelface(["..kkk....kkk..", "..kwk....kwk..", "..kkk....kkk..", "..kkkkkkkkkk..", "..ktktktktkk..", "..kkkkkkkkkk.."], {"k": PIT, "w": lit((255, 220, 140)), "t": lit(HOT)}))
+    for s, side in ((-1, "right"), (1, "left")):
+        f.part(side + "_arm", "body", (10 * s, -10, 0), (-0.55, 0, -0.12 * s))
+        f.part(side + "_fore", side + "_arm", (0, 9, 0), (-0.95, 0, 0.20 * s))
+        f.box(side + "_arm", (-2.5, -2, -2.5), (5, 12, 5), cloth(skin, 8))
+        f.box(side + "_fore", (-2, 0, -2), (4, 9, 4), cloth(skin, 8))
+        f.box(side + "_fore", (-2.5, 7, -2.5), (5, 5, 5), cloth(hide, 8))
+    f.part("tool", "right_fore", (0, 10, 0), (0, 0, 0))
+    f.box("tool", (-1, -1, -9), (2, 2, 12), cloth(WOOD))
+    f.box("tool", (-2.5, -4, -12), (5, 8, 4), cloth(IRON))
+    bench(f, IRON, (92, 84, 80), lambda x, y, w, h: (60, 54, 54))
+    f.box("piece", (-4, -1, -1), (8, 1, 2), lambda *a: lit(HOT))
+    f.box("counter", (0, -8, -21), (6, 3, 6), over(cloth(STEEL), (("top",), lambda x, y, w, h: PIT if 1 < x < 4 and 1 < y < 4 else None)))
+    f.box("counter", (8, -4, -20), (7, 4, 6), plate_of(f, STEEL, 7))
+    f.box("counter", (9, -5, -19), (5, 1, 1), cloth(IRON))
+    f.box("counter", (9, -5, -17), (5, 1, 1), cloth(IRON))
+    return f.finish()
+
+
+def iron_brewer():
+    """It takes a good while to distil anybody. She is nearly clear."""
+    f = Figure(4707)
+    cloth, over = f.cloth, f.over
+    cop = over(cloth(COPPER, 7), (ALL, lambda x, y, w, h: (92, 150, 126) if math.sin(x * 0.8) + math.sin(y * 0.55 + 1) + math.sin((x - y) * 0.4) > 1.8 else mul(COPPER, 1.3) if y in (0, h - 1) and x % 3 == 1 and w > 6 else None))
+    f.part("body", None, (0, 13, 1))
+    f.box("body", (-8, -21, -7), (16, 32, 14), cop)
+    f.box("body", (-9, -2, -8), (18, 2, 16), cloth(mul(COPPER, 0.7), 6))
+    f.part("lidtop", "body", (0, -21, 0))
+    f.box("lidtop", (-6, -4, -5), (12, 4, 10), cop)
+    f.box("lidtop", (-1.5, -9, -1.5), (3, 5, 3), cop)
+    f.box("lidtop", (-1.5, -10, -1.5), (13, 3, 3), cop)                                              # the swan's neck
+    f.box("lidtop", (9, -7, -1.5), (3, 14, 3), cop)
+    f.part("glass", "body", (0, -14.5, -7.4))
+    f.box("glass", (-5, -6, 0), (10, 11, 0), lambda face, x, y, w, h: None if face not in ("front", "back") or math.hypot(x - 4.5, y - 5) > 5.6 else cop("front", x, y, w, h) if math.hypot(x - 4.5, y - 5) > 4.5 else (70, 96, 40) if (x + y * 3) % 7 else (96, 130, 54))
+    for i, (x, y) in enumerate(((-2, 3), (1, 2), (2.5, 3.5))):
+        f.part("bubble%d" % i, "glass", (x, y, -0.2))
+        f.box("bubble%d" % i, (-0.5, -0.5, 0), (1, 1, 0), lambda *a: lit((210, 240, 130)))
+    f.part("face", "glass", (0, 0, -0.3))                                                              # comes up against the glass
+    f.box("face", (-4, -5, 0), (8, 9, 0), pixelface([".ssssss.", "ssssssss", "skkssKKs", "skwssWKs", "skkssKKs", "ssssssss", "sskkkkss", "sskkkkss", ".skkkks."],
+          {"s": lit((170, 190, 110)), "k": (20, 26, 10), "K": (20, 26, 10), "w": lit((250, 255, 220)), "W": lit((250, 255, 220))}))
+    f.part("palm", "glass", (0, 0, -0.35))
+    f.box("palm", (1.5, 0, 0), (4, 5, 0), pixelface(["s.s.", "s.ss", "ssss", ".sss", ".ss."], {"s": lit((190, 208, 130))}))
+    for s, side in ((-1, "right"), (1, "left")):                                                    # and what she still has outside
+        f.part(side + "_arm", "body", (8 * s, -5, -2), (-0.65, 0, -0.12 * s))
+        f.part(side + "_fore", side + "_arm", (0, 9, 0), (-0.75, 0, 0.12 * s))
+        f.box(side + "_arm", (-2, -2, -2), (4, 4, 4), cop)
+        f.box(side + "_arm", (-1.5, 0, -1.5), (3, 10, 3), cloth((206, 196, 170), folds=3))
+        f.box(side + "_fore", (-1.5, 0, -1.5), (3, 8, 3), cloth((206, 196, 170), folds=3))
+        f.box(side + "_fore", (-1.5, 8, -1.5), (3, 4, 2), cloth((176, 150, 124)))
+    f.part("dial", "body", (5.7, -1, -7.3))
+    f.box("dial", (-1.5, -1.5, 0), (3, 3, 0), lambda *a: (230, 226, 210))
+    bench(f, IRON, (92, 84, 80), lambda x, y, w, h: (60, 54, 54))
+    for i, (x, z) in enumerate(((0, -21), (3.5, -21), (0, -17.5), (3.5, -17.5))):
+        f.box("counter", (x, -9, z), (3, 4, 3), lambda face, x, y, w, h, i=i: (150, 150, 150) if y == 0 else lit(((200, 230, 90), (240, 150, 60), (130, 210, 200), (210, 240, 130))[i]))
+    f.box("piece", (-1.5, -4, -1.5), (3, 4, 3), lambda face, x, y, w, h: (190, 200, 200) if y == 0 else lit((200, 230, 90)))
+    f.box("counter", (8.5, -6, -19.5), (6, 6, 6), over(cloth(WOOD, folds=2), (SIDES, lambda x, y, w, h: IRON if y in (1, 4) else None)))
+    return f.finish()
+
+
+def iron_collector():
+    """The pay office. It opens when you are due, and you are overdue."""
+    f = Figure(4708)
+    cloth, over = f.cloth, f.over
+    suit, paper = (52, 56, 70), (238, 230, 204)
+    f.part("body", None, (0, 13, 0), (0.03, 0, 0))
+    f.box("body", (-6, -13, -4), (12, 24, 8), over(cloth(suit, folds=4), (("front",), lambda x, y, w, h: paper if y < 8 and abs(x - 5.5) < 3 - y * 0.35 else None), (("front",), lambda x, y, w, h: (150, 40, 36) if 1 < y < 9 and x in (5, 6) else None)))
+    f.box("body", (-7.5, -14, -4.5), (15, 3, 9), cloth(mul(suit, 0.85)))
+    f.part("head", "body", (0, -14, 0))
+    case = over(cloth((104, 68, 42), folds=5), (ALL, lambda x, y, w, h: (70, 44, 28) if x in (0, w - 1) or y in (0, h - 1) else None))
+    f.box("head", (-7, -20, -5), (14, 20, 10), case)
+    f.box("head", (-8, -21, -6), (16, 1, 12), cloth((70, 44, 28)))
+    f.box("head", (-6, -23, -5), (12, 2, 10), case)
+    def dial(face, x, y, w, h):
+        d = math.hypot(x - 5.5, y - 5.5)
+        if face != "front" or d > 6.2:
+            return None
+        return (190, 150, 60) if d > 5.2 else (40, 34, 30) if 4.0 < d < 5.0 and (abs(x - 5.5) < 1 or abs(y - 5.5) < 1) else lit(paper)
+    f.box("head", (-6, -19, -5.3), (12, 12, 0), dial)
+    for n, l in (("hour", 3), ("minute", 5)):
+        f.part(n, "head", (0, -13, -5.5 - (n == "minute") * 0.1))
+        f.box(n, (-0.5, -l, 0), (1, l, 0), lambda *a: (24, 18, 18))
+    f.part("glare", "head", (0, -13, -5.45))                                                          # the numbers were in the way
+    f.box("glare", (-4, -3, 0), (8, 7, 0), pixelface(["kk....kk", "kkk..kkk", ".kk..kk.", "........", ".kkkkkk.", "kkk..kkk", "k......k"], {"k": (120, 16, 12)}))
+    f.box("head", (-9.5, -7, -6), (19, 2, 2), over(cloth(IRON), (("front",), lambda x, y, w, h: PIT if y == 1 and 0 < x < w - 1 else None)))
+    f.part("card", "head", (0, -5.2, -6.2))
+    letters = {"L": ["k..", "k..", "k..", "kkk"], "A": ["kkk", "k.k", "kkk", "k.k"], "T": ["kkk", ".k.", ".k.", ".k."], "E": ["kkk", "kk.", "k..", "kkk"]}
+    rows = ["." * 17] + ["." + ".".join(letters[c][y] for c in "LATE") + "." for y in range(4)] + ["." * 17]
+    f.box("card", (-8.5, 0, 0), (17, 6, 0), lambda face, x, y, w, h: None if face not in ("front", "back") else (170, 24, 20) if rows[y][x if face == "front" else w - 1 - x] == "k" else paper)
+    f.part("bell", "head", (0, -23, 0))
+    f.box("bell", (-2.5, -3, -2.5), (5, 3, 5), cloth(GOLD, 8))
+    reach(f, 7, -11, (3, 3), cloth(suit), cloth(suit), cloth((206, 200, 190)), True)
+    bench(f, IRON, (92, 84, 80), lambda x, y, w, h: (60, 54, 54))
+    for i, (x, z, h) in enumerate(((0, -21, 3), (3, -21, 5), (0, -18, 4), (3.5, -17.5, 2))):
+        f.box("counter", (x, -5 - h, z), (2, h, 2), over(cloth(GOLD, 10), (SIDES, lambda x, y, w, h: mul(GOLD, 0.7) if y % 2 else None)))
+    f.box("piece", (-3, -1, -2), (6, 1, 4), over(cloth(paper), (("top",), lambda x, y, w, h: (60, 60, 70) if y % 2 == 1 and 0 < x < 5 else None)))
+    f.box("counter", (8, -6, -20), (7, 6, 6), over(plate_of(f, STEEL, 17), (("front",), lambda x, y, w, h: (196, 160, 70) if (x, y) in ((3, 2), (3, 3), (2, 3), (4, 3)) else None)))
+    return f.finish()
+
+
 LOOKS = {"baker": lambda: baker(""), "baker_cemetery": lambda: baker("cemetery"), "baker_garden": shroom_baker, "baker_foundry": lambda: baker("foundry"),
          "gardener": gardener, "mason": mason, "fletcher": fletcher, "painter": painter, "smith": smith, "brewer": brewer, "collector": collector,
          "gardener_cemetery": dead_gardener, "mason_cemetery": dead_mason, "fletcher_cemetery": dead_fletcher, "painter_cemetery": dead_painter,
          "smith_cemetery": dead_smith, "brewer_cemetery": dead_brewer, "collector_cemetery": dead_collector,
          "gardener_garden": garden_gardener, "mason_garden": garden_mason, "fletcher_garden": garden_fletcher, "painter_garden": garden_painter,
-         "smith_garden": garden_smith, "brewer_garden": garden_brewer, "collector_garden": garden_collector}
+         "smith_garden": garden_smith, "brewer_garden": garden_brewer, "collector_garden": garden_collector,
+         "gardener_foundry": iron_gardener, "mason_foundry": iron_mason, "fletcher_foundry": iron_fletcher, "painter_foundry": iron_painter,
+         "smith_foundry": iron_smith, "brewer_foundry": iron_brewer, "collector_foundry": iron_collector}
 
 
 # ---------------------------------------------------------------------------------------------------- writing it out

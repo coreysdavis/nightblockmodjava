@@ -611,7 +611,7 @@ final class Islands {
             if (!i.stall.equals(pos)) continue;
             IslandDef d = selling(p, i.name);
             if (d != null) {
-                Menus.islandShop(p, d);
+                if (!Shutters.stallShut(p, d)) Menus.islandShop(p, d);
                 return;
             }
         }

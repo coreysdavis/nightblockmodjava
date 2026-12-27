@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.147.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.148.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.147.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.148.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.147.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.148.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.147.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.148.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1005,7 +1005,7 @@ stars instead.
 | **The Old Road** (home) | mossy stone brick | the islands of `islands.json` | **The Tollkeep**: dig through the cracked brick in the tower floor |
 | **The Cemetery** | dark deepslate, headstones, blue lanterns | *Mourner's Rest* (stall: lanterns, candles, deepslate bricks, iron bars, healing, golden apples, a Totem of Undying, bookshelves), *The Ossuary* (a nest of skeletons), *Gravedigger's Yard* (clay, bone and ore), and three of its eight own shops (see "The Cemetery's shops") | **The Hollow Chapel**: climb the belfry and ring the bell, and a carved slab in the chapel floor slides away |
 | **The Sunken Garden** | mossy brick, mud brick and prismarine, azaleas and flowers | *The Lily Stall* (moss blocks, scaffolding, glow berries, bone meal, saplings, a water bucket, regeneration, an enchanted golden apple), *The Mire* (a nest of drowned, with a trident in its chest), *Beekeeper's Knoll* (bees, clay, ore), and three of its eight own shops (see "The Sunken Garden's shops") | **The Overgrown Glasshouse**: the way down is an open hole under the big azalea in the back corner; cut the leaves away |
-| **The Foundry** | blackstone and copper, chains and cauldrons | *The Tinker's Stall* (blackstone bricks, iron, an iron door, a shield, a crossbow, arrows, a diamond pickaxe), *The Slag Heap* (a nest), *The Ore Tip* (deepslate ores, a little diamond) | **The Great Furnace**: throw its three levers, one in the yard, one behind the barrels in the hall, one on the roof, and an iron plate drops out of the floor |
+| **The Foundry** | blackstone and copper, chains and cauldrons | *The Tinker's Stall* (blackstone bricks, iron, an iron door, a shield, a crossbow, arrows, a diamond pickaxe), *The Slag Heap* (a nest), *The Ore Tip* (deepslate ores, a little diamond), and three of its eight shops (0.148.0) | **The Great Furnace**: throw its three levers, one in the yard, one behind the barrels in the hall, one on the roof, and an iron plate drops out of the floor |
 
 ![The Hollow Chapel](docs/chapel.png)
 
@@ -1194,7 +1194,7 @@ work stops dead, and what is wrong with them shows.
 An island's `keeper` field picks one by name (`nightblock:smith`); left empty, the island's name decides. Shops already
 standing in a run get theirs too. `/nb debug keeper <look>` puts up a booth with one in it. The figures are described in
 `tools/make_keepers.py` (`--preview file.png` draws them without the game). The Baker also has a look for the
-Foundry (`baker_foundry`), which no shop uses yet.
+Foundry (`baker_foundry`), who runs The Slag Oven.
 
 ![The Baker at home, in the Cemetery, the Sunken Garden and the Foundry](docs/bakers.png)
 
@@ -1238,8 +1238,46 @@ each has one thing sold nowhere else.
 Zone guardians and bosses are not fooled by the reed, scared by the fan or held by the roots. The pool is `garden_shop`.
 Everyone needs 0.147.0.
 
+**The Foundry's shops (0.148.0).** The works has made parts of its people. Three of the eight come in a run, by turns with the
+Foundry's other islands. Stone, metal and heat are cheap, what has to be shipped in is dear, and each has one thing sold
+nowhere else.
+
+![The Foundry's eight keepers](docs/keepers_foundry.png)
+
+| Shop | Cheap | Dear | Only here |
+|---|---|---|---|
+| The Slag Oven | baked potatoes, bread, dried kelp | mutton, apples, milk | **Lunch Tin** (24): a full meal once a day, for as long as you have it |
+| The Rust Garden | nether wart, crimson fungus, weeping vines | dirt, wheat seeds, oak saplings | **Slag Sapling** (14): plant it and up comes a tree with iron, copper, coal and a little gold in its crown |
+| The Mould Shop | blackstone bricks, iron bars, bricks, cut copper | oak planks, obsidian | **Girder** (2 for 12): use it at an edge and a steel deck runs out ahead of you, two wide and up to 16 blocks long |
+| The Rivet Stand | arrows, a crossbow, shears, chains | a bow, spectral arrows | **Homing Rivet** (14): use it once to mark where you stand, and again, from anywhere, to be pulled back |
+| The Scorched Wall | black and orange dye, concrete, torches | blue dye, paintings | **High-Visibility Paint** (6): for ten minutes every player can be seen through walls by all the others |
+| The Headstrong Smithy | iron, an iron pickaxe and sword, an anvil | an iron chestplate, diamond boots | **Pocket Crucible** (14): smelts all the ore and cooks all the food you carry, at once; eight times |
+| The Still | fire resistance, swiftness, water breathing, healing splash | regeneration | **Overtime Tonic** (10): the good potion effects you have now last five minutes longer, not strength or resistance |
+| The Pay Office | gold, redstone, a clock | diamonds, netherite scrap, a totem of undying | **Time Card** (16): punch it by day and the night comes two minutes later; once a day |
+
+The pool is `foundry_shop`.
+
+**Shops shut at night (0.148.0).** Half a minute before nightfall a keeper says so and the shutter comes part of the way; at
+nightfall it rattles down and slams. A trade under way is finished first (for up to 45 seconds). When the night is won it
+goes up again. Each zone has its own: planks at home, a barred gate in the Cemetery, roots that grow over in the Sunken
+Garden, a steel roller in the Foundry, a cloth for the Peddler.
+
+![About to shut, shut, a dead keeper by day, and the moth by day](docs/shops_shut.png)
+
+- **The dead keep other hours.** The Cemetery's keepers, and the moth in the Sunken Garden, open two minutes before nightfall,
+  stay open all night, and shut shortly after dawn. By day you can see the dead standing behind their gate.
+- **Medicine is sold at any hour.** Use a shut shop: if it sells something that heals or cures, a slot opens and it sells you that.
+  Otherwise somebody looks out and tells you to go away. Now and then there is a knock from inside as you pass.
+- **Machines never shut:** gun boards, ammo, upgrades, vending machines.
+- **Settings:** `shopsCloseAtNight` (true), `shopsAlwaysOpen` (a list of island names), `shopsNightMedicine` (true) and
+  `shopWarnSeconds` (30). An island's own `hours` field says `day`, `night` or `always`; empty leaves it to its keeper.
+- The shutters are drawn by `tools/make_shutters.py`. Their sounds are borrowed from the game for now, under names of their own
+  (`nightblock:shutter_steel_slam` and so on), so recordings can take their place.
+
+Everyone needs 0.148.0.
+
 **Their voices.** Each has its own lines, shown over the hotbar, and a sound name for every one of them
-(`nightblock:keeper_smith.line_2`) as well as for a greeting, its shop opening, a sale, a refusal and its work. None has a
+(`nightblock:keeper_smith.line_2`) as well as for a greeting, its shop opening, a sale, a refusal, shutting up shop and its work. None has a
 recording yet, so they sound like villagers. A recording takes over by itself, whether it ships in the mod's `sounds.json`
 or is a player's own in `nightblock/sounds/keeper_smith/line_2/` (`NAMING.md` there lists every line). What is missing falls
 back a step at a time: a line on that keeper's `greet`, a zone's keeper on its trade's, and then the villager.

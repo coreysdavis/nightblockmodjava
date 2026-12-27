@@ -362,6 +362,20 @@ public final class Keepers {
                 "Don't look behind me! Nothing's behind me!", "I am a very small man and quite harmless!", "Such nice shoes! It would hate to waste the shoes!"));
         LINES.put("baker_foundry", List.of("Hot buns. Hotter baker.", "Don't open the visor. There's not much holding it in.", "Stand by the fan. Go on. I'll share.",
                 "I went in for one loaf. One.", "You get used to the smell. It's me.", "It's cooler in the ovens."));
+        LINES.put("gardener_foundry", List.of("Don't pick them. They pick back.", "It wanted iron. So I gave it mine.", "Prune it? It prunes me.",
+                "It only opens for blood or oil. Got any oil?", "Mind your sleeves. Mind what's in them.", "Everything grows here if you feed it enough men."));
+        LINES.put("mason_foundry", List.of("Don't open me yet. I've not set.", "They needed one more for the pour.", "I was a perfect casting. There was a crack. I screamed through it.",
+                "Is it very bright? I've no lids to shut.", "Touch it. Go on. You'd be in every brick I make.", "I run a little, when I'm looked at."));
+        LINES.put("fletcher_foundry", List.of("Quota was a thousand a day. I found somewhere to put them.", "It doesn't hurt until I'm startled.", "Don't startle me.",
+                "Come round the side. No. Don't do that either.", "Every one of them's got a name on it. Mine.", "I'd take my hat off. It's nailed."));
+        LINES.put("painter_foundry", List.of("I was standing right here.", "They painted over me twice. I came through.", "Don't lean on the wall.",
+                "You've one of your own, look. Behind you.", "It was so bright. You should have seen it. I didn't.", "Bring the lamp nearer. I get bigger."));
+        LINES.put("smith_foundry", List.of("Hold this. No. Here. Hit it.", "I can't hear you. I can only hear the ringing.", "It's all right. There's nothing soft left in there.",
+                "I had an idea once. I flattened it.", "Harder. The last one wasn't ashamed.", "Your head's the wrong shape. I can help."));
+        LINES.put("brewer_foundry", List.of("Nearly clear. One more boil.", "I leaned in to read the dial.", "It's very pure, what comes out. It's mostly me.",
+                "Wipe the glass. I want to see your face.", "Don't tap. It's loud in here.", "Drink up. I'll make more."));
+        LINES.put("collector_foundry", List.of("You're late.", "Your card says you died here on a Tuesday.", "Nobody's paid until everybody's back. Nobody's come back.",
+                "Sign here. Then here. Then a finger.", "We dock for screaming.", "Tick. That was yours."));
         LINES.put("peddler", PEDDLER());
     }
 
@@ -410,6 +424,77 @@ public final class Keepers {
             level().playSound(null, getX(), getEyeY(), getZ(), Voices.keeper(voice(), action), getSoundSource(), volume, 1.0F);
         }
 
+        private static final EntityDataAccessor<Byte> HOURS = SynchedEntityData.defineId(Keeper.class, EntityDataSerializers.BYTE);
+        /** Server: the tick the shutter started down or the knocking began (-1: neither), how long a trade has held it up. */
+        int falling = -1, knocking = -1, late;
+        long knockAfter;
+        private final java.util.Set<UUID> customers = new java.util.HashSet<>();
+        /** Client: how far down the shutter is, how fast it goes, and how far the slot in it is open. */
+        private float down, downBefore, speed, slot, slotBefore;
+        private int peekUntil;
+
+        /** Shutters.OPEN, SOON or SHUT. */
+        int shut() {
+            return entityData.get(HOURS);
+        }
+
+        void shut(int state) {
+            entityData.set(HOURS, (byte) state);
+        }
+
+        /** Whether somebody still has its shop open in front of them. throwOut: it has waited long enough. */
+        boolean dealing(boolean throwOut) {
+            boolean any = false;
+            for (java.util.Iterator<UUID> i = customers.iterator(); i.hasNext(); ) {
+                Player p = level().getPlayerByUUID(i.next());
+                if (p == null || p.containerMenu == p.inventoryMenu || p.distanceToSqr(this) > 100) i.remove();
+                else if (throwOut) {
+                    p.closeContainer();
+                    i.remove();
+                } else any = true;
+            }
+            return any;
+        }
+
+        /** It looks out through the slot for a few seconds. */
+        void peek() {
+            level().broadcastEntityEvent(this, (byte) 70);
+        }
+
+        @Override
+        public void handleEntityEvent(byte id) {
+            if (id == 70) peekUntil = tickCount + 70;
+            else super.handleEntityEvent(id);
+        }
+
+        float shutter(float partial) {
+            return net.minecraft.util.Mth.lerp(partial, downBefore, down);
+        }
+
+        float slot(float partial) {
+            return net.minecraft.util.Mth.lerp(partial, slotBefore, slot);
+        }
+
+        private void shutterTick() {
+            downBefore = down;
+            slotBefore = slot;
+            float to = shut() == Shutters.SHUT ? 1 : shut() == Shutters.SOON ? 0.36F : 0;
+            if (tickCount <= 3) downBefore = down = to;                       // seen for the first time: as it is
+            if (down < to) {
+                switch (Shutters.style(look())) {
+                    case "gate" -> speed += 0.03F;                             // it is let go
+                    case "roots" -> speed = 0.03F;
+                    case "cloth" -> speed = 0.09F;
+                    default -> speed = tickCount % 4 == 0 ? 0 : 0.11F;         // it sticks, and comes on
+                }
+                down = Math.min(to, down + speed);
+            } else {
+                speed = 0;
+                if (down > to) down = Math.max(to, down - 0.06F);
+            }
+            slot = net.minecraft.util.Mth.clamp(slot + (peekUntil > tickCount && down > 0.95F ? 0.34F : -0.2F), 0, 1);
+        }
+
         private float stare, stareBefore;
 
         /** Client: how far it has left its work to look at somebody close by, 0 to 1. */
@@ -419,10 +504,11 @@ public final class Keepers {
 
         /** Client: it stops working while somebody is near, and its counter smokes, burns or sheds as its zone does. */
         private void clientTick() {
+            shutterTick();
             stareBefore = stare;
             boolean near = level().getNearestPlayer(this, 5.0) != null;
             stare = net.minecraft.util.Mth.clamp(stare + (near ? 0.16F : -0.05F), 0, 1);
-            if (random.nextInt(9) != 0) return;
+            if (random.nextInt(9) != 0 || down > 0.5F) return;
             float yaw = getYRot() * net.minecraft.util.Mth.DEG_TO_RAD;
             double fx = -Math.sin(yaw), fz = Math.cos(yaw);         // forward; its left hand is (fz, -fx)
             double side = 0.7, out = 1.0, up = 1.2;
@@ -465,6 +551,30 @@ public final class Keepers {
                     out = 0.2;
                     up = 1.0;
                     yield stare > 0.5F ? net.minecraft.core.particles.ParticleTypes.FALLING_WATER : null;
+                }
+                case "mason_foundry" -> {
+                    side = 0;
+                    out = 0.3;
+                    up = 1.9;
+                    yield stare > 0.5F ? net.minecraft.core.particles.ParticleTypes.FALLING_LAVA : net.minecraft.core.particles.ParticleTypes.SMOKE;
+                }
+                case "smith_foundry" -> {
+                    side = 0;
+                    out = 0.1;
+                    up = 2.3;
+                    yield stare > 0.3F ? net.minecraft.core.particles.ParticleTypes.SMOKE : net.minecraft.core.particles.ParticleTypes.SMALL_FLAME;
+                }
+                case "brewer_foundry" -> {
+                    side = 0;
+                    out = 0;
+                    up = 2.6;
+                    yield net.minecraft.core.particles.ParticleTypes.CLOUD;
+                }
+                case "painter_foundry" -> {
+                    side = 0;
+                    out = -0.6;
+                    up = 1.6;
+                    yield net.minecraft.core.particles.ParticleTypes.ASH;
                 }
                 case "baker_foundry" -> net.minecraft.core.particles.ParticleTypes.SMOKE;
                 case "smith" -> {
@@ -510,6 +620,7 @@ public final class Keepers {
             entityData.define(DATA, new VillagerData(VillagerType.TAIGA, VillagerProfession.NONE, 1));
             entityData.define(PLAIN, false);
             entityData.define(LOOK, "");
+            entityData.define(HOURS, (byte) 0);
         }
 
         @Override
@@ -545,9 +656,16 @@ public final class Keepers {
             if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
             if (p instanceof ServerPlayer sp) {
                 NbConfig.IslandDef d = Islands.selling(sp, island);
+                if (shut() == Shutters.SHUT) {
+                    Shutters.tried(this, sp, d);
+                    return InteractionResult.CONSUME;
+                }
                 say("trade", 0.8F);
                 Hints.done(sp, "trade");
-                if (d != null) Menus.islandShop(sp, d);
+                if (d != null) {
+                    Menus.islandShop(sp, d);
+                    customers.add(sp.getUUID());
+                }
                 else Game.tell(sp, "\"Nothing to sell today, I'm afraid.\"", ChatFormatting.GRAY);
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
@@ -557,10 +675,13 @@ public final class Keepers {
         public void tick() {
             super.tick();
             if (level().isClientSide) clientTick();
+            if (!level().isClientSide) Shutters.noise(this);
             if (level().isClientSide || tickCount % 10 != 0 || !(level() instanceof ServerLevel sl)) return;
+            Shutters.tick(this, sl);
             // The look follows the setting, also for keepers from before it was changed.
             boolean villager = "villager".equalsIgnoreCase(NbConfig.settings.keeperLook);
             if (entityData.get(PLAIN) != villager) entityData.set(PLAIN, villager);
+            if (shut() == Shutters.SHUT) return;
             long now = sl.getGameTime();
             for (ServerPlayer p : sl.players()) {
                 if (p.isSpectator() || p.distanceToSqr(this) > 4.5 * 4.5) continue;
@@ -630,6 +751,7 @@ public final class Keepers {
             super.addAdditionalSaveData(t);
             t.putString("NbIsland", island);
             t.putString("NbBody", look());
+            t.putByte("NbHours", (byte) shut());
             ResourceLocation prof = BuiltInRegistries.VILLAGER_PROFESSION.getKey(getVillagerData().getProfession());
             if (prof != null) t.putString("NbLook", prof.toString());
         }
@@ -638,6 +760,7 @@ public final class Keepers {
         public void readAdditionalSaveData(CompoundTag t) {
             super.readAdditionalSaveData(t);
             island = t.getString("NbIsland");
+            shut(t.getByte("NbHours"));
             // One from before 0.144.0 takes the body that goes with its shop.
             entityData.set(LOOK, t.contains("NbBody") ? t.getString("NbBody") : Keepers.look("", island));
             ResourceLocation rl = ResourceLocation.tryParse(t.getString("NbLook"));
