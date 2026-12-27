@@ -113,6 +113,7 @@ public final class Keepers {
         if (k == null) return;
         k.island = d.name;
         k.setVillagerData(k.getVillagerData().setProfession(profession(d)));
+        k.getEntityData().set(Keeper.LOOK, look(d.keeper, d.name));
         k.getEntityData().set(Keeper.PLAIN, "villager".equalsIgnoreCase(NbConfig.settings.keeperLook));
         float yaw = front.toYRot();
         k.moveTo(s.getX() + 0.5, s.getY(), s.getZ() + 0.5, yaw, 0);
@@ -265,10 +266,27 @@ public final class Keepers {
         level.setBlock(at(s, front, 0, 1, 0), Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 11), 3);
     }
 
+    /** A word in an island's name, and the keeper who minds it. */
+    private static final String[][] SHOPS = {{"baker", "baker"}, {"orchard", "gardener"}, {"mason", "mason"}, {"fletcher", "fletcher"},
+            {"painter", "painter"}, {"smithy", "smith"}, {"brewer", "brewer"}, {"gilded", "collector"}};
+
+    /**
+     * The body a keeper has, for the trades that have one of their own: "baker", "baker_cemetery"... (tools/make_keepers.py);
+     * empty is the Peddler. An island's keeper field names it ("nightblock:baker_foundry"); left empty, its name decides.
+     */
+    static String look(String field, String name) {
+        String id = field == null ? "" : field.trim();
+        if (id.startsWith("nightblock:")) return id.substring(11);
+        if (!id.isEmpty() || name == null) return "";
+        String n = name.toLowerCase();
+        for (String[] t : SHOPS) if (n.contains(t[0])) return t[1];
+        return "";
+    }
+
     /** The keeper's look: the island's keeper field, or a guess from its name. */
     static VillagerProfession profession(NbConfig.IslandDef d) {
         String id = d.keeper == null ? "" : d.keeper.trim();
-        if (id.isEmpty()) {
+        if (id.isEmpty() || id.startsWith("nightblock:")) {
             String n = d.name == null ? "" : d.name.toLowerCase();
             id = n.contains("orchard") || n.contains("baker") || n.contains("lily") || n.contains("meadow") ? "farmer"
                     : n.contains("mason") ? "mason"
@@ -287,14 +305,54 @@ public final class Keepers {
 
     // ------------------------------------------------------------------ the keeper
 
-    private static final List<String> LINES = List.of(
-            "Come in out of the cold.",
+    /**
+     * What each says to somebody who walks up: the first when they first meet, any of the others after that. Each line has a
+     * sound of its own (nightblock:keeper_smith.line_2), so a recording always goes with its words: see Voices.next.
+     */
+    static final Map<String, List<String>> LINES = new java.util.LinkedHashMap<>();
+
+    static {
+        LINES.put("baker", List.of("Fresh this morning. Don't ask what morning.", "You've lost weight. We'll see to that.", "It rises better in the dark.",
+                "Everyone who stays for supper stays.", "Listen. The dough's still breathing.", "Eat. They like you with something on you."));
+        LINES.put("gardener", List.of("Everything here grew in somebody.", "Don't mind the post. I don't, any more.", "The crow picks. I only plant.",
+                "Good soil, this. It used to talk.", "Which way up are you?", "Water them after dark. They'll ask you to."));
+        LINES.put("mason", List.of("Good stone. It keeps things out. Or in.", "I laid the last brick from this side.", "Knock twice. If I knock back, run.",
+                "There's room for one more in here.", "Mortar's dry. It was wet when I started.", "Walls don't sleep. Nor do I."));
+        LINES.put("fletcher", List.of("Straight arrows. I'd know.", "Leave it in. It's all that's holding me shut.", "I never saw who loosed it. I'm still looking.",
+                "Hold still. Let me see you closer.", "One eye's enough to aim with.", "You've a good long neck yourself."));
+        LINES.put("painter", List.of("Sit. I only need your face.", "I had one of my own once. It wouldn't keep still.", "Don't move. It notices when you move.",
+                "The red's the only colour I never run out of.", "They all come out screaming. I can't think why.", "You'd hang so nicely."));
+        LINES.put("smith", List.of("Speak up. My head's ringing.", "Hot work. Keep back from my face.", "Every blade I make, I feel it.",
+                "It only hurts when I stop.", "Iron remembers who hit it.", "Hold this. No? Nobody ever does."));
+        LINES.put("brewer", List.of("Drink up. It's looking at you.", "Shh. The one upstairs is asleep.", "Mind the glass. We both live here.",
+                "It's not a potion. It's company.", "He hasn't woken since I let it in.", "It would like you to come closer."));
+        LINES.put("collector", List.of("Count with me. One. Two. You.", "I had two hands when I started.", "Everything has a price. I've written yours down.",
+                "Don't touch. I'd know. I'd feel it in all of them.", "You're worth more than you were yesterday.", "Never enough hands."));
+        LINES.put("baker_cemetery", List.of("Bone meal loaf. Ground it myself.", "Warm yourself. It's only me burning.", "I baked for their funerals. Then for them.",
+                "The dead don't mind it stale.", "Blue flame. Bakes them through and never lets go.", "They still come up for breakfast."));
+        LINES.put("baker_garden", List.of("He's not in. We're minding the shop.", "We were so small when he ate us.", "Take a loaf. Take a breath.",
+                "It doesn't hurt once it opens.", "The toad found those teeth. Don't ask for them back.", "There's room in yours too."));
+        LINES.put("baker_foundry", List.of("Hot buns. Hotter baker.", "Don't open the visor. There's not much holding it in.", "Stand by the fan. Go on. I'll share.",
+                "I went in for one loaf. One.", "You get used to the smell. It's me.", "It's cooler in the ovens."));
+        LINES.put("peddler", PEDDLER());
+    }
+
+    private static List<String> PEDDLER() {
+        return List.of(
             "Have a look. Right-click me to see what I have.",
+            "Come in out of the cold.",
             "Good wares, fair prices.",
             "Stay near the lamps tonight.",
             "Back again? Welcome.",
             "Mind the edge, it's a long way down.",
             "Emeralds spend the same here as anywhere.");
+    }
+
+    /** The keeper who minds this shop, if they are near enough to answer. */
+    static Keeper near(ServerPlayer p, String island) {
+        for (Keeper k : p.serverLevel().getEntitiesOfClass(Keeper.class, p.getBoundingBox().inflate(8))) if (k.island.equals(island)) return k;
+        return null;
+    }
 
     public static class Keeper extends PathfinderMob implements VillagerDataHolder {
         /** Its own sound names, so a player can give this creature alone their own sounds (see Voices). */
@@ -306,6 +364,70 @@ public final class Keepers {
         private static final EntityDataAccessor<VillagerData> DATA = SynchedEntityData.defineId(Keeper.class, EntityDataSerializers.VILLAGER_DATA);
         /** True: drawn as a villager, not as the Peddler (settings.json keeperLook). */
         static final EntityDataAccessor<Boolean> PLAIN = SynchedEntityData.defineId(Keeper.class, EntityDataSerializers.BOOLEAN);
+
+        /** Which body it has: see Keepers.look. */
+        static final EntityDataAccessor<String> LOOK = SynchedEntityData.defineId(Keeper.class, EntityDataSerializers.STRING);
+
+        public String look() {
+            return entityData.get(LOOK);
+        }
+
+        /** Its voice: what its sounds go by (Voices.KEEPERS). */
+        String voice() {
+            return LINES.containsKey(look()) ? look() : "peddler";
+        }
+
+        /** One of its own sounds: "trade", "yes", "no", "work", "line_1"... Nobody has recorded it: the villager's. */
+        void say(String action, float volume) {
+            level().playSound(null, getX(), getEyeY(), getZ(), Voices.keeper(voice(), action), getSoundSource(), volume, 1.0F);
+        }
+
+        private float stare, stareBefore;
+
+        /** Client: how far it has left its work to look at somebody close by, 0 to 1. */
+        float stare(float partial) {
+            return net.minecraft.util.Mth.lerp(net.minecraft.util.Mth.clamp(partial, 0, 1), stareBefore, stare);
+        }
+
+        /** Client: it stops working while somebody is near, and its counter smokes, burns or sheds as its zone does. */
+        private void clientTick() {
+            stareBefore = stare;
+            boolean near = level().getNearestPlayer(this, 5.0) != null;
+            stare = net.minecraft.util.Mth.clamp(stare + (near ? 0.16F : -0.05F), 0, 1);
+            if (random.nextInt(9) != 0) return;
+            float yaw = getYRot() * net.minecraft.util.Mth.DEG_TO_RAD;
+            double fx = -Math.sin(yaw), fz = Math.cos(yaw);         // forward; its left hand is (fz, -fx)
+            double side = 0.7, out = 1.0, up = 1.2;
+            net.minecraft.core.particles.ParticleOptions p = switch (look()) {
+                case "baker" -> {
+                    side = -0.28;
+                    out = 0.9;
+                    yield new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.FALLING_DUST, Blocks.BONE_BLOCK.defaultBlockState());
+                }
+                case "baker_cemetery" -> net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME;
+                case "baker_garden" -> {
+                    side = 0;
+                    out = 0.1;
+                    up = 2.7;
+                    yield net.minecraft.core.particles.ParticleTypes.MYCELIUM;
+                }
+                case "baker_foundry" -> net.minecraft.core.particles.ParticleTypes.SMOKE;
+                case "smith" -> {
+                    side = 0;
+                    out = 0.15;
+                    up = 2.25;
+                    yield stare > 0.3F ? null : net.minecraft.core.particles.ParticleTypes.SMALL_FLAME;
+                }
+                case "mason" -> {
+                    side = -0.28;
+                    yield stare > 0.3F ? null : new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, Blocks.BRICKS.defaultBlockState());
+                }
+                default -> null;
+            };
+            if (p == null) return;
+            level().addParticle(p, getX() + fx * out + fz * side + (random.nextDouble() - 0.5) * 0.3, getY() + up + random.nextDouble() * 0.15,
+                    getZ() + fz * out - fx * side + (random.nextDouble() - 0.5) * 0.3, 0, 0.01, 0);
+        }
 
         public boolean plain() {
             return entityData.get(PLAIN);
@@ -332,6 +454,7 @@ public final class Keepers {
             super.defineSynchedData();
             entityData.define(DATA, new VillagerData(VillagerType.TAIGA, VillagerProfession.NONE, 1));
             entityData.define(PLAIN, false);
+            entityData.define(LOOK, "");
         }
 
         @Override
@@ -367,7 +490,7 @@ public final class Keepers {
             if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
             if (p instanceof ServerPlayer sp) {
                 NbConfig.IslandDef d = Islands.selling(sp, island);
-                playSound(SoundEvents.VILLAGER_TRADE, 0.8F, 0.9F);
+                say("trade", 0.8F);
                 Hints.done(sp, "trade");
                 if (d != null) Menus.islandShop(sp, d);
                 else Game.tell(sp, "\"Nothing to sell today, I'm afraid.\"", ChatFormatting.GRAY);
@@ -378,6 +501,7 @@ public final class Keepers {
         @Override
         public void tick() {
             super.tick();
+            if (level().isClientSide) clientTick();
             if (level().isClientSide || tickCount % 10 != 0 || !(level() instanceof ServerLevel sl)) return;
             // The look follows the setting, also for keepers from before it was changed.
             boolean villager = "villager".equalsIgnoreCase(NbConfig.settings.keeperLook);
@@ -388,11 +512,15 @@ public final class Keepers {
                 Long last = greeted.get(p.getUUID());
                 if (last != null && now - last < 20 * 90) continue;
                 greeted.put(p.getUUID(), now);
-                String line = last == null ? LINES.get(1) : LINES.get(random.nextInt(LINES.size()));
+                List<String> all = LINES.get(voice());
+                int n = last == null ? 0 : 1 + random.nextInt(all.size() - 1);
+                String line = all.get(n);
                 p.displayClientMessage(Component.literal(island + ": ").withStyle(ChatFormatting.GOLD)
                         .append(Component.literal(line).withStyle(ChatFormatting.WHITE)), true);
-                playSound(SoundEvents.VILLAGER_AMBIENT, 0.6F, 0.9F);
+                say("line_" + (n + 1), 0.8F);
             }
+            // Heard at work from a little way off; it stops when somebody comes up.
+            if (random.nextInt(16) == 0 && !look().isEmpty() && level().getNearestPlayer(this, 14) != null && level().getNearestPlayer(this, 5) == null) say("work", 0.5F);
         }
 
         /** Nothing harms a keeper but /kill. */
@@ -446,6 +574,7 @@ public final class Keepers {
         public void addAdditionalSaveData(CompoundTag t) {
             super.addAdditionalSaveData(t);
             t.putString("NbIsland", island);
+            t.putString("NbBody", look());
             ResourceLocation prof = BuiltInRegistries.VILLAGER_PROFESSION.getKey(getVillagerData().getProfession());
             if (prof != null) t.putString("NbLook", prof.toString());
         }
@@ -454,6 +583,8 @@ public final class Keepers {
         public void readAdditionalSaveData(CompoundTag t) {
             super.readAdditionalSaveData(t);
             island = t.getString("NbIsland");
+            // One from before 0.144.0 takes the body that goes with its shop.
+            entityData.set(LOOK, t.contains("NbBody") ? t.getString("NbBody") : Keepers.look("", island));
             ResourceLocation rl = ResourceLocation.tryParse(t.getString("NbLook"));
             VillagerProfession p = rl == null ? null : BuiltInRegistries.VILLAGER_PROFESSION.get(rl);
             if (p != null) setVillagerData(getVillagerData().setProfession(p));

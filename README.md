@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.143.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.144.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.143.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.144.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.143.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.144.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.143.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.144.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1156,7 +1156,36 @@ a run stay as they are: a new run gets the new ones.
 
 ![The booth on Smithy Crag](docs/booth.png)
 
-The keeper is **the Peddler** (0.32.0): Nightblock's own figure, a short hooded traveller bent under a pack as big as
+**Every trade has a keeper of its own (0.144.0).** They work at the counter until somebody comes within five blocks. Then the
+work stops dead, and what is wrong with them shows.
+
+![The eight keepers of the Old Road](docs/keepers.png)
+
+| Shop | Its keeper |
+|---|---|
+| Baker's Bluff | the **Baker**, kneading; his head comes up off his collar and his jaw stays behind |
+| Orchard Isle | the **Gardener**, a scarecrow still on its post, with its crow; its head turns upside down in the shade of the hat |
+| Mason's Rock | the **Mason**, who has walled himself in; one brick slides aside |
+| Fletcher's Roost | the **Fletcher**, with an arrow in at one eye and out at the back, and a great deal of neck |
+| Painter's Isle | the **Painter**, a portrait in a gilt frame for a head, until it sees you |
+| Smithy Crag | the **Smith**, whose head is the anvil |
+| Brewer's Perch | the **Brewer**, asleep or worse; what is awake is in the glass |
+| Gilded Isle | the **Collector**, a gold mask and six hands, so as not to lose count |
+
+An island's `keeper` field picks one by name (`nightblock:smith`); left empty, the island's name decides. Shops already
+standing in a run get theirs too. `/nb debug keeper <look>` puts up a booth with one in it. The figures are described in
+`tools/make_keepers.py` (`--preview file.png` draws them without the game). The Baker also has a look for each other zone
+(`baker_cemetery`, `baker_garden`, `baker_foundry`), which no shop uses yet.
+
+![The Baker at home, in the Cemetery, the Sunken Garden and the Foundry](docs/bakers.png)
+
+**Their voices.** Each has its own lines, shown over the hotbar, and a sound name for every one of them
+(`nightblock:keeper_smith.line_2`) as well as for a greeting, its shop opening, a sale, a refusal and its work. None has a
+recording yet, so they sound like villagers. A recording takes over by itself, whether it ships in the mod's `sounds.json`
+or is a player's own in `nightblock/sounds/keeper_smith/line_2/` (`NAMING.md` there lists every line). What is missing falls
+back a step at a time: a line on that keeper's `greet`, a zone's keeper on its trade's, and then the villager.
+
+Every other shop is minded by **the Peddler** (0.32.0): Nightblock's own figure, a short hooded traveller bent under a pack as big as
 they are, a lantern on a crooked staff, two warm eyes in the hood and no face. They breathe, watch you, and beckon now
 and then.
 

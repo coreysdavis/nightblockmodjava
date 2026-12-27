@@ -19,11 +19,14 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 public class KeeperRenderer extends EntityRenderer<Keepers.Keeper> {
     private final Peddler.Renderer<Keepers.Keeper> peddler;
     private final Plain plain;
+    /** One for every look that has a body of its own. */
+    private final java.util.Map<String, KeeperModel.Renderer> own = new java.util.HashMap<>();
 
     public KeeperRenderer(EntityRendererProvider.Context c) {
         super(c);
         this.peddler = new Peddler.Renderer<>(c, KeeperRenderer::look);
         this.plain = new Plain(c);
+        for (String look : KeeperMeshes.LOOKS) own.put(look, new KeeperModel.Renderer(c, look));
     }
 
     /** Which of the Peddler's colours goes with a trade. */
@@ -40,7 +43,14 @@ public class KeeperRenderer extends EntityRenderer<Keepers.Keeper> {
     @Override
     public void render(Keepers.Keeper k, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         if (k.plain()) plain.render(k, yaw, partial, pose, buffers, light);
+        else if (own.containsKey(k.look())) own.get(k.look()).render(k, yaw, partial, pose, buffers, light);
         else peddler.render(k, yaw, partial, pose, buffers, light);
+    }
+
+    @Override
+    public boolean shouldRender(Keepers.Keeper k, net.minecraft.client.renderer.culling.Frustum f, double x, double y, double z) {
+        KeeperModel.Renderer r = k.plain() ? null : own.get(k.look());
+        return r == null ? super.shouldRender(k, f, x, y, z) : r.shouldRender(k, f, x, y, z);
     }
 
     @Override

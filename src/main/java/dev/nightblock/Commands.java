@@ -419,6 +419,17 @@ final class Commands {
                     Profiles.save(t.getUUID());
                     return 1;
                 }))))
+                .then(literal("keeper").then(argument("look", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {
+                    // A booth with that keeper in it, facing whoever asks from five blocks off.
+                    ServerPlayer t = c.getSource().getPlayerOrException();
+                    net.minecraft.core.Direction f = t.getDirection();
+                    NbConfig.IslandDef isl = new NbConfig.IslandDef();
+                    isl.name = "Test";
+                    isl.keeper = "nightblock:" + com.mojang.brigadier.arguments.StringArgumentType.getString(c, "look");
+                    isl.awningBlock = isl.keeper.endsWith("cemetery") ? "minecraft:light_blue_wool" : isl.keeper.endsWith("garden") ? "minecraft:green_wool" : isl.keeper.endsWith("foundry") ? "minecraft:orange_wool" : "minecraft:pink_wool";
+                    Keepers.build(t.serverLevel(), t.blockPosition().relative(f, 5), isl, f.getOpposite());
+                    return say(c, "A booth with " + isl.keeper);
+                })))
                 .then(literal("perch").executes(c -> {
                     ServerPlayer t = Game.targets(c.getSource().getServer().overworld(), GameState.get(c.getSource().getServer())).get(0);
                     boolean on = Carrier.perch(t.serverLevel(), GameState.get(t.server), t) != null;

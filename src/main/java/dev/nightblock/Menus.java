@@ -203,28 +203,37 @@ public final class Menus {
                 if (Game.votes() && "nightblock:moon_amulet".equals(e.item)) continue;   // nights come by vote on this server
                 ItemStack stock = shopIcon(e);
                 if (stock.isEmpty()) continue;
-                page.set(slot++, Gui.decorate(stock.copy(), e.name, e.desc, "Cost: " + e.cost + " emeralds"), pl -> buy(pl, e));
+                page.set(slot++, Gui.decorate(stock.copy(), e.name, e.desc, "Cost: " + e.cost + " emeralds"), pl -> buy(pl, e, Keepers.near(pl, d.name)));
             }
         });
     }
 
-    /** One purchase from the Defences page or an island stall: an item, or a helper that appears next to you. */
     static void buy(ServerPlayer pl, NbConfig.ShopEntry e) {
+        buy(pl, e, null);
+    }
+
+    private static void refuse(ServerPlayer pl, Keepers.Keeper k) {
+        if (k == null) Gui.click(pl, false);
+        else k.say("no", 0.9F);
+    }
+
+    /** One purchase from the Defences page or an island stall: an item, or a helper that appears next to you. */
+    private static void buy(ServerPlayer pl, NbConfig.ShopEntry e, Keepers.Keeper k) {
         GameState g = GameState.get(pl.server);
         boolean helper = e.summon != null && !e.summon.isEmpty();
         ServerLevel level = pl.serverLevel();
         if (g.round + 1 < e.minNight) {
-            Gui.click(pl, false);
+            refuse(pl, k);
             return;
         }
         if (helper && level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(net.minecraft.world.entity.Mob.class),
                 x -> x.isAlive() && x.getTags().contains("nightblock_guard")).size() >= NbConfig.settings.maxGuards) {
             pl.displayClientMessage(Component.literal("You already have " + NbConfig.settings.maxGuards + " helpers.").withStyle(net.minecraft.ChatFormatting.RED), true);
-            Gui.click(pl, false);
+            refuse(pl, k);
             return;
         }
         if (!Game.pay(pl, e.cost)) {
-            Gui.click(pl, false);
+            refuse(pl, k);
             return;
         }
         if (helper) {
@@ -241,6 +250,7 @@ public final class Menus {
         } else {
             net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(pl, shopIcon(e));
         }
+        if (k != null) k.say("yes", 0.8F);
         Gui.click(pl, true);
     }
 

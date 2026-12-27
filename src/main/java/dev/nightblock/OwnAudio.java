@@ -154,11 +154,14 @@ public final class OwnAudio {
         for (String kind : Voices.BASE.keySet()) {
             for (String action : new TreeSet<>(Voices.table(kind).values())) soundFiles += collect(sounds.resolve(kind).resolve(action), Voices.id(kind, action), out, false);
         }
+        for (String v : Keepers.LINES.keySet()) {
+            for (String action : Voices.keeperActions(v)) soundFiles += collect(sounds.resolve("keeper_" + v).resolve(action), Voices.id("keeper_" + v, action), out, false);
+        }
         // Any other mod's (or the game's own) sounds: sounds/<namespace>/<sound id>/.
         try (Stream<Path> top = Files.isDirectory(sounds) ? Files.list(sounds) : Stream.empty()) {
             for (Path ns : top.filter(Files::isDirectory).toList()) {
                 String n = ns.getFileName().toString().toLowerCase(Locale.ROOT);
-                if (n.equals(Nightblock.MODID) || nightblockSounds().containsKey(n) || Voices.BASE.containsKey(n) || !ResourceLocation.isValidNamespace(n)) continue;
+                if (n.equals(Nightblock.MODID) || nightblockSounds().containsKey(n) || Voices.BASE.containsKey(n) || n.startsWith("keeper_") || !ResourceLocation.isValidNamespace(n)) continue;
                 try (Stream<Path> evs = Files.list(ns)) {
                     for (Path ev : evs.filter(Files::isDirectory).toList()) {
                         String path = ev.getFileName().toString().toLowerCase(Locale.ROOT);
@@ -227,6 +230,7 @@ public final class OwnAudio {
         for (String k : nightblockSounds().keySet()) if (!k.startsWith("music_")) Files.createDirectories(sounds.resolve(k));
         for (String kind : Voices.BASE.keySet())
             for (String action : new TreeSet<>(Voices.table(kind).values())) if (!RARE.contains(action)) Files.createDirectories(sounds.resolve(kind).resolve(action));
+        for (String v : Keepers.LINES.keySet()) for (String action : Voices.keeperActions(v)) Files.createDirectories(sounds.resolve("keeper_" + v).resolve(action));
         write(music.resolve("NAMING.md"), musicGuide());
         write(sounds.resolve("NAMING.md"), soundGuide());
     }
@@ -293,6 +297,19 @@ public final class OwnAudio {
                 String when = vanilla.getOrDefault(subs.getOrDefault(a.getValue(), ""), "");
                 s.append("| `").append(a.getKey()).append("/` | ").append(when).append(" | `").append(a.getValue()).append("` |\n");
             }
+        }
+        s.append("""
+
+                ## Shopkeepers
+
+                Each keeper has a voice of its own, and every line it says has its own folder, so a recording always goes
+                with its words. What has no recording falls back: a line on the keeper's `greet`, a zone's keeper on its
+                trade's (`keeper_baker_foundry` on `keeper_baker`), and all of them on `keeper`, which is the villager.
+                """);
+        for (Map.Entry<String, List<String>> v : Keepers.LINES.entrySet()) {
+            s.append("\n### `sounds/keeper_").append(v.getKey()).append("/`\n\n| Folder | When |\n|---|---|\n");
+            for (int i = 0; i < v.getValue().size(); i++) s.append("| `line_").append(i + 1).append("/` | says: \"").append(v.getValue().get(i)).append(i == 0 ? "\" (when you first meet)" : "\"").append(" |\n");
+            Voices.KEEPER_DOES.forEach((a, when) -> s.append("| `").append(a).append("/` | ").append(when).append(" |\n"));
         }
         s.append("""
 
@@ -398,6 +415,23 @@ public final class OwnAudio {
                 }
             }
             Map<String, String> ourSubs = nightblockSounds();
+            // A keeper's sound that nobody has recorded plays the next one down the line, to the villager at the end. One that
+            // comes with the mod (in its sounds.json) is left alone, or the two would be mixed.
+            for (String v : Keepers.LINES.keySet()) {
+                for (String action : Voices.keeperActions(v)) {
+                    ResourceLocation id2 = Voices.id("keeper_" + v, action);
+                    if (ourSubs.containsKey(id2.getPath())) continue;
+                    JsonObject ref = new JsonObject();
+                    ref.addProperty("name", Voices.next(v, action).toString());
+                    ref.addProperty("type", "event");
+                    JsonArray list = new JsonArray();
+                    list.add(ref);
+                    JsonObject def = new JsonObject();
+                    def.add("sounds", list);
+                    def.addProperty("subtitle", "subtitles.nightblock.keeper");
+                    defs.computeIfAbsent(Nightblock.MODID, x -> new JsonObject()).add(id2.getPath(), def);
+                }
+            }
             for (Map.Entry<ResourceLocation, List<Path>> f : found.entrySet()) {
                 ResourceLocation ev = f.getKey();
                 boolean music = MUSIC.containsValue(ev);
@@ -505,7 +539,12 @@ public final class OwnAudio {
             if (snd != null && snd.getLocation().getPath().startsWith("nbown/")) live++;
         }
         WeighedSoundEvents brute = mc.getSoundManager().getSoundEvent(Voices.id("brute", "ambient"));
+        StringBuilder keepers = new StringBuilder();
+        for (String n : new String[]{"keeper_baker.line_3", "keeper_baker_foundry.line_2", "keeper_baker_garden.trade", "keeper_smith.line_2", "keeper_smith.work", "keeper_peddler.no"}) {
+            WeighedSoundEvents w = mc.getSoundManager().getSoundEvent(new ResourceLocation(Nightblock.MODID, n));
+            keepers.append(" ").append(n).append("=").append(w == null ? "missing" : w.getSound(r).getLocation());
+        }
         return "ownAudio=" + found.size() + " ownLive=" + live + " ownSkipped=" + skipped.size() + " ownStereo=" + stereo.size()
-                + " bruteVoice=" + (brute == null ? "missing" : brute.getSound(r).getLocation()) + " heard=" + String.join(",", heard);
+                + " bruteVoice=" + (brute == null ? "missing" : brute.getSound(r).getLocation()) + " heard=" + String.join(",", heard) + keepers;
     }
 }

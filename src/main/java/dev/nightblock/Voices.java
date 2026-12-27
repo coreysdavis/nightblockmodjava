@@ -50,6 +50,45 @@ public final class Voices {
                 "block.powder_snow.step", "step"));
     }
 
+    /** What a shopkeeper does that can be heard, besides its lines, and when. */
+    static final Map<String, String> KEEPER_DOES = new LinkedHashMap<>();
+    /** The villager at the same kind of work, for each trade. */
+    private static final Map<String, String> WORK = Map.of("baker", "work_farmer", "gardener", "work_farmer", "mason", "work_mason", "fletcher", "work_fletcher",
+            "painter", "work_shepherd", "smith", "work_armorer", "brewer", "work_cleric", "collector", "work_librarian");
+
+    static {
+        KEEPER_DOES.put("greet", "Somebody walks up (any line that has no recording of its own)");
+        KEEPER_DOES.put("trade", "Its shop opens");
+        KEEPER_DOES.put("yes", "Something is bought");
+        KEEPER_DOES.put("no", "It will not sell: too few emeralds, or too early");
+        KEEPER_DOES.put("work", "At work, while nobody is close");
+    }
+
+    /** Everything a keeper's voice has a name for: its lines first, then the rest. */
+    static List<String> keeperActions(String voice) {
+        List<String> l = new java.util.ArrayList<>();
+        for (int i = 1; i <= Keepers.LINES.get(voice).size(); i++) l.add("line_" + i);
+        l.addAll(KEEPER_DOES.keySet());
+        return l;
+    }
+
+    /**
+     * What a keeper's sound falls back on while nobody has recorded it: a line on its greeting; a zone's version on its
+     * trade's; a trade's on the shopkeepers' in general (nightblock:keeper.*), which are the villager's.
+     */
+    static ResourceLocation next(String voice, String action) {
+        if (action.startsWith("line_")) return id("keeper_" + voice, "greet");
+        int cut = voice.indexOf('_');
+        if (cut > 0) return id("keeper_" + voice.substring(0, cut), action);
+        return id("keeper", action.equals("greet") ? "ambient" : action.equals("work") ? WORK.getOrDefault(voice, "work_farmer") : action);
+    }
+
+    static SoundEvent keeper(String voice, String action) {
+        synchronized (EVENTS) {
+            return EVENTS.computeIfAbsent(id("keeper_" + voice, action), SoundEvent::createVariableRangeEvent);
+        }
+    }
+
     private static final Map<String, Map<ResourceLocation, String>> TABLES = new HashMap<>();
     private static final Map<ResourceLocation, SoundEvent> EVENTS = new HashMap<>();
 
