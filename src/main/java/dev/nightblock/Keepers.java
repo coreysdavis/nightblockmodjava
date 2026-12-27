@@ -346,6 +346,20 @@ public final class Keepers {
                 "There's room in here for one more.", "Is that ring loose?", "I ate the last one who asked where I got it."));
         LINES.put("baker_garden", List.of("He's not in. We're minding the shop.", "We were so small when he ate us.", "Take a loaf. Take a breath.",
                 "It doesn't hurt once it opens.", "The toad found those teeth. Don't ask for them back.", "There's room in yours too."));
+        LINES.put("gardener_garden", List.of("It says good morning. It says lean in.", "I used to water it. Now it waters me.", "Don't admire the flower. That's how I started.",
+                "It likes the ones who bring gloves. They last longer.", "He's a good grower, that one. Slow, but good.", "Smell it. Go on. Everybody does."));
+        LINES.put("mason_garden", List.of("Who's up there? Come to the edge.", "I laid every brick of it. From the inside.", "Drop a coin. I'll give you something back.",
+                "They stopped the pump. They thought that was me.", "Lower the rope. Please. It's so good to be asked.", "You have a lovely long shadow. It reaches."));
+        LINES.put("fletcher_garden", List.of("Stand still. I do. I can do it for days.", "I had a husband. Straight back. Good feathers.", "Closer. My eyes are only for near things.",
+                "You twitched. That's how I knew you were fresh.", "I'm not praying.", "Hold the arrow up. Higher. Show me your neck."));
+        LINES.put("painter_garden", List.of("Oh. Don't look at me. Look at them.", "I didn't paint those.", "They like you. They've stopped blinking.",
+                "I ate the canvas. I'm sorry. I eat all of it.", "Leave the lamp on. Please leave the lamp on.", "I had such small wings when I went to sleep."));
+        LINES.put("smith_garden", List.of("One careful owner. Bit left in the boots.", "It pinched, at first. So I pinched back.", "Try the helmet. There's somebody in it, but try it.",
+                "He never used it. He just lay there.", "I'm outgrowing this one. What are you, a medium?", "Knock on it. Hear that? Nearly empty."));
+        LINES.put("brewer_garden", List.of("We made this from flowers. Mostly.", "He said we could stay in the hat.", "Speak slowly. We are taking it in turns.",
+                "Smoke makes us sleepy. Then nobody holds the arms up.", "He's still sweet, in the middle.", "You have a warm dry head. We noticed."));
+        LINES.put("collector_garden", List.of("Hello! Hello, friend! Come and see! Closer!", "Step right up! Mind the teeth! I said the steps!", "Everything must go! Down!",
+                "Don't look behind me! Nothing's behind me!", "I am a very small man and quite harmless!", "Such nice shoes! It would hate to waste the shoes!"));
         LINES.put("baker_foundry", List.of("Hot buns. Hotter baker.", "Don't open the visor. There's not much holding it in.", "Stand by the fan. Go on. I'll share.",
                 "I went in for one loaf. One.", "You get used to the smell. It's me.", "It's cooler in the ovens."));
         LINES.put("peddler", PEDDLER());
@@ -434,6 +448,23 @@ public final class Keepers {
                     out = 0.1;
                     up = 2.7;
                     yield net.minecraft.core.particles.ParticleTypes.MYCELIUM;
+                }
+                case "brewer_garden" -> {
+                    side = 0;
+                    out = 0.3;
+                    up = 1.5;
+                    yield net.minecraft.core.particles.ParticleTypes.FALLING_HONEY;
+                }
+                case "mason_garden" -> {
+                    side = 0;
+                    up = 1.3;
+                    yield net.minecraft.core.particles.ParticleTypes.FALLING_WATER;
+                }
+                case "collector_garden" -> {
+                    side = 0;
+                    out = 0.2;
+                    up = 1.0;
+                    yield stare > 0.5F ? net.minecraft.core.particles.ParticleTypes.FALLING_WATER : null;
                 }
                 case "baker_foundry" -> net.minecraft.core.particles.ParticleTypes.SMOKE;
                 case "smith" -> {

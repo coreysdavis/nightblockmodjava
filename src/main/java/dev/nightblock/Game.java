@@ -1193,6 +1193,7 @@ public final class Game {
                 continue;
             }
             LivingEntity tgt = m.getTarget();
+            List<ServerPlayer> seen = Wares.seen(m, targets);            // not one with a Patient Reed standing still
             if (WonderTricks.turned(tgt)) {
                 // Busy with one that changed sides.
             } else if (Wardens.taunted(m, tgt)) {
@@ -1205,14 +1206,14 @@ public final class Game {
                 // A Spitter or Lanternjaw working on a machine from afar.
             } else if (ModMobs.Sentry.drawnTo(m, tgt)) {
                 // A firing Sentry Gun drew it in (0.42.0): it goes for the turret for a few seconds.
-            } else if (!(tgt instanceof ServerPlayer sp) || !validTarget(sp, gs)) {
-                tgt = pickTarget(m.position(), targets);
+            } else if (!(tgt instanceof ServerPlayer sp) || !validTarget(sp, gs) || !seen.contains(sp)) {
+                tgt = pickTarget(m.position(), seen);
                 m.setTarget(tgt);
-            } else if (targets.size() > 1 && s.retargetAdvantage > 0) {
+            } else if (seen.size() > 1 && s.retargetAdvantage > 0) {
                 // It goes for whoever is clearly the better catch now, so one player can draw the crowd off another.
                 double mine = targetWeight(m.position(), sp), best = mine;
                 ServerPlayer better = null;
-                for (ServerPlayer o : targets) {
+                for (ServerPlayer o : seen) {
                     double w = o == sp ? 0 : targetWeight(m.position(), o);
                     if (w > best) {
                         best = w;

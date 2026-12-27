@@ -759,6 +759,7 @@ final class Defaults {
         m.put("shop", 4);
         m.put("feature", 2);
         m.put("cemetery_shop", 3);
+        m.put("garden_shop", 3);
         return m;
     }
 
@@ -1246,6 +1247,7 @@ final class Defaults {
         st.groundsLoot.add(loot("minecraft:bone_meal", 8, 12, 1));
         st.groundsLoot.add(loot("minecraft:glow_berries", 6, 10, 1));
         z.structure = st;
+        z.rooms.addAll(gardenShops());
         z.destinations.add(kitchenGarden());
         z.destinations.add(willowMere());
         z.destinations.add(drownedParterre());
@@ -1431,6 +1433,97 @@ final class Defaults {
         d.shop.add(sale("Totem of Undying", "Saves you once. It did not save the last one.", "minecraft:totem_of_undying", 1, 50, 1));
         d.shop.add(sale("Grave Robber's Spade", "Only here. Break graves, urns and old bones with it: there is always something under them. Sixty blocks and it is done.", "nightblock:robbers_spade", 1, 25, 1));
         return l;
+    }
+
+    /** The Sunken Garden's own shops (0.147.0), three to a run: what lived there has moved in. What grows or washes up by itself is cheap. */
+    static List<NbConfig.IslandDef> gardenShops() {
+        List<NbConfig.IslandDef> l = new ArrayList<>();
+        NbConfig.IslandDef d;
+        d = bed(l, "The Proving Mound", "baker", "The dough was left to rise. Nobody came back to stop it.", "minecraft:red_wool", "round", "bushes", "roots", "pond");
+        d.shop.add(sale("Mushroom Stew", "It is on the house. The house grew it.", "minecraft:mushroom_stew", 1, 1, 1));
+        d.shop.add(sale("Bread", "Eight loaves. The green is flavour.", "minecraft:bread", 8, 3, 1));
+        d.shop.add(sale("Pumpkin Pie", "Three pies.", "minecraft:pumpkin_pie", 3, 3, 1));
+        d.shop.add(sale("Baked Potatoes", "Eight.", "minecraft:baked_potato", 8, 7, 1));
+        d.shop.add(sale("Cooked Chicken", "Four. Something dry, for once.", "minecraft:cooked_chicken", 4, 9, 1));
+        d.shop.add(sale("Golden Carrots", "Six.", "minecraft:golden_carrot", 6, 14, 1));
+        d.shop.add(sale("Rising Bun", "Only here. Eat it, and for ninety seconds you jump three blocks high and come down slowly.", "nightblock:rising_bun", 2, 10, 1));
+
+        d = bed(l, "The Hungry Bed", "gardener", "Beautifully kept. The gardener has not been seen since spring.", "minecraft:pink_wool", "rugged", "flowers", "bushes", "roots", "lanterns");
+        d.shop.add(sale("Glow Berries", "Twelve. Food, and a light where you plant them.", "minecraft:glow_berries", 12, 2, 1));
+        d.shop.add(sale("Jungle Saplings", "Four.", "minecraft:jungle_sapling", 4, 2, 1));
+        d.shop.add(sale("Melon Seeds", "Six.", "minecraft:melon_seeds", 6, 3, 1));
+        d.shop.add(sale("Cocoa Beans", "Six, for the side of a jungle log.", "minecraft:cocoa_beans", 6, 3, 1));
+        d.shop.add(sale("Potatoes", "Four potatoes to plant.", "minecraft:potato", 4, 6, 1));
+        d.shop.add(sale("Sweet Berries", "Six. A hedge that bites.", "minecraft:sweet_berries", 6, 5, 1));
+        d.shop.add(sale("Snare Seed", "Only here. Plant it: roots come up five blocks across and hold whatever walks in for 45 seconds.", "nightblock:snare_seed", 2, 10, 1));
+
+        d = bed(l, "The Wellhead", "mason", "The bricklayer went down to mend it. She never stopped working.", "minecraft:light_blue_wool", "tiered", "ruins", "pond", "roots");
+        d.shop.add(sale("Mossy Stone Bricks", "Forty-eight bricks.", "minecraft:mossy_stone_bricks", 48, 4, 1));
+        d.shop.add(sale("Mud Bricks", "Forty-eight. Still soft in the middle.", "minecraft:mud_bricks", 48, 3, 1));
+        d.shop.add(sale("Prismarine Bricks", "Thirty-two. They never dry.", "minecraft:prismarine_bricks", 32, 5, 1));
+        d.shop.add(sale("Sea Lanterns", "Four.", "minecraft:sea_lantern", 4, 6, 1));
+        d.shop.add(sale("Glass", "Sixteen blocks.", "minecraft:glass", 16, 8, 1));
+        d.shop.add(sale("Iron Bars", "Sixteen. To keep things in.", "minecraft:iron_bars", 16, 10, 1));
+        d.shop.add(sale("Bottomless Bucket", "Only here. Pour out as much water as you like. It stays full.", "nightblock:bottomless_bucket", 1, 16, 1));
+
+        d = bed(l, "The Reed Blind", "fletcher", "Hold your breath, stand very still, and she will take you for a reed.", "minecraft:lime_wool", "crescent", "bushes", "pond", "roots");
+        d.shop.add(sale("Bamboo", "Sixteen canes.", "minecraft:bamboo", 16, 1, 1));
+        d.shop.add(sale("Arrows", "Thirty-two, fletched with something's wings.", "minecraft:arrow", 32, 6, 1));
+        d.shop.add(sale("Poison Arrows", "Eight. She makes it herself.", "minecraft:tipped_arrow", 8, 6, 1));
+        d.shop.get(d.shop.size() - 1).nbt = "{Potion:\"minecraft:poison\"}";
+        d.shop.add(sale("Fishing Rod", "", "minecraft:fishing_rod", 1, 3, 1));
+        d.shop.add(sale("Bow", "", "minecraft:bow", 1, 10, 1));
+        d.shop.add(sale("Shears", "", "minecraft:shears", 1, 7, 1));
+        d.shop.add(sale("Patient Reed", "Only here. For a minute nothing sees you while you stand still. Guardians are not fooled.", "nightblock:patient_reed", 1, 12, 1));
+
+        d = bed(l, "The Moth Room", "painter", "Please do not bring a lamp in. Please do not take it away.", "minecraft:orange_wool", "twin", "lanterns", "flowers", "carpets");
+        d.shop.add(sale("Green Dye", "Sixteen.", "minecraft:green_dye", 16, 2, 1));
+        d.shop.add(sale("Pink Dye", "Sixteen.", "minecraft:pink_dye", 16, 2, 1));
+        d.shop.add(sale("Lanterns", "Six. It cannot leave them alone.", "minecraft:lantern", 6, 3, 1));
+        d.shop.add(sale("Glowstone", "Eight blocks.", "minecraft:glowstone", 8, 6, 1));
+        d.shop.add(sale("White Wool", "Sixteen, with holes.", "minecraft:white_wool", 16, 3, 1));
+        d.shop.add(sale("Purple Dye", "Eight.", "minecraft:purple_dye", 8, 6, 1));
+        d.shop.add(sale("Eyespot Fan", "Only here. Snap it open, and monsters in front of you run from what looks back. Sixteen times.", "nightblock:eyespot_fan", 1, 16, 1));
+
+        d = bed(l, "The Tidewrack Forge", "smith", "Armour, hardly worn. Something is living in the good suit.", "minecraft:cyan_wool", "rugged", "pond", "ruins", "barrels");
+        d.shop.add(sale("Chainmail Chestplate", "Full of holes. It came that way.", "minecraft:chainmail_chestplate", 1, 8, 1));
+        d.shop.add(sale("Chainmail Leggings", "", "minecraft:chainmail_leggings", 1, 6, 1));
+        d.shop.add(sale("Iron Leggings", "", "minecraft:iron_leggings", 1, 13, 1));
+        d.shop.add(sale("Turtle Shell", "A helmet that lets you breathe under water a while longer.", "minecraft:turtle_helmet", 1, 12, 1));
+        d.shop.add(sale("Iron Sword", "The water got at it.", "minecraft:iron_sword", 1, 6, 1));
+        d.shop.add(sale("Iron Pickaxe", "", "minecraft:iron_pickaxe", 1, 12, 1));
+        d.shop.add(sale("Barnacle Soles", "Only here. They grow onto your boots: for five minutes no blow can push you, not even off an edge.", "nightblock:barnacle_soles", 1, 8, 1));
+
+        d = bed(l, "The Quiet Hive", "brewer", "The bees are very calm. So is he.", "minecraft:yellow_wool", "round", "flowers", "bushes", "hay");
+        d.shop.add(sale("Honey Bottles", "Four. Honey cures poison.", "minecraft:honey_bottle", 4, 4, 1));
+        d.shop.add(sale("Honey Blocks", "Four. Nothing gets off them quickly.", "minecraft:honey_block", 4, 4, 1));
+        d.shop.add(potion("Regeneration", "", "minecraft:potion", "minecraft:regeneration", 8));
+        d.shop.add(potion("Healing Splash", "Throw it at your feet, or at a friend.", "minecraft:splash_potion", "minecraft:strong_healing", 9));
+        d.shop.add(potion("Leaping", "For 8 minutes.", "minecraft:potion", "minecraft:long_leaping", 9));
+        d.shop.add(potion("Fire Resistance", "For 8 minutes.", "minecraft:potion", "minecraft:long_fire_resistance", 14));
+        d.shop.add(sale("Royal Jelly", "Only here. Eat it, and you and everybody within twelve blocks are healed completely.", "nightblock:royal_jelly", 1, 14, 1));
+
+        d = bed(l, "The Lantern Pool", "collector", "A little man at the water's edge, waving you over.", "minecraft:magenta_wool", "long", "pond", "lanterns", "roots");
+        d.shop.add(sale("Prismarine Crystals", "Eight.", "minecraft:prismarine_crystals", 8, 2, 1));
+        d.shop.add(sale("Name Tag", "It still has one on it.", "minecraft:name_tag", 1, 3, 1));
+        d.shop.add(sale("Ender Pearls", "Four.", "minecraft:ender_pearl", 4, 9, 1));
+        d.shop.add(sale("Lapis Lazuli", "Sixteen.", "minecraft:lapis_lazuli", 16, 5, 1));
+        d.shop.add(sale("Diamonds", "Three.", "minecraft:diamond", 3, 28, 1));
+        d.shop.add(sale("Enchanted Golden Apple", "How did that get down there?", "minecraft:enchanted_golden_apple", 1, 72, 1));
+        d.shop.add(sale("Dredge Net", "Only here. Everything lying about within 48 blocks comes to you. Twenty-four hauls.", "nightblock:dredge_net", 1, 20, 1));
+
+        return l;
+    }
+
+    private static NbConfig.IslandDef bed(List<NbConfig.IslandDef> l, String name, String trade, String desc, String awning, String shape, String... decor) {
+        List<String> all = new ArrayList<>(List.of(decor));
+        all.add("garden");
+        NbConfig.IslandDef d = look(island(name, desc, 1, 22, 1, 4, "minecraft:moss_block", "minecraft:mud", awning, ""), "garden_shop", shape, all.toArray(new String[0]));
+        d.keeper = "nightblock:" + trade + "_garden";
+        d.chestLoot.add(loot("minecraft:emerald", 10, 16, 1));
+        d.chestLoot.add(loot("minecraft:glow_berries", 3, 6, 1));
+        l.add(d);
+        return d;
     }
 
     private static NbConfig.IslandDef grave(List<NbConfig.IslandDef> l, String name, String trade, String desc, String awning, String shape, String... decor) {
@@ -1987,7 +2080,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 56;
+    static final int CONFIG_VERSION = 57;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.146.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.147.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.146.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.147.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.146.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.147.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.146.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.147.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1004,7 +1004,7 @@ stars instead.
 |---|---|---|---|
 | **The Old Road** (home) | mossy stone brick | the islands of `islands.json` | **The Tollkeep**: dig through the cracked brick in the tower floor |
 | **The Cemetery** | dark deepslate, headstones, blue lanterns | *Mourner's Rest* (stall: lanterns, candles, deepslate bricks, iron bars, healing, golden apples, a Totem of Undying, bookshelves), *The Ossuary* (a nest of skeletons), *Gravedigger's Yard* (clay, bone and ore), and three of its eight own shops (see "The Cemetery's shops") | **The Hollow Chapel**: climb the belfry and ring the bell, and a carved slab in the chapel floor slides away |
-| **The Sunken Garden** | mossy brick, mud brick and prismarine, azaleas and flowers | *The Lily Stall* (moss blocks, scaffolding, glow berries, bone meal, saplings, a water bucket, regeneration, an enchanted golden apple), *The Mire* (a nest of drowned, with a trident in its chest), *Beekeeper's Knoll* (bees, clay, ore) | **The Overgrown Glasshouse**: the way down is an open hole under the big azalea in the back corner; cut the leaves away |
+| **The Sunken Garden** | mossy brick, mud brick and prismarine, azaleas and flowers | *The Lily Stall* (moss blocks, scaffolding, glow berries, bone meal, saplings, a water bucket, regeneration, an enchanted golden apple), *The Mire* (a nest of drowned, with a trident in its chest), *Beekeeper's Knoll* (bees, clay, ore), and three of its eight own shops (see "The Sunken Garden's shops") | **The Overgrown Glasshouse**: the way down is an open hole under the big azalea in the back corner; cut the leaves away |
 | **The Foundry** | blackstone and copper, chains and cauldrons | *The Tinker's Stall* (blackstone bricks, iron, an iron door, a shield, a crossbow, arrows, a diamond pickaxe), *The Slag Heap* (a nest), *The Ore Tip* (deepslate ores, a little diamond) | **The Great Furnace**: throw its three levers, one in the yard, one behind the barrels in the hall, one on the roof, and an iron plate drops out of the floor |
 
 ![The Hollow Chapel](docs/chapel.png)
@@ -1193,8 +1193,8 @@ work stops dead, and what is wrong with them shows.
 
 An island's `keeper` field picks one by name (`nightblock:smith`); left empty, the island's name decides. Shops already
 standing in a run get theirs too. `/nb debug keeper <look>` puts up a booth with one in it. The figures are described in
-`tools/make_keepers.py` (`--preview file.png` draws them without the game). The Baker also has a look for the Sunken
-Garden and the Foundry (`baker_garden`, `baker_foundry`), which no shop uses yet.
+`tools/make_keepers.py` (`--preview file.png` draws them without the game). The Baker also has a look for the
+Foundry (`baker_foundry`), which no shop uses yet.
 
 ![The Baker at home, in the Cemetery, the Sunken Garden and the Foundry](docs/bakers.png)
 
@@ -1217,6 +1217,26 @@ What the dead have no use for is cheap, what they miss is dear, and each shop ha
 
 They are ordinary islands in `zones.json` with the pool `cemetery_shop`; `islandPicks` in `settings.json` says how many come.
 Any zone's islands can have a pool now, and settings from before get these shops added.
+
+**The Sunken Garden's shops (0.147.0).** Here whatever lived in the garden has moved in. Three of the eight come in a run,
+by turns with the Garden's other islands. What grows or washes up by itself is cheap, what has to be carried in is dear, and
+each has one thing sold nowhere else.
+
+![The Sunken Garden's eight keepers](docs/keepers_garden.png)
+
+| Shop | Cheap | Dear | Only here |
+|---|---|---|---|
+| The Proving Mound | mushroom stew, bread, pie | baked potatoes, chicken, golden carrots | **Rising Bun** (2 for 10): for ninety seconds you jump three blocks high and come down slowly |
+| The Hungry Bed | glow berries, jungle saplings, melon seeds, cocoa | potatoes, sweet berries | **Snare Seed** (2 for 10): roots come up five blocks across and hold monsters that walk in, for 45 seconds |
+| The Wellhead | mossy and mud bricks, prismarine | glass, iron bars | **Bottomless Bucket** (16): pour out as much water as you like |
+| The Reed Blind | bamboo, a fishing rod, poison arrows | a bow, shears | **Patient Reed** (12): for a minute nothing sees you while you stand still; a shot or a blow gives you away for five seconds |
+| The Moth Room | green and pink dye, wool, lanterns | glowstone, purple dye | **Eyespot Fan** (16): monsters in front of you run away for a few seconds; sixteen times |
+| The Tidewrack Forge | chainmail, an iron sword | iron leggings, a turtle shell, a pickaxe | **Barnacle Soles** (8): for five minutes no blow can push you, not even off an edge |
+| The Quiet Hive | honey, honey blocks, regeneration | fire resistance, leaping, healing splash | **Royal Jelly** (14): you and everybody within twelve blocks are healed completely |
+| The Lantern Pool | prismarine crystals, a name tag, lapis | diamonds, ender pearls, an enchanted golden apple | **Dredge Net** (20): everything lying about within 48 blocks comes to you, also what hangs over the void; 24 hauls |
+
+Zone guardians and bosses are not fooled by the reed, scared by the fan or held by the roots. The pool is `garden_shop`.
+Everyone needs 0.147.0.
 
 **Their voices.** Each has its own lines, shown over the hotbar, and a sound name for every one of them
 (`nightblock:keeper_smith.line_2`) as well as for a greeting, its shop opening, a sale, a refusal and its work. None has a

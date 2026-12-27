@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/crop", "render_type": "minecraft:cutout", "textures": {"crop": "nightblock:block/snare_roots", "particle": "nightblock:block/snare_roots"}}

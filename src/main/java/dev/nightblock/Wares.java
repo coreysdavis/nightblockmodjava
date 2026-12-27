@@ -17,14 +17,19 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
@@ -40,6 +45,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
@@ -52,23 +58,28 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.registries.RegistryObject;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * What only one shop sells (0.145.0): each of a zone's shops has one thing of its own. Food, supplies and tools; nothing here
- * makes a gun or a player hit harder. These eight are the Cemetery's.
+ * makes a gun or a player hit harder. The first eight are the Cemetery's, the next eight the Sunken Garden's (0.147.0).
  */
 final class Wares {
     private Wares() {}
@@ -107,6 +118,26 @@ final class Wares {
         }
     });
 
+    // ---- the Sunken Garden's
+
+    static final int RISEN_TICKS = 1800, REED_TICKS = 1200, STILL_TICKS = 20, LOUD_TICKS = 80, SOLES_TICKS = 6000, ROOTS_TICKS = 900, FEAR_TICKS = 120, FEAR_RANGE = 10, JELLY_RANGE = 12, NET_RANGE = 48;
+    private static final String REED = "nbReedUntil", SOLES = "nbSolesUntil";
+
+    static final RegistryObject<Block> SNARE_ROOTS = ModContent.BLOCKS.register("snare_roots", () -> new SnareRoots(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.PLANT).strength(0.2F).sound(SoundType.ROOTS).noCollission().noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY)));
+
+    static final RegistryObject<Item> RISING_BUN = ware("rising_bun", () -> new Ware(new Item.Properties().stacksTo(16)
+            .food(new FoodProperties.Builder().nutrition(5).saturationMod(0.6F).alwaysEat()
+                    .effect(() -> new MobEffectInstance(MobEffects.JUMP, RISEN_TICKS, 2), 1).effect(() -> new MobEffectInstance(MobEffects.SLOW_FALLING, RISEN_TICKS), 1).build()),
+            "It is still rising. So will you: for ninety seconds", "you jump three blocks high and come down slowly."));
+    static final RegistryObject<Item> SNARE_SEED = ware("snare_seed", () -> new SnareSeed());
+    static final RegistryObject<Item> BOTTOMLESS_BUCKET = ware("bottomless_bucket", () -> new Bottomless());
+    static final RegistryObject<Item> PATIENT_REED = ware("patient_reed", () -> new Reed());
+    static final RegistryObject<Item> EYESPOT_FAN = ware("eyespot_fan", () -> new Fan());
+    static final RegistryObject<Item> BARNACLE_SOLES = ware("barnacle_soles", () -> new Soles());
+    static final RegistryObject<Item> ROYAL_JELLY = ware("royal_jelly", () -> new Jelly());
+    static final RegistryObject<Item> DREDGE_NET = ware("dredge_net", () -> new DredgeNet());
+
     private static RegistryObject<Item> ware(String id, java.util.function.Supplier<Item> s) {
         RegistryObject<Item> r = ModContent.ITEMS.register(id, s);
         ALL.add(r);
@@ -118,7 +149,18 @@ final class Wares {
         MinecraftForge.EVENT_BUS.addListener(Wares::tick);
         MinecraftForge.EVENT_BUS.addListener(Wares::player);
         MinecraftForge.EVENT_BUS.addListener(Wares::effect);
-        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStoppedEvent e) -> RISING.clear());
+        MinecraftForge.EVENT_BUS.addListener(Wares::target);
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.living.LivingKnockBackEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && running(p, SOLES, SOLES_TICKS)) e.setCanceled(true);
+        });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.living.LivingAttackEvent e) -> {
+            if (e.getSource().getEntity() instanceof ServerPlayer p) stirred(p);
+        });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.server.ServerStoppedEvent e) -> {
+            RISING.clear();
+            AFRAID.clear();
+            STILL.clear();
+        });
     }
 
     static boolean spade(ServerPlayer p) {
@@ -158,7 +200,9 @@ final class Wares {
     // ---------------------------------------------------------------- the player's two
 
     private static void player(TickEvent.PlayerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || e.player.level().isClientSide || e.player.tickCount % 20 != 0) return;
+        if (e.phase != TickEvent.Phase.END || e.player.level().isClientSide) return;
+        if (e.player instanceof ServerPlayer p && p.getPersistentData().contains(REED)) reed(p);
+        if (e.player.tickCount % 20 != 0) return;
         long now = e.player.level().getGameTime(), until = e.player.getPersistentData().getLong(FED);
         if (until == 0) return;
         if (now >= until || until > now + FED_TICKS) e.player.getPersistentData().remove(FED);
@@ -260,7 +304,8 @@ final class Wares {
 
     /** The wall comes up a row at a time, and never through anybody. */
     private static void tick(TickEvent.ServerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || RISING.isEmpty()) return;
+        if (e.phase != TickEvent.Phase.END) return;
+        if (!AFRAID.isEmpty()) flee(e.getServer().getTickCount());
         for (Iterator<Rising> i = RISING.iterator(); i.hasNext(); ) {
             Rising r = i.next();
             ServerLevel level = e.getServer().getLevel(r.where);
@@ -406,6 +451,348 @@ final class Wares {
             sound(level, p.blockPosition(), SoundEvents.ANVIL_USE, 0.6F, 0.7F);
             tell(p, n == 1 ? "Mended." : "Mended " + n + " things.");
             used(p, st);
+            return InteractionResultHolder.consume(st);
+        }
+    }
+
+    // ================================================================ the Sunken Garden's
+
+    /** Whether something with an end written on the player is still going on (a clock set back ends it). */
+    private static boolean running(Player p, String key, int longest) {
+        long until = p.getPersistentData().getLong(key), now = p.level().getGameTime();
+        return until > now && until <= now + longest;
+    }
+
+    /** One of the big ones, which none of this fools or frightens. */
+    private static boolean big(Entity m) {
+        return m.getPersistentData().getBoolean(Game.BOSS) || m.getPersistentData().contains(Arena.BOSS) || m instanceof net.minecraft.world.entity.boss.wither.WitherBoss;
+    }
+
+    private static boolean monster(Entity e) {
+        return e instanceof Mob && (e instanceof Enemy || e.getPersistentData().getBoolean(Game.WAVE));
+    }
+
+    // ---------------------------------------------------------------- not being seen, and being seen too well
+
+    private record Stood(double x, double y, double z, long since) {}
+
+    private static final Map<UUID, Stood> STILL = new HashMap<>();
+
+    private static final class Fright {
+        final Mob m;
+        final Vec3 from;
+        final int until;
+
+        Fright(Mob m, Vec3 from, int until) {
+            this.m = m;
+            this.from = from;
+            this.until = until;
+        }
+    }
+
+    private static final Map<Integer, Fright> AFRAID = new HashMap<>();
+
+    /** The player gave themself away: a shot (WonderForms hears it), a blow. */
+    static void stirred(ServerPlayer p) {
+        Stood s = STILL.get(p.getUUID());
+        if (s != null) STILL.put(p.getUUID(), new Stood(s.x, s.y, s.z, p.level().getGameTime() + LOUD_TICKS));
+    }
+
+    private static void reed(ServerPlayer p) {
+        if (!running(p, REED, REED_TICKS)) {
+            p.getPersistentData().remove(REED);
+            STILL.remove(p.getUUID());
+            tell(p, "The reed has withered. They can see you.");
+            return;
+        }
+        long now = p.level().getGameTime();
+        Stood was = STILL.get(p.getUUID());
+        if (was == null || p.distanceToSqr(was.x, was.y, was.z) > 0.01) {
+            if (was != null && hidden(p)) tell(p, "You moved.");
+            STILL.put(p.getUUID(), new Stood(p.getX(), p.getY(), p.getZ(), was == null ? now : Math.max(now, was.since)));
+            return;
+        }
+        if (now - was.since == STILL_TICKS) tell(p, "Nothing sees you. Keep still.");
+        if (now - was.since < STILL_TICKS || now % 5 != 0) return;
+        for (Mob m : p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(64), x -> x.getTarget() == p && !big(x))) m.setTarget(null);
+    }
+
+    static boolean hidden(ServerPlayer p) {
+        Stood s = STILL.get(p.getUUID());
+        return s != null && running(p, REED, REED_TICKS) && p.level().getGameTime() - s.since >= STILL_TICKS && p.distanceToSqr(s.x, s.y, s.z) <= 0.01;
+    }
+
+    private static boolean afraid(Entity m) {
+        Fright f = AFRAID.get(m.getId());
+        return f != null && f.m == m;
+    }
+
+    /** Which of these players this night monster can go for (Game.tend). */
+    static List<ServerPlayer> seen(Mob m, List<ServerPlayer> targets) {
+        if (AFRAID.isEmpty() && STILL.isEmpty() || big(m)) return targets;
+        if (afraid(m)) return List.of();
+        List<ServerPlayer> l = new ArrayList<>(targets);
+        l.removeIf(Wares::hidden);
+        return l;
+    }
+
+    private static void target(LivingChangeTargetEvent e) {
+        if (!(e.getNewTarget() instanceof ServerPlayer p) || AFRAID.isEmpty() && STILL.isEmpty() || big(e.getEntity())) return;
+        if (afraid(e.getEntity()) || hidden(p)) e.setNewTarget(null);
+    }
+
+    private static void flee(int now) {
+        for (Iterator<Fright> i = AFRAID.values().iterator(); i.hasNext(); ) {
+            Fright f = i.next();
+            if (now >= f.until || !f.m.isAlive() || f.m.isRemoved()) {
+                i.remove();
+                continue;
+            }
+            if (now % 10 != 0 || !(f.m instanceof PathfinderMob pm) || !pm.getNavigation().isDone() && f.until - now < FEAR_TICKS - 12) continue;
+            Vec3 away = DefaultRandomPos.getPosAway(pm, 16, 6, f.from);
+            if (away != null) pm.getNavigation().moveTo(away.x, away.y, away.z, 1.35);
+        }
+    }
+
+    static final class Reed extends Ware {
+        Reed() {
+            super(new Properties().stacksTo(8), "For a minute nothing sees you while you stand still.", "Move, and it does until you stand still again;", "hit or shoot, and it does for five seconds.", "Guardians are not fooled.");
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+            ItemStack st = p.getItemInHand(hand);
+            if (level.isClientSide) return InteractionResultHolder.success(st);
+            p.getPersistentData().putLong(REED, level.getGameTime() + REED_TICKS);
+            STILL.remove(p.getUUID());
+            sound(level, p.blockPosition(), SoundEvents.BAMBOO_WOOD_PLACE, 0.8F, 0.6F);
+            tell(p, "Stand still.");
+            used(p, st);
+            return InteractionResultHolder.consume(st);
+        }
+    }
+
+    static final class Fan extends Ware {
+        Fan() {
+            super(new Properties().durability(16), "Snap it open: monsters within " + FEAR_RANGE + " blocks in front of you", "run from what looks back at them. Sixteen times.", "Guardians do not scare.");
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+            ItemStack st = p.getItemInHand(hand);
+            if (!(level instanceof ServerLevel sl)) return InteractionResultHolder.success(st);
+            Vec3 eye = p.getEyePosition(), look = p.getLookAngle().multiply(1, 0, 1).normalize();
+            List<Mob> l = sl.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(FEAR_RANGE), m -> {
+                Vec3 to = m.position().subtract(p.position()).multiply(1, 0, 1);
+                return m.isAlive() && monster(m) && !big(m) && to.length() <= FEAR_RANGE && (to.length() < 1.5 || to.normalize().dot(look) > 0.3) && m.hasLineOfSight(p);
+            });
+            if (l.isEmpty()) {
+                tell(p, "There is nobody in front of you to frighten.");
+                return InteractionResultHolder.fail(st);
+            }
+            for (Mob m : l) {
+                AFRAID.put(m.getId(), new Fright(m, p.position(), sl.getServer().getTickCount() + FEAR_TICKS));
+                m.setTarget(null);
+                m.getNavigation().stop();
+            }
+            Vec3 at = eye.add(look.scale(2.2));
+            sl.sendParticles(ParticleTypes.CRIT, at.x, at.y - 0.4, at.z, 10, 0.6, 0.3, 0.6, 0.2);
+            sound(level, p.blockPosition(), SoundEvents.PHANTOM_FLAP, 1.2F, 0.7F);
+            sound(level, p.blockPosition(), SoundEvents.PHANTOM_AMBIENT, 0.8F, 1.5F);
+            p.getCooldowns().addCooldown(this, 200);
+            st.hurtAndBreak(1, p, x -> x.broadcastBreakEvent(hand));
+            return InteractionResultHolder.consume(st);
+        }
+    }
+
+    // ---------------------------------------------------------------- the roots
+
+    static final class SnareSeed extends Ware {
+        SnareSeed() {
+            super(new Properties().stacksTo(16), "Plant it on any floor: roots come up, five blocks", "across, and hold whatever walks in, for 45 seconds.", "They let players through.");
+        }
+
+        @Override
+        public InteractionResult useOn(UseOnContext c) {
+            if (!(c.getLevel() instanceof ServerLevel level)) return InteractionResult.SUCCESS;
+            BlockPos foot = level.getBlockState(c.getClickedPos()).canBeReplaced() ? c.getClickedPos() : c.getClickedPos().relative(c.getClickedFace());
+            Player p = c.getPlayer();
+            int n = 0;
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -2; z <= 2; z++) {
+                    if (Math.abs(x) + Math.abs(z) == 4) continue;
+                    for (int y = 1; y >= -1; y--) {
+                        BlockPos at = foot.offset(x, y, z);
+                        BlockState s = level.getBlockState(at);
+                        if (!s.canBeReplaced() || !s.getFluidState().isEmpty() || s.is(SNARE_ROOTS.get()) || !SNARE_ROOTS.get().defaultBlockState().canSurvive(level, at) || p != null && !level.mayInteract(p, at)) continue;
+                        level.setBlock(at, SNARE_ROOTS.get().defaultBlockState(), 3);
+                        level.scheduleTick(at, SNARE_ROOTS.get(), ROOTS_TICKS + level.random.nextInt(20));
+                        n++;
+                        break;
+                    }
+                }
+            }
+            if (n == 0) return InteractionResult.FAIL;
+            sound(level, foot, SoundEvents.ROOTS_PLACE, 1.4F, 0.5F);
+            sound(level, foot, SoundEvents.CAVE_VINES_PLACE, 1.4F, 0.5F);
+            if (p != null) used(p, c.getItemInHand());
+            return InteractionResult.CONSUME;
+        }
+    }
+
+    static final class SnareRoots extends Block {
+        private static final VoxelShape SHAPE = box(1, 0, 1, 15, 9, 15);
+
+        SnareRoots(Properties p) {
+            super(p);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public VoxelShape getShape(BlockState s, BlockGetter g, BlockPos pos, CollisionContext c) {
+            return SHAPE;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public boolean canSurvive(BlockState s, LevelReader level, BlockPos pos) {
+            return level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public BlockState updateShape(BlockState s, Direction d, BlockState o, net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos other) {
+            return d == Direction.DOWN && !canSurvive(s, level, pos) ? Blocks.AIR.defaultBlockState() : s;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public void tick(BlockState s, ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+            level.destroyBlock(pos, false);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public void entityInside(BlockState s, Level level, BlockPos pos, Entity e) {
+            if (monster(e) && !big(e)) e.makeStuckInBlock(s, new Vec3(0.04, 0.05, 0.04));
+        }
+    }
+
+    // ---------------------------------------------------------------- the rest
+
+    static final class Bottomless extends BucketItem {
+        Bottomless() {
+            super(() -> net.minecraft.world.level.material.Fluids.WATER, new Properties().stacksTo(1));
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+            ItemStack st = p.getItemInHand(hand);
+            return new InteractionResultHolder<>(super.use(level, p, hand).getResult(), st);      // poured, and as full as before
+        }
+
+        @Override
+        public void appendHoverText(ItemStack st, @Nullable Level level, List<Component> to, TooltipFlag flag) {
+            say(to, "Pour out as much water as you like.", "Something down there keeps filling it.");
+        }
+    }
+
+    static final class Soles extends Ware {
+        Soles() {
+            super(new Properties().stacksTo(8), "They grow onto your boots: for five minutes", "no blow can push you, not even off an edge.");
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+            ItemStack st = p.getItemInHand(hand);
+            if (level.isClientSide) return InteractionResultHolder.success(st);
+            if (p.getPersistentData().getLong(SOLES) - level.getGameTime() > SOLES_TICKS - 100 && running(p, SOLES, SOLES_TICKS)) return InteractionResultHolder.fail(st);
+            p.getPersistentData().putLong(SOLES, level.getGameTime() + SOLES_TICKS);
+            sound(level, p.blockPosition(), SoundEvents.DRIPSTONE_BLOCK_PLACE, 1.0F, 0.6F);
+            sound(level, p.blockPosition(), SoundEvents.HONEY_BLOCK_STEP, 1.0F, 0.5F);
+            tell(p, "You are not going anywhere.");
+            used(p, st);
+            return InteractionResultHolder.consume(st);
+        }
+    }
+
+    static final class Jelly extends Ware {
+        Jelly() {
+            super(new Properties().stacksTo(8), "Eat it: you and everybody within " + JELLY_RANGE + " blocks", "are healed completely. It gets nobody back up.");
+        }
+
+        private static List<ServerPlayer> hurt(ServerLevel level, Player by) {
+            GameState gs = GameState.get(level.getServer());
+            return level.getEntitiesOfClass(ServerPlayer.class, by.getBoundingBox().inflate(JELLY_RANGE), p -> {
+                GameState.RunPlayer rp = gs.players.get(p.getUUID());
+                return p.isAlive() && !p.isSpectator() && (rp == null || !rp.downed) && p.getHealth() < p.getMaxHealth();
+            });
+        }
+
+        @Override
+        public UseAnim getUseAnimation(ItemStack st) {
+            return UseAnim.EAT;
+        }
+
+        @Override
+        public int getUseDuration(ItemStack st) {
+            return 24;
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+            return net.minecraft.world.item.ItemUtils.startUsingInstantly(level, p, hand);
+        }
+
+        @Override
+        public ItemStack finishUsingItem(ItemStack st, Level level, LivingEntity e) {
+            if (!(level instanceof ServerLevel sl) || !(e instanceof Player p)) return st;
+            List<ServerPlayer> l = hurt(sl, p);
+            if (l.isEmpty()) {
+                tell(p, "Nobody here is hurt.");
+                return st;
+            }
+            for (ServerPlayer o : l) {
+                o.heal(o.getMaxHealth());
+                sl.sendParticles(ParticleTypes.FALLING_HONEY, o.getX(), o.getY() + 1.4, o.getZ(), 14, 0.35, 0.5, 0.35, 0);
+                sl.sendParticles(ParticleTypes.HEART, o.getX(), o.getY() + 2.1, o.getZ(), 3, 0.3, 0.2, 0.3, 0);
+            }
+            sound(level, p.blockPosition(), SoundEvents.HONEY_DRINK, 0.8F, 0.9F);
+            sound(level, p.blockPosition(), SoundEvents.BEEHIVE_WORK, 1.0F, 0.8F);
+            used(p, st);
+            return st;
+        }
+    }
+
+    static final class DredgeNet extends Ware {
+        DredgeNet() {
+            super(new Properties().durability(24), "Everything lying about within " + NET_RANGE + " blocks comes to you:", "dropped things, what hangs over the void, and", "experience. Twenty-four hauls.");
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
+            ItemStack st = p.getItemInHand(hand);
+            if (!(level instanceof ServerLevel sl)) return InteractionResultHolder.success(st);
+            // Not the power-ups: those have to be fetched. And nothing that hangs in the air because it is part of a machine.
+            List<Entity> l = sl.getEntities(p, p.getBoundingBox().inflate(NET_RANGE), x -> x.isAlive() && (!x.isNoGravity() || x.getPersistentData().getBoolean(Game.FLOATING)) && !x.isPassenger() && x.distanceToSqr(p) > 4
+                    && (x instanceof ExperienceOrb || x instanceof ItemEntity i && !(i.getItem().hasTag() && i.getItem().getTag().contains(Powerups.TAG))));
+            if (l.isEmpty()) {
+                tell(p, "The net comes back empty.");
+                return InteractionResultHolder.fail(st);
+            }
+            for (Entity x : l) {
+                x.teleportTo(p.getX(), p.getY() + 0.3, p.getZ());
+                x.setDeltaMovement(Vec3.ZERO);
+                if (x.getPersistentData().getBoolean(Game.FLOATING)) {          // it was hanging over the void, waiting to be fetched
+                    x.setNoGravity(false);
+                    x.getPersistentData().remove(Game.FLOATING);
+                }
+            }
+            sl.sendParticles(ParticleTypes.SPLASH, p.getX(), p.getY() + 0.4, p.getZ(), 30, 0.7, 0.2, 0.7, 0.1);
+            sound(level, p.blockPosition(), SoundEvents.FISHING_BOBBER_RETRIEVE, 1.0F, 0.6F);
+            sound(level, p.blockPosition(), SoundEvents.PLAYER_SPLASH, 0.7F, 0.8F);
+            p.getCooldowns().addCooldown(this, 40);
+            st.hurtAndBreak(1, p, x -> x.broadcastBreakEvent(hand));
             return InteractionResultHolder.consume(st);
         }
     }

@@ -2385,6 +2385,20 @@ public final class NbConfig {
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
             }
+            if (settings.configVersion < 57) {                                                                   // 0.147.0: the Sunken Garden's own shops
+                if (settings.islandPicks != null) settings.islandPicks.putIfAbsent("garden_shop", 3);
+                boolean changed = false;
+                for (ZoneDef u : zonesInFile) {
+                    if (u == null || !"the Sunken Garden".equalsIgnoreCase(u.name)) continue;
+                    if (u.rooms == null) u.rooms = new ArrayList<>();
+                    for (IslandDef d : Defaults.gardenShops()) {
+                        if (u.rooms.stream().anyMatch(x -> x != null && d.name.equalsIgnoreCase(x.name))) continue;
+                        u.rooms.add(d);
+                        changed = true;
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+            }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
         }
