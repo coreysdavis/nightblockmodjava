@@ -1,0 +1,194 @@
+package dev.nightblock;
+
+import dev.nightblock.Profiles.Profile;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Prestige (0.142.0). Every star a player earns also counts towards the next prestige; at prestigeStars of them they may
+ * choose one thing to wear at the Relic Shrine, and the count goes down by that much. The stars themselves and all that
+ * was bought with them stay. What is worn is for the eye alone. One of each slot can be worn at a time.
+ */
+final class Looks {
+    private Looks() {}
+
+    enum Slot {
+        HAT("Hat"), CAPE("Cape"), TRAIL("Footsteps"), GLOW("Weapon glow");
+
+        final String title;
+
+        Slot(String title) {
+            this.title = title;
+        }
+    }
+
+    enum Look {
+        HEN(Slot.HAT, "Broody Hen", "She sits on your head and will not be moved."),
+        CANDLES(Slot.HAT, "Candle Crown", "Five candles that never burn down."),
+        EARS(Slot.HAT, "Bat Ears", "All the better to hear them coming."),
+        MOON(Slot.HAT, "Little Moon", "It follows you, day and night."),
+        SKY(Slot.CAPE, "Night Sky Cape", "A piece of a clear night, hemmed in gold."),
+        EMBER(Slot.CAPE, "Ember Cape", "Its edge is still burning."),
+        MOTH(Slot.CAPE, "Moth Wings", "They flutter, but they do not fly."),
+        STARDUST(Slot.TRAIL, "Stardust", "Gold and violet dust where you walk."),
+        PETALS(Slot.TRAIL, "Petals", "Blossom falls behind you."),
+        NOTES(Slot.TRAIL, "Little Tunes", "Every step a note. Nobody hears it."),
+        SPARKS(Slot.TRAIL, "Sparks", "Your heels strike sparks. They burn nothing."),
+        GHOSTLIGHT(Slot.GLOW, "Ghostlight", "A green light around whatever you hold."),
+        EMBERLIGHT(Slot.GLOW, "Emberlight", "A warm light around whatever you hold."),
+        STARLIGHT(Slot.GLOW, "Starlight", "A violet light around whatever you hold.");
+
+        final Slot slot;
+        final String title, about;
+
+        Look(Slot slot, String title, String about) {
+            this.slot = slot;
+            this.title = title;
+            this.about = about;
+        }
+
+        String id() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+
+        static Look of(String id) {
+            for (Look l : values()) if (l.id().equals(id)) return l;
+            return null;
+        }
+    }
+
+    static int need() {
+        return Math.max(0, NbConfig.settings.prestigeStars);
+    }
+
+    // ------------------------------------------------------------------ the count
+
+    /** Stars that were earned: they are there to spend, and they count. */
+    static void earn(Profile pr, int stars) {
+        settle(pr);
+        pr.shards += stars;
+        pr.earned += Math.max(0, stars);
+    }
+
+    /** A profile from before prestige: what was earned by then counts as well, for one prestige at the most. */
+    private static void settle(Profile pr) {
+        if (pr.earned >= 0) return;
+        long n = pr.shards;
+        for (Map.Entry<String, Integer> e : pr.upgrades.entrySet()) {
+            NbConfig.UpgradeDef d = NbConfig.settings.metaUpgrades.get(e.getKey());
+            if (d != null) for (int i = 0; i < Math.min(e.getValue(), 100); i++) n += d.cost(i);
+        }
+        for (String id : pr.unlockedWeapons) {
+            NbConfig.WeaponDef d = Weapons.byId(id);
+            if (d != null) n += d.shardCost;
+        }
+        pr.earned = (int) Math.max(0, Math.min(need(), n));
+    }
+
+    private static boolean ready(Profile pr) {
+        return need() > 0 && pr.earned >= need() && pr.looks.size() < Look.values().length;
+    }
+
+    // ------------------------------------------------------------------ the page of the Relic Shrine
+
+    static void rows(Profile pr, List<Arsenal.Row> rows) {
+        if (need() <= 0) return;
+        settle(pr);
+        for (Look l : Look.values()) {
+            boolean owned = pr.looks.contains(l.id()), worn = owned && l.id().equals(pr.wearing.get(l.slot.name()));
+            List<String> notes = new ArrayList<>();
+            if (!owned) notes.add(ready(pr) ? "Prestige to have it for good. You keep all your stars." : "Spent stars still count.");
+            rows.add(new Arsenal.Row(Relics.LOOK, pr.prestiges, l.id(), "looks", new ItemStack(ModContent.LOOKS.get(l).get()), l.title, l.slot.title + ". " + l.about, 0, "",
+                    Math.min(pr.earned, 9999), need(), worn ? Relics.USED : owned ? Relics.OWNED : Relics.LOCKED, notes));
+        }
+    }
+
+    /** Click on one: wear it, take it off, or prestige for it. */
+    static boolean act(ServerPlayer p, String id) {
+        Look l = Look.of(id);
+        if (l == null || need() <= 0) return false;
+        Profile pr = Profiles.get(p);
+        settle(pr);
+        if (pr.looks.contains(l.id())) {
+            if (l.id().equals(pr.wearing.get(l.slot.name()))) pr.wearing.remove(l.slot.name());
+            else pr.wearing.put(l.slot.name(), l.id());
+        } else {
+            if (!ready(pr)) return false;
+            pr.earned -= need();
+            pr.prestiges++;
+            pr.looks.add(l.id());
+            pr.wearing.put(l.slot.name(), l.id());
+            NUDGED.remove(p.getUUID());
+            String who = p.getGameProfile().getName(), n = pr.prestiges == 1 ? "for the first time" : pr.prestiges + " times now";
+            Notices.all(p.serverLevel(), Notices.card(ModContent.LOOKS.get(l).get(), ChatFormatting.LIGHT_PURPLE, who + " prestiged!", l.title + ", " + n + ".",
+                    who + " prestiged " + n + " and chose: " + l.title + "."));
+            Game.sound(p, "minecraft:ui.toast.challenge_complete", 0.8F, 1.2F);
+            p.serverLevel().sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 40, 0.4, 0.7, 0.4, 0.08);
+        }
+        Profiles.save(p.getUUID());
+        tell(p.server);
+        return true;
+    }
+
+    // ------------------------------------------------------------------ who wears what
+
+    private static final Map<UUID, Integer> TOLD = new HashMap<>();
+    /** Told that a prestige is waiting; once each time the game runs. */
+    private static final Set<UUID> NUDGED = new HashSet<>();
+    private static List<Net.LooksOf> worn = List.of();
+    private static int version = 1;
+
+    static void reset() {
+        TOLD.clear();
+        NUDGED.clear();
+        worn = List.of();
+    }
+
+    static void forget(ServerPlayer p) {
+        TOLD.remove(p.getUUID());
+    }
+
+    static void tick(MinecraftServer server, GameState gs) {
+        if (server.getTickCount() % 20 != 7) return;
+        tell(server);
+        if (gs.roundActive || gs.over) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            Profile pr = Profiles.get(p);
+            settle(pr);
+            if (p.tickCount < 200 || !ready(pr) || !NUDGED.add(p.getUUID())) continue;
+            Notices.to(p, Notices.card(Items.NETHER_STAR, ChatFormatting.LIGHT_PURPLE, "You can prestige!", "Choose something to wear at the Relic Shrine.",
+                    "You have earned " + need() + " stars. At the Relic Shrine, or with /nb menu, choose something to wear for good. You keep your stars."));
+        }
+    }
+
+    private static void tell(MinecraftServer server) {
+        List<ServerPlayer> all = server.getPlayerList().getPlayers();
+        List<Net.LooksOf> now = new ArrayList<>();
+        if (need() > 0) for (ServerPlayer p : all) {
+            Profile pr = Profiles.get(p);
+            List<String> l = new ArrayList<>();
+            for (Slot s : Slot.values()) l.add(pr.wearing.getOrDefault(s.name(), ""));
+            if (!pr.wearing.isEmpty()) now.add(new Net.LooksOf(p.getUUID(), l));
+        }
+        if (!now.equals(worn)) {
+            worn = now;
+            version++;
+        }
+        for (ServerPlayer p : all) {
+            Integer told = TOLD.put(p.getUUID(), version);
+            if (told == null || told != version) Net.gearTo(p, new Net.LooksAll(worn));
+        }
+    }
+}

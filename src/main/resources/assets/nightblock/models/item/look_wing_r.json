@@ -1,0 +1,23 @@
+{
+ "parent": "nightblock:block/look_wing_r",
+ "display": {
+  "gui": {
+   "rotation": [
+    18,
+    128,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  "none": {}
+ }
+}

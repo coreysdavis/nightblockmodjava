@@ -523,5 +523,19 @@
   "subtitles.nightblock.gear_pad_fire": "Platform launched",
   "subtitles.nightblock.gear_pad_open": "Boards clap open",
   "subtitles.nightblock.gear_pad_crack": "Platform cracks",
-  "subtitles.nightblock.gear_pad_break": "Platform falls apart"
+  "subtitles.nightblock.gear_pad_break": "Platform falls apart",
+  "item.nightblock.look_hen": "Broody Hen",
+  "item.nightblock.look_candles": "Candle Crown",
+  "item.nightblock.look_ears": "Bat Ears",
+  "item.nightblock.look_moon": "Little Moon",
+  "item.nightblock.look_sky": "Night Sky Cape",
+  "item.nightblock.look_ember": "Ember Cape",
+  "item.nightblock.look_moth": "Moth Wings",
+  "item.nightblock.look_stardust": "Stardust",
+  "item.nightblock.look_petals": "Petals",
+  "item.nightblock.look_notes": "Little Tunes",
+  "item.nightblock.look_sparks": "Sparks",
+  "item.nightblock.look_ghostlight": "Ghostlight",
+  "item.nightblock.look_emberlight": "Emberlight",
+  "item.nightblock.look_starlight": "Starlight"
 }

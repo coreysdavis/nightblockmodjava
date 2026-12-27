@@ -550,7 +550,7 @@ public final class GearClient {
         for (String skin : e.getSkins()) if (e.getSkin(skin) instanceof PlayerRenderer r) r.addLayer(new Belt(r));
     }
 
-    private static boolean inHand(Player p) {
+    static boolean inHand(Player p) {
         if (p == Minecraft.getInstance().player) return Gear.drawn(p);
         Byte k = worn.get(p.getUUID());
         return k != null && k > 8;

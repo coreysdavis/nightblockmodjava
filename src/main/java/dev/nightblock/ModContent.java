@@ -119,6 +119,16 @@ public final class ModContent {
     public static final RegistryObject<Item> GEAR_CLAW = picture("gear_claw");
     public static final RegistryObject<Item> GEAR_TROLLEY = picture("gear_trolley");
 
+    /** What a prestige can be spent on (0.142.0, Looks): only pictures too. And the Moth Wings one by one, to flap. */
+    public static final java.util.Map<Looks.Look, RegistryObject<Item>> LOOKS = looks();
+    public static final java.util.List<RegistryObject<Item>> LOOK_WINGS = java.util.List.of(picture("look_wing_l"), picture("look_wing_r"));
+
+    private static java.util.Map<Looks.Look, RegistryObject<Item>> looks() {
+        java.util.Map<Looks.Look, RegistryObject<Item>> m = new java.util.EnumMap<>(Looks.Look.class);
+        for (Looks.Look l : Looks.Look.values()) m.put(l, picture("look_" + l.id()));
+        return m;
+    }
+
     private static RegistryObject<Item> picture(String name) {
         return ITEMS.register(name, () -> new Item(new Item.Properties().stacksTo(1)));
     }

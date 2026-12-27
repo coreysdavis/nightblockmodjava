@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.141.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.142.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.141.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.142.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.141.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.142.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.141.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.142.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -603,6 +603,27 @@ Settings: `gear` (off: no stands), `gearStands`, `gearStandRepeatChance`, `zipli
 `zipRange`, `zipCooldown`, `zipSpeed`, `zipPostHealth`, `grappleRange`, `grappleCooldown`, `grappleSpeed`, `padRange`,
 `padCharges`, `padRecharge`, `padLife`. Models: `tools/make_gear.py`. Sounds: `tools/make_gear_sounds.py`, made from the
 recordings listed in `tools/wonder_sources/sources.csv`. Everyone needs 0.141.0 (it will not join a 0.140.0 game).
+
+### Prestige (0.142.0)
+
+![Hats, capes, trails and glows, and the page at the Relic Shrine](docs/prestige.png)
+
+Every star a player earns (for nights, structures and won runs) also counts towards their next **prestige**. At 100 of them
+(`prestigeStars`; 0 turns it off) a card says so, and on the **Prestige** page of the Relic Shrine, or of `/nb menu`, they
+choose one thing to wear for good. **The stars stay, and so does everything bought with them:** only the count goes down by
+100. Stars that were already spent count too, and a profile from before 0.142.0 starts with what it had earned by then, up to
+one prestige.
+
+| Slot | To choose from |
+|---|---|
+| Hat | Broody Hen, Candle Crown, Bat Ears, Little Moon |
+| Cape | Night Sky Cape, Ember Cape, Moth Wings (they flap) |
+| Footsteps | Stardust, Petals, Little Tunes, Sparks |
+| Weapon glow | Ghostlight, Emberlight, Starlight: a light around whatever is in hand, gone while you aim |
+
+One of each slot can be worn at a time, changed on the same page as often as you like, in this run and all later ones. Everyone
+sees it; it helps nobody in a fight. A name floats above the hat, hats sit on top of helmets, and an elytra hides a cape. `looks` =
+false on a player's own computer draws none of them there. The models are ours (`tools/make_looks.py`). Everyone needs 0.142.0.
 
 ### The Ammo Cache (0.107.0)
 

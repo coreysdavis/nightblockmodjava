@@ -42,6 +42,7 @@ public class Events {
         NbConfig.load();
         Game.reset();
         Gear.reset();
+        Looks.reset();
         Profiles.clearCache();
     }
 

@@ -728,7 +728,7 @@ final class Structures {
         int stars = sd == null ? 0 : Math.max(0, sd.stars);
         if (key && !useful) stars += Math.max(0, NbConfig.settings.keyStars);
         for (ServerPlayer p : level.players()) if (stars > 0) {
-            Profiles.get(p).shards += stars;
+            Looks.earn(Profiles.get(p), stars);
             Profiles.save(p.getUUID());
         }
         String earned = stars > 0 ? "+" + stars + (stars == 1 ? " star. " : " stars. ") : "";

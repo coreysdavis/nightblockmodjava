@@ -188,6 +188,7 @@ public final class Game {
         GunMods.tick(level);
         Movement.tick(level);
         Gear.tick(level, gs);
+        Looks.tick(server, gs);
         Machines.hints(level, gs);
         ZoneBanner.tick(level, gs);
         WorldMap.tick(level, gs);
@@ -860,7 +861,7 @@ public final class Game {
             RunPlayer rp = gs.players.get(p.getUUID());
             if (rp != null && rp.downed) revive(p, gs, false);
             Profile pr = Profiles.get(p);
-            pr.shards += shards;
+            Looks.earn(pr, shards);
             pr.bestNight = Math.max(pr.bestNight, gs.round);
             Profiles.save(p.getUUID());
             boolean ammo = wasPack && s.packNightFullAmmo;
@@ -937,7 +938,7 @@ public final class Game {
             Profile pr = Profiles.get(p);
             pr.runs++;
             pr.wins++;
-            pr.shards += Math.max(0, s.winStars);
+            Looks.earn(pr, Math.max(0, s.winStars));
             pr.bestNight = Math.max(pr.bestNight, nights);
             Profiles.save(p.getUUID());
             title(p, Fonts.title("Victory!", ChatFormatting.GOLD),
@@ -1820,6 +1821,7 @@ public final class Game {
         syncStars(p, true);
         WorldMap.forget(p);
         Gear.forget(p);
+        Looks.forget(p);
         GameState gs = GameState.get(p.server);
         RunPlayer rp = gs.players.get(p.getUUID());
         if (rp == null) return;

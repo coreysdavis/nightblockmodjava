@@ -874,6 +874,13 @@ public final class NbConfig {
          */
         public boolean winOnAllBosses = true;
         public int winStars = 25;
+        /**
+         * Prestige (0.142.0, Looks): every so many stars earned, a player may choose a hat, a cape, a trail or a weapon
+         * glow at the Relic Shrine, for good. The stars stay theirs. 0: off.
+         */
+        public int prestigeStars = 100;
+        /** Draw what players wear from their prestiges. Read on each player's own computer. */
+        public boolean looks = true;
         public double damagePerRound = 0.05;
         /** 0.118.0: every monster is this much faster each night, up to speedRoundMax, but never faster than a player sprints. */
         public double speedPerRound = 0.01;

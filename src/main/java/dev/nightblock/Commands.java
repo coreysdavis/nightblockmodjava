@@ -399,6 +399,24 @@ final class Commands {
                                 .then(argument("n", IntegerArgumentType.integer(1, 100000)).executes(c -> say(c, Sources.sample(c.getSource().getServer().overworld(),
                                         GameState.get(c.getSource().getServer()), net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(c, "at"),
                                         IntegerArgumentType.getInteger(c, "n")))))))
+                .then(literal("wear").then(argument("player", EntityArgument.player()).then(argument("look", StringArgumentType.word()).executes(c -> {
+                    ServerPlayer t = EntityArgument.getPlayer(c, "player");
+                    Profile pr = Profiles.get(t);
+                    Looks.Look l = Looks.Look.of(StringArgumentType.getString(c, "look"));
+                    if (l == null) pr.wearing.clear();
+                    else {
+                        pr.looks.add(l.id());
+                        pr.wearing.put(l.slot.name(), l.id());
+                    }
+                    Profiles.save(t.getUUID());
+                    return 1;
+                }))))
+                .then(literal("earn").then(argument("stars", IntegerArgumentType.integer()).executes(c -> {
+                    ServerPlayer t = c.getSource().getPlayerOrException();
+                    Looks.earn(Profiles.get(t), IntegerArgumentType.getInteger(c, "stars"));
+                    Profiles.save(t.getUUID());
+                    return say(c, "earned " + Profiles.get(t).earned + ", stars " + Profiles.get(t).shards + ", prestiges " + Profiles.get(t).prestiges + ", " + Profiles.get(t).looks + " " + Profiles.get(t).wearing);
+                })))
                 .then(literal("gear").then(argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {
                     GameState gs = GameState.get(c.getSource().getServer());
                     String k = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "kind");

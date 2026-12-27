@@ -584,13 +584,18 @@ final class WonderActs {
 
     /** Through the sights? TaCZ knows. */
     private static boolean aims(ServerPlayer p) {
+        return aims(p, 0.6F);
+    }
+
+    /** Further than this into the sights (0 to 1)? */
+    static boolean aims(LivingEntity p, float than) {
         try {
             if (operator == null) {
                 Class<?> c = Class.forName("com.tacz.guns.api.entity.IGunOperator");
                 aiming = c.getMethod("getSynAimingProgress");
                 operator = c.getMethod("fromLivingEntity", LivingEntity.class);
             }
-            return (float) aiming.invoke(operator.invoke(null, p)) > 0.6F;
+            return (float) aiming.invoke(operator.invoke(null, p)) > than;
         } catch (ReflectiveOperationException | LinkageError e) {
             return true;
         }
