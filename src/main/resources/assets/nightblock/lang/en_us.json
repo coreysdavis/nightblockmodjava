@@ -687,5 +687,19 @@
   "block.nightblock.candelabrum": "Crypt Candelabrum",
   "entity.nightblock.tarot_spread": "Tarot Card",
   "item.nightblock.tarot_card": "Tarot Card",
-  "item.nightblock.choir_spawn_egg": "The Choir Spawn Egg"
+  "block.nightblock.wall_sconce": "Crypt Torch",
+  "block.nightblock.cold_sconce": "Burnt-Out Crypt Torch",
+  "block.nightblock.crypt_lantern": "Crypt Lantern",
+  "block.nightblock.carved_panel": "Carved Faces",
+  "block.nightblock.candle_cluster": "Floor Candles",
+  "block.nightblock.terra_baluster": "Terracotta Railing",
+  "block.nightblock.drain_arch": "Crypt Drain",
+  "block.nightblock.skull_door_0_1_0": "Skull Door",
+  "block.nightblock.skull_door": "Skull Door",
+  "block.nightblock.barred_arch_0_1_0": "Barred Arch",
+  "block.nightblock.barred_arch": "Barred Arch",
+  "block.nightblock.held_arch_0_1_0": "Barred Arch (Occupied)",
+  "block.nightblock.held_arch": "Barred Arch (Occupied)",
+  "block.nightblock.face_slab": "The Face in the Floor",
+  "block.nightblock.shrouded_dead": "The Shrouded Dead"
 }

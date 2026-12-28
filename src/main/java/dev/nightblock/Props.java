@@ -106,6 +106,12 @@ final class Props {
     /** The Crypt's props (0.172.0, CryptList): candles, skulls and bones put away; the effigy, the ossuary, the arch, the candelabrum. */
     static final String[] CRYPT = {"candle_stand", "skull_baluster", "ossuary_niche", "bone_urn", "offering_dish", "floor_grate", "tomb_plaque"};
     static final String[] CRYPT_BIG = {"knight_effigy", "ossuary_wall", "crypt_arch", "candelabrum"};
+    /**
+     * The Undercroft's (0.172.0, UndercroftList), put where a building wants them, so not in the lists above: the sconces, the lantern,
+     * the panel and the drain need a wall at their back, the doors and arches fill an opening three wide and three high.
+     */
+    static final String[] UNDERCROFT = {"wall_sconce", "cold_sconce", "crypt_lantern", "carved_panel", "candle_cluster", "terra_baluster", "drain_arch"};
+    static final String[] UNDERCROFT_BIG = {"skull_door", "barred_arch", "held_arch", "face_slab", "shrouded_dead"};
     /** The Cemetery's own props: a zone whose clutter has any of these has graves (Grounds' wild cell litters them about). */
     static final java.util.Set<String> GRAVEYARD = java.util.Set.of("headstone_round", "headstone_cross", "headstone_broken", "headstone_leaning",
             "obelisk", "ring_cross", "sarcophagus", "coffin", "urn", "mourner_statue", "gargoyle", "skull_pile", "ribcage", "grave_lantern",
@@ -120,6 +126,7 @@ final class Props {
         rows.addAll(List.of(GardenList.SMALL));
         rows.addAll(List.of(FoundryList.SMALL));
         rows.addAll(List.of(CryptList.SMALL));
+        rows.addAll(List.of(UndercroftList.SMALL));
         for (Object[] row : PropList.ALL) {
             String n = (String) row[0];
             if (!n.startsWith("board_")) continue;
@@ -149,6 +156,7 @@ final class Props {
         bigRows.addAll(List.of(GardenList.BIG));
         bigRows.addAll(List.of(FoundryList.BIG));
         bigRows.addAll(List.of(CryptList.BIG));
+        bigRows.addAll(List.of(UndercroftList.BIG));
         for (Object[] row : bigRows) {
             String name = (String) row[0];
             int light = (Integer) row[1];

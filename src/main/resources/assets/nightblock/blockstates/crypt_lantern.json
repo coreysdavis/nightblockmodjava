@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/crypt_lantern"}, "facing=east": {"model": "nightblock:block/crypt_lantern", "y": 90}, "facing=south": {"model": "nightblock:block/crypt_lantern", "y": 180}, "facing=west": {"model": "nightblock:block/crypt_lantern", "y": 270}}}

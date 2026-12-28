@@ -1,0 +1,9 @@
+{
+ "credit": "Nightblock - made with tools/make_props.py",
+ "ambientocclusion": false,
+ "textures": {
+  "t": "nightblock:block/skull_door",
+  "particle": "nightblock:block/skull_door"
+ },
+ "elements": []
+}
