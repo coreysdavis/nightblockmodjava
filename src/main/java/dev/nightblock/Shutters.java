@@ -32,10 +32,10 @@ final class Shutters {
     /** A trade still going on when it is time to shut may take this long. */
     static final int PATIENCE = 900;
 
-    /** What comes down in front: "wood", "cloth", "gate", "roots", "steel" or "boards". */
+    /** What comes down in front: "wood", "cloth", "gate", "roots", "steel", "boards" or "slab". */
     static String style(String look) {
         if (look.isEmpty()) return "cloth";
-        return look.endsWith("_cemetery") ? "gate" : look.endsWith("_garden") ? "roots" : look.endsWith("_foundry") ? "steel" : look.endsWith("_road") ? "boards" : "wood";
+        return look.endsWith("_cemetery") ? "gate" : look.endsWith("_garden") ? "roots" : look.endsWith("_foundry") ? "steel" : look.endsWith("_road") ? "boards" : look.endsWith("_crypt") ? "slab" : "wood";
     }
 
     /** Whether a shop is open, about to shut, or shut. hours is the island's own setting: "day", "night", "always", or empty for its keeper's habit. */
@@ -79,6 +79,7 @@ final class Shutters {
             "gate", List.of("Too early. The sun is still on you.", "Come back when it's dark.", "We don't get up for the living.", "Wait. We did."),
             "roots", List.of("It's all grown over. It does that at night.", "Shh. They're feeding.", "Don't pull at them. They pull back."),
             "boards", List.of("Nailed up. From the inside.", "Keep to the road. Keep walking.", "There's no room at any inn.", "Was that you, or was that behind you?"),
+            "slab", List.of("Sealed. Come back in a thousand years, or at sunrise.", "Don't knock. You'll wake the others.", "We're all lying down in here.", "It's heavier from this side."),
             "steel", List.of("Shift's over.", "Door's locked for your safety. And ours.", "Nobody comes in after the whistle.", "Hands off. It's still hot."));
 
     static {
@@ -121,6 +122,14 @@ final class Shutters {
                 {"smith_road", "I'm setting it for the night. Don't put your hand in."},
                 {"brewer_road", "Feeding time. Off you go."},
                 {"collector_road", "Dark soon. That's when I ride."},
+                {"baker_crypt", "I'm folding myself up. Good night."},
+                {"gardener_crypt", "Down again. We grow at night."},
+                {"mason_crypt", "I'll put the last one in. Mind your fingers."},
+                {"fletcher_crypt", "I'd stand to one side. It's letting go."},
+                {"painter_crypt", "The doors are closing. Fingers in."},
+                {"smith_crypt", "I'm lying down. Wake me if it's the end."},
+                {"brewer_crypt", "Lids on. Count us, would you? Five."},
+                {"collector_crypt", "Shh. Shh. Shh. They're shutting us. Shh."},
                 {"peddler", "I'm packing up. You should be running."}};
         for (String[] x : l) CLOSING.put(x[0], x[1]);
     }

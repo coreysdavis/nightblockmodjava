@@ -2711,6 +2711,20 @@ public final class NbConfig {
                     if (settings.coilKeys == 4) settings.coilKeys = 5;
                 }
             }
+            if (settings.configVersion < 71) {                                                                   // 0.173.0: the Crypt's own shops
+                if (settings.islandPicks != null) settings.islandPicks.putIfAbsent("crypt_shop", 3);
+                boolean changed = false;
+                for (ZoneDef u : zonesInFile) {
+                    if (u == null || !"the Crypt".equalsIgnoreCase(u.name)) continue;
+                    if (u.rooms == null) u.rooms = new ArrayList<>();
+                    for (IslandDef d : CryptShops.all()) {
+                        if (u.rooms.stream().anyMatch(x -> x != null && d.name.equalsIgnoreCase(x.name))) continue;
+                        u.rooms.add(d);
+                        changed = true;
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+            }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
         }

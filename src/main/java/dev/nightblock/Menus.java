@@ -394,7 +394,7 @@ public final class Menus {
                 if (def == null) continue;
                 boolean twice = id.equals("second_wind");
                 int have = rp == null ? 0 : twice ? rp.selfRevives : rp.perks.contains(id) ? 1 : 0;
-                stock.add(new Vend.Row(Gui.icon(def.icon, def.name), "", def.name, def.desc, twice && have > 0 ? "You have " + have : "", def.cost, 0,
+                stock.add(new Vend.Row(Gui.icon(def.icon, def.name), "", def.name, def.desc, twice && have > 0 ? "You have " + have : CryptWares.skull(p) ? "The skull will pay" : "", CryptWares.skull(p) ? 0 : def.cost, 0,
                         have >= (twice ? 2 : 1) ? "Yours" : ""), pl -> {
                     boolean ok = buyPerk(pl, id);
                     if (!ok) Gui.click(pl, false);
@@ -412,7 +412,7 @@ public final class Menus {
         if (def == null || r == null) return false;
         boolean consumable = id.equals("second_wind");
         boolean has = consumable ? r.selfRevives >= 2 : r.perks.contains(id);
-        if (has || !Game.pay(pl, def.cost)) return false;
+        if (has || !CryptWares.skullPays(pl) && !Game.pay(pl, def.cost)) return false;
         if (consumable) r.selfRevives++;
         else r.perks.add(id);
         Game.applyAttributes(pl, g);

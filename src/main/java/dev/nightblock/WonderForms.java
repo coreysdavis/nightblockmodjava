@@ -76,6 +76,10 @@ final class WonderForms {
         Method shooter = c.getMethod("getShooter"), gun = c.getMethod("getGunItemStack"), side = c.getMethod("getLogicalSide");
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, c, e -> {
             try {
+                if (side.invoke(e) == LogicalSide.SERVER && shooter.invoke(e) instanceof ServerPlayer s && CryptWares.stone(s)) {
+                    if (e.isCancelable()) e.setCanceled(true);
+                    return;
+                }
                 if (side.invoke(e) == LogicalSide.SERVER && shooter.invoke(e) instanceof ServerPlayer p) fired(p, (ItemStack) gun.invoke(e));
             } catch (ReflectiveOperationException ignored) { }
         });

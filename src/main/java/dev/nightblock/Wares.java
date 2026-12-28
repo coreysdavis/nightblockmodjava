@@ -80,7 +80,7 @@ import java.util.UUID;
 /**
  * What only one shop sells (0.145.0): each of a zone's shops has one thing of its own. Food, supplies and tools; nothing here
  * makes a gun or a player hit harder. The first eight are the Cemetery's, the next eight the Sunken Garden's (0.147.0),
- * the next eight the Foundry's (0.148.0), the last eight the Old Road's (0.151.0).
+ * the next eight the Foundry's (0.148.0), the last eight the Old Road's (0.151.0). The Crypt's are in CryptWares.
  */
 final class Wares {
     private Wares() {}
@@ -161,7 +161,7 @@ final class Wares {
     static final RegistryObject<Item> CURE_ALL = ware("cure_all", () -> new CureAll());
     static final RegistryObject<Item> LOST_PARCEL = ware("lost_parcel", () -> new Parcel());
 
-    private static RegistryObject<Item> ware(String id, java.util.function.Supplier<Item> s) {
+    static RegistryObject<Item> ware(String id, java.util.function.Supplier<Item> s) {
         RegistryObject<Item> r = ModContent.ITEMS.register(id, s);
         ALL.add(r);
         return r;
@@ -169,6 +169,7 @@ final class Wares {
 
     /** From ModContent, while things are being registered. */
     static void register() {
+        CryptWares.register();
         MinecraftForge.EVENT_BUS.addListener(Wares::tick);
         MinecraftForge.EVENT_BUS.addListener(Wares::player);
         MinecraftForge.EVENT_BUS.addListener(Wares::effect);
@@ -192,19 +193,19 @@ final class Wares {
         return p.getMainHandItem().is(ROBBERS_SPADE.get());
     }
 
-    private static void say(List<Component> to, String... lines) {
+    static void say(List<Component> to, String... lines) {
         for (String l : lines) to.add(Component.literal(l).withStyle(ChatFormatting.GRAY));
     }
 
-    private static void tell(Player p, String s) {
+    static void tell(Player p, String s) {
         p.displayClientMessage(Component.literal(s).withStyle(ChatFormatting.GRAY), true);
     }
 
-    private static void used(Player p, ItemStack st) {
+    static void used(Player p, ItemStack st) {
         if (!p.getAbilities().instabuild) st.shrink(1);
     }
 
-    private static void sound(Level level, BlockPos pos, SoundEvent s, float volume, float pitch) {
+    static void sound(Level level, BlockPos pos, SoundEvent s, float volume, float pitch) {
         level.playSound(null, pos, s, SoundSource.PLAYERS, volume, pitch);
     }
 
@@ -499,7 +500,7 @@ final class Wares {
         return m.getPersistentData().getBoolean(Game.BOSS) || m.getPersistentData().contains(Arena.BOSS) || m instanceof net.minecraft.world.entity.boss.wither.WitherBoss;
     }
 
-    private static boolean monster(Entity e) {
+    static boolean monster(Entity e) {
         return e instanceof Mob && (e instanceof Enemy || e.getPersistentData().getBoolean(Game.WAVE));
     }
 
@@ -513,6 +514,8 @@ final class Wares {
         final Mob m;
         final Vec3 from;
         final int until;
+        /** Called there (the Bone Whistle), not frightened off. */
+        boolean to;
 
         Fright(Mob m, Vec3 from, int until) {
             this.m = m;
@@ -550,7 +553,7 @@ final class Wares {
     }
 
     static boolean hidden(ServerPlayer p) {
-        if (Tarot.hidden(p)) return true;
+        if (Tarot.hidden(p) || CryptWares.stone(p)) return true;
         Stood s = STILL.get(p.getUUID());
         return s != null && running(p, REED, REED_TICKS) && p.level().getGameTime() - s.since >= STILL_TICKS && p.distanceToSqr(s.x, s.y, s.z) <= 0.01;
     }
@@ -562,7 +565,7 @@ final class Wares {
 
     /** Which of these players this night monster can go for (Game.tend). */
     static List<ServerPlayer> seen(Mob m, List<ServerPlayer> targets) {
-        if (AFRAID.isEmpty() && STILL.isEmpty() && !Tarot.anyHidden() || big(m)) return targets;
+        if (AFRAID.isEmpty() && STILL.isEmpty() && !Tarot.anyHidden() && !CryptWares.anyStone() || big(m)) return targets;
         if (afraid(m)) return List.of();
         List<ServerPlayer> l = new ArrayList<>(targets);
         l.removeIf(Wares::hidden);
@@ -570,8 +573,17 @@ final class Wares {
     }
 
     private static void target(LivingChangeTargetEvent e) {
-        if (!(e.getNewTarget() instanceof ServerPlayer p) || AFRAID.isEmpty() && STILL.isEmpty() && !Tarot.anyHidden() || big(e.getEntity())) return;
+        if (!(e.getNewTarget() instanceof ServerPlayer p) || AFRAID.isEmpty() && STILL.isEmpty() && !Tarot.anyHidden() && !CryptWares.anyStone() || big(e.getEntity())) return;
         if (afraid(e.getEntity()) || hidden(p)) e.setNewTarget(null);
+    }
+
+    /** This one forgets its player for so long, and goes there. */
+    static void call(Mob m, Vec3 there, int ticks) {
+        Fright f = new Fright(m, there, m.getServer().getTickCount() + ticks);
+        f.to = true;
+        AFRAID.put(m.getId(), f);
+        m.setTarget(null);
+        m.getNavigation().moveTo(there.x, there.y, there.z, 1.25);
     }
 
     private static void flee(int now) {
@@ -579,6 +591,10 @@ final class Wares {
             Fright f = i.next();
             if (now >= f.until || !f.m.isAlive() || f.m.isRemoved()) {
                 i.remove();
+                continue;
+            }
+            if (f.to) {
+                if (now % 10 == 0 && f.m.position().distanceToSqr(f.from) > 4) f.m.getNavigation().moveTo(f.from.x, f.from.y, f.from.z, 1.25);
                 continue;
             }
             if (now % 10 != 0 || !(f.m instanceof PathfinderMob pm) || !pm.getNavigation().isDone() && f.until - now < FEAR_TICKS - 12) continue;
@@ -1407,8 +1423,9 @@ final class Wares {
         public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
             ItemStack st = p.getItemInHand(hand);
             if (level.isClientSide) return InteractionResultHolder.success(st);
-            int others = ALL.indexOf(SHARED_PIE);                                 // the Old Road's own are the last in the list
-            ItemStack in = new ItemStack(ALL.get(level.random.nextInt(others)).get());
+            List<RegistryObject<Item>> others = new ArrayList<>(ALL);
+            others.subList(ALL.indexOf(SHARED_PIE), ALL.indexOf(LOST_PARCEL) + 1).clear();       // not the Old Road's own
+            ItemStack in = new ItemStack(others.get(level.random.nextInt(others.size())).get());
             p.displayClientMessage(Component.literal("Inside: ").append(in.getHoverName()).append(".").withStyle(ChatFormatting.GRAY), true);
             sound(level, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, 1.2F, 0.6F);
             sound(level, p.blockPosition(), SoundEvents.CHEST_OPEN, 0.5F, 1.4F);

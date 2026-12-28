@@ -2718,6 +2718,336 @@ def road_collector():
     return f.finish()
 
 
+# ---------------------------------------------------------------------------------------------------- the Crypt's (0.173.0)
+
+TERRA, LINEN, TOMB, ROOT = (176, 92, 64), (206, 198, 176), (138, 146, 156), (214, 202, 172)
+SKULL = [".bbbbbb.", "bbbbbbbb", "bkkbbkkb", "bkkbbkkb", "bbbkkbbb", ".bbbbbb."]
+
+
+def skull(f, part, size, bone, deep=None, jaw=True):
+    """A skull that hangs from its pivot by the neck, its jaw a part of its own (<part>_jaw), and a light for its eyes (<part>_eyes)."""
+    w, deep = 8 * size, deep or 7
+    k = size
+    f.box(part, (-w / 2, -8 * k, -deep / 2), (w, 6 * k, deep), f.over(f.cloth(bone, 5), (("front",), lambda x, y, ww, h: PIT if SKULL[y // k][x // k] == "k" else None)))
+    f.part(part + "_eyes", part, (0, 0, -deep / 2 - 0.12))
+    f.box(part + "_eyes", (-w / 2, -8 * k, 0), (w, 6 * k, 0), lambda face, x, y, ww, h: lit((255, 196, 96)) if face == "front" and y // k in (2, 3) and x // k in (1, 2, 5, 6) and (x // k in (2, 5)) and y // k == 2 else None)
+    if jaw:
+        f.part(part + "_jaw", part, (0, -2.4 * k, deep / 2 - 1))
+        f.box(part + "_jaw", (-w / 2 + 1, 0, -deep + 1.4), (w - 2, 2 * k, deep - 2), f.over(f.cloth(mul(bone, 0.92), 5), (("front",), lambda x, y, ww, h: PIT if y == 0 and x % 2 else None), (("top",), lambda *a: PIT)))
+
+
+def crypt_baker():
+    """A shroud, still at its kneading. There is nobody under it."""
+    f = Figure(5001)
+    cloth, over = f.cloth, f.over
+    hem = lambda x, y, w, h: "hole" if y > h - 3 and (x // 3 + y) % 2 else mul(LINEN, 0.72) if y % 11 == 10 else None
+    f.part("body", None, (0, 13, 0), (0.05, 0, 0))
+    f.box("body", (-7, -12, -4), (14, 22, 9), over(cloth(LINEN, folds=4), (SIDES, hem)))
+    f.box("body", (-7.5, 1, -4.5), (15, 2, 10), cloth(TERRA, 6))                                             # the cord it was tied with
+    f.part("head", "body", (0, -12, 0))
+    dark = lambda *a: PIT
+    f.box("head", (-6, -14, -5), (12, 14, 11), lambda face, x, y, w, h: None if face == "front" and 1 < x < w - 2 and 1 < y else mul(LINEN, (0.86 if x % 5 == 4 else 1.0) * f.rng.uniform(0.96, 1.04)))
+    f.box("head", (-5, -13, -4), (10, 13, 9), lambda face, x, y, w, h: None if face == "front" else PIT)       # the hollow
+    f.box("head", (-4.5, -12.5, 3.5), (9, 12, 0), lambda face, x, y, w, h: PIT if face == "front" else None)
+    f.part("veil", "head", (0, -13, -5.2))
+    f.box("veil", (-5, 0, 0), (10, 15, 0), lambda face, x, y, w, h: None if face not in ("front", "back") or y > h - 3 and (x // 2 + y) % 2 else
+          mul(LINEN, 0.62) if y in (5, 6) and x in (2, 3, 6, 7) or y == 10 and 3 <= x <= 6 else mul(LINEN, 0.9 if x % 4 == 3 else 1.03))    # where a face would press
+    sleeve = over(cloth(LINEN, folds=3), (("bottom",), dark), (SIDES, lambda x, y, w, h: "hole" if y == h - 1 and x % 2 else None))
+    reach(f, 7.5, -9, (5, 6), cloth(LINEN, folds=3), sleeve, lambda *a: None)
+    counter_top(f, (120, 126, 134), DOUGH, CRUST, TERRA, lambda x, y, w, h: PIT if (x, y) in ((0, 1), (2, 1)) else None)
+    for s in (-1, 1):                                                                                      # prints in the dough, and nothing making them
+        f.box("dough", (-2.5 + (s > 0) * 3, -4.1, -1), (2, 0, 3), lambda face, x, y, w, h: mul(DOUGH, 0.6))
+    return f.finish()
+
+
+def crypt_gardener():
+    """The roots came down through the roof, and found somebody to wear."""
+    f = Figure(5002)
+    cloth, over = f.cloth, f.over
+    root = over(cloth(ROOT, 9), (SIDES, lambda x, y, w, h: mul(ROOT, 0.7) if (x + y // 3) % 3 == 0 else None))
+    f.part("body", None, (0, 13, 0), (0.05, 0, 0))
+    f.box("body", (-1.5, -13, 1), (3, 24, 3), cloth(BONE))
+    for i in range(5):                                                                                     # ribs, and what is packed between them
+        w = 12 - abs(i - 1) * 1
+        f.box("body", (-w / 2, -12 + 3 * i, -4), (w, 1, 8), cloth(BONE, 6))
+    f.box("body", (-4.5, -11.5, -3), (9, 14, 6), root)
+    f.box("body", (-5, 3, -3.5), (10, 3, 7), cloth(BONE))
+    for i, (x, z) in enumerate(((-5, -2), (-2, -4), (1, -2), (4, -4), (-3, 2), (3, 2))):
+        f.box("body", (x, 5, z), (2, 6, 2), root)
+    f.part("back", "body", (0, -12, 3))                                                                     # they go up into the roof
+    for x, l, a in ((-6, 15, 0.22), (-2, 19, 0.05), (3, 17, -0.12), (6, 12, -0.3)):
+        f.part("up%d" % (x + 6), "back", (x * 0.6, 0, 0), (0, 0, -a))
+        f.box("up%d" % (x + 6), (-1, -l, -1), (2, l, 2), root)
+    f.part("head", "body", (0, -13, -0.5))
+    skull(f, "head", 1, BONE)
+    for n, (x, y) in enumerate(((-2.5, -5.5), (2.5, -5.5), (0, -2.6))):                                      # out of the eyes, and then the mouth
+        f.part("sprout%d" % n, "head", (x, y, -2.5))
+        f.box("sprout%d" % n, (-1, -1, -5), (2, 2, 6), root)
+        f.part("twist%d" % n, "sprout%d" % n, (0, 0, -5))
+        f.box("twist%d" % n, (-0.5, -0.5, -5), (1, 1, 6), root)
+        for a in range(3):
+            f.part("feel%d_%d" % (n, a), "twist%d" % n, (0, 0, -5), (0.5 * (a == 0) - 0.3 * (a > 0), 0.55 * (a - 1), 0))
+            f.box("feel%d_%d" % (n, a), (-0.5, -0.5, -4), (1, 1, 4), cloth(mul(ROOT, 1.1)))
+    reach(f, 6.5, -11, (2, 2), cloth(BONE), root, root, True)
+    bench(f, WOOD, TERRA, lambda x, y, w, h: SOIL)
+    f.box("piece", (-2.5, -3, -2.5), (5, 3, 5), over(cloth(TERRA), (("top",), lambda *a: SOIL)))
+    f.box("piece", (-0.5, -8, -0.5), (1, 5, 1), cloth(ROOT))
+    f.box("piece", (-1.5, -10, -1.5), (3, 2, 3), lambda *a: lit((44, 104, 132)))
+    for x, z, h in ((9, -20, 3), (12, -18, 6), (14, -21, 4)):
+        f.box("counter", (x, -3 - h, z), (1, h, 1), cloth(ROOT))
+        f.box("counter", (x - 0.5, -4.5 - h, z - 0.5), (2, 2, 2), lambda *a: lit((44, 104, 132)))
+    f.box("counter", (9, -3, -21), (6, 3, 7), over(cloth(SOIL, 10), (("top",), lambda x, y, w, h: BONE if (x * 3 + y * 5) % 7 == 0 else None)))
+    return f.finish()
+
+
+def crypt_mason():
+    """He was walling somebody up. He was on the wrong side of it when he had finished."""
+    f = Figure(5003)
+    cloth, over = f.cloth, f.over
+    brick, mortar, skin = (128, 136, 146), (84, 90, 98), (196, 184, 170)
+    def wall(face, x, y, w, h):
+        course = y // 4
+        if y % 4 == 3 or (x + (course % 2) * 4) % 8 == 7:
+            return mul(mortar, f.rng.uniform(0.92, 1.05))
+        t = TERRA if (course * 5 + (x + (course % 2) * 4) // 8 * 3) % 13 == 0 else brick
+        return mul(t, f.rng.uniform(0.94, 1.05) * (1.1 if y % 4 == 0 else 1))
+    f.part("body", None, (0, 24, 0))
+    f.box("body", (-17, -24, -3), (34, 24, 6), wall)                                                         # the courses up to his chin
+    f.box("body", (-17, -36, -3), (11, 12, 6), wall)
+    f.box("body", (6, -36, -3), (11, 12, 6), wall)
+    f.box("body", (-17, -44, -3), (34, 8, 6), wall)
+    f.box("body", (-6, -36, 2.5), (12, 12, 0), lambda face, *a: PIT if face == "front" else None)
+    f.part("head", "body", (0, -24, 3))
+    f.box("head", (-5, -11, -5), (10, 11, 6), over(cloth(skin, 5), (("front",), pixels(
+        ["dddddddddd", "..........", ".kkk..kkk.", ".kwk..kwk.", ".kkk..kkk.", "....dd....", "....dd....", "..........", "..kkkkkk..", "..k....k..", ".........."], {"k": PIT, "d": mul(skin, 0.72), "w": lit((255, 240, 206))}))))
+    for n, (x, y, z) in enumerate(((-12, -30, 0), (12, -33, 1), (-3, -40, 0), (11, -20, 0))):               # these are not holding
+        f.part("brick%d" % n, "body", (x, y, -2.8))
+        f.box("brick%d" % n, (-3.5, -1.5, -0.5), (7, 3, 4), cloth(TERRA if n % 2 else brick, 8))
+    f.part("hole", "body", (-10.5, -17, -3.1))
+    f.box("hole", (-3.5, -3.5, 0), (7, 7, 0), lambda face, x, y, w, h: PIT if face == "front" else None)
+    f.part("right_arm", "body", (-10.5, -17, -2), (-1.35, -0.25, 0))                                          # the one he got out
+    f.box("right_arm", (-2, -2, -2), (4, 11, 4), cloth(skin, 6))
+    f.part("right_fore", "right_arm", (0, 8.5, 0), (-0.1, 0, -0.45))
+    f.box("right_fore", (-1.5, -1, -1.5), (3, 9, 3), cloth(skin, 6))
+    f.box("right_fore", (-2, 7, -2), (4, 3, 4), cloth(mul(skin, 0.8)))
+    f.part("tool", "right_fore", (0, 9, -1), (0.5, 0, 0))
+    f.box("tool", (-0.5, -0.5, -4), (1, 1, 5), cloth(WOOD))
+    f.box("tool", (-2.5, -0.5, -10), (5, 1, 6), cloth((150, 154, 166)))
+    bench(f, (112, 118, 126), TERRA, lambda x, y, w, h: (176, 176, 178))
+    f.box("piece", (-3.5, -3, -2), (7, 3, 4), cloth(brick, 8))
+    f.box("piece", (-3, -4, -1.5), (6, 1, 3), cloth((186, 186, 184), 6))
+    for x, y, z in ((8, -3, -21), (12, -3, -16), (9, -6, -20)):
+        f.box("counter", (x, y, z), (7 if y > -5 else 4, 3, 4), cloth(TERRA if y < -5 else brick, 8))
+    return f.finish()
+
+
+def crypt_fletcher():
+    """The ribs made the best bow. It draws itself."""
+    f = Figure(5004)
+    cloth, over = f.cloth, f.over
+    bone, horn = cloth(BONE, 6), cloth((196, 182, 146), 7)
+    f.part("body", None, (0, 13, 0), (0.05, 0, 0))
+    f.box("body", (-1.5, -18, 1), (3, 29, 3), bone)
+    for i in range(4):
+        f.box("body", (-5 + i * 0.5, -8 + 3 * i, -3), (10 - i, 1, 7), bone)
+    f.box("body", (-5, 8, -3), (10, 3, 7), bone)
+    f.box("body", (-7, -18, -1), (14, 3, 4), cloth(TERRA, folds=3))
+    f.part("bow", "body", (0, -12, -4), (0, 0, 0.55))
+    for s, side in ((-1, "r"), (1, "l")):                                                                    # each limb three ribs long, curling back to the string
+        f.part("limb_" + side, "bow", (2 * s, 0, 0), (0, 0.30 * s, 0.10 * s))
+        f.box("limb_" + side, (-9 if s < 0 else 0, -1.5, -1), (9, 3, 2), horn)
+        f.part("tip_" + side, "limb_" + side, (8.5 * s, 0, 0), (0, -0.75 * s, 0))
+        f.box("tip_" + side, (-8 if s < 0 else 0, -1, -1), (8, 2, 2), horn)
+        f.part("nock_" + side, "tip_" + side, (7.5 * s, 0, 0), (0, 0.9 * s, 0))
+        f.box("nock_" + side, (-4 if s < 0 else 0, -1, -0.5), (4, 2, 1), horn)
+    f.box("body", (-3, -14.5, -5.5), (6, 5, 3), bone)
+    f.part("arrow", "bow", (0, 0, 2))
+    f.box("arrow", (-0.5, -0.5, -13), (1, 1, 15), cloth((232, 226, 206)))
+    f.box("arrow", (-1.5, -0.5, -15), (3, 1, 3), cloth((92, 96, 110)))
+    f.box("arrow", (-0.5, -1.5, -14.5), (1, 3, 2), cloth((92, 96, 110)))
+    for s, side in ((-1, "r"), (1, "l")):
+        f.part("cord_" + side, "arrow", (0, 0, 2), (0, 0.12 * s, 0))
+        f.box("cord_" + side, (-16 if s < 0 else 0, -0.5, 0), (16, 1, 0), lambda face, *a: (150, 44, 40) if face in ("front", "back") else None)
+    f.part("head", "body", (0, -18, 0.5))
+    skull(f, "head", 1, BONE)
+    f.box("head", (-5, -9, -4), (10, 2, 9), cloth(TERRA, 6))
+    reach(f, 7, -13, (2, 2), bone, bone, bone, True)
+    bench(f, WOOD, TERRA, lambda x, y, w, h: PIT)
+    f.box("counter", (8, -6, -22), (8, 6, 7), over(cloth(mul(TERRA, 0.85)), (("top",), lambda x, y, w, h: PIT if 0 < x < w - 1 and 0 < y < h - 1 else None)))
+    for i, (x, z) in enumerate(((9, -21), (11, -19), (13, -21), (14, -18), (10, -17))):
+        f.box("counter", (x, -10 - i % 2, z), (1, 4 + i % 2, 1), bone)
+        f.box("counter", (x - 0.5, -12 - i % 2, z - 0.5), (2, 2, 2), horn)
+    f.box("piece", (-4, -1, 0), (9, 1, 1), bone)
+    for i in range(3):
+        f.box("counter", (-0.5, -7 - i, -20 + 2 * i), (7, 1, 1), bone)
+    return f.finish()
+
+
+def crypt_painter():
+    """A saint, in her gold. Somebody has been living in there."""
+    f = Figure(5005)
+    cloth, over = f.cloth, f.over
+    robe, face_c, flesh = (188, 138, 48), (236, 192, 92), (212, 196, 182)
+    crack = lambda seed: lambda x, y, w, h: (46, 28, 18) if abs(x - (w * 0.3 + 2.2 * math.sin(y * 0.9 + seed))) < 0.7 and y % 9 != seed else None
+    f.part("body", None, (0, 13, 0), (0.03, 0, 0))
+    f.box("body", (-7, -12, -4), (14, 23, 9), over(cloth(robe, 9, folds=4), (("front",), lambda x, y, w, h: TERRA if x in (6, 7) else None), (SIDES, crack(3))))
+    f.box("body", (-8, -13, -5), (16, 4, 11), over(cloth(GOLD, 9, folds=4), (("front",), lambda x, y, w, h: (150, 40, 44) if y == 2 and x % 4 == 2 else None)))
+    f.part("halo", "body", (0, -20, 5))
+    def disc(face, x, y, w, h):
+        d = math.hypot(x - 10.5, y - 10.5)
+        if face not in ("front", "back") or d > 11 or d > 9.6 and int(math.degrees(math.atan2(y - 10.5, x - 10.5)) // 15) % 2:
+            return None
+        return lit((255, 214, 110)) if 8 < d < 9 else mul(GOLD, 0.7 if d > 9 else 0.86 if int(math.degrees(math.atan2(y - 10.5, x - 10.5)) // 15) % 2 else 1.0)
+    f.box("halo", (-11, -11, 0), (22, 22, 0), disc)
+    f.part("head", "body", (0, -13, 0))
+    f.box("head", (-5, -13, -3), (10, 13, 8), over(cloth(robe, 8), (("front",), lambda *a: PIT)))
+    f.part("within", "head", (0, -8, -3.2))
+    f.box("within", (-3, -1, 0), (6, 2, 0), lambda face, x, y, w, h: lit((255, 250, 232)) if face == "front" and x in (0, 1, 4, 5) else None)
+    calm = ["gggggggggg", "g........g", "g........g", "gddd..dddg", "gkkk..kkkg", "g........g", "g...dd...g", "g...dd...g", "g........g", "g..dkkd..g", "g........g", "g........g", "gg......gg"]
+    for s, side in ((-1, "r"), (1, "l")):                                                                    # a face in two leaves
+        f.part("leaf_" + side, "head", (5 * s, 0, -3.4))
+        x0 = 0 if s < 0 else 5
+        def leaf(face, x, y, w, h, x0=x0):
+            if face != "front":
+                return mul(GOLD, 0.55)
+            c = calm[y][x + x0]
+            if x + x0 == (5 if (y // 2) % 2 else 4) or (x + x0, y) in ((2, 5), (3, 6), (2, 7), (7, 2), (8, 3)):
+                return (46, 28, 18)
+            return {"g": mul(GOLD, 0.8), ".": mul(face_c, f.rng.uniform(0.96, 1.04)), "d": mul(face_c, 0.72), "k": (96, 56, 24)}[c]
+        f.box("leaf_" + side, (0 if s < 0 else -5, -13, -1), (5, 13, 1), leaf)
+        for i in range(4):                                                                                   # and what holds them
+            f.part("grip_%s%d" % (side, i), "leaf_" + side, (5 if s < 0 else -5, -10.5 + 2.4 * i, -0.5))
+            f.box("grip_%s%d" % (side, i), (-3 if s < 0 else 0, -0.5, -1.2), (3, 1, 1), cloth(flesh, 6))
+            f.box("grip_%s%d" % (side, i), (-0.5, -0.5, -1), (1, 1, 3), cloth(mul(flesh, 0.85), 6))
+    reach(f, 7.5, -10, (4, 3), over(cloth(robe, 9), (SIDES, crack(1))), cloth(GOLD, 9), cloth(face_c, 6), True)
+    f.part("tool", "right_fore", (0, 9.5, 0), (0.6, 0, 0))
+    f.box("tool", (-0.5, -0.5, -7), (1, 1, 9), cloth(WOOD))
+    f.box("tool", (-1, -1, -10), (2, 2, 3), cloth(GOLD))
+    bench(f, WOOD, (92, 44, 48), lambda x, y, w, h: GOLD if (x + y) % 3 else mul(GOLD, 1.2))
+    f.box("piece", (-3, -6, 0), (6, 6, 1), over(cloth(GOLD), (("front",), lambda x, y, w, h: (246, 240, 220) if y in (2, 3) and x not in (2, 3) else PIT if y in (2, 3) else None)))
+    for i, c in enumerate(((150, 40, 44), (52, 78, 140), GOLD)):
+        f.box("counter", (9 + 2.4 * i, -4, -20 + (i % 2) * 3), (2, 4, 2), cloth(c))
+    return f.finish()
+
+
+def crypt_smith():
+    """The knight on the lid. He gets up for customers."""
+    f = Figure(5006)
+    cloth, over = f.cloth, f.over
+    stone, pale, dark = cloth(TOMB, 7), cloth(mul(TOMB, 1.14), 6), mul(TOMB, 0.55)
+    f.part("tomb", None, (0, 24, 1))
+    f.box("tomb", (-20, -12, -6), (40, 12, 13), over(cloth(mul(TOMB, 0.78), 8), (("front",), lambda x, y, w, h: PIT if 3 < y < 10 and x % 8 in (3, 4) else TERRA if y in (1, 2) else None)))
+    f.box("tomb", (-21, -15, -7), (42, 3, 15), over(cloth(mul(TOMB, 0.92), 8), (SIDES, lambda x, y, w, h: TERRA if y == 1 and x % 6 < 3 else None)))
+    f.box("tomb", (-19, -18, -4), (7, 3, 9), pale)                                                            # the pillow
+    for z in (-3.5, 1.5):                                                                                   # his legs stay where they are
+        f.box("tomb", (4, -19, z), (12, 4, 4), over(stone, (SIDES + ("top",), lambda x, y, w, h: dark if x == 5 else None)))
+        f.box("tomb", (15, -21, z), (3, 6, 4), stone)
+    f.box("tomb", (1, -20, -4), (5, 5, 10), stone)
+    f.part("body", "tomb", (3, -17, 0.5), (0, 0, 0))                                                          # drawn sitting up; the game lays him down
+    f.box("body", (-6, -14, -3), (12, 14, 6), over(cloth(TOMB, 7), (("front",), pixels(
+        ["............", "............", ".....tt.....", ".....tt.....", "..tttttttt..", "..tttttttt..", ".....tt.....", ".....tt.....", ".....tt.....", ".....tt.....", "............", "dddddddddddd", "............", "............"], {"t": TERRA, "d": dark}))))
+    f.box("body", (-7.5, -14.5, -3.5), (4, 5, 7), pale)
+    f.box("body", (3.5, -14.5, -3.5), (4, 5, 7), pale)
+    f.part("head", "body", (0, -14, 0))
+    f.box("head", (-4.5, -11, -4.5), (9, 11, 9), over(cloth(mul(TOMB, 1.08), 6), (("front",), lambda x, y, w, h: PIT if y in (4, 5) and 0 < x < 8 or 6 < y < 10 and x in (2, 4, 6) else dark if x == 4 and y < 4 else None)))
+    f.box("head", (-1, -13, -4), (2, 2, 9), stone)
+    f.part("eyes", "head", (0, 0, -4.7))
+    f.box("eyes", (-4, -7, 0), (8, 2, 0), lambda face, x, y, w, h: lit((255, 208, 110)) if face == "front" and x in (1, 2, 5, 6) else None)
+    for s, side in ((-1, "right"), (1, "left")):                                                             # hands together, as he was carved
+        f.part(side + "_arm", "body", (7 * s, -12, 0), (-0.55, 0, 0))
+        f.part(side + "_fore", side + "_arm", (0, 7, 0), (-1.75, 0, 0.75 * s))
+        f.box(side + "_arm", (-2, -2, -2), (4, 10, 4), stone)
+        f.box(side + "_fore", (-1.5, -1, -1.5), (3, 8, 3), pale)
+        f.box(side + "_fore", (-2, 6, -2), (4, 4, 4), stone)
+    f.part("counter", None, (0, 8, 0))
+    f.box("counter", (-9, -1, -19), (9, 1, 8), cloth((92, 40, 44), folds=3))
+    f.box("counter", (-8.5, -2, -15.5), (8, 1, 1), cloth((190, 196, 206)))                                     # his sword
+    f.box("counter", (-2, -2, -17), (1, 1, 4), cloth(GOLD))
+    f.box("counter", (-1, -6, -22), (8, 6, 8), over(cloth(TOMB, 8), (("top",), lambda x, y, w, h: PIT if 0 < x < w - 1 and 0 < y < h - 1 else None)))
+    for x, z in ((0, -21), (3, -20), (5, -18)):
+        f.box("counter", (x, -9, z), (2, 4, 2), cloth(IRON, 9))
+    f.box("counter", (9, -5, -20), (6, 5, 6), over(cloth(mul(TOMB, 1.05)), (("front",), lambda x, y, w, h: PIT if y == 2 and 0 < x < 5 else None)))
+    return f.finish()
+
+
+def crypt_brewer():
+    """They put her away as the custom was: each part in a jar of its own. All of them came along."""
+    f = Figure(5007)
+    cloth, over = f.cloth, f.over
+    clay, glaze, flesh, bone = (198, 122, 84), (74, 126, 130), (198, 120, 112), cloth(BONE)
+    def jar(c, belt):
+        return over(cloth(c, 7), (SIDES, lambda x, y, w, h: belt if y in (3, 4) else mul(c, 1.25) if y == 5 and x % 3 else mul(c, 0.7) if y == h - 1 else None), (("top",), lambda x, y, w, h: PIT if 0 < x < w - 1 and 0 < y < h - 1 else None))
+    f.part("body", None, (0, 13, 0), (0.02, 0, 0))
+    f.box("body", (-8, -4, -6), (16, 15, 12), over(jar(clay, TERRA), (("front",), lambda x, y, w, h: glaze if y > 7 and (abs(x - 7.5) + abs(y - 11)) < 3.6 else None)))
+    f.box("body", (-6, -6, -4.5), (12, 2, 9), over(cloth(mul(clay, 0.85)), (("top",), lambda *a: PIT)))
+    f.part("chest", "body", (0, -6, 0))                                                                      # the mouth's
+    f.box("chest", (-6, -11, -5), (12, 11, 10), lambda face, x, y, w, h: None if face == "front" and 1 < x < 10 and 3 < y < 9 else jar(glaze, GOLD)(face, x, y, w, h))
+    f.box("chest", (-5, -10, 3), (10, 9, 0), lambda face, *a: (70, 20, 26) if face == "front" else None)
+    f.part("maw_up", "chest", (0, -7, -3))
+    f.box("maw_up", (-4, -1.5, -1.5), (8, 3, 4), over(cloth(flesh, 7), (("front",), lambda x, y, w, h: TOOTH if y == 2 else None)))
+    f.part("maw_down", "chest", (0, -3.5, -3))
+    f.box("maw_down", (-4, -0.5, -1.5), (8, 3, 4), over(cloth(flesh, 7), (("front",), lambda x, y, w, h: TOOTH if y == 0 else None), (("top",), lambda x, y, w, h: (150, 50, 60))))
+    f.part("head", "chest", (0, -11, 0))                                                                     # the eyes'
+    f.box("head", (-5, -8, -4), (10, 8, 8), jar(clay, GOLD))
+    f.part("peek", "head", (0, -7, 0))
+    for s in (-1, 1):
+        f.box("peek", (2.4 * s - 0.5, 0, -0.5), (1, 6, 1), cloth(flesh))
+        f.part("eye%d" % (s > 0), "peek", (2.4 * s, -1, 0))
+        f.box("eye%d" % (s > 0), (-2, -2, -2), (4, 4, 4), over(cloth((244, 238, 226), 4), (("front",), lambda x, y, w, h: PIT if x in (1, 2) and y in (1, 2) else lit((255, 250, 236))), (("back",), lambda *a: flesh)))
+    f.part("lid", "head", (0, -8, 3.5))
+    f.box("lid", (-5.5, -2, -8), (11, 2, 9), cloth(mul(clay, 0.8)))
+    f.box("lid", (-3, -7, -6), (6, 5, 6), over(cloth(mul(clay, 1.1)), (("front",), pixels(["......", ".k..k.", "......", "..kk..", "......"], {"k": PIT}))))   # a small calm face
+    reach(f, 7, -9, (3, 2), bone, bone, bone, True)
+    f.part("counter", None, (0, 8, 0))
+    f.box("counter", (-9, -1, -19), (9, 1, 8), cloth(WOOD, folds=3))
+    f.part("piece", "counter", (-4.5, -1, -15))
+    f.box("piece", (-2.5, -5, -2.5), (5, 5, 5), jar(glaze, GOLD))
+    f.part("beat", "piece", (0, -4.5, 0))
+    f.box("beat", (-1.5, -2.5, -1.5), (3, 4, 3), lambda face, x, y, w, h: lit((150, 26, 28) if (x + y) % 3 else (104, 14, 20)))
+    f.box("counter", (-1, -6, -22), (8, 6, 8), jar(TERRA, GOLD))
+    f.part("wave", "counter", (12, -7, -18))                                                                  # and a hand that wants to help
+    f.box("wave", (-1, -6, -1), (2, 7, 2), cloth(flesh))
+    f.box("wave", (-2, -9, -1), (4, 3, 2), cloth(flesh))
+    for i in range(4):
+        f.box("wave", (-2 + 1.1 * i, -12 + (i in (0, 3)), -0.5), (1, 3, 1), cloth(flesh))
+    f.box("wave", (2, -8, -0.5), (2, 1, 1), cloth(flesh))
+    f.box("counter", (8, -9, -22), (8, 9, 8), jar(clay, glaze))
+    return f.finish()
+
+
+def crypt_collector():
+    """Every one of them has something to add."""
+    f = Figure(5008)
+    cloth, over = f.cloth, f.over
+    f.part("body", None, (0, 24, 2))
+    f.box("body", (-20, -48, 0), (40, 48, 5), over(cloth(mul(TOMB, 0.6), 7), (("front",), lambda x, y, w, h: mul(TOMB, 0.42) if y % 11 == 10 or (x + (y // 11) * 5) % 10 == 9 else None)))
+    f.box("body", (-20, -18, -3), (40, 3, 4), cloth(TERRA, 8))
+    n = 0
+    for row, y in enumerate((-37.5, -27.5, -17.5)):
+        for col in range(4):
+            x = -14.4 + 9.6 * col
+            big = row == 1 and col == 1
+            f.part("head" if big else "skull%d" % n, "body", (x, y, -2.5))
+            tone = mul((222, 214, 190), (1.0, 0.88, 1.06, 0.94, 0.82)[(row * 3 + col * 2) % 5])
+            skull(f, "head" if big else "skull%d" % n, 1, tone)
+            n += not big
+    for x, y in ((-19, -14), (-12, -12), (-3, -14), (4, -12), (12, -14)):                                    # long bones under them
+        f.box("body", (x, y, -1.5), (7, 2, 2), cloth(BONE, 6))
+    for s, side in ((-1, "right"), (1, "left")):
+        f.part(side + "_arm", "body", (17 * s, -26, -1), (-0.75, 0, 0.12 * s))
+        f.part(side + "_fore", side + "_arm", (0, 10, 0), (-0.85, 0, 0.55 * s))
+        f.box(side + "_arm", (-1, -1, -1), (2, 11, 2), cloth(BONE))
+        f.box(side + "_fore", (-1, -1, -1), (2, 11, 2), cloth(BONE))
+        for i in range(3):
+            f.box(side + "_fore", (-1.6 + 1.1 * i, 9, -0.5), (1, 4, 1), cloth(BONE))
+    bench(f, WOOD, TERRA, lambda x, y, w, h: mul(GOLD, 0.8 + 0.12 * ((x * 3 + y * 5) % 4)))
+    coins = over(cloth(GOLD, 6), (SIDES, lambda x, y, w, h: mul(GOLD, 0.66) if y % 2 else None))
+    f.box("piece", (-3.5, -4, -1.5), (3, 4, 3), coins)
+    f.box("piece", (0.5, -2, -1.5), (3, 2, 3), coins)
+    f.box("counter", (9, -4, -20), (6, 4, 6), over(cloth(BONE), (("front",), lambda x, y, w, h: PIT if y in (0, 1) and x in (1, 4) else None)))
+    return f.finish()
+
+
 LOOKS = {"baker": lambda: baker(""), "baker_cemetery": lambda: baker("cemetery"), "baker_garden": shroom_baker, "baker_foundry": lambda: baker("foundry"),
          "gardener": gardener, "mason": mason, "fletcher": fletcher, "painter": painter, "smith": smith, "brewer": brewer, "collector": collector,
          "gardener_cemetery": dead_gardener, "mason_cemetery": dead_mason, "fletcher_cemetery": dead_fletcher, "painter_cemetery": dead_painter,
@@ -2739,7 +3069,15 @@ LOOKS = {"baker": lambda: baker(""), "baker_cemetery": lambda: baker("cemetery")
          "painter_road": road_painter,
          "smith_road": road_smith,
          "brewer_road": road_brewer,
-         "collector_road": road_collector}
+         "collector_road": road_collector,
+         "baker_crypt": crypt_baker,
+         "gardener_crypt": crypt_gardener,
+         "mason_crypt": crypt_mason,
+         "fletcher_crypt": crypt_fletcher,
+         "painter_crypt": crypt_painter,
+         "smith_crypt": crypt_smith,
+         "brewer_crypt": crypt_brewer,
+         "collector_crypt": crypt_collector}
 
 
 # ---------------------------------------------------------------------------------------------------- writing it out

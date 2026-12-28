@@ -277,7 +277,7 @@ final class Machines {
             refuse(p, consumable ? "You already hold two Second Winds, the most you can." : "You already have " + def.name + ".");
             return;
         }
-        if (Game.emeralds(p) < def.cost && !p.isCreative()) {
+        if (Game.emeralds(p) < def.cost && !p.isCreative() && !CryptWares.skull(p)) {
             refuse(p, def.name + " costs " + def.cost + " emeralds. You have " + Game.emeralds(p) + ".");
             return;
         }
@@ -401,6 +401,7 @@ final class Machines {
             if (rp != null && (k.equals("second_wind") ? rp.selfRevives >= 2 : rp.perks.contains(k))) {
                 return k.equals("second_wind") ? "Second Wind: you hold two, the most you can" : "You have " + perk.name + ": " + perk.desc;
             }
+            if (CryptWares.skull(p)) return perk.name + ": " + perk.desc + ", the skull will pay: hold F";
             return perk.name + ": " + perk.desc + ", " + perk.cost + " emeralds: hold F" + have;
         }
         if (st.getBlock() instanceof Gear.Post) return "Zipline: press F to ride. Jump or sneak to let go.";

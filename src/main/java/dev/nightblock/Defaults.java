@@ -568,7 +568,7 @@ final class Defaults {
         return new ArrayList<>(List.of(r, t, m));
     }
 
-    private static NbConfig.ShopEntry sale(String name, String desc, String item, int count, int cost, int night) {
+    static NbConfig.ShopEntry sale(String name, String desc, String item, int count, int cost, int night) {
         NbConfig.ShopEntry e = new NbConfig.ShopEntry();
         e.name = name;
         e.desc = desc;
@@ -732,7 +732,7 @@ final class Defaults {
 
     // ---------------------------------------------------------------- sky islands
 
-    private static NbConfig.IslandDef island(String name, String desc, int afterNight, int distance, int height, int radius,
+    static NbConfig.IslandDef island(String name, String desc, int afterNight, int distance, int height, int radius,
                                              String top, String fill, String awning, String tree) {
         NbConfig.IslandDef d = new NbConfig.IslandDef();
         d.name = name;
@@ -748,7 +748,7 @@ final class Defaults {
         return d;
     }
 
-    private static NbConfig.ShopEntry potion(String name, String desc, String item, String potion, int cost) {
+    static NbConfig.ShopEntry potion(String name, String desc, String item, String potion, int cost) {
         NbConfig.ShopEntry e = sale(name, desc, item, 1, cost, 1);
         e.nbt = "{Potion:\"" + potion + "\"}";
         return e;
@@ -763,6 +763,7 @@ final class Defaults {
         m.put("cemetery_shop", 3);
         m.put("garden_shop", 3);
         m.put("foundry_shop", 3);
+        m.put("crypt_shop", 3);
         return m;
     }
 
@@ -891,6 +892,8 @@ final class Defaults {
         d.chestLoot.add(loot("minecraft:iron_pickaxe", 1, 1, 1));
         d.chestLoot.add(loot("minecraft:bone_block", 4, 6, 1));
         z.rooms.add(d);
+
+        z.rooms.addAll(CryptShops.all());
 
         NbConfig.StructureDef st = structure("The Undercroft", "A crypt older than the road. Four candles were set out for the dead, and never lit.",
                 "crypt", 4, "minecraft:wither_skeleton", "The Ossuarist", 140, 8, "minecraft:skeleton", "minecraft:skeleton", "minecraft:stray");
@@ -1816,7 +1819,7 @@ final class Defaults {
         return d;
     }
 
-    private static NbConfig.IslandDef look(NbConfig.IslandDef d, String pool, String shape, String... decor) {
+    static NbConfig.IslandDef look(NbConfig.IslandDef d, String pool, String shape, String... decor) {
         d.pool = pool;
         d.shape = shape;
         d.decor.addAll(List.of(decor));
@@ -2451,7 +2454,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 70;
+    static final int CONFIG_VERSION = 71;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

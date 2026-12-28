@@ -607,6 +607,7 @@ public final class Game {
         GameState gs = GameState.get(p.server);
         if (!gs.initialized || !gs.players.containsKey(p.getUUID())) return false;
         if (Tarot.spared(p, gs)) return true;
+        if (CryptWares.breath(p, gs)) return true;
         p.setHealth(p.getMaxHealth());
         p.clearFire();
         p.resetFallDistance();

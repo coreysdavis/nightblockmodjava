@@ -61,8 +61,20 @@ def boards(x, y, r):                                                            
     return (16, 12, 14)
 
 
+def slab(x, y, r):                                                               # the lid of a tomb, with a cross cut in it
+    stone, cut, terra = (132, 140, 150), (66, 72, 80), (176, 92, 64)
+    if y in (0, H - 1) or x in (0, W - 1):
+        return mul(stone, 0.6)
+    if y in (2, 3, H - 4, H - 3):
+        return mul(terra, (1.1 if y in (2, H - 4) else 0.8) * r.uniform(0.95, 1.05))
+    a = abs(x - (W - 1) / 2)
+    if a < 2 and 6 < y < 27 or a < 7 and 10 < y < 14:
+        return mul(cut, 1.25 if a > 1.4 and not 10 < y < 14 else 1.0)
+    return mul(stone, (1.12 if y == 4 else 1.0) * r.uniform(0.95, 1.05))
+
+
 def eyes(px, style, r):
-    frame = {"wood": (62, 64, 72), "cloth": (110, 40, 36), "steel": (70, 72, 80), "roots": (60, 44, 34), "boards": (92, 66, 42)}.get(style, (60, 60, 60))
+    frame = {"wood": (62, 64, 72), "cloth": (110, 40, 36), "steel": (70, 72, 80), "roots": (60, 44, 34), "boards": (92, 66, 42), "slab": (104, 112, 122)}.get(style, (60, 60, 60))
     for y in range(6):
         for x in range(16):
             edge = x in (0, 15) or y in (0, 5)
@@ -75,7 +87,7 @@ def eyes(px, style, r):
 
 
 if __name__ == "__main__":
-    for style, f in (("wood", wood), ("cloth", cloth), ("gate", gate), ("steel", steel), ("boards", boards), ("roots", None)):
+    for style, f in (("wood", wood), ("cloth", cloth), ("gate", gate), ("steel", steel), ("boards", boards), ("slab", slab), ("roots", None)):
         r = random.Random(style)
         im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
         px = im.load()
@@ -107,4 +119,4 @@ if __name__ == "__main__":
                     px[x, H - 1] = (0, 0, 0, 0)
         eyes(px, style, r)
         im.save(os.path.join(OUT, "shutter_" + style + ".png"))
-    print("wrote 6 shutters")
+    print("wrote 7 shutters")
