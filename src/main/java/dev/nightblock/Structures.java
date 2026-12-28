@@ -166,7 +166,7 @@ final class Structures {
         weeds(level, c, side, rng);
 
         chest(level, at(c, side, -1, -2, 1), sd.chestLoot);
-        if (!arena) chest(level, at(c, side, -6, 0, -3), sd.vaultLoot);   // with an arena, the prize is won there
+        if (!arena) vault(level, at(c, side, -6, 0, -3), sd.vaultLoot);   // with an arena, the prize is won there
         // 0.40.0: an Eclipse Nexus beside the vault chest, facing the room.
         if (NbConfig.settings.wonderEngineInVaults) Machines.put(level, at(c, side, -6, 2, -3), ModContent.WONDER_ENGINE.get(), DIR[side]);
 
@@ -552,6 +552,15 @@ final class Structures {
     }
 
     static void chest(ServerLevel level, BlockPos at, List<Loot> loot) {
+        chest(level, at, loot, NbConfig.settings.offeringChestChance);
+    }
+
+    /** A vault's prize chest: a better chance of a Coil Offering in it (0.165.0). */
+    static void vault(ServerLevel level, BlockPos at, List<Loot> loot) {
+        chest(level, at, loot, NbConfig.settings.offeringVaultChance);
+    }
+
+    static void chest(ServerLevel level, BlockPos at, List<Loot> loot, double offering) {
         if (loot == null || loot.isEmpty()) return;
         level.setBlock(at, Blocks.CHEST.defaultBlockState(), 3);
         if (level.getBlockEntity(at) instanceof ChestBlockEntity cb) {
@@ -560,6 +569,7 @@ final class Structures {
                 ItemStack st = OneBlock.stack(l);
                 if (!st.isEmpty() && slot * 2 < cb.getContainerSize()) cb.setItem(slot++ * 2, st);
             }
+            Offering.maybe(cb, offering);
         }
     }
 

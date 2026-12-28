@@ -941,7 +941,7 @@ final class Arena {
         // What it kept: the vault's chest, where it stood.
         StructureDef sd = Structures.def(s.name);
         BlockPos chest = BlockPos.containing(k.home(s));
-        if (sd != null) Structures.chest(level, chest, sd.vaultLoot);
+        if (sd != null) Structures.vault(level, chest, sd.vaultLoot);
         level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, chest.getX() + 0.5, chest.getY() + 1, chest.getZ() + 0.5, 60, 0.6, 1.0, 0.6, 0.3);
         Structures.cleared(level.getServer().overworld(), gs, s);
     }

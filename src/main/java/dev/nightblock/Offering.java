@@ -36,7 +36,8 @@ import java.util.List;
  * that piece, and only that, instead of choosing for itself (Devour.mark); set down while the Coil is already hunting
  * somewhere else, it turns to the offering, and whatever it had marked is spared (Devour.offer). Once the Coil has
  * turned to it the offering is taken: breaking it gives nothing back and changes nothing. Fed an offering, the Coil is
- * full for longer (devourOfferingRestNights). Sold on the bench's Defences page.
+ * full for longer (devourOfferingRestNights). Never sold: found now and then in chests, most often in a vault's prize
+ * chest (offeringVaultChance, offeringChestChance), so it is a lucky find to spend well.
  */
 final class Offering {
     private Offering() {}
@@ -53,15 +54,15 @@ final class Offering {
     static void init() {
     }
 
-    static NbConfig.ShopEntry sale() {
-        NbConfig.ShopEntry e = new NbConfig.ShopEntry();
-        e.name = "Coil Offering";
-        e.desc = "Set it on any island but home: the Coil eats that island next, and only that. Set it while the Coil hunts, and it turns to it.";
-        e.item = "nightblock:coil_offering";
-        e.count = 1;
-        e.cost = 40;
-        e.minNight = NbConfig.settings == null ? 6 : NbConfig.settings.devourFromNight;
-        return e;
+    /** Found, not bought: perhaps one in this chest, in a free slot. */
+    static void maybe(net.minecraft.world.level.block.entity.ChestBlockEntity cb, double chance) {
+        if (chance <= 0 || Game.RNG.nextDouble() >= chance) return;
+        for (int i = 1; i < cb.getContainerSize(); i += 2) {
+            if (cb.getItem(i).isEmpty()) {
+                cb.setItem(i, new ItemStack(ITEM.get()));
+                return;
+            }
+        }
     }
 
     /** Mark it spent, if it is still there. */

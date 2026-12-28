@@ -583,6 +583,7 @@ final class Islands {
                 ItemStack st = OneBlock.stack(l);
                 if (!st.isEmpty() && slot * 2 < cb.getContainerSize()) cb.setItem(slot++ * 2, st);
             }
+            Offering.maybe(cb, NbConfig.settings.offeringChestChance);   // 0.165.0
         }
     }
 
