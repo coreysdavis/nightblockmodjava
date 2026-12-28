@@ -6,6 +6,10 @@
   "mixins": [
     "FlowingFluidMixin"
   ],
+  "client": [
+    "client.LimbsMixin",
+    "client.LimbsLayerMixin"
+  ],
   "injectors": {
     "defaultRequire": 0
   }

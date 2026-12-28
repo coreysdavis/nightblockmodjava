@@ -40,6 +40,7 @@ public class Nightblock {
         WonderTricks.init();
         WonderActs.init();
         WonderFinals.init();
+        Limbs.init();
         TaczJam.init();
         TaczHeat.init();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(Machines::onInteract);
@@ -57,6 +58,8 @@ public class Nightblock {
             PostRunClient.init();
             MapClient.init();
             LooksClient.init();
+            LimbsClient.init();
+            bus.addListener(LimbsClient::layers);
             GearClient.init();
             bus.addListener(GearClient::keys);
             bus.addListener(GearClient::layers);

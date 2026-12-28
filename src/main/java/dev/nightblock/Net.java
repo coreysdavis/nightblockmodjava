@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "42";
+    private static final String VERSION = "43";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -167,7 +167,27 @@ public final class Net {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), m);
     }
 
+    /** Server -> client: what this monster has lost (Limbs), and which of it just now (0: nothing new), knocked that way. */
+    public record LimbsOff(int who, byte mask, byte fresh, org.joml.Vector3f dir) {}
+
+    static void limbs(net.minecraft.world.entity.Entity e, int mask, int fresh, net.minecraft.world.phys.Vec3 dir) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> e), new LimbsOff(e.getId(), (byte) mask, (byte) fresh, dir.toVector3f()));
+    }
+
+    static void limbsTo(ServerPlayer p, net.minecraft.world.entity.Entity e, int mask) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new LimbsOff(e.getId(), (byte) mask, (byte) 0, new org.joml.Vector3f()));
+    }
+
     private static void registerGear() {
+        CHANNEL.registerMessage(56, LimbsOff.class, (m, b) -> {
+            b.writeVarInt(m.who());
+            b.writeByte(m.mask());
+            b.writeByte(m.fresh());
+            b.writeVector3f(m.dir());
+        }, b -> new LimbsOff(b.readVarInt(), b.readByte(), b.readByte(), b.readVector3f()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LimbsClient.on(m.who(), m.mask(), m.fresh(), m.dir())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(50, GearKey.class, (m, b) -> b.writeByte(m.what()), b -> new GearKey(b.readByte()), (m, ctx) -> {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) ctx.get().enqueueWork(() -> {

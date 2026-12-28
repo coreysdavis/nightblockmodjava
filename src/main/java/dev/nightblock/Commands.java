@@ -192,6 +192,21 @@ final class Commands {
                                             + ". Tune it in /nb mobs."), true);
                                     return 1;
                                 }))))
+                .then(literal("limb").requires(s -> s.hasPermission(2))
+                        .then(argument("who", net.minecraft.commands.arguments.EntityArgument.entities())
+                                .then(argument("limb", StringArgumentType.word())
+                                        .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(Limbs.NAMES, b))
+                                        .executes(c -> {
+                                            int limb = Limbs.named(StringArgumentType.getString(c, "limb"));
+                                            int n = 0;
+                                            for (var e : net.minecraft.commands.arguments.EntityArgument.getEntities(c, "who")) {
+                                                if (limb == 0 || !(e instanceof net.minecraft.world.entity.Mob m) || !Limbs.loses(m)) continue;
+                                                net.minecraft.world.entity.player.Player by = m.level().getNearestPlayer(m, 64);
+                                                if (by instanceof ServerPlayer p) Limbs.sever(m, limb, m.position().subtract(p.position()).normalize(), p);
+                                                n++;
+                                            }
+                                            return say(c, n + " monsters lost it.");
+                                        }))))
                 .then(literal("spawn").requires(s -> s.hasPermission(2))
                         .then(argument("mob", StringArgumentType.greedyString())
                                 .suggests((c, b) -> {

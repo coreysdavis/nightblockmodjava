@@ -189,6 +189,7 @@ public final class Melee {
             DamageSource src = p.damageSources().playerAttack(p);
             t.invulnerableTime = 0;
             swiping = quick;
+            Limbs.knife(p, t, heavy);
             boolean landed;
             try {
                 landed = t.hurt(src, (float) dmg);

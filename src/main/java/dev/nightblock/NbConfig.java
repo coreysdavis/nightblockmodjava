@@ -961,6 +961,23 @@ public final class NbConfig {
         public boolean newKindsCard = true;
         /** 0.118.0: Hallow Lamps a boss drops, and how many blocks round one no monster appears in. 0 turns each off. */
         public int bossLamps = 1;
+        /**
+         * 0.154.0, dismemberment (Limbs): "full", "light" (limbs come off, no blood and no bone) or "off" (nothing
+         * comes off). The server's setting decides whether limbs come off, each player's own how it looks.
+         */
+        public String gore = "full";
+        /** Which monsters come apart (entity ids). */
+        public List<String> limbMobs = new ArrayList<>(List.of("minecraft:zombie", "minecraft:husk", "minecraft:drowned", "nightblock:risen", "nightblock:hollow"));
+        /** The share of its health an arm or a leg must take before it comes off (a shotgun's pellets count 2.2 times, a heavy knife swing 2.5, a pistol or SMG 0.7). */
+        public double limbArmShare = 0.45;
+        public double limbLegShare = 0.55;
+        /** How much weaker each lost arm makes its blows, and how much of its speed a crawler loses. */
+        public double limbArmWeakens = 0.35;
+        public double limbCrawlSlow = 0.35;
+        /** A monster on the ground, or without its head, dies by itself after this long. */
+        public int limbBleedSeconds = 20;
+        /** The chance that a monster whose head comes off stays up, blind. */
+        public double limbHeadlessChance = 0.12;
         public double lampRadius = 8.0;
         public int spawnIntervalTicks = 30;
         public int spawnRadius = 24;

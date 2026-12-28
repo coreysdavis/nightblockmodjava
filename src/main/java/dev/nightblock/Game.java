@@ -1194,6 +1194,11 @@ public final class Game {
                 if (lastFew) m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false));
                 continue;
             }
+            if (Limbs.headless(m)) {
+                // Blind: it goes for nobody (Limbs), and is gone in a moment.
+                if (lastFew) m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false));
+                continue;
+            }
             LivingEntity tgt = m.getTarget();
             List<ServerPlayer> seen = Wares.seen(m, targets);            // not one with a Patient Reed standing still
             if (WonderTricks.turned(tgt)) {
@@ -1227,7 +1232,7 @@ public final class Game {
                     m.setTarget(better);
                 }
             }
-            boolean held = Gates.held(level, gs, m);
+            boolean held = Gates.held(level, gs, m) || Limbs.spent(m);   // a crawler stays where it fell
             if (tgt instanceof ServerPlayer runner && s.farRespawnDistance > 0 && !Claw.busy(m) && !held) {
                 // Left far behind, it turns up again near the player it is after: running away buys a breather, not the night.
                 int left = m.distanceToSqr(tgt) > (double) s.farRespawnDistance * s.farRespawnDistance ? data.getInt(FAR) + 1 : 0;

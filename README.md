@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.153.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.154.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.153.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.154.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.153.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.154.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.153.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.154.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1426,6 +1426,27 @@ Updating from 0.15 or older: `islands.json` is replaced by the new designs once;
 `islands-before-0.16.json`. Islands already standing in a world stay as they are.
 
 `/nb island` brings the next island in now; `/nb islands` lists this run's islands and what is on them (both op).
+
+## Dismemberment (0.154.0)
+
+Where you hit a night monster matters now. Every hit wears on the limb it lands on; worn through, the limb comes off and
+the fight changes. Damage numbers are the same as before.
+
+| Lost | What happens |
+|---|---|
+| **A leg** | It falls and crawls on: low, slow, easy to miss in a crowd. It bleeds out after 20 seconds |
+| **An arm** | Its blows are about a third weaker for each, and whatever that hand held is gone |
+| **The head** | It drops, as a rule. About one in eight stays up, blind, and strikes at whatever it walks into, other monsters too, until it bleeds out |
+
+- An arm comes off after 45% of the monster's health, a leg after 55%. A shotgun's pellets count 2.2 times, a heavy knife swing 2.5, a sniper
+  rifle 1.6, a pistol or SMG 0.7. Damage to the trunk takes nothing off.
+- **Armour keeps on what is under it:** leggings or boots the legs, a chestplate the arms, a helmet the head.
+- Blasts take one to three limbs with the life. Whoever took the limb is paid when the monster bleeds out.
+- So far: zombies, husks, drowned, Risen and Hollow, under any name (Runners, Rotters, Mossbacks...). Bosses never.
+
+Settings: `gore` ("full"; "light": limbs come off, no blood or bone; "off": nothing comes off. The server's decides whether limbs come
+off, each player's own how it looks), `limbMobs`, `limbArmShare`, `limbLegShare`, `limbArmWeakens`, `limbCrawlSlow`, `limbBleedSeconds`,
+`limbHeadlessChance`. To try it: `/nb limb <monsters> right_arm|left_arm|right_leg|left_leg|head`.
 
 ## Assist (the hidden handicap)
 
