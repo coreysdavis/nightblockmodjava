@@ -299,7 +299,7 @@ final class TestMap {
     private static List<List<List<Piece>>> bands(ServerLevel level) {
         List<List<List<Piece>>> bands = new ArrayList<>();
         Set<String> shown = new HashSet<>();
-        String[][][] props = {{Props.ROAD, Props.ROAD_BIG}, {Props.CEMETERY, Props.CEMETERY_BIG}, {Props.GARDEN, Props.GARDEN_BIG}, {Props.FOUNDRY, Props.FOUNDRY_BIG}};
+        String[][][] props = {{Props.ROAD, Props.ROAD_BIG}, {Props.CEMETERY, Props.CEMETERY_BIG}, {Props.GARDEN, Props.GARDEN_BIG}, {Props.FOUNDRY, Props.FOUNDRY_BIG}, {Props.CRYPT, Props.CRYPT_BIG}};
         for (int i = 0; i < NbConfig.zones.size(); i++) {
             ZoneDef z = NbConfig.zones.get(i);
             if (z == null) continue;

@@ -1067,7 +1067,7 @@ public final class NbConfig {
          * at most coilMonstersMax monsters off its spines at once, and coilMusic the music pool its fight plays.
          */
         public boolean coilFight = true;
-        public int coilKeys = 4;
+        public int coilKeys = 5;   // 0.171.0: five, with the Crypt
         public int coilVoteSeconds = 10;
         public int coilWinStars = 75;
         public double coilHealth = 3000;
@@ -2685,6 +2685,15 @@ public final class NbConfig {
                     }
                 }
                 if (changed) write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
+            }
+            if (settings.configVersion < 70) {                                                                   // 0.171.0: the Crypt, the fifth zone
+                if (zonesInFile.stream().noneMatch(u -> u != null && "the Crypt".equalsIgnoreCase(u.name))) {
+                    zonesInFile.add(Defaults.crypt());
+                    write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+                    startAt(startZone);
+                    // Its key is the fifth: a file still asking for four now asks for five.
+                    if (settings.coilKeys == 4) settings.coilKeys = 5;
+                }
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);

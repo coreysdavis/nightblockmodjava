@@ -92,6 +92,7 @@ final class Grounds {
             case "chapel" -> g.graveyard(relief, sd.groundsLoot);
             case "glasshouse" -> g.garden(relief, sd.groundsLoot);
             case "foundry" -> g.slagYard(sd.groundsLoot);
+            case "crypt" -> g.ossuaryCourt(sd.groundsLoot);
             case "wild" -> g.wild(relief, sd.groundsLoot);
             default -> g.bailey(sd.groundsLoot);
         }
@@ -405,6 +406,52 @@ final class Grounds {
             if (s != null) prop(name, s[0], s[1], 1, rng.nextInt(4));
         }
         rim(new Block[]{Blocks.IRON_BARS}, 1, 0.55, false);
+    }
+
+    /**
+     * Behind a crypt (0.171.0): a paved court of the dead. Grey tiles in a terracotta border, a balustrade round it,
+     * a tomb with a stone knight on it, grates in the floor with something pale far below, and candles everywhere.
+     */
+    private void ossuaryCourt(List<Loot> loot) {
+        flat(-HALF, HALF, -HALF, HALF);
+        ground(0, 0);
+        for (int a = -7; a <= 7; a++) for (int b = -7; b <= 7; b++) {
+            if (top(a, b) == NONE) continue;
+            boolean border = Math.abs(a) == 7 || Math.abs(b) == 7 || a == 0 || b == 0;
+            floor(a, b, border ? (rng.nextInt(5) == 0 ? Blocks.TERRACOTTA : Blocks.BRICKS)
+                    : ((a + b) & 1) == 0 ? Blocks.POLISHED_ANDESITE : rng.nextInt(6) == 0 ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS);
+        }
+        // Grates over the pits, two to a side of the middle walk.
+        for (int[] g : new int[][]{{-4, -4}, {4, 4}, {-4, 4}}) {
+            if (top(g[0], g[1]) == NONE) continue;
+            set(g[0], g[1], 0, Blocks.SOUL_SAND);
+            prop("floor_grate", g[0], g[1], 1, 0);
+        }
+        // The knight on his tomb, along one side; candles at the corners of the court.
+        for (int tries = 0; tries < 4; tries++) {
+            if (Props.placeBig(level, at(-5, 1, 1), "knight_effigy", DIR[(side + tries) & 3])) {
+                used[-5 + HALF][1 + HALF] = true;
+                used[-5 + HALF][2 + HALF] = true;
+                break;
+            }
+        }
+        for (int[] c : new int[][]{{-6, -6}, {6, -6}, {6, 6}, {-6, 6}}) if (top(c[0], c[1]) != NONE) prop("candle_stand", c[0], c[1], 1, 0);
+        for (String name : Props.CRYPT) {
+            if (name.equals("floor_grate") || name.equals("candle_stand") || rng.nextInt(3) == 0) continue;
+            int[] s = spot(6);
+            if (s != null) prop(name, s[0], s[1], 1, rng.nextInt(4));
+        }
+        for (int tries = 0; tries < 10; tries++) {
+            int[] s = spot(6);
+            if (s == null || Math.abs(s[0]) < 3 && Math.abs(s[1]) < 3) continue;
+            String big = rng.nextBoolean() ? "ossuary_wall" : "candelabrum";
+            if (Props.placeBig(level, at(s[0], s[1], top(s[0], s[1]) + 1), big, DIR[(side + rng.nextInt(4)) & 3])) {
+                used[s[0] + HALF][s[1] + HALF] = true;
+                break;
+            }
+        }
+        chest(5, -2, loot);
+        rim(new Block[]{Blocks.STONE_BRICK_WALL, Blocks.STONE_BRICK_WALL, Blocks.ANDESITE_WALL}, 1, 0.8, false);
     }
 
     /** Behind a keep: a walled bailey with corner turrets, a well, tents, a fire, a butt to shoot at. */

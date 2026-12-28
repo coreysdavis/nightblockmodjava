@@ -95,7 +95,7 @@ final class Structures {
 
     static String kind(StructureDef sd) {
         String k = sd == null || sd.kind == null ? "" : sd.kind.toLowerCase(java.util.Locale.ROOT);
-        return k.equals("chapel") || k.equals("glasshouse") || k.equals("foundry") ? k : "keep";
+        return k.equals("chapel") || k.equals("glasshouse") || k.equals("foundry") || k.equals("crypt") ? k : "keep";
     }
 
     private static String kind(Structure s) {
@@ -156,6 +156,11 @@ final class Structures {
                 foundation(level, c, side, paving, verge, rock, 2, 4, Blocks.SMOOTH_STONE, rng);
                 vault(level, c, side, rng);
                 foundry(level, c, side, rng);
+            }
+            case "crypt" -> {
+                foundation(level, c, side, paving, verge, rock, 2, 4, Blocks.POLISHED_ANDESITE, rng);
+                vault(level, c, side, rng);
+                crypt(level, c, side, rng);
             }
             default -> {
                 foundation(level, c, side, paving, verge, rock, 0, 3, Blocks.STONE_BRICKS, rng);
@@ -487,6 +492,90 @@ final class Structures {
         put(level, c, side, -7, 6, 1, Blocks.CAULDRON);
     }
 
+    /**
+     * The crypt (0.171.0): a squat hall of grey stone trimmed in terracotta brick, a balustrade round its roof and a
+     * stepped cupola in the middle. Tombs down both sides, an altar at the back. Four candles were left out for the dead
+     * and never lit: two on plinths in the yard, one on the altar, one on the roof. Light all four (a right-click does it)
+     * and the stone over the vault sinks away.
+     */
+    private static final Block[] CRYPT_STONE = {Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS,
+            Blocks.POLISHED_ANDESITE};
+
+    private static void crypt(ServerLevel level, BlockPos c, int side, Random rng) {
+        fence(level, c, side, new Block[]{Blocks.STONE_BRICK_WALL, Blocks.STONE_BRICK_WALL, Blocks.BRICK_WALL}, Blocks.LANTERN, 0.45, rng);
+        for (int a = -6; a <= 2; a++) for (int b = -4; b <= 4; b++) {
+            boolean wall = a == -6 || a == 2 || Math.abs(b) == 4;
+            boolean pier = (a == -6 || a == 2) && Math.abs(b) == 4;
+            for (int h = 1; h <= 7; h++) {
+                Block blk = Blocks.AIR;
+                if (h == 7) blk = rng.nextInt(5) == 0 ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS;
+                else if (pier) blk = Blocks.BRICKS;
+                else if (wall) blk = h == 1 || h == 6 ? Blocks.BRICKS : pick(CRYPT_STONE, rng);
+                put(level, c, side, a, b, h, blk);
+            }
+            // The balustrade round the roof: stone, with a brick post at every pier.
+            if (wall) put(level, c, side, a, b, 8, pier ? Blocks.BRICKS : Blocks.STONE_BRICK_WALL);
+        }
+        // The way in: an arch, with a terracotta keystone over it. Narrow windows high in the sides.
+        for (int b = -1; b <= 1; b++) for (int h = 1; h <= 3; h++) put(level, c, side, 2, b, h, Blocks.AIR);
+        put(level, c, side, 2, 0, 4, Blocks.AIR);
+        put(level, c, side, 2, 0, 5, Blocks.CHISELED_STONE_BRICKS);
+        put(level, c, side, 2, -1, 4, Blocks.CHISELED_STONE_BRICKS);
+        put(level, c, side, 2, 1, 4, Blocks.CHISELED_STONE_BRICKS);
+        for (int h = 1; h <= 4; h++) for (int b : new int[]{-2, 2}) put(level, c, side, 2, b, h, Blocks.BRICKS);
+        for (int a = -4; a <= 0; a += 4) for (int b = -4; b <= 4; b += 8) for (int h = 3; h <= 4; h++) put(level, c, side, a, b, h, Blocks.IRON_BARS);
+        // The cupola: stepped, pale stone.
+        for (int a = -4; a <= 0; a++) for (int b = -2; b <= 2; b++) {
+            boolean ring = a == -4 || a == 0 || Math.abs(b) == 2;
+            if (ring) put(level, c, side, a, b, 8, Blocks.POLISHED_ANDESITE);
+            if (a >= -3 && a <= -1 && Math.abs(b) <= 1) put(level, c, side, a, b, 9, Blocks.POLISHED_ANDESITE);
+        }
+        put(level, c, side, -2, 0, 10, Blocks.CHISELED_STONE_BRICKS);
+        // The tombs: two down each side, a lit candle at the head of each.
+        BlockState lit = Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 2).setValue(CandleBlock.LIT, true);
+        for (int s = -1; s <= 1; s += 2) for (int a0 : new int[]{-4, -1}) {
+            put(level, c, side, a0, 3 * s, 1, Blocks.POLISHED_ANDESITE);
+            put(level, c, side, a0 + 1, 3 * s, 1, Blocks.POLISHED_ANDESITE);
+            put(level, c, side, a0, 3 * s, 2, lit);
+        }
+        // The altar at the back, ossuary niches either side of it.
+        for (int b = -1; b <= 1; b++) put(level, c, side, -5, b, 1, b == 0 ? Blocks.CHISELED_STONE_BRICKS : Blocks.BRICKS);
+        for (int b : new int[]{-2, 2}) {
+            BlockState niche = Props.state("ossuary_niche", DIR[side]);
+            if (niche != null) put(level, c, side, -5, b, 1, niche);
+        }
+        // The hatch over the vault's ladder: a carved slab.
+        put(level, c, side, -3, 2, 0, Blocks.CHISELED_STONE_BRICKS);
+        // A lamp on a chain from the ceiling, a ladder up to the roof in the back corner.
+        put(level, c, side, -2, 0, 6, Blocks.CHAIN);
+        put(level, c, side, -2, 0, 5, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        for (int h = 1; h <= 7; h++) put(level, c, side, -5, -3, h, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, DIR[side]));
+        // Skull posts beside the door.
+        for (int b : new int[]{-2, 2}) {
+            BlockState post = Props.state("skull_baluster", DIR[side]);
+            if (post != null) put(level, c, side, 3, b, 1, post);
+        }
+        // The four candles nobody lit.
+        BlockState cold = Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, false);
+        for (int[] k : CANDLES) {
+            if (k[2] == 2 && k[0] > 2) put(level, c, side, k[0], k[1], 1, Blocks.CHISELED_STONE_BRICKS);
+            put(level, c, side, k[0], k[1], k[2], cold);
+        }
+    }
+
+    /** The crypt's cold candles: on plinths either side of the yard, on the altar, on the roof. */
+    private static final int[][] CANDLES = {{5, 5, 2}, {5, -5, 2}, {-5, 0, 2}, {1, 2, 8}};
+
+    private static int candlesLit(ServerLevel level, Structure s) {
+        int n = 0;
+        for (int[] k : CANDLES) {
+            BlockState st = level.getBlockState(at(s, k[0], k[1], k[2]));
+            // A candle knocked off counts as lit: the crypt must never be impossible to open.
+            if (!st.is(Blocks.CANDLE) || st.getValue(CandleBlock.LIT)) n++;
+        }
+        return n;
+    }
+
     /** The foundry's levers: on a block in the yard, behind the barrels in the hall, on the roof. */
     private static final int[][] LEVERS = {{5, 5, 2}, {1, -3, 1}, {1, 2, 8}};
 
@@ -519,7 +608,7 @@ final class Structures {
         for (Structure s : gs.structures) {
             if (s.state != 0 || s.opened) continue;
             String k = kind(s);
-            if ((k.equals("chapel") || k.equals("foundry")) && at(s, -3, 2, 0).equals(pos)) return true;
+            if ((k.equals("chapel") || k.equals("foundry") || k.equals("crypt")) && at(s, -3, 2, 0).equals(pos)) return true;
         }
         return false;
     }
@@ -536,7 +625,21 @@ final class Structures {
     /** A player right-clicked a block: the bell of a chapel whose vault is still shut opens it. */
     static void use(ServerPlayer p, BlockPos pos) {
         GameState gs = GameState.get(p.server);
-        if (gs.structures.isEmpty() || !p.serverLevel().getBlockState(pos).is(Blocks.BELL)) return;
+        if (gs.structures.isEmpty()) return;
+        BlockState here = p.serverLevel().getBlockState(pos);
+        if (here.is(Blocks.CANDLE) && !here.getValue(CandleBlock.LIT)) {
+            // 0.171.0: a crypt's cold candle lights with a touch, no flint needed.
+            for (Structure s : gs.structures) {
+                if (s.state != 0 || !kind(s).equals("crypt")) continue;
+                for (int[] k : CANDLES) if (at(s, k[0], k[1], k[2]).equals(pos)) {
+                    p.serverLevel().setBlock(pos, here.setValue(CandleBlock.LIT, true), 3);
+                    p.serverLevel().playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, 0.7F);
+                    return;
+                }
+            }
+            return;
+        }
+        if (!here.is(Blocks.BELL)) return;
         for (Structure s : gs.structures) {
             if (s.state != 0 || !kind(s).equals("chapel") || !at(s, 5, 5, 11).equals(pos)) continue;
             if (!s.arena.isEmpty()) {
@@ -640,6 +743,7 @@ final class Structures {
                     case "chapel" -> "The bell rope rotted away long ago. The bell still hangs in the belfry...";
                     case "glasshouse" -> "A cold draught stirs the leaves of the big azalea...";
                     case "foundry" -> "Three cold levers once woke this furnace: one in the yard, one in here, one on the roof...";
+                    case "crypt" -> "Four candles were set out for the dead and never lit: two in the yard, one on the altar, one on the roof...";
                     default -> "The floor sounds hollow in one corner...";
                 };
                 boolean inside = false;
@@ -654,6 +758,22 @@ final class Structures {
                 if (gt % 40 == 0) {
                     BlockPos weak = at(s, -3, 2, kind.equals("glasshouse") ? 4 : 1);
                     level.sendParticles(ParticleTypes.SOUL, weak.getX() + 0.5, weak.getY() + 0.1, weak.getZ() + 0.5, 2, 0.2, 0.1, 0.2, 0.01);
+                }
+                if (kind.equals("crypt")) {
+                    int done = candlesLit(level, s);
+                    if (done != s.progress) {
+                        s.progress = done;
+                        for (ServerPlayer p : level.players()) {
+                            if (p.blockPosition().distManhattan(s.center) > 40) continue;
+                            p.displayClientMessage(Component.literal(done >= CANDLES.length ? "The last candle catches." : "A candle catches. " + done + " of " + CANDLES.length + ".")
+                                    .withStyle(ChatFormatting.GOLD), true);
+                        }
+                        level.playSound(null, s.center, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 1.0F, 0.6F);
+                    }
+                    if (done >= CANDLES.length) {
+                        openHatch(level, s);
+                        inside = true;
+                    }
                 }
                 if (kind.equals("foundry")) {
                     int down = leversDown(level, s);
@@ -765,6 +885,7 @@ final class Structures {
             case "chapel" -> "The bell of " + s.name + " tolls, and stone grinds in the chapel floor. ";
             case "glasshouse" -> "Something moves in the roots under " + s.name + ". ";
             case "foundry" -> "The furnace of " + s.name + " roars, and an iron plate drops out of the floor. ";
+            case "crypt" -> "The last candle in " + s.name + " catches, and the stone over the vault sinks away. ";
             default -> "The vault of " + s.name + " was not empty. ";
         };
         Notices.all(level, Notices.card(Items.SKELETON_SKULL, ChatFormatting.RED, s.name + " wakes!", "Clear the place and what it guards is yours.", how + who + " wakes! Clear the place and what it guards is yours.").danger());

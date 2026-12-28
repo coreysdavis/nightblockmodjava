@@ -37,7 +37,8 @@ final class ZoneBiomes {
             "the old road", "nightblock:old_road",
             "the cemetery", "nightblock:cemetery",
             "the sunken garden", "nightblock:sunken_garden",
-            "the foundry", "nightblock:foundry");
+            "the foundry", "nightblock:foundry",
+            "the crypt", "nightblock:crypt");
 
     static void clear() {
         CACHE.clear();

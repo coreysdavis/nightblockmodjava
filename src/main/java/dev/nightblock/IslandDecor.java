@@ -34,7 +34,7 @@ final class IslandDecor {
 
     /** Every word islands.json "decor" understands. */
     static final String[] WORDS = {"flowers", "bushes", "pond", "lanterns", "soul_lanterns", "ruins", "crystals", "hay", "pumpkins",
-            "barrels", "cake", "cobwebs", "bones", "torches", "targets", "carpets", "paint", "roots", "dripstone", "roadside", "garden", "foundry"};
+            "barrels", "cake", "cobwebs", "bones", "torches", "targets", "carpets", "paint", "roots", "dripstone", "roadside", "garden", "foundry", "crypt"};
 
     private static final Block[] FLOWERS = {Blocks.POPPY, Blocks.DANDELION, Blocks.CORNFLOWER, Blocks.OXEYE_DAISY, Blocks.ALLIUM,
             Blocks.AZURE_BLUET, Blocks.PINK_TULIP, Blocks.ORANGE_TULIP, Blocks.LILY_OF_THE_VALLEY};
@@ -269,6 +269,7 @@ final class IslandDecor {
                 case "garden" -> props(level, c, spots, rng, area, Props.GARDEN, Props.GARDEN_BIG);
                 case "cemetery" -> props(level, c, spots, rng, area, Props.CEMETERY, Props.CEMETERY_BIG);
                 case "foundry" -> props(level, c, spots, rng, area, Props.FOUNDRY, Props.FOUNDRY_BIG);
+                case "crypt" -> props(level, c, spots, rng, area, Props.CRYPT, Props.CRYPT_BIG);
                 default -> Nightblock.LOG.warn("Nightblock: islands.json decor \"{}\" on {} is not a word I know", word, d.name);
             }
         }
@@ -472,8 +473,8 @@ final class IslandDecor {
                     put(level, c, Blocks.MOSS_BLOCK.defaultBlockState());
                     return;
                 }
-                case "garden", "foundry" -> {
-                    String[] big = w.equals("garden") ? Props.GARDEN_BIG : Props.FOUNDRY_BIG;
+                case "garden", "foundry", "crypt" -> {
+                    String[] big = w.equals("garden") ? Props.GARDEN_BIG : w.equals("crypt") ? Props.CRYPT_BIG : Props.FOUNDRY_BIG;
                     List<String> l = new ArrayList<>(List.of(big));
                     Collections.shuffle(l, rng);
                     for (String n : l) if (Props.placeBig(level, m, n, front)) return;

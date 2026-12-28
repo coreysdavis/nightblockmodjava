@@ -29,6 +29,7 @@ uniform float nbZoneRoad;
 uniform float nbZoneCemetery;
 uniform float nbZoneGarden;
 uniform float nbZoneFoundry;
+uniform float nbZoneCrypt;
 
 varying vec4 color;
 varying vec2 coord0;
@@ -89,7 +90,8 @@ void main()
     }
 
     //Nightblock: each zone's look. The Old Road warm and a little faded, like an old photograph; the Cemetery grey,
-    //cold and misty; the Sunken Garden green and deep; the Foundry amber, with darker shadows.
+    //cold and misty; the Sunken Garden green and deep; the Foundry amber, with darker shadows; the Crypt (mod 0.171.0)
+    //cold blue-grey stone in deep shadow, and warm only where a candle's light falls.
     if (ZONE_THEMES == 1) {
         vec3 c = outcolor.rgb;
         float l = dot(c, vec3(0.299, 0.587, 0.114));
@@ -99,12 +101,15 @@ void main()
         vec3 gar = mix(vec3(l), c, 1.06) * vec3(0.92, 1.04, 0.98);
         vec3 fou = mix(vec3(l), c, 1.0) * vec3(1.10, 0.99, 0.85);
         fou = mix(fou, fou * fou * 1.6, 0.25);
+        vec3 cry = mix(vec3(l), c, 0.55) * vec3(0.90, 0.96, 1.06);
+        cry = mix(cry * 0.82, cry + vec3(0.07, 0.035, 0.0), smoothstep(0.35, 0.8, l));
         float w = clamp(ZONE_STRENGTH, 0.0, 1.5);
         vec3 graded = c;
         graded = mix(graded, road, clamp(nbZoneRoad * w, 0., 1.));
         graded = mix(graded, cem, clamp(nbZoneCemetery * w, 0., 1.));
         graded = mix(graded, gar, clamp(nbZoneGarden * w, 0., 1.));
         graded = mix(graded, fou, clamp(nbZoneFoundry * w, 0., 1.));
+        graded = mix(graded, cry, clamp(nbZoneCrypt * w, 0., 1.));
         outcolor.rgb = max(graded, 0.);
     }
 

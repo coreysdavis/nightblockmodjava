@@ -362,6 +362,7 @@ final class WorldMap {
         else if (n.contains("cemetery")) two = new int[]{0x6F6890, 0xDCD6EA};   // grave lilac, bone
         else if (n.contains("garden")) two = new int[]{0x4C8758, 0x9A6CC4};     // moss, nightshade
         else if (n.contains("foundry")) two = new int[]{0xA85A34, 0x86B8D4};    // rust, cold steel
+        else if (n.contains("crypt")) two = new int[]{0x5E6874, 0xC0704E};      // slate, terracotta
         else two = PAIRS[Math.floorMod(n.hashCode(), PAIRS.length)].clone();
         for (NbConfig.ZoneDef d : NbConfig.zones) {
             if (d == null || !ZoneBanner.zoneName(d.name).equalsIgnoreCase(shown)) continue;

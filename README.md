@@ -165,6 +165,7 @@ Each zone has its own look, and it fades in as you cross into the zone, a few se
 | **The Cemetery** | cold grey haze, grey-green grass, slate water, pale ash on the air | grey, cold and misty |
 | **The Sunken Garden** | green haze, lush grass and leaves, deep green water, spores drifting | green and deep, swaying a little as if under water |
 | **The Foundry** | amber haze, dry ochre grass, rusty water, ash on the air | amber, darker shadows, a heat shimmer low on the screen |
+| **The Crypt** (0.171.0) | slate-grey haze and sky, ash on the air, cave sounds | cold blue-grey stone in deep shadow, warm only where candlelight falls |
 
 ![The four zones with the shader](docs/zones_look.png)
 
@@ -2223,6 +2224,19 @@ Roadmenders' Quarry with ore); when the Old Road is home they come there instead
 likewise every zone's own islands come when it is home. A run already going keeps the zone it started in. On the map the
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
+**The Crypt (0.171.0), the fifth zone.** Behind its own gate (grey stone piers banded in terracotta, a skull in each,
+candles burning on top, iron bars like a portcullis) lie the halls under the dead: grey-blue stone trimmed in old
+terracotta brick, crypt passages that turn at right angles, candles that nobody living lights. Its props: candle stands
+and skull balusters, ossuary niches and bone urns, offering dishes, grates in the floor with something pale far below,
+tomb plaques; and at full size a knight's effigy on his tomb, an ossuary wall of skulls, a free-standing arch and a
+seven-armed candelabrum. Its islands: **the Ossuary** (guarded, with treasure), **the Candle Gallery** and **the Sealed
+Stair** (with ore). Its structure is **the Undercroft**: four candles were set out for the dead and never lit, two on
+plinths in the yard, one on the altar, one on the roof. Light all four (a right-click does it, no flint needed) and the
+stone over the vault sinks away, and the Ossuarist and his skeletons wake. Behind it, the Ossuary Court and the Dry
+Graves. **Its key is the fifth: the Coil now needs five keys.** A world from before 0.171.0 gets the Crypt added to its
+zones.json, and a settings.json still asking for four keys asks for five. The Crypt's own guardian fight and shopkeeper
+are still to come.
+
 **The Midwife (0.170.0).** A boss of the boss nights, from night 8: tall and veiled, in a long dark dress and a stained
 apron. She will not fight. She keeps away from whoever comes for her, taking the way out that leaves her furthest from
 everyone, and strikes only when cornered. Every eight seconds she sets down a sack (four at most); a sack swells, and
@@ -2314,13 +2328,13 @@ he pays what he said. Downed players go home with the rest.
   lost with nothing from him.
 - **Where the boat lies:** on level ground near the block, or along the island's edge with part of it over the void; that
   part's floor is held up by hidden barriers until he leaves. Nothing else is built or broken.
-- From four keys, the **even** nights bring a way to fight the Coil instead (below).
+- From five keys (four before the Crypt, 0.171.0), the **even** nights bring a way to fight the Coil instead (below).
 
 Settings: `ferryman` (`false` brings back the old win at the dawn after the last guardian), `ferryStarsPerKey` (6),
 `ferryStarsPerNight` (1), `ferryVoteSeconds` (10). `/nb debug ferry <keys>` makes him count that many keys (-1: the real
 count), for testing.
 
-**The Coil (0.157.0).** Once the team has **four keys**, a blade of the Coil's breaks off on every **even** night (the
+**The Coil (0.157.0).** Once the team has **five keys** (`coilKeys`; four before 0.171.0 brought the Crypt), a blade of the Coil's breaks off on every **even** night (the
 Ferryman has the odd ones) and falls beside the block, point down, taller than a house and humming. When everyone who is up
 has stood round it for 10 seconds, it drags the team down to **the Gullet**: a ring of eight small islands over the void,
 joined by causeways, each with two standing stones and a bell. The Coil rises out of the void in the middle. The blade goes
@@ -2340,7 +2354,7 @@ the run**: "THE COIL IS SLAIN" and **75 stars** each. If the whole team is down,
 each player keeps half of what the Ferryman would have paid. Its health is 3000, and 60% more for each player after the
 first. For now its fight plays the Furnace guardian's music, slowed; music of its own is still to come.
 
-Settings: `coilFight` (`false`: no blade), `coilKeys` (4), `coilVoteSeconds` (10), `coilWinStars` (75), `coilHealth` (3000),
+Settings: `coilFight` (`false`: no blade), `coilKeys` (5), `coilVoteSeconds` (10), `coilWinStars` (75), `coilHealth` (3000),
 `coilHealthPerPlayer` (0.6), `coilStareDamage` (1.0 each half second), `coilBiteSeconds` (12), `coilBiteDamage` (10),
 `coilMouthSeconds` (30), `coilCrushDamage` (14), `coilMonstersMax` (4), `coilMusic` (`guardian_furnace`). `/nb debug coil`
 takes everyone straight down to the fight (or says how it stands); `/nb debug coil <percent>` sets the Coil's health.

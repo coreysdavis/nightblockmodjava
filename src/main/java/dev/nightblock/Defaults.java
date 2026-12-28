@@ -818,6 +818,97 @@ final class Defaults {
             "nightblock:stokers_heap", "nightblock:leaking_drum", "nightblock:pressure_valve", "nightblock:shift_clock", "nightblock:empty_pegs",
             "nightblock:cage_lamp", "nightblock:cage_lamp");
 
+    /** The Crypt's one-block props beside its walks (0.171.0), the candles twice as often. */
+    static final List<String> CRYPT_CLUTTER = List.of("nightblock:candle_stand", "nightblock:candle_stand", "nightblock:skull_baluster",
+            "nightblock:skull_baluster", "nightblock:ossuary_niche", "nightblock:bone_urn", "nightblock:offering_dish", "nightblock:floor_grate",
+            "nightblock:tomb_plaque");
+
+    /** The Crypt's big things beside its walks (0.171.0). */
+    static final List<String> CRYPT_LANDMARKS = List.of("nightblock:knight_effigy", "nightblock:knight_effigy", "nightblock:ossuary_wall",
+            "nightblock:crypt_arch", "nightblock:crypt_arch", "nightblock:candelabrum", "nightblock:candelabrum");
+
+    /**
+     * The Crypt (0.171.0), the fifth zone: the halls under the dead, grey stone trimmed in terracotta, candles that nobody
+     * living lights. Its key is the fifth: with it the team has all five, and the Coil can be fought (coilKeys).
+     */
+    static NbConfig.ZoneDef crypt() {
+        NbConfig.ZoneDef z = new NbConfig.ZoneDef();
+        z.name = "the Crypt";
+        z.biome = "nightblock:crypt";
+        z.mapFill = "#5E6874";
+        z.mapBorder = "#C0704E";
+        sources(z, "minecraft:stone", 16, "minecraft:andesite", 12, "minecraft:deepslate", 10, "minecraft:tuff", 8, "minecraft:bone_block", 8,
+                "minecraft:coal_ore", 8, "minecraft:iron_ore", 8, "minecraft:gold_ore", 5, "minecraft:lapis_ore", 3, "minecraft:diamond_ore", 1);
+        z.road = "crypt passage";
+        z.paving.addAll(List.of("minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks",
+                "minecraft:polished_andesite", "minecraft:polished_andesite", "minecraft:cracked_stone_bricks", "minecraft:chiseled_stone_bricks",
+                "minecraft:bricks"));
+        z.verge.addAll(List.of("minecraft:andesite", "minecraft:andesite", "minecraft:gravel", "minecraft:cobblestone", "minecraft:tuff",
+                "minecraft:bone_block"));
+        z.rock.addAll(List.of("minecraft:stone", "minecraft:stone", "minecraft:andesite", "minecraft:deepslate", "minecraft:tuff", "minecraft:cobblestone"));
+        z.stairs = "minecraft:stone_brick_stairs";
+        z.post = "minecraft:stone_brick_wall";
+        z.lamp = "minecraft:lantern";
+        z.clutter.addAll(List.of("minecraft:skeleton_skull", "minecraft:cobweb", "minecraft:brick_wall"));
+        z.clutter.addAll(CRYPT_CLUTTER);
+        z.landmarks.addAll(CRYPT_LANDMARKS);
+        z.ragged = 0.12;
+        z.path = "dogleg";
+        z.wander = 2;
+        z.relief = 1;
+        z.groundDensity = 1.4;
+        z.groundColor = "#A8B0B8";
+
+        NbConfig.IslandDef d = look(island("The Ossuary", "Bones put away neatly, shelf on shelf. Something keeps them neat. Clear it out for its treasure.",
+                1, 24, 0, 4, "minecraft:polished_andesite", "minecraft:stone", "minecraft:light_gray_wool", ""), "", "tiered", "crypt", "bones", "cobwebs", "dripstone");
+        d.stall = false;
+        d.coreBlock = "minecraft:deepslate";
+        for (String id : new String[]{"minecraft:skeleton", "minecraft:skeleton", "minecraft:stray", "minecraft:zombie"}) d.guards.add(id);
+        d.guardExtraNights = 3;
+        d.chestLoot.add(loot("minecraft:emerald", 45, 60, 1));
+        d.chestLoot.add(loot("minecraft:diamond", 3, 4, 1));
+        d.chestLoot.add(loot("minecraft:golden_apple", 2, 2, 1));
+        d.chestLoot.add(loot("minecraft:arrow", 24, 32, 1));
+        z.rooms.add(d);
+
+        d = look(island("The Candle Gallery", "A long hall of candles that never burn down. Whatever lit them is still about.",
+                1, 22, 1, 4, "minecraft:stone_bricks", "minecraft:andesite", "minecraft:white_wool", ""), "", "long", "crypt", "lanterns", "cobwebs", "dripstone");
+        d.cells = 2;
+        d.stall = false;
+        d.coreBlock = "minecraft:deepslate";
+        d.chestLoot.add(loot("minecraft:emerald", 18, 26, 1));
+        d.chestLoot.add(loot("minecraft:candle", 8, 12, 1));
+        d.chestLoot.add(loot("minecraft:golden_carrot", 4, 6, 1));
+        z.rooms.add(d);
+
+        d = look(island("The Sealed Stair", "A stair that goes down to a door bricked up from the other side.", 1, 26, 2, 4,
+                "minecraft:cracked_stone_bricks", "minecraft:deepslate", "minecraft:gray_wool", ""), "", "rugged", "crypt", "ruins", "bones", "dripstone");
+        d.stall = false;
+        d.coreBlock = "minecraft:deepslate";
+        for (String ore : new String[]{"minecraft:iron_ore", "minecraft:iron_ore", "minecraft:gold_ore", "minecraft:lapis_ore", "minecraft:coal_ore",
+                "minecraft:diamond_ore"}) d.ores.add(ore);
+        d.chestLoot.add(loot("minecraft:emerald", 18, 26, 1));
+        d.chestLoot.add(loot("minecraft:iron_pickaxe", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:bone_block", 4, 6, 1));
+        z.rooms.add(d);
+
+        NbConfig.StructureDef st = structure("The Undercroft", "A crypt older than the road. Four candles were set out for the dead, and never lit.",
+                "crypt", 4, "minecraft:wither_skeleton", "The Ossuarist", 140, 8, "minecraft:skeleton", "minecraft:skeleton", "minecraft:stray");
+        st.chestLoot.add(loot("minecraft:emerald", 14, 20, 1));
+        st.chestLoot.add(loot("minecraft:candle", 6, 8, 1));
+        st.chestLoot.add(loot("minecraft:arrow", 16, 24, 1));
+        st.vaultLoot.add(loot("minecraft:emerald", 75, 95, 1));
+        st.vaultLoot.add(loot("minecraft:diamond", 6, 8, 1));
+        st.vaultLoot.add(loot("minecraft:golden_apple", 4, 4, 1));
+        st.vaultLoot.add(loot("minecraft:totem_of_undying", 1, 1, 1));
+        st.grounds.addAll(List.of("The Ossuary Court", "The Dry Graves"));
+        st.groundsLoot.add(loot("minecraft:emerald", 10, 14, 1));
+        st.groundsLoot.add(loot("minecraft:bone_block", 4, 6, 1));
+        st.groundsLoot.add(loot("minecraft:golden_apple", 1, 1, 1));
+        z.structure = st;
+        return z;
+    }
+
     /** The Foundry's big things beside its walks (0.72.0). */
     static final List<String> FOUNDRY_LANDMARKS = List.of("nightblock:breathing_bellows", "nightblock:breathing_bellows", "nightblock:derailed_cart",
             "nightblock:derailed_cart", "nightblock:smokestack_stump", "nightblock:crane_hook", "nightblock:crane_hook", "nightblock:half_buried_gear",
@@ -1346,6 +1437,7 @@ final class Defaults {
         z.destinations.add(goodsYard());
         z.destinations.add(tappingFloor());
         l.add(z);
+        l.add(crypt());
         for (NbConfig.ZoneDef zz : l) amulets(zz.rooms);
         gunsmith(new ArrayList<>(), l);
         return l;
@@ -2359,7 +2451,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 69;
+    static final int CONFIG_VERSION = 70;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

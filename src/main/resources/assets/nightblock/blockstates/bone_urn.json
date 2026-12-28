@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/bone_urn"}, "facing=east": {"model": "nightblock:block/bone_urn", "y": 90}, "facing=south": {"model": "nightblock:block/bone_urn", "y": 180}, "facing=west": {"model": "nightblock:block/bone_urn", "y": 270}}}

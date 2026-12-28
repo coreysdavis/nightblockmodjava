@@ -673,5 +673,16 @@
   "subtitles.nightblock.choir_dies": "The Choir falls silent",
   "subtitles.nightblock.choir_song": "The Choir sings",
   "entity.nightblock.choir": "The Choir",
-  "item.nightblock.choir_spawn_egg": "The Choir Spawn Egg"
+  "item.nightblock.choir_spawn_egg": "The Choir Spawn Egg",
+  "block.nightblock.candle_stand": "Crypt Candle Stand",
+  "block.nightblock.skull_baluster": "Skull Baluster",
+  "block.nightblock.ossuary_niche": "Ossuary Niche",
+  "block.nightblock.bone_urn": "Bone Urn",
+  "block.nightblock.offering_dish": "Offering Dish",
+  "block.nightblock.floor_grate": "Crypt Grate",
+  "block.nightblock.tomb_plaque": "Tomb Plaque",
+  "block.nightblock.knight_effigy": "Knight's Effigy",
+  "block.nightblock.ossuary_wall": "Ossuary Wall",
+  "block.nightblock.crypt_arch": "Crypt Arch",
+  "block.nightblock.candelabrum": "Crypt Candelabrum"
 }

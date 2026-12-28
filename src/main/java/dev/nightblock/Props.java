@@ -103,6 +103,9 @@ final class Props {
     /** 0.72.0: the bellows and the ore cart at full size, and the new XL ones. */
     static final String[] FOUNDRY_BIG = {"great_ladle", "ember_furnace", "burst_pipe_run", "shift_lockers", "breathing_bellows", "derailed_cart",
             "smokestack_stump", "crane_hook", "half_buried_gear"};
+    /** The Crypt's props (0.171.0, CryptList): candles, skulls and bones put away; the effigy, the ossuary, the arch, the candelabrum. */
+    static final String[] CRYPT = {"candle_stand", "skull_baluster", "ossuary_niche", "bone_urn", "offering_dish", "floor_grate", "tomb_plaque"};
+    static final String[] CRYPT_BIG = {"knight_effigy", "ossuary_wall", "crypt_arch", "candelabrum"};
     /** The Cemetery's own props: a zone whose clutter has any of these has graves (Grounds' wild cell litters them about). */
     static final java.util.Set<String> GRAVEYARD = java.util.Set.of("headstone_round", "headstone_cross", "headstone_broken", "headstone_leaning",
             "obelisk", "ring_cross", "sarcophagus", "coffin", "urn", "mourner_statue", "gargoyle", "skull_pile", "ribcage", "grave_lantern",
@@ -116,6 +119,7 @@ final class Props {
         List<Object[]> rows = new ArrayList<>(List.of(PropList.ALL));
         rows.addAll(List.of(GardenList.SMALL));
         rows.addAll(List.of(FoundryList.SMALL));
+        rows.addAll(List.of(CryptList.SMALL));
         for (Object[] row : PropList.ALL) {
             String n = (String) row[0];
             if (!n.startsWith("board_")) continue;
@@ -144,6 +148,7 @@ final class Props {
         List<Object[]> bigRows = new ArrayList<>(List.of(PropList.BIG));
         bigRows.addAll(List.of(GardenList.BIG));
         bigRows.addAll(List.of(FoundryList.BIG));
+        bigRows.addAll(List.of(CryptList.BIG));
         for (Object[] row : bigRows) {
             String name = (String) row[0];
             int light = (Integer) row[1];

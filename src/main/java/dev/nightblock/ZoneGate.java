@@ -47,12 +47,12 @@ import java.util.Locale;
  */
 final class ZoneGate {
     enum Style implements StringRepresentable {
-        PLAIN, CEMETERY, GARDEN, FOUNDRY, ROAD;
+        PLAIN, CEMETERY, GARDEN, FOUNDRY, ROAD, CRYPT;
 
         /** By the zone's name, as the map picks its colours. */
         static Style of(String zone) {
             String n = zone == null ? "" : zone.toLowerCase(Locale.ROOT);
-            return n.contains("cemetery") ? CEMETERY : n.contains("garden") ? GARDEN : n.contains("foundry") ? FOUNDRY : n.contains("road") ? ROAD : PLAIN;
+            return n.contains("cemetery") ? CEMETERY : n.contains("garden") ? GARDEN : n.contains("foundry") ? FOUNDRY : n.contains("road") ? ROAD : n.contains("crypt") ? CRYPT : PLAIN;
         }
 
         @Override

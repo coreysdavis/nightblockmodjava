@@ -14,7 +14,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "src", "main", "resources", "assets", "nightblock")
 MODELS = os.path.join(OUT, "models", "block", "gate")
-STYLES = ["plain", "cemetery", "garden", "foundry", "road"]
+STYLES = ["plain", "cemetery", "garden", "foundry", "road", "crypt"]
 ANCHORS = [(0, 1), (2, 1), (4, 1), (0, 4), (2, 4), (4, 4)]  # the cells (column, row) that carry a piece of the frame
 
 
@@ -572,10 +572,67 @@ def road():
     return s
 
 
+def crypt():
+    """The Crypt's gate (0.171.0): grey stone piers banded in terracotta, a skull set in each, candles burning on top;
+    a round arch over the way with a skull keystone; leaves of iron bars like a portcullis, a bronze boss on each."""
+    s = Sheet(55)
+    s.add("stone", stone(s, (112, 118, 126), 8, 16, (70, 76, 84), 0.15))
+    s.add("terra", stone(s, (152, 82, 60), 4, 8))
+    s.add("iron", metal(s, (62, 62, 70), (96, 70, 56), 0.12))
+    s.add("bronze", metal(s, (104, 122, 96), (70, 96, 84), 0.3))
+    s.add("bone", stone(s, (212, 202, 176)))
+    s.add("dark", lambda x, y: (20, 18, 22))
+    s.add("fire", glow((255, 186, 80), (255, 238, 176)))
+    s.add("wax", lambda x, y: (226, 218, 196) if (x * 3 + y) % 7 else (236, 230, 212))
+    m = Model(s)
+    # The piers.
+    m.both(0, 0, 0, 16, 5, 16, "terra")
+    m.both(1.5, 5, 1.5, 14.5, 46, 14.5, "stone")
+    for y in (18, 34):
+        m.both(0.8, y, 0.8, 15.2, y + 2, 15.2, "terra")
+    for z0, z1, d0, d1 in ((0.9, 1.5, 0.6, 0.9), (14.5, 15.1, 15.1, 15.4)):
+        m.both(5, 23, z0, 11, 30, z1, "bone")
+        for x in (6, 9):
+            m.both(x, 26.5, d0, x + 1.2, 28, d1, "dark")
+        m.both(7.6, 24.5, d0, 8.4, 25.5, d1, "dark")
+    m.both(0, 46, 0, 16, 50, 16, "terra")
+    m.both(3, 50, 3, 13, 51.5, 13, "stone")
+    for x, z, h in ((5, 5, 5), (9.5, 6, 3.5), (6.5, 9.5, 4), (10, 10, 6)):
+        m.both(x, 51.5, z, x + 1.4, 51.5 + h, z + 1.4, "wax")
+        m.both(x + 0.2, 51.5 + h, z + 0.2, x + 1.2, 53.5 + h, z + 1.2, "fire", None, True)
+    # The arch: a lintel, a ring of terracotta stepping up to the middle, a skull keystone.
+    m.box(14, 47, 3, 66, 51, 13, "stone")
+    m.both(14, 51, 3.5, 24, 54, 12.5, "terra")
+    m.both(24, 51, 3.5, 32, 57, 12.5, "terra")
+    m.box(32, 51, 3.5, 48, 59, 12.5, "terra")
+    m.box(35, 51, 2, 45, 63, 14, "stone")
+    for z0, z1, d0, d1 in ((1.4, 2, 1.1, 1.4), (14, 14.6, 14.6, 14.9)):
+        m.box(36.5, 53, z0, 43.5, 61, z1, "bone")
+        for x in (37.5, 40.8):
+            m.box(x, 57, d0, x + 1.7, 59, d1, "dark")
+        m.box(39.4, 55.5, d0, 40.6, 56.5, d1, "dark")
+        m.box(38, 53.6, d0, 42, 54.3, d1, "dark")
+    m.frame("crypt")
+
+    def draw(p):
+        for y in (2, 16, 31, 44):
+            p.box(0, y, 6.5, 24, y + 2.5, 9.5, "iron")
+        for x in (0.5, 5, 9.5, 14, 18.5, 22):
+            p.box(x, 1, 7, x + 1.8, 47, 9, "iron")
+        for z0, z1 in ((5.6, 6.5), (9.5, 10.4)):
+            p.box(9, 21, z0, 17, 27, z1, "bronze")
+            p.box(11.5, 23, z0 - 0.3, 14.5, 25, z1 + 0.3, "dark")
+    leaves(s, "crypt", draw)
+    k = Model(s)
+    chain(k, "iron", 20, "bronze")
+    k.moving("lock", "crypt", 32)
+    return s
+
+
 def main():
     shutil.rmtree(MODELS, ignore_errors=True)
     os.makedirs(MODELS)
-    for name, fn in zip(STYLES, (plain, cemetery, garden, foundry, road)):
+    for name, fn in zip(STYLES, (plain, cemetery, garden, foundry, road, crypt)):
         fn().img.save(os.path.join(OUT, "textures", "block", "gate_%s.png" % name))
     # Which cells carry a piece; turned so that the model's +z faces the zone.
     parts = []
