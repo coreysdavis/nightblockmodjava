@@ -299,6 +299,22 @@ public final class NbConfig {
             e.desc = Defaults.REWORDED.get(e.desc);
             changed = true;
         }
+        // 0.160.0: pumpkin pie and cake did much the same. A shop that sold pie sells cake, unless it has one (or a Shared Pie) already.
+        if (d.shop != null) for (int i = d.shop.size() - 1; i >= 0; i--) {
+            ShopEntry e = d.shop.get(i);
+            if (e == null || !"minecraft:pumpkin_pie".equals(e.item)) continue;
+            changed = true;
+            if (d.shop.stream().anyMatch(x -> x != null && ("minecraft:cake".equals(x.item) || "nightblock:shared_pie".equals(x.item)))) {
+                d.shop.remove(i);
+                continue;
+            }
+            e.name = "Cake";
+            e.desc = "Put it down and share it.";
+            e.item = "minecraft:cake";
+            if ("minecraft:pumpkin_pie".equals(e.icon)) e.icon = "minecraft:cake";
+            e.count = 1;
+            e.cost = 5;
+        }
         return changed;
     }
 
@@ -2560,7 +2576,7 @@ public final class NbConfig {
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
             }
-            if (settings.configVersion < 64) {                                                                   // 0.159.0: no hunger, and no farm animals
+            if (settings.configVersion < 65) {                                                                   // 0.159.0: no hunger, and no farm animals; 0.160.0: cake, not pie
                 boolean changed = false;
                 for (IslandDef d : islands) changed |= reword(d);
                 if (changed) write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);

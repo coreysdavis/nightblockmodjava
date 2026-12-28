@@ -866,8 +866,7 @@ final class Wares {
             if (level instanceof ServerLevel sl && e instanceof ServerPlayer p) {
                 Meals.Meal m = Meals.Meal.values()[Math.floorMod(today(sl) * 3 + (int) sl.getSeed(), 4)];
                 Meals.snack(p);
-                if (m == Meals.Meal.PIE) Meals.pie(p, 8);
-                else Meals.give(p, m);
+                Meals.give(p, m);
                 st.getOrCreateTag().putInt("NbDay", today(sl));
                 sound(level, p.blockPosition(), SoundEvents.PLAYER_BURP, 0.5F, 0.9F);
             }
@@ -1231,7 +1230,7 @@ final class Wares {
 
     static final class SharedPie extends Ware {
         SharedPie() {
-            super(new Properties().stacksTo(8), "Eat it: everybody within " + PIE_RANGE + " blocks", "has had pie. Friends keep a meal of their own.");
+            super(new Properties().stacksTo(8), "Eat it: everybody within " + PIE_RANGE + " blocks heals faster until dawn.", "Friends keep a meal of their own.");
         }
 
         @Override

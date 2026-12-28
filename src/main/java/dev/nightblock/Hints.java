@@ -114,6 +114,15 @@ final class Hints {
             b.tips.set(b.tips.indexOf(amulet), "Don't want to wait for dark? A Moon Amulet brings the night at once. The shop beside the block sells them.");
             added = true;
         }
+        // 0.160.0: reviving has been on F, not E, since 0.153.0.
+        // And the Dream Engine has been the Eclipse Nexus since 0.140.0.
+        Map<String, String> stale = Map.of("A friend can pick you up: they stand at your marker and hold E.", "A friend can pick you up: they stand at your marker and hold F.",
+                "Every structure's vault has a Dream Engine: it turns your gun into a wonder weapon.",
+                "Every structure's vault has an Eclipse Nexus: it turns your gun into an Eclipse weapon.");
+        for (int i = 0; i < b.tips.size(); i++) if (b.tips.get(i) != null && stale.containsKey(b.tips.get(i))) {
+            b.tips.set(i, stale.get(b.tips.get(i)));
+            added = true;
+        }
         int old = b.tips.indexOf("Stars are yours forever. Spend them at the star stands on Star Isle.");
         if (old >= 0) {
             b.tips.set(old, "Stars are yours forever. Spend them in /nb menu, or on Star Isle once it has come.");

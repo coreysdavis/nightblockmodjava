@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.159.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.160.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.159.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.160.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.159.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.160.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.159.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.160.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1184,12 +1184,13 @@ each do one thing until dawn, and only the last one eaten counts:
 | Meal | Until dawn |
 |---|---|
 | steak, mutton or pork chops | healing starts after 4 seconds instead of 8 |
-| pumpkin pie | you heal faster, and so do friends within 8 blocks who have no meal of their own |
+| a slice of cake (put it down; there are seven) | whoever eats one heals faster |
 | cooked cod or salmon | you get friends back up faster |
 | golden carrots | the good potions you drink last half as long again (not strength or resistance) |
 
 The Funeral Loaf keeps you healing through hits for ten minutes, the Lunch Tin holds a different one of the four meals each
-day, and the Shared Pie is a pie for everybody within 24 blocks. Farm animals no longer come (`farmAnimals`); bees still do.
+day, and the Shared Pie does what a cake does for everybody within 24 blocks at once. No shop sells pumpkin pie any more
+(0.160.0: it did much the same as cake); made at home, it is food like any other. Farm animals no longer come (`farmAnimals`); bees still do.
 Flowers drop nothing, and seeds and saplings are left lying unless you sneak (`leaveSeeds`). Props and the Arsenal Bench
 break faster with an axe (stone props with a pickaxe too), the Relic Shrine with a pickaxe.
 
@@ -1258,7 +1259,7 @@ each has one thing sold nowhere else.
 
 | Shop | Cheap | Dear | Only here |
 |---|---|---|---|
-| The Proving Mound | mushroom stew, bread, pie | baked potatoes, chicken, golden carrots | **Rising Bun** (2 for 10): for ninety seconds you jump three blocks high and come down slowly |
+| The Proving Mound | mushroom stew, bread, cake | baked potatoes, chicken, golden carrots | **Rising Bun** (2 for 10): for ninety seconds you jump three blocks high and come down slowly |
 | The Hungry Bed | glow berries, jungle saplings, melon seeds, cocoa | potatoes, sweet berries | **Snare Seed** (2 for 10): roots come up five blocks across and hold monsters that walk in, for 45 seconds |
 | The Wellhead | mossy and mud bricks, prismarine | glass, iron bars | **Bottomless Bucket** (16): pour out as much water as you like |
 | The Reed Blind | bamboo, a fishing rod, poison arrows | a bow, shears | **Patient Reed** (12): for a minute nothing sees you while you stand still; a shot or a blow gives you away for five seconds |
@@ -1336,7 +1337,7 @@ come once the home islands are all here (from about night 10); behind a gate the
 
 | Shop | Sold only there | What it does |
 |---|---|---|
-| The Blackbird Pie | Shared Pie | One pie, and everybody within 24 blocks is full. |
+| The Blackbird Pie | Shared Pie | One pie, and everybody within 24 blocks heals faster until dawn. |
 | The Harvest Row | Seed Bed | A five by five vegetable plot, watered and half grown, on any flat ground. |
 | The Flat Mason | Rolled-Up Road | For a minute the road lays itself under your feet, over the void too: up to 60 stones. |
 | The Archery Green | Goose Feather | Carry it: fall into the void, and it sets you back where you last stood. Once. |
@@ -1398,7 +1399,7 @@ island with a build saved in the workshop keeps the stall too.
 | Shop island | Tends to come | The keeper sells |
 |---|---|---|
 | **Orchard Isle** (an oak, flowers) | early | saplings, seeds, bone meal, water bucket, sugar cane, carrots, baked potatoes |
-| **Baker's Bluff** (hay, pumpkins, a cake) | early | bread, cookies, pumpkin pie, cake, steak, honey, milk, berries |
+| **Baker's Bluff** (hay, pumpkins, a cake) | early | bread, cookies, cake, steak, honey, milk, berries |
 | **Mason's Rock** (terraces, ruins) | early | stone bricks, glass, lanterns, ladders, scaffolding, stairs, wool |
 | **Fletcher's Roost** (a spruce, archery targets) | early | bow, crossbow, arrows, spectral arrows, spyglass, fishing rod, leads |
 | **Painter's Isle** (carpets, colours) | middle | dyes, white terracotta, paintings, flower pots, candles |

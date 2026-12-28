@@ -280,7 +280,7 @@ final class Defaults {
         s.keeper = "nightblock:landlord";
         s.awningBlock = "minecraft:red_wool";
         s.shop.add(sale("Stew", "Three bowls of the house stew.", "minecraft:rabbit_stew", 3, 4, 1));
-        s.shop.add(sale("Pies", "Four pies from the kitchen.", "minecraft:pumpkin_pie", 4, 4, 1));
+        s.shop.add(sale("Cake", "From the kitchen. Put it down and share it.", "minecraft:cake", 1, 5, 1));
         s.shop.add(sale("Barrels", "Four barrels to stack in a doorway.", "minecraft:barrel", 4, 5, 1));
         s.shop.add(sale("Oak Doors", "Two good doors, for a place worth keeping.", "minecraft:oak_door", 2, 4, 1));
         s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
@@ -450,7 +450,7 @@ final class Defaults {
         s.keeper = "nightblock:grower_garden";
         s.awningBlock = "minecraft:green_wool";
         s.shop.add(sale("Baked Potatoes", "Eight, out of the shed's stove.", "minecraft:baked_potato", 8, 3, 1));
-        s.shop.add(sale("Pumpkin Pie", "Four slices of last year's pumpkins.", "minecraft:pumpkin_pie", 4, 4, 1));
+        s.shop.add(sale("Cake", "Left on the potting table. Put it down and share it.", "minecraft:cake", 1, 5, 1));
         s.shop.add(sale("Bone Meal", "Sixteen handfuls, to make things grow.", "minecraft:bone_meal", 16, 4, 1));
         s.shop.add(sale("Hay Bales", "Eight bales. Land on one and the fall hurts less.", "minecraft:hay_block", 8, 5, 1));
         s.shop.add(sale("Garden Fences", "Sixteen fences, for keeping things out of the beds.", "minecraft:oak_fence", 16, 5, 1));
@@ -1451,7 +1451,7 @@ final class Defaults {
         d = bed(l, "The Proving Mound", "baker", "The dough was left to rise. Nobody came back to stop it.", "minecraft:red_wool", "round", "bushes", "roots", "pond");
         d.shop.add(sale("Mushroom Stew", "It is on the house. The house grew it.", "minecraft:mushroom_stew", 1, 1, 1));
         d.shop.add(sale("Bread", "Eight loaves. The green is flavour.", "minecraft:bread", 8, 3, 1));
-        d.shop.add(sale("Pumpkin Pie", "Three pies.", "minecraft:pumpkin_pie", 3, 3, 1));
+        d.shop.add(sale("Cake", "It is still rising. Put it down and share it.", "minecraft:cake", 1, 4, 1));
         d.shop.add(sale("Baked Potatoes", "Eight.", "minecraft:baked_potato", 8, 7, 1));
         d.shop.add(sale("Cooked Chicken", "Four. Something dry, for once.", "minecraft:cooked_chicken", 4, 9, 1));
         d.shop.add(sale("Golden Carrots", "Six.", "minecraft:golden_carrot", 6, 14, 1));
@@ -1542,12 +1542,11 @@ final class Defaults {
         NbConfig.IslandDef d;
         d = roadside(l, "The Blackbird Pie", "baker", "Pies for travellers. They are fresh. You can hear how fresh.", "minecraft:yellow_wool", "round", "barrels", "hay");
         d.shop.add(sale("Bread", "Twelve loaves, the travellers' price.", "minecraft:bread", 12, 4, 1));
-        d.shop.add(sale("Pumpkin Pies", "Six.", "minecraft:pumpkin_pie", 6, 5, 1));
         d.shop.add(sale("Cooked Chicken", "Eight. It was not only blackbirds.", "minecraft:cooked_chicken", 8, 6, 1));
         d.shop.add(sale("Apples", "Eight, windfalls.", "minecraft:apple", 8, 5, 1));
         d.shop.add(sale("Eggs", "Eight.", "minecraft:egg", 8, 2, 1));
         d.shop.add(sale("Honey", "Two bottles.", "minecraft:honey_bottle", 2, 8, 1));
-        d.shop.add(sale("Shared Pie", "Only here. One pie, and everybody within 24 blocks has had pie.", "nightblock:shared_pie", 1, 10, 1));
+        d.shop.add(sale("Shared Pie", "Only here. One pie, and everybody within 24 blocks heals faster until dawn.", "nightblock:shared_pie", 1, 10, 1));
 
         d = roadside(l, "The Harvest Row", "gardener", "A good year. It took somebody to make it one.", "minecraft:lime_wool", "rugged", "hay", "bushes");
         d.shop.add(sale("Hay Bales", "Eight.", "minecraft:hay_block", 8, 4, 1));
@@ -1857,11 +1856,10 @@ final class Defaults {
         d.machines.add("nightblock:perk_swift");
         l.add(d);
 
-        d = look(island("Baker's Bluff", "Bread, pies and cake, fresh from the oven.", 1, 14, 0, 3,
+        d = look(island("Baker's Bluff", "Bread, cookies and cake, fresh from the oven.", 1, 14, 0, 3,
                 "minecraft:grass_block", "minecraft:dirt", "minecraft:pink_wool", ""), "shop", "twin", "cake", "hay", "pumpkins", "flowers");
         d.shop.add(sale("Bread", "Six loaves.", "minecraft:bread", 6, 2, 1));
         d.shop.add(sale("Cookies", "Twelve cookies.", "minecraft:cookie", 12, 3, 1));
-        d.shop.add(sale("Pumpkin Pie", "Four pies.", "minecraft:pumpkin_pie", 4, 4, 1));
         d.shop.add(sale("Cake", "Put it down and share it.", "minecraft:cake", 1, 5, 1));
         d.shop.add(sale("Steak", "Four, cooked.", "minecraft:cooked_beef", 4, 5, 1));
         d.shop.add(sale("Honey Bottles", "Two. Honey cures poison.", "minecraft:honey_bottle", 2, 4, 1));
@@ -2360,7 +2358,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 64;
+    static final int CONFIG_VERSION = 65;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(
@@ -2726,11 +2724,15 @@ final class Defaults {
             "Only here. Eat it, and you will not be hungry again for ten minutes.",
             "Only here. For ten minutes, being hit does not stop you healing.",
             "Only here. One pie, and everybody within 24 blocks has eaten their fill.",
-            "Only here. One pie, and everybody within 24 blocks has had pie.",
+            "Only here. One pie, and everybody within 24 blocks heals faster until dawn.",
             "Only here. A full meal once a day, for as long as you have it.",
             "Only here. A meal once a day, a different one each day.",
             "Three animals, and a gate that was opened from the outside.",
             "No animals, and a gate that was opened from the outside.",
             "A wide meadow. Whatever walks off it turns up at home.",
-            "A wide meadow. Something has eaten everything that lived on it.");
+            "A wide meadow. Something has eaten everything that lived on it.",
+            "Only here. One pie, and everybody within 24 blocks has had pie.",
+            "Only here. One pie, and everybody within 24 blocks heals faster until dawn.",
+            "Bread, pies and cake, fresh from the oven.",
+            "Bread, cookies and cake, fresh from the oven.");
 }

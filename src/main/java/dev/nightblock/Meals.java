@@ -22,6 +22,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CakeBlock;
+import net.minecraft.world.level.block.CandleCakeBlock;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.event.TickEvent;
@@ -31,6 +34,7 @@ import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
 
@@ -45,7 +49,7 @@ final class Meals {
 
     enum Meal {
         STEAK("Until dawn, you start healing sooner after a hit."),
-        PIE("Until dawn, you heal faster. So do friends near you who have not eaten."),
+        CAKE("Until dawn, you heal faster."),
         FISH("Until dawn, you get friends back up faster."),
         CARROT("Until dawn, the potions you drink last half as long again.");
 
@@ -58,7 +62,7 @@ final class Meals {
         Item icon() {
             return switch (this) {
                 case STEAK -> Items.COOKED_BEEF;
-                case PIE -> Items.PUMPKIN_PIE;
+                case CAKE -> Items.CAKE;
                 case FISH -> Items.COOKED_COD;
                 case CARROT -> Items.GOLDEN_CARROT;
             };
@@ -69,12 +73,13 @@ final class Meals {
     private static final int LEVEL = 17;
     /** What any food gives back: this much health, one every so many ticks. It does not add up. */
     private static final int SNACK = 4, SNACK_EVERY = 40;
-    private static final int PIE_RANGE = 8;
     private static final String MEAL = "NbMeal", DAY = "NbMealDay";
 
     private static final class Mend {
         long hit = Long.MIN_VALUE / 2;
         int clock, snack, snackClock;
+        /** They have just used a cake: if they ate of it, the next tick shows. */
+        boolean cake;
         boolean hinted, sent;
         int sentMeal, sentDelay;
         long sentHit;
@@ -99,6 +104,7 @@ final class Meals {
         MinecraftForge.EVENT_BUS.addListener(Meals::tick);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDamageEvent.class, Meals::hurt);
         MinecraftForge.EVENT_BUS.addListener(Meals::eaten);
+        MinecraftForge.EVENT_BUS.addListener(Meals::slice);
         MinecraftForge.EVENT_BUS.addListener(Meals::starving);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, false, EntityItemPickupEvent.class, Meals::pickup);
         MinecraftForge.EVENT_BUS.addListener(Meals::spawning);
@@ -109,7 +115,7 @@ final class Meals {
 
     static Meal of(ItemStack st) {
         if (st.is(Items.COOKED_BEEF) || st.is(Items.COOKED_MUTTON) || st.is(Items.COOKED_PORKCHOP)) return Meal.STEAK;
-        if (st.is(Items.PUMPKIN_PIE)) return Meal.PIE;
+        if (st.is(Items.CAKE)) return Meal.CAKE;
         if (st.is(Items.COOKED_COD) || st.is(Items.COOKED_SALMON)) return Meal.FISH;
         return st.is(Items.GOLDEN_CARROT) ? Meal.CARROT : null;
     }
@@ -117,10 +123,11 @@ final class Meals {
     /** What eating it does, for the shops and the tooltip, or "" for what is not food (or, like our own, says it itself). */
     static String line(ItemStack st) {
         Meal m = of(st);
+        if (m == Meal.CAKE) return "Until dawn, everyone who eats a slice heals faster.";
         if (m != null) return m.line;
         ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(st.getItem());
         boolean ours = id != null && id.getNamespace().equals(Nightblock.MODID);
-        return !ours && !st.is(Items.GOLDEN_APPLE) && !st.is(Items.ENCHANTED_GOLDEN_APPLE) && (st.isEdible() || st.is(Items.CAKE)) ? "Heals " + SNACK / 2 + " hearts, slowly." : "";
+        return !ours && !st.is(Items.GOLDEN_APPLE) && !st.is(Items.ENCHANTED_GOLDEN_APPLE) && st.isEdible() ? "Heals " + SNACK / 2 + " hearts, slowly." : "";
     }
 
     /** What they have eaten that still counts, or null. */
@@ -146,13 +153,13 @@ final class Meals {
         MENDS.remove(p.getUUID());
     }
 
-    /** A pie for everybody in reach: friends keep the meal they chose themselves. */
+    /** The Shared Pie: what a cake does, for everybody in reach at once. Friends keep the meal they chose themselves. */
     static void pie(ServerPlayer p, int range) {
-        give(p, Meal.PIE);
+        give(p, Meal.CAKE);
         for (ServerPlayer o : p.serverLevel().players()) {
             if (o == p || o.isSpectator() || o.distanceToSqr(p) > range * range) continue;
             snack(o);
-            if (now(o) == null) give(o, Meal.PIE);
+            if (now(o) == null) give(o, Meal.CAKE);
             p.serverLevel().playSound(null, o.blockPosition(), SoundEvents.PLAYER_BURP, net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.0F);
         }
     }
@@ -169,7 +176,11 @@ final class Meals {
         Mend m = MENDS.computeIfAbsent(p.getUUID(), k -> new Mend());
         var food = p.getFoodData();
         // Anything eaten shows here, a slice of cake too.
-        if (food.getFoodLevel() > LEVEL && p.tickCount > 40) m.snack = SNACK;
+        if (food.getFoodLevel() > LEVEL && p.tickCount > 40) {
+            m.snack = SNACK;
+            if (m.cake) give(p, Meal.CAKE);
+        }
+        m.cake = false;
         if (food.getFoodLevel() != LEVEL) food.setFoodLevel(LEVEL);
         food.setSaturation(0);
         food.setExhaustion(0);
@@ -178,7 +189,7 @@ final class Meals {
         if (m.hit > now) m.hit = now;
         Meal meal = now(p);
         int delay = Wares.fed(p) ? 0 : ticks(meal == Meal.STEAK ? NbConfig.settings.healDelaySeconds / 2 : NbConfig.settings.healDelaySeconds);
-        int every = Math.max(1, ticks(meal == Meal.PIE ? NbConfig.settings.healEverySeconds * 0.6 : NbConfig.settings.healEverySeconds));
+        int every = Math.max(1, ticks(meal == Meal.CAKE ? NbConfig.settings.healEverySeconds * 0.6 : NbConfig.settings.healEverySeconds));
         GameState.RunPlayer rp = GameState.get(p.server).players.get(p.getUUID());
         boolean can = p.isAlive() && !p.isSpectator() && (rp == null || !rp.downed) && p.getHealth() < p.getMaxHealth();
         if (!can) {
@@ -215,11 +226,17 @@ final class Meals {
         if (e.getEntity() instanceof ServerPlayer p && e.getAmount() > 0) MENDS.computeIfAbsent(p.getUUID(), k -> new Mend()).hit = p.level().getGameTime();
     }
 
+    /** A slice is eaten off the block, not out of the hand. */
+    private static void slice(PlayerInteractEvent.RightClickBlock e) {
+        if (!(e.getEntity() instanceof ServerPlayer p)) return;
+        Block b = p.level().getBlockState(e.getPos()).getBlock();
+        if (b instanceof CakeBlock || b instanceof CandleCakeBlock) MENDS.computeIfAbsent(p.getUUID(), k -> new Mend()).cake = true;
+    }
+
     private static void eaten(LivingEntityUseItemEvent.Finish e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         Meal m = of(e.getItem());
-        if (m == Meal.PIE) pie(p, PIE_RANGE);
-        else if (m != null) give(p, m);
+        if (m != null) give(p, m);
         if (e.getItem().getItem() instanceof PotionItem && now(p) == Meal.CARROT) for (MobEffectInstance i : PotionUtils.getMobEffects(e.getItem())) {
             MobEffect f = i.getEffect();
             if (stretches(f)) p.addEffect(new MobEffectInstance(f, i.getDuration() * 3 / 2, i.getAmplifier(), i.isAmbient(), i.isVisible()));
