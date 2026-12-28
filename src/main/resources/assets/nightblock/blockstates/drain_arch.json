@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/drain_arch"}, "facing=east": {"model": "nightblock:block/drain_arch", "y": 90}, "facing=south": {"model": "nightblock:block/drain_arch", "y": 180}, "facing=west": {"model": "nightblock:block/drain_arch", "y": 270}}}

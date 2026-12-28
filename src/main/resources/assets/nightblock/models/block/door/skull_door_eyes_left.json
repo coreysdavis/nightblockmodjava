@@ -1,0 +1,79 @@
+{
+ "credit": "Nightblock - made with tools/make_props.py",
+ "ambientocclusion": false,
+ "textures": {
+  "t": "nightblock:block/skull_door",
+  "particle": "nightblock:block/skull_door"
+ },
+ "elements": [
+  {
+   "name": "eye",
+   "from": [
+    3.5,
+    2.5,
+    4.75
+   ],
+   "to": [
+    4.5,
+    3.5,
+    5.75
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      8.7188,
+      1.5938,
+      8.75,
+      1.625
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      8.7188,
+      1.625,
+      8.75,
+      1.6562
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      8.75,
+      1.625,
+      8.7812,
+      1.6562
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      8.6875,
+      1.625,
+      8.7188,
+      1.6562
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      8.7812,
+      1.625,
+      8.8125,
+      1.6562
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      8.75,
+      1.5938,
+      8.7812,
+      1.625
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ]
+}

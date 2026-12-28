@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/carved_panel"}, "facing=east": {"model": "nightblock:block/carved_panel", "y": 90}, "facing=south": {"model": "nightblock:block/carved_panel", "y": 180}, "facing=west": {"model": "nightblock:block/carved_panel", "y": 270}}}

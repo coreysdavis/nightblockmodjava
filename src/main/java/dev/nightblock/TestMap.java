@@ -366,6 +366,7 @@ final class TestMap {
         }
         for (RegistryObject<Block> b : List.of(ModContent.COFFINWOOD_PLANKS, ModContent.COFFINWOOD_LOG, ModContent.COFFINWOOD_SLAB, ModContent.COFFINWOOD_STAIRS, ModContent.COLDFIRE_TORCH)) block(blocks, b, false);
         for (RegistryObject<Block> b : Charred.ALL) block(blocks, b, false);
+        for (RegistryObject<Block> b : CryptBlocks.ALL) block(blocks, b, false);
         bands.add(List.of(rest, machines, blocks));
         return bands;
     }

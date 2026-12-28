@@ -106,12 +106,18 @@ final class Props {
     /** The Crypt's props (0.172.0, CryptList): candles, skulls and bones put away; the effigy, the ossuary, the arch, the candelabrum. */
     static final String[] CRYPT = {"candle_stand", "skull_baluster", "ossuary_niche", "bone_urn", "offering_dish", "floor_grate", "tomb_plaque"};
     static final String[] CRYPT_BIG = {"knight_effigy", "ossuary_wall", "crypt_arch", "candelabrum"};
+    /**
+     * The Undercroft's (0.172.0, UndercroftList), put where a building wants them, so not in the lists above: the sconces, the lantern,
+     * the panel and the drain need a wall at their back, the doors and arches fill an opening three wide and three high.
+     */
+    static final String[] UNDERCROFT = {"wall_sconce", "cold_sconce", "crypt_lantern", "carved_panel", "candle_cluster", "terra_baluster", "drain_arch"};
+    static final String[] UNDERCROFT_BIG = {"skull_door", "barred_arch", "held_arch", "face_slab", "shrouded_dead"};
     /** The Cemetery's own props: a zone whose clutter has any of these has graves (Grounds' wild cell litters them about). */
     static final java.util.Set<String> GRAVEYARD = java.util.Set.of("headstone_round", "headstone_cross", "headstone_broken", "headstone_leaning",
             "obelisk", "ring_cross", "sarcophagus", "coffin", "urn", "mourner_statue", "gargoyle", "skull_pile", "ribcage", "grave_lantern",
             "votive_candles", "briar", "grasping_hand", "raven_post", "iron_railing", "gargoyle_pillar", "buried_giant_hand",
             "mausoleum_front", "lychgate", "hanging_tree", "grave_bell", "open_grave", "cemetery_gate");
-    static RegistryObject<Block> PART, WIDE_PART;
+    static RegistryObject<Block> PART, WIDE_PART, DOOR_PART;
     /** The hidden blocks that carry the upper slices of the biggest props (0.71.0), by name. */
     static final Map<String, RegistryObject<Block>> PIECES = new LinkedHashMap<>();
 
@@ -120,6 +126,7 @@ final class Props {
         rows.addAll(List.of(GardenList.SMALL));
         rows.addAll(List.of(FoundryList.SMALL));
         rows.addAll(List.of(CryptList.SMALL));
+        rows.addAll(List.of(UndercroftList.SMALL));
         for (Object[] row : PropList.ALL) {
             String n = (String) row[0];
             if (!n.startsWith("board_")) continue;
@@ -149,6 +156,7 @@ final class Props {
         bigRows.addAll(List.of(GardenList.BIG));
         bigRows.addAll(List.of(FoundryList.BIG));
         bigRows.addAll(List.of(CryptList.BIG));
+        bigRows.addAll(List.of(UndercroftList.BIG));
         for (Object[] row : bigRows) {
             String name = (String) row[0];
             int light = (Integer) row[1];
@@ -157,9 +165,14 @@ final class Props {
             int[][] pieces = row.length > 4 ? (int[][]) row[4] : new int[0][];
             boolean watcher = row.length > 5 && (Boolean) row[5];
             boolean soft = SOFT.contains(name);
-            RegistryObject<Block> b = ModContent.BLOCKS.register(name, () -> new BigProp(BlockBehaviour.Properties.of()
-                    .mapColor(soft ? MapColor.WOOD : MapColor.STONE).strength(1.2F, 3.0F).sound(soft ? SoundType.WOOD : SoundType.STONE)
-                    .noOcclusion().noLootTable().lightLevel(s -> light).pushReaction(PushReaction.BLOCK), cells, boxes, pieces, name));
+            // The Crypt's doors cannot be broken, no more than bedrock can.
+            float hard = CryptDoors.is(name) ? -1.0F : 1.2F, tough = CryptDoors.is(name) ? 3600000.0F : 3.0F;
+            RegistryObject<Block> b = ModContent.BLOCKS.register(name, () -> {
+                BlockBehaviour.Properties p = BlockBehaviour.Properties.of()
+                        .mapColor(soft ? MapColor.WOOD : MapColor.STONE).strength(hard, tough).sound(soft ? SoundType.WOOD : SoundType.STONE)
+                        .noOcclusion().noLootTable().lightLevel(s -> light).pushReaction(PushReaction.BLOCK);
+                return CryptDoors.is(name) ? new CryptDoors.Door(p, cells, boxes, pieces, name) : new BigProp(p, cells, boxes, pieces, name);
+            });
             ModContent.ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
             ALL.put(name, b);
             // 0.71.0: the rest of its model, a 3x3x3 slice in each piece's cell.
@@ -167,7 +180,7 @@ final class Props {
                 String pn = pieceName(name, a);
                 PIECES.put(pn, ModContent.BLOCKS.register(pn, () -> {
                     BlockBehaviour.Properties pp = BlockBehaviour.Properties.of().mapColor(soft ? MapColor.WOOD : MapColor.STONE)
-                            .strength(1.2F, 3.0F).sound(soft ? SoundType.WOOD : SoundType.STONE).noOcclusion().noLootTable()
+                            .strength(hard, tough).sound(soft ? SoundType.WOOD : SoundType.STONE).noOcclusion().noLootTable()
                             .lightLevel(s -> light).pushReaction(PushReaction.BLOCK);
                     return watcher ? new WatchPiece(pp, a) : new Piece(pp, a);
                 }));
@@ -177,6 +190,8 @@ final class Props {
                 .strength(1.2F, 3.0F).sound(SoundType.STONE).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)));
         WIDE_PART = ModContent.BLOCKS.register("prop_part", () -> new WidePart(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
                 .strength(1.2F, 3.0F).sound(SoundType.STONE).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)));
+        DOOR_PART = ModContent.BLOCKS.register("crypt_door_part", () -> new WidePart(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
+                .strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)));
     }
 
     /** A piece's block name: the prop's, then its cell ("mausoleum_front_0_4_0"; "n2" is -2). */
@@ -299,19 +314,25 @@ final class Props {
      * model; Garden Parts fill the other cells it bumps into. Break any of it and all of it goes, with one roll for what
      * was under it.
      */
-    static final class BigProp extends PropBlock {
+    static class BigProp extends PropBlock {
         final int[][] cells;
         /** The cells (north as drawn) that hold a Piece of its model, and its name (for the pieces' blocks). */
         final int[][] pieces;
         final String name;
         /** Per facing: cell offset (packed) to the shape in that cell. */
-        private final List<Map<Long, VoxelShape>> shapes = new ArrayList<>();
+        private final List<Map<Long, VoxelShape>> shapes;
 
         BigProp(Properties p, int[][] cells, float[][] boxes, int[][] pieces, String name) {
             super(p, new float[]{0, 0, 0, 16, 16, 16});
             this.cells = cells;
             this.pieces = pieces;
             this.name = name;
+            this.shapes = cut(cells, boxes);
+        }
+
+        /** Those boxes, cut up by the cells they lie in, for each way it can face. */
+        static List<Map<Long, VoxelShape>> cut(int[][] cells, float[][] boxes) {
+            List<Map<Long, VoxelShape>> shapes = new ArrayList<>();
             for (int f = 0; f < 4; f++) {
                 Direction d = Direction.from2DDataValue(f);
                 Map<Long, VoxelShape> m = new java.util.HashMap<>();
@@ -333,6 +354,7 @@ final class Props {
                 }
                 shapes.add(m);
             }
+            return shapes;
         }
 
         private static float[] turnBox(float[] b, Direction f) {
@@ -348,7 +370,12 @@ final class Props {
             return ((long) (x + 8) << 16) | ((long) (y + 8) << 8) | (z + 8);
         }
 
-        VoxelShape cellShape(Direction f, int x, int y, int z) {
+        /** The bump of one of its cells as it stands now (a door that is open has less of it). */
+        VoxelShape cellShape(BlockState st, int x, int y, int z) {
+            return in(shapes, st.getValue(FACING), x, y, z);
+        }
+
+        static VoxelShape in(List<Map<Long, VoxelShape>> shapes, Direction f, int x, int y, int z) {
             VoxelShape s = shapes.get(f.get2DDataValue()).get(key(x, y, z));
             return s == null ? net.minecraft.world.phys.shapes.Shapes.empty() : s;
         }
@@ -385,6 +412,9 @@ final class Props {
                     BlockState ps = piece.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, f);
                     if (ps.hasProperty(WatchPiece.LOOK)) ps = ps.setValue(WatchPiece.LOOK, f);
                     level.setBlock(q, ps, 3);
+                } else if (this instanceof CryptDoors.Door) {
+                    level.setBlock(q, DOOR_PART.get().defaultBlockState()
+                            .setValue(WidePart.DX, t[0] + 3).setValue(WidePart.DY, t[1]).setValue(WidePart.DZ, t[2] + 3), 3);
                 } else if (Math.abs(t[0]) <= 1 && Math.abs(t[2]) <= 1 && t[1] >= 0 && t[1] <= 1) {
                     level.setBlock(q, PART.get().defaultBlockState()
                             .setValue(GardenPart.DX, t[0] + 1).setValue(GardenPart.DY, t[1]).setValue(GardenPart.DZ, t[2] + 1), 3);
@@ -397,7 +427,7 @@ final class Props {
 
         @Override
         public VoxelShape getShape(BlockState st, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-            return cellShape(st.getValue(FACING), 0, 0, 0);
+            return cellShape(st, 0, 0, 0);
         }
 
         /**
@@ -501,7 +531,16 @@ final class Props {
             BlockPos m = master(pos, st);
             BlockState ms = level.getBlockState(m);
             if (!(ms.getBlock() instanceof BigProp big)) return net.minecraft.world.phys.shapes.Shapes.empty();
-            return big.cellShape(ms.getValue(HorizontalDirectionalBlock.FACING), pos.getX() - m.getX(), pos.getY() - m.getY(), pos.getZ() - m.getZ());
+            return big.cellShape(ms, pos.getX() - m.getX(), pos.getY() - m.getY(), pos.getZ() - m.getZ());
+        }
+
+        /** 0.172.0: monsters go through an open door, and not at a shut one. */
+        @Override
+        @SuppressWarnings("deprecation")
+        public boolean isPathfindable(BlockState st, BlockGetter level, BlockPos pos, net.minecraft.world.level.pathfinder.PathComputationType type) {
+            BlockPos m = master(pos, st);
+            BlockState ms = level.getBlockState(m);
+            return ms.getBlock() instanceof CryptDoors.Door ? CryptDoors.way(ms, pos.subtract(m)) : super.isPathfindable(st, level, pos, type);
         }
 
         @Override

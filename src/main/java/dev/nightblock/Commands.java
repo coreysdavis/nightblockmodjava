@@ -294,6 +294,10 @@ final class Commands {
                                 .then(argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
                                         .executes(c -> propCmd(c, "north"))
                                         .then(argument("facing", StringArgumentType.word()).executes(c -> propCmd(c, StringArgumentType.getString(c, "facing")))))))
+                .then(literal("opendoor").requires(s -> s.hasPermission(2))
+                        .then(argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos()).executes(c -> say(c,
+                                CryptDoors.open(c.getSource().getLevel(), net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(c, "pos"))
+                                        ? "It opens." : "No shut door there."))))
                 .then(literal("islands").requires(s -> s.hasPermission(2)).executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);

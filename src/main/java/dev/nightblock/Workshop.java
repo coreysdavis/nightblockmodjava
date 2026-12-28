@@ -165,6 +165,7 @@ final class Workshop {
     static boolean games(BlockState st) {
         Block b = st.getBlock();
         if (b instanceof Props.PropBlock || b instanceof Props.Part) return false; // the big props' other blocks too
+        if (CryptBlocks.is(b)) return false; // 0.172.0: the Crypt's stone too
         if (Charred.is(b)) return false; // 0.81.0: charred wood is building stuff, kept in saved builds
         if (b == ModContent.COFFINWOOD_PLANKS.get() || b == ModContent.COFFINWOOD_LOG.get() || b == ModContent.COFFINWOOD_SLAB.get()
                 || b == ModContent.COFFINWOOD_STAIRS.get()) return false; // 0.85.0: and so is coffinwood
