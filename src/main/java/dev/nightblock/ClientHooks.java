@@ -38,8 +38,9 @@ import java.lang.reflect.Field;
 
 /**
  * Client side of hold-to-revive. Never loaded on a dedicated server.
- * The revive key is whatever the inventory key is bound to (E by default). While you stand at a downed
- * teammate, holding it revives them and the inventory is kept from opening; everywhere else E is untouched.
+ * The revive key is TaCZ's interact key (F by default; the inventory key only if TaCZ is missing). It was the
+ * inventory key (E) until 0.149.0, which opened the inventory too. While you stand at a downed teammate, holding it
+ * revives them; everywhere else the key does what it always does.
  */
 public final class ClientHooks {
     private ClientHooks() {}
@@ -128,9 +129,19 @@ public final class ClientHooks {
         return "reviveNear=" + near + " reviveKeySent=" + sentHeld + " throughDigTicks=" + throughDigTicks + " throughUses=" + throughUses + " " + GearClient.debugState() + " " + LooksClient.debugState() + " " + ClientFx.debugState() + " " + Gloom.debugState() + " " + Colossus.debugState() + " " + Banner.debugState() + " " + NoticeHud.debugState() + " " + OwnAudio.debugState() + " " + GroundMist.debugState();
     }
 
+    /** TaCZ's interact key (F), or the inventory key if TaCZ is not there. */
+    private static KeyMapping reviveKey(Minecraft mc) {
+        if (!interactLooked) {
+            interactLooked = true;
+            for (KeyMapping k : mc.options.keyMappings) if (k.getName().equals("key.tacz.interact.desc")) interactKey = k;
+        }
+        return interactKey != null ? interactKey : mc.options.keyInventory;
+    }
+
     private static boolean keyDown(Minecraft mc) {
-        if (mc.options.keyInventory.isDown()) return true;
-        InputConstants.Key key = mc.options.keyInventory.getKey();
+        KeyMapping revive = reviveKey(mc);
+        if (revive.isDown()) return true;
+        InputConstants.Key key = revive.getKey();
         if (key.getType() != InputConstants.Type.KEYSYM || key.getValue() < 0) return false;
         return InputConstants.isKeyDown(mc.getWindow().getWindow(), key.getValue());
     }
@@ -157,7 +168,7 @@ public final class ClientHooks {
             Net.CHANNEL.sendToServer(new Net.ReviveKey(held));
         }
         if (near && !held && mc.screen == null && ++hintTick % 20 == 0) {
-            String key = mc.options.keyInventory.getTranslatedKeyMessage().getString().toUpperCase();
+            String key = reviveKey(mc).getTranslatedKeyMessage().getString().toUpperCase();
             mc.gui.setOverlayMessage(Component.literal("Hold [" + key + "] to revive").withStyle(ChatFormatting.YELLOW), false);
         }
     }
@@ -265,11 +276,9 @@ public final class ClientHooks {
      * not. So while F is held on a machine or wall gun, use it again every 4 ticks, as right-click would.
      */
     private static void holdInteract(Minecraft mc) {
-        if (!interactLooked) {
-            interactLooked = true;
-            for (KeyMapping k : mc.options.keyMappings) if (k.getName().equals("key.tacz.interact.desc")) interactKey = k;
-        }
-        if (interactKey == null || !interactKey.isDown() || mc.player == null || mc.screen != null || mc.gameMode == null
+        reviveKey(mc);
+        // at a downed teammate F revives: never buy from a machine behind them
+        if (interactKey == null || near || !interactKey.isDown() || mc.player == null || mc.screen != null || mc.gameMode == null
                 || !(mc.hitResult instanceof BlockHitResult b) || b.getType() != HitResult.Type.BLOCK
                 || !Hold.buys(mc.level.getBlockState(b.getBlockPos()))) {
             interactHeld = 0;
@@ -367,6 +376,7 @@ public final class ClientHooks {
 
     @SubscribeEvent
     public static void onScreenOpening(ScreenEvent.Opening e) {
-        if (near && e.getNewScreen() instanceof EffectRenderingInventoryScreen<?>) e.setCanceled(true);
+        // Only when the revive key is the inventory key (TaCZ missing): don't open the inventory at a downed teammate.
+        if (near && interactKey == null && e.getNewScreen() instanceof EffectRenderingInventoryScreen<?>) e.setCanceled(true);
     }
 }

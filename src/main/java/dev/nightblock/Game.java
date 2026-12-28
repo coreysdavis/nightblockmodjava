@@ -684,7 +684,7 @@ public final class Game {
         p.setGameMode(GameType.SPECTATOR);
         spawnMarker(downLevel(server, rp), rp.downPos, p);
         // Friends see it under the night bar for as long as it lasts (NoticeHud.dangers); the list on the map keeps it.
-        Notices.all(level, Notices.about(p, ChatFormatting.RED, p.getGameProfile().getName() + " is down!", "Stand at their marker and hold E.", "").logOnly());
+        Notices.all(level, Notices.about(p, ChatFormatting.RED, p.getGameProfile().getName() + " is down!", "Stand at their marker and hold F.", "").logOnly());
         gs.setDirty();
     }
 
@@ -732,7 +732,7 @@ public final class Game {
         st.setNoGravity(true);
         st.setInvulnerable(true);
         st.setGlowingTag(true);
-        st.setCustomName(Component.literal("+ " + owner.getGameProfile().getName() + " - hold E to revive").withStyle(ChatFormatting.YELLOW));
+        st.setCustomName(Component.literal("+ " + owner.getGameProfile().getName() + " - hold F to revive").withStyle(ChatFormatting.YELLOW));
         st.setCustomNameVisible(true);
         st.addTag(MARKER_TAG);
         st.getPersistentData().putUUID("NbOwner", owner.getUUID());

@@ -76,7 +76,7 @@ final class Hints {
         b.hints.add(new Hint("stars", 2, "You have stars. They are yours forever: spend them in /nb menu, or at the star stands on Star Isle once it has come."));
         b.hints.add(new Hint("props", 2, "Things standing about can be broken. Some hide loot, and now and then something else."));
         b.tips.addAll(List.of(
-                "A friend can pick you up: they stand at your marker and hold E.",
+                "A friend can pick you up: they stand at your marker and hold F.",
                 "Don't want to wait for dark? A Moon Amulet brings the night at once. The shop beside the block sells them.",
                 "The night ends when every monster is dead, not when the sun comes up.",
                 "Stars are yours forever. Spend them in /nb menu, or on Star Isle once it has come.",

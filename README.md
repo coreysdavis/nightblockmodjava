@@ -329,8 +329,9 @@ Each player can turn it down or off on their own computer with `groundMist` in s
   yours to replace. See [The soundtrack](#the-soundtrack-01310).
 - **Stars and emeralds on screen** - the bottom left corner shows the emeralds you carry and your stars
   (`"hudTracker": false` in your own `settings.json` hides it).
-- **Going down** - you become a ghost with a marker; a teammate stands at it and holds **E** for 3 seconds to pick you up.
-  (E is your inventory key; it only means "revive" while you are standing at a downed teammate.)
+- **Going down** - you become a ghost with a marker; a teammate stands at it and holds **F** for 3 seconds to pick you up.
+  (F is the gun interact key; it only means "revive" while you are standing at a downed teammate. Before 0.149.0 it was E,
+  which opened your inventory too.)
   Everyone is back at dawn. If the whole team is down at once, the run ends.
 - **A new run** - a fresh island 2048 blocks away, empty pockets, new starter kit.
 - **Shards** - the permanent currency. Earned for every night survived, kept across runs *and* worlds.

@@ -244,7 +244,7 @@ public final class NoticeHud {
                     : left == 0 ? "The Coil is swallowing " + MapClient.markedNames() + "!" : "The Coil will swallow " + MapClient.markedNames() + ": " + MapClient.clock(left), here));
         }
         for (WorldMap.Mate m : MapClient.mates) if (m.down() && !m.id().equals(mc.player.getUUID()))
-            l.add(new Danger(Notices.head(m.name()), m.name() + " is down! Hold E at their marker", false));
+            l.add(new Danger(Notices.head(m.name()), m.name() + " is down! Hold F at their marker", false));
         return l;
     }
 

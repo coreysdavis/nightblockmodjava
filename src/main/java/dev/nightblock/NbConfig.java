@@ -1414,7 +1414,7 @@ public final class NbConfig {
 
         // --- downs and revives
         public int reviveTicks = 60;
-        /** Revive is hold-E (the inventory key). Turn this on to also allow sneaking at the marker. */
+        /** Revive is hold-F (TaCZ's interact key; E, the inventory key, before 0.149.0). Turn this on to also allow sneaking at the marker. */
         public boolean reviveBySneaking = false;
         public boolean losePerksOnDown = false;
 
