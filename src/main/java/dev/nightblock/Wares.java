@@ -495,7 +495,7 @@ final class Wares {
     }
 
     /** One of the big ones, which none of this fools or frightens. */
-    private static boolean big(Entity m) {
+    static boolean big(Entity m) {
         return m.getPersistentData().getBoolean(Game.BOSS) || m.getPersistentData().contains(Arena.BOSS) || m instanceof net.minecraft.world.entity.boss.wither.WitherBoss;
     }
 
@@ -525,6 +525,7 @@ final class Wares {
 
     /** The player gave themself away: a shot (WonderForms hears it), a blow. */
     static void stirred(ServerPlayer p) {
+        Tarot.stirred(p);
         Stood s = STILL.get(p.getUUID());
         if (s != null) STILL.put(p.getUUID(), new Stood(s.x, s.y, s.z, p.level().getGameTime() + LOUD_TICKS));
     }
@@ -549,6 +550,7 @@ final class Wares {
     }
 
     static boolean hidden(ServerPlayer p) {
+        if (Tarot.hidden(p)) return true;
         Stood s = STILL.get(p.getUUID());
         return s != null && running(p, REED, REED_TICKS) && p.level().getGameTime() - s.since >= STILL_TICKS && p.distanceToSqr(s.x, s.y, s.z) <= 0.01;
     }
@@ -560,7 +562,7 @@ final class Wares {
 
     /** Which of these players this night monster can go for (Game.tend). */
     static List<ServerPlayer> seen(Mob m, List<ServerPlayer> targets) {
-        if (AFRAID.isEmpty() && STILL.isEmpty() || big(m)) return targets;
+        if (AFRAID.isEmpty() && STILL.isEmpty() && !Tarot.anyHidden() || big(m)) return targets;
         if (afraid(m)) return List.of();
         List<ServerPlayer> l = new ArrayList<>(targets);
         l.removeIf(Wares::hidden);
@@ -568,7 +570,7 @@ final class Wares {
     }
 
     private static void target(LivingChangeTargetEvent e) {
-        if (!(e.getNewTarget() instanceof ServerPlayer p) || AFRAID.isEmpty() && STILL.isEmpty() || big(e.getEntity())) return;
+        if (!(e.getNewTarget() instanceof ServerPlayer p) || AFRAID.isEmpty() && STILL.isEmpty() && !Tarot.anyHidden() || big(e.getEntity())) return;
         if (afraid(e.getEntity()) || hidden(p)) e.setNewTarget(null);
     }
 

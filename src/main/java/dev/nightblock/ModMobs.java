@@ -134,6 +134,7 @@ public final class ModMobs {
         Ferryman.init();
         Lamplighter.init();
         Choir.init();
+        Tarot.init();
         Midwife.init();
         Worn.init();
         Flares.init();

@@ -1,4 +1,4 @@
-"""The Crypt's props (0.171.0): the halls under the dead. Grey-blue stone gone smooth with damp, trimmed in old terracotta
+"""The Crypt's props (0.172.0): the halls under the dead. Grey-blue stone gone smooth with damp, trimmed in old terracotta
 brick; skull-faced balusters, candles everywhere that nobody living lights, bones put away neatly on shelves. Same method
 as tools/make_foundry.py: box models with their own painted textures, nothing from vanilla or anyone else's pack. The
 front of each faces north.

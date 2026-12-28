@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.170.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.171.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.170.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.171.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.170.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.171.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.170.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.171.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -165,7 +165,7 @@ Each zone has its own look, and it fades in as you cross into the zone, a few se
 | **The Cemetery** | cold grey haze, grey-green grass, slate water, pale ash on the air | grey, cold and misty |
 | **The Sunken Garden** | green haze, lush grass and leaves, deep green water, spores drifting | green and deep, swaying a little as if under water |
 | **The Foundry** | amber haze, dry ochre grass, rusty water, ash on the air | amber, darker shadows, a heat shimmer low on the screen |
-| **The Crypt** (0.171.0) | slate-grey haze and sky, ash on the air, cave sounds | cold blue-grey stone in deep shadow, warm only where candlelight falls |
+| **The Crypt** (0.172.0) | slate-grey haze and sky, ash on the air, cave sounds | cold blue-grey stone in deep shadow, warm only where candlelight falls |
 
 ![The four zones with the shader](docs/zones_look.png)
 
@@ -1469,6 +1469,35 @@ Updating from 0.15 or older: `islands.json` is replaced by the new designs once;
 
 `/nb island` brings the next island in now; `/nb islands` lists this run's islands and what is on them (both op).
 
+## Tarot cards (0.171.0)
+
+![The cards at home, a card's page, and all sixteen pictures](docs/tarot.png)
+
+After every third night (`tarotEvery`; 0 turns the cards off) a tarot card is drawn for the whole team, and it comes up
+**reversed**: a curse on everybody. It hangs beside the block at home. Right-click it by day and feed it experience, a level
+at a time or all you have; what everyone gives goes towards one price. Paid off, the card **turns upright**: the curse is
+over, and the team keeps its blessing for the rest of the run. At night the card hangs out of reach, clear of the guns.
+
+A card nobody turned **burns up** at the next draw, and its blessing is gone for this run. **On Hard** (Minecraft's own
+difficulty setting) it stays until it is turned, and the next card's curse comes on top. `tarotStays` can be `"hard"`, `"always"` or `"never"`.
+
+| Card | Reversed | Upright |
+|---|---|---|
+| The Hanged Man | Getting a friend up takes twice as long, and whoever gets up has three hearts | Half as long; everyone gets a self-revive when it turns |
+| The Moon | Lights go out one by one at night (a click lights one again) | Monsters standing in lamplight show through walls |
+| The Tower | Barricades come down twice as fast | Each barricade nails itself shut again the first time it is torn open in a night |
+| The Hermit | With no friend within 12 blocks, hits hurt a quarter more | At night, stand still for 3 seconds and monsters lose you for 10; then not for half a minute |
+| Death | One in five of the dead gets up once more, unpaid | The first blow each night that would put you down leaves half a heart |
+| The Devil | Every purchase costs half a heart as well | The first 40 emeralds you spend each day come back |
+| The High Priestess | Every 30 shots the team fires in a night bring one more monster (up to a third more) | Killing with the knife heals half a heart |
+| The Chariot | Monsters are 15% quicker (not bosses) | A kill makes you quicker for five seconds |
+
+No card changes what a gun does. The price is `tarotPrice` (0.8) of the experience the monsters until the next draw are worth, for
+as many players as there are. Small cards beside the night bar show what is in force: red edge for a curse, gold for a blessing.
+Being swallowed by the Coil still costs a player their own experience, but not what a card was already given. The rest is in
+`settings.json` under `tarot*`. Operators: `/nb tarot`, `/nb tarot draw|turn <card>`, `/nb tarot clear`. The pictures are ours
+(`tools/make_tarot.py`). Everyone needs 0.171.0.
+
 ## Dismemberment (0.154.0)
 
 Where you hit a night monster matters now. Every hit wears on the limb it lands on; worn through, the limb comes off and
@@ -2224,7 +2253,7 @@ Roadmenders' Quarry with ore); when the Old Road is home they come there instead
 likewise every zone's own islands come when it is home. A run already going keeps the zone it started in. On the map the
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
-**The Crypt (0.171.0), the fifth zone.** Behind its own gate (grey stone piers banded in terracotta, a skull in each,
+**The Crypt (0.172.0), the fifth zone.** Behind its own gate (grey stone piers banded in terracotta, a skull in each,
 candles burning on top, iron bars like a portcullis) lie the halls under the dead: grey-blue stone trimmed in old
 terracotta brick, crypt passages that turn at right angles, candles that nobody living lights. Its props: candle stands
 and skull balusters, ossuary niches and bone urns, offering dishes, grates in the floor with something pale far below,
@@ -2233,7 +2262,7 @@ seven-armed candelabrum. Its islands: **the Ossuary** (guarded, with treasure), 
 Stair** (with ore). Its structure is **the Undercroft**: four candles were set out for the dead and never lit, two on
 plinths in the yard, one on the altar, one on the roof. Light all four (a right-click does it, no flint needed) and the
 stone over the vault sinks away, and the Ossuarist and his skeletons wake. Behind it, the Ossuary Court and the Dry
-Graves. **Its key is the fifth: the Coil now needs five keys.** A world from before 0.171.0 gets the Crypt added to its
+Graves. **Its key is the fifth: the Coil now needs five keys.** A world from before 0.172.0 gets the Crypt added to its
 zones.json, and a settings.json still asking for four keys asks for five. The Crypt's own guardian fight and shopkeeper
 are still to come.
 
@@ -2328,13 +2357,13 @@ he pays what he said. Downed players go home with the rest.
   lost with nothing from him.
 - **Where the boat lies:** on level ground near the block, or along the island's edge with part of it over the void; that
   part's floor is held up by hidden barriers until he leaves. Nothing else is built or broken.
-- From five keys (four before the Crypt, 0.171.0), the **even** nights bring a way to fight the Coil instead (below).
+- From five keys (four before the Crypt, 0.172.0), the **even** nights bring a way to fight the Coil instead (below).
 
 Settings: `ferryman` (`false` brings back the old win at the dawn after the last guardian), `ferryStarsPerKey` (6),
 `ferryStarsPerNight` (1), `ferryVoteSeconds` (10). `/nb debug ferry <keys>` makes him count that many keys (-1: the real
 count), for testing.
 
-**The Coil (0.157.0).** Once the team has **five keys** (`coilKeys`; four before 0.171.0 brought the Crypt), a blade of the Coil's breaks off on every **even** night (the
+**The Coil (0.157.0).** Once the team has **five keys** (`coilKeys`; four before 0.172.0 brought the Crypt), a blade of the Coil's breaks off on every **even** night (the
 Ferryman has the odd ones) and falls beside the block, point down, taller than a house and humming. When everyone who is up
 has stood round it for 10 seconds, it drags the team down to **the Gullet**: a ring of eight small islands over the void,
 joined by causeways, each with two standing stones and a bell. The Coil rises out of the void in the middle. The blade goes

@@ -36,6 +36,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CarvedPumpkinBlock;
 import net.minecraft.world.level.block.LanternBlock;
@@ -152,7 +153,8 @@ final class Lamplighter {
 
     /** What this light is once it is out; null for one he leaves alone: too faint, a shop or a machine, lava, a flare. */
     private static BlockState dark(ServerLevel level, GameState gs, BlockPos pos, BlockState st) {
-        if (st.getLightEmission(level, pos) < 9 || pos.equals(gs.origin) || !st.getFluidState().isEmpty() || st.is(ModContent.HALLOW_LAMP.get())) return null;
+        if (st.getLightEmission(level, pos) < 9 || pos.equals(gs.origin) || !st.getFluidState().isEmpty() || st.is(ModContent.HALLOW_LAMP.get())
+                || st.getBlock() instanceof CandleBlock) return null;   // 0.172.0: candles stay lit (the Crypt's puzzle)
         Block b = st.getBlock();
         if (b instanceof WallTorchBlock) return WALL_TORCH.get().defaultBlockState().setValue(WallTorchBlock.FACING, st.getValue(WallTorchBlock.FACING));
         if (b instanceof TorchBlock) return TORCH.get().defaultBlockState();
@@ -205,7 +207,7 @@ final class Lamplighter {
     /** Once he is gone the lights come back, one after the other. */
     static void tick(ServerLevel level, GameState gs) {
         long now = level.getGameTime();
-        if (gs.snuffed.isEmpty() || now % 3 != 0 || now - seen < 30 && now >= seen) return;
+        if (gs.snuffed.isEmpty() || Tarot.dark(gs) || now % 3 != 0 || now - seen < 30 && now >= seen) return;
         for (Iterator<Long> it = gs.snuffed.keySet().iterator(); it.hasNext(); ) {
             BlockPos pos = BlockPos.of(it.next());
             if (!level.hasChunkAt(pos)) continue;

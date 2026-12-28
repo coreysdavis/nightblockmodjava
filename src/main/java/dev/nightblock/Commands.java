@@ -32,6 +32,12 @@ final class Commands {
     }
 
     /** Debug: puts a prop down (a big one with its parts) at a spot, turned one way. */
+    private static int tarotCmd(CommandContext<net.minecraft.commands.CommandSourceStack> c, String what, String card) {
+        ServerLevel level = c.getSource().getServer().overworld();
+        GameState gs = GameState.get(level);
+        return say(c, gs.initialized ? Tarot.debug(level, gs, what, card) : "No run yet.");
+    }
+
     private static int propCmd(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, String facing) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         String name = StringArgumentType.getString(c, "name");
         net.minecraft.core.BlockPos at = net.minecraft.commands.arguments.coordinates.BlockPosArgument.getLoadedBlockPos(c, "pos");
@@ -272,6 +278,11 @@ final class Commands {
                     Machines.dusk(level, gs);
                     return say(c, gs.box == null ? "The Mystery Box has nowhere to stand yet." : "Mystery Box at " + gs.box.toShortString());
                 }))
+                .then(literal("tarot").requires(s -> s.hasPermission(2)).executes(c -> tarotCmd(c, "list", ""))
+                        .then(argument("what", StringArgumentType.word()).suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(new String[]{"draw", "turn", "clear", "list"}, b))
+                                .executes(c -> tarotCmd(c, StringArgumentType.getString(c, "what"), ""))
+                                .then(argument("card", StringArgumentType.word()).suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.Arrays.stream(Tarot.ALL).map(Tarot.Card::id), b))
+                                        .executes(c -> tarotCmd(c, StringArgumentType.getString(c, "what"), StringArgumentType.getString(c, "card"))))))
                 .then(literal("balloon").requires(s -> s.hasPermission(2)).executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);

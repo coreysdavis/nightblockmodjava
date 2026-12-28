@@ -103,7 +103,7 @@ final class Props {
     /** 0.72.0: the bellows and the ore cart at full size, and the new XL ones. */
     static final String[] FOUNDRY_BIG = {"great_ladle", "ember_furnace", "burst_pipe_run", "shift_lockers", "breathing_bellows", "derailed_cart",
             "smokestack_stump", "crane_hook", "half_buried_gear"};
-    /** The Crypt's props (0.171.0, CryptList): candles, skulls and bones put away; the effigy, the ossuary, the arch, the candelabrum. */
+    /** The Crypt's props (0.172.0, CryptList): candles, skulls and bones put away; the effigy, the ossuary, the arch, the candelabrum. */
     static final String[] CRYPT = {"candle_stand", "skull_baluster", "ossuary_niche", "bone_urn", "offering_dish", "floor_grate", "tomb_plaque"};
     static final String[] CRYPT_BIG = {"knight_effigy", "ossuary_wall", "crypt_arch", "candelabrum"};
     /** The Cemetery's own props: a zone whose clutter has any of these has graves (Grounds' wild cell litters them about). */

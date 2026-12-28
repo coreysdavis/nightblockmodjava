@@ -82,9 +82,7 @@ final class Choir {
     /** A night monster has fallen: a Choir near enough to be heard remembers it. */
     static void fallen(Mob m, DamageSource src) {
         if (Game.purging || !(m.level() instanceof ServerLevel level) || m instanceof Boss) return;
-        CompoundTag d = m.getPersistentData();
-        if (d.getBoolean(Game.BOSS) || d.getBoolean(Trials.MOB) || EyeBats.unpaid(m) || m instanceof EyeBats.EyeBat || m instanceof Carrier.Bearer || Limbs.headless(m)
-                || m instanceof Midwife.Sack || m instanceof Midwife.Boss) return;     // 0.170.0: a burst sack stays burst
+        if (!canRise(m)) return;
         if (src.is(DamageTypes.FELL_OUT_OF_WORLD) || src.is(DamageTypes.GENERIC_KILL)) return;
         double r = NbConfig.settings.choirRadius;
         Boss near = null;
@@ -94,13 +92,42 @@ final class Choir {
         if (near == null) return;
         BlockPos at = ground(level, m.blockPosition());
         if (at == null || HallowLamp.covers(GameState.get(level), at)) return;       // over the void, or by a Hallow Lamp: it stays down
+        near.fallen.add(new Fallen(m.getType(), remains(m), at, level.getGameTime()));
+    }
+
+    /** One that can get up again (the Death card asks as well, Tarot). */
+    static boolean canRise(Mob m) {
+        CompoundTag d = m.getPersistentData();
+        return !(d.getBoolean(Game.BOSS) || d.getBoolean(Trials.MOB) || EyeBats.unpaid(m) || m instanceof EyeBats.EyeBat || m instanceof Carrier.Bearer || Limbs.headless(m)
+                || m instanceof Midwife.Sack || m instanceof Midwife.Boss);     // 0.170.0: a burst sack stays burst
+    }
+
+    static CompoundTag remains(Mob m) {
         CompoundTag tag = m.saveWithoutId(new CompoundTag());
         for (String k : new String[]{"UUID", "ActiveEffects", "DeathTime", "HurtTime", "Fire", "Motion", "Passengers", "Leash"}) tag.remove(k);
-        near.fallen.add(new Fallen(m.getType(), tag, at, level.getGameTime()));
+        return tag;
+    }
+
+    /** It gets up, with this much of its life; it has been paid for already. */
+    static Mob stand(ServerLevel level, EntityType<?> type, CompoundTag tag, BlockPos at, double health) {
+        if (!(type.create(level) instanceof Mob m)) return null;
+        m.load(tag);
+        Limbs.mend(m);
+        Specials.again(m);
+        m.deathTime = 0;
+        m.moveTo(at.getX() + 0.5, at.getY() + 0.1, at.getZ() + 0.5, level.random.nextFloat() * 360F, 0);
+        m.setHealth(Math.max(1, (float) (m.getMaxHealth() * health)));
+        m.setDeltaMovement(0, 0.32, 0);            // jerked upright
+        CompoundTag d = m.getPersistentData();
+        d.putBoolean(SUNG, true);
+        d.putInt(Game.EMERALDS, 0);
+        if (!level.addFreshEntity(m)) return null;
+        level.sendParticles(ParticleTypes.SOUL, m.getX(), m.getY() + 0.8, m.getZ(), 14, 0.3, 0.5, 0.3, 0.03);
+        return m;
     }
 
     /** Where it can stand again: just there, or up to three blocks below. */
-    private static BlockPos ground(ServerLevel level, BlockPos at) {
+    static BlockPos ground(ServerLevel level, BlockPos at) {
         for (int i = 0; i < 4; i++, at = at.below()) {
             if (!level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty()) return at;
         }
@@ -364,21 +391,8 @@ final class Choir {
         }
 
         private void raise(ServerLevel level, Fallen f) {
-            if (!(f.type.create(level) instanceof Mob m)) return;
-            NbConfig.Settings s = NbConfig.settings;
-            m.load(f.tag);
-            Limbs.mend(m);
-            Specials.again(m);
-            m.deathTime = 0;
-            m.moveTo(f.at.getX() + 0.5, f.at.getY() + 0.1, f.at.getZ() + 0.5, random.nextFloat() * 360F, 0);
-            m.setHealth(Math.max(1, (float) (m.getMaxHealth() * s.choirRaisedHealth)));
-            m.setDeltaMovement(0, 0.32, 0);            // jerked upright by the thread
-            CompoundTag d = m.getPersistentData();
-            d.putBoolean(SUNG, true);
-            d.putInt(Game.EMERALDS, 0);
-            if (!level.addFreshEntity(m)) return;
-            m.setTarget(getTarget());
-            level.sendParticles(ParticleTypes.SOUL, m.getX(), m.getY() + 0.8, m.getZ(), 14, 0.3, 0.5, 0.3, 0.03);
+            Mob m = stand(level, f.type, f.tag, f.at, NbConfig.settings.choirRaisedHealth);
+            if (m != null) m.setTarget(getTarget());
         }
 
         /** Now and then they all draw breath, and shriek at whoever is near and in plain sight: the more mouths, the worse. */

@@ -573,7 +573,7 @@ def road():
 
 
 def crypt():
-    """The Crypt's gate (0.171.0): grey stone piers banded in terracotta, a skull set in each, candles burning on top;
+    """The Crypt's gate (0.172.0): grey stone piers banded in terracotta, a skull set in each, candles burning on top;
     a round arch over the way with a skull keystone; leaves of iron bars like a portcullis, a bronze boss on each."""
     s = Sheet(55)
     s.add("stone", stone(s, (112, 118, 126), 8, 16, (70, 76, 84), 0.15))

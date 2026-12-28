@@ -409,7 +409,7 @@ final class Grounds {
     }
 
     /**
-     * Behind a crypt (0.171.0): a paved court of the dead. Grey tiles in a terracotta border, a balustrade round it,
+     * Behind a crypt (0.172.0): a paved court of the dead. Grey tiles in a terracotta border, a balustrade round it,
      * a tomb with a stone knight on it, grates in the floor with something pale far below, and candles everywhere.
      */
     private void ossuaryCourt(List<Loot> loot) {

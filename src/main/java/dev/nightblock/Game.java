@@ -191,6 +191,7 @@ public final class Game {
         Movement.tick(level);
         Gear.tick(level, gs);
         Lamplighter.tick(level, gs);
+        Tarot.tick(level, gs);
         Looks.tick(server, gs);
         Machines.hints(level, gs);
         ZoneBanner.tick(level, gs);
@@ -230,6 +231,7 @@ public final class Game {
         BlockPos o = new BlockPos(x, y, z);
 
         Lamplighter.clear(level, gs);
+        Tarot.clear(level, gs);
         Machines.clear(level, gs);
         Areas.clearRun(level.getServer());
         gs.origin = o;
@@ -575,10 +577,11 @@ public final class Game {
                 continue;
             }
             int prog = reviveProgress.merge(d.getUUID(), Meals.now(helper) == Meals.Meal.FISH ? 8 : 5, Integer::sum);
-            int pct = Math.min(100, prog * 100 / Math.max(1, s.reviveTicks));
+            int need = Tarot.cursed(gs, Tarot.Card.HANGED_MAN) ? s.reviveTicks * 2 : Tarot.blessed(gs, Tarot.Card.HANGED_MAN) ? s.reviveTicks / 2 : s.reviveTicks;
+            int pct = Math.min(100, prog * 100 / Math.max(1, need));
             helper.displayClientMessage(Component.literal("Reviving " + d.getGameProfile().getName() + "... " + pct + "%").withStyle(ChatFormatting.YELLOW), true);
             d.displayClientMessage(Component.literal(helper.getGameProfile().getName() + " is reviving you... " + pct + "%").withStyle(ChatFormatting.YELLOW), true);
-            if (prog >= s.reviveTicks) {
+            if (prog >= need) {
                 RunPlayer hr = gs.players.get(helper.getUUID());
                 if (hr != null) hr.revives++;
                 revive(d, gs, true);
@@ -603,6 +606,7 @@ public final class Game {
     static boolean handleDeath(ServerPlayer p) {
         GameState gs = GameState.get(p.server);
         if (!gs.initialized || !gs.players.containsKey(p.getUUID())) return false;
+        if (Tarot.spared(p, gs)) return true;
         p.setHealth(p.getMaxHealth());
         p.clearFire();
         p.resetFallDistance();
@@ -669,7 +673,7 @@ public final class Game {
                 else rp.selfRevives--;
             }
             invuln(p, 80);
-            p.setHealth(p.getMaxHealth());
+            p.setHealth((gs.roundActive || arena != null) && Tarot.cursed(gs, Tarot.Card.HANGED_MAN) ? 6.0F : p.getMaxHealth());
             server.tell(new TickTask(server.getTickCount() + 1, () -> {
                 if (arena != null && inGullet) Gullet.toStart(p);
                 else if (arena != null) Arena.toMist(p);
@@ -712,7 +716,7 @@ public final class Game {
             toIsland(p, level, gs);
         }
         p.resetFallDistance();
-        p.setHealth(Math.max(6.0F, p.getMaxHealth() / 2.0F));
+        p.setHealth(Tarot.cursed(gs, Tarot.Card.HANGED_MAN) ? 6.0F : Math.max(6.0F, p.getMaxHealth() / 2.0F));
         invuln(p, 60);
         if (atMarker) Sfx.at(level, p.getX(), p.getY(), p.getZ(), "revive", 1.0F, 1.0F);
         removeMarkers(level, p.getUUID());
@@ -815,7 +819,7 @@ public final class Game {
             if (gt % 40 == 0) tend(level, gs, wave, targets);
             if (gt % Claw.STEP == 0) Claw.tick(level, gs, wave, targets);
             Specials.tick(level, gs, wave, targets);
-            if (gs.toSpawn <= 0 && gs.bossToSpawn <= 0 && alive == 0) {
+            if (gs.toSpawn <= 0 && gs.bossToSpawn <= 0 && alive == 0 && !Tarot.rising()) {
                 completeRound(level, gs, all);
                 return;
             }
@@ -875,6 +879,7 @@ public final class Game {
         Balloons.leaveAll(level);
         Machines.dusk(level, gs);
         AmmoCache.dusk(level, gs);
+        Tarot.dusk(level, gs);
         Progress.dusk(level, gs, n, pack);
         for (RunPlayer rp : gs.players.values()) rp.assistRevivesUsed = 0;
         for (ServerPlayer p : all) {
@@ -926,6 +931,7 @@ public final class Game {
         Islands.afterNight(level, gs);
         Devour.dawn(level, gs);
         Balloons.afterNight(level, gs);
+        Tarot.dawn(level, gs);
         if (s.skipToDawnOnClear) {
             long t = level.getDayTime();
             long dayTime = t % 24000L;
@@ -1831,7 +1837,7 @@ public final class Game {
         float m = (float) Math.max(0.15, 1.0 - s.assistDamageTakenPerLevel * assist(p));
         RunPlayer rp = GameState.get(p.server).players.get(p.getUUID());
         if (rp != null && rp.perks.contains("ironskin")) m *= 0.8F;
-        return m;
+        return m * Tarot.taken(p);
     }
 
     /**
@@ -1892,6 +1898,7 @@ public final class Game {
             int change = blocks * 9 - rest;
             if (change > 0) ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.EMERALD, change));
         }
+        Tarot.paid(p, cost);
         return true;
     }
 
@@ -1980,6 +1987,7 @@ public final class Game {
 
     static void onLogin(ServerPlayer p) {
         syncStars(p, true);
+        Tarot.onLogin(p);
         WorldMap.forget(p);
         Gear.forget(p);
         Looks.forget(p);

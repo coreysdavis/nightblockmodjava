@@ -818,17 +818,17 @@ final class Defaults {
             "nightblock:stokers_heap", "nightblock:leaking_drum", "nightblock:pressure_valve", "nightblock:shift_clock", "nightblock:empty_pegs",
             "nightblock:cage_lamp", "nightblock:cage_lamp");
 
-    /** The Crypt's one-block props beside its walks (0.171.0), the candles twice as often. */
+    /** The Crypt's one-block props beside its walks (0.172.0), the candles twice as often. */
     static final List<String> CRYPT_CLUTTER = List.of("nightblock:candle_stand", "nightblock:candle_stand", "nightblock:skull_baluster",
             "nightblock:skull_baluster", "nightblock:ossuary_niche", "nightblock:bone_urn", "nightblock:offering_dish", "nightblock:floor_grate",
             "nightblock:tomb_plaque");
 
-    /** The Crypt's big things beside its walks (0.171.0). */
+    /** The Crypt's big things beside its walks (0.172.0). */
     static final List<String> CRYPT_LANDMARKS = List.of("nightblock:knight_effigy", "nightblock:knight_effigy", "nightblock:ossuary_wall",
             "nightblock:crypt_arch", "nightblock:crypt_arch", "nightblock:candelabrum", "nightblock:candelabrum");
 
     /**
-     * The Crypt (0.171.0), the fifth zone: the halls under the dead, grey stone trimmed in terracotta, candles that nobody
+     * The Crypt (0.172.0), the fifth zone: the halls under the dead, grey stone trimmed in terracotta, candles that nobody
      * living lights. Its key is the fifth: with it the team has all five, and the Coil can be fought (coilKeys).
      */
     static NbConfig.ZoneDef crypt() {

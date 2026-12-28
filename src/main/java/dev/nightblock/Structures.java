@@ -493,7 +493,7 @@ final class Structures {
     }
 
     /**
-     * The crypt (0.171.0): a squat hall of grey stone trimmed in terracotta brick, a balustrade round its roof and a
+     * The crypt (0.172.0): a squat hall of grey stone trimmed in terracotta brick, a balustrade round its roof and a
      * stepped cupola in the middle. Tombs down both sides, an altar at the back. Four candles were left out for the dead
      * and never lit: two on plinths in the yard, one on the altar, one on the roof. Light all four (a right-click does it)
      * and the stone over the vault sinks away.
@@ -628,7 +628,7 @@ final class Structures {
         if (gs.structures.isEmpty()) return;
         BlockState here = p.serverLevel().getBlockState(pos);
         if (here.is(Blocks.CANDLE) && !here.getValue(CandleBlock.LIT)) {
-            // 0.171.0: a crypt's cold candle lights with a touch, no flint needed.
+            // 0.172.0: a crypt's cold candle lights with a touch, no flint needed.
             for (Structure s : gs.structures) {
                 if (s.state != 0 || !kind(s).equals("crypt")) continue;
                 for (int[] k : CANDLES) if (at(s, k[0], k[1], k[2]).equals(pos)) {

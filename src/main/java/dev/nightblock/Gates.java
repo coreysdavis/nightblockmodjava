@@ -317,6 +317,17 @@ final class Gates {
         if (gs.barricades.isEmpty()) return;
         long gt = level.getGameTime();
         int every = Math.max(10, NbConfig.settings.barricadeTearTicks);
+        if (Tarot.cursed(gs, Tarot.Card.TOWER)) every = Math.max(10, every / 2);
+        Tarot.mend(level, arm -> {
+            List<BlockPos> cells = cells(gs, arm);
+            if (cells.isEmpty() || boards(level, cells) > 0) return true;       // gone, or somebody was quicker
+            if (blocked(level, cells)) return false;
+            set(level, cells, PLANKS);
+            BlockPos at = middle(level, cells);
+            level.playSound(null, at, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.6F, 0.6F);
+            level.playSound(null, at, SoundEvents.ANVIL_HIT, SoundSource.BLOCKS, 0.5F, 1.4F);
+            return true;
+        });
         Map<String, List<BlockPos>> pullers = new HashMap<>();
         for (Mob m : wave) {
             if (!m.isAlive()) continue;
@@ -343,6 +354,7 @@ final class Gates {
             int n = boards(level, cells) - 1;
             set(level, cells, n);
             crack(level, cells, e.getValue().get(0), n == 0);
+            if (n == 0) Tarot.torn(level, gs, e.getKey());
         }
     }
 

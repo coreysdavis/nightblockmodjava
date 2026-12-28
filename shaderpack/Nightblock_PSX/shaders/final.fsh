@@ -90,7 +90,7 @@ void main()
     }
 
     //Nightblock: each zone's look. The Old Road warm and a little faded, like an old photograph; the Cemetery grey,
-    //cold and misty; the Sunken Garden green and deep; the Foundry amber, with darker shadows; the Crypt (mod 0.171.0)
+    //cold and misty; the Sunken Garden green and deep; the Foundry amber, with darker shadows; the Crypt (mod 0.172.0)
     //cold blue-grey stone in deep shadow, and warm only where a candle's light falls.
     if (ZONE_THEMES == 1) {
         vec3 c = outcolor.rgb;

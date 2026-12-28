@@ -684,5 +684,8 @@
   "block.nightblock.knight_effigy": "Knight's Effigy",
   "block.nightblock.ossuary_wall": "Ossuary Wall",
   "block.nightblock.crypt_arch": "Crypt Arch",
-  "block.nightblock.candelabrum": "Crypt Candelabrum"
+  "block.nightblock.candelabrum": "Crypt Candelabrum",
+  "entity.nightblock.tarot_spread": "Tarot Card",
+  "item.nightblock.tarot_card": "Tarot Card",
+  "item.nightblock.choir_spawn_egg": "The Choir Spawn Egg"
 }

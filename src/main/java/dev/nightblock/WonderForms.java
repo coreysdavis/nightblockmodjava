@@ -85,6 +85,7 @@ final class WonderForms {
     private static void fired(ServerPlayer p, ItemStack gun) {
         WonderFeats.shot(p);
         Wares.stirred(p);
+        Tarot.shot(p);
         WonderDef w = Wonders.of(gun);
         if (w == null || w.effect == null) return;
         if (w.effect.equals("repeat")) count(p, gun, w);
