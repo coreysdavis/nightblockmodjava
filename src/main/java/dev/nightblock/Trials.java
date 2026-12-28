@@ -138,6 +138,11 @@ final class Trials {
 
     private static final Map<UUID, Trial> ACTIVE = new HashMap<>();
 
+    /** In a trial now, with their own things put by. */
+    static boolean trying(ServerPlayer p) {
+        return p.getPersistentData().contains(SAVE);
+    }
+
     static boolean on(MinecraftServer server) {
         return NbConfig.settings.moonTrials && server.getLevel(MOON) != null;
     }

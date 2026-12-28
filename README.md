@@ -613,9 +613,9 @@ Everyone can wear **one** tool for getting about. It has a slot of its own besid
 Nightblock) takes it in hand like any other item: a click of either button uses it, and the mouse wheel, a number key or X again
 puts it away - the wheel goes back to the slot you came from. While you hold it your gun is put away. F or right-click at a
 post, a shop or a chest still does what it always does. Everyone can see the tool in your hands, or on your back. It is bought at a **Gear Stand**: the first one stands on
-the second island of the run, another further on. Look at the shelf you want and press F; each costs 25 emeralds and takes the
+the second island of the run, another further on. Press F at it to turn through all seven things it sells; each costs 25 emeralds and takes the
 place of what you wore. At night you keep what you have on (with nothing on, you can still buy one). If the Coil eats you, it
-is gone. None of the four does any damage, and none grows stronger.
+is gone. None of them does any damage, and none grows stronger.
 
 - **Zipline Launcher** - stand on the ground, aim at another island up to 48 blocks away and a line goes up between two posts.
   Aim at the side of an island and the post still goes on top. Anyone can ride it both ways: F at a post, jump or sneak to let
@@ -631,10 +631,24 @@ is gone. None of the four does any damage, and none grows stronger.
   (never nearer to anyone than usual, and only if it lies within about 32 blocks of the player they are sent to), and monsters near it are seen through walls: put one in front of your
   guns. It is also the sure way to hurt the Lamplighter. Two in a row; one comes back every 25 seconds.
 
+**Gear that is only worn (0.164.0).** Three things for the same slot, for players who would rather not carry a tool. They work by
+themselves, and everyone can see them on you.
+
+![Heavy Boots, Pack Frame and Mourner's Bell](docs/worn.png)
+
+- **Heavy Boots** - no blow, slam, blast or crowd moves you, so nothing throws you off an edge. Everything still hurts as much. (Things that
+  carry you off on purpose, such as a Pallbearer's or a guardian's grip, still do.)
+- **Pack Frame** - a small coffin with 18 more slots for supplies and blocks. X opens it. When your pockets are full, what you walk
+  over goes into it. It takes no guns, ammo or emeralds. Take it off at the stand and everything in it comes back to you; if the
+  Coil eats you, it is gone with the rest.
+- **Mourner's Bell** - tolls when a monster comes up behind you within 10 blocks, from the side it comes from, and a mark low on the
+  screen shows which side. Once for each monster, until you have seen it in front of you or 8 seconds have gone by.
+
+
 Settings: `gear` (off: no stands), `gearStands`, `gearStandRepeatChance`, `ziplineCost`, `grappleCost`, `padsCost`, `ziplines`,
 `zipRange`, `zipCooldown`, `zipSpeed`, `zipPostHealth`, `grappleRange`, `grappleCooldown`, `grappleSpeed`, `padRange`,
 `padSize`, `padCharges`, `padRecharge`, `padLife`, `flareCost`, `flareCharges`, `flareRecharge`, `flareBurn`, `flareStuckTicks`,
-`flareRadius`, `flareArrivals`. Models: `tools/make_gear.py`. Sounds: `tools/make_gear_sounds.py`, made from the
+`flareRadius`, `flareArrivals`, `bootsCost`, `frameCost`, `bellCost`, `frameSlots` (9 to 54), `bellRange`. Models: `tools/make_gear.py`. Sounds: `tools/make_gear_sounds.py` and `tools/make_worn_sounds.py`, made from the
 recordings listed in `tools/wonder_sources/sources.csv`. Everyone needs 0.141.0 (it will not join a 0.140.0 game).
 
 ### The Pallbearer (0.143.0)

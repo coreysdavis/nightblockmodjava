@@ -23,6 +23,8 @@ public class GameState extends SavedData {
         public int selfRevives;
         /** The tool they wear (Gear.Kind.id), or "" (0.140.0). */
         public String gear = "";
+        /** What is in their Pack Frame (0.164.0, Worn), slot by slot. */
+        final java.util.List<net.minecraft.world.item.ItemStack> pack = new java.util.ArrayList<>();
         /** The night (counted from 1) they last filled up at the Ammo Cache. */
         public int cacheNight;
         /** How often they have bought from each Hen House this run, by where it stands (0.105.0). */
@@ -393,6 +395,7 @@ public class GameState extends SavedData {
             for (int j = 0; j < perks.size(); j++) rp.perks.add(perks.getString(j));
             rp.selfRevives = pt.getInt("selfRevives");
             rp.gear = pt.getString("gear");
+            Worn.load(rp.pack, pt.getList("pack", Tag.TAG_COMPOUND));
             rp.cacheNight = pt.getInt("cacheNight");
             long[] hens = pt.getLongArray("henHouses");
             for (int h = 0; h + 1 < hens.length; h += 2) rp.hens.put(hens[h], (int) hens[h + 1]);
@@ -591,6 +594,7 @@ public class GameState extends SavedData {
             pt.put("perks", perks);
             pt.putInt("selfRevives", rp.selfRevives);
             pt.putString("gear", rp.gear);
+            if (!rp.pack.isEmpty()) pt.put("pack", Worn.save(rp.pack));
             pt.putInt("cacheNight", rp.cacheNight);
             pt.putLongArray("henHouses", rp.hens.entrySet().stream().flatMapToLong(x -> java.util.stream.LongStream.of(x.getKey(), x.getValue())).toArray());
             pt.putInt("assistRevives", rp.assistRevivesUsed);

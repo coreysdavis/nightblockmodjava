@@ -110,7 +110,7 @@ public final class EclipseTools {
         if (b instanceof Props.PropBlock || b instanceof Props.Part || b == ModContent.COFFIN_BOARD.get()) return false;
         for (RegistryObject<Block> board : ModContent.BOARDS) if (board.get() == b) return false;
         String path = id.getPath();
-        return !path.startsWith("coffinwood") && !path.startsWith("moon_");
+        return !path.startsWith("coffinwood") && !path.startsWith("moon_") && !path.startsWith("snuffed_");
     }
 
     /** What the Eclipse Axe takes in one swing: props, boards and wood. */

@@ -646,5 +646,12 @@
   "item.nightblock.eclipse_grenade_timekeeper": "Timekeeper Grenade",
   "item.nightblock.eclipse_grenade_bubble": "Bubble Grenade",
   "item.nightblock.eclipse_grenade_storm": "Storm Grenade",
-  "item.nightblock.eclipse_grenade_garden": "Seed Grenade"
+  "item.nightblock.eclipse_grenade_garden": "Seed Grenade",
+  "item.nightblock.gear_boots": "Heavy Boots",
+  "item.nightblock.gear_boot": "Heavy Boot",
+  "item.nightblock.gear_frame": "Pack Frame",
+  "item.nightblock.gear_bell": "Mourner's Bell",
+  "subtitles.nightblock.gear_boots_hold": "Heavy Boots hold fast",
+  "subtitles.nightblock.gear_frame_open": "Pack Frame opens",
+  "subtitles.nightblock.gear_bell_toll": "Mourner's Bell tolls"
 }

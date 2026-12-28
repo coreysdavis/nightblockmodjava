@@ -467,7 +467,7 @@ final class Commands {
                     String k = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "kind");
                     gs.player(c.getSource().getPlayerOrException().getUUID()).gear = Gear.Kind.of(k) == null ? "" : k;
                     gs.setDirty();
-                    return say(c, Gear.describe(gs));
+                    return say(c, Gear.describe(gs) + "; can be shoved " + c.getSource().getPlayerOrException().isPushable());
                 })))
                 .then(literal("feedhere").executes(c -> say(c, "summoned: " + Devour.summon(c.getSource().getPlayerOrException(), c.getSource().getServer().overworld(),
                         GameState.get(c.getSource().getServer())))))

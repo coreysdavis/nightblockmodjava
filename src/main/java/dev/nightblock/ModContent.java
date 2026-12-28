@@ -115,7 +115,10 @@ public final class ModContent {
     public static final RegistryObject<Block> GEAR_PAD = BLOCKS.register("gear_pad", () -> new Gear.Pad(
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.4F, 0.5F).sound(SoundType.WOOD).noOcclusion().noLootTable().lightLevel(s -> 6)));
     /** Only pictures, in Gear.Kind order: the tools themselves are worn, never carried. And the claw, and the wheel riders hang from. */
-    public static final java.util.List<RegistryObject<Item>> GEAR = java.util.List.of(picture("gear_zipline"), picture("gear_grapple"), picture("gear_pads"), picture("gear_flare"));
+    public static final java.util.List<RegistryObject<Item>> GEAR = java.util.List.of(picture("gear_zipline"), picture("gear_grapple"), picture("gear_pads"), picture("gear_flare"),
+            picture("gear_boots"), picture("gear_frame"), picture("gear_bell"));
+    /** One of the Heavy Boots, for the feet. */
+    public static final RegistryObject<Item> GEAR_BOOT = picture("gear_boot");
     public static final RegistryObject<Item> GEAR_CLAW = picture("gear_claw");
     public static final RegistryObject<Item> GEAR_TROLLEY = picture("gear_trolley");
 

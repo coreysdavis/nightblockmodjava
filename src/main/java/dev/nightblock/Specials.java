@@ -368,7 +368,7 @@ final class Specials {
             Movement.direct(() -> p.hurt(level.damageSources().mobAttack(m), (float) s.slamDamage));   // the slam was its own warning
             Vec3 push = p.position().subtract(c);
             push = push.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : push.normalize();
-            p.push(push.x * s.slamKnockback, 0.45, push.z * s.slamKnockback);
+            if (!Worn.steady(p)) p.push(push.x * s.slamKnockback, 0.45, push.z * s.slamKnockback);
             p.hurtMarked = true;
         }
     }
@@ -499,7 +499,7 @@ final class Specials {
             Vec3 push = le.position().subtract(c);
             if (push.lengthSqr() > 1.0E-4) {
                 push = push.normalize().scale(0.6 * (1.0 - dist / r));
-                le.push(push.x, 0.25, push.z);
+                if (!(le instanceof ServerPlayer sp && Worn.steady(sp))) le.push(push.x, 0.25, push.z);
                 le.hurtMarked = true;
             }
         }

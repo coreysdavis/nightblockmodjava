@@ -60,11 +60,21 @@ final class Gear {
         ZIPLINE("zipline", "Zipline Launcher", "Strings a line both ways from where you stand. Anyone can ride it."),
         GRAPPLE("grapple", "Grapple", "Pulls you to whatever it bites. It can save you from a fall."),
         PADS("pads", "Platform Launcher", "A wide platform of coffin boards, on a wall or in the air. It soon falls apart."),
-        FLARE("flare", "Flare Gun", "Sticks a flare in the ground or a monster. Tonight's next monsters come to it.");
+        FLARE("flare", "Flare Gun", "Sticks a flare in the ground or a monster. Tonight's next monsters come to it."),
+        BOOTS("boots", "Heavy Boots", "No blow, slam, blast or crowd moves you. You stay where you stand.", true),
+        FRAME("frame", "Pack Frame", "More room for supplies and blocks, not for guns or ammo. It fills when your pockets are full.", true),
+        BELL("bell", "Mourner's Bell", "It tolls when something comes up behind you, from the side it comes from.", true);
 
         final String id, title, about;
+        /** Only worn, never held: it works by itself (Worn). */
+        final boolean passive;
 
         Kind(String id, String title, String about) {
+            this(id, title, about, false);
+        }
+
+        Kind(String id, String title, String about, boolean passive) {
+            this.passive = passive;
             this.id = id;
             this.title = title;
             this.about = about;
@@ -192,7 +202,15 @@ final class Gear {
 
     static int cost(Kind k) {
         NbConfig.Settings s = NbConfig.settings;
-        return k == Kind.ZIPLINE ? s.ziplineCost : k == Kind.GRAPPLE ? s.grappleCost : k == Kind.FLARE ? s.flareCost : s.padsCost;
+return switch (k) {
+            case ZIPLINE -> s.ziplineCost;
+            case GRAPPLE -> s.grappleCost;
+            case PADS -> s.padsCost;
+            case FLARE -> s.flareCost;
+            case BOOTS -> s.bootsCost;
+            case FRAME -> s.frameCost;
+            case BELL -> s.bellCost;
+        };
     }
 
     /** By night what is worn stays on; empty-handed they may still take one. */
@@ -200,50 +218,49 @@ final class Gear {
         return gs.roundActive && !rp.gear.isEmpty();
     }
 
-    static void stand(ServerPlayer p, BlockPos stand, Vec3 at) {
+    /** The whole stock on a carousel, from the shelf that was looked at on; what is only worn comes after the tools. */
+    static void stand(ServerPlayer player, BlockPos stand, Vec3 at) {
+        if (!GameState.get(player.server).players.containsKey(player.getUUID())) {
+            Machines.refuse(player, "Join the run first.");
+            return;
+        }
+        List<Kind> order = new ArrayList<>(List.of(Kind.values()));
+        java.util.Collections.rotate(order, -order.indexOf(shelf(stand, at)));
+        Vend.open(player, Vend.SHOP, "Gear Stand", "One at a time. What you wear now goes back on the shelf.", (stock, p) -> {
+            GameState gs = GameState.get(p.server);
+            GameState.RunPlayer rp = gs.players.get(p.getUUID());
+            for (Kind k : order) {
+                boolean mine = rp != null && k.id.equals(rp.gear);
+                stock.add(new Vend.Row(new net.minecraft.world.item.ItemStack(ModContent.GEAR.get(k.ordinal()).get()), "", k.title, k.about, k == Kind.FRAME ? "Your gear key opens it" : k.passive ? "Works by itself" : "",
+                        cost(k), 0, mine ? "You wear it" : rp == null || shut(gs, rp) ? "Not at night" : ""), pl -> buy(pl, k), null);
+            }
+        });
+    }
+
+    private static boolean buy(ServerPlayer p, Kind k) {
         GameState gs = GameState.get(p.server);
         GameState.RunPlayer rp = gs.players.get(p.getUUID());
-        if (rp == null) {
-            Machines.refuse(p, "Join the run first.");
-            return;
+        if (rp == null || rp.downed || k.id.equals(rp.gear) || shut(gs, rp) || !Game.pay(p, cost(k))) {
+            Gui.click(p, false);
+            return false;
         }
-        Kind k = shelf(stand, at);
-        if (k.id.equals(rp.gear)) {
-            Machines.refuse(p, "You are wearing the " + k.title + " already.");
-            return;
-        }
-        if (shut(gs, rp)) {
-            Machines.refuse(p, "Not at night: you can change it in the morning.");
-            return;
-        }
-        int cost = cost(k);
-        if (!Game.pay(p, cost)) {
-            Machines.refuse(p, k.title + " costs " + cost + " emeralds. You have " + Game.emeralds(p) + ".");
-            return;
-        }
+        if (drawn(p)) away(p);
+        Worn.empty(p, gs, rp);
         rp.gear = k.id;
         gs.setDirty();
         clock(p, k);
         ServerLevel level = p.serverLevel();
         Sfx.at(level, p.getX(), p.getY() + 1, p.getZ(), "gear_buckle", 1F, 1F);
         level.sendParticles(ParticleTypes.WAX_ON, p.getX(), p.getY() + 1, p.getZ(), 12, 0.4, 0.5, 0.4, 0.3);
-        p.displayClientMessage(Component.literal(k.title + ": press ").append(Component.keybind("key.nightblock.gear")).append(" to hold it, click to use it")
-                .withStyle(ChatFormatting.AQUA), true);
+        p.displayClientMessage((k.passive && k != Kind.FRAME ? Component.literal(k.title + ": you have it on, and it works by itself") : Component.literal(k.title + ": press ")
+                .append(Component.keybind("key.nightblock.gear")).append(k == Kind.FRAME ? " to open it" : " to hold it, click to use it")).withStyle(ChatFormatting.AQUA), true);
+        return true;
     }
 
     static Component hint(GameState gs, ServerPlayer p, BlockPos stand, Vec3 at) {
-        Kind k = shelf(stand, at);
         GameState.RunPlayer rp = gs.players.get(p.getUUID());
-        if (rp != null && k.id.equals(rp.gear)) return Component.literal(k.title + ": yours. Press ").append(Component.keybind("key.nightblock.gear")).append(" to hold it");
-        return Component.literal(offer(gs, p, stand, at));
-    }
-
-    private static String offer(GameState gs, ServerPlayer p, BlockPos stand, Vec3 at) {
-        Kind k = shelf(stand, at);
-        GameState.RunPlayer rp = gs.players.get(p.getUUID());
-        if (rp != null && shut(gs, rp)) return k.title + ": you can change in the morning";
         Kind had = rp == null ? null : Kind.of(rp.gear);
-        return k.title + ", " + cost(k) + " emeralds" + (had == null ? "" : ", in place of your " + had.title) + ": press F  (you have " + Game.emeralds(p) + ")";
+        return Component.literal("Gear Stand: press F" + (had == null ? "" : "  (you wear: " + had.title + ")"));
     }
 
     // ------------------------------------------------------------------ the key
@@ -261,7 +278,11 @@ final class Gear {
             else p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(p.getInventory().selected));
             return;
         }
-        if (drawn(p)) return;
+        if (Kind.of(rp.gear) == Kind.FRAME) {
+            Worn.unpack(p);
+            return;
+        }
+        if (drawn(p) || Kind.of(rp.gear).passive) return;
         p.stopUsingItem();
         HAD.put(p.getUUID(), p.getInventory().selected);
         p.getInventory().selected = SLOT;
@@ -286,7 +307,7 @@ final class Gear {
         GameState.RunPlayer rp = gs.players.get(p.getUUID());
         if (!able(p, gs, rp)) return;
         Kind k = Kind.of(rp.gear);
-        if (k == null) return;
+        if (k == null || k.passive) return;
         ServerLevel level = p.serverLevel();
         long now = level.getGameTime();
         Clock c = clock(p, k);
@@ -306,6 +327,7 @@ final class Gear {
                 level.sendParticles(ParticleTypes.SMOKE, at.x, at.y - 0.3, at.z, 6, 0.05, 0.05, 0.05, 0.02);
                 Net.gear(p, new Net.GearHook(p.getId(), at.toVector3f(), at.toVector3f(), -1F));
             }
+            default -> {}
         }
     }
 
@@ -545,7 +567,7 @@ final class Gear {
                 if (now > soft || p.onGround()) SOFT.remove(id);
             }
             Kind k = rp == null ? null : Kind.of(rp.gear);
-            if (drawn(p) && (k == null || !able(p, gs, rp))) away(p);
+            if (drawn(p) && (k == null || k.passive || !able(p, gs, rp))) away(p);
             Clock c = clock(p, k);
             int most = most(k);
             if (c.charges < most && now >= c.chargeAt) {
@@ -553,7 +575,14 @@ final class Gear {
                 c.chargeAt = now + recharge(k);
                 c.changed = true;
             }
-            if (c.changed) {
+            if (k == Kind.FRAME && Worn.used(rp) != c.charges) {
+                c.charges = Worn.used(rp);          // how full it is
+                c.changed = true;
+            }
+            if (c.changed && k != null && k.passive) {
+                c.changed = false;
+                Net.gearTo(p, new Net.GearState((byte) (k.ordinal() + 1), (byte) -1, (byte) (k == Kind.FRAME ? c.charges : 0), 0, k == Kind.FRAME ? Worn.size() : NbConfig.settings.bellRange));
+            } else if (c.changed) {
                 c.changed = false;
                 boolean pads = most > 0;
                 long left = pads ? c.charges < most ? c.chargeAt - now : 0 : c.readyAt - now;

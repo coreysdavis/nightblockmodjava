@@ -254,12 +254,14 @@ public final class GearClient {
                 RIDES.clear();
                 pullTo = null;
                 kind = 0;
+                WornHook.mine = false;
                 worn = Map.of();
                 lines = List.of();
             }
             return;
         }
         if (mc.isPaused()) return;
+        WornHook.mine = kind == Gear.Kind.BOOTS.ordinal() + 1;
         if (e.phase == TickEvent.Phase.START) {
             // Before the player's own tick: this is how far the coming step goes.
             boolean jump = mc.screen == null && mc.options.keyJump.isDown(), off = jump && !jumpWas || mc.screen == null && mc.options.keyShift.isDown();
@@ -272,6 +274,8 @@ public final class GearClient {
         }
         while (KEY.consumeClick()) if (mc.screen == null && !p.isSpectator()) {
             if (Gear.drawn(p)) p.getInventory().selected = had;
+            else if (kind == Gear.Kind.FRAME.ordinal() + 1) Net.CHANNEL.sendToServer(new Net.GearKey((byte) 2));       // opens it
+            else if (passive()) p.displayClientMessage(net.minecraft.network.chat.Component.literal(Gear.Kind.values()[kind - 1].title + ": works by itself"), true);
             else if (kind != 0) draw(mc, p);
         }
         boolean down = mc.options.keyUse.isDown() || mc.options.keyAttack.isDown();
@@ -286,6 +290,7 @@ public final class GearClient {
             if (left <= 0 && charges < 0) ready();
         }
         if (flash > 0) flash--;
+        BellClient.tick(mc, p, kind == Gear.Kind.BELL.ordinal() + 1 ? total : 0);
         if (shown > 0 && pullTo == null) shown--;
         ROPES.entrySet().removeIf(x -> {
             Rope o = x.getValue();
@@ -305,6 +310,10 @@ public final class GearClient {
             r.s = along(r, who.position().add(0, Gear.HANG, 0));
             return false;
         });
+    }
+
+    private static boolean passive() {
+        return kind > 0 && kind <= Gear.Kind.values().length && Gear.Kind.values()[kind - 1].passive;
     }
 
     // ------------------------------------------------------------------ taking it in hand
@@ -587,6 +596,12 @@ public final class GearClient {
                 pose.popPose();
                 return;
             }
+            Gear.Kind what = Gear.Kind.values()[Math.min((k & 7) - 1, Gear.Kind.values().length - 1)];
+            if (what.passive) {
+                worn(what, pose, buf, light, p);
+                pose.popPose();
+                return;
+            }
             getParentModel().body.translateAndRotate(pose);
             pose.translate(0, 0.52, 0.24);
             pose.mulPose(Axis.ZP.rotationDegrees(180 + 14));
@@ -595,6 +610,37 @@ public final class GearClient {
             Minecraft.getInstance().getItemRenderer().renderStatic(stack(k & 7), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buf, p.level(), 0);
             pose.popPose();
         }
+
+        /** Boots on the feet, the frame on the back, the bell at the hip. */
+        private void worn(Gear.Kind k, PoseStack pose, MultiBufferSource buf, int light, AbstractClientPlayer p) {
+            if (k == Gear.Kind.BOOTS) {
+                for (var leg : new net.minecraft.client.model.geom.ModelPart[]{getParentModel().rightLeg, getParentModel().leftLeg}) {
+                    pose.pushPose();
+                    leg.translateAndRotate(pose);
+                    pose.translate(0, 0.5, 0);
+                    pose.mulPose(Axis.XP.rotationDegrees(180));
+                    pose.mulPose(Axis.YP.rotationDegrees(180));
+                    pose.scale(0.5F, 0.5F, 0.5F);
+                    show(new ItemStack(ModContent.GEAR_BOOT.get()), pose, buf, light, p);
+                    pose.popPose();
+                }
+                return;
+            }
+            getParentModel().body.translateAndRotate(pose);
+            if (k == Gear.Kind.FRAME) pose.translate(0, 0.36, 0.33);
+            else {
+                pose.translate(-0.3, 0.82, 0);
+                pose.mulPose(Axis.XP.rotationDegrees((float) Math.toDegrees(getParentModel().rightLeg.xRot) * 0.35F));
+            }
+            pose.mulPose(Axis.XP.rotationDegrees(180));
+            float size = k == Gear.Kind.FRAME ? 0.78F : 0.4F;
+            pose.scale(size, size, size);
+            show(stack(k.ordinal() + 1), pose, buf, light, p);
+        }
+    }
+
+    private static void show(ItemStack st, PoseStack pose, MultiBufferSource buf, int light, AbstractClientPlayer p) {
+        Minecraft.getInstance().getItemRenderer().renderStatic(st, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buf, p.level(), 0);
     }
 
     /** The launcher in the main hand, in place of the empty hand the game sees there. */
@@ -650,7 +696,8 @@ public final class GearClient {
             g.renderOutline(x - 1, y - 1, 24, 24, 0xFFFFFFFF);
             g.renderOutline(x - 2, y - 2, 26, 26, 0xFF202428);
         }
-        g.renderItem(stack(kind), x + 3, y + 3);
+        if (kind == Gear.Kind.BELL.ordinal() + 1) BellClient.icon(g, stack(kind), x, y, e.getPartialTick());
+        else g.renderItem(stack(kind), x + 3, y + 3);
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
         if (left > 0) {
@@ -659,6 +706,15 @@ public final class GearClient {
             if (!ready) g.drawCenteredString(mc.font, Integer.toString((int) Math.ceil(left / 20F)), x + 11, y + 7, 0xFFFFFF);
         }
         if (charges >= 0) for (int i = 0; i < most; i++) g.fill(x + 3 + i * 6, y + 18, x + 7 + i * 6, y + 20, i < charges ? 0xFF7CFFB0 : 0xFF30383C);
+        if (kind == Gear.Kind.FRAME.ordinal() + 1) {                  // how full it is
+            int fill = Mth.clamp(Math.round(18F * most / total), most > 0 ? 1 : 0, 18);
+            g.fill(x + 2, y + 18, x + 20, y + 20, 0xFF30383C);
+            g.fill(x + 2, y + 18, x + 2 + fill, y + 20, most >= total ? 0xFFFF6A4A : 0xFF7CFFB0);
+        }
+        if (passive() && kind != Gear.Kind.FRAME.ordinal() + 1) {
+            g.pose().popPose();
+            return;
+        }
         String key = KEY.getTranslatedKeyMessage().getString().toUpperCase();
         g.pose().translate(x + 11, y - 9, 0);
         g.pose().scale(0.75F, 0.75F, 1);
@@ -668,6 +724,6 @@ public final class GearClient {
 
     /** For the test driver. */
     public static String debugState() {
-        return "drawn=" + (Minecraft.getInstance().player != null && Gear.drawn(Minecraft.getInstance().player)) + " gear=" + kind + " left=" + (int) left + " charges=" + charges + " lines=" + lines.size() + " ropes=" + ROPES.size() + " rides=" + RIDES.size() + " pull=" + (pullTo != null) + " worn=" + worn.size();
+        return "drawn=" + (Minecraft.getInstance().player != null && Gear.drawn(Minecraft.getInstance().player)) + " gear=" + kind + " left=" + (int) left + " charges=" + charges + " lines=" + lines.size() + " ropes=" + ROPES.size() + " rides=" + RIDES.size() + " pull=" + (pullTo != null) + " worn=" + worn.size() + " " + BellClient.state();
     }
 }

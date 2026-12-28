@@ -584,6 +584,11 @@ public final class NbConfig {
         public double grappleSpeed = 1.3;
         public int padRange = 24, padCharges = 3, padRecharge = 280, padLife = 240;
         /**
+         * Gear that is only worn (0.164.0, Worn). frameSlots: room in the Pack Frame, in rows of nine (9 to 54). bellRange: how
+         * many blocks behind its wearer the Mourner's Bell notices a monster.
+         */
+        public int bootsCost = 25, frameCost = 25, bellCost = 25, frameSlots = 18, bellRange = 10;
+        /**
          * The Flare Gun (0.161.0): flareCharges in a row, one back every flareRecharge. A flare burns flareBurn ticks on the ground,
          * flareStuckTicks at most in a monster; monsters within flareRadius of it are seen through walls. flareArrivals: the
          * next monsters of the night arrive around it.

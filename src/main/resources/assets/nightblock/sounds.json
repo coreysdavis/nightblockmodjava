@@ -1,4 +1,22 @@
 {
+ "gear_boots_hold": {
+  "subtitle": "subtitles.nightblock.gear_boots_hold",
+  "sounds": [
+   "nightblock:gear_boots_hold"
+  ]
+ },
+ "gear_frame_open": {
+  "subtitle": "subtitles.nightblock.gear_frame_open",
+  "sounds": [
+   "nightblock:gear_frame_open"
+  ]
+ },
+ "gear_bell_toll": {
+  "subtitle": "subtitles.nightblock.gear_bell_toll",
+  "sounds": [
+   "nightblock:gear_bell_toll"
+  ]
+ },
  "lamplighter_breath": {
   "subtitle": "subtitles.nightblock.lamplighter_breath",
   "sounds": [

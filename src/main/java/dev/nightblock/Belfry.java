@@ -401,7 +401,7 @@ final class Belfry extends Arena.Kind {
             if (boss != null && p.hurt(boss.damageSources().sonicBoom(boss), (float) set.bellWaveDamage)) {
                 Vec3 out = new Vec3(p.getX() - c.x, 0, p.getZ() - c.z);
                 out = out.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : out.normalize();
-                p.push(out.x * 0.6, 0.35, out.z * 0.6);
+                if (!Worn.steady(p)) p.push(out.x * 0.6, 0.35, out.z * 0.6);
                 p.hurtMarked = true;
             }
         }

@@ -324,7 +324,7 @@ final class Guardians {
         protected void hit(ServerPlayer p, double damage, Vec3 push, double up) {
             if (!struck.add(p.getUUID())) return;
             if (p.hurt(damageSources().mobAttack(this), (float) damage)) {
-                p.push(push.x, up, push.z);
+                if (!Worn.steady(p)) p.push(push.x, up, push.z);
                 p.hurtMarked = true;
             }
         }

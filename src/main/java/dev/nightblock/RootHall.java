@@ -564,7 +564,7 @@ final class RootHall extends Arena.Kind {
                 if (Math.abs(across) > 1.2 || Math.abs(along - front) > 1.0 || !c.struck.add(pl.getUUID())) continue;
                 if (pl.hurt(g.damageSources().mobAttack(g), (float) NbConfig.settings.gardenerRootDamage)) {
                     Vec3 push = side.scale(across >= 0 ? 0.7 : -0.7);
-                    pl.push(push.x, 0.35, push.z);
+                    if (!Worn.steady(pl)) pl.push(push.x, 0.35, push.z);
                     pl.hurtMarked = true;
                 }
             }

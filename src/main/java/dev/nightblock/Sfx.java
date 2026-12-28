@@ -25,7 +25,7 @@ final class Sfx {
             "gear_pad_fire", "gear_pad_open", "gear_pad_crack", "gear_pad_break",
             "carrier_call", "carrier_wing", "carrier_drop", "carrier_dies",
             "lamplighter_breath", "lamplighter_step", "lamplighter_reach", "lamplighter_snuff", "lamplighter_dull", "lamplighter_lit", "lamplighter_swing",
-            "lamplighter_hurt", "lamplighter_dies", "lamp_relight", "gear_flare_fire", "flare_stick", "flare_burn"};
+            "lamplighter_hurt", "lamplighter_dies", "lamp_relight", "gear_flare_fire", "gear_boots_hold", "gear_frame_open", "gear_bell_toll", "flare_stick", "flare_burn"};
 
     /**
      * What happens at the far end of a shot must carry to the one who fired: a sound is sent no further than 16 blocks

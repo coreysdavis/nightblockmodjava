@@ -141,6 +141,68 @@ def flare(m, o=(0, 0, 0)):
         box(m, "shell%d" % i, x + 11, y + 8, z + 2 + i * 2, 1, 3, 1, (206, 40, 30), 4)
 
 
+LEAD, COFFIN, LINING = (92, 98, 108), (74, 44, 32), (126, 26, 30)
+
+
+def boot(m, o=(0, 0, 0)):
+    """An undertaker's boot soled with lead, a coffin nail driven through each side."""
+    x, y, z = o
+    sole = box(m, "sole", x + 3, y, z + 1, 10, 3, 13, LEAD)
+    m.rivets(sole.rect("north"), DARK)
+    box(m, "foot", x + 4, y + 3, z + 3, 8, 4, 10, (44, 34, 32))
+    box(m, "cap", x + 3, y + 3, z + 1, 10, 3, 4, LEAD)
+    shaft = box(m, "shaft", x + 3, y + 7, z + 4, 10, 6, 9, (56, 42, 38))
+    box(m, "strap", x + 2, y + 9, z + 3, 12, 2, 11, IRON)
+    box(m, "buckle", x + 6, y + 8, z + 2, 4, 4, 1, BRASS)
+    for s in (0, 14):
+        box(m, "nail%d" % s, x + s, y + 4, z + 7, 2, 1, 1, STEEL, 3)
+        box(m, "head%d" % s, x + (0 if s == 0 else 15), y + 3, z + 6, 1, 3, 3, STEEL, 3)
+
+
+def boots(m):
+    boot(m, (-8, 0, 2))
+    boot(m, (8, 0, -2))
+
+
+def frame(m):
+    """A small coffin on a carrying frame, its lid roped down over more than it was made for."""
+    rows = ((-4, 5, 6), (1, 4, 8), (6, 3, 10), (11, 2, 12), (16, 3, 10), (19, 4, 8))      # from the foot up: y, x, width
+    tops = [r[0] for r in rows[1:]] + [21]
+    for i, ((y, x, w), top) in enumerate(zip(rows, tops)):
+        box(m, "case%d" % i, x, y, 6, w, top - y, 5, COFFIN)
+        lid = box(m, "lid%d" % i, x + 1, y, 5, w - 2, top - y, 1, mul(COFFIN, 1.35))
+        if 0 < i < 5:                                                     # the lining shows where it will not shut
+            box(m, "gap%d" % i, x + w - 1, y, 5, 1, top - y, 1, LINING)
+    box(m, "cross", 7, 8, 4, 2, 9, 1, BRASS, 3)
+    box(m, "arm", 5, 13, 4, 6, 2, 1, BRASS, 3)
+    for y in (3, 17):
+        wound(m, m.part("rope%d" % y, 1, y, 4, 14, 1, 8), ROPE)
+    for s in (4, 10):
+        box(m, "rail%d" % s, s, -5, 11, 2, 28, 1, IRON)
+    roll = m.part("roll", 1, 21, 6, 14, 4, 4)
+    m.skin(roll, (96, 92, 78), 6)
+    for s in (3, 11):
+        box(m, "tie%d" % s, s, 20, 5, 1, 6, 6, GRIP, 3)
+
+
+def bell(m):
+    """A black hand bell; what swings in it is a long tooth."""
+    black = (48, 48, 56)
+    box(m, "lip", 2, 2, 2, 12, 2, 12, BRASS)
+    box(m, "skirt", 3, 4, 3, 10, 3, 10, black)
+    waist = box(m, "waist", 4, 7, 4, 8, 4, 8, black)
+    bands(m, waist, BRASS, (), ())
+    box(m, "crown", 5, 11, 5, 6, 1, 6, BRASS)
+    box(m, "stem", 7, 12, 7, 2, 4, 2, IRON)
+    box(m, "loop", 5, 15, 7, 6, 2, 2, GRIP, 4)
+    box(m, "tooth", 6, -1, 6, 4, 4, 4, (226, 214, 184), 6)
+    box(m, "root", 7, -3, 7, 2, 2, 2, (190, 160, 120), 6)
+    for f in ("north", "south", "east", "west"):                          # a veil's worth of tears down its side
+        r = m.parts[2].rect(f) if hasattr(m, "parts") else waist.rect(f)
+        for x in (1, 4, 6):
+            m.put(r, x, 1, (150, 156, 170))
+
+
 def picture(name, title, make, seed, gui, angle=(18, 128, 0), move=(0, 0, 0)):
     m = Machine(name, title, seed)
     make(m)
@@ -285,6 +347,7 @@ def words():
     names = json.load(open(lang, encoding="utf-8"))
     names.update({"key.nightblock.gear": "Hold your gear", "block.nightblock.gear_stand": "Gear Stand", "block.nightblock.zip_post": "Zipline Post", "block.nightblock.gear_pad": "Launched Platform",
                   "item.nightblock.gear_zipline": "Zipline Launcher", "item.nightblock.gear_grapple": "Grapple", "item.nightblock.gear_pads": "Platform Launcher", "item.nightblock.gear_flare": "Flare Gun",
+                  "item.nightblock.gear_boots": "Heavy Boots", "item.nightblock.gear_boot": "Heavy Boot", "item.nightblock.gear_frame": "Pack Frame", "item.nightblock.gear_bell": "Mourner's Bell",
                   "item.nightblock.gear_claw": "Grapple Claw", "item.nightblock.gear_trolley": "Zipline Wheel"})
     write(lang, names, 2)
     tag = os.path.join(OUT, "..", "..", "data", "tacz", "tags", "blocks", "interact_key", "whitelist.json")
@@ -311,6 +374,10 @@ if __name__ == "__main__":
     picture("gear_grapple", "Grapple", grapple, 140, 0.78)
     picture("gear_pads", "Platform Launcher", pads, 141, 0.95)
     picture("gear_flare", "Flare Gun", flare, 161, 0.95)
+    picture("gear_boots", "Heavy Boots", boots, 163, 0.6)
+    picture("gear_boot", "Heavy Boot", boot, 163, 0.9)
+    picture("gear_frame", "Pack Frame", frame, 164, 0.55, (12, 205, 0), (0, -1.5, 0))
+    picture("gear_bell", "Mourner's Bell", bell, 165, 0.85)
     picture("gear_claw", "Grapple Claw", claw, 144, 1.1)
     picture("gear_trolley", "Zipline Wheel", trolley, 145, 0.9)
     posts()
