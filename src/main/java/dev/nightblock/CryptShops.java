@@ -7,7 +7,7 @@ import static dev.nightblock.Defaults.loot;
 import static dev.nightblock.Defaults.potion;
 import static dev.nightblock.Defaults.sale;
 
-/** The Crypt's own shops (0.173.0): eight, three of them in a run. Stone, bone and candles are cheap down here; daylight things are dear. */
+/** The Crypt's own shops (0.172.0): eight, three of them in a run. Stone, bone and candles are cheap down here; daylight things are dear. */
 final class CryptShops {
     private CryptShops() {}
 

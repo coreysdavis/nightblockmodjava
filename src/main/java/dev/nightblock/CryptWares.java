@@ -66,7 +66,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * What only the Crypt's shops sell (0.173.0), one thing to a shop. As with Wares, none of it makes a gun or a player hit harder.
+ * What only the Crypt's shops sell (0.172.0), one thing to a shop. As with Wares, none of it makes a gun or a player hit harder.
  */
 final class CryptWares {
     private CryptWares() {}

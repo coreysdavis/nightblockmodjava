@@ -2719,7 +2719,7 @@ public final class NbConfig {
                     if (settings.coilKeys == 4) settings.coilKeys = 5;
                 }
             }
-            if (settings.configVersion < 71) {                                                                   // 0.173.0: the Crypt's own shops
+            if (settings.configVersion < 71) {                                                                   // 0.172.0: the Crypt's own shops
                 if (settings.islandPicks != null) settings.islandPicks.putIfAbsent("crypt_shop", 3);
                 boolean changed = false;
                 for (ZoneDef u : zonesInFile) {

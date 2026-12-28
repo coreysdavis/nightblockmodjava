@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.171.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.172.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.171.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.172.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.171.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.172.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.171.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.172.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -2253,7 +2253,7 @@ Roadmenders' Quarry with ore); when the Old Road is home they come there instead
 likewise every zone's own islands come when it is home. A run already going keeps the zone it started in. On the map the
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
-**The Crypt's own shops (0.173.0).** Eight, three in a run (`islandPicks`, `crypt_shop`), behind the Crypt's gate. They shut at night
+**The Crypt's own shops (0.172.0).** Eight, three in a run (`islandPicks`, `crypt_shop`), behind the Crypt's gate. They shut at night
 behind a stone slab. Each keeper works until you come close, and each sells one thing nobody else does:
 
 ![The Crypt's keepers](docs/keepers_crypt.png)
@@ -2269,7 +2269,7 @@ behind a stone slab. Each keeper works until you come close, and each sells one 
 | The Five Jars | burial jars, each holding a part of her | **Last Breath**: carry it; when you would go down at night you keep your feet ten seconds more, unhurt. Win the night in that time and you live |
 | The Chattering Wall | twelve skulls that finish each other's sentences | **Borrowed Skull**: pays for the next perk you buy, one a day |
 
-A world from before 0.173.0 gets the shops added to the Crypt in its zones.json. Everyone needs 0.173.0.
+A world from before 0.172.0 gets the shops added to the Crypt in its zones.json. Everyone needs 0.172.0.
 
 **The Crypt (0.172.0), the fifth zone.** Behind its own gate (grey stone piers banded in terracotta, a skull in each,
 candles burning on top, iron bars like a portcullis) lie the halls under the dead: grey-blue stone trimmed in old
@@ -2286,7 +2286,9 @@ shrouded dead on a slab, something watching from the drain. Four candles were se
 lit. Light all four (a right-click does it, no flint needed, and each one you light lights the room a little more) and
 the barred arch across the back sinks into the floor: the Ossuarist and his skeletons rise from behind it. The steps are
 always a way out, and so is the hall floor overhead, which can be dug. Behind it, the Ossuary Court and the Dry
-Graves.
+Graves. **Its key is the fifth: the Coil now needs five keys.** A world from before 0.172.0 gets the Crypt added to its
+zones.json, and a settings.json still asking for four keys asks for five. Its eight shops are described above; the
+Crypt's own guardian fight is still to come.
 
 **Light and dark (0.172.0).**
 - **Real darkness:** wherever no sky light reaches you (the undercroft, a sealed room, a tunnel), the screen eases down
@@ -2297,9 +2299,7 @@ Graves.
   so it works with or without a shader). Settings: `heldLight` (true), `heldLightDim` (2).
 - **A faint glow on a high assist:** from assist level 4 a player carries a soft light of their own in the dark, torch
   or not, so a small child is never lost in the black. Settings: `assistGlowLevel` (4; 0 for never), `assistGlowLight`
-  (9; a torch is 14). **Its key is the fifth: the Coil now needs five keys.** A world from before 0.172.0 gets the Crypt added to its
-zones.json, and a settings.json still asking for four keys asks for five. The Crypt's own guardian fight and shopkeeper
-are still to come.
+  (9; a torch is 14).
 
 **The Midwife (0.170.0).** A boss of the boss nights, from night 8: tall and veiled, in a long dark dress and a stained
 apron. She will not fight. She keeps away from whoever comes for her, taking the way out that leaves her furthest from
