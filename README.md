@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.170.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.171.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.170.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.171.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.170.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.171.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.170.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.171.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1467,6 +1467,35 @@ Updating from 0.15 or older: `islands.json` is replaced by the new designs once;
 `islands-before-0.16.json`. Islands already standing in a world stay as they are.
 
 `/nb island` brings the next island in now; `/nb islands` lists this run's islands and what is on them (both op).
+
+## Tarot cards (0.171.0)
+
+![The cards at home, a card's page, and all sixteen pictures](docs/tarot.png)
+
+After every third night (`tarotEvery`; 0 turns the cards off) a tarot card is drawn for the whole team, and it comes up
+**reversed**: a curse on everybody. It hangs beside the block at home. Right-click it by day and feed it experience, a level
+at a time or all you have; what everyone gives goes towards one price. Paid off, the card **turns upright**: the curse is
+over, and the team keeps its blessing for the rest of the run. At night the card hangs out of reach, clear of the guns.
+
+A card nobody turned **burns up** at the next draw, and its blessing is gone for this run. **On Hard** (Minecraft's own
+difficulty setting) it stays until it is turned, and the next card's curse comes on top. `tarotStays` can be `"hard"`, `"always"` or `"never"`.
+
+| Card | Reversed | Upright |
+|---|---|---|
+| The Hanged Man | Getting a friend up takes twice as long, and whoever gets up has three hearts | Half as long; everyone gets a self-revive when it turns |
+| The Moon | Lights go out one by one at night (a click lights one again) | Monsters standing in lamplight show through walls |
+| The Tower | Barricades come down twice as fast | Each barricade nails itself shut again the first time it is torn open in a night |
+| The Hermit | With no friend within 12 blocks, hits hurt a quarter more | At night, stand still for 3 seconds and monsters lose you for 10; then not for half a minute |
+| Death | One in five of the dead gets up once more, unpaid | The first blow each night that would put you down leaves half a heart |
+| The Devil | Every purchase costs half a heart as well | The first 40 emeralds you spend each day come back |
+| The High Priestess | Every 30 shots the team fires in a night bring one more monster (up to a third more) | Killing with the knife heals half a heart |
+| The Chariot | Monsters are 15% quicker (not bosses) | A kill makes you quicker for five seconds |
+
+No card changes what a gun does. The price is `tarotPrice` (0.8) of the experience the monsters until the next draw are worth, for
+as many players as there are. Small cards beside the night bar show what is in force: red edge for a curse, gold for a blessing.
+Being swallowed by the Coil still costs a player their own experience, but not what a card was already given. The rest is in
+`settings.json` under `tarot*`. Operators: `/nb tarot`, `/nb tarot draw|turn <card>`, `/nb tarot clear`. The pictures are ours
+(`tools/make_tarot.py`). Everyone needs 0.171.0.
 
 ## Dismemberment (0.154.0)
 

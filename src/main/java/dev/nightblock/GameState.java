@@ -27,6 +27,8 @@ public class GameState extends SavedData {
         final java.util.List<net.minecraft.world.item.ItemStack> pack = new java.util.ArrayList<>();
         /** The night (counted from 1) they last filled up at the Ammo Cache. */
         public int cacheNight;
+        /** The tarot cards (0.171.0): the night Death last spared them; the day the Devil last paid them back, and how much of it. */
+        public int sparedNight, devilDay, devilBack;
         /** How often they have bought from each Hen House this run, by where it stands (0.105.0). */
         public final Map<Long, Integer> hens = new HashMap<>();
         public int assistRevivesUsed;
@@ -43,6 +45,10 @@ public class GameState extends SavedData {
     }
 
     public boolean initialized;
+    /** The tarot cards drawn this run (0.171.0, Tarot), those that burned up, and tonight's shots and what they called. */
+    final java.util.List<Tarot.Drawn> tarot = new java.util.ArrayList<>();
+    final Set<Tarot.Card> tarotGone = new LinkedHashSet<>();
+    int tarotShots, tarotCalled;
     /** True when the island hangs over nothing; only then do drops float. */
     public boolean isVoid;
     /** The run has ended and everyone is looking back over it (PostRun); the next one has not begun. */
@@ -294,6 +300,7 @@ public class GameState extends SavedData {
                 net.minecraft.nbt.NbtUtils.readBlockState(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), sn.getCompound(i).getCompound("was")));
         for (Tag x : t.getList("met", Tag.TAG_STRING)) g.met.add(x.getAsString());
         g.won = t.getBoolean("won");
+        Tarot.load(g, t);
         g.firstKeyRound = t.contains("firstKeyRound") ? t.getInt("firstKeyRound") : -1;
         g.ending = t.getString("ending");
         g.ferryId = t.hasUUID("ferryId") ? t.getUUID("ferryId") : null;
@@ -397,6 +404,9 @@ public class GameState extends SavedData {
             rp.gear = pt.getString("gear");
             Worn.load(rp.pack, pt.getList("pack", Tag.TAG_COMPOUND));
             rp.cacheNight = pt.getInt("cacheNight");
+            rp.sparedNight = pt.getInt("sparedNight");
+            rp.devilDay = pt.getInt("devilDay");
+            rp.devilBack = pt.getInt("devilBack");
             long[] hens = pt.getLongArray("henHouses");
             for (int h = 0; h + 1 < hens.length; h += 2) rp.hens.put(hens[h], (int) hens[h + 1]);
             rp.assistRevivesUsed = pt.getInt("assistRevives");
@@ -498,6 +508,7 @@ public class GameState extends SavedData {
         for (String m : met) metList.add(StringTag.valueOf(m));
         t.put("met", metList);
         t.putBoolean("won", won);
+        Tarot.save(this, t);
         t.putInt("firstKeyRound", firstKeyRound);
         t.putString("ending", ending == null ? "" : ending);
         if (ferryId != null) t.putUUID("ferryId", ferryId);
@@ -596,6 +607,9 @@ public class GameState extends SavedData {
             pt.putString("gear", rp.gear);
             if (!rp.pack.isEmpty()) pt.put("pack", Worn.save(rp.pack));
             pt.putInt("cacheNight", rp.cacheNight);
+            pt.putInt("sparedNight", rp.sparedNight);
+            pt.putInt("devilDay", rp.devilDay);
+            pt.putInt("devilBack", rp.devilBack);
             pt.putLongArray("henHouses", rp.hens.entrySet().stream().flatMapToLong(x -> java.util.stream.LongStream.of(x.getKey(), x.getValue())).toArray());
             pt.putInt("assistRevives", rp.assistRevivesUsed);
             pt.putInt("kills", rp.kills);

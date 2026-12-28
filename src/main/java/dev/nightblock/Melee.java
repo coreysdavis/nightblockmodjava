@@ -189,12 +189,14 @@ public final class Melee {
             DamageSource src = p.damageSources().playerAttack(p);
             t.invulnerableTime = 0;
             swiping = quick;
+            striking = true;
             Limbs.knife(p, t, heavy);
             boolean landed;
             try {
                 landed = t.hurt(src, (float) dmg);
             } finally {
                 swiping = false;
+                striking = false;
             }
             if (!landed) continue;
             hits++;
@@ -214,6 +216,8 @@ public final class Melee {
 
     /** A swipe (or a grenade) is landing: it is the knife's blow, so the gun in hand adds neither its level nor what it does to those it hits. */
     static boolean swiping;
+    /** Any blow of the knife is landing (the High Priestess asks). */
+    static boolean striking;
 
     /** Which way the next light slash goes on the body, so the slashes alternate for everyone watching. */
     private static final java.util.Set<UUID> LEFT = new java.util.HashSet<>();

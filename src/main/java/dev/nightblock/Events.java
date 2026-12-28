@@ -43,6 +43,7 @@ public class Events {
         Game.reset();
         Gear.reset();
         Lamplighter.reset();
+        Tarot.forget();
         Looks.reset();
         Carrier.reset();
         Profiles.clearCache();
@@ -204,11 +205,13 @@ public class Events {
                 return;
             }
             Game.onWaveMobDeath(mob, e.getSource());
+            if (mob.level() instanceof ServerLevel sl) Tarot.fallen(sl, GameState.get(sl.getServer()), mob, e.getSource());
             Specials.onDeath(mob, e.getSource());
             HallowLamp.bossDrop(mob);
             if (e.getSource().getEntity() instanceof ServerPlayer by) {
                 WonderForms.onKill(by, mob);
                 Wares.bounty(by);
+                Tarot.killed(by);
             }
             NightBone.maybeDrop(mob, e.getSource());
         }

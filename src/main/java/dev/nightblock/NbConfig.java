@@ -628,6 +628,22 @@ public final class NbConfig {
         /** Its shriek, after a long breath: reach, damage with all five heads singing, and the time between two. */
         public double choirShriekRadius = 9, choirShriekDamage = 7;
         public int choirShriekEvery = 260;
+        /**
+         * The tarot cards (0.171.0): one is drawn every tarotEvery nights (0: none). It asks for tarotPrice of the experience the
+         * monsters until the next draw are worth. tarotStays: whether a card nobody turned stays instead of burning up - "hard"
+         * (when the game's difficulty is Hard), "always" or "never".
+         */
+        public int tarotEvery = 3;
+        public double tarotPrice = 0.8;
+        public String tarotStays = "hard";
+        /** Death: how many of the dead get up, and with how much of their health. The Moon: ticks between two lights going out. */
+        public double tarotRiseChance = 0.2, tarotRiseHealth = 0.5;
+        public int tarotMoonTicks = 200;
+        /** The High Priestess: how many shots bring one more monster, up to this share of the night's. The Chariot: how much quicker. */
+        public int tarotShots = 30;
+        public double tarotShotShare = 0.34, tarotChariotSpeed = 0.15;
+        /** The Devil: emeralds that come back each day. */
+        public int tarotDevilBack = 40;
         /** Blocks along each side of a launched platform (odd; 3 before 0.155.0). */
         public int padSize = 7;
         public int boxHenCount = 3;

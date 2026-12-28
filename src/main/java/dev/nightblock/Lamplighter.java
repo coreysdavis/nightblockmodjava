@@ -205,7 +205,7 @@ final class Lamplighter {
     /** Once he is gone the lights come back, one after the other. */
     static void tick(ServerLevel level, GameState gs) {
         long now = level.getGameTime();
-        if (gs.snuffed.isEmpty() || now % 3 != 0 || now - seen < 30 && now >= seen) return;
+        if (gs.snuffed.isEmpty() || Tarot.dark(gs) || now % 3 != 0 || now - seen < 30 && now >= seen) return;
         for (Iterator<Long> it = gs.snuffed.keySet().iterator(); it.hasNext(); ) {
             BlockPos pos = BlockPos.of(it.next());
             if (!level.hasChunkAt(pos)) continue;

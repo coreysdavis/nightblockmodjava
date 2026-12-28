@@ -673,5 +673,7 @@
   "subtitles.nightblock.choir_dies": "The Choir falls silent",
   "subtitles.nightblock.choir_song": "The Choir sings",
   "entity.nightblock.choir": "The Choir",
+  "entity.nightblock.tarot_spread": "Tarot Card",
+  "item.nightblock.tarot_card": "Tarot Card",
   "item.nightblock.choir_spawn_egg": "The Choir Spawn Egg"
 }

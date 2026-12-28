@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "46";
+    private static final String VERSION = "47";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -283,6 +283,17 @@ public final class Net {
         CHANNEL.registerMessage(58, Vend.Act.class, Vend.Act::write, Vend.Act::read, (m, ctx) -> {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) ctx.get().enqueueWork(() -> Vend.act(p, m));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+
+        // The tarot cards (0.171.0).
+        CHANNEL.registerMessage(60, Tarot.View.class, Tarot.View::write, Tarot.View::read, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> TarotClient.receive(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(61, Tarot.Give.class, Tarot.Give::write, Tarot.Give::read, (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> Tarot.give(p, m));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
 
@@ -597,6 +608,10 @@ public final class Net {
     }
 
     static void sendArsenal(ServerPlayer p, Arsenal.View v) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), v);
+    }
+
+    static void sendTarot(ServerPlayer p, Tarot.View v) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), v);
     }
 
