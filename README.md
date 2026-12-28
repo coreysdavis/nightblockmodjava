@@ -2164,6 +2164,22 @@ Roadmenders' Quarry with ore); when the Old Road is home they come there instead
 likewise every zone's own islands come when it is home. A run already going keeps the zone it started in. On the map the
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
+**Eclipse grenades (0.163.0).** One throw of an Eclipse weapon's trick, a cheap way to try it before you buy the
+weapon. Sold on the bench's Defences page beside the Frag Grenades; each is thrown the same way (it bounces, and goes
+off two seconds later) and then does what its weapon does, where it lies, with that weapon's own effect:
+
+| Grenade | Weapon | What it does | Cost | From night |
+|---|---|---|---|---|
+| Bubble | Bubble Burster | lifts every monster near it off its feet | 15 | 2 |
+| Timekeeper | Timekeeper | a clock on the ground: time runs slowly round it | 20 | 3 |
+| Storm | Storm Singer | lightning to the nearest monster, and on from monster to monster | 20 | 3 |
+| Seed | Reaper's Garden | three hungry plants grow and bite what comes near | 20 | 3 |
+| Stasis | Stasis | everything near it stands still until hurt | 25 | 4 |
+| Black Hole | Black Hole | a dark ball drags the crowd in and collapses on them | 30 | 5 |
+
+Settings: `eclipseGrenadeRadius` (4.5, how far the Bubble and Storm ones reach) and `eclipseGrenadeHoleSeconds` (5);
+prices and nights in `shop.json`.
+
 **The Amplifier for tools and armour (0.163.0).** The Amplifier now takes more than guns: hold a pickaxe, axe, shovel,
 sword or a piece of armour (Eclipse tools too) and hold F on it, and it goes up a level, three in all, for **20, 40 and 70
 emeralds**. Each level gives what the best enchantments would, so an enchanting table is never needed, and mends it as

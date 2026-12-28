@@ -311,6 +311,11 @@ final class WonderWorks {
 
     // ------------------------------------------------------------------ Timekeeper
 
+    /** A Timekeeper Grenade (0.163.0): a clock where it went off. */
+    static void clockAt(ServerPlayer p, WonderDef w, Vec3 at) {
+        field(p, w, at);
+    }
+
     private static void field(ServerPlayer p, WonderDef w, Vec3 at) {
         ServerLevel level = p.serverLevel();
         // on the ground, where the clock can be read

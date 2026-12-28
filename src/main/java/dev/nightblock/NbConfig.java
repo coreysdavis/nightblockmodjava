@@ -516,6 +516,8 @@ public final class NbConfig {
         public int eclipseWallSeconds = 8;
         /** 0.163.0: the Amplifier for tools and armour, the cost of each of its three levels (in emeralds). */
         public int[] toolAmpCosts = {20, 40, 70};
+        /** 0.163.0: Eclipse grenades: how far the Bubble and Storm grenades reach, and how long the Black Hole one pulls. */
+        public double eclipseGrenadeRadius = 4.5, eclipseGrenadeHoleSeconds = 5;
         public boolean wonderEngineInVaults = true;
         /**
          * 0.140.0: the moon trial. The Eclipse Nexus sends you alone to a crater on the moon with only the Eclipse
@@ -2619,6 +2621,16 @@ public final class NbConfig {
                     if (u.destinations != null) for (DestinationDef d : u.destinations) if (d != null) changed |= reword(d.stall);
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+            }
+            if (settings.configVersion < 66) {                                                                   // 0.163.0: Eclipse grenades beside the Frag Grenades
+                boolean changed = false;
+                for (ShopEntry e : EclipseGrenades.sales()) {
+                    if (shop.stream().noneMatch(o -> o != null && e.item.equals(o.item))) {
+                        shop.add(e);
+                        changed = true;
+                    }
+                }
+                if (changed) write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);

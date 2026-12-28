@@ -472,6 +472,15 @@ final class WonderFinals {
         Sfx.at(level, at.x, at.y, at.z, "wonder_orb", 0.8F, 0.92F + level.random.nextFloat() * 0.12F);
     }
 
+    /** A Black Hole Grenade (0.163.0): the dark ball opens where it went off and stays there. */
+    static void holeAt(ServerPlayer p, WonderDef w, Vec3 at) {
+        ServerLevel level = p.serverLevel();
+        Orb o = new Orb(++next, level, p, w, at, Vec3.ZERO);
+        orbs.add(o);
+        Net.fx(level, WonderFinalsFx.ORB, o.id, p.getId(), (int) (w.seconds * 20), (float) w.radius, at, o.going);
+        Sfx.at(level, at.x, at.y, at.z, "wonder_orb", 0.9F, 0.8F);
+    }
+
     /** True when it has closed. */
     private static boolean drift(Orb o) {
         if (o.by.isRemoved() || o.by.level() != o.level) return shut(o, false);

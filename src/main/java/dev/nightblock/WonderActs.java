@@ -603,11 +603,16 @@ final class WonderActs {
 
     private static void hold(ServerPlayer p, WonderDef w, Mob hit) {
         if (!aims(p)) return;
+        long was = p.serverLevel().getGameTime();
+        Long last = lastCell.put(p.getUUID(), was);
+        if (last != null && was - last < 3) return;         // the bullet goes through several: one cell a shot
+        stasisAt(p, w, middle(hit));
+    }
+
+    /** Stasis from a point: where the gun's shot hit, or where a Stasis Grenade went off (0.163.0). */
+    static void stasisAt(ServerPlayer p, WonderDef w, Vec3 c) {
         ServerLevel level = p.serverLevel();
         long now = level.getGameTime();
-        Long last = lastCell.put(p.getUUID(), now);
-        if (last != null && now - last < 3) return;         // the bullet goes through several: one cell a shot
-        Vec3 c = middle(hit);
         int ticks = (int) (w.seconds * 20), n = 0;
         List<Mob> near = new ArrayList<>(Game.waveMobs(level));
         near.sort(Comparator.comparingDouble(m -> m.distanceToSqr(c)));

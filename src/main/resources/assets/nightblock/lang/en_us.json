@@ -640,5 +640,11 @@
   "subtitles.nightblock.gear_flare_fire": "Flare Gun fires",
   "subtitles.nightblock.flare_stick": "Flare lands",
   "subtitles.nightblock.flare_burn": "Flare burns",
-  "item.nightblock.gear_flare": "Flare Gun"
+  "item.nightblock.gear_flare": "Flare Gun",
+  "item.nightblock.eclipse_grenade_stasis": "Stasis Grenade",
+  "item.nightblock.eclipse_grenade_black_hole": "Black Hole Grenade",
+  "item.nightblock.eclipse_grenade_timekeeper": "Timekeeper Grenade",
+  "item.nightblock.eclipse_grenade_bubble": "Bubble Grenade",
+  "item.nightblock.eclipse_grenade_storm": "Storm Grenade",
+  "item.nightblock.eclipse_grenade_garden": "Seed Grenade"
 }

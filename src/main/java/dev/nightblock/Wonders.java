@@ -256,6 +256,33 @@ final class Wonders {
         Sfx.at(level, x, y, z, "wonder_pop", 0.5F, 0.85F + level.random.nextFloat() * 0.4F);
     }
 
+    /** A Bubble Grenade (0.163.0): every monster near where it went off is lifted. */
+    static void bubbleAt(ServerPlayer p, WonderDef w, net.minecraft.world.phys.Vec3 at, double reach) {
+        ServerLevel level = p.serverLevel();
+        for (Mob m : Game.waveMobs(level)) if (m.isAlive() && m.distanceToSqr(at) < reach * reach) bubble(level, m, w);
+        level.sendParticles(ParticleTypes.BUBBLE_POP, at.x, at.y + 0.5, at.z, 40, reach * 0.4, 0.5, reach * 0.4, 0.05);
+    }
+
+    /** A Storm Grenade (0.163.0): lightning to the nearest monster, and from it on as the Storm Singer's does. */
+    static void stormAt(ServerPlayer p, WonderDef w, net.minecraft.world.phys.Vec3 at, double reach, float damage) {
+        ServerLevel level = p.serverLevel();
+        Mob first = null;
+        double best = reach * reach;
+        for (Mob m : Game.waveMobs(level)) {
+            double d = m.distanceToSqr(at);
+            if (m.isAlive() && d < best) {
+                best = d;
+                first = m;
+            }
+        }
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 0.4, at.z, 25, 0.3, 0.3, 0.3, 0.3);
+        if (first == null) return;
+        Net.bolt(level, at.add(0, 0.3, 0), first.position().add(0, first.getBbHeight() * 0.6, 0));
+        hurt(level, p, first, damage);
+        chain(level, p, first, damage, w);
+        Sfx.at(level, at.x, at.y, at.z, "wonder_zap", 0.8F, 0.8F);
+    }
+
     /** Storm Singer: lightning leaps from the monster hit to the nearest others, one after another. */
     private static void chain(ServerLevel level, ServerPlayer by, Mob target, float amount, WonderDef w) {
         List<Mob> hit = new ArrayList<>();

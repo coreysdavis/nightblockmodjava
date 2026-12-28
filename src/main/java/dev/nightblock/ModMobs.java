@@ -138,6 +138,7 @@ public final class ModMobs {
         EclipseTools.init();
         NightTrap.init();
         Grenades.init();
+        EclipseGrenades.init();
         Goo.init();
     }
 
@@ -197,6 +198,7 @@ public final class ModMobs {
             for (RegistryObject<Item> kit : NightTrap.KITS) e.accept(kit);
             e.accept(Grenades.FRAG);
             e.accept(Grenades.HEN);
+            for (var g : EclipseGrenades.all()) e.accept(g.get());
         }
     }
 

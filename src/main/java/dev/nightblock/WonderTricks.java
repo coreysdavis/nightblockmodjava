@@ -494,6 +494,15 @@ final class WonderTricks {
 
     static final int GROW = 14;
 
+    /** A Seed Grenade (0.163.0): three plants round where it went off. */
+    static void gardenAt(ServerPlayer p, WonderDef w, Vec3 at) {
+        seed(p, w, at.add(0, 0.5, 0));
+        for (int i = 0; i < 2; i++) {
+            double a = p.getRandom().nextDouble() * Math.PI * 2;
+            seed(p, w, at.add(Math.cos(a) * 2.1, 0.5, Math.sin(a) * 2.1));
+        }
+    }
+
     private static void seed(ServerPlayer p, WonderDef w, Vec3 near) {
         ServerLevel level = p.serverLevel();
         Vec3 at = WonderMore.wall(level, near, near.add(0, -5, 0), p);

@@ -279,6 +279,10 @@ public final class Grenades {
             if (hen()) {
                 if (tickCount >= HEN_FUSE) dance(sl, position());
             } else if (tickCount >= FUSE) {
+                if (EclipseGrenades.burst(sl, this)) {          // 0.163.0: an Eclipse grenade does its weapon's trick
+                    discard();
+                    return;
+                }
                 NbConfig.Settings s = NbConfig.settings;
                 burst(sl, this, getOwner(), s.fragRadius, (float) ((s.fragDamage + s.fragDamagePerNight * GameState.get(sl).round) * Game.keepUpNow()));
                 discard();
