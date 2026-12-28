@@ -514,6 +514,8 @@ public final class NbConfig {
         public double eclipseAxeDamage = 12;
         public double eclipseSwordDamage = 9;
         public int eclipseWallSeconds = 8;
+        /** 0.163.0: the Amplifier for tools and armour, the cost of each of its three levels (in emeralds). */
+        public int[] toolAmpCosts = {20, 40, 70};
         public boolean wonderEngineInVaults = true;
         /**
          * 0.140.0: the moon trial. The Eclipse Nexus sends you alone to a crater on the moon with only the Eclipse

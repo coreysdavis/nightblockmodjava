@@ -1,0 +1,157 @@
+package dev.nightblock;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PickaxeItem;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+
+import javax.annotation.Nullable;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * The Amplifier for tools and armour (0.163.0): hold a pickaxe, axe, shovel, sword or a piece of armour at the Amplifier
+ * and it goes up a level, three in all, each giving what the best enchantments would for that thing, so an enchanting
+ * table is never needed. Nothing already on it is ever made weaker. Eclipse tools can be amplified too (they never wear
+ * out, so they get no Unbreaking). The level is kept on the item and shown in its tooltip.
+ */
+final class ToolAmp {
+    private ToolAmp() {}
+
+    static final String TAG = "nb_amp";
+    static final int TOP = 3;
+
+    /** What kind of thing it is, for the table below, or null if the Amplifier does nothing for it. */
+    @Nullable
+    static String kind(ItemStack st) {
+        Item i = st.getItem();
+        if (i instanceof PickaxeItem) return "pickaxe";
+        if (i instanceof AxeItem) return "axe";
+        if (i instanceof ShovelItem) return "shovel";
+        if (i instanceof SwordItem) return "sword";
+        if (i instanceof ArmorItem a) return a.getEquipmentSlot() == EquipmentSlot.FEET ? "boots" : "armour";
+        return null;
+    }
+
+    static int level(ItemStack st) {
+        CompoundTag t = st.getTag();
+        return t == null ? 0 : t.getInt(TAG);
+    }
+
+    /** What a level gives each kind of thing: enchantment and its level. */
+    static Map<Enchantment, Integer> gives(String kind, int level, boolean wears) {
+        Map<Enchantment, Integer> m = new LinkedHashMap<>();
+        int[] eff = {0, 2, 4, 5}, unb = {0, 1, 2, 3};
+        switch (kind) {
+            case "pickaxe" -> {
+                m.put(Enchantments.BLOCK_EFFICIENCY, eff[level]);
+                if (level >= 2) m.put(Enchantments.BLOCK_FORTUNE, level == 2 ? 1 : 3);
+            }
+            case "axe", "shovel" -> m.put(Enchantments.BLOCK_EFFICIENCY, eff[level]);
+            case "sword" -> {
+                m.put(Enchantments.SHARPNESS, new int[]{0, 2, 4, 5}[level]);
+                if (level >= 2) m.put(Enchantments.KNOCKBACK, 1);
+                if (level >= 3) m.put(Enchantments.FIRE_ASPECT, 1);
+            }
+            case "boots" -> {
+                m.put(Enchantments.ALL_DAMAGE_PROTECTION, new int[]{0, 1, 3, 4}[level]);
+                if (level >= 2) m.put(Enchantments.FALL_PROTECTION, level == 2 ? 2 : 4);
+            }
+            default -> m.put(Enchantments.ALL_DAMAGE_PROTECTION, new int[]{0, 1, 3, 4}[level]);
+        }
+        if (wears) m.put(Enchantments.UNBREAKING, unb[level]);
+        return m;
+    }
+
+    /** In words, for the Amplifier's hint and the message after: "Efficiency IV, Fortune I". */
+    static String words(Map<Enchantment, Integer> m) {
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<Enchantment, Integer> e : m.entrySet()) {
+            if (sb.length() > 0) sb.append(", ");
+            sb.append(e.getKey().getFullname(e.getValue()).getString());
+        }
+        return sb.toString();
+    }
+
+    static int cost(int level) {
+        int[] c = NbConfig.settings.toolAmpCosts;
+        return c == null || level >= c.length ? -1 : Math.max(0, c[level]);
+    }
+
+    /** F on the Amplifier with a tool or armour in hand: true if it was one, and so dealt with here. */
+    static boolean amplify(ServerPlayer p) {
+        ItemStack held = p.getMainHandItem();
+        String kind = kind(held);
+        if (kind == null) return false;
+        String name = held.getHoverName().getString();
+        int lvl = level(held);
+        int top = Math.min(TOP, NbConfig.settings.toolAmpCosts == null ? 0 : NbConfig.settings.toolAmpCosts.length);
+        if (lvl >= top) {
+            Machines.refuse(p, "Your " + name + " is already at the top level (" + lvl + ").");
+            return true;
+        }
+        int cost = cost(lvl);
+        if (Game.emeralds(p) < cost && !p.isCreative()) {
+            Machines.refuse(p, "Amplifying your " + name + " costs " + cost + " emeralds. You have " + Game.emeralds(p) + ".");
+            return true;
+        }
+        if (!Hold.ready(p, "level " + (lvl + 1))) return true;
+        if (!Game.pay(p, cost)) {
+            Machines.refuse(p, "Amplifying your " + name + " costs " + cost + " emeralds. You have " + Game.emeralds(p) + ".");
+            return true;
+        }
+        Map<Enchantment, Integer> add = gives(kind, lvl + 1, held.isDamageableItem());
+        Map<Enchantment, Integer> have = new LinkedHashMap<>(EnchantmentHelper.getEnchantments(held));
+        for (Map.Entry<Enchantment, Integer> e : add.entrySet()) have.merge(e.getKey(), e.getValue(), Math::max);   // never weaker
+        EnchantmentHelper.setEnchantments(have, held);
+        held.getOrCreateTag().putInt(TAG, lvl + 1);
+        if (held.isDamageableItem()) held.setDamageValue(0);                                                         // mended too
+        lore(held, lvl + 1);
+        Game.tell(p, name + " is now level " + (lvl + 1) + ": " + words(add) + (held.isDamageableItem() ? ", and good as new." : "."), ChatFormatting.LIGHT_PURPLE);
+        if (p.level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.5, 0.4, 0.2);
+            sl.playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.4F);
+            sl.playSound(null, p.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.8F, 1.0F);
+        }
+        return true;
+    }
+
+    /** The level in the tooltip: "Amplified: level 2 of 3". */
+    private static void lore(ItemStack st, int level) {
+        CompoundTag display = st.getOrCreateTagElement("display");
+        ListTag lore = new ListTag();
+        lore.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal("Amplified: level " + level + " of " + TOP)
+                .withStyle(s -> s.withColor(ChatFormatting.LIGHT_PURPLE).withItalic(false)))));
+        display.put("Lore", lore);
+    }
+
+    /** The Amplifier's line when looked at with a tool or armour in hand, or null if it is not one. */
+    @Nullable
+    static String hint(ServerPlayer p, ItemStack held) {
+        String kind = kind(held);
+        if (kind == null) return null;
+        String name = held.getHoverName().getString();
+        int lvl = level(held);
+        int top = Math.min(TOP, NbConfig.settings.toolAmpCosts == null ? 0 : NbConfig.settings.toolAmpCosts.length);
+        if (lvl >= top) return name + " is at the top level";
+        return "Amplifier: " + name + " level " + lvl + " -> " + (lvl + 1) + " (" + words(gives(kind, lvl + 1, held.isDamageableItem())) + ") for "
+                + cost(lvl) + " emeralds: hold F  (you have " + Game.emeralds(p) + ")";
+    }
+}

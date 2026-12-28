@@ -296,8 +296,9 @@ final class Machines {
         NbConfig.Settings s = NbConfig.settings;
         ItemStack held = p.getMainHandItem();
         NbConfig.WeaponDef def = Weapons.of(held);
+        if (def == null && ToolAmp.amplify(p)) return;                        // 0.163.0: a tool or armour in hand
         if (def == null) {
-            refuse(p, "Hold the gun you want to amplify and press F (interact) on the Amplifier.");
+            refuse(p, "Hold the gun (or tool, or armour) you want to amplify and press F (interact) on the Amplifier.");
             return;
         }
         int tier = Weapons.tier(held);
@@ -376,7 +377,9 @@ final class Machines {
         if (st.getBlock() instanceof MachineBlock m) {
             String k = m.perk;
             if (k == null) {
-                if (def == null) return "Amplifier: hold a gun and press F (interact) to make it stronger";
+                String tool = def == null ? ToolAmp.hint(p, held) : null;      // 0.163.0: a tool or armour in hand
+                if (tool != null) return tool;
+                if (def == null) return "Amplifier: hold a gun, tool or armour and press F (interact) to make it stronger";
                 int tier = Weapons.tier(held);
                 if (tier >= s.weaponTierCosts.length) return def.name + " is at the top level";
                 return "Amplifier: " + def.name + " level " + tier + " -> " + (tier + 1) + " for " + s.weaponTierCosts[tier] + " emeralds: hold F" + have;
@@ -537,7 +540,7 @@ final class Machines {
     /** What a machine is for, in a line, for the map. */
     static String about(String id) {
         return switch (id) {
-            case "amplifier" -> "Makes the gun in your hand stronger, level by level.";
+            case "amplifier" -> "Makes the gun, tool or armour in your hand stronger, level by level.";
             case "gunsmith" -> "Attachments for your guns.";
             case "wonder_engine" -> "Turns the gun in your hand into an Eclipse weapon.";
             case "gear_stand" -> "One tool to wear for getting about: zipline, grapple, flare gun or platform launcher. Change it by day.";

@@ -2164,6 +2164,22 @@ Roadmenders' Quarry with ore); when the Old Road is home they come there instead
 likewise every zone's own islands come when it is home. A run already going keeps the zone it started in. On the map the
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
+**The Amplifier for tools and armour (0.163.0).** The Amplifier now takes more than guns: hold a pickaxe, axe, shovel,
+sword or a piece of armour (Eclipse tools too) and hold F on it, and it goes up a level, three in all, for **20, 40 and 70
+emeralds**. Each level gives what the best enchantments would, so an enchanting table is never needed, and mends it as
+good as new. Nothing already on it is made weaker, and the level shows in its tooltip ("Amplified: level 2 of 3").
+
+| | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Pickaxe | Efficiency II | Efficiency IV, Fortune I | Efficiency V, Fortune III |
+| Axe, shovel | Efficiency II | Efficiency IV | Efficiency V |
+| Sword | Sharpness II | Sharpness IV, Knockback I | Sharpness V, Knockback I, Fire Aspect I |
+| Armour | Protection I | Protection III | Protection IV |
+| Boots | Protection I | Protection III, Feather Falling II | Protection IV, Feather Falling IV |
+
+Everything that wears out also gets Unbreaking I, II and III; Eclipse tools never wear out, so they do not. Setting:
+`toolAmpCosts` (20, 40, 70).
+
 **Eclipse tools (0.162.0).** The Eclipse Nexus now takes tools as well as guns: hold a pickaxe, axe, shovel or sword (of
 any kind) and press F or right-click it, and it becomes an Eclipse one at once (no moon trial). The better the tool you
 bring, the less it costs: **60 emeralds** for wood, 50 for stone, 40 for iron, 35 for gold, 25 for diamond and 15 for
