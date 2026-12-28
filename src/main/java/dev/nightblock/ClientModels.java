@@ -106,6 +106,8 @@ public final class ClientModels {
         e.registerEntityRenderer(ModMobs.EYE_BAT.get(), EyeBatModel.Renderer::new);
         e.registerEntityRenderer(ModMobs.PALLBEARER.get(), CarrierModel.Renderer::new);
         e.registerEntityRenderer(Lamplighter.TYPE.get(), LamplighterModel.Renderer::new);
+        e.registerEntityRenderer(Midwife.TYPE.get(), MidwifeClient.Renderer::new);
+        e.registerEntityRenderer(Midwife.SACK.get(), MidwifeClient.SackRenderer::new);
         e.registerEntityRenderer(Flares.TYPE.get(), LamplighterModel.FlareRenderer::new);
         e.registerEntityRenderer(ModMobs.KEEPER.get(), KeeperRenderer::new);
         WardenModels.renderers(e);

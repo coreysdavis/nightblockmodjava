@@ -2201,6 +2201,14 @@ Roadmenders' Quarry with ore); when the Old Road is home they come there instead
 likewise every zone's own islands come when it is home. A run already going keeps the zone it started in. On the map the
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
+**The Midwife (0.168.0).** A boss of the boss nights, from night 8: tall and veiled, in a long dark dress and a stained
+apron. She will not fight. She keeps away from whoever comes for her, taking the way out that leaves her furthest from
+everyone, and strikes only when cornered. Every eight seconds she sets down a sack (four at most); a sack swells, and
+unless somebody bursts it within ten seconds three crawlers come out of it, zombies without legs dragging themselves at
+you (with gore off, slow zombies). Chase her down, or clear the sacks: when she dies the sacks she left wither. Settings:
+`midwifeFlee` (10), `midwifeKeep` (20), `midwifeSackEvery` (160 ticks), `midwifeSacks` (4), `midwifeSackTicks` (200),
+`midwifeSackHealth` (10), `midwifeBrood` (3), `midwifeCrawlerHealth` (0.6).
+
 **The Coil Offering (0.168.0).** A bone altar that is never sold: it is found now and then in chests, half the time in a
 structure vault's prize chest and one time in ten in any other chest of a structure or island, so it is a lucky find
 to spend well. Set it on any island or road but home: the next time the Coil feeds it swallows that piece and nothing else,

@@ -133,6 +133,7 @@ public final class ModMobs {
         Guardians.init();
         Ferryman.init();
         Lamplighter.init();
+        Midwife.init();
         Worn.init();
         Flares.init();
         Gullet.init();
@@ -181,6 +182,8 @@ public final class ModMobs {
         e.put(EYE_BAT.get(), EyeBats.attributes().build());
         e.put(PALLBEARER.get(), Carrier.attributes().build());
         e.put(Lamplighter.TYPE.get(), Lamplighter.attributes().build());
+        e.put(Midwife.TYPE.get(), Midwife.attributes().build());
+        e.put(Midwife.SACK.get(), Midwife.sackAttributes().build());
         e.put(KEEPER.get(), Keepers.Keeper.attributes().build());
         e.put(SENTRY.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 80.0).add(Attributes.MOVEMENT_SPEED, 0.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.FOLLOW_RANGE, 20.0).build());

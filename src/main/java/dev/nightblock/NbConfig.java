@@ -610,6 +610,13 @@ public final class NbConfig {
         public int lamplighterLight = 7, lamplighterSight = 12, lamplighterSnuffTicks = 44, lamplighterRest = 50;
         public int lamplighterOwnEvery = 500, lamplighterOwnTicks = 90;
         public double lamplighterReach = 3.0;
+        /**
+         * The Midwife (0.168.0): she runs from anyone nearer than midwifeFlee blocks and comes no nearer than midwifeKeep;
+         * every midwifeSackEvery ticks she leaves a sack (at most midwifeSacks at once) of midwifeSackHealth, which births
+         * midwifeBrood crawlers after midwifeSackTicks unless burst; a crawler has midwifeCrawlerHealth of a zombie's health.
+         */
+        public double midwifeFlee = 10, midwifeKeep = 20, midwifeSackHealth = 10, midwifeCrawlerHealth = 0.6;
+        public int midwifeSackEvery = 160, midwifeSacks = 4, midwifeSackTicks = 200, midwifeBrood = 3;
         /** Blocks along each side of a launched platform (odd; 3 before 0.155.0). */
         public int padSize = 7;
         public int boxHenCount = 3;

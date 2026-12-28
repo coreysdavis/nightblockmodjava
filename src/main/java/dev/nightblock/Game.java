@@ -1327,7 +1327,7 @@ public final class Game {
                     m.setTarget(better);
                 }
             }
-            boolean held = Gates.held(level, gs, m) || Limbs.spent(m);   // a crawler stays where it fell
+            boolean held = Gates.held(level, gs, m) || Limbs.spent(m) || m instanceof Midwife.Sack;   // a crawler stays where it fell; a sack where it was laid
             if (tgt instanceof ServerPlayer runner && s.farRespawnDistance > 0 && !Claw.busy(m) && !held) {
                 // Left far behind, it turns up again near the player it is after: running away buys a breather, not the night.
                 int left = m.distanceToSqr(tgt) > (double) s.farRespawnDistance * s.farRespawnDistance ? data.getInt(FAR) + 1 : 0;
@@ -1344,7 +1344,7 @@ public final class Game {
             if (tgt != null && !(m instanceof FlyingMob) && !m.isNoGravity()) {
                 boolean far = m.distanceToSqr(tgt) > 36.0;
                 boolean shooting = Movement.shoots(m) && m.hasLineOfSight(tgt);
-                int stuck = far && !shooting && !Claw.busy(m) && !held && m.getNavigation().isDone() ? data.getInt(STUCK) + 1 : 0;
+                int stuck = far && !shooting && !Claw.busy(m) && !held && !(m instanceof Midwife.Boss) && m.getNavigation().isDone() ? data.getInt(STUCK) + 1 : 0;   // the Midwife keeps away on purpose
                 if (stuck >= 5 && tgt instanceof ServerPlayer anchor) {
                     BlockPos np = findSpawn(level, gs, targets, anchor);
                     if (np != null) {

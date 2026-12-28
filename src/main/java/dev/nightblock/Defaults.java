@@ -2442,6 +2442,7 @@ final class Defaults {
         king.nbt = "{HandItems:[{id:\"minecraft:netherite_hoe\",Count:1b},{}]}";
         l.add(king);
         l.add(mob("nightblock:lamplighter", "Lamplighter", 14, 10, 1.0, 1.0, 1.0, 40, false, true));     // 0.161.0
+        l.add(mob("nightblock:midwife", "Midwife", 14, 8, 1.0, 1.0, 1.0, 40, false, true));             // 0.168.0
 
         // Monsters of the zones behind the gates: they only come for players who are there.
         l.add(zoned(mob("minecraft:skeleton", "Bonewalker", 14, 1, 1.0, 1.0, 1.0, 1, false, false), "the Cemetery",

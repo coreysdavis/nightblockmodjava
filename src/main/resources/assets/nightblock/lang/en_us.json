@@ -658,5 +658,9 @@
   "item.nightblock.eclipse_grenade_potato": "Hot Potato Grenade",
   "item.nightblock.eclipse_grenade_party": "Block Party Grenade",
   "item.nightblock.eclipse_grenade_strings": "Marionette Grenade",
-  "item.nightblock.eclipse_grenade_midas": "Midas Grenade"
+  "item.nightblock.eclipse_grenade_midas": "Midas Grenade",
+  "entity.nightblock.midwife": "Midwife",
+  "entity.nightblock.midwife_sack": "Sack",
+  "item.nightblock.midwife_spawn_egg": "Midwife Spawn Egg",
+  "item.nightblock.midwife_sack": "Sack"
 }
