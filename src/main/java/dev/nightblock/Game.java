@@ -775,7 +775,7 @@ public final class Game {
         long dayTime = t % 24000L;
         boolean night = dayTime >= s.nightStartTime && dayTime < 23000;
         if (Gullet.active()) {
-            // 0.156.0: the team is down fighting the Coil, and the night above waits for it to end.
+            // 0.157.0: the team is down fighting the Coil, and the night above waits for it to end.
             if (gs.roundActive && (dayTime < s.nightStartTime || dayTime >= 22000)) level.setDayTime(t - dayTime + 18000);
             return;
         }
@@ -966,7 +966,7 @@ public final class Game {
             gs.setDirty();
         }
         if (s.ferryman) {
-            // 0.155.0: no win by itself. The Ferryman takes the team home, and pays more the longer they hold out.
+            // 0.157.0: no win by itself. The Ferryman takes the team home, and pays more the longer they hold out.
             int pay = Ferryman.pay(gs);
             if (n[0] >= n[1]) Notices.all(level, Notices.card(Items.NETHER_STAR, ChatFormatting.GOLD, "Every guardian is down!",
                     "The Ferryman pays " + pay + " stars now. Wait, and it's more.",
@@ -1014,7 +1014,7 @@ public final class Game {
         nextRun(level, gs);
     }
 
-    /** The team left with the Ferryman (0.155.0): the run ends as a win, and he pays what he said. Like gameWon. */
+    /** The team left with the Ferryman (0.157.0): the run ends as a win, and he pays what he said. Like gameWon. */
     static void extracted(ServerLevel level, GameState gs, List<ServerPlayer> all, int stars) {
         int nights = gs.round;
         gs.won = true;
@@ -1039,7 +1039,7 @@ public final class Game {
         nextRun(level, gs);
     }
 
-    /** The fight with the Coil is over (0.156.0): won, the run is won; lost, it is lost. Each player gets stars. */
+    /** The fight with the Coil is over (0.157.0): won, the run is won; lost, it is lost. Each player gets stars. */
     static void coilEnd(ServerLevel level, GameState gs, List<ServerPlayer> all, boolean won, int stars) {
         int nights = gs.round;
         gs.won = won;

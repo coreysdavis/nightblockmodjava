@@ -544,7 +544,7 @@ final class Arena {
      */
     private static void realmTick(ServerLevel overworld, ServerLevel realm, GameState gs) {
         for (ServerPlayer p : new ArrayList<>(realm.players())) {
-            if (Gullet.active() && Gullet.inside(p.position())) continue;          // 0.156.0: in the Coil's fight (Gullet)
+            if (Gullet.active() && Gullet.inside(p.position())) continue;          // 0.157.0: in the Coil's fight (Gullet)
             Structure s = arenaOf(overworld.getServer(), p.getX());
             if (s == null) {
                 if (!isDowned(gs, p)) leave(p, overworld, null, gs);

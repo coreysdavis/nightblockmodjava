@@ -52,7 +52,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The endgame's second half (0.156.0; design in endgame-design.md): the fight with the Coil.
+ * The endgame's second half (0.157.0; design in endgame-design.md): the fight with the Coil.
  * <p>
  * <b>The fallen blade.</b> Once the team has coilKeys keys, on every even night one of the dagger blades down the Coil's
  * back breaks off and falls, and sticks point-down in the ground beside the block, taller than a house, humming. When

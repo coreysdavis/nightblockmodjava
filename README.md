@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.156.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.157.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.156.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.157.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.156.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.157.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.156.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.157.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -2122,7 +2122,7 @@ Roadmenders' Quarry with ore); when the Old Road is home they come there instead
 likewise every zone's own islands come when it is home. A run already going keeps the zone it started in. On the map the
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
-**The Ferryman (0.155.0).** Beating the last guardian no longer wins the run by itself. Instead, once the team has beaten
+**The Ferryman (0.157.0).** Beating the last guardian no longer wins the run by itself. Instead, once the team has beaten
 its **first** guardian, the Ferryman comes at nightfall on every **odd** night and waits until dawn: a long black boat let down
 on two ropes out of the haze beside the block, poled by a tall robed figure whose head is a lantern with a face in its flame.
 When everyone who is up stands in his boat for 10 seconds, he takes the team home: the run ends as a win, "YOU GOT AWAY", and
@@ -2141,7 +2141,7 @@ Settings: `ferryman` (`false` brings back the old win at the dawn after the last
 `ferryStarsPerNight` (1), `ferryVoteSeconds` (10). `/nb debug ferry <keys>` makes him count that many keys (-1: the real
 count), for testing.
 
-**The Coil (0.156.0).** Once the team has **four keys**, a blade of the Coil's breaks off on every **even** night (the
+**The Coil (0.157.0).** Once the team has **four keys**, a blade of the Coil's breaks off on every **even** night (the
 Ferryman has the odd ones) and falls beside the block, point down, taller than a house and humming. When everyone who is up
 has stood round it for 10 seconds, it drags the team down to **the Gullet**: a ring of eight small islands over the void,
 joined by causeways, each with two standing stones and a bell. The Coil rises out of the void in the middle. The blade goes

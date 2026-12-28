@@ -60,7 +60,7 @@ public class GameState extends SavedData {
     public final java.util.Set<String> met = new java.util.HashSet<>();
     /** Every guardian is beaten (winOnAllBosses): the run is won at the next dawn. */
     public boolean won;
-    /** The endgame (0.155.0, Ferryman): the nights survived when the first guardian fell (-1: none yet), how the run
+    /** The endgame (0.157.0, Ferryman): the nights survived when the first guardian fell (-1: none yet), how the run
      *  ended ("" or "extracted"), and the Ferryman standing in the world tonight (null: none). */
     public int firstKeyRound = -1;
     public String ending = "";

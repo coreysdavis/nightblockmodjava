@@ -947,7 +947,7 @@ public final class NbConfig {
         public boolean winOnAllBosses = true;
         public int winStars = 25;
         /**
-         * 0.155.0 (Ferryman): once a guardian is beaten the Ferryman comes at nightfall on odd nights, until dawn. When
+         * 0.157.0 (Ferryman): once a guardian is beaten the Ferryman comes at nightfall on odd nights, until dawn. When
          * every player who is up stands in his boat for ferryVoteSeconds, the run ends as a win and he pays each player
          * ferryStarsPerKey stars for every key after the first and ferryStarsPerNight for every night survived since the
          * first guardian fell. With the Ferryman on, beating the last guardian no longer wins the run by itself.
@@ -957,7 +957,7 @@ public final class NbConfig {
         public int ferryStarsPerNight = 1;
         public int ferryVoteSeconds = 10;
         /**
-         * 0.156.0 (Gullet): with the Ferryman on, once the team has coilKeys keys a blade of the Coil's falls beside the
+         * 0.157.0 (Gullet): with the Ferryman on, once the team has coilKeys keys a blade of the Coil's falls beside the
          * block on even nights; everyone up round it for coilVoteSeconds goes down to fight the Coil. Its health is
          * coilHealth, and coilHealthPerPlayer more of it for each player after the first. Killing it wins the run with
          * coilWinStars each; losing gives half of what the Ferryman would have paid, and the run is lost.

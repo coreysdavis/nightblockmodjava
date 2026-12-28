@@ -29,7 +29,7 @@ import net.minecraftforge.registries.RegistryObject;
 import java.util.List;
 
 /**
- * The endgame's first half (0.155.0; design in endgame-design.md). Once the team has beaten a guardian, the Ferryman comes
+ * The endgame's first half (0.157.0; design in endgame-design.md). Once the team has beaten a guardian, the Ferryman comes
  * at nightfall on every odd night and stays until dawn: a boat on two ropes let down out of the haze beside the block,
  * poled by a tall figure with a lantern for a face. When every player who is up has stood in the boat for
  * ferryVoteSeconds, the run ends as a win (Game.extracted) and he pays what he said: nothing for the first key, then
@@ -93,7 +93,7 @@ public final class Ferryman {
     // ------------------------------------------------------------------ the game's side
 
     static void tick(ServerLevel level, GameState gs, List<ServerPlayer> all) {
-        if (gs.firstKeyRound < 0 && gs.initialized && keys(gs) >= 1) {           // a run from before 0.155.0
+        if (gs.firstKeyRound < 0 && gs.initialized && keys(gs) >= 1) {           // a run from before 0.157.0
             gs.firstKeyRound = gs.round;
             gs.setDirty();
         }

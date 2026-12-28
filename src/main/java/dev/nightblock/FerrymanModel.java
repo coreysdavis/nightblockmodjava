@@ -24,7 +24,7 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 /**
- * Client only: the Ferryman (0.155.0). A long black boat hung on two ropes from the haze, and at its stern a tall robed
+ * Client only: the Ferryman (0.157.0). A long black boat hung on two ropes from the haze, and at its stern a tall robed
  * figure with arms like poles, poling at nothing, whose head is a lantern with a face in its flame. Drawn at twice the
  * model's size. Painted by tools/make_ferryman.py (128x128; the lantern's flame and the prow lamp glow).
  */
