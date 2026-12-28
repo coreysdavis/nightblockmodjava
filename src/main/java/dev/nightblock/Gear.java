@@ -59,7 +59,7 @@ final class Gear {
     enum Kind {
         ZIPLINE("zipline", "Zipline Launcher", "Strings a line both ways from where you stand. Anyone can ride it."),
         GRAPPLE("grapple", "Grapple", "Pulls you to whatever it bites. It can save you from a fall."),
-        PADS("pads", "Platform Launcher", "A platform of coffin boards, on a wall or in the air. It soon falls apart.");
+        PADS("pads", "Platform Launcher", "A wide platform of coffin boards, on a wall or in the air. It soon falls apart.");
 
         final String id, title, about;
 
@@ -467,7 +467,8 @@ final class Gear {
         }
         BlockState board = ModContent.GEAR_PAD.get().defaultBlockState();
         List<BlockPos> laid = new ArrayList<>();
-        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+        int half = Math.max(0, Math.min(6, (s.padSize - 1) / 2));
+        for (int x = -half; x <= half; x++) for (int z = -half; z <= half; z++) {
             BlockPos q = mid.offset(x, 0, z);
             if (!level.getBlockState(q).isAir() || Areas.isProtected(level, q) || q.below().equals(gs.origin)) continue;
             level.setBlock(q, board, 3);
@@ -655,6 +656,12 @@ final class Gear {
         static final int LAST = 50;
         private static final VoxelShape SHAPE = Block.box(0, 12, 0, 16, 16, 16);
 
+        /** About three of a platform's boards are heard, whatever its size. */
+        private static boolean heard(RandomSource rng) {
+            int n = Math.max(1, NbConfig.settings.padSize);
+            return rng.nextInt(Math.max(1, n * n / 3)) == 0;
+        }
+
         Pad(Properties props) {
             super(props);
             registerDefaultState(defaultBlockState().setValue(CRACKED, false));
@@ -686,11 +693,11 @@ final class Gear {
         public void tick(BlockState st, ServerLevel level, BlockPos pos, RandomSource rng) {
             if (!st.getValue(CRACKED)) {
                 level.setBlock(pos, st.setValue(CRACKED, true), 3);
-                if (rng.nextInt(3) == 0) Sfx.at(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, "gear_pad_crack", 0.8F, 0.9F + rng.nextFloat() * 0.2F);
+                if (heard(rng)) Sfx.at(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, "gear_pad_crack", 0.8F, 0.9F + rng.nextFloat() * 0.2F);
                 return;
             }
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, st), pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 12, 0.3, 0.05, 0.3, 0.05);
-            if (rng.nextInt(3) == 0) Sfx.at(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, "gear_pad_break", 0.9F, 0.9F + rng.nextFloat() * 0.2F);
+            if (heard(rng)) Sfx.at(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, "gear_pad_break", 0.9F, 0.9F + rng.nextFloat() * 0.2F);
             level.removeBlock(pos, false);
         }
     }
