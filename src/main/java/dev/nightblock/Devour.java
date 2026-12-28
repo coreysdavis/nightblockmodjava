@@ -75,6 +75,10 @@ final class Devour extends SavedData {
     /** Source blocks that grew back where it fed, still floating there: a new piece in that spot takes them away. */
     final List<Long> drift = new ArrayList<>();
     private final List<net.minecraft.world.item.ItemStack> spat = new ArrayList<>();
+    /** Coil Offerings standing on the map, oldest first (0.165.0). */
+    final List<Long> offerings = new ArrayList<>();
+    /** What is marked is an offering's piece: once fed, it is full for longer. */
+    boolean offered;
     /** Its jaws have shut on what is marked: whoever stood there is swallowed, and the ground is going (0.87.0). */
     private boolean snapped;
     // transient: the bite in progress
@@ -105,6 +109,8 @@ final class Devour extends SavedData {
         for (long x : t.getLongArray("drift")) d.drift.add(x);
         d.snapped = t.getBoolean("snapped");
         for (Tag x : t.getList("spat", Tag.TAG_COMPOUND)) d.spat.add(net.minecraft.world.item.ItemStack.of((CompoundTag) x));
+        for (long x : t.getLongArray("offerings")) d.offerings.add(x);
+        d.offered = t.getBoolean("offered");
         return d;
     }
 
@@ -135,6 +141,8 @@ final class Devour extends SavedData {
         ListTag sp = new ListTag();
         for (net.minecraft.world.item.ItemStack st : spat) sp.add(st.save(new CompoundTag()));
         t.put("spat", sp);
+        t.putLongArray("offerings", offerings.stream().mapToLong(Long::longValue).toArray());
+        t.putBoolean("offered", offered);
         return t;
     }
 
@@ -156,6 +164,8 @@ final class Devour extends SavedData {
             d.shape = null;
             d.snapped = false;
             d.spat.clear();
+            d.offerings.clear();
+            d.offered = false;
             d.setDirty();
         }
         return d;
@@ -328,7 +338,111 @@ final class Devour extends SavedData {
         d.shape = null;
         d.snapped = false;
         d.deepSent = d.warned30 = d.warned10 = false;
+        d.offered = false;
         d.setDirty();
+    }
+
+    // ---------------------------------------------------------------- offerings (0.165.0)
+
+    /** The piece of the map an offering stands on, if the Coil could eat it; null: none. */
+    @Nullable
+    private static Tile offeredTile(GameState gs, BlockPos pos) {
+        if (!gs.grid) return null;
+        Tile t = Grid.tileAt(gs, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+        return t == null || isHome(t) || !edible(gs, t) ? null : t;
+    }
+
+    /** The whole of the place an offering stands on, however many pieces of the map it takes up. */
+    private static List<Tile> place(GameState gs, Tile t) {
+        List<Tile> pick = new ArrayList<>(List.of(t));
+        if (t.kind.equals("site")) for (Tile o : gs.tiles) if (o != t && o.kind.equals("site") && o.island.equals(t.island)) pick.add(o);
+        return pick;
+    }
+
+    /** A Coil Offering is set down. Null if it may stand there, else why not (it then goes back to the hand). */
+    @Nullable
+    static String offer(ServerLevel level, GameState gs, BlockPos pos, @Nullable ServerPlayer by) {
+        if (!gs.initialized || !gs.grid || !NbConfig.settings.devour) return "The Coil does not feed in this world.";
+        Tile t = gs.grid ? Grid.tileAt(gs, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) : null;
+        if (t == null) return "Set it on an island or a road, where the Coil could reach it.";
+        if (isHome(t)) return "Not at home: set it on the island you want the Coil to eat instead.";
+        if (!edible(gs, t)) return "The locked gate keeps the Coil away from here. Set it somewhere else.";
+        Devour d = of(level, gs);
+        current = d;
+        long now = level.getGameTime();
+        if (!d.offerings.contains(pos.asLong())) d.offerings.add(pos.asLong());
+        d.setDirty();
+        level.playSound(null, pos, SoundEvents.WARDEN_NEARBY_CLOSER, SoundSource.BLOCKS, 1.5F, 0.6F);
+        List<Tile> pick = place(gs, t);
+        String where = names(gs, pick);
+        if (!d.marked.isEmpty()) {
+            boolean already = false;
+            for (Tile p : pick) already |= d.marked.contains(key(p));
+            if (already) {
+                d.offered = true;
+                Offering.take(level, pos);
+                if (by != null) Game.tell(by, "The Coil is coming for " + where + " already. It will be full for longer.", ChatFormatting.DARK_RED);
+                return null;
+            }
+            if (d.snapped || now >= d.biteAt) return null;   // too late: it is biting; this one waits for next time
+            turn(level, gs, d, pick, now, pos);
+            return null;
+        }
+        Notices.all(level, Notices.card(Offering.ITEM.get(), ChatFormatting.DARK_RED, "An offering for the Coil", "When it next feeds, it will take " + where + ".",
+                (by == null ? "Someone" : by.getGameProfile().getName()) + " has set an offering on " + where + ". The next time the Coil feeds it will swallow "
+                        + where + " and nothing else."));
+        return null;
+    }
+
+    /** The Coil was hunting something else: it turns to the offering, and what it had marked is spared. */
+    private static void turn(ServerLevel level, GameState gs, Devour d, List<Tile> pick, long now, BlockPos pos) {
+        NbConfig.Settings s = NbConfig.settings;
+        String spared = names(gs, tiles(gs, d));
+        long total = Math.max(20, d.biteAt - d.markedAt);
+        long left = Math.max(d.biteAt - now, Math.max(20, s.devourOfferingTurnSeconds) * 20L);
+        d.marked.clear();
+        d.boxes = List.of();
+        d.shape = null;
+        lobes(gs, pick);
+        for (Tile t : pick) d.marked.add(key(t));
+        d.biteAt = now + left;
+        d.markedAt = d.biteAt - Math.max(total, left);
+        d.deepSent = false;
+        d.warned30 = left <= 600;
+        d.warned10 = left <= 200;
+        d.offered = true;
+        d.setDirty();
+        Offering.take(level, pos);
+        String where = names(gs, pick);
+        Notices.all(level, Notices.card(Offering.ITEM.get(), ChatFormatting.DARK_RED, "The Coil turns to the offering", "It spares " + spared + ". Keep off " + where + ".",
+                "The Coil has turned away from " + spared + " to the offering on " + where + ". It rises under " + where + " instead.").danger().map());
+        Game.sighting(level.getServer(), 2, bearing(gs, middle(gs, pick)));
+        level.playSound(null, pos, SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 8.0F, 0.6F);
+    }
+
+    /** A Coil Offering is gone (broken, or eaten). */
+    static void withdrawn(ServerLevel level, GameState gs, BlockPos pos) {
+        Devour d = current != null && current.run == gs.run ? current : of(level, gs);
+        if (d.offerings.remove(Long.valueOf(pos.asLong()))) d.setDirty();
+    }
+
+    /** The oldest offering still standing on something the Coil could eat, with its place; it is taken. Null: none. */
+    @Nullable
+    private static List<Tile> offered(ServerLevel level, GameState gs, Devour d) {
+        for (int i = 0; i < d.offerings.size(); i++) {
+            BlockPos p = BlockPos.of(d.offerings.get(i));
+            if (level.isLoaded(p) && !level.getBlockState(p).is(Offering.BLOCK.get())) {
+                d.offerings.remove(i--);
+                d.setDirty();
+                continue;
+            }
+            Tile t = offeredTile(gs, p);
+            if (t == null) continue;
+            Offering.take(level, p);
+            d.offered = true;
+            return place(gs, t);
+        }
+        return null;
     }
 
     // ---------------------------------------------------------------- choosing
@@ -370,6 +484,14 @@ final class Devour extends SavedData {
         // Only where the countdown ends by day: nobody should have to carry their base off in the dark.
         boolean daylight = level.getDayTime() % 24000L + Math.max(20, s.devourHomeWarnSeconds) * 20L + 600 < s.nightStartTime;
         boolean homeOk = home != null && d.homeBackAt < 0 && gs.tiles.size() > 1 && allowed >= 1 && (forceHome || s.devourHome && daylight && !gs.roundActive);
+        if (!forceHome && allowed >= 1) {
+            // An offering: it takes that, and only that (0.165.0).
+            List<Tile> fed = offered(level, gs, d);
+            if (fed != null) {
+                devourMark(level, gs, d, now, fed);
+                return;
+            }
+        }
         if (forceHome) {
             if (homeOk) {
                 markHome(level, gs, d, now, home);
@@ -858,7 +980,8 @@ final class Devour extends SavedData {
         eatSources(level, gs, d);
         d.drift.removeIf(x -> inside(d.boxes, BlockPos.of(x).getX() + 0.5, BlockPos.of(x).getY() + 0.5, BlockPos.of(x).getZ() + 0.5));
         gs.setDirty();
-        d.lastRound = gs.round;
+        // Fed an offering, it is full for longer (0.165.0).
+        d.lastRound = gs.round + (d.offered ? Math.max(0, NbConfig.settings.devourOfferingRestNights) : 0);
         d.needed = false;
         d.tilesAfter = gs.tiles.size();
         if (!d.spat.isEmpty()) {
@@ -890,7 +1013,7 @@ final class Devour extends SavedData {
         if (!d.marked.isEmpty()) {
             d.biteAt = Math.min(d.biteAt, level.getGameTime() + Math.max(1, seconds) * 20L);
             d.setDirty();
-            return "It is already coming: the bite is brought forward.";
+            return "It is already coming for " + d.marked + (d.offered ? " (an offering)" : "") + ": the bite is brought forward.";
         }
         int keep = NbConfig.settings.devourWarnSeconds, keepHome = NbConfig.settings.devourHomeWarnSeconds;
         if (seconds > 0) NbConfig.settings.devourWarnSeconds = NbConfig.settings.devourHomeWarnSeconds = Math.max(20, seconds);

@@ -518,6 +518,8 @@ public final class NbConfig {
         public int[] toolAmpCosts = {20, 40, 70};
         /** 0.163.0: Eclipse grenades: how far the Bubble and Storm grenades reach, and how long the Black Hole one pulls. */
         public double eclipseGrenadeRadius = 4.5, eclipseGrenadeHoleSeconds = 5;
+        /** 0.165.0: the Coil Offering: at least this long to get off when the Coil turns to one, and the nights more it waits after eating one. */
+        public int devourOfferingTurnSeconds = 45, devourOfferingRestNights = 1;
         public boolean wonderEngineInVaults = true;
         /**
          * 0.140.0: the moon trial. The Eclipse Nexus sends you alone to a crater on the moon with only the Eclipse
@@ -2636,6 +2638,10 @@ public final class NbConfig {
                     }
                 }
                 if (changed) write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
+            }
+            if (settings.configVersion < 67 && shop.stream().noneMatch(e -> e != null && "nightblock:coil_offering".equals(e.item))) {
+                shop.add(Offering.sale());                                                                       // 0.165.0
+                write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);

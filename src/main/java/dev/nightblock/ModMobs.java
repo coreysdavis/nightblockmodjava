@@ -140,6 +140,7 @@ public final class ModMobs {
         NightTrap.init();
         Grenades.init();
         EclipseGrenades.init();
+        Offering.init();
         Goo.init();
     }
 
@@ -200,6 +201,7 @@ public final class ModMobs {
             e.accept(Grenades.FRAG);
             e.accept(Grenades.HEN);
             for (var g : EclipseGrenades.all()) e.accept(g.get());
+            e.accept(Offering.ITEM.get());
         }
     }
 

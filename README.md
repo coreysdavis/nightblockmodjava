@@ -2178,6 +2178,14 @@ Roadmenders' Quarry with ore); when the Old Road is home they come there instead
 likewise every zone's own islands come when it is home. A run already going keeps the zone it started in. On the map the
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
+**The Coil Offering (0.165.0).** A bone altar, 40 emeralds on the bench's Defences page from the night the Coil starts
+feeding. Set it on any island or road but home: the next time the Coil feeds it swallows that piece and nothing else,
+instead of choosing for itself. Set it down while the Coil is already hunting somewhere else, and it turns to the
+offering and spares what it had marked (home included); you get at least 45 seconds to get off. Once the Coil has turned
+to an offering it is taken (red smoke over it): breaking it gives nothing back. Fed an offering, the Coil waits a night
+longer before it feeds again. Not at home, not behind a locked gate. Settings: `devourOfferingTurnSeconds` (45) and
+`devourOfferingRestNights` (1).
+
 **Eclipse grenades (0.163.0).** One throw of an Eclipse weapon's trick, a cheap way to try it before you buy the
 weapon. Sold on the bench's Defences page beside the Frag Grenades; each is thrown the same way (it bounces, and goes
 off two seconds later) and then does what its weapon does, where it lies, with that weapon's own effect:

@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "nightblock:coil_offering"
+    }
+   ],
+   "conditions": [
+    {
+     "condition": "minecraft:block_state_property",
+     "block": "nightblock:coil_offering",
+     "properties": {
+      "taken": "false"
+     }
+    }
+   ]
+  }
+ ]
+}

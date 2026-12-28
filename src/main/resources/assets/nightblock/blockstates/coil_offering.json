@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "taken=false": {
+   "model": "nightblock:block/coil_offering"
+  },
+  "taken=true": {
+   "model": "nightblock:block/coil_offering"
+  }
+ }
+}

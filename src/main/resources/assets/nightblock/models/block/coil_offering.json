@@ -1,0 +1,490 @@
+{
+ "credit": "Nightblock - the Coil Offering",
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "base": "minecraft:block/polished_blackstone",
+  "bone": "minecraft:block/bone_block_side",
+  "bonetop": "minecraft:block/bone_block_top",
+  "sculk": "minecraft:block/sculk",
+  "particle": "minecraft:block/bone_block_side"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    0,
+    2
+   ],
+   "to": [
+    14,
+    3,
+    14
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      13,
+      12,
+      16
+     ],
+     "texture": "#base"
+    },
+    "south": {
+     "uv": [
+      0,
+      13,
+      12,
+      16
+     ],
+     "texture": "#base"
+    },
+    "east": {
+     "uv": [
+      0,
+      13,
+      12,
+      16
+     ],
+     "texture": "#base"
+    },
+    "west": {
+     "uv": [
+      0,
+      13,
+      12,
+      16
+     ],
+     "texture": "#base"
+    },
+    "up": {
+     "uv": [
+      2,
+      2,
+      14,
+      14
+     ],
+     "texture": "#base"
+    },
+    "down": {
+     "uv": [
+      2,
+      2,
+      14,
+      14
+     ],
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    3,
+    4
+   ],
+   "to": [
+    12,
+    8,
+    12
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      11,
+      8,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "south": {
+     "uv": [
+      0,
+      11,
+      8,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "east": {
+     "uv": [
+      0,
+      11,
+      8,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "west": {
+     "uv": [
+      0,
+      11,
+      8,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "up": {
+     "uv": [
+      4,
+      4,
+      12,
+      12
+     ],
+     "texture": "#bonetop"
+    },
+    "down": {
+     "uv": [
+      4,
+      4,
+      12,
+      12
+     ],
+     "texture": "#bone"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    8,
+    5
+   ],
+   "to": [
+    11,
+    10,
+    11
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      14,
+      6,
+      16
+     ],
+     "texture": "#sculk"
+    },
+    "south": {
+     "uv": [
+      0,
+      14,
+      6,
+      16
+     ],
+     "texture": "#sculk"
+    },
+    "east": {
+     "uv": [
+      0,
+      14,
+      6,
+      16
+     ],
+     "texture": "#sculk"
+    },
+    "west": {
+     "uv": [
+      0,
+      14,
+      6,
+      16
+     ],
+     "texture": "#sculk"
+    },
+    "up": {
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ],
+     "texture": "#sculk"
+    },
+    "down": {
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ],
+     "texture": "#sculk"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    3,
+    3
+   ],
+   "to": [
+    4,
+    11,
+    4
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      8,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "south": {
+     "uv": [
+      0,
+      8,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "east": {
+     "uv": [
+      0,
+      8,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "west": {
+     "uv": [
+      0,
+      8,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "up": {
+     "uv": [
+      3,
+      3,
+      4,
+      4
+     ],
+     "texture": "#bonetop"
+    },
+    "down": {
+     "uv": [
+      3,
+      3,
+      4,
+      4
+     ],
+     "texture": "#bone"
+    }
+   }
+  },
+  {
+   "from": [
+    12,
+    3,
+    12
+   ],
+   "to": [
+    13,
+    11,
+    13
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      8,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "south": {
+     "uv": [
+      0,
+      8,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "east": {
+     "uv": [
+      0,
+      8,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "west": {
+     "uv": [
+      0,
+      8,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "up": {
+     "uv": [
+      12,
+      12,
+      13,
+      13
+     ],
+     "texture": "#bonetop"
+    },
+    "down": {
+     "uv": [
+      12,
+      12,
+      13,
+      13
+     ],
+     "texture": "#bone"
+    }
+   }
+  },
+  {
+   "from": [
+    12,
+    3,
+    3
+   ],
+   "to": [
+    13,
+    9,
+    4
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      10,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "south": {
+     "uv": [
+      0,
+      10,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "east": {
+     "uv": [
+      0,
+      10,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "west": {
+     "uv": [
+      0,
+      10,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "up": {
+     "uv": [
+      12,
+      3,
+      13,
+      4
+     ],
+     "texture": "#bonetop"
+    },
+    "down": {
+     "uv": [
+      12,
+      3,
+      13,
+      4
+     ],
+     "texture": "#bone"
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    3,
+    12
+   ],
+   "to": [
+    4,
+    9,
+    13
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      10,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "south": {
+     "uv": [
+      0,
+      10,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "east": {
+     "uv": [
+      0,
+      10,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "west": {
+     "uv": [
+      0,
+      10,
+      1,
+      16
+     ],
+     "texture": "#bone"
+    },
+    "up": {
+     "uv": [
+      3,
+      12,
+      4,
+      13
+     ],
+     "texture": "#bonetop"
+    },
+    "down": {
+     "uv": [
+      3,
+      12,
+      4,
+      13
+     ],
+     "texture": "#bone"
+    }
+   }
+  }
+ ]
+}
