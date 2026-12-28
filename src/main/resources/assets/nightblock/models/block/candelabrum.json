@@ -556,7 +556,12 @@
      ],
      "texture": "#t"
     }
-   }
+   },
+   "forge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "shade": false
   },
   {
    "name": "cup1",
@@ -763,7 +768,12 @@
      ],
      "texture": "#t"
     }
-   }
+   },
+   "forge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "shade": false
   },
   {
    "name": "cup2",
@@ -970,7 +980,12 @@
      ],
      "texture": "#t"
     }
-   }
+   },
+   "forge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "shade": false
   },
   {
    "name": "cup3",
@@ -1177,7 +1192,12 @@
      ],
      "texture": "#t"
     }
-   }
+   },
+   "forge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "shade": false
   },
   {
    "name": "top",
@@ -1315,7 +1335,12 @@
      ],
      "texture": "#t"
     }
-   }
+   },
+   "forge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "shade": false
   }
  ],
  "display": {

@@ -500,91 +500,127 @@ final class Structures {
      * for the dead and never lit; light all four (a right-click does it) and the bars before the dead sink into the
      * floor, and they wake.
      */
-    private static final Block[] CRYPT_STONE = {Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS,
-            Blocks.POLISHED_ANDESITE};
+    /** The crypt's walls: its own stone (0.172.0, CryptBlocks; it cannot be broken), damp in about one block in eight. */
+    private static Block cryptStone(Random rng) {
+        return rng.nextInt(8) == 0 ? CryptBlocks.DAMP.get() : CryptBlocks.STONE.get();
+    }
+
+    /** A prop on a wall or the floor, only where there is room for it. */
+    private static void prop(ServerLevel level, BlockPos c, int side, int a, int b, int h, String name, Direction facing) {
+        BlockState st = Props.state(name, facing);
+        BlockPos p = at(c, side, a, b, h);
+        if (st != null && level.getBlockState(p).isAir()) level.setBlock(p, st, 2);
+    }
 
     private static void crypt(ServerLevel level, BlockPos c, int side, Random rng) {
-        fence(level, c, side, new Block[]{Blocks.STONE_BRICK_WALL, Blocks.STONE_BRICK_WALL, Blocks.BRICK_WALL}, Blocks.LANTERN, 0.45, rng);
+        Block trim = CryptBlocks.TRIM.get();
+        Direction front = DIR[side], back = DIR[(side + 2) % 4], right = DIR[(side + 1) % 4], left = DIR[(side + 3) % 4];
+        fence(level, c, side, new Block[]{CryptBlocks.WALL.get(), CryptBlocks.WALL.get(), Blocks.BRICK_WALL}, Blocks.LANTERN, 0.45, rng);
         for (int a = -6; a <= 2; a++) for (int b = -4; b <= 4; b++) {
             boolean wall = a == -6 || a == 2 || Math.abs(b) == 4;
             boolean pier = (a == -6 || a == 2) && Math.abs(b) == 4;
             for (int h = 1; h <= 7; h++) {
                 Block blk = Blocks.AIR;
-                if (h == 7) blk = rng.nextInt(5) == 0 ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS;
-                else if (pier) blk = Blocks.BRICKS;
-                else if (wall) blk = h == 1 || h == 6 ? Blocks.BRICKS : pick(CRYPT_STONE, rng);
+                if (h == 7) blk = CryptBlocks.STONE.get();
+                else if (pier) blk = trim;
+                else if (wall) blk = h == 1 || h == 6 ? trim : cryptStone(rng);
                 put(level, c, side, a, b, h, blk);
             }
-            // The balustrade round the roof: stone, with a brick post at every pier.
-            if (wall) put(level, c, side, a, b, 8, pier ? Blocks.BRICKS : Blocks.STONE_BRICK_WALL);
+            // The balustrade round the roof: stone, with a terracotta post at every pier.
+            if (wall) put(level, c, side, a, b, 8, pier ? trim : CryptBlocks.WALL.get());
         }
-        // The way in: an arch, with a terracotta keystone over it.
+        // The way in: an arch, with a carved keystone over it, and a crypt lantern either side.
         for (int b = -1; b <= 1; b++) for (int h = 1; h <= 3; h++) put(level, c, side, 2, b, h, Blocks.AIR);
         put(level, c, side, 2, 0, 4, Blocks.AIR);
-        put(level, c, side, 2, 0, 5, Blocks.CHISELED_STONE_BRICKS);
-        put(level, c, side, 2, -1, 4, Blocks.CHISELED_STONE_BRICKS);
-        put(level, c, side, 2, 1, 4, Blocks.CHISELED_STONE_BRICKS);
-        for (int h = 1; h <= 4; h++) for (int b : new int[]{-2, 2}) put(level, c, side, 2, b, h, Blocks.BRICKS);
+        put(level, c, side, 2, 0, 5, CryptBlocks.CARVED.get());
+        put(level, c, side, 2, -1, 4, CryptBlocks.TRIM_SLAB.get());
+        put(level, c, side, 2, 1, 4, CryptBlocks.TRIM_SLAB.get());
+        for (int h = 1; h <= 4; h++) for (int b : new int[]{-2, 2}) put(level, c, side, 2, b, h, trim);
+        for (int b : new int[]{-2, 2}) prop(level, c, side, 3, b, 3, "crypt_lantern", front);
         // The cupola: stepped, pale stone.
         for (int a = -4; a <= 0; a++) for (int b = -2; b <= 2; b++) {
             boolean ring = a == -4 || a == 0 || Math.abs(b) == 2;
             if (ring) put(level, c, side, a, b, 8, Blocks.POLISHED_ANDESITE);
             if (a >= -3 && a <= -1 && Math.abs(b) <= 1) put(level, c, side, a, b, 9, Blocks.POLISHED_ANDESITE);
         }
-        put(level, c, side, -2, 0, 10, Blocks.CHISELED_STONE_BRICKS);
-        // The screen across the hall, a way round it only at the right-hand end: it keeps the daylight off the steps.
-        for (int b = -3; b <= 3; b++) for (int h = 1; h <= 6; h++) {
-            if (b == 3 && h <= 2) continue;
-            put(level, c, side, -1, b, h, h == 1 || h == 6 ? Blocks.BRICKS : pick(CRYPT_STONE, rng));
+        put(level, c, side, -2, 0, 10, CryptBlocks.CARVED.get());
+        // The face in the yard floor, before the door.
+        Props.placeBig(level, at(c, side, 4, 0, 1), "face_slab", front);
+        // The screen across the hall, with the skull door in its right-hand end: shut, it keeps the daylight off the steps.
+        for (int b = -3; b <= 3; b++) for (int h = 1; h <= 6; h++) put(level, c, side, -1, b, h, h == 1 || h == 6 ? trim : cryptStone(rng));
+        for (int b = 1; b <= 3; b++) {
+            for (int h = 1; h <= 3; h++) put(level, c, side, -1, b, h, Blocks.AIR);
+            put(level, c, side, 0, b, 0, CryptBlocks.CARVED.get());
         }
-        put(level, c, side, -1, 0, 3, Blocks.CHISELED_STONE_BRICKS);
+        if (!Props.placeBig(level, at(c, side, -1, 2, 1), "skull_door", front)) put(level, c, side, -1, 2, 1, Blocks.AIR);
         // A tomb in the front of the hall, a lit candle at its head.
         put(level, c, side, 0, -3, 1, Blocks.POLISHED_ANDESITE);
         put(level, c, side, 1, -3, 1, Blocks.POLISHED_ANDESITE);
         put(level, c, side, 0, -3, 2, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 2).setValue(CandleBlock.LIT, true));
         // Behind the screen: the altar at the back, ossuary niches either side of it, and the steps down on the left.
-        for (int b = -1; b <= 1; b++) put(level, c, side, -5, b, 1, b == 0 ? Blocks.CHISELED_STONE_BRICKS : Blocks.BRICKS);
-        for (int b : new int[]{-2, 2}) {
-            BlockState niche = Props.state("ossuary_niche", DIR[side]);
-            if (niche != null) put(level, c, side, -5, b, 1, niche);
-        }
-        Direction up = DIR[(side + 2) % 4];
+        for (int b = -1; b <= 1; b++) put(level, c, side, -5, b, 1, b == 0 ? CryptBlocks.CARVED.get() : trim);
+        for (int b : new int[]{-2, 2}) prop(level, c, side, -5, b, 1, "ossuary_niche", front);
         for (int k = 0; k < 3; k++) {
             int a = -4 + k, h = -1 - k;
-            put(level, c, side, a, -3, h, Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, up));
-            for (int below = h - 1; below >= -3; below--) put(level, c, side, a, -3, below, Blocks.STONE_BRICKS);
+            put(level, c, side, a, -3, h, CryptBlocks.STAIRS.get().defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, back));
+            for (int below = h - 1; below >= -3; below--) put(level, c, side, a, -3, below, CryptBlocks.STONE.get());
             for (int above = h + 1; above <= 0; above++) put(level, c, side, a, -3, above, Blocks.AIR);
         }
-        for (int a = -4; a <= -3; a++) put(level, c, side, a, -2, 1, Blocks.STONE_BRICK_WALL);   // a rail round the hole
-        // Down below: the stairwell is walled off from the room, and the dead lie behind bars across the back.
+        for (int a = -4; a <= -3; a++) prop(level, c, side, a, -2, 1, "terra_baluster", right);   // a rail round the hole
+        // Down below. Its walls and floor are the crypt's stone, a terracotta band under the ceiling; the hall floor
+        // over it is left as it was, so there is always a way up besides the steps.
+        for (int a = -7; a <= 2; a++) for (int b = -4; b <= 4; b++) {
+            boolean shell = a == -7 || a == 2 || Math.abs(b) == 4;
+            put(level, c, side, a, b, -4, shell ? CryptBlocks.STONE.get() : CryptBlocks.FLAGSTONE.get());
+            if (shell) for (int h = -3; h <= -1; h++) put(level, c, side, a, b, h, h == -1 ? trim : cryptStone(rng));
+        }
+        // The stairwell is walled off from the room, and the dead lie behind the barred arch across the back. The floor
+        // of the hall over them is the crypt's stone too: nobody digs round the bars.
         for (int a = -6; a <= -2; a++) for (int h = -3; h <= -1; h++) {
-            if (a >= -4) put(level, c, side, a, -2, h, pick(VAULT, rng));
-            else for (int b = -3; b <= -2; b++) put(level, c, side, a, b, h, pick(VAULT, rng));
+            if (a >= -4) put(level, c, side, a, -2, h, h == -1 ? trim : cryptStone(rng));
+            else for (int b = -3; b <= -2; b++) put(level, c, side, a, b, h, h == -1 ? trim : cryptStone(rng));
         }
-        for (int h = -3; h <= -1; h++) {
-            put(level, c, side, -3, 2, h, Blocks.AIR);   // no ladder up: the steps are the way
-            for (int b = -1; b <= 3; b++) put(level, c, side, -5, b, h, Blocks.IRON_BARS);
-        }
+        for (int b = -3; b <= 3; b++) put(level, c, side, -6, b, 0, CryptBlocks.STONE.get());
+        for (int b = -1; b <= 3; b++) for (int h = -3; h <= -1; h++) put(level, c, side, -5, b, h, b == -1 || b == 3 ? (h == -1 ? trim : cryptStone(rng)) : Blocks.AIR);
+        for (int h = -3; h <= -1; h++) put(level, c, side, -3, 2, h, Blocks.AIR);   // no ladder up: the steps are the way
         for (int[] p : new int[][]{{-6, -3}, {-6, 3}, {1, -3}, {1, 3}}) put(level, c, side, p[0], p[1], -3, Blocks.AIR);   // and no lamps
+        if (!Props.placeBig(level, at(c, side, -5, 1, -3), "barred_arch", front)) {
+            for (int b = 0; b <= 2; b++) for (int h = -3; h <= -1; h++) put(level, c, side, -5, b, h, Blocks.IRON_BARS);
+        }
         put(level, c, side, -2, 1, -3, Blocks.POLISHED_ANDESITE);   // a tomb in the middle of the room
         put(level, c, side, -1, 1, -3, Blocks.POLISHED_ANDESITE);
-        for (int b : new int[]{0, -1}) {
-            BlockState niche = Props.state("ossuary_niche", DIR[(side + 3) % 4]);
-            if (niche != null) put(level, c, side, b, 3, -3, niche);
-        }
-        BlockState urn = Props.state("bone_urn", DIR[side]);
+        // The four candles nobody lit (before the props, so that none of them stands where a candle goes).
+        BlockState cold = Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, false);
+        for (int[] k : CANDLES) put(level, c, side, k[0], k[1], k[2], cold);
+        // The shrouded dead along the right-hand wall, dead sconces, a drain with something in it, cobwebs.
+        shrouded:
+        for (int[] spot : new int[][]{{-1, 3}, {-2, 3}, {0, 3}, {-1, 2}, {-2, 2}})
+            for (Direction f : new Direction[]{left, front, back})
+                if (Props.placeBig(level, at(c, side, spot[0], spot[1], -3), "shrouded_dead", f)) break shrouded;
+        for (int[] w : new int[][]{{-3, 3}, {0, 3}}) prop(level, c, side, w[0], w[1], -2, "cold_sconce", left);
+        for (int[] w : new int[][]{{-3, -1}}) prop(level, c, side, w[0], w[1], -2, "cold_sconce", right);
+        for (int[] w : new int[][]{{1, 0}, {1, 2}}) prop(level, c, side, w[0], w[1], -2, "cold_sconce", back);
+        prop(level, c, side, 1, 1, -3, "drain_arch", back);
+        BlockState urn = Props.state("bone_urn", front);
         if (urn != null) put(level, c, side, 1, -1, -3, urn);
         put(level, c, side, 0, -1, -1, Blocks.COBWEB);
         put(level, c, side, -4, 2, -1, Blocks.COBWEB);
-        // The four candles nobody lit.
-        BlockState cold = Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, false);
-        for (int[] k : CANDLES) put(level, c, side, k[0], k[1], k[2], cold);
     }
 
     /** The crypt's cold candles, all in the dark undercroft: two by the bars, one on the tomb, one in the front corner. */
     private static final int[][] CANDLES = {{1, 3, -3}, {-4, 3, -3}, {-1, 1, -2}, {-4, -1, -3}};
     /** Where the crypt's guards rise: in the undercroft with their master, not in the yard. */
-    private static final int[][] CRYPT_GUARDS = {{1, 1}, {0, -1}, {-3, 0}, {-2, 2}, {1, 2}, {-3, 1}};
+    private static final int[][] CRYPT_GUARDS = {{0, -1}, {-3, 0}, {-1, 2}, {0, 1}, {-3, 2}, {-4, 0}, {0, 2}, {-2, 0}};
+
+    /** The i-th free place for a crypt guard (two blocks of air), or null when the room is full. */
+    private static BlockPos roomFor(ServerLevel level, Structure s, int i) {
+        List<BlockPos> free = new ArrayList<>();
+        for (int[] g : CRYPT_GUARDS) {
+            BlockPos p = at(s, g[0], g[1], -3);
+            if (level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) free.add(p);
+        }
+        return free.isEmpty() ? null : free.get(i % free.size());
+    }
 
     private static int candlesLit(ServerLevel level, Structure s) {
         int n = 0;
@@ -596,16 +632,18 @@ final class Structures {
         return n;
     }
 
-    /** The bars before the crypt's dead sink into the floor. */
+    /** The bars before the crypt's dead sink into the floor (the barred arch; plain bars if it could not be placed). */
     private static void openBars(ServerLevel level, Structure s) {
-        for (int b = -1; b <= 3; b++) for (int h = -3; h <= -1; h++) {
+        if (CryptDoors.open(level, at(s, -5, 1, -3))) return;
+        boolean any = false;
+        for (int b = 0; b <= 2; b++) for (int h = -3; h <= -1; h++) {
             BlockPos p = at(s, -5, b, h);
-            if (level.getBlockState(p).is(Blocks.IRON_BARS)) level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+            if (level.getBlockState(p).is(Blocks.IRON_BARS)) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+                any = true;
+            }
         }
-        BlockPos m = at(s, -5, 1, -2);
-        level.playSound(null, m, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 2.0F, 0.5F);
-        level.playSound(null, m, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 2.0F, 0.5F);
-        level.sendParticles(ParticleTypes.POOF, m.getX() + 0.5, m.getY(), m.getZ() + 0.5, 20, 0.2, 0.6, 1.5, 0.02);
+        if (any) level.playSound(null, at(s, -5, 1, -2), SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 2.0F, 0.5F);
     }
 
     /** The foundry's levers: on a block in the yard, behind the barrels in the hall, on the roof. */
@@ -916,8 +954,9 @@ final class Structures {
             }
             for (int i = 0; i < ids.size(); i++) {
                 boolean below = kind(sd).equals("crypt");
-                int[] p = below ? CRYPT_GUARDS[i % CRYPT_GUARDS.length] : YARD[i % YARD.length];
-                if (spawn(level, s, ids.get(i), at(s, p[0], p[1], below ? -3 : 1)) != null) n++;
+                BlockPos at = below ? roomFor(level, s, i) : null;
+                int[] p = YARD[i % YARD.length];
+                if (spawn(level, s, ids.get(i), at != null ? at : at(s, p[0], p[1], 1)) != null) n++;
             }
         }
         if (n == 0) {
