@@ -39,7 +39,7 @@ import java.lang.reflect.Field;
 /**
  * Client side of hold-to-revive. Never loaded on a dedicated server.
  * The revive key is TaCZ's interact key (F by default; the inventory key only if TaCZ is missing). It was the
- * inventory key (E) until 0.149.0, which opened the inventory too. While you stand at a downed teammate, holding it
+ * inventory key (E) until 0.153.0, which opened the inventory too. While you stand at a downed teammate, holding it
  * revives them; everywhere else the key does what it always does.
  */
 public final class ClientHooks {

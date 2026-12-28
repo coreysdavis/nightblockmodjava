@@ -1301,7 +1301,7 @@ public final class NbConfig {
          */
         public int fluidFallLimit = 8;
         /**
-         * Hold to buy (0.148.0, Hold): how many ticks F (or right-click) must be held on a vending machine, the
+         * Hold to buy (0.153.0, Hold): how many ticks F (or right-click) must be held on a vending machine, the
          * Amplifier, the Hen House, the Mystery Box or a wall gun before it charges, so nothing is bought by accident.
          * 0: a press buys at once, as before.
          */
@@ -1447,7 +1447,7 @@ public final class NbConfig {
 
         // --- downs and revives
         public int reviveTicks = 60;
-        /** Revive is hold-F (TaCZ's interact key; E, the inventory key, before 0.149.0). Turn this on to also allow sneaking at the marker. */
+        /** Revive is hold-F (TaCZ's interact key; E, the inventory key, before 0.153.0). Turn this on to also allow sneaking at the marker. */
         public boolean reviveBySneaking = false;
         public boolean losePerksOnDown = false;
 

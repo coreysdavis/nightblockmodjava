@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Hold to buy (0.148.0): players kept buying things by accident, so the vending machines (perks), the Amplifier, the
+ * Hold to buy (0.153.0): players kept buying things by accident, so the vending machines (perks), the Amplifier, the
  * Hen House, the Mystery Box and the wall guns take F (or right-click) held for holdToBuyTicks before they charge.
  * A bar fills in the action bar with a tick at each step; let go early and nothing is bought. One hold buys once:
  * keep holding and nothing more happens until you let go and press again.

@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.152.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.153.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.152.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.153.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.152.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.153.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.152.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.153.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -330,7 +330,7 @@ Each player can turn it down or off on their own computer with `groundMist` in s
 - **Stars and emeralds on screen** - the bottom left corner shows the emeralds you carry and your stars
   (`"hudTracker": false` in your own `settings.json` hides it).
 - **Going down** - you become a ghost with a marker; a teammate stands at it and holds **F** for 3 seconds to pick you up.
-  (F is the gun interact key; it only means "revive" while you are standing at a downed teammate. Before 0.149.0 it was E,
+  (F is the gun interact key; it only means "revive" while you are standing at a downed teammate. Before 0.153.0 it was E,
   which opened your inventory too.)
   Everyone is back at dawn. If the whole team is down at once, the run ends.
 - **A new run** - a fresh island 2048 blocks away, empty pockets, new starter kit.
@@ -405,7 +405,7 @@ at once if you can pay. The gun stations (the Amplifier, the workshops, the gun 
 work on the gun in your hand: walk up holding it, press F, and if you have the emeralds it happens at once. No menus.
 If something is missing (no gun in hand, not enough emeralds, already at the top level) a line over the hotbar says so.
 
-**Hold to buy (0.148.0).** Players kept buying by accident, so the perk vending machines, the Amplifier, the Hen House,
+**Hold to buy (0.153.0).** Players kept buying by accident, so the perk vending machines, the Amplifier, the Hen House,
 the Mystery Box and the wall guns (buying and refilling) want F, or right-click, **held** for about a second: a bar
 fills over the hotbar, ticking as it goes, and the purchase happens when it is full. Let go early and nothing is
 bought; keep holding after and nothing more is bought until you let go and press again. Short of emeralds, you are
