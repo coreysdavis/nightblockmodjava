@@ -41,7 +41,7 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * The Midwife (0.168.0): a boss of the boss nights. Tall, veiled, in a long dark dress and a stained apron. She will not
+ * The Midwife (0.170.0): a boss of the boss nights. Tall, veiled, in a long dark dress and a stained apron. She will not
  * fight: she keeps her distance from whoever comes for her, choosing the way out that leaves her furthest from everyone,
  * and only strikes when she is cornered. Every so often she sets down a sack (midwifeSackEvery), at most midwifeSacks at
  * once. A sack swells, and unless somebody bursts it first it births midwifeBrood crawlers (midwifeSackTicks): zombies

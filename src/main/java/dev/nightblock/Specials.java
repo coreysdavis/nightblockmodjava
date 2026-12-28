@@ -407,6 +407,15 @@ final class Specials {
         level.sendParticles(ParticleTypes.SOUL, spot.getX() + 0.5, spot.getY() + 0.6, spot.getZ() + 0.5, 20, 0.3, 0.5, 0.3, 0.03);
     }
 
+    /** It has been sung back onto its feet (Choir): its fuse is out, and there are no more little ones in it. */
+    static void again(Mob m) {
+        CompoundTag d = m.getPersistentData();
+        d.remove(FUSE);
+        d.remove(DONE);
+        if (d.contains(ABILITY)) d.putString(ABILITY, String.join(",", java.util.Arrays.stream(parts(d.getString(ABILITY))).filter(a -> !a.equals("brood")).toList()));
+        if (d.getString(ABILITY).isEmpty()) d.remove(ABILITY);
+    }
+
     /** Lets armour soak damage. Returns the damage that gets through. */
     static float onHurt(Mob m, DamageSource src, float amount) {
         CompoundTag d = m.getPersistentData();

@@ -180,6 +180,7 @@ public class Events {
         if (target instanceof Mob mob && mob.getPersistentData().getBoolean(Game.WAVE)) {
             amount = Specials.onHurt(mob, e.getSource(), amount);
             amount *= WonderWorks.soft(mob);
+            if (mob instanceof Choir.Boss c) amount = c.struck(e.getSource(), amount);
             if (!Melee.swiping && e.getSource().getEntity() instanceof ServerPlayer attacker) {
                 GunMods.onHit(attacker, mob, amount);
                 Wonders.onHit(attacker, mob, amount);
@@ -197,6 +198,11 @@ public class Events {
     public void onMobDeath(LivingDeathEvent e) {
         if (e.getEntity() instanceof Mob mob && !mob.level().isClientSide && mob.getPersistentData().getBoolean(Game.WAVE)) {
             if (mob.getPersistentData().getBoolean(Trials.MOB)) return;   // a moon echo: no pay, no drops
+            Choir.fallen(mob, e.getSource());
+            if (Choir.sung(mob)) {
+                Specials.onDeath(mob, e.getSource());       // paid for the first time it fell
+                return;
+            }
             Game.onWaveMobDeath(mob, e.getSource());
             Specials.onDeath(mob, e.getSource());
             HallowLamp.bossDrop(mob);

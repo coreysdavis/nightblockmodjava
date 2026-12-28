@@ -138,6 +138,7 @@ public final class Limbs {
                 gun = c.getMethod("getGunId"), head = c.getMethod("isHeadShot");
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, c, e -> {
             try {
+                if (side.invoke(e) == LogicalSide.SERVER && hurt.invoke(e) instanceof Choir.Boss choir && ammo.invoke(e) instanceof Projectile b) choir.aim(b.position(), b.getDeltaMovement());
                 if (side.invoke(e) != LogicalSide.SERVER || !(by.invoke(e) instanceof ServerPlayer) || !(hurt.invoke(e) instanceof Mob m) || !loses(m)
                         || !(ammo.invoke(e) instanceof Projectile b)) return;
                 Vec3 dir = b.getDeltaMovement().normalize();
@@ -166,10 +167,23 @@ public final class Limbs {
 
     /** The knife is about to hit this one. */
     static void knife(ServerPlayer p, LivingEntity t, boolean heavy) {
+        if (t instanceof Choir.Boss c) c.aim(p.getEyePosition(), p.getLookAngle());
         if (t instanceof Mob m && loses(m)) aims.put(m, new Aim(limbAt(m, p.getEyePosition(), p.getLookAngle()), heavy ? 2.5 : 0.8, p.getLookAngle(), m.level().getGameTime()));
     }
 
     // ------------------------------------------------------------------ what is where
+
+    /** Whole again, before it is put back into the world: the Choir sews on what it pulls up. */
+    static void mend(Mob m) {
+        CompoundTag d = m.getPersistentData();
+        for (String k : new String[]{MASK, END, BY, WEAR, LEAK}) d.remove(k);
+        for (Attribute a : new Attribute[]{Attributes.MOVEMENT_SPEED, Attributes.ATTACK_DAMAGE}) {
+            AttributeInstance at = m.getAttribute(a);
+            if (at == null) continue;
+            at.removeModifier(SLOW);
+            at.removeModifier(WEAK);
+        }
+    }
 
     static int mask(Entity e) {
         if (e.level() != null && e.level().isClientSide) return SEEN.getOrDefault(e, 0);

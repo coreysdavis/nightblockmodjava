@@ -120,6 +120,14 @@ SOUNDS = {"gear_buckle": (buckle, -17, "Gear buckled on", 0), "gear_ready": (rea
           "gear_pad_crack": (pad_crack, -18, "Platform cracks", 0), "gear_pad_break": (pad_break, -16, "Platform falls apart", 0)}
 
 
+def write(name, y):
+    """In pieces: the encoder falls over a long sound handed to it in one go."""
+    y = y.astype(np.float32)
+    with sf.SoundFile(os.path.join(ASSETS, "sounds", name + ".ogg"), "w", SR, 1, format="OGG", subtype="VORBIS") as f:
+        for i in range(0, len(y), SR):
+            f.write(y[i:i + SR])
+
+
 def save(sounds):
     """Writes them, their names for the subtitles and their lines in sounds.json."""
     table = os.path.join(ASSETS, "sounds.json")
@@ -135,7 +143,7 @@ def save(sounds):
             y = limit(y * db(level - loudness(y)), -1.5)          # no fades: it goes round
         else:
             y = finish(y, level)
-        sf.write(os.path.join(ASSETS, "sounds", name + ".ogg"), y.astype(np.float32), SR, format="OGG", subtype="VORBIS")
+        write(name, y)
         print("%-16s %.2f s  %6.1f dB  onset %3.0f ms  %s" % (name, len(y) / SR, loudness(y), onset(y), spectrum(y)))
         names["subtitles.nightblock." + name] = words
         if name not in have:

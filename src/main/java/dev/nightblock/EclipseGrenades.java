@@ -52,7 +52,7 @@ final class EclipseGrenades {
                     "Lightning leaps from it to a monster,", "and on from monster to monster."),
             new Kind("garden", "reapers_garden", "Seed Grenade", ChatFormatting.DARK_GREEN,
                     "Hungry plants grow where it lies,", "and bite what comes near."),
-            // 0.168.0: the last four
+            // 0.170.0: the last four
             new Kind("potato", "hot_potato", "Hot Potato Grenade", ChatFormatting.GOLD,
                     "A hot potato for the nearest monster.", "It jumps to whoever it bumps, and bursts."),
             new Kind("party", "block_party", "Block Party Grenade", ChatFormatting.LIGHT_PURPLE,

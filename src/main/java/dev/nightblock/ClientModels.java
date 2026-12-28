@@ -60,6 +60,7 @@ public final class ClientModels {
         e.registerLayerDefinition(EyeBatModel.LAYER, EyeBatModel::create);
         e.registerLayerDefinition(CarrierModel.LAYER, CarrierModel::create);
         e.registerLayerDefinition(LamplighterModel.LAYER, LamplighterModel::create);
+        e.registerLayerDefinition(ChoirModel.LAYER, ChoirModel::create);
         WardenModels.layers(e);
         GuardianModels.layers(e);
         e.registerLayerDefinition(FerrymanModel.LAYER, FerrymanModel::create);
@@ -106,6 +107,7 @@ public final class ClientModels {
         e.registerEntityRenderer(ModMobs.EYE_BAT.get(), EyeBatModel.Renderer::new);
         e.registerEntityRenderer(ModMobs.PALLBEARER.get(), CarrierModel.Renderer::new);
         e.registerEntityRenderer(Lamplighter.TYPE.get(), LamplighterModel.Renderer::new);
+        e.registerEntityRenderer(Choir.TYPE.get(), ChoirModel.Renderer::new);
         e.registerEntityRenderer(Midwife.TYPE.get(), MidwifeClient.Renderer::new);
         e.registerEntityRenderer(Midwife.SACK.get(), MidwifeClient.SackRenderer::new);
         e.registerEntityRenderer(Flares.TYPE.get(), LamplighterModel.FlareRenderer::new);

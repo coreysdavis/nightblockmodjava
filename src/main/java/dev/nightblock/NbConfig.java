@@ -518,11 +518,11 @@ public final class NbConfig {
         public int[] toolAmpCosts = {20, 40, 70};
         /** 0.163.0: Eclipse grenades: how far the Bubble and Storm grenades reach, and how long the Black Hole one pulls. */
         public double eclipseGrenadeRadius = 4.5, eclipseGrenadeHoleSeconds = 5;
-        /** 0.168.0: the Midas Grenade's blast, as a share of the Frag Grenade's. */
+        /** 0.170.0: the Midas Grenade's blast, as a share of the Frag Grenade's. */
         public double eclipseGrenadeMidasDamage = 1.25;
-        /** 0.168.0: the Coil Offering: at least this long to get off when the Coil turns to one, and the nights more it waits after eating one. */
+        /** 0.170.0: the Coil Offering: at least this long to get off when the Coil turns to one, and the nights more it waits after eating one. */
         public int devourOfferingTurnSeconds = 45, devourOfferingRestNights = 1;
-        /** 0.168.0: Coil Offerings are found, not bought: the chance one lies in a vault's prize chest, and in any other chest of a structure or island. */
+        /** 0.170.0: Coil Offerings are found, not bought: the chance one lies in a vault's prize chest, and in any other chest of a structure or island. */
         public double offeringVaultChance = 0.5, offeringChestChance = 0.1;
         public boolean wonderEngineInVaults = true;
         /**
@@ -611,12 +611,23 @@ public final class NbConfig {
         public int lamplighterOwnEvery = 500, lamplighterOwnTicks = 90;
         public double lamplighterReach = 3.0;
         /**
-         * The Midwife (0.168.0): she runs from anyone nearer than midwifeFlee blocks and comes no nearer than midwifeKeep;
+         * The Midwife (0.170.0): she runs from anyone nearer than midwifeFlee blocks and comes no nearer than midwifeKeep;
          * every midwifeSackEvery ticks she leaves a sack (at most midwifeSacks at once) of midwifeSackHealth, which births
          * midwifeBrood crawlers after midwifeSackTicks unless burst; a crawler has midwifeCrawlerHealth of a zombie's health.
          */
         public double midwifeFlee = 10, midwifeKeep = 20, midwifeSackHealth = 10, midwifeCrawlerHealth = 0.6;
         public int midwifeSackEvery = 160, midwifeSacks = 4, midwifeSackTicks = 200, midwifeBrood = 3;
+        /**
+         * The Choir (0.169.0), a boss of five singing heads. A monster that falls within choirRadius of it is pulled up again by one
+         * of them in choirRaiseTicks, with choirRaisedHealth of its life; that head rests choirRestTicks before the next. A head is
+         * silenced for choirSilentTicks once it has taken choirHeadShare of the Choir's life. While any sings, a hit elsewhere does
+         * choirBodyShare of its damage; with all five silent it is helpless for choirHushTicks and takes choirHushMult.
+         */
+        public double choirRadius = 24, choirRaisedHealth = 0.5, choirHeadShare = 0.11, choirBodyShare = 0.25, choirHushMult = 1.25;
+        public int choirRaiseTicks = 70, choirRestTicks = 40, choirForgetTicks = 400, choirSilentTicks = 500, choirHushTicks = 180;
+        /** Its shriek, after a long breath: reach, damage with all five heads singing, and the time between two. */
+        public double choirShriekRadius = 9, choirShriekDamage = 7;
+        public int choirShriekEvery = 260;
         /** Blocks along each side of a launched platform (odd; 3 before 0.155.0). */
         public int padSize = 7;
         public int boxHenCount = 3;
@@ -2665,7 +2676,7 @@ public final class NbConfig {
                 for (String id : List.of("nightblock:night_hound", "nightblock:leaper", "minecraft:vindicator", "minecraft:pillager", "minecraft:witch"))
                     if (!settings.limbMobs.contains(id)) settings.limbMobs.add(id);
             }
-            if (settings.configVersion < 69) {                                                                   // 0.168.0: the last four Eclipse grenades
+            if (settings.configVersion < 69) {                                                                   // 0.170.0: the last four Eclipse grenades
                 boolean changed = false;
                 for (ShopEntry e : EclipseGrenades.sales()) {
                     if (shop.stream().noneMatch(o -> o != null && e.item.equals(o.item))) {

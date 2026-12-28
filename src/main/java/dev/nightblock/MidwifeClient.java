@@ -16,7 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-/** How the Midwife and her sacks look (0.168.0). */
+/** How the Midwife and her sacks look (0.170.0). */
 final class MidwifeClient {
     private MidwifeClient() {}
 

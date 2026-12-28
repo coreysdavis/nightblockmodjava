@@ -1,4 +1,58 @@
 {
+ "choir_breath": {
+  "subtitle": "subtitles.nightblock.choir_breath",
+  "sounds": [
+   {"name": "nightblock:choir_breath", "attenuation_distance": 40}
+  ]
+ },
+ "choir_shriek": {
+  "subtitle": "subtitles.nightblock.choir_shriek",
+  "sounds": [
+   {"name": "nightblock:choir_shriek", "attenuation_distance": 40}
+  ]
+ },
+ "choir_silence": {
+  "subtitle": "subtitles.nightblock.choir_silence",
+  "sounds": [
+   {"name": "nightblock:choir_silence", "attenuation_distance": 40}
+  ]
+ },
+ "choir_snap": {
+  "subtitle": "subtitles.nightblock.choir_snap",
+  "sounds": [
+   {"name": "nightblock:choir_snap", "attenuation_distance": 40}
+  ]
+ },
+ "choir_rise": {
+  "subtitle": "subtitles.nightblock.choir_rise",
+  "sounds": [
+   {"name": "nightblock:choir_rise", "attenuation_distance": 40}
+  ]
+ },
+ "choir_hurt": {
+  "subtitle": "subtitles.nightblock.choir_hurt",
+  "sounds": [
+   "nightblock:choir_hurt"
+  ]
+ },
+ "choir_clap": {
+  "subtitle": "subtitles.nightblock.choir_clap",
+  "sounds": [
+   "nightblock:choir_clap"
+  ]
+ },
+ "choir_dies": {
+  "subtitle": "subtitles.nightblock.choir_dies",
+  "sounds": [
+   {"name": "nightblock:choir_dies", "attenuation_distance": 40}
+  ]
+ },
+ "choir_song": {
+  "subtitle": "subtitles.nightblock.choir_song",
+  "sounds": [
+   {"name": "nightblock:choir_song", "attenuation_distance": 40}
+  ]
+ },
  "gear_boots_hold": {
   "subtitle": "subtitles.nightblock.gear_boots_hold",
   "sounds": [
