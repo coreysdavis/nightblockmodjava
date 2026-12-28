@@ -68,7 +68,8 @@ final class Movement {
 
     /** Does it fight from afar as it is now? A skeleton with a sword, or with an arm off, does not (0.165.0). */
     static boolean shoots(Mob mob) {
-        return mob instanceof net.minecraft.world.entity.monster.RangedAttackMob && (!(mob instanceof AbstractSkeleton) || mob.getMainHandItem().getItem() instanceof ProjectileWeaponItem);
+        if (mob instanceof net.minecraft.world.entity.monster.Witch) return (Limbs.mask(mob) & Limbs.ARMS) != Limbs.ARMS;
+        return mob instanceof net.minecraft.world.entity.monster.RangedAttackMob && (!(mob instanceof AbstractSkeleton || mob instanceof net.minecraft.world.entity.monster.Pillager) || mob.getMainHandItem().getItem() instanceof ProjectileWeaponItem);
     }
 
     /** How much faster than its attribute a vanilla mob chases (the speed its attack goal asks for). */

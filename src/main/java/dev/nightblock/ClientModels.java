@@ -548,7 +548,12 @@ public final class ClientModels {
         private final ResourceLocation texture;
 
         HoundRenderer(EntityRendererProvider.Context ctx, String name, boolean collar) {
-            super(ctx, new WolfModel<>(ctx.bakeLayer(ModelLayers.WOLF)), 0.6F);
+            this(ctx, ctx.bakeLayer(ModelLayers.WOLF), name, collar);
+        }
+
+        private HoundRenderer(EntityRendererProvider.Context ctx, net.minecraft.client.model.geom.ModelPart root, String name, boolean collar) {
+            super(ctx, new WolfModel<>(root), 0.6F);
+            LimbsClient.roots.put(getModel(), root);
             this.texture = skin(name);
             addLayer(new Glow<>(this, name));
             if (collar) addLayer(new WolfCollarLayer(this));

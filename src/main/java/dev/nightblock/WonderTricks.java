@@ -262,7 +262,7 @@ final class WonderTricks {
         return m.position().add(0, m.getBbHeight() + 0.25, 0);
     }
 
-    /** A Hot Potato Grenade (0.166.0): the potato goes to the monster nearest where it went off. */
+    /** A Hot Potato Grenade (0.168.0): the potato goes to the monster nearest where it went off. */
     static void potatoOn(ServerPlayer p, WonderDef w, Mob m) {
         hand(p, w, m);
     }

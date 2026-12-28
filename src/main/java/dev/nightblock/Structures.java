@@ -555,7 +555,7 @@ final class Structures {
         chest(level, at, loot, NbConfig.settings.offeringChestChance);
     }
 
-    /** A vault's prize chest: a better chance of a Coil Offering in it (0.166.0). */
+    /** A vault's prize chest: a better chance of a Coil Offering in it (0.168.0). */
     static void vault(ServerLevel level, BlockPos at, List<Loot> loot) {
         chest(level, at, loot, NbConfig.settings.offeringVaultChance);
     }

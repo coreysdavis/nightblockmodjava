@@ -518,11 +518,11 @@ public final class NbConfig {
         public int[] toolAmpCosts = {20, 40, 70};
         /** 0.163.0: Eclipse grenades: how far the Bubble and Storm grenades reach, and how long the Black Hole one pulls. */
         public double eclipseGrenadeRadius = 4.5, eclipseGrenadeHoleSeconds = 5;
-        /** 0.166.0: the Midas Grenade's blast, as a share of the Frag Grenade's. */
+        /** 0.168.0: the Midas Grenade's blast, as a share of the Frag Grenade's. */
         public double eclipseGrenadeMidasDamage = 1.25;
-        /** 0.166.0: the Coil Offering: at least this long to get off when the Coil turns to one, and the nights more it waits after eating one. */
+        /** 0.168.0: the Coil Offering: at least this long to get off when the Coil turns to one, and the nights more it waits after eating one. */
         public int devourOfferingTurnSeconds = 45, devourOfferingRestNights = 1;
-        /** 0.166.0: Coil Offerings are found, not bought: the chance one lies in a vault's prize chest, and in any other chest of a structure or island. */
+        /** 0.168.0: Coil Offerings are found, not bought: the chance one lies in a vault's prize chest, and in any other chest of a structure or island. */
         public double offeringVaultChance = 0.5, offeringChestChance = 0.1;
         public boolean wonderEngineInVaults = true;
         /**
@@ -1087,12 +1087,15 @@ public final class NbConfig {
         public String gore = "full";
         /** Which monsters come apart (entity ids). */
         public List<String> limbMobs = new ArrayList<>(List.of("minecraft:zombie", "minecraft:husk", "minecraft:drowned", "nightblock:risen", "nightblock:hollow",
-                "minecraft:skeleton", "minecraft:stray", "nightblock:rattler", "nightblock:gravebow", "nightblock:brute", "nightblock:bomber", "nightblock:rotgut"));
+                "minecraft:skeleton", "minecraft:stray", "nightblock:rattler", "nightblock:gravebow", "nightblock:brute", "nightblock:bomber", "nightblock:rotgut",
+                "nightblock:night_hound", "nightblock:leaper", "minecraft:vindicator", "minecraft:pillager", "minecraft:witch"));
         /** 0.165.0: how wide the acid is that runs out of a torn Rotgut (1 as designed, 0 none). */
         public double rotgutLeak = 1.0;
         /** The share of its health an arm or a leg must take before it comes off (a shotgun's pellets count 2.2 times, a heavy knife swing 2.5, a pistol or SMG 0.7). */
         public double limbArmShare = 0.45;
         public double limbLegShare = 0.55;
+        /** 0.167.0: the same for each leg of a hound, and each pair of a Leaper's. */
+        public double limbBeastShare = 0.3;
         /** How much weaker each lost arm makes its blows, and how much of its speed a crawler loses. */
         public double limbArmWeakens = 0.35;
         public double limbCrawlSlow = 0.35;
@@ -2650,7 +2653,12 @@ public final class NbConfig {
                 settings.limbMobs = new ArrayList<>(settings.limbMobs);
                 for (String id : new Settings().limbMobs) if (!settings.limbMobs.contains(id)) settings.limbMobs.add(id);
             }
-            if (settings.configVersion < 68) {                                                                   // 0.166.0: the last four Eclipse grenades
+            if (settings.configVersion < 68 && settings.limbMobs != null && !settings.limbMobs.isEmpty()) {     // 0.167.0: hounds, Leapers, Butchers, Riveters and Hexers too
+                settings.limbMobs = new ArrayList<>(settings.limbMobs);
+                for (String id : List.of("nightblock:night_hound", "nightblock:leaper", "minecraft:vindicator", "minecraft:pillager", "minecraft:witch"))
+                    if (!settings.limbMobs.contains(id)) settings.limbMobs.add(id);
+            }
+            if (settings.configVersion < 69) {                                                                   // 0.168.0: the last four Eclipse grenades
                 boolean changed = false;
                 for (ShopEntry e : EclipseGrenades.sales()) {
                     if (shop.stream().noneMatch(o -> o != null && e.item.equals(o.item))) {

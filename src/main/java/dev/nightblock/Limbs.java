@@ -17,8 +17,15 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.Pillager;
+import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
@@ -61,7 +68,9 @@ import java.util.WeakHashMap;
  * </ul>
  * Shotguns and the knife's heavy swing take limbs off easily; armour keeps the limbs under it on. Which monsters:
  * limbMobs. An archer without both arms cannot draw a bow: it throws itself at you and bites. A Rotgut leaks acid where it
- * is torn, a Brute's plates have to go first, and a Bomber that bleeds out goes off (0.165.0). LimbsClient draws it: the missing parts, the crawl, the limb flying off.
+ * is torn, a Brute's plates have to go first, and a Bomber that bleeds out goes off (0.165.0).
+ * Beasts (0.167.0) go by the leg: their arms here are the forelegs, and a Leaper's come off two at a time. One gone and
+ * they leap no more; the second puts them on the ground. LimbsClient draws it: the missing parts, the crawl, the limb flying off.
  */
 public final class Limbs {
     private Limbs() {}
@@ -92,6 +101,10 @@ public final class Limbs {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDamageEvent.class, Limbs::damaged);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, false, LivingDeathEvent.class, Limbs::died);
         MinecraftForge.EVENT_BUS.addListener(Limbs::size);
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent e) -> {
+            // A Hexer that lacks an arm has none to spare for a flask. Told that it has just finished one, it starts no other.
+            if (e.getEntity() instanceof Witch w && !w.level().isClientSide && (mask(w) & ARMS) != 0 && w.getMainHandItem().isEmpty()) w.setUsingItem(true);
+        });
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.StartTracking e) -> {
             if (e.getEntity() instanceof ServerPlayer p && e.getTarget() instanceof Mob m && mask(m) != 0) Net.limbsTo(p, m, mask(m));
         });
@@ -100,6 +113,7 @@ public final class Limbs {
                 m.refreshDimensions();
                 if (m.getPersistentData().contains(END)) bleeding.add(m);
                 if ((mask(m) & HEAD) != 0) blind(m);
+                else habits(m);
             }
         });
         MinecraftForge.EVENT_BUS.addListener((TickEvent.LevelTickEvent e) -> {
@@ -127,7 +141,7 @@ public final class Limbs {
                 if (side.invoke(e) != LogicalSide.SERVER || !(by.invoke(e) instanceof ServerPlayer) || !(hurt.invoke(e) instanceof Mob m) || !loses(m)
                         || !(ammo.invoke(e) instanceof Projectile b)) return;
                 Vec3 dir = b.getDeltaMovement().normalize();
-                int limb = (boolean) head.invoke(e) ? HEAD : limbAt(m, b.position(), dir);
+                int limb = (boolean) head.invoke(e) && !beast(m) ? HEAD : limbAt(m, b.position(), dir);
                 aims.put(m, new Aim(limb, gunWeight((ResourceLocation) gun.invoke(e)), dir, m.level().getGameTime()));
             } catch (ReflectiveOperationException ignored) { }
         });
@@ -164,11 +178,26 @@ public final class Limbs {
 
     /** On the ground, or walking blind: it dies by itself, and the night's housekeeping leaves it be. */
     static boolean spent(Mob m) {
-        return (mask(m) & (LEGS | HEAD)) != 0;
+        return down(m, mask(m)) || headless(m);
     }
 
     static boolean headless(Mob m) {
         return (mask(m) & HEAD) != 0;
+    }
+
+    /** On legs all round: a hound or a Leaper. */
+    static boolean beast(Entity m) {
+        return m instanceof Wolf || m instanceof Spider;
+    }
+
+    /** Too few legs left to stand on: one gone is enough for what walks upright, two for a beast. */
+    static boolean down(Entity m, int mask) {
+        return beast(m) ? Integer.bitCount(mask & (ARMS | LEGS)) >= 2 : (mask & LEGS) != 0;
+    }
+
+    /** A beast with a leg off does not leap. */
+    static boolean lame(Mob m) {
+        return beast(m) && (mask(m) & (ARMS | LEGS)) != 0;
     }
 
     /** How big it is beside a plain zombie. */
@@ -210,6 +239,17 @@ public final class Limbs {
         boolean flank = Math.abs(dir.dot(right)) > 0.75 * Math.sqrt(Math.max(flat, 1.0E-6));
         double side = (flank ? in : near).subtract(mid).dot(right);
         int mask = mask(m);
+        if (beast(m)) {
+            boolean spider = m instanceof Spider;
+            double along = in.add(near).scale(0.5).subtract(mid).dot(front), high = ((in.y + near.y) / 2 - m.getY()) / m.getBbHeight();
+            double off = in.add(near).scale(0.5).subtract(mid).dot(right);
+            if (spider ? Math.abs(off) > 0.3 : high < 0.52) {
+                // The one that is hit, or the one behind it when that is gone.
+                int fore = side > 0 ? ARM_R : ARM_L, hind = side > 0 ? LEG_R : LEG_L, first = along >= 0 ? fore : hind;
+                return (mask & first) == 0 ? first : left(mask, first == fore ? hind : fore);
+            }
+            return along > (spider ? 0.3 : 0.15) ? left(mask, HEAD) : 0;
+        }
         int arm = side > 0 ? ARM_R : ARM_L, leg = side > 0 ? LEG_R : LEG_L;
         if ((mask & LEGS) != 0) {
             // Lying down, head to the front.
@@ -254,7 +294,7 @@ public final class Limbs {
         if (limb == HEAD) {
             // A head only comes off with the blow that kills.
             if (!lethal || share < 0.12) return;
-            boolean stays = amount < m.getMaxHealth() * 5 && (mask(m) & LEGS) == 0 && m.getRandom().nextDouble() < s.limbHeadlessChance;
+            boolean stays = amount < m.getMaxHealth() * 5 && !down(m, mask(m)) && m.getRandom().nextDouble() < s.limbHeadlessChance;
             if (stays) {
                 e.setAmount(0);
                 m.setHealth(Math.max(m.getHealth(), m.getMaxHealth() * 0.3F));
@@ -267,7 +307,7 @@ public final class Limbs {
         double worn = wear.getDouble(key) + share;
         wear.putDouble(key, worn);
         m.getPersistentData().put(WEAR, wear);
-        double tough = (limb & ARMS) != 0 ? s.limbArmShare : s.limbLegShare;
+        double tough = beast(m) ? s.limbBeastShare : (limb & ARMS) != 0 ? s.limbArmShare : s.limbLegShare;
         if (worn >= (lethal ? tough * 0.6 : tough)) sever(m, limb, a.dir, lethal ? null : p);
     }
 
@@ -291,6 +331,13 @@ public final class Limbs {
         Net.limbs(m, mask, limb, dir);
         level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.HOSTILE, 1.0F, (bony(m) ? 0.9F : 0.6F) + m.getRandom().nextFloat() * 0.15F);
         if (!bony(m)) level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.SLIME_BLOCK_BREAK, SoundSource.HOSTILE, 0.8F, 0.6F);
+        if (beast(m)) {
+            if (by != null) {
+                if (limb == HEAD) bleed(m, by);
+                else maim(level, m, mask, by);
+            }
+            return;
+        }
         if (limb == ARM_R) m.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         if (limb == ARM_L) m.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
         if (limb == HEAD) m.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
@@ -308,19 +355,90 @@ public final class Limbs {
                     return;
                 }
             }
+            habits(m);
+            if (m instanceof Witch && (mask & ARMS) == ARMS) {
+                modify(m, Attributes.ATTACK_DAMAGE, WEAK, 0.75);      // hardly strong, but its teeth are as good as a zombie's fists
+                return;
+            }
             modify(m, Attributes.ATTACK_DAMAGE, WEAK, -Math.min(0.95, s.limbArmWeakens * Integer.bitCount(mask & ARMS)));
             return;
         }
+        bleed(m, by);
+        if ((limb & LEGS) != 0) fall(level, m);
+        else blind(m);
+    }
+
+    /** It has so long to live, and whoever did it is paid. */
+    private static void bleed(Mob m, ServerPlayer by) {
+        CompoundTag d = m.getPersistentData();
         d.putUUID(BY, by.getUUID());
-        if (!d.contains(END)) d.putLong(END, level.getGameTime() + Math.max(1, s.limbBleedSeconds) * 20L);
+        if (!d.contains(END)) d.putLong(END, m.level().getGameTime() + Math.max(1, NbConfig.settings.limbBleedSeconds) * 20L);
         bleeding.add(m);
-        if ((limb & LEGS) != 0) {
-            modify(m, Attributes.MOVEMENT_SPEED, SLOW, -Math.max(0, Math.min(0.9, s.limbCrawlSlow)));
-            // The rest of this shot's pellets still find it standing.
-            WonderMore.after(level, 1, () -> {
-                if (m.isAlive()) m.refreshDimensions();
-            });
-        } else blind(m);
+        if (headless(m)) blind(m);
+    }
+
+    private static void fall(ServerLevel level, Mob m) {
+        modify(m, Attributes.MOVEMENT_SPEED, SLOW, -Math.max(0, Math.min(0.9, NbConfig.settings.limbCrawlSlow)));
+        // The rest of this shot's pellets still find it standing.
+        WonderMore.after(level, 1, () -> {
+            if (m.isAlive()) m.refreshDimensions();
+        });
+    }
+
+    /** A beast's leg: with one gone it limps, with two it drags itself. */
+    private static void maim(ServerLevel level, Mob m, int mask, ServerPlayer by) {
+        habits(m);
+        if (down(m, mask)) {
+            bleed(m, by);
+            fall(level, m);
+        } else modify(m, Attributes.MOVEMENT_SPEED, SLOW, -Math.max(0, Math.min(0.9, NbConfig.settings.limbCrawlSlow * 0.55)));
+    }
+
+    /**
+     * What it can no longer do, and does instead (again each time it is loaded). A hound does not leap. A Riveter needs
+     * both arms for its rivet gun, and a Hexer one for its flasks: it throws half as often with one, and without either
+     * they come and bite.
+     */
+    private static void habits(Mob m) {
+        if (lame(m)) m.goalSelector.removeAllGoals(g -> g instanceof LeapAtTargetGoal);
+        int arms = mask(m) & ARMS;
+        if (arms == 0 || !(m instanceof PathfinderMob pm)) return;
+        boolean bites = false;
+        if (m instanceof Pillager r) {
+            if (r.getMainHandItem().getItem() instanceof ProjectileWeaponItem) r.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            r.stopUsingItem();
+            r.setChargingCrossbow(false);
+            // An illager is quick on its feet, and this one now comes the whole way.
+            if (!down(m, mask(m))) modify(m, Attributes.MOVEMENT_SPEED, SLOW, -0.2);
+            bites = true;
+        } else if (m instanceof Witch w) {
+            w.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            w.goalSelector.removeAllGoals(g -> g instanceof RangedAttackGoal);
+            if (arms == ARMS) bites = true;
+            else w.goalSelector.addGoal(2, new RangedAttackGoal(w, 1.0, 120, 10.0F));
+        }
+        if (bites && m.goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof Bite)) m.goalSelector.addGoal(2, new Bite(pm));
+    }
+
+    /** For those that had no use for their teeth until now. */
+    private static final class Bite extends MeleeAttackGoal {
+        Bite(PathfinderMob m) {
+            super(m, 1.0, false);
+        }
+
+        @Override
+        protected void checkAndPerformAttack(LivingEntity t, double far) {
+            if (far > getAttackReachSqr(t) || !isTimeToAttack()) return;
+            resetAttackCooldown();
+            strike(mob, t);
+        }
+    }
+
+    /** A blow from a monster that may have no strength of its own to go by (limbMobs can name any). */
+    private static void strike(Mob m, LivingEntity t) {
+        m.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        if (m.getAttribute(Attributes.ATTACK_DAMAGE) != null) m.doHurtTarget(t);
+        else t.hurt(m.damageSources().mobAttack(m), (float) (3 * (m.level() instanceof ServerLevel l ? Game.nightDamage(l) : 1)));
     }
 
     private static void modify(Mob m, Attribute what, UUID id, double by) {
@@ -332,7 +450,12 @@ public final class Limbs {
 
     private static void size(EntityEvent.Size e) {
         // Fired from an entity's own constructor too, before it has anything of ours.
-        if (!(e.getEntity() instanceof Mob m) || m.tickCount == 0 && !m.isAddedToWorld() || (mask(m) & LEGS) == 0) return;
+        if (!(e.getEntity() instanceof Mob m) || m.tickCount == 0 && !m.isAddedToWorld() || !down(m, mask(m))) return;
+        if (beast(m)) {
+            e.setNewSize(EntityDimensions.scalable(m.getType().getWidth(), 0.6F));
+            e.setNewEyeHeight(0.4F);
+            return;
+        }
         float k = (m.isBaby() ? 0.5F : 1.0F) * build(m);
         e.setNewSize(EntityDimensions.scalable(0.9F * k, 0.65F * k));
         e.setNewEyeHeight(0.8F * k);       // TaCZ counts a quarter block either side of the eyes as the head: the top of it
@@ -398,7 +521,6 @@ public final class Limbs {
                 net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat().ignoreLineOfSight(), m, m.getX(), m.getY(), m.getZ());
         if (hit == null) return;
         m.getLookControl().setLookAt(hit);
-        m.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
-        m.doHurtTarget(hit);
+        strike(m, hit);
     }
 }
