@@ -75,7 +75,7 @@ final class Devour extends SavedData {
     /** Source blocks that grew back where it fed, still floating there: a new piece in that spot takes them away. */
     final List<Long> drift = new ArrayList<>();
     private final List<net.minecraft.world.item.ItemStack> spat = new ArrayList<>();
-    /** Coil Offerings standing on the map, oldest first (0.165.0). */
+    /** Coil Offerings standing on the map, oldest first (0.166.0). */
     final List<Long> offerings = new ArrayList<>();
     /** What is marked is an offering's piece: once fed, it is full for longer. */
     boolean offered;
@@ -342,7 +342,7 @@ final class Devour extends SavedData {
         d.setDirty();
     }
 
-    // ---------------------------------------------------------------- offerings (0.165.0)
+    // ---------------------------------------------------------------- offerings (0.166.0)
 
     /** The piece of the map an offering stands on, if the Coil could eat it; null: none. */
     @Nullable
@@ -485,7 +485,7 @@ final class Devour extends SavedData {
         boolean daylight = level.getDayTime() % 24000L + Math.max(20, s.devourHomeWarnSeconds) * 20L + 600 < s.nightStartTime;
         boolean homeOk = home != null && d.homeBackAt < 0 && gs.tiles.size() > 1 && allowed >= 1 && (forceHome || s.devourHome && daylight && !gs.roundActive);
         if (!forceHome && allowed >= 1) {
-            // An offering: it takes that, and only that (0.165.0).
+            // An offering: it takes that, and only that (0.166.0).
             List<Tile> fed = offered(level, gs, d);
             if (fed != null) {
                 devourMark(level, gs, d, now, fed);
@@ -980,7 +980,7 @@ final class Devour extends SavedData {
         eatSources(level, gs, d);
         d.drift.removeIf(x -> inside(d.boxes, BlockPos.of(x).getX() + 0.5, BlockPos.of(x).getY() + 0.5, BlockPos.of(x).getZ() + 0.5));
         gs.setDirty();
-        // Fed an offering, it is full for longer (0.165.0).
+        // Fed an offering, it is full for longer (0.166.0).
         d.lastRound = gs.round + (d.offered ? Math.max(0, NbConfig.settings.devourOfferingRestNights) : 0);
         d.needed = false;
         d.tilesAfter = gs.tiles.size();

@@ -32,7 +32,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * The Coil Offering (0.165.0): a bone altar you set on any piece of the map but home. At its next feeding the Coil eats
+ * The Coil Offering (0.166.0): a bone altar you set on any piece of the map but home. At its next feeding the Coil eats
  * that piece, and only that, instead of choosing for itself (Devour.mark); set down while the Coil is already hunting
  * somewhere else, it turns to the offering, and whatever it had marked is spared (Devour.offer). Once the Coil has
  * turned to it the offering is taken: breaking it gives nothing back and changes nothing. Fed an offering, the Coil is

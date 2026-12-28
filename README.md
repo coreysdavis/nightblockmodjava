@@ -2189,7 +2189,7 @@ Roadmenders' Quarry with ore); when the Old Road is home they come there instead
 likewise every zone's own islands come when it is home. A run already going keeps the zone it started in. On the map the
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
-**The Coil Offering (0.165.0).** A bone altar that is never sold: it is found now and then in chests, half the time in a
+**The Coil Offering (0.166.0).** A bone altar that is never sold: it is found now and then in chests, half the time in a
 structure vault's prize chest and one time in ten in any other chest of a structure or island, so it is a lucky find
 to spend well. Set it on any island or road but home: the next time the Coil feeds it swallows that piece and nothing else,
 instead of choosing for itself. Set it down while the Coil is already hunting somewhere else, and it turns to the
