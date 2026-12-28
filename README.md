@@ -2253,6 +2253,13 @@ Roadmenders' Quarry with ore); when the Old Road is home they come there instead
 likewise every zone's own islands come when it is home. A run already going keeps the zone it started in. On the map the
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
+**The Gun Flashlight (0.173.0).** A new attachment of Nightblock's own: a small black flashlight that goes in the
+laser slot of any gun that takes a laser (pistols and rifles alike), sold at the Gunsmith and found in Attachment
+Cases. Fitted to the gun in your hand, it lights whatever you point it at: a bright pool where the aim meets a wall or
+the floor, up to 28 blocks off, and a dimmer one half way there. Like the held torch it is an invisible light that
+everyone sees, with or without a shader; its lens glows on the gun. It is always on while the gun is in your hand,
+and goes out when you put the gun away or go down.
+
 **The Crypt's own shops (0.172.0).** Eight, three in a run (`islandPicks`, `crypt_shop`), behind the Crypt's gate. They shut at night
 behind a stone slab. Each keeper works until you come close, and each sells one thing nobody else does:
 

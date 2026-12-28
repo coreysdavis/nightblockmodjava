@@ -164,6 +164,17 @@ final class Gunsmith {
         return !att.isEmpty() && Boolean.TRUE.equals(call(allowAttachment, g, gunStack, att));
     }
 
+    /** What sits in the slot of that TaCZ type (its enum name, as "LASER") on a gun: its id, or null (GunLight). */
+    static ResourceLocation fittedIn(ItemStack gunStack, String typeName) {
+        if (!tacz() || types == null) return null;
+        Object g = gun(gunStack);
+        if (g == null) return null;
+        for (Object t : types) {
+            if (((Enum<?>) t).name().equals(typeName)) return fitted(g, gunStack, t);
+        }
+        return null;
+    }
+
     /** What sits in that slot now: its id, or null when nothing (or only the gun's own built-in part). */
     private static ResourceLocation fitted(Object g, ItemStack gunStack, Object type) {
         Object id = call(getAttachmentId, g, gunStack, type);

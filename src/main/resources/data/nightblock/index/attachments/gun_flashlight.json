@@ -1,0 +1,8 @@
+{
+  "name": "nightblock.attachment.gun_flashlight",
+  "tooltip": "nightblock.attachment.gun_flashlight.desc",
+  "display": "nightblock:gun_flashlight_display",
+  "data": "nightblock:gun_flashlight_data",
+  "type": "laser",
+  "sort": 11
+}

@@ -1,0 +1,14 @@
+{
+  "slot": "nightblock:attachment/slot/gun_flashlight_slot",
+  "model": "nightblock:attachment/gun_flashlight_geo",
+  "texture": "nightblock:attachment/uv/gun_flashlight",
+  "lod": {
+    "model": "nightblock:attachment/gun_flashlight_geo",
+    "texture": "nightblock:attachment/uv/gun_flashlight"
+  },
+  "adapter": "laser_adapter",
+  "sounds": {
+    "install": "tacz:attachments/attachment_general_b",
+    "uninstall": "tacz:attachments/attachment_general_uninstall"
+  }
+}

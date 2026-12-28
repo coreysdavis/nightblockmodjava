@@ -63,6 +63,7 @@ public class Events {
     public void onServerStopping(ServerStoppingEvent e) {
         TestMap.forget();
         HeldLight.clearAll();
+        GunLight.clearAll();
         Profiles.saveAll();
         Game.reset();
     }
@@ -79,6 +80,7 @@ public class Events {
             Game.tick(e.getServer());
             Trials.tick(e.getServer());
             HeldLight.tick(e.getServer());
+            GunLight.tick(e.getServer());
         }
     }
 
@@ -101,6 +103,7 @@ public class Events {
             Arena.onLogout(p);
             Hold.forget(p);
             HeldLight.forget(p);
+            GunLight.forget(p);
         }
     }
 
