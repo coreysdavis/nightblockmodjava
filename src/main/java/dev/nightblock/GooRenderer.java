@@ -17,7 +17,7 @@ import org.joml.Matrix4f;
 
 /** A Spitter's puddle: one splat laid over the blocks under it, up and down steps, and cut off at an edge. Client only. */
 final class GooRenderer extends EntityRenderer<Goo.Puddle> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Nightblock.MODID, "textures/entity/goo_puddle.png");
+    private static final ResourceLocation TEXTURE = new ResourceLocation(Nightblock.MODID, "textures/entity/goo_puddle.png"), GREEN = new ResourceLocation(Nightblock.MODID, "textures/entity/bile_puddle.png");
 
     GooRenderer(EntityRendererProvider.Context ctx) {
         super(ctx);
@@ -25,7 +25,7 @@ final class GooRenderer extends EntityRenderer<Goo.Puddle> {
 
     @Override
     public ResourceLocation getTextureLocation(Goo.Puddle p) {
-        return TEXTURE;
+        return p.green() ? GREEN : TEXTURE;
     }
 
     @Override
@@ -35,7 +35,7 @@ final class GooRenderer extends EntityRenderer<Goo.Puddle> {
         float r = g.radius() * grow * (1 + 0.02F * Mth.sin(age * 0.25F)) * 1.12F;
         int alpha = (int) (235 * Mth.clamp((g.life() - age) / 25F, 0F, 1F));
         if (alpha <= 4) return;
-        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucent(TEXTURE));
+        VertexConsumer out = buffers.getBuffer(RenderType.entityTranslucent(getTextureLocation(g)));
         Matrix4f m = pose.last().pose();
         Matrix3f n = pose.last().normal();
         // It gives off a little light of its own, so it can be seen in the dark.

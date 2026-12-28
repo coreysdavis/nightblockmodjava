@@ -18,9 +18,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
@@ -58,13 +60,15 @@ import java.util.WeakHashMap;
  * walks into, its own kind too, until it bleeds out.
  * </ul>
  * Shotguns and the knife's heavy swing take limbs off easily; armour keeps the limbs under it on. Which monsters:
- * limbMobs. LimbsClient draws it: the missing parts, the crawl, the limb flying off.
+ * limbMobs. An archer without both arms cannot draw a bow: it throws itself at you and bites. A Rotgut leaks acid where it
+ * is torn, a Brute's plates have to go first, and a Bomber that bleeds out goes off (0.165.0). LimbsClient draws it: the missing parts, the crawl, the limb flying off.
  */
 public final class Limbs {
     private Limbs() {}
 
     static final int ARM_R = 1, ARM_L = 2, LEG_R = 4, LEG_L = 8, HEAD = 16, ARMS = 3, LEGS = 12;
     private static final String MASK = "nb_limbs", END = "nb_limbs_end", BY = "nb_limbs_by", WEAR = "nb_limb_wear";
+    private static final String LEAK = "nb_leak_at";
     private static final UUID SLOW = UUID.fromString("5b5e8e0e-3f43-4c4f-9a80-6d1d1ce0a154"), WEAK = UUID.fromString("5b5e8e0e-3f43-4c4f-9a80-6d1d1ce0a155");
 
     /** Where the blow about to land will land. */
@@ -167,6 +171,20 @@ public final class Limbs {
         return (mask(m) & HEAD) != 0;
     }
 
+    /** How big it is beside a plain zombie. */
+    static float build(LivingEntity m) {
+        return Math.max(0.9F, Math.min(1.4F, m.getType().getHeight() / 1.95F));
+    }
+
+    /** All bones: no meat and no blood on it. */
+    static boolean bony(Entity m) {
+        return m instanceof AbstractSkeleton;
+    }
+
+    static boolean rotgut(Entity m) {
+        return m.getType() == ModMobs.ROTGUT.get();
+    }
+
     /** One of the monsters that come apart, and dismemberment is on. */
     static boolean loses(Mob m) {
         NbConfig.Settings s = NbConfig.settings;
@@ -203,7 +221,7 @@ public final class Limbs {
         double h = ((near.y + in.y) / 2 - m.getY()) / m.getBbHeight();
         if (h > 0.78) return left(mask, HEAD);
         if (h < 0.40) return left(mask, leg);
-        return Math.abs(side) > 0.17 * m.getScale() ? left(mask, arm) : 0;
+        return Math.abs(side) > 0.17 * m.getScale() * build(m) ? left(mask, arm) : 0;
     }
 
     private static final float RAD = (float) (Math.PI / 180.0);
@@ -214,6 +232,7 @@ public final class Limbs {
 
     /** Metal, mail or leather over it: that limb stays on. */
     private static boolean covered(Mob m, int limb) {
+        if (m instanceof ModMobs.SpecialZombie z && z.isPlated()) return true;
         EquipmentSlot slot = limb == HEAD ? EquipmentSlot.HEAD : (limb & ARMS) != 0 ? EquipmentSlot.CHEST : EquipmentSlot.LEGS;
         return m.getItemBySlot(slot).getItem() instanceof ArmorItem
                 || (limb & LEGS) != 0 && m.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof ArmorItem;
@@ -223,6 +242,7 @@ public final class Limbs {
 
     private static void damaged(LivingDamageEvent e) {
         if (!(e.getEntity() instanceof Mob m) || m.level().isClientSide || !(e.getSource().getEntity() instanceof ServerPlayer p) || !loses(m)) return;
+        if (rotgut(m) && e.getAmount() >= m.getMaxHealth() * 0.08F) leak(m, 0.8, 30);
         Aim a = aims.get(m);
         if (a == null || a.at != m.level().getGameTime()) return;
         float amount = e.getAmount();
@@ -269,14 +289,25 @@ public final class Limbs {
         int mask = mask(m) | limb;
         d.putInt(MASK, mask);
         Net.limbs(m, mask, limb, dir);
-        level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.HOSTILE, 1.0F, 0.6F + m.getRandom().nextFloat() * 0.15F);
-        level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.SLIME_BLOCK_BREAK, SoundSource.HOSTILE, 0.8F, 0.6F);
+        level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.HOSTILE, 1.0F, (bony(m) ? 0.9F : 0.6F) + m.getRandom().nextFloat() * 0.15F);
+        if (!bony(m)) level.playSound(null, m.getX(), m.getY(), m.getZ(), SoundEvents.SLIME_BLOCK_BREAK, SoundSource.HOSTILE, 0.8F, 0.6F);
         if (limb == ARM_R) m.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         if (limb == ARM_L) m.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
         if (limb == HEAD) m.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        if (rotgut(m)) leak(m, 1.5, 0);
         if (by == null) return;
         NbConfig.Settings s = NbConfig.settings;
         if ((limb & ARMS) != 0) {
+            if (m instanceof AbstractSkeleton) {
+                // It takes two arms to draw a bow. Without one it has only its teeth, and it comes running to use them
+                // (the game gives a skeleton with empty hands a run of its own): as hard a bite as a zombie's blow.
+                if (m.getMainHandItem().getItem() instanceof ProjectileWeaponItem) m.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+                if (m.getMainHandItem().isEmpty()) {
+                    modify(m, Attributes.ATTACK_DAMAGE, WEAK, 0.5);
+                    if ((mask & LEGS) == 0) modify(m, Attributes.MOVEMENT_SPEED, SLOW, -0.13);     // fast, but a sprint gets away from it
+                    return;
+                }
+            }
             modify(m, Attributes.ATTACK_DAMAGE, WEAK, -Math.min(0.95, s.limbArmWeakens * Integer.bitCount(mask & ARMS)));
             return;
         }
@@ -302,7 +333,7 @@ public final class Limbs {
     private static void size(EntityEvent.Size e) {
         // Fired from an entity's own constructor too, before it has anything of ours.
         if (!(e.getEntity() instanceof Mob m) || m.tickCount == 0 && !m.isAddedToWorld() || (mask(m) & LEGS) == 0) return;
-        float k = m.isBaby() ? 0.5F : 1.0F;
+        float k = (m.isBaby() ? 0.5F : 1.0F) * build(m);
         e.setNewSize(EntityDimensions.scalable(0.9F * k, 0.65F * k));
         e.setNewEyeHeight(0.8F * k);       // TaCZ counts a quarter block either side of the eyes as the head: the top of it
     }
@@ -341,7 +372,18 @@ public final class Limbs {
                 continue;
             }
             if (headless(m)) grope(level, m, now);
+            if (rotgut(m)) leak(m, 0.9, 25);                // it drags a trail of it behind it
         }
+    }
+
+    /** What is in a Rotgut runs out of it: a small pool of acid where it is, no oftener than every so many ticks. */
+    private static void leak(Mob m, double radius, int every) {
+        CompoundTag d = m.getPersistentData();
+        long now = m.level().getGameTime(), last = d.getLong(LEAK);
+        double wide = radius * NbConfig.settings.rotgutLeak;
+        if (wide <= 0 || last > 0 && now >= last && now - last < every || !(m.level() instanceof ServerLevel level)) return;
+        d.putLong(LEAK, now);
+        Goo.leak(level, m.position(), wide);
     }
 
     private static void grope(ServerLevel level, Mob m, long now) {

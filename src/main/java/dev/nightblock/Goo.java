@@ -35,7 +35,7 @@ import org.joml.Vector3f;
 public final class Goo {
     private Goo() {}
 
-    static final Vector3f VIOLET = new Vector3f(0.78F, 0.36F, 1.0F);
+    static final Vector3f VIOLET = new Vector3f(0.78F, 0.36F, 1.0F), BILE = new Vector3f(0.52F, 0.86F, 0.20F);
 
     /** Only ever seen in flight. */
     public static final RegistryObject<Item> GLOB_ITEM = ModContent.ITEMS.register("goo_glob", () -> new Item(new Item.Properties()));
@@ -64,6 +64,15 @@ public final class Goo {
     }
 
     static void puddle(ServerLevel level, Vec3 at, double radius) {
+        puddle(level, at, radius, NbConfig.settings.gooTicks, false);
+    }
+
+    /** What runs out of a torn Rotgut (0.165.0): green, small and soon gone. It stings just the same. */
+    static void leak(ServerLevel level, Vec3 at, double radius) {
+        puddle(level, at, radius, Math.min(100, NbConfig.settings.gooTicks), true);
+    }
+
+    private static void puddle(ServerLevel level, Vec3 at, double radius, int life, boolean green) {
         Settings s = NbConfig.settings;
         // It lies on ground: over the edge there is nothing for it to lie on.
         BlockPos p = BlockPos.containing(at.x, at.y + 0.1, at.z);
@@ -73,7 +82,7 @@ public final class Goo {
             down++;
         }
         if (down >= 3 || radius <= 0 || s.gooTicks <= 0) return;
-        var all = level.getEntities(PUDDLE.get(), x -> x.isAlive());
+        var all = level.getEntities(PUDDLE.get(), x -> x.isAlive() && x.green() == green);
         if (all.size() >= Math.max(1, s.gooMaxPuddles)) {
             Puddle oldest = null;
             for (Puddle x : all) if (oldest == null || x.tickCount > oldest.tickCount) oldest = x;
@@ -84,9 +93,10 @@ public final class Goo {
         double top = p.getY() - 1 + level.getBlockState(p.below()).getCollisionShape(level, p.below()).max(net.minecraft.core.Direction.Axis.Y);
         d.setPos(at.x, top, at.z);
         d.getEntityData().set(Puddle.RADIUS, (float) radius);
-        d.getEntityData().set(Puddle.LIFE, s.gooTicks);
+        d.getEntityData().set(Puddle.LIFE, life);
+        d.getEntityData().set(Puddle.GREEN, green);
         level.addFreshEntity(d);
-        level.playSound(null, at.x, top, at.z, SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 1.4F, 0.6F);
+        level.playSound(null, at.x, top, at.z, SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, green ? 0.7F : 1.4F, green ? 0.9F : 0.6F);
     }
 
     public static class Glob extends ThrowableItemProjectile {
@@ -141,6 +151,7 @@ public final class Goo {
 
     public static class Puddle extends Entity {
         static final EntityDataAccessor<Float> RADIUS = SynchedEntityData.defineId(Puddle.class, EntityDataSerializers.FLOAT);
+        static final EntityDataAccessor<Boolean> GREEN = SynchedEntityData.defineId(Puddle.class, EntityDataSerializers.BOOLEAN);
         static final EntityDataAccessor<Integer> LIFE = SynchedEntityData.defineId(Puddle.class, EntityDataSerializers.INT);
 
         public Puddle(EntityType<? extends Puddle> type, Level level) {
@@ -152,6 +163,11 @@ public final class Goo {
         protected void defineSynchedData() {
             entityData.define(RADIUS, 2.2F);
             entityData.define(LIFE, 160);
+            entityData.define(GREEN, false);
+        }
+
+        boolean green() {
+            return entityData.get(GREEN);
         }
 
         float radius() {
@@ -171,7 +187,7 @@ public final class Goo {
                     double a = random.nextDouble() * Math.PI * 2, d = Math.sqrt(random.nextDouble()) * r * 0.85;
                     BlockPos under = BlockPos.containing(getX() + Math.cos(a) * d, getY() - 0.3, getZ() + Math.sin(a) * d);
                     if (!level().getBlockState(under).getCollisionShape(level(), under).isEmpty())
-                        level().addParticle(new DustParticleOptions(VIOLET, 0.8F), getX() + Math.cos(a) * d, getY() + 0.12, getZ() + Math.sin(a) * d, 0, 0.02, 0);
+                        level().addParticle(new DustParticleOptions(green() ? BILE : VIOLET, 0.8F), getX() + Math.cos(a) * d, getY() + 0.12, getZ() + Math.sin(a) * d, 0, 0.02, 0);
                 }
                 return;
             }

@@ -56,6 +56,7 @@ public final class LimbsClient {
         ItemStack held = ItemStack.EMPTY;
         int limb, age;
         float yaw, spin, turn, turnBefore, scale;
+        boolean bony;
         double floor = Double.NaN;
         Vec3 at, before, going;
     }
@@ -124,6 +125,13 @@ public final class LimbsClient {
             h.rightArm.yRot = h.leftArm.yRot = 0;
             h.rightArm.zRot = -0.25F - 0.15F * Math.max(0, reach);
             h.leftArm.zRot = 0.25F + 0.15F * Math.max(0, -reach);
+            if (e.getMainHandItem().getItem() instanceof net.minecraft.world.item.BowItem) {
+                // An archer on the ground still shoots: the bow held out before it.
+                h.rightArm.xRot = -2.75F;
+                h.leftArm.xRot = -2.65F;
+                h.rightArm.zRot = 0.1F;
+                h.leftArm.zRot = -0.35F;
+            }
             h.rightLeg.xRot = 0.12F + 0.10F * reach;
             h.leftLeg.xRot = 0.12F - 0.10F * reach;
         } else if ((mask & Limbs.HEAD) != 0) {
@@ -160,6 +168,11 @@ public final class LimbsClient {
             }
             h.body.translateAndRotate(pose);
             boolean bone = full();
+            if (Limbs.bony(e)) {
+                bones(pose, out, light, mask);
+                pose.popPose();
+                return;
+            }
             if ((mask & Limbs.HEAD) != 0) {
                 box(pose, out, light, -2.5F, -1.2F, -1.8F, 2.5F, 0.1F, 1.8F, false);
                 if (bone) box(pose, out, light, -0.8F, -3.6F, -0.4F, 0.8F, -1.0F, 1.2F, true);
@@ -178,8 +191,25 @@ public final class LimbsClient {
         }
     }
 
+    /** A skeleton has no meat: snapped ends of bone. */
+    private static void bones(PoseStack pose, VertexConsumer out, int light, int mask) {
+        if ((mask & Limbs.HEAD) != 0) box(pose, out, light, -0.8F, -2.4F, -0.8F, 0.8F, 0.1F, 0.8F, true, DRY);
+        for (int s = -1; s <= 1; s += 2) {
+            if ((mask & (s < 0 ? Limbs.ARM_R : Limbs.ARM_L)) != 0)
+                box(pose, out, light, Math.min(s * 3.9F, s * 5.8F), 1.1F, -0.8F, Math.max(s * 3.9F, s * 5.8F), 2.7F, 0.8F, true, DRY);
+            if ((mask & (s < 0 ? Limbs.LEG_R : Limbs.LEG_L)) != 0) box(pose, out, light, s * 2 - 0.8F, 11.9F, -0.8F, s * 2 + 0.8F, 14.4F, 0.8F, true, DRY);
+        }
+    }
+
     /** A box in model pixels; the left half of stump.png is meat, the right half bone. */
     private static void box(PoseStack pose, VertexConsumer out, int light, float x0, float y0, float z0, float x1, float y1, float z1, boolean bone) {
+        box(pose, out, light, x0, y0, z0, x1, y1, z1, bone, 1);
+    }
+
+    /** How much of the bone's picture is clean bone: below that it is red, which a skeleton has none of. */
+    private static final float DRY = 0.5F;
+
+    private static void box(PoseStack pose, VertexConsumer out, int light, float x0, float y0, float z0, float x1, float y1, float z1, boolean bone, float v1) {
         Matrix4f m = pose.last().pose();
         Matrix3f n = pose.last().normal();
         float u0 = bone ? 0.5F : 0, u1 = u0 + 0.5F, k = 1 / 16F;
@@ -189,7 +219,7 @@ public final class LimbsClient {
         for (int i = 0; i < 6; i++)
             for (int j = 0; j < 4; j++) {
                 float[] v = c[faces[i][j]];
-                out.vertex(m, v[0] * k, v[1] * k, v[2] * k).color(255, 255, 255, 255).uv(j == 0 || j == 3 ? u0 : u1, j < 2 ? 0 : 1)
+                out.vertex(m, v[0] * k, v[1] * k, v[2] * k).color(255, 255, 255, 255).uv(j == 0 || j == 3 ? u0 : u1, j < 2 ? 0 : v1)
                         .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, normals[i][0], normals[i][1], normals[i][2]).endVertex();
             }
     }
@@ -199,7 +229,8 @@ public final class LimbsClient {
     static void on(int id, int mask, int fresh, Vector3f dir) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !(mc.level.getEntity(id) instanceof LivingEntity e)) return;
-        ItemStack held = fresh == Limbs.ARM_R ? e.getMainHandItem().copy() : fresh == Limbs.ARM_L ? e.getOffhandItem().copy() : ItemStack.EMPTY;
+        // An archer that loses either arm loses its bow.
+        ItemStack held = fresh == Limbs.ARM_R || fresh == Limbs.ARM_L && Limbs.bony(e) && e.getMainHandItem().getItem() instanceof net.minecraft.world.item.BowItem ? e.getMainHandItem().copy() : fresh == Limbs.ARM_L ? e.getOffhandItem().copy() : ItemStack.EMPTY;
         Limbs.SEEN.put(e, mask);
         e.refreshDimensions();
         if (fresh != 0) fly(mc, e, fresh, dir, held);
@@ -221,9 +252,11 @@ public final class LimbsClient {
         g.skin = r.getTextureLocation(e);
         g.held = held;
         g.scale = e.isBaby() ? limb == Limbs.HEAD ? 0.75F : 0.5F : 1.0F;
+        g.scale *= Limbs.build(e);
+        g.bony = Limbs.bony(e);
         g.yaw = e.yBodyRot;
         float a = e.yBodyRot * Mth.DEG_TO_RAD;
-        double side = (limb & (Limbs.ARM_R | Limbs.LEG_R)) != 0 ? 1 : limb == Limbs.HEAD ? 0 : -1, out = (limb & Limbs.ARMS) != 0 ? 0.36 : 0.12;
+        double side = (limb & (Limbs.ARM_R | Limbs.LEG_R)) != 0 ? 1 : limb == Limbs.HEAD ? 0 : -1, out = ((limb & Limbs.ARMS) != 0 ? 0.36 : 0.12) * Limbs.build(e);
         double up = e.getBbHeight() * (limb == Limbs.HEAD ? 0.8 : (limb & Limbs.ARMS) != 0 ? 0.72 : 0.38);
         var rnd = e.getRandom();
         g.at = g.before = e.position().add(-Mth.cos(a) * side * out, up, -Mth.sin(a) * side * out);
@@ -231,8 +264,12 @@ public final class LimbsClient {
         g.spin = (rnd.nextBoolean() ? 1 : -1) * (18 + rnd.nextFloat() * 16);
         if (gibs.size() >= 48) gibs.remove(0);
         gibs.add(g);
-        if (full()) for (int i = 0; i < 7; i++)
-            mc.level.addParticle(new DustParticleOptions(new Vector3f(0.34F, 0.01F, 0.02F), 1.0F), g.at.x + (rnd.nextDouble() - 0.5) * 0.25, g.at.y + (rnd.nextDouble() - 0.5) * 0.25, g.at.z + (rnd.nextDouble() - 0.5) * 0.25, 0, 0, 0);
+        if (full() && !g.bony) for (int i = 0; i < 7; i++)
+            mc.level.addParticle(new DustParticleOptions(blood(e), 1.0F), g.at.x + (rnd.nextDouble() - 0.5) * 0.25, g.at.y + (rnd.nextDouble() - 0.5) * 0.25, g.at.z + (rnd.nextDouble() - 0.5) * 0.25, 0, 0, 0);
+    }
+
+    private static Vector3f blood(net.minecraft.world.entity.Entity m) {
+        return Limbs.rotgut(m) ? Goo.BILE : new Vector3f(0.32F, 0.01F, 0.02F);
     }
 
     private static final int LIFE = 160;
@@ -246,8 +283,8 @@ public final class LimbsClient {
         // What bleeds out leaves a drip behind it.
         if (full() && !Limbs.SEEN.isEmpty()) for (Map.Entry<net.minecraft.world.entity.Entity, Integer> en : List.copyOf(Limbs.SEEN.entrySet())) {
             var m = en.getKey();
-            if (m == null || en.getValue() == null || (en.getValue() & (Limbs.LEGS | Limbs.HEAD)) == 0 || !m.isAlive() || m.level() != mc.level || (m.tickCount + m.getId()) % 6 != 0) continue;
-            mc.level.addParticle(new DustParticleOptions(new Vector3f(0.30F, 0.01F, 0.02F), 0.8F), m.getX(), m.getY() + ((en.getValue() & Limbs.LEGS) != 0 ? 0.08 : m.getBbHeight() * 0.8), m.getZ(), 0, 0, 0);
+            if (m == null || en.getValue() == null || (en.getValue() & (Limbs.LEGS | Limbs.HEAD)) == 0 || !m.isAlive() || m.level() != mc.level || (m.tickCount + m.getId()) % 6 != 0 || Limbs.bony(m)) continue;
+            mc.level.addParticle(new DustParticleOptions(blood(m), 0.8F), m.getX(), m.getY() + ((en.getValue() & Limbs.LEGS) != 0 ? 0.08 : m.getBbHeight() * 0.8), m.getZ(), 0, 0, 0);
         }
         gibs.removeIf(g -> ++g.age > LIFE || g.at.y < mc.level.getMinBuildHeight() - 16);
         for (Gib g : gibs) {
@@ -318,8 +355,11 @@ public final class LimbsClient {
             p.zRot = zr;
             p.visible = v;
             VertexConsumer out = buf.getBuffer(RenderType.entityCutoutNoCull(MEAT));
-            float cx = g.limb == Limbs.ARM_R ? -1 : g.limb == Limbs.ARM_L ? 1 : 0;
-            if (head) box(pose, out, light, -2.5F, -0.1F, -2, 2.5F, 0.9F, 2, false);
+            float cx = g.bony ? 0 : g.limb == Limbs.ARM_R ? -1 : g.limb == Limbs.ARM_L ? 1 : 0;
+            if (g.bony) {
+                float top = (g.limb & Limbs.ARMS) != 0 ? -2 : 0;
+                box(pose, out, light, -0.7F, top - 1.2F, -0.7F, 0.7F, top + 0.1F, 0.7F, true, DRY);
+            } else if (head) box(pose, out, light, -2.5F, -0.1F, -2, 2.5F, 0.9F, 2, false);
             else {
                 float top = (g.limb & Limbs.ARMS) != 0 ? -2 : 0;
                 box(pose, out, light, cx - 1.7F, top - 0.8F, -1.7F, cx + 1.7F, top + 0.1F, 1.7F, false);
