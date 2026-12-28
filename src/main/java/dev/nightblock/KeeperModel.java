@@ -447,7 +447,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 head.yRot += yaw * 0.3F;
                 p("left_arm").yRot += Mth.sin(t * 0.09F) * 0.10F * work;
             }
-            // ---- the Crypt's own shops (0.173.0)
+            // ---- the Crypt's own shops (0.172.0)
             case "baker_crypt" -> {
                 float lift = stare * stare * (3 - 2 * stare), knead = Mth.sin(t * 0.17F) * work;
                 p("veil").xRot = -2.95F * lift - Math.max(0, Mth.sin(t * 0.05F)) * 0.10F;  // the cloth goes up by itself, and there is nobody

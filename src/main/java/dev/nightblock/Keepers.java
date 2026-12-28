@@ -397,7 +397,7 @@ public final class Keepers {
         LINES.put("foreman_foundry", List.of("You're late. It wasn't.", "Mind the gap. I am one.", "I only looked round for a second.", "I'm all here. Give me a moment.", "Stand clear of the edge. Do as I say.", "They sent my hat home first."));
         LINES.put("tapper_foundry", List.of("Hot today. Ha. Hot every day.", "Hold the bucket steady. This stings.", "I only drank it the once. It stayed.", "Don't stand so close. You'll smell yourself.", "There's always more. I can feel it coming up.", "Say when."));
         LINES.put("tinker_foundry", List.of("Round and round and round it goes.", "Pop.", "I made myself a friend. He made himself at home.", "Don't touch the handle. He likes to be asked.", "Every spring goes somewhere. Mine goes in the neck.", "You jumped. You did. You jumped!"));
-        // The Crypt's own shops (0.173.0).
+        // The Crypt's own shops (0.172.0).
         LINES.put("baker_crypt", List.of("Take it while it's warm. I can't tell if it is.", "Don't lift the cloth. Go on, then.", "There was somebody in here when I started.", "I knead. That's all that's left of me.", "One loaf for you. One for the lid.", "Hungry? I remember hungry."));
         LINES.put("gardener_crypt", List.of("It walks better with a skeleton in.", "He didn't mind. He was only lying there.", "Water runs down. So do we.", "Lean over. We like a warm one.", "They bloom wherever somebody lies.", "Mind the floor. That's all of me."));
         LINES.put("mason_crypt", List.of("Could you pass me that brick? No. The one by my eye.", "I measured twice.", "I can hear somebody on this side with me.", "Nice and square. No door. I forgot the door.", "It's a good wall. I should know.", "Give me your hand. I've only the one out."));
