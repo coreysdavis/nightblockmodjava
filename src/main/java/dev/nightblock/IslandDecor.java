@@ -118,6 +118,16 @@ final class IslandDecor {
         int area = sh.columns();
         for (String word : d.decor) {
             if (word == null) continue;
+            if (word.startsWith("piece:")) {
+                piece(level, c, sh, word.substring(6).trim());
+                spots.removeIf(p -> !level.getBlockState(p).isAir());
+                continue;
+            }
+            if (word.startsWith("dead:")) {
+                dead(level, c, sh, word.substring(5).trim());
+                spots.removeIf(p -> !level.getBlockState(p).isAir() || Math.abs(p.getX() - c.getX()) + Math.abs(p.getZ() - c.getZ()) <= 3);
+                continue;
+            }
             switch (word.trim().toLowerCase(java.util.Locale.ROOT)) {
                 case "flowers" -> {
                     for (int i = 0, n = Math.max(3, area / 7); i < n; i++) {
@@ -486,6 +496,110 @@ final class IslandDecor {
         Collections.shuffle(l, rng);
         for (String n : l) if (Props.placeBig(level, m, n, front)) return true;
         return false;
+    }
+
+    /** "piece:name" (0.152.0): one of the mod's props, in the middle or as near it as it fits. */
+    private static void piece(ServerLevel level, BlockPos c, IslandShape sh, String name) {
+        net.minecraftforge.registries.RegistryObject<Block> b = Props.ALL.get(name);
+        if (b == null) {
+            Nightblock.LOG.warn("Nightblock: islands.json asks for a prop called \"{}\", which I do not know", name);
+            return;
+        }
+        for (int r = 0; r <= 2; r++) for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
+            if (Math.max(Math.abs(dx), Math.abs(dz)) != r || !sh.has(dx, dz)) continue;
+            BlockPos at = c.offset(dx, sh.top(dx, dz) + 1, dz);
+            if (!level.getBlockState(at).isAir()) continue;
+            for (Direction f : new Direction[]{Direction.SOUTH, Direction.EAST, Direction.NORTH, Direction.WEST}) {
+                if (Props.placeBig(level, at, name, f)) return;
+            }
+            if (!Props.big(name)) {
+                put(level, at, Props.state(name, Direction.SOUTH));
+                return;
+            }
+        }
+        Nightblock.LOG.info("Nightblock: no room for {} at {}", name, c.toShortString());
+    }
+
+    /** "dead:how" (0.152.0): people who were here before. drowned, burnt, sprouted, crystal, guests, driver, webbed or slag. */
+    private static void dead(ServerLevel level, BlockPos c, IslandShape sh, String how) {
+        double y = c.getY() + 1;
+        net.minecraft.world.item.Item skull = net.minecraft.world.item.Items.SKELETON_SKULL, black = net.minecraft.world.item.Items.WITHER_SKELETON_SKULL;
+        switch (how) {
+            // Up to the chest in it, all looking the same way: at home.
+            case "drowned" -> {
+                for (int[] o : new int[][]{{-1, -1}, {1, -2}, {2, 0}, {-2, 1}}) if (sh.has(o[0], o[1])) {
+                    figure(level, c.getX() + 0.5 + o[0], y + sh.top(o[0], o[1]) - 0.95, c.getZ() + 0.5 + o[1], 0, true, skull, 0x3B5148, false, -8, 0);
+                }
+            }
+            case "slag" -> {
+                figure(level, c.getX() + 0.5, y - 0.75, c.getZ() - 0.5, 0, true, black, 0x241C1A, false, 25, -160);
+                figure(level, c.getX() - 0.9, y - 1.0, c.getZ() + 0.7, 0, true, black, 0x241C1A, false, 25, -170);
+            }
+            case "burnt" -> {
+                put(level, c.offset(0, 1, 0), Blocks.CAMPFIRE.defaultBlockState());
+                figure(level, c.getX() + 0.5, y - 0.6, c.getZ() - 0.7, 0, false, black, 0x1A1614, true, 35, -65);
+                figure(level, c.getX() + 1.7, y - 0.6, c.getZ() + 0.5, 90, false, black, 0x1A1614, true, 50, -50);
+            }
+            case "sprouted" -> figure(level, c.getX() + 0.5, y - 0.6, c.getZ() + 0.5, 0, false, net.minecraft.world.item.Items.RED_MUSHROOM_BLOCK, 0x6B4A32, true, 12, -10);
+            case "driver" -> figure(level, c.getX() + 2.2, y - 0.6, c.getZ() + 1.4, 300, false, skull, 0x5A3A22, true, 48, -8);
+            case "crystal" -> {
+                for (int k = 1; k <= 2; k++) put(level, c.above(k), Blocks.PURPLE_STAINED_GLASS.defaultBlockState());
+                put(level, c.above(3), Blocks.AMETHYST_CLUSTER.defaultBlockState());
+                figure(level, c.getX() + 0.5, y + 0.02, c.getZ() + 0.5, 0, false, skull, 0x7A5A9A, false, -25, -150);
+            }
+            case "guests" -> {
+                put(level, c.above(), Blocks.DARK_OAK_FENCE.defaultBlockState());
+                put(level, c.above(2), Blocks.WHITE_CARPET.defaultBlockState());
+                int[][] seats = {{0, -1, 0}, {1, 0, 90}, {-1, 0, 270}};
+                for (int[] o : seats) {
+                    if (!sh.has(o[0], o[1])) continue;
+                    put(level, c.offset(o[0], 1 + sh.top(o[0], o[1]), o[1]), Blocks.DARK_OAK_STAIRS.defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.StairBlock.FACING, o[1] != 0 ? Direction.NORTH : o[0] > 0 ? Direction.EAST : Direction.WEST));
+                    figure(level, c.getX() + 0.5 + o[0], y - 0.12, c.getZ() + 0.5 + o[1], o[2], false, skull, o[0] == 0 ? 0x7C2432 : 0x2F4A3C, true, 18, -40);
+                }
+            }
+            case "webbed" -> {
+                put(level, c.above(2), Blocks.COBWEB.defaultBlockState());
+                put(level, c.above(3), Blocks.COBWEB.defaultBlockState());
+                figure(level, c.getX() + 0.5, y + 0.7, c.getZ() + 0.5, 0, false, skull, 0xE4E0D8, false, 40, 0);
+            }
+            default -> Nightblock.LOG.warn("Nightblock: islands.json \"dead:{}\" is not a way I know", how);
+        }
+    }
+
+    /** One of the dead: clothes and a skull on a stand nobody can see, touch or shoot. sitting: legs out in front. */
+    private static void figure(ServerLevel level, double x, double y, double z, float yaw, boolean bare, net.minecraft.world.item.Item head, int colour, boolean sitting, float nod, float arms) {
+        net.minecraft.world.entity.decoration.ArmorStand f = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(level);
+        if (f == null) return;
+        net.minecraft.nbt.CompoundTag t = f.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+        t.putBoolean("Marker", true);
+        t.putBoolean("ShowArms", true);
+        t.putBoolean("NoBasePlate", true);
+        t.putBoolean("Invulnerable", true);
+        t.putBoolean("NoGravity", true);
+        f.load(t);
+        f.moveTo(x, y, z, yaw, 0);
+        f.setInvisible(true);
+        f.setHeadPose(new net.minecraft.core.Rotations(nod, 0, sitting ? 14 : 5));
+        f.setBodyPose(new net.minecraft.core.Rotations(sitting ? 6 : 0, 0, 0));
+        f.setLeftArmPose(new net.minecraft.core.Rotations(arms, 0, -8));
+        f.setRightArmPose(new net.minecraft.core.Rotations(arms * 0.8F, 0, 10));
+        f.setLeftLegPose(new net.minecraft.core.Rotations(sitting ? -86 : 0, -12, 0));
+        f.setRightLegPose(new net.minecraft.core.Rotations(sitting ? -82 : 0, 14, 0));
+        f.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(head));
+        f.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, dyed(net.minecraft.world.item.Items.LEATHER_CHESTPLATE, colour));
+        if (!bare) {
+            f.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, dyed(net.minecraft.world.item.Items.LEATHER_LEGGINGS, colour));
+            f.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, dyed(net.minecraft.world.item.Items.LEATHER_BOOTS, 0x2A211B));
+        }
+        f.addTag(Structures.LABEL_TAG);       // goes when the Coil eats the island
+        level.addFreshEntity(f);
+    }
+
+    private static net.minecraft.world.item.ItemStack dyed(net.minecraft.world.item.Item i, int colour) {
+        net.minecraft.world.item.ItemStack st = new net.minecraft.world.item.ItemStack(i);
+        st.getOrCreateTagElement("display").putInt("color", colour);
+        return st;
     }
 
     private static BlockPos take(List<BlockPos> spots) {

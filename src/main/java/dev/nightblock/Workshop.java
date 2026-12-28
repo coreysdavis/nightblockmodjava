@@ -249,7 +249,7 @@ final class Workshop {
             d.desc = "Somebody built this one by hand.";
             d.stall = false;
             // It joins the same draw as the islands that came with the mod.
-            for (IslandDef o : NbConfig.islands) if (o != null && o.pool != null && !o.pool.isEmpty()) d.pool = o.pool;
+            for (IslandDef o : NbConfig.islands) if (IslandPlan.drawn(o)) d.pool = o.pool;
             NbConfig.islands.add(d);
             store();
             bare = true;

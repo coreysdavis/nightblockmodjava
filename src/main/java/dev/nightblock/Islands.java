@@ -48,7 +48,7 @@ final class Islands {
     static final String[] COMPASS = {"east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"};
 
     static IslandPlan plan(ServerLevel level, GameState gs) {
-        return IslandPlan.of(level.getSeed(), gs.run);
+        return IslandPlan.of(level.getSeed(), gs.run, gs.variedStart);
     }
 
     /** After a night is survived: the islands whose night has come drift in (one from the run's plan per night at most). */
@@ -103,7 +103,7 @@ final class Islands {
         IslandPlan plan = plan(level, gs);
         List<IslandDef> spare = new ArrayList<>(), all = new ArrayList<>();
         for (IslandDef d : NbConfig.islands) {
-            if (d == null || d.name == null || !IslandPlan.pooled(d)) continue;
+            if (d == null || d.name == null || !IslandPlan.drawn(d)) continue;
             all.add(d);
             if (!has(gs, d.name)) spare.add(d);
         }
@@ -190,7 +190,7 @@ final class Islands {
         }
         for (int i = 0; i < plan.order.size(); i++) out.add(line(gs, plan.order.get(i), night(gs, plan, i), plan.dressed(plan.order.get(i))));
         int designs = 0;
-        for (IslandDef d : NbConfig.islands) if (IslandPlan.pooled(d)) designs++;
+        for (IslandDef d : NbConfig.islands) if (IslandPlan.drawn(d)) designs++;
         out.add(plan.order.size() + " of " + designs + " pooled designs come this run"
                 + (NbConfig.settings.shuffleIslands ? "; guns and machines are dealt afresh each run." : "; each brings what islands.json lists."));
         int extra = 0;
@@ -408,7 +408,7 @@ final class Islands {
         if (Workshop.template(level, d) == null) IslandDecor.decorate(level, c, sh, d, rng, isl.arena, a.room());
         isl.arena = null;
         // Star Isle and the like never bring the first one while the starting shop can.
-        boolean source = Sources.island(level, gs, c, r + 2, a.stall(), IslandPlan.pooled(d) || gs.round > 0 || !s.startShop, rng);
+        boolean source = Sources.island(level, gs, c, r + 2, a.stall(), IslandPlan.drawn(d) || !IslandPlan.opening(d) && (gs.round > 0 || !s.startShop), rng);
         int animals = IslandDecor.creatures(level, c, sh, d.animals, rng).size();
         isl.animalDay = gs.round + 1;
         if (s.steppingStones) for (BlockPos stone : IslandDecor.stones(level, from, c, reach, d, rng)) isl.stones.add(stone.asLong());
@@ -449,7 +449,8 @@ final class Islands {
             full += " A Gear Stand is here. Everyone can wear one tool for getting about: a zipline launcher, a grapple or a platform launcher.";
         }
         Notices.Notice card = Notices.card(nest ? Items.ZOMBIE_HEAD : upgrades ? Items.ANVIL : Items.FILLED_MAP, ChatFormatting.AQUA, d.name, gs.grid ? said : way + " " + said, full);
-        Notices.all(level, gs.grid ? card.map() : card);
+        // 0.152.0: what stands beside the block on the first day is there to be found, and it is on the map: no card.
+        if (!IslandPlan.opening(d)) Notices.all(level, gs.grid ? card.map() : card);
         Machines.placeBoxIfNone(level, gs);
         level.playSound(null, c, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.AMBIENT, 2.0F, 0.7F);
         level.sendParticles(ParticleTypes.CLOUD, c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5, 80, r, 1.5, r, 0.02);
@@ -611,7 +612,7 @@ final class Islands {
             if (!i.stall.equals(pos)) continue;
             IslandDef d = selling(p, i.name);
             if (d != null) {
-                Menus.islandShop(p, d);
+                if (!Shutters.stallShut(p, d)) Menus.islandShop(p, d);
                 return;
             }
         }

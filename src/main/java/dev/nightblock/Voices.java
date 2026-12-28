@@ -53,14 +53,30 @@ public final class Voices {
     /** What a shopkeeper does that can be heard, besides its lines, and when. */
     static final Map<String, String> KEEPER_DOES = new LinkedHashMap<>();
     /** The villager at the same kind of work, for each trade. */
-    private static final Map<String, String> WORK = Map.of("baker", "work_farmer", "gardener", "work_farmer", "mason", "work_mason", "fletcher", "work_fletcher",
-            "painter", "work_shepherd", "smith", "work_armorer", "brewer", "work_cleric", "collector", "work_librarian");
+    private static final Map<String, String> WORK = Map.ofEntries(Map.entry("baker", "work_farmer"), Map.entry("gardener", "work_farmer"), Map.entry("mason", "work_mason"),
+            Map.entry("fletcher", "work_fletcher"), Map.entry("painter", "work_shepherd"), Map.entry("smith", "work_armorer"), Map.entry("brewer", "work_cleric"),
+            Map.entry("collector", "work_librarian"), Map.entry("coachman", "work_leatherworker"), Map.entry("drover", "work_butcher"), Map.entry("landlord", "work_cleric"),
+            Map.entry("innkeeper", "work_librarian"), Map.entry("sexton_cemetery", "work_mason"), Map.entry("digger_cemetery", "work_farmer"),
+            Map.entry("chaplain_cemetery", "work_cleric"), Map.entry("vigil_cemetery", "work_librarian"), Map.entry("family_cemetery", "work_mason"),
+            Map.entry("mourner_cemetery", "work_shepherd"),
+            Map.entry("grower_garden", "work_farmer"),
+            Map.entry("ferryman_garden", "work_fisherman"),
+            Map.entry("topiary_garden", "work_shepherd"),
+            Map.entry("pumper_garden", "work_leatherworker"),
+            Map.entry("florist_garden", "work_farmer"),
+            Map.entry("cook_foundry", "work_butcher"),
+            Map.entry("cribman_foundry", "work_toolsmith"),
+            Map.entry("foreman_foundry", "work_cartographer"),
+            Map.entry("tapper_foundry", "work_armorer"),
+            Map.entry("tinker_foundry", "work_toolsmith"));
 
     static {
         KEEPER_DOES.put("greet", "Somebody walks up (any line that has no recording of its own)");
         KEEPER_DOES.put("trade", "Its shop opens");
         KEEPER_DOES.put("yes", "Something is bought");
         KEEPER_DOES.put("no", "It will not sell: too few emeralds, or too early");
+        KEEPER_DOES.put("close", "It is about to shut up shop, and says so");
+        KEEPER_DOES.put("shut", "Somebody tries it while it is shut");
         KEEPER_DOES.put("work", "At work, while nobody is close");
     }
 
@@ -79,8 +95,8 @@ public final class Voices {
     static ResourceLocation next(String voice, String action) {
         if (action.startsWith("line_")) return id("keeper_" + voice, "greet");
         int cut = voice.indexOf('_');
-        if (cut > 0) return id("keeper_" + voice.substring(0, cut), action);
-        return id("keeper", action.equals("greet") ? "ambient" : action.equals("work") ? WORK.getOrDefault(voice, "work_farmer") : action);
+        if (cut > 0 && Keepers.LINES.containsKey(voice.substring(0, cut))) return id("keeper_" + voice.substring(0, cut), action);
+        return id("keeper", action.equals("greet") ? "ambient" : action.equals("work") ? WORK.getOrDefault(voice, "work_farmer") : action.equals("close") || action.equals("shut") ? "no" : action);
     }
 
     static SoundEvent keeper(String voice, String action) {

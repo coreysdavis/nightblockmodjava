@@ -232,6 +232,8 @@ public final class NbConfig {
          * from the island's name.
          */
         public String keeper = "";
+        /** 0.148.0: when its shop is open: "day", "night" or "always"; empty leaves it to the keeper (the Cemetery's keep the night). */
+        public String hours = "";
         /** Build a market stall (false for islands that only hold machines). */
         public boolean stall = true;
         /** A configured feature id grown on the island, e.g. minecraft:oak. Empty for none. */
@@ -251,6 +253,8 @@ public final class NbConfig {
          * and machines are dealt out afresh: how many "guns" and "machines" an entry lists is how many it gets.
          */
         public String pool = "";
+        /** Pool "opening" only: the zone a run has to start in for this one to come. Empty: any. */
+        public String zone = "";
         /** The outline: round, rugged, long, crescent, twin, tiered, or random. The core "radius" is always solid ground. */
         public String shape = "rugged";
         /** How many cells of the map it takes (1 to 3): each further one is an outlying lobe of the same ground, joined on by an isthmus. */
@@ -258,6 +262,8 @@ public final class NbConfig {
         /**
          * Decoration, by keyword: flowers, bushes, pond, lanterns, soul_lanterns, ruins, crystals, hay, pumpkins, barrels,
          * cake, cobwebs, graves, bones, torches, targets, carpets, paint (on top); roots, dripstone (hanging underneath);
+         * piece:name (0.152.0: one of the mod's props in the middle, such as piece:gibbet); dead:how (people who were here before:
+         * drowned, burnt, sprouted, crystal, guests, driver, webbed or slag);
          * roadside (a worn stretch of the home zone's road across the island, with the Old Road's props beside it).
          */
         public List<String> decor = new ArrayList<>();
@@ -279,6 +285,14 @@ public final class NbConfig {
         public String template = "";
         /** Where the island's middle block (the one under its stall) is inside that file. Written by the workshop. */
         public int[] templateAnchor;
+    }
+
+    /** Gives a shop from an older file the keeper its place has now. One somebody chose themself (nightblock:...) stays. */
+    private static boolean ownKeeper(IslandDef now, IslandDef file) {
+        if (now.keeper == null || !now.keeper.startsWith("nightblock:") || file.keeper != null && file.keeper.startsWith("nightblock:")) return false;
+        file.keeper = now.keeper;
+        if (file.hours == null || file.hours.isEmpty()) file.hours = now.hours;
+        return true;
     }
 
     static IslandDef copy(IslandDef d) {
@@ -549,6 +563,14 @@ public final class NbConfig {
         public List<Integer> islandNights = Defaults.islandNights();
         /** The run's first shop stands beside the home block from the start, with a Moon Amulet for sale (0.98.0); islandNights is for the rest. */
         public boolean startShop = true;
+        /**
+         * Grid: how many small islands stand beside the home block from the start, besides the first shop (0.152.0): between
+         * these two, drawn from the islands.json designs whose pool is "opening". One side of the block always stays free.
+         */
+        public int openingsMin = 1;
+        public int openingsMax = 2;
+        /** Grid: the night after which the first of the start zone's own shops arrives; 0: only once the run's other islands are here. */
+        public int zoneShopNight = 4;
         /** Machines (perks, Amplifier, workshops) on one island at most; Star Isle's star stands do not count (0.98.0). */
         public int machinesPerIsland = 1;
         /** Deal the gun boards and machines out afresh each run (cheap guns still come first). Off: as islands.json lists them. */
@@ -755,6 +777,17 @@ public final class NbConfig {
          * old market-stall block. Read when an island drifts in.
          */
         public boolean shopkeepers = true;
+        /**
+         * 0.148.0: shopkeepers have hours. Most shut at nightfall; the Cemetery's dead open shortly before it and shut after
+         * dawn (an island's "hours" field says otherwise: day, night or always). Machines are always open.
+         */
+        public boolean shopsCloseAtNight = true;
+        /** Shops, by their island's name, that never shut. */
+        public List<String> shopsAlwaysOpen = new ArrayList<>();
+        /** What heals or cures is sold through the shutter at any hour. */
+        public boolean shopsNightMedicine = true;
+        /** How long before nightfall a keeper says it is about to shut. */
+        public int shopWarnSeconds = 30;
         /**
          * 0.70.0: islands built as small arenas - the stall on the far rim facing the way in, machines and gun boards
          * round the sides facing the middle, one set-piece in the middle, the rest of the decoration kept to the rim.
@@ -2402,6 +2435,53 @@ public final class NbConfig {
                         u.rooms.add(d);
                         changed = true;
                     }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+            }
+            if (settings.configVersion < 58) {                                                                   // 0.148.0: the Foundry's own shops
+                if (settings.islandPicks != null) settings.islandPicks.putIfAbsent("foundry_shop", 3);
+                boolean changed = false;
+                for (ZoneDef u : zonesInFile) {
+                    if (u == null || !"the Foundry".equalsIgnoreCase(u.name)) continue;
+                    if (u.rooms == null) u.rooms = new ArrayList<>();
+                    for (IslandDef d : Defaults.foundryShops()) {
+                        if (u.rooms.stream().anyMatch(x -> x != null && d.name.equalsIgnoreCase(x.name))) continue;
+                        u.rooms.add(d);
+                        changed = true;
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+            }
+            if (settings.configVersion < 61) {                                                                   // 0.151.0: the Old Road's own shops
+                if (settings.islandPicks != null) settings.islandPicks.putIfAbsent("road_shop", 3);
+                boolean changed = false;
+                for (ZoneDef u : zonesInFile) {
+                    if (u == null || !"the Old Road".equalsIgnoreCase(u.name)) continue;
+                    if (u.rooms == null) u.rooms = new ArrayList<>();
+                    for (IslandDef d : Defaults.roadShops()) {
+                        if (u.rooms.stream().anyMatch(x -> x != null && d.name.equalsIgnoreCase(x.name))) continue;
+                        u.rooms.add(d);
+                        changed = true;
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+            }
+            if (settings.configVersion < 62) {                                                                   // 0.152.0: what may stand beside the block on the first day
+                boolean changed = false;
+                for (IslandDef d : Defaults.openings()) {
+                    if (islands.stream().anyMatch(x -> x != null && d.name.equalsIgnoreCase(x.name))) continue;
+                    islands.add(d);
+                    changed = true;
+                }
+                if (changed) write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
+            }
+            if (settings.configVersion < 60) {                                                                   // 0.149.0, 0.150.0: keepers for the destinations and the zones' first stalls
+                boolean changed = false;
+                for (ZoneDef z : Defaults.zones()) for (ZoneDef u : zonesInFile) {
+                    if (u == null || !z.name.equalsIgnoreCase(u.name)) continue;
+                    if (u.rooms != null) for (IslandDef d : z.rooms) for (IslandDef x : u.rooms) if (x != null && d.name.equalsIgnoreCase(x.name)) changed |= ownKeeper(d, x);
+                    if (u.destinations != null) for (DestinationDef d : z.destinations) for (DestinationDef x : u.destinations)
+                        if (x != null && x.stall != null && d.stall != null && d.name.equalsIgnoreCase(x.name)) changed |= ownKeeper(d.stall, x.stall);
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
             }

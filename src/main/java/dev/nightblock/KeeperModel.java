@@ -32,7 +32,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
 
     KeeperModel(ModelPart root, String look) {
         this.root = root;
-        trade = look.startsWith("baker") ? "baker" : look;             // the four bakers move alike; the others have each their own way
+        trade = look.startsWith("baker") && !look.endsWith("_road") ? "baker" : look;             // the four bakers move alike; the others have each their own way
         Map<String, ModelPart> byWay = new HashMap<>();
         for (String way : KeeperMeshes.parts(look)) {
             int cut = way.lastIndexOf('/');
@@ -68,7 +68,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
     @Override
     public void setupAnim(Keepers.Keeper k, float swing, float amount, float age, float headYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
-        float t = age + k.getId() * 37 % 200;
+        float t = (k.shutter(1) > 0.95F ? 0 : age) + k.getId() * 37 % 200;             // dead still behind a shut gate, until it sees you
         float stare = k.stare(age - k.tickCount), work = 1 - stare;
         float yaw = Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD * stare, pitch = Mth.clamp(headPitch, -30, 35) * Mth.DEG_TO_RAD * stare;
         float side = (k.getId() & 1) == 0 ? 1 : -1;
@@ -160,6 +160,408 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 p("left_arm").xRot -= stare * 0.35F;
                 p("right_fore").xRot += stare * 0.40F;
                 p("left_fore").xRot += stare * 0.40F;
+            }
+            // ---- those with a place of their own (0.149.0)
+            case "coachman" -> {
+                float chew = Math.max(0, Mth.sin(t * 0.13F)) * 0.10F * work, gape = stare * stare;
+                head.yRot += yaw + Mth.sin(t * 0.03F) * 0.35F * work;
+                head.xRot += pitch * 0.6F + 0.18F * work;
+                p("snout").xRot -= 0.62F * gape;
+                p("jaw").xRot += chew + 0.75F * gape;
+                p("rider").z += 1.5F - 4.0F * gape;
+                p("rider").visible = stare > 0.05F;
+                p("rider").zRot = Mth.sin(t * 0.09F) * 0.05F;
+                hands(t, work, 0.07F, 0.08F);
+                p("tool").xRot += Math.max(0, Mth.sin(t * 0.06F) - 0.8F) * 3.0F * work;
+            }
+            case "drover" -> {
+                float ring = Mth.sin(t * 0.09F) * 0.16F * work;
+                p("bell").zRot = ring + Mth.sin(t * 0.05F) * 0.03F;
+                p("shell").y -= 6.5F * stare;                             // it is drawn up, and there is the clapper
+                p("shell").xRot = -0.10F * stare;
+                head.y += -7.0F * work - 2.5F * stare;
+                head.yRot += yaw;
+                head.zRot -= ring * 1.8F;
+                head.xRot -= 0.12F * stare;
+                hands(t, work, 0.08F, 0.10F);
+            }
+            case "landlord" -> {
+                float gape = stare * stare, belch = Math.max(0, Mth.sin(t * 0.05F) - 0.85F) * 2.4F * work;
+                p("lid_up").xRot -= 1.65F * gape + belch * 0.5F;
+                p("lid_dn").xRot += 1.45F * gape + belch * 0.5F;
+                p("maw").visible = stare > 0.02F || belch > 0;
+                p("guest").xScale = p("guest").yScale = 0.4F + 0.9F * gape;
+                p("guest").x += yaw * 2;
+                head.zRot += side * 0.30F + Mth.sin(t * 0.05F) * 0.06F;      // asleep, whoever comes
+                head.xRot += 0.25F + Mth.sin(t * 0.05F) * 0.05F;
+                p("right_arm").xRot += Mth.sin(t * 0.15F) * 0.10F * work;
+                p("left_arm").yRot += Mth.sin(t * 0.15F) * 0.14F * work;
+            }
+            case "innkeeper" -> {
+                head.yRot += yaw * 0.6F + Mth.sin(t * 0.03F) * 0.12F * work;
+                p("door").yRot += (stare > 0.02F ? 0.12F : 0) + 1.95F * stare * stare + Math.max(0, Mth.sin(t * 0.04F) - 0.9F) * 2.0F * work;
+                p("keyhole").visible = t % 71 > 4 && stare < 0.3F;
+                p("lodger").visible = stare > 0.03F || Mth.sin(t * 0.04F) > 0.9F;
+                p("lodger").x += 2.5F * work + yaw * 1.5F;                     // leans into the doorway
+                p("lodger").zRot = 0.22F * work - side * 0.10F * stare;
+                p("grip").visible = stare > 0.45F;
+                hands(t, work, 0.05F, 0.05F);
+                lick(p("candle"), t, 0.8F);
+            }
+            case "sexton_cemetery" -> {
+                float pull = Mth.sin(t * 0.07F);                          // up the rope, and down
+                p("hang").y += (pull * 1.3F - 1) * work;
+                p("hang").zRot = Mth.sin(t * 0.035F) * 0.07F * (0.3F + work);
+                p("hang").yRot = Mth.sin(t * 0.017F) * 0.55F * work;
+                p("right_arm").xRot -= 2.75F * work;
+                p("right_fore").xRot -= (0.25F + pull * 0.2F) * work;
+                p("left_arm").xRot -= (2.95F + pull * 0.1F) * work + 1.2F * stare;
+                p("left_fore").xRot -= 0.15F * work + 0.35F * stare;
+                head.zRot += side * 0.75F * work;                         // it lies on his shoulder until there is something to see
+                head.xRot += 0.45F * work + pitch;
+                head.yRot += yaw;
+                p("awake").visible = stare > 0.7F;
+            }
+            case "digger_cemetery" -> {
+                float dig = Mth.sin(t * 0.16F) * work;
+                p("right_arm").xRot += dig * 0.28F - 0.25F * stare;
+                p("left_arm").xRot -= dig * 0.28F + 0.25F * stare;
+                body.zRot += dig * 0.03F;
+                head.yRot += yaw * 0.8F + Mth.sin(t * 0.06F) * 0.25F * work;
+                head.xRot += 0.15F * work + pitch - 0.10F * stare;
+                for (int i = 0; i < 10; i++)                              // shut like a bud, and it opens to have a feel of you
+                    p("finger" + i).xRot = 1.15F * work - 0.18F * stare + Mth.sin(t * 0.35F + i * 1.7F) * (0.10F + 0.16F * stare);
+                p("mouth").xScale = p("mouth").yScale = 0.45F + 0.65F * stare + Mth.sin(t * 0.2F) * 0.08F * stare;
+            }
+            case "chaplain_cemetery" -> {
+                head.yRot += yaw * 0.7F;
+                head.xRot += 0.10F * work;
+                p("face").yScale = 1.12F + Mth.sin(t * 0.02F) * 0.05F - 0.30F * stare;      // it pulls itself together for company
+                p("face").y += 1.2F * work - 0.8F * stare;
+                p("awake").visible = stare > 0.6F;
+                for (int i = 0; i < 12; i++) lick(p("wick" + i), t + i * 17, 0.6F + i % 3 * 0.15F);
+                p("right_arm").xRot += Mth.sin(t * 0.07F) * 0.12F * work;
+                p("left_arm").zRot += Mth.sin(t * 0.04F) * 0.04F;
+            }
+            case "vigil_cemetery" -> {
+                head.yRot += yaw * 0.35F;
+                head.zRot += Mth.sin(t * 0.025F) * 0.05F;
+                float nod = Math.max(0, Mth.sin(t * 0.03F)) * work;             // off he goes, and they pull him awake
+                body.xRot += nod * 0.12F;
+                for (String s : new String[]{"r", "l"}) {
+                    float out = s.equals("r") ? -1 : 1;
+                    p("lid_" + s).yScale = 0.35F + 1.5F * nod;
+                    p("ball_" + s).z -= 1.8F * stare;
+                    ModelPart pupil = p("pupil_" + s);
+                    pupil.x += Mth.clamp(yaw * 2.2F, -1.4F, 1.4F) + Mth.sin(t * 0.11F) * 1.2F * work;
+                    pupil.y += Mth.clamp(pitch * 2, -1, 1) + 1.0F * work;
+                    pupil.xScale = pupil.yScale = 1 + 0.35F * work - 0.25F * stare + (stare > 0.9F ? Mth.sin(t * 2.7F) * 0.05F : 0);
+                    p("hold_" + s).zRot += out * (0.10F * nod - 0.05F * stare);
+                }
+                hands(t, work, 0.05F, 0.06F);
+                lick(p("wick0"), t, 0.7F);
+            }
+            case "family_cemetery" -> {                                 // three heads and one coat: no two look the same way, until they do
+                ModelPart mother = p("head2"), child = p("head3");
+                head.yRot += yaw + Mth.sin(t * 0.030F) * 0.5F * work;
+                mother.yRot += yaw + Mth.sin(t * 0.041F + 2) * 0.8F * work;
+                child.yRot += yaw + Mth.sin(t * 0.067F + 4) * 1.2F * work;
+                head.xRot += 0.06F * work;
+                float lean = Mth.sin(t * 0.035F) * 0.05F;
+                mother.zRot += lean;
+                mother.x += lean * 8;
+                child.zRot += lean * 2 + side * 0.22F * stare;
+                child.x += lean * 22;
+                for (String s : new String[]{"head", "head2", "head3"}) p(s + "_eyes").visible = stare > 0.55F;
+                hands(t, work, 0.07F, 0.10F);
+                for (int n = 2; n <= 3; n++) {
+                    p("right_arm" + n).xRot += Mth.sin(t * 0.09F * n) * 0.25F * work - 0.85F * stare;
+                    p("left_arm" + n).xRot -= Mth.sin(t * 0.09F * n) * 0.25F * work + 0.85F * stare;
+                }
+                lick(p("candle"), t, 0.9F);
+            }
+            case "mourner_cemetery" -> {
+                float sob = Math.max(0, Mth.sin(t * 0.09F)) * Math.max(0, Mth.sin(t * 0.9F)) * work;
+                body.xRot += 0.05F * work + sob * 0.03F;
+                float up = stare * stare * (3 - 2 * stare);
+                p("veil").xRot += -2.05F * up;                               // back over
+                p("veil").y -= 1.5F * up;
+                p("veil").z += 2.0F * up;
+                head.yRot += yaw;
+                head.xRot += 0.10F * work + pitch * 0.5F;
+                p("awake").visible = stare > 0.75F && t % 97 > 4;
+                p("shut").visible = !p("awake").visible;
+                p("tear").y += t * 0.12F % 7;
+                for (int i = 0; i < 4; i++) {                             // the hand opens
+                    p("digit" + i).y += 2.5F * (1 - up);
+                    p("digit" + i).xRot += Mth.sin(t * 0.06F + i) * 0.08F * stare;
+                    p("digit" + i).zRot += (i - 1.5F) * 0.10F * stare;
+                    p("tipp" + i).xRot += Math.max(0, Mth.sin(t * 0.05F + i * 0.6F)) * 0.45F * stare;
+                }
+                p("thumb").zRot -= 1.0F * (1 - up);
+                hands(t, work, 0.04F, 0.05F);
+            }
+            case "grower_garden" -> {
+                float rustle = Mth.sin(t * 0.05F) * 0.03F;
+                for (int i = 0; i < 12; i++)                              // it opens, the front ones furthest
+                    p("peel" + i).xRot += (i >= 6 ? 1.9F : 1.7F) * stare * (i % 6 == 0 || i % 6 == 5 || i == 1 ? 1.3F : 0.85F) + rustle * (i % 3);
+                head.yRot += yaw + Mth.sin(t * 0.03F) * 0.2F * work;
+                head.xRot += pitch * 0.5F + 0.12F * work;
+                hands(t, work, 0.10F, 0.14F);
+            }
+            case "ferryman_garden" -> {
+                ModelPart boat = p("boat");                               // lies low over the counter, until it is tipped back
+                boat.y += 5.5F * work;
+                boat.xRot += 0.16F * work - 0.50F * stare;
+                boat.zRot += Mth.sin(t * 0.04F) * 0.03F;
+                head.y += 2 * work;
+                head.yRot += yaw;
+                head.xRot += pitch;
+                for (String s : new String[]{"r", "l"}) {
+                    float out = s.equals("r") ? -1 : 1;
+                    p("stalk_" + s).xRot += 1.1F * work + Mth.sin(t * 0.08F + out) * 0.12F;
+                    p("stalk_" + s).zRot += out * 0.25F * stare + Mth.sin(t * 0.06F + out * 2) * 0.12F;
+                    for (int i = 0; i < 2; i++) p("feel_" + s + i).xRot += Mth.sin(t * 0.45F + i * 2 + out) * 0.35F;
+                }
+                float snap = Math.max(0, Mth.sin(t * 0.13F)) * work + 0.9F * stare * (0.6F + 0.4F * Mth.sin(t * 0.5F));
+                for (String s : new String[]{"right", "left"}) {
+                    p("claw_" + s + "_a").zRot += 0.40F * snap;
+                    p("claw_" + s + "_b").zRot -= 0.40F * snap;
+                    p(s + "_arm").xRot -= 0.35F * stare;
+                }
+            }
+            case "topiary_garden" -> {
+                float spread = 0.22F + 0.78F * stare;
+                for (int i = 0; i < 9; i++) {
+                    ModelPart plume = p("plume" + i);
+                    plume.zRot *= spread;
+                    plume.zRot += Mth.sin(t * 0.04F + i) * 0.015F;
+                    p("wink" + i).visible = stare > 0.45F + Math.abs(i - 4) * 0.12F && (t + i * 23) % 90 > 4;
+                    p("wink" + i).x += Mth.clamp(yaw * 1.5F, -1, 1);
+                }
+                p("fan").xRot -= 0.25F * work;
+                head.yRot += yaw * 0.4F + Mth.sin(t * 0.035F) * 0.3F * work;
+                float snip = Math.max(0, Mth.sin(t * 0.3F)) * 0.35F * work;
+                p("snip0").yRot -= snip;
+                p("snip1").yRot += snip;
+                hands(t, work, 0.08F, 0.10F);
+                p("right_fore").xRot -= 0.35F * work;
+            }
+            case "pumper_garden" -> {
+                float pump = Mth.sin(t * 0.13F) * work, full = 0.5F + 0.5F * Mth.sin(t * 0.03F);
+                p("lever").zRot += 0.28F * pump + 0.15F;
+                p("left_arm").xRot -= 1.5F * work;
+                p("left_fore").xRot += (0.35F + pump * 0.3F) * work;
+                float gush = Math.max(0, stare - 0.75F) * 4, swell = stare * (1 + Mth.sin(t * 0.23F) * 0.03F);
+                ModelPart belly = p("belly");
+                belly.xScale = 1 + 0.03F * pump + 0.12F * swell;
+                belly.zScale = 1 + 0.04F * pump + 0.12F * swell;
+                belly.yScale = 1 + 0.05F * full * work + 0.10F * swell;
+                head.xScale = head.zScale = 1 + 0.50F * swell;               // it comes up like a balloon
+                head.yScale = 1 + 0.36F * swell;
+                head.yRot += yaw;
+                head.xRot += pitch * 0.4F + 0.15F * work;
+                p("jet").visible = gush > 0.1F;
+                p("jet").yScale = gush * (0.75F + 0.2F * Mth.sin(t * 0.9F));
+                p("jet").yRot = Mth.sin(t * 0.37F) * 0.25F;
+            }
+            case "florist_garden" -> {
+                float up = stare * stare * (3 - 2 * stare);
+                p("face").y -= 10.0F * up;                                  // she comes up through them
+                p("face").yRot = yaw;
+                p("face").zRot = side * 0.20F * up;
+                for (int i = 0; i < 10; i++) {
+                    ModelPart b = p("bloom" + i);
+                    b.zRot = Mth.clamp(b.x * 0.10F, -0.5F, 0.5F) * up + Mth.sin(t * 0.05F + i) * 0.05F;
+                    b.xRot = -Mth.clamp(b.z * 0.10F, -0.5F, 0.5F) * up;
+                    b.x *= 1 + 0.35F * up;
+                    b.z *= 1 + 0.35F * up;
+                    if (b.z < -1) b.y += 7.5F * up;                          // the ones in front duck
+                }
+                head.zRot += Mth.sin(t * 0.04F) * 0.06F;
+                hands(t, work, 0.07F, 0.10F);
+            }
+            case "cook_foundry" -> {
+                float boil = Math.max(0, Mth.sin(t * 0.7F)) * Math.max(0, Mth.sin(t * 0.08F)) * work, up = stare * stare * (3 - 2 * stare);
+                p("lidd").y -= boil * 0.9F + 7.5F * up;                       // he wears it
+                p("lidd").zRot = boil * 0.05F * side + 0.16F * side * up;
+                p("boiled").y -= 7.5F * up;
+                p("boiled").yRot = yaw;
+                p("boiled").visible = stare > 0.02F;
+                head.yRot += Mth.sin(t * 0.03F) * 0.15F * work;
+                p("right_arm").yRot += Mth.sin(t * 0.11F) * 0.18F * work;
+                p("right_arm").xRot += Mth.cos(t * 0.11F) * 0.10F * work;
+                p("left_fore").xRot += Mth.sin(t * 0.09F) * 0.10F * work;
+            }
+            case "cribman_foundry" -> {
+                float[] far = {6.0F, 5.0F, 2.5F, 4.0F, 3.0F, 1.0F};
+                for (int i = 0; i < 6; i++) {                             // one at a time, as he looks for something; and then all of them
+                    float own = Mth.clamp(stare * 1.6F - i * 0.12F, 0, 1), look = Math.max(0, Mth.sin(t * 0.045F + i * Mth.TWO_PI / 6) - 0.75F) * 4;
+                    p("drawer" + i).z -= far[i] * own + 3.5F * look * work;
+                    p("in" + i).y -= (i == 3 ? 1.3F : i == 5 ? 0 : 3.4F) * Mth.clamp(own * 2 - 1, 0, 1);
+                    if (i < 2) p("in" + i).yRot = yaw * 0.4F;
+                }
+                head.yRot += yaw * 0.5F + Mth.sin(t * 0.04F) * 0.4F * work;
+                head.xRot += 0.30F * work;
+                head.zRot += side * 0.25F * stare;
+                hands(t, work, 0.10F, 0.12F);
+            }
+            case "foreman_foundry" -> {
+                float slip = stare * stare * (3 - 2 * stare) + Math.max(0, Mth.sin(t * 0.05F) - 0.9F) * 1.5F * work;
+                p("waist").x -= side * 3.0F * slip;                          // each bit of him a little further along
+                body.x += side * 3.5F * slip;
+                head.x -= side * 7.0F * slip;
+                p("crown").x += side * 6.0F * slip;
+                p("crown").yRot = yaw * 0.6F;
+                p("crown").y -= 0.4F * slip;
+                head.yRot += yaw * 0.4F;
+                hands(t, work, 0.08F, 0.10F);
+                p("tool").xRot += Mth.sin(t * 0.06F) * 0.10F;
+            }
+            case "tapper_foundry" -> {
+                float gape = Mth.clamp(stare * 1.4F, 0, 1), pour = Mth.clamp((stare - 0.6F) * 2.5F, 0, 1);
+                head.yRot += yaw * 0.35F * (1 - pour) + Mth.sin(t * 0.03F) * 0.2F * work;
+                head.xRot += 0.10F * work + 0.12F * pour;
+                head.y -= 1.5F * gape;
+                p("jaw").y += 1.0F * gape;
+                p("jaw").xRot += 0.75F * gape + 0.05F * Mth.sin(t * 0.07F);
+                p("pour").visible = pour > 0.05F;
+                p("pour").yScale = pour * 1.05F;
+                p("pour").xScale = 0.85F + 0.2F * Mth.sin(t * 0.6F);
+                p("bucket").zRot = Mth.sin(t * 1.3F) * 0.02F * pour;
+                hands(t, work, 0.09F, 0.12F);
+            }
+            case "tinker_foundry" -> {
+                boolean sprung = stare > 0.6F;                              // nothing, and nothing, and then
+                float since = Mth.clamp((stare - 0.6F) * 2.5F, 0, 1), bounce = sprung ? 1 + Mth.sin(t * 0.55F) * 0.06F + (1 - since) * 0.25F : 0;
+                p("crank").xRot = t * 0.12F * (sprung ? 0 : 1);
+                p("right_arm").xRot -= 0.55F * work;
+                p("right_fore").xRot -= (0.7F + Mth.sin(t * 0.12F) * 0.2F) * work;
+                p("lidd").xRot = sprung ? -2.1F : -Math.max(0, Mth.sin(t * 0.12F) - 0.92F) * 1.5F;
+                p("jack").visible = p("spring").visible = sprung;
+                p("spring").yScale = 0.75F * bounce;
+                p("jack").y -= 5.8F * bounce;
+                p("jack").zRot = sprung ? Mth.sin(t * 0.38F) * 0.14F + side * 0.12F : 0;
+                p("jack").x += sprung ? Mth.sin(t * 0.38F) * 0.6F : 0;
+                p("jack").yRot = yaw;
+                head.yRot += yaw * 0.3F;
+                p("left_arm").yRot += Mth.sin(t * 0.09F) * 0.10F * work;
+            }
+            // ---- the Old Road's own shops (0.151.0)
+            case "baker_road" -> {
+                float open = stare * stare * (3 - 2 * stare), tap = Math.max(0, Mth.sin(t * 0.9F)) * Math.max(0, Mth.sin(t * 0.07F)) * work;
+                p("crust").xRot = -1.05F * open - 0.10F * tap;                 // something knocks to be let out, and then it is
+                p("crust").y -= 0.5F * tap;
+                head.yRot += yaw * 0.5F;
+                head.zRot += Mth.sin(t * 0.05F) * 0.04F;
+                for (int i = 0; i < 5; i++) {
+                    ModelPart b = p("bird" + i);
+                    float own = Mth.clamp(open * 1.8F - i * 0.16F, 0, 1);
+                    b.visible = own > 0.02F;
+                    b.y += 5 - 9.0F * own + Mth.sin(t * 0.5F + i * 2) * 0.5F * own;
+                    b.yRot = yaw * 0.6F + ((t * 0.05F + i * 0.37F) % 1 < 0.25F ? 0.7F * (i % 2 * 2 - 1) : 0);   // the way birds look: in jerks
+                    b.zRot = Mth.clamp(b.x * 0.05F, -0.3F, 0.3F) * own;
+                }
+                hands(t, work, 0.11F, 0.15F);
+            }
+            case "gardener_road" -> {
+                float open = stare * stare * (3 - 2 * stare), shake = stare > 0.6F ? Mth.sin(t * 1.9F) * 0.05F : 0;
+                p("door").yRot = 1.95F * open + Math.max(0, Mth.sin(t * 0.7F)) * Math.max(0, Mth.sin(t * 0.06F) - 0.6F) * 0.35F * work;
+                p("captive").z -= 5.0F * open;                                   // he gets as far as the sill
+                p("captive").y += 0.8F * open + Mth.sin(t * 0.09F) * 0.3F;
+                p("captive").yRot = yaw * 0.5F + shake * 2;
+                p("captive").zRot = shake + side * 0.10F * open;
+                p("grip0").visible = p("grip1").visible = open > 0.3F;
+                head.yRot += yaw * 0.25F + Mth.sin(t * 0.03F) * 0.15F * work;
+                p("twig0").zRot += Mth.sin(t * 0.05F) * 0.05F;
+                p("twig1").zRot -= Mth.sin(t * 0.05F + 1) * 0.05F;
+                hands(t, work, 0.08F, 0.12F);
+            }
+            case "mason_road" -> {
+                float curl = stare * stare * (3 - 2 * stare), flap = Mth.sin(t * 0.08F);   // like a sheet of paper with a face on it
+                body.xRot += 0.10F * work + 0.16F * curl + flap * 0.02F;
+                p("chest").xRot += 0.10F * work + 0.30F * curl + flap * 0.03F;
+                head.xRot += 0.15F * work - 0.42F * curl + flap * 0.05F;
+                head.yRot += yaw * 0.3F;
+                head.zRot += side * 0.16F * curl;
+                for (int s = 0; s < 2; s++) {
+                    ModelPart eye = p("eye" + s);
+                    eye.xScale = eye.yScale = 0.8F + 0.45F * curl;
+                    eye.zScale = 0.6F + 1.1F * curl;
+                    eye.yRot = Mth.clamp(yaw, -0.6F, 0.6F) + (s == 0 ? 0.2F : -0.2F) * work;
+                    eye.xRot = 0.35F * work;
+                }
+                p("roller").xRot = Mth.sin(t * 0.06F) * 1.2F * work;
+                p("right_arm").xRot -= 0.45F * curl;
+                p("left_arm").xRot -= 0.45F * curl;
+                hands(t, work, 0.10F, 0.16F);
+            }
+            case "fletcher_road" -> {
+                boolean blink = (t + 31) % 97 < 5;
+                float open = blink ? 0 : Mth.clamp(stare * 1.5F - 0.1F, 0, 1);
+                p("lid_up").yScale = p("lid_down").yScale = Math.max(0.04F, 1 - open);
+                p("pupil").x += Mth.clamp(yaw * 4, -3, 3);
+                p("pupil").y += Mth.clamp(pitch * 4, -2, 2);
+                p("pupil").xScale = p("pupil").yScale = stare > 0.85F ? 0.72F + Mth.sin(t * 0.4F) * 0.04F : 1;
+                head.yRot += yaw * 0.4F + Mth.sin(t * 0.035F) * 0.15F * work;
+                head.zRot += side * 0.12F * stare;
+                for (int i = 0; i < 4; i++) p("shaft" + i).zRot += Mth.sin(t * 1.7F + i) * 0.03F * stare;
+                hands(t, work, 0.07F, 0.12F);
+            }
+            case "painter_road" -> {
+                for (int i = 0; i < 4; i++) {                                 // one face after the other, and then the wall behind them
+                    float off = Mth.clamp(stare * 2.6F - i * 0.52F, 0, 1);
+                    ModelPart sheet = p("sheet" + i);
+                    sheet.xRot = -2.75F * off - 0.03F - Math.max(0, Mth.sin(t * 0.06F + i * 0.4F)) * 0.05F;
+                    sheet.zRot = off * (i % 2 == 0 ? 0.10F : -0.12F);
+                }
+                head.yRot += yaw * 0.7F;
+                head.xRot += pitch * 0.6F + 0.10F * work;
+                head.zRot += side * 0.10F * stare;
+                p("right_arm").yRot += Mth.sin(t * 0.13F) * 0.22F * work;
+                p("right_fore").xRot += Mth.cos(t * 0.13F) * 0.12F * work;
+                p("left_fore").xRot += Mth.sin(t * 0.09F) * 0.08F * work;
+            }
+            case "smith_road" -> {
+                float shut = stare < 0.45F ? 0 : Mth.clamp((stare - 0.45F) * 8, 0, 1);   // click
+                float jolt = shut >= 1 && stare < 0.98F ? Mth.sin(t * 3) * 0.05F : 0;
+                p("jaw_front").xRot = 1.22F * (1 - shut) + 0.10F * shut + jolt;
+                p("jaw_back").xRot = -1.30F * (1 - shut) - 0.10F * shut - jolt;
+                head.yRot += yaw * 0.4F;
+                head.xRot += 0.12F * work + pitch * 0.3F;
+                float up = blow(t, 32) * work;
+                p("right_fore").xRot -= 0.9F * up;
+                p("right_arm").xRot -= 0.25F * up;
+                p("left_fore").xRot += Mth.sin(t * 0.08F) * 0.08F * work;
+            }
+            case "brewer_road" -> {
+                float[] fan = {0.75F, 0.42F, 0.12F, -0.12F, -0.42F, -0.75F, 0};
+                for (int i = 0; i < 7; i++) {                                 // they hang off him, until they have smelt somebody
+                    float own = Mth.clamp(stare * 1.7F - i % 4 * 0.18F, 0, 1), slow = t * 0.09F + i * 1.3F;
+                    ModelPart a = p("leech" + i), b = p("mid" + i), c = p("end" + i);
+                    boolean high = i == 6;
+                    a.xRot = -(high ? 2.5F : 1.05F) * own + Mth.sin(slow) * 0.06F;
+                    b.xRot = (high ? 0.75F : -0.35F) * own + Mth.sin(slow - 0.7F) * 0.14F;
+                    c.xRot = (high ? 0.25F : -0.15F) * own;
+                    a.zRot = fan[i] * own * 0.9F + Mth.cos(slow) * 0.05F;
+                    b.zRot = fan[i] * own * 0.4F + yaw * 0.3F * own;
+                    float gulp = 1 + Math.max(0, Mth.sin(t * 0.25F + i)) * (0.12F + 0.12F * own);
+                    c.xScale = c.zScale = gulp;
+                }
+                head.yRot += yaw * 0.6F;
+                head.xRot += pitch * 0.5F + 0.10F * work;
+                hands(t, work, 0.09F, 0.13F);
+            }
+            case "collector_road" -> {
+                float open = Mth.clamp(stare * 1.6F, 0, 1), rise = Mth.clamp(stare * 1.8F - 0.6F, 0, 1);
+                p("lidd").xRot = -1.9F * open - Math.max(0, Mth.sin(t * 0.08F) - 0.7F) * 0.5F * work;   // now and then he looks out
+                head.visible = open > 0.04F || p("lidd").xRot < -0.02F;
+                head.y -= 6.5F * rise - 3 * (1 - open);
+                head.yRot = yaw + side * 0.1F;
+                head.zRot = side * 0.14F * rise + Mth.sin(t * 0.06F) * 0.04F * rise;
+                body.zRot += Mth.sin(t * 0.04F) * 0.02F;
+                hands(t, work, 0.10F, 0.14F);
+                p("left_arm").xRot -= 0.25F * stare;
             }
             // ---- the Cemetery's
             case "gardener_cemetery" -> {
@@ -380,6 +782,107 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 p("slack").visible = stare >= 0.5F;
                 p("wave_l").zRot = -0.6F - 1.5F * work - Mth.sin(t * 0.30F) * 0.5F * work + 0.55F * open;
                 p("wave_r").zRot = 0.6F * work;
+            }
+            // ---- the Foundry's
+            case "gardener_foundry" -> {
+                body.zRot += Mth.sin(t * 0.04F) * 0.04F;
+                head.yRot += yaw;
+                head.xRot += 0.35F * work + pitch;
+                p("blade").zRot = t * (0.02F + 0.75F * stare);               // it spins up when it sees you
+                p("blade2").zRot = -t * (0.03F + 0.95F * stare);
+                p("awake").visible = stare > 0.4F;
+                p("shut").visible = stare <= 0.4F;
+                head.x += Mth.sin(t * 2.7F) * 0.12F * stare;
+                p("leaf_r").zRot += Mth.sin(t * 0.07F) * 0.08F + 0.35F * stare;
+                p("leaf_l").zRot -= Mth.sin(t * 0.07F) * 0.08F + 0.35F * stare;
+                hands(t, work, 0.10F, 0.14F);
+                float snip = 0.10F + 0.30F * Math.max(0, Mth.sin(t * 0.33F));
+                for (String s : new String[]{"right", "left"}) {
+                    p(s + "_snip0").zRot = -snip;
+                    p(s + "_snip1").zRot = snip;
+                }
+            }
+            case "mason_foundry" -> {
+                float open = stare * stare * (3 - 2 * stare);
+                head.yRot += yaw * 0.7F;
+                head.xRot += 0.10F * work + pitch * 0.5F;
+                p("half_r").yRot = 1.55F * open;
+                p("half_l").yRot = -1.55F * open;
+                p("core").visible = stare > 0.02F;
+                for (int i = 0; i < 3; i++) p("drip" + i).yScale = 0.4F + 0.9F * ((t * (0.012F + i * 0.004F) + i * 0.4F) % 1);
+                hands(t, work, 0.06F, 0.10F);
+                p("tool").zRot = Mth.sin(t * 0.08F) * 0.5F * work;             // pouring
+            }
+            case "fletcher_foundry" -> {
+                head.yRot += yaw;
+                head.xRot += 0.28F * work + pitch;
+                float out = Mth.clamp((stare - 0.55F) * 5, 0, 1);             // all at once
+                ModelPart nails = p("nails");
+                nails.visible = out > 0.02F;
+                nails.xScale = nails.zScale = 0.52F + 0.48F * out;
+                nails.yScale = 0.70F + 0.30F * out;
+                nails.y -= 1.8F * (1 - out);
+                head.zRot += Mth.sin(t * 3.1F) * 0.02F * stare;
+                hands(t, work, 0.09F, 0.16F);
+                p("piece").yRot = Mth.sin(t * 0.05F) * 0.3F * work;
+            }
+            case "painter_foundry" -> {
+                float near = stare * stare * (3 - 2 * stare);
+                body.z -= 7.5F * near;                                      // it comes off the wall
+                body.xScale = body.yScale = 1 + 0.10F * near;
+                head.zRot += Mth.sin(t * 0.03F) * 0.08F + side * 0.42F * near;
+                head.y -= 1.5F * near;
+                p("eyes").visible = Mth.sin(t * 0.09F) > -0.97F;
+                p("grin").visible = stare > 0.55F;
+                p("right_arm").zRot += Mth.sin(t * 0.11F) * 0.22F * work - 1.05F * near;
+                p("left_arm").zRot += Mth.cos(t * 0.09F) * 0.16F * work + 1.05F * near;
+                p("right_fore").zRot += Mth.sin(t * 0.16F) * 0.25F * work - 0.9F * near;
+                p("left_fore").zRot += 0.9F * near;
+                ModelPart brush = p("brush");                                // paints by itself
+                brush.x += Mth.sin(t * 0.16F) * 2.2F * work;
+                brush.z += Mth.cos(t * 0.11F) * 1.4F * work;
+                brush.zRot = Mth.sin(t * 0.16F) * 0.35F * work;
+                brush.y += 1.6F * Math.min(1, stare * 4);
+                brush.xRot = 1.45F * Math.min(1, stare * 4);                 // and is dropped
+            }
+            case "smith_foundry" -> {
+                float up = blow(t, 32) * work, hit = work * Math.max(0, 1 - Math.abs(t % 32 / 32 - 0.80F) * 16);
+                p("right_arm").xRot -= 1.25F * work - up * 0.15F;              // his own head is the anvil
+                p("right_arm").zRot += 0.15F * work;
+                p("right_fore").xRot -= 0.75F * work - up * 0.65F;
+                p("right_fore").zRot += 0.45F * work;
+                head.xRot += 0.30F * work + pitch + hit * 0.10F;
+                head.y += hit * 1.2F;
+                head.yRot += yaw;
+                head.zRot += side * 0.14F * stare;
+                p("calm").visible = stare <= 0.5F;
+                p("awake").visible = stare > 0.5F;
+            }
+            case "brewer_foundry" -> {
+                float rise = Mth.clamp(stare * 1.4F - 0.2F, 0, 1);
+                p("face").visible = rise > 0.05F;
+                p("face").xScale = p("face").yScale = 0.35F + 0.65F * rise;
+                p("face").x += yaw * 1.6F;
+                p("palm").visible = stare > 0.8F;
+                for (int i = 0; i < 3; i++) p("bubble" + i).y -= (t * (0.09F + i * 0.03F) + i * 2.3F) % 7;
+                body.xRot += Mth.sin(t * 1.3F) * 0.006F;                      // under pressure
+                p("lidtop").y -= Math.max(0, Mth.sin(t * 0.5F)) * 0.5F * (0.3F + stare);
+                hands(t, work, 0.10F, 0.14F);
+                p("right_arm").xRot -= 0.45F * stare;
+                p("left_arm").xRot -= 0.45F * stare;
+            }
+            case "collector_foundry" -> {
+                head.yRot += yaw * 0.8F;
+                head.xRot += 0.12F * work + pitch * 0.6F;
+                float late = stare * stare * (3 - 2 * stare);
+                p("minute").zRot = Mth.lerp(late, (float) Math.floor(t / 20) * 0.105F % Mth.TWO_PI, 0);
+                p("hour").zRot = Mth.lerp(late, 2.1F, 0);                    // both hands to twelve
+                p("glare").visible = stare > 0.6F;
+                p("card").visible = stare > 0.05F;
+                p("card").yScale = Math.max(0.02F, late);
+                p("card").xRot = -0.16F - Mth.sin(t * 0.2F) * 0.04F;
+                p("bell").zRot = Mth.sin(t * 2.4F) * 0.14F * (stare > 0.5F && stare < 1 ? 1 : 0);
+                hands(t, work, 0.07F, 0.12F);
             }
             default -> head.yRot += yaw;
         }

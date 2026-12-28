@@ -229,7 +229,7 @@ final class Defaults {
         d.map = "waystation";
         d.afterNight = 3;
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:butcher";
+        s.keeper = "nightblock:coachman";
         s.awningBlock = "minecraft:brown_wool";
         s.shop.add(sale("Bread", "Six loaves, still warm somehow.", "minecraft:bread", 6, 3, 1));
         s.shop.add(sale("Lanterns", "Four lanterns for the road.", "minecraft:lantern", 4, 4, 1));
@@ -254,7 +254,7 @@ final class Defaults {
         d.map = "drovers_camp";
         d.afterNight = 5;
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:leatherworker";
+        s.keeper = "nightblock:drover";
         s.awningBlock = "minecraft:green_wool";
         s.shop.add(sale("Cooked Mutton", "Five chops off the drovers' fire.", "minecraft:cooked_mutton", 5, 3, 1));
         s.shop.add(sale("Leather Tunic", "Thick drover's leather.", "minecraft:leather_chestplate", 1, 5, 1));
@@ -277,7 +277,7 @@ final class Defaults {
         d.map = "crooked_lantern";
         d.afterNight = 7;
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:butcher";
+        s.keeper = "nightblock:landlord";
         s.awningBlock = "minecraft:red_wool";
         s.shop.add(sale("Stew", "Three bowls of the house stew.", "minecraft:rabbit_stew", 3, 4, 1));
         s.shop.add(sale("Pies", "Four pies from the kitchen.", "minecraft:pumpkin_pie", 4, 4, 1));
@@ -305,7 +305,7 @@ final class Defaults {
         d.map = "sextons_lodge";
         d.afterNight = 1;
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:mason";
+        s.keeper = "nightblock:sexton_cemetery";
         s.awningBlock = "minecraft:brown_wool";
         s.shop.add(sale("Lanterns", "Four lanterns, for digging after dark.", "minecraft:lantern", 4, 4, 1));
         s.shop.add(sale("Dark Oak Planks", "Sixty-four coffin boards. They board up a window just as well.", "minecraft:dark_oak_planks", 64, 5, 1));
@@ -336,7 +336,7 @@ final class Defaults {
         d.afterNight = 4;
         d.palette.put("wall", "nightblock:coffinwood_planks");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:toolsmith";
+        s.keeper = "nightblock:digger_cemetery";
         s.awningBlock = "minecraft:gray_wool";
         s.shop.add(sale("Torches", "Sixteen torches. Light the rows before they wake.", "minecraft:torch", 16, 3, 1));
         s.shop.add(sale("Spruce Logs", "Thirty-two logs, for whatever needs building in a hurry.", "minecraft:spruce_log", 32, 5, 1));
@@ -362,7 +362,7 @@ final class Defaults {
         d.afterNight = 3;
         d.palette.put("floor", "minecraft:deepslate_tiles");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:cleric";
+        s.keeper = "nightblock:chaplain_cemetery";
         s.awningBlock = "minecraft:purple_wool";
         s.shop.add(sale("Candles", "Eight candles for the dark corners.", "minecraft:candle", 8, 3, 1));
         s.shop.add(sale("Soul Lanterns", "Four blue lanterns.", "minecraft:soul_lantern", 4, 4, 1));
@@ -395,7 +395,7 @@ final class Defaults {
         d.palette.put("floor", "minecraft:dark_oak_planks");
         d.palette.put("lowwall", "nightblock:coffinwood_slab[type=bottom]");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:cleric";
+        s.keeper = "nightblock:vigil_cemetery";
         s.awningBlock = "minecraft:blue_wool";
         s.shop.add(sale("Candles", "Eight candles for the long night.", "minecraft:candle", 8, 3, 1));
         s.shop.add(sale("Lanterns", "Four lanterns, for sitting up late.", "minecraft:lantern", 4, 4, 1));
@@ -422,7 +422,7 @@ final class Defaults {
         d.palette.put("floor", "minecraft:polished_deepslate");
         d.palette.put("hedge", "minecraft:spruce_leaves[persistent=true]");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:cleric";
+        s.keeper = "nightblock:family_cemetery";
         s.awningBlock = "minecraft:black_wool";
         s.shop.add(sale("Soul Lanterns", "Four blue lanterns.", "minecraft:soul_lantern", 4, 4, 1));
         s.shop.add(sale("Deepslate Bricks", "Thirty-two bricks, harder to claw through than stone.", "minecraft:deepslate_bricks", 32, 6, 1));
@@ -447,7 +447,7 @@ final class Defaults {
         d.map = "kitchen_garden";
         d.afterNight = 1;
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:farmer";
+        s.keeper = "nightblock:grower_garden";
         s.awningBlock = "minecraft:green_wool";
         s.shop.add(sale("Baked Potatoes", "Eight, out of the shed's stove.", "minecraft:baked_potato", 8, 3, 1));
         s.shop.add(sale("Pumpkin Pie", "Four slices of last year's pumpkins.", "minecraft:pumpkin_pie", 4, 4, 1));
@@ -474,7 +474,7 @@ final class Defaults {
         d.afterNight = 3;
         d.palette.put("floor", "minecraft:dark_oak_planks");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:fisherman";
+        s.keeper = "nightblock:ferryman_garden";
         s.awningBlock = "minecraft:cyan_wool";
         s.shop.add(sale("Cooked Cod", "Six, caught in the mere. Best not to ask what else is in it.", "minecraft:cooked_cod", 6, 3, 1));
         s.shop.add(sale("Oak Boat", "The last one. Faster than wading.", "minecraft:oak_boat", 1, 4, 1));
@@ -501,7 +501,7 @@ final class Defaults {
         d.afterNight = 6;
         d.palette.put("hedge", "minecraft:azalea_leaves[persistent=true]");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:cleric";
+        s.keeper = "nightblock:topiary_garden";
         s.awningBlock = "minecraft:orange_wool";
         s.shop.add(sale("Glow Berries", "Twelve. Food, and a light where you plant them.", "minecraft:glow_berries", 12, 4, 1));
         s.shop.add(sale("Honey Bottles", "Four, from the orangery's bees.", "minecraft:honey_bottle", 4, 6, 1));
@@ -758,8 +758,10 @@ final class Defaults {
         LinkedHashMap<String, Integer> m = new LinkedHashMap<>();
         m.put("shop", 4);
         m.put("feature", 2);
+        m.put("road_shop", 3);
         m.put("cemetery_shop", 3);
         m.put("garden_shop", 3);
+        m.put("foundry_shop", 3);
         return m;
     }
 
@@ -830,7 +832,7 @@ final class Defaults {
         d.palette.put("wall", "minecraft:bricks");
         d.palette.put("floor", "minecraft:dark_oak_planks");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:farmer";
+        s.keeper = "nightblock:cook_foundry";
         s.awningBlock = "minecraft:red_wool";
         s.shop.add(sale("Stew", "Four bowls, hot.", "minecraft:mushroom_stew", 4, 4, 1));
         s.shop.add(sale("Baked Potatoes", "Twelve, wrapped in a cloth.", "minecraft:baked_potato", 12, 4, 1));
@@ -858,7 +860,7 @@ final class Defaults {
         d.palette.put("floor", "minecraft:polished_deepslate");
         d.palette.put("fence", "minecraft:iron_bars");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:toolsmith";
+        s.keeper = "nightblock:cribman_foundry";
         s.awningBlock = "minecraft:gray_wool";
         s.shop.add(sale("Iron Pickaxe", "From the crib, sharpened.", "minecraft:iron_pickaxe", 1, 12, 1));
         s.shop.add(sale("Iron Axe", "From the crib, sharpened.", "minecraft:iron_axe", 1, 12, 1));
@@ -885,7 +887,7 @@ final class Defaults {
         d.map = "goods_yard";
         d.afterNight = 5;
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:mason";
+        s.keeper = "nightblock:foreman_foundry";
         s.awningBlock = "minecraft:yellow_wool";
         s.shop.add(sale("Rails", "Thirty-two rails, off the old line.", "minecraft:rail", 32, 6, 1));
         s.shop.add(sale("Minecart", "Put it on the rails and ride.", "minecraft:minecart", 1, 6, 1));
@@ -920,7 +922,7 @@ final class Defaults {
         d.palette.put("wall", "minecraft:bricks");
         d.palette.put("floor", "minecraft:polished_blackstone_bricks");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:armorer";
+        s.keeper = "nightblock:tapper_foundry";
         s.awningBlock = "minecraft:red_wool";
         s.shop.add(sale("Lava Bucket", "Straight from the tap. Mind your fingers.", "minecraft:lava_bucket", 1, 10, 1));
         s.shop.add(potion("Fire Resistance", "For when you can't mind them.", "minecraft:potion", "minecraft:fire_resistance", 10));
@@ -950,7 +952,7 @@ final class Defaults {
         d.palette.put("wall", "minecraft:bricks");
         d.palette.put("lowwall", "minecraft:mossy_stone_brick_wall");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:leatherworker";
+        s.keeper = "nightblock:pumper_garden";
         s.awningBlock = "minecraft:blue_wool";
         s.shop.add(sale("Water Bucket", "Fresh from the well.", "minecraft:water_bucket", 1, 4, 1));
         s.shop.add(sale("Cauldron", "Keeps a bucket's worth for later.", "minecraft:cauldron", 1, 6, 1));
@@ -976,6 +978,7 @@ final class Defaults {
         List<NbConfig.IslandDef> out = new ArrayList<>();
         NbConfig.IslandDef d = look(island("The Last Inn", "The last inn before the dark. The landlord still serves, and asks nothing about where you are going.", 1, 22, 1, 5,
                 "minecraft:grass_block", "minecraft:dirt", "minecraft:brown_wool", "minecraft:spruce"), "", "round", "roadside", "lanterns", "barrels", "hay");
+        d.keeper = "nightblock:innkeeper";
         d.shop.add(sale("Torches", "Sixteen torches.", "minecraft:torch", 16, 2, 1));
         d.shop.add(sale("Bread", "Six loaves for the road.", "minecraft:bread", 6, 3, 1));
         d.shop.add(sale("Cobblestone", "Sixty-four stones to wall yourself in.", "minecraft:cobblestone", 64, 5, 1));
@@ -1066,6 +1069,7 @@ final class Defaults {
         z.destinations.add(droversCamp());
         z.destinations.add(crookedLantern());
         z.rooms.addAll(oldRoadRooms());
+        z.rooms.addAll(roadShops());
         l.add(z);
 
         z = new NbConfig.ZoneDef();
@@ -1099,6 +1103,8 @@ final class Defaults {
 
         NbConfig.IslandDef d = look(island("Mourner's Rest", "A candle-lit stall among the headstones. Things for the living.", 1, 22, 1, 4,
                 "minecraft:podzol", "minecraft:coarse_dirt", "minecraft:black_wool", "minecraft:dark_oak"), "", "rugged", "graves", "soul_lanterns", "cobwebs", "roots");
+        d.keeper = "nightblock:mourner_cemetery";
+        d.hours = "day";                                                       // she is not dead, and her Moon Amulets are wanted by day
         d.coreBlock = "minecraft:deepslate";
         d.shop.add(sale("Soul Lanterns", "Four blue lanterns.", "minecraft:soul_lantern", 4, 4, 1));
         d.shop.add(sale("Candles", "Eight candles for the dark corners.", "minecraft:candle", 8, 3, 1));
@@ -1197,6 +1203,7 @@ final class Defaults {
 
         d = look(island("The Lily Stall", "A stall under a striped awning, knee-deep in flowers.", 1, 22, 1, 4,
                 "minecraft:moss_block", "minecraft:mud", "minecraft:lime_wool", "minecraft:azalea_tree"), "", "rugged", "flowers", "bushes", "pond", "lanterns", "roots", "garden");
+        d.keeper = "nightblock:florist_garden";
         d.shop.add(sale("Moss Blocks", "Thirty-two blocks of moss: soft, cheap, good for bridges.", "minecraft:moss_block", 32, 4, 1));
         d.shop.add(sale("Scaffolding", "Sixteen. Climb it, build out from it, knock it all down at once.", "minecraft:scaffolding", 16, 6, 1));
         d.shop.add(sale("Glow Berries", "Twelve. Food, and a light where you plant them.", "minecraft:glow_berries", 12, 4, 1));
@@ -1279,6 +1286,7 @@ final class Defaults {
 
         d = look(island("The Tinker's Stall", "Iron, tools and things that keep monsters out.", 1, 22, 1, 4,
                 "minecraft:smooth_basalt", "minecraft:blackstone", "minecraft:orange_wool", ""), "", "round", "barrels", "lanterns", "torches", "foundry");
+        d.keeper = "nightblock:tinker_foundry";
         d.coreBlock = "minecraft:deepslate";
         d.shop.add(sale("Blackstone Bricks", "Thirty-two bricks, as hard to claw through as anything.", "minecraft:polished_blackstone_bricks", 32, 6, 1));
         d.shop.add(sale("Iron Ingots", "Eight ingots.", "minecraft:iron_ingot", 8, 10, 1));
@@ -1331,6 +1339,7 @@ final class Defaults {
         st.groundsLoot.add(loot("minecraft:raw_iron", 6, 10, 1));
         st.groundsLoot.add(loot("minecraft:coal", 8, 12, 1));
         z.structure = st;
+        z.rooms.addAll(foundryShops());
         z.destinations.add(shiftCanteen());
         z.destinations.add(castingHall());
         z.destinations.add(goodsYard());
@@ -1526,6 +1535,185 @@ final class Defaults {
         return d;
     }
 
+    /** The Foundry's own shops (0.148.0), three to a run: the works has made parts of its people. Stone, metal and heat are cheap; what has to be shipped in is dear. */
+    /** The Old Road's own shops (0.151.0): three of them in a run. */
+    static List<NbConfig.IslandDef> roadShops() {
+        List<NbConfig.IslandDef> l = new ArrayList<>();
+        NbConfig.IslandDef d;
+        d = roadside(l, "The Blackbird Pie", "baker", "Pies for travellers. They are fresh. You can hear how fresh.", "minecraft:yellow_wool", "round", "barrels", "hay");
+        d.shop.add(sale("Bread", "Twelve loaves, the travellers' price.", "minecraft:bread", 12, 4, 1));
+        d.shop.add(sale("Pumpkin Pies", "Six.", "minecraft:pumpkin_pie", 6, 5, 1));
+        d.shop.add(sale("Cooked Chicken", "Eight. It was not only blackbirds.", "minecraft:cooked_chicken", 8, 6, 1));
+        d.shop.add(sale("Apples", "Eight, windfalls.", "minecraft:apple", 8, 5, 1));
+        d.shop.add(sale("Eggs", "Eight.", "minecraft:egg", 8, 2, 1));
+        d.shop.add(sale("Honey", "Two bottles.", "minecraft:honey_bottle", 2, 8, 1));
+        d.shop.add(sale("Shared Pie", "Only here. One pie, and everybody within 24 blocks has eaten their fill.", "nightblock:shared_pie", 1, 10, 1));
+
+        d = roadside(l, "The Harvest Row", "gardener", "A good year. It took somebody to make it one.", "minecraft:lime_wool", "rugged", "hay", "bushes");
+        d.shop.add(sale("Hay Bales", "Eight.", "minecraft:hay_block", 8, 4, 1));
+        d.shop.add(sale("Wheat Seeds", "Sixteen.", "minecraft:wheat_seeds", 16, 2, 1));
+        d.shop.add(sale("Carrots", "Twelve.", "minecraft:carrot", 12, 4, 1));
+        d.shop.add(sale("Oak Saplings", "Four.", "minecraft:oak_sapling", 4, 2, 1));
+        d.shop.add(sale("Dirt", "Thirty-two.", "minecraft:dirt", 32, 3, 1));
+        d.shop.add(sale("Bone Meal", "Sixteen.", "minecraft:bone_meal", 16, 6, 1));
+        d.shop.add(sale("Seed Bed", "Only here. Lay it on flat ground: a five by five vegetable plot, watered and half grown.", "nightblock:seed_bed", 1, 12, 1));
+
+        d = roadside(l, "The Flat Mason", "mason", "Roads mended. Roadmender included.", "minecraft:light_gray_wool", "tiered", "ruins", "barrels");
+        d.shop.add(sale("Cobblestone", "Sixty-four.", "minecraft:cobblestone", 64, 3, 1));
+        d.shop.add(sale("Stone Bricks", "Forty-eight.", "minecraft:stone_bricks", 48, 5, 1));
+        d.shop.add(sale("Mossy Stone Bricks", "Thirty-two.", "minecraft:mossy_stone_bricks", 32, 4, 1));
+        d.shop.add(sale("Gravel", "Thirty-two.", "minecraft:gravel", 32, 2, 1));
+        d.shop.add(sale("Stone Brick Walls", "Sixteen.", "minecraft:stone_brick_wall", 16, 3, 1));
+        d.shop.add(sale("Obsidian", "Four blocks.", "minecraft:obsidian", 4, 14, 1));
+        d.shop.add(sale("Rolled-Up Road", "Only here. For a minute the road lays itself under your feet wherever you walk, up to 60 stones.", "nightblock:rolled_road", 1, 9, 1));
+
+        d = roadside(l, "The Archery Green", "fletcher", "Straight ahead. It will tell you if you missed.", "minecraft:red_wool", "crescent", "targets", "hay");
+        d.shop.add(sale("Arrows", "Thirty-two.", "minecraft:arrow", 32, 5, 1));
+        d.shop.add(sale("Bow", "", "minecraft:bow", 1, 6, 1));
+        d.shop.add(sale("Targets", "Two.", "minecraft:target", 2, 3, 1));
+        d.shop.add(sale("Feathers", "Eight.", "minecraft:feather", 8, 2, 1));
+        d.shop.add(sale("Crossbow", "", "minecraft:crossbow", 1, 12, 1));
+        d.shop.add(sale("Spectral Arrows", "Eight. What they hit glows through walls.", "minecraft:spectral_arrow", 8, 8, 1));
+        d.shop.add(sale("Goose Feather", "Only here. Carry it: fall into the void, and it sets you back where you last stood. Once.", "nightblock:goose_feather", 1, 18, 1));
+
+        d = roadside(l, "The Wall of Faces", "painter", "Posters, signs and likenesses.", "minecraft:white_wool", "twin", "paint", "carpets");
+        d.shop.add(sale("Paintings", "Six. Nobody you know.", "minecraft:painting", 6, 3, 1));
+        d.shop.add(sale("Oak Signs", "Eight.", "minecraft:oak_sign", 8, 2, 1));
+        d.shop.add(sale("Item Frames", "Four.", "minecraft:item_frame", 4, 3, 1));
+        d.shop.add(sale("White Dye", "Sixteen.", "minecraft:white_dye", 16, 2, 1));
+        d.shop.add(sale("Red Dye", "Sixteen.", "minecraft:red_dye", 16, 2, 1));
+        d.shop.add(sale("Lanterns", "Six.", "minecraft:lantern", 6, 5, 1));
+        d.shop.add(sale("Wanted Poster", "Only here. The next 20 monsters you kill pay an emerald more each. Go down, and it is torn up.", "nightblock:wanted_poster", 1, 12, 1));
+
+        d = roadside(l, "The Mantrap Forge", "smith", "Traps, shoes, nails. Mind the plate.", "minecraft:brown_wool", "rugged", "barrels", "torches");
+        d.shop.add(sale("Iron Ingots", "Six.", "minecraft:iron_ingot", 6, 7, 1));
+        d.shop.add(sale("Iron Axe", "", "minecraft:iron_axe", 1, 6, 1));
+        d.shop.add(sale("Iron Pickaxe", "", "minecraft:iron_pickaxe", 1, 6, 1));
+        d.shop.add(sale("Shield", "", "minecraft:shield", 1, 10, 1));
+        d.shop.add(sale("Iron Leggings", "", "minecraft:iron_leggings", 1, 15, 1));
+        d.shop.add(sale("Rails", "Sixteen.", "minecraft:rail", 16, 3, 1));
+        d.shop.add(sale("Hobnails", "Only here. For ten minutes your boots walk up whole blocks without a jump.", "nightblock:hobnails", 1, 7, 1));
+
+        d = roadside(l, "The Leech Wagon", "brewer", "Cures for everything, and something that wants to be fed.", "minecraft:purple_wool", "round", "lanterns", "barrels");
+        d.shop.add(potion("Healing Potion", "", "minecraft:potion", "minecraft:strong_healing", 11));
+        d.shop.add(potion("Swiftness", "For 8 minutes.", "minecraft:potion", "minecraft:long_swiftness", 7));
+        d.shop.add(potion("Night Vision", "For 8 minutes.", "minecraft:potion", "minecraft:long_night_vision", 4));
+        d.shop.add(potion("Leaping", "For 8 minutes.", "minecraft:potion", "minecraft:long_leaping", 5));
+        d.shop.add(sale("Milk", "It settles the stomach.", "minecraft:milk_bucket", 1, 5, 1));
+        d.shop.add(sale("Cure-All", "Only here. It does something good for five minutes. Nobody can say what.", "nightblock:cure_all", 1, 4, 1));
+
+        d = roadside(l, "Stand and Deliver", "collector", "Honestly come by. Most of it.", "minecraft:black_wool", "long", "ruins", "lanterns");
+        d.shop.add(sale("Gold Ingots", "Six. Warm from somebody's pocket.", "minecraft:gold_ingot", 6, 8, 1));
+        d.shop.add(sale("Spyglass", "See them coming.", "minecraft:spyglass", 1, 3, 1));
+        d.shop.add(sale("Ender Pearls", "Two. For a quick way out.", "minecraft:ender_pearl", 2, 12, 1));
+        d.shop.add(sale("Saddle", "The horse is extra. There is no horse.", "minecraft:saddle", 1, 6, 1));
+        d.shop.add(sale("Diamonds", "Two.", "minecraft:diamond", 2, 20, 1));
+        d.shop.add(sale("Totem of Undying", "Saves you once. He should have had one.", "minecraft:totem_of_undying", 1, 60, 1));
+        d.shop.add(sale("Lost Parcel", "Only here. Never delivered. In it is one of the things only a shop in another zone sells.", "nightblock:lost_parcel", 1, 13, 1));
+
+        return l;
+    }
+
+    private static NbConfig.IslandDef roadside(List<NbConfig.IslandDef> l, String name, String trade, String desc, String awning, String shape, String... decor) {
+        List<String> all = new ArrayList<>(List.of(decor));
+        all.add("roadside");
+        NbConfig.IslandDef d = look(island(name, desc, 1, 22, 1, 4, "minecraft:grass_block", "minecraft:dirt", awning, "minecraft:oak"), "road_shop", shape, all.toArray(new String[0]));
+        d.keeper = "nightblock:" + trade + "_road";
+        d.chestLoot.add(loot("minecraft:emerald", 8, 14, 1));
+        d.chestLoot.add(loot("minecraft:bread", 3, 5, 1));
+        l.add(d);
+        return d;
+    }
+
+    static List<NbConfig.IslandDef> foundryShops() {
+        List<NbConfig.IslandDef> l = new ArrayList<>();
+        NbConfig.IslandDef d;
+        d = works(l, "The Slag Oven", "baker", "Bread by the ton. You could build with it.", "minecraft:orange_wool", "round", "barrels", "torches");
+        d.shop.add(sale("Baked Potatoes", "Sixteen, out of the ashes.", "minecraft:baked_potato", 16, 4, 1));
+        d.shop.add(sale("Bread", "Sixteen bricks of it.", "minecraft:bread", 16, 4, 1));
+        d.shop.add(sale("Dried Kelp", "Thirty-two. Dry as anything here.", "minecraft:dried_kelp", 32, 3, 1));
+        d.shop.add(sale("Cooked Mutton", "Six.", "minecraft:cooked_mutton", 6, 7, 1));
+        d.shop.add(sale("Apples", "Six. Fresh. We don't get fresh.", "minecraft:apple", 6, 10, 1));
+        d.shop.add(sale("Milk", "It doesn't last in this heat.", "minecraft:milk_bucket", 1, 14, 1));
+        d.shop.add(sale("Lunch Tin", "Only here. A full meal once a day, for as long as you have it.", "nightblock:lunch_tin", 1, 24, 1));
+
+        d = works(l, "The Rust Garden", "gardener", "Nothing grows on slag. This does.", "minecraft:brown_wool", "rugged", "ruins", "barrels");
+        d.shop.add(sale("Weeping Vines", "Eight. The only thing that likes it here.", "minecraft:weeping_vines", 8, 2, 1));
+        d.shop.add(sale("Nether Wart", "Six.", "minecraft:nether_wart", 6, 3, 1));
+        d.shop.add(sale("Crimson Fungus", "Four, with their own dirt.", "minecraft:crimson_fungus", 4, 3, 1));
+        d.shop.add(sale("Wheat Seeds", "Six. Good luck.", "minecraft:wheat_seeds", 6, 8, 1));
+        d.shop.add(sale("Dirt", "Sixteen. It had to be carried here.", "minecraft:dirt", 16, 8, 1));
+        d.shop.add(sale("Oak Saplings", "Two.", "minecraft:oak_sapling", 2, 8, 1));
+        d.shop.add(sale("Slag Sapling", "Only here. Plant it: up comes a tree with iron, copper, coal and a little gold in its crown.", "nightblock:slag_sapling", 1, 14, 1));
+
+        d = works(l, "The Mould Shop", "mason", "Anything can be cast. Hold still.", "minecraft:gray_wool", "tiered", "ruins", "torches", "barrels");
+        d.shop.add(sale("Blackstone Bricks", "Forty-eight.", "minecraft:polished_blackstone_bricks", 48, 4, 1));
+        d.shop.add(sale("Iron Bars", "Thirty-two. They come off the line.", "minecraft:iron_bars", 32, 4, 1));
+        d.shop.add(sale("Bricks", "Thirty-two.", "minecraft:bricks", 32, 4, 1));
+        d.shop.add(sale("Cut Copper", "Thirty-two.", "minecraft:cut_copper", 32, 5, 1));
+        d.shop.add(sale("Oak Planks", "Thirty-two. Shipped in.", "minecraft:oak_planks", 32, 8, 1));
+        d.shop.add(sale("Obsidian", "Four blocks.", "minecraft:obsidian", 4, 10, 1));
+        d.shop.add(sale("Girder", "Only here. Use it at an edge: a steel deck runs out ahead of you, two wide and up to 16 blocks long.", "nightblock:girder", 2, 12, 1));
+
+        d = works(l, "The Rivet Stand", "fletcher", "A thousand a day. He keeps them somewhere safe.", "minecraft:light_gray_wool", "crescent", "barrels", "lanterns");
+        d.shop.add(sale("Arrows", "Forty-eight, all iron.", "minecraft:arrow", 48, 6, 1));
+        d.shop.add(sale("Crossbow", "", "minecraft:crossbow", 1, 8, 1));
+        d.shop.add(sale("Shears", "", "minecraft:shears", 1, 3, 1));
+        d.shop.add(sale("Chains", "Eight.", "minecraft:chain", 8, 3, 1));
+        d.shop.add(sale("Spectral Arrows", "Eight. What they hit glows through walls.", "minecraft:spectral_arrow", 8, 8, 1));
+        d.shop.add(sale("Bow", "Wood. Fancy.", "minecraft:bow", 1, 14, 1));
+        d.shop.add(sale("Homing Rivet", "Only here. Use it once to mark where you stand, and again, from anywhere, to be pulled back.", "nightblock:homing_rivet", 1, 14, 1));
+
+        d = works(l, "The Scorched Wall", "painter", "There was a painter. There is still a painter, in a way.", "minecraft:black_wool", "twin", "torches", "ruins", "carpets");
+        d.shop.add(sale("Black Dye", "Sixteen.", "minecraft:black_dye", 16, 1, 1));
+        d.shop.add(sale("Orange Dye", "Sixteen.", "minecraft:orange_dye", 16, 2, 1));
+        d.shop.add(sale("Gray Concrete", "Thirty-two.", "minecraft:gray_concrete", 32, 3, 1));
+        d.shop.add(sale("Torches", "Thirty-two. It likes them close.", "minecraft:torch", 32, 3, 1));
+        d.shop.add(sale("Blue Dye", "Eight.", "minecraft:blue_dye", 8, 6, 1));
+        d.shop.add(sale("Paintings", "Four. The rest burned.", "minecraft:painting", 4, 9, 1));
+        d.shop.add(sale("High-Visibility Paint", "Only here. For ten minutes every player can be seen through walls by all the others.", "nightblock:hivis_paint", 1, 6, 1));
+
+        d = works(l, "The Headstrong Smithy", "smith", "He uses his head.", "minecraft:red_wool", "rugged", "torches", "barrels");
+        d.shop.add(sale("Iron Ingots", "Eight ingots.", "minecraft:iron_ingot", 8, 7, 1));
+        d.shop.add(sale("Iron Pickaxe", "", "minecraft:iron_pickaxe", 1, 5, 1));
+        d.shop.add(sale("Iron Sword", "", "minecraft:iron_sword", 1, 5, 1));
+        d.shop.add(sale("Anvil", "Not his.", "minecraft:anvil", 1, 12, 1));
+        d.shop.add(sale("Iron Chestplate", "", "minecraft:iron_chestplate", 1, 17, 1));
+        d.shop.add(sale("Diamond Boots", "", "minecraft:diamond_boots", 1, 34, 1));
+        d.shop.add(sale("Pocket Crucible", "Only here. Smelts all the ore and cooks all the food you carry, at once. Eight times.", "nightblock:pocket_crucible", 1, 14, 1));
+
+        d = works(l, "The Still", "brewer", "She fell in years ago. The quality has never been better.", "minecraft:green_wool", "round", "barrels", "lanterns");
+        d.shop.add(potion("Fire Resistance", "For 8 minutes.", "minecraft:potion", "minecraft:long_fire_resistance", 5));
+        d.shop.add(potion("Swiftness", "For 8 minutes.", "minecraft:potion", "minecraft:long_swiftness", 8));
+        d.shop.add(potion("Water Breathing", "For 8 minutes.", "minecraft:potion", "minecraft:long_water_breathing", 7));
+        d.shop.add(potion("Healing Splash", "Throw it at your feet, or at a friend.", "minecraft:splash_potion", "minecraft:strong_healing", 10));
+        d.shop.add(potion("Regeneration", "", "minecraft:potion", "minecraft:long_regeneration", 14));
+        d.shop.add(sale("Overtime Tonic", "Only here. The good potion effects you have now last five minutes longer. Not strength or resistance.", "nightblock:overtime_tonic", 1, 10, 1));
+
+        d = works(l, "The Pay Office", "collector", "Wages, fines and lost property.", "minecraft:yellow_wool", "long", "barrels", "lanterns", "ruins");
+        d.shop.add(sale("Gold Ingots", "Eight, in a brown envelope.", "minecraft:gold_ingot", 8, 7, 1));
+        d.shop.add(sale("Redstone", "Thirty-two.", "minecraft:redstone", 32, 4, 1));
+        d.shop.add(sale("Clock", "You will need one.", "minecraft:clock", 1, 2, 1));
+        d.shop.add(sale("Diamonds", "Three.", "minecraft:diamond", 3, 24, 1));
+        d.shop.add(sale("Netherite Scrap", "One. Off somebody's record.", "minecraft:netherite_scrap", 1, 48, 1));
+        d.shop.add(sale("Totem of Undying", "Saves you once. We dock you for it.", "minecraft:totem_of_undying", 1, 60, 1));
+        d.shop.add(sale("Time Card", "Only here. Punch it by day, and the night comes two minutes later. Once a day.", "nightblock:time_card", 1, 16, 1));
+
+        return l;
+    }
+
+    private static NbConfig.IslandDef works(List<NbConfig.IslandDef> l, String name, String trade, String desc, String awning, String shape, String... decor) {
+        List<String> all = new ArrayList<>(List.of(decor));
+        all.add("foundry");
+        NbConfig.IslandDef d = look(island(name, desc, 1, 22, 1, 4, "minecraft:smooth_basalt", "minecraft:blackstone", awning, ""), "foundry_shop", shape, all.toArray(new String[0]));
+        d.coreBlock = "minecraft:deepslate";
+        d.keeper = "nightblock:" + trade + "_foundry";
+        d.chestLoot.add(loot("minecraft:emerald", 10, 16, 1));
+        d.chestLoot.add(loot("minecraft:iron_ingot", 2, 4, 1));
+        l.add(d);
+        return d;
+    }
+
     private static NbConfig.IslandDef grave(List<NbConfig.IslandDef> l, String name, String trade, String desc, String awning, String shape, String... decor) {
         NbConfig.IslandDef d = look(island(name, desc, 1, 22, 1, 4, "minecraft:podzol", "minecraft:coarse_dirt", awning, ""), "cemetery_shop", shape, decor);
         d.coreBlock = "minecraft:deepslate";
@@ -1540,6 +1728,97 @@ final class Defaults {
         d.pool = pool;
         d.shape = shape;
         d.decor.addAll(List.of(decor));
+        return d;
+    }
+
+    /**
+     * What a run may find beside the home block on its first day, besides its first shop (0.152.0): settings
+     * "openingsMin" to "openingsMax" of these, drawn afresh each run. Those with a "zone" only come when the run starts
+     * there, and at most one of them has something waiting on it.
+     */
+    static List<NbConfig.IslandDef> openings() {
+        List<NbConfig.IslandDef> l = new ArrayList<>();
+        NbConfig.IslandDef d;
+        d = opening(l, "The Hanging Tree", "Nobody has come to cut them down. There is something in the chest for your trouble.", 1, 3, "minecraft:coarse_dirt", "minecraft:dirt", "", "", "crescent", "piece:hanging_tree", "bones", "lanterns");
+        d.chestLoot.add(loot("minecraft:emerald", 4, 7, 1));
+        d.chestLoot.add(loot("minecraft:string", 4, 8, 1));
+        d.chestLoot.add(loot("minecraft:leather", 2, 4, 1));
+        d = opening(l, "The Drowned Shelf", "It came up out of something. It is still dripping.", -1, 3, "minecraft:clay", "minecraft:mud", "", "", "rugged", "dead:drowned", "pond", "roots");
+        d.chestLoot.add(loot("minecraft:emerald", 4, 7, 1));
+        d.chestLoot.add(loot("minecraft:fishing_rod", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:bucket", 1, 1, 1));
+        d = opening(l, "The Cinder Step", "Still warm. There is coal in it, and a little iron.", 0, 3, "minecraft:blackstone", "minecraft:basalt", "", "", "rugged", "dead:burnt", "barrels");
+        d.chestLoot.add(loot("minecraft:emerald", 3, 5, 1));
+        d.chestLoot.add(loot("minecraft:charcoal", 6, 10, 1));
+        d.ores.addAll(List.of("minecraft:coal_ore", "minecraft:coal_ore", "minecraft:iron_ore", "minecraft:copper_ore"));
+        d = opening(l, "The Paddock", "Three animals, and a gate that was opened from the outside.", 0, 4, "minecraft:grass_block", "minecraft:dirt", "", "", "long", "piece:scarecrow", "hay", "flowers");
+        d.chestLoot.add(loot("minecraft:emerald", 3, 5, 1));
+        d.chestLoot.add(loot("minecraft:lead", 1, 2, 1));
+        d.chestLoot.add(loot("minecraft:wheat", 6, 10, 1));
+        d.animals.addAll(List.of("minecraft:cow", "minecraft:sheep", "minecraft:chicken"));
+        d = opening(l, "The First Grave", "Somebody dug it last night, for today. Clear it out for what is in it.", 0, 3, "minecraft:podzol", "minecraft:coarse_dirt", "", "", "rugged", "piece:open_grave", "graves");
+        d.chestLoot.add(loot("minecraft:emerald", 10, 14, 1));
+        d.chestLoot.add(loot("minecraft:iron_sword", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:iron_ingot", 3, 5, 1));
+        d.guards.addAll(List.of("minecraft:husk", "minecraft:husk"));
+        d = opening(l, "The Lookout", "A high place to see them coming from. The last one saw them.", 4, 2, "minecraft:stone_bricks", "minecraft:stone", "", "", "round", "piece:gibbet", "torches", "roots");
+        d.chestLoot.add(loot("minecraft:emerald", 3, 5, 1));
+        d.chestLoot.add(loot("minecraft:spyglass", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:bow", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:arrow", 12, 16, 1));
+        d = opening(l, "The Toadstool", "One night's growth. Look what it grew on.", 1, 3, "minecraft:mycelium", "minecraft:dirt", "minecraft:huge_red_mushroom", "", "round", "dead:sprouted", "bones", "roots");
+        d.chestLoot.add(loot("minecraft:emerald", 4, 7, 1));
+        d.chestLoot.add(loot("minecraft:bone_meal", 6, 10, 1));
+        d.chestLoot.add(loot("minecraft:red_mushroom", 3, 5, 1));
+        d = opening(l, "The Crystal Splinter", "It hums. It stops when you do.", 2, 3, "minecraft:calcite", "minecraft:smooth_basalt", "", "", "twin", "dead:crystal", "crystals", "lanterns");
+        d.chestLoot.add(loot("minecraft:emerald", 4, 7, 1));
+        d.chestLoot.add(loot("minecraft:amethyst_shard", 6, 10, 1));
+        d.chestLoot.add(loot("minecraft:glass", 8, 12, 1));
+        d = opening(l, "The Upset Cart", "The horse got away. The driver did not.", 0, 3, "minecraft:coarse_dirt", "minecraft:dirt", "", "the Old Road", "long", "piece:broken_cart", "dead:driver", "barrels", "hay");
+        d.chestLoot.add(loot("minecraft:emerald", 4, 7, 1));
+        d.chestLoot.add(loot("minecraft:oak_planks", 24, 32, 1));
+        d.chestLoot.add(loot("minecraft:torch", 6, 10, 1));
+        d = opening(l, "The Toll Ditch", "Two of them still wait for the toll. Clear them out for what they took.", 0, 3, "minecraft:grass_block", "minecraft:dirt", "", "the Old Road", "crescent", "piece:toll_barrier", "ruins", "torches");
+        d.chestLoot.add(loot("minecraft:emerald", 10, 14, 1));
+        d.chestLoot.add(loot("minecraft:shield", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:bread", 2, 4, 1));
+        d.guards.addAll(List.of("minecraft:husk", "minecraft:husk"));
+        d = opening(l, "The Open Hand", "It came up in the night. It is waiting to be given something.", 0, 3, "minecraft:podzol", "minecraft:coarse_dirt", "", "the Cemetery", "rugged", "piece:buried_giant_hand", "graves", "soul_lanterns");
+        d.chestLoot.add(loot("minecraft:emerald", 4, 7, 1));
+        d.chestLoot.add(loot("minecraft:iron_shovel", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:candle", 3, 5, 1));
+        d = opening(l, "The Bone Step", "They got up early. Clear them out for what they were buried with.", 1, 3, "minecraft:coarse_dirt", "minecraft:deepslate", "", "the Cemetery", "rugged", "piece:coffin", "graves", "bones");
+        d.chestLoot.add(loot("minecraft:emerald", 10, 14, 1));
+        d.chestLoot.add(loot("minecraft:bow", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:arrow", 12, 16, 1));
+        d.guards.addAll(List.of("minecraft:skeleton", "minecraft:skeleton"));
+        d = opening(l, "The Sunk Lawn", "The garden party is over. The water is still rising.", -1, 3, "minecraft:moss_block", "minecraft:mud", "", "the Sunken Garden", "round", "dead:guests", "pond", "flowers");
+        d.chestLoot.add(loot("minecraft:emerald", 4, 7, 1));
+        d.chestLoot.add(loot("minecraft:shears", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:lily_pad", 4, 6, 1));
+        d = opening(l, "The Web Bower", "A pretty place to sit. Something does. Clear it out for what is in the webs.", 0, 3, "minecraft:moss_block", "minecraft:dirt", "", "the Sunken Garden", "crescent", "dead:webbed", "bushes", "cobwebs");
+        d.chestLoot.add(loot("minecraft:emerald", 10, 14, 1));
+        d.chestLoot.add(loot("minecraft:string", 8, 12, 1));
+        d.chestLoot.add(loot("minecraft:leather_boots", 1, 1, 1));
+        d.guards.addAll(List.of("minecraft:spider", "minecraft:spider"));
+        d = opening(l, "The Slag Heap", "What the furnaces threw out. Some of it was iron.", 0, 3, "minecraft:smooth_basalt", "minecraft:blackstone", "", "the Foundry", "rugged", "dead:slag", "foundry", "dripstone");
+        d.chestLoot.add(loot("minecraft:emerald", 3, 5, 1));
+        d.chestLoot.add(loot("minecraft:iron_pickaxe", 1, 1, 1));
+        d.ores.addAll(List.of("minecraft:iron_ore", "minecraft:iron_ore", "minecraft:copper_ore", "minecraft:coal_ore"));
+        d = opening(l, "The Quenching Shed", "Two of the shift never clocked off. Clear them out for their pay.", 0, 3, "minecraft:smooth_basalt", "minecraft:blackstone", "", "the Foundry", "long", "piece:great_ladle", "barrels", "torches");
+        d.chestLoot.add(loot("minecraft:emerald", 10, 14, 1));
+        d.chestLoot.add(loot("minecraft:iron_helmet", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:iron_ingot", 3, 5, 1));
+        d.guards.addAll(List.of("minecraft:husk", "minecraft:husk"));
+        return l;
+    }
+
+    private static NbConfig.IslandDef opening(List<NbConfig.IslandDef> l, String name, String desc, int height, int radius, String top, String fill, String tree, String zone, String shape, String... decor) {
+        NbConfig.IslandDef d = look(island(name, desc, 0, 14, height, radius, top, fill, "minecraft:white_wool", tree), IslandPlan.OPENING, shape, decor);
+        d.stall = false;
+        d.zone = zone;
+        d.guardExtraNights = 0;
+        l.add(d);
         return d;
     }
 
@@ -1762,6 +2041,7 @@ final class Defaults {
         // 0.27.0: every home island has the Old Road's look - a worn stretch of the road across it, and its props beside it.
         for (NbConfig.IslandDef i : l) i.decor.add("roadside");
         amulets(l);
+        l.addAll(openings());
         return l;
     }
 
@@ -2080,7 +2360,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 57;
+    static final int CONFIG_VERSION = 62;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

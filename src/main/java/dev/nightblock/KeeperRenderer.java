@@ -45,12 +45,13 @@ public class KeeperRenderer extends EntityRenderer<Keepers.Keeper> {
         if (k.plain()) plain.render(k, yaw, partial, pose, buffers, light);
         else if (own.containsKey(k.look())) own.get(k.look()).render(k, yaw, partial, pose, buffers, light);
         else peddler.render(k, yaw, partial, pose, buffers, light);
+        ShutterRenderer.render(k, partial, pose, buffers, light);
     }
 
     @Override
     public boolean shouldRender(Keepers.Keeper k, net.minecraft.client.renderer.culling.Frustum f, double x, double y, double z) {
         KeeperModel.Renderer r = k.plain() ? null : own.get(k.look());
-        return r == null ? super.shouldRender(k, f, x, y, z) : r.shouldRender(k, f, x, y, z);
+        return r == null ? k.shouldRender(x, y, z) && f.isVisible(k.getBoundingBox().inflate(1.6)) : r.shouldRender(k, f, x, y, z);
     }
 
     @Override
