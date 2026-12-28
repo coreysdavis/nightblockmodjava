@@ -179,7 +179,7 @@ final class Specials {
             }
             case "pounce" -> {
                 LivingEntity t = m.getTarget();
-                if (now < d.getLong(nextKey) || t == null || !m.onGround()) return;
+                if (now < d.getLong(nextKey) || t == null || !m.onGround() || Limbs.lame(m)) return;
                 double dist = m.distanceTo(t);
                 if (dist < s.pounceMinRange || dist > s.pounceMaxRange || !m.hasLineOfSight(t)) return;
                 d.putLong(nextKey, now + s.pounceIntervalTicks + Game.RNG.nextInt(30));

@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.165.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.167.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.165.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.167.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.165.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.167.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.165.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.167.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1483,7 +1483,7 @@ the fight changes. Damage numbers are the same as before.
   rifle 1.6, a pistol or SMG 0.7. Damage to the trunk takes nothing off.
 - **Armour keeps on what is under it:** leggings or boots the legs, a chestplate the arms, a helmet the head.
 - Blasts take one to three limbs with the life. Whoever took the limb is paid when the monster bleeds out.
-- So far: zombies, husks, drowned, Risen and Hollow, under any name (Runners, Rotters, Mossbacks...), and the four below. Bosses never.
+- So far: zombies, husks, drowned, Risen and Hollow, under any name (Runners, Rotters, Mossbacks...), and the ones below. Bosses never.
 
 **Archers, Brutes, Bombers and Rotguts (0.165.0)**
 
@@ -1496,8 +1496,20 @@ the fight changes. Damage numbers are the same as before.
 | **Bomber** | Without a leg it drags itself to you at half the pace, and still lights its fuse. Left to bleed out it goes off where it lies |
 | **Rotgut** | Acid runs out where it is hit, more for a limb, and it leaves a trail of it when it crawls. The pools sting and slow you, and dry up in 5 seconds |
 
+**Hounds, Leapers, Butchers, Riveters and Hexers (0.167.0)**
+
+![A Butcher, a Riveter, two Hexers, two Night Hounds and a Leaper in pieces](docs/dismember2.png)
+
+| Monster | What it loses |
+|---|---|
+| **Night Hound** | One leg off and it limps after you at little more than half the pace, and no longer leaps. A second puts it on its belly, and it bleeds out |
+| **Leaper** | Its legs come off two at a time. The first two end its leaping and slow it; two more and it drags itself along and bleeds out |
+| **Butcher** | The arm with the axe takes the axe with it: its blows are half as hard. The other arm only weakens them a little |
+| **Riveter** | The rivet gun takes two arms. Without either one it drops it, and comes at you to bite |
+| **Hexer** | With one arm it throws half as often and cannot drink to heal itself. With none it comes at you to bite |
+
 Settings: `gore` ("full"; "light": limbs come off, no blood or bone; "off": nothing comes off. The server's decides whether limbs come
-off, each player's own how it looks), `limbMobs`, `limbArmShare`, `limbLegShare`, `limbArmWeakens`, `limbCrawlSlow`, `limbBleedSeconds`,
+off, each player's own how it looks), `limbMobs`, `limbArmShare`, `limbLegShare`, `limbBeastShare` (each leg of a hound, each pair of a Leaper's: 30% of its health), `limbArmWeakens`, `limbCrawlSlow`, `limbBleedSeconds`,
 `limbHeadlessChance`, `rotgutLeak` (how wide the Rotgut's acid is, 0 for none). To try it: `/nb limb <monsters> right_arm|left_arm|right_leg|left_leg|head`.
 
 ## A cleverer Coffinwright (0.155.0)
