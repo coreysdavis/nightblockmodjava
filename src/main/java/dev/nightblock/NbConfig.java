@@ -253,6 +253,8 @@ public final class NbConfig {
          * and machines are dealt out afresh: how many "guns" and "machines" an entry lists is how many it gets.
          */
         public String pool = "";
+        /** Pool "opening" only: the zone a run has to start in for this one to come. Empty: any. */
+        public String zone = "";
         /** The outline: round, rugged, long, crescent, twin, tiered, or random. The core "radius" is always solid ground. */
         public String shape = "rugged";
         /** How many cells of the map it takes (1 to 3): each further one is an outlying lobe of the same ground, joined on by an isthmus. */
@@ -260,6 +262,8 @@ public final class NbConfig {
         /**
          * Decoration, by keyword: flowers, bushes, pond, lanterns, soul_lanterns, ruins, crystals, hay, pumpkins, barrels,
          * cake, cobwebs, graves, bones, torches, targets, carpets, paint (on top); roots, dripstone (hanging underneath);
+         * piece:name (0.152.0: one of the mod's props in the middle, such as piece:gibbet); dead:how (people who were here before:
+         * drowned, burnt, sprouted, crystal, guests, driver, webbed or slag);
          * roadside (a worn stretch of the home zone's road across the island, with the Old Road's props beside it).
          */
         public List<String> decor = new ArrayList<>();
@@ -559,6 +563,14 @@ public final class NbConfig {
         public List<Integer> islandNights = Defaults.islandNights();
         /** The run's first shop stands beside the home block from the start, with a Moon Amulet for sale (0.98.0); islandNights is for the rest. */
         public boolean startShop = true;
+        /**
+         * Grid: how many small islands stand beside the home block from the start, besides the first shop (0.152.0): between
+         * these two, drawn from the islands.json designs whose pool is "opening". One side of the block always stays free.
+         */
+        public int openingsMin = 1;
+        public int openingsMax = 2;
+        /** Grid: the night after which the first of the start zone's own shops arrives; 0: only once the run's other islands are here. */
+        public int zoneShopNight = 4;
         /** Machines (perks, Amplifier, workshops) on one island at most; Star Isle's star stands do not count (0.98.0). */
         public int machinesPerIsland = 1;
         /** Deal the gun boards and machines out afresh each run (cheap guns still come first). Off: as islands.json lists them. */
@@ -2447,6 +2459,15 @@ public final class NbConfig {
                     }
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+            }
+            if (settings.configVersion < 62) {                                                                   // 0.152.0: what may stand beside the block on the first day
+                boolean changed = false;
+                for (IslandDef d : Defaults.openings()) {
+                    if (islands.stream().anyMatch(x -> x != null && d.name.equalsIgnoreCase(x.name))) continue;
+                    islands.add(d);
+                    changed = true;
+                }
+                if (changed) write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
             }
             if (settings.configVersion < 60) {                                                                   // 0.149.0, 0.150.0: keepers for the destinations and the zones' first stalls
                 boolean changed = false;

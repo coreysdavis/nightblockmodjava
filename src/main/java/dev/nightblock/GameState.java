@@ -218,6 +218,8 @@ public class GameState extends SavedData {
     public final java.util.List<Long> sources = new java.util.ArrayList<>();
     /** 0.137.0: this run began with source tiers (Sources), and what each source block still holds (none noted: all of it). */
     public boolean tieredSources;
+    /** 0.152.0: this run began with the varied first day (any shop first, openings, an early shop of the zone's own). */
+    public boolean variedStart;
     public final java.util.Map<Long, Integer> sourceLeft = new java.util.HashMap<>();
     /** What the map says of each place, by name (0.92.0, see WorldMap). */
     public final java.util.Map<String, java.util.List<String>> placeNotes = new java.util.LinkedHashMap<>();
@@ -358,6 +360,7 @@ public class GameState extends SavedData {
         }
         for (long src : t.getLongArray("sources")) g.sources.add(src);
         g.tieredSources = t.getBoolean("tieredSources");
+        g.variedStart = t.getBoolean("variedStart");
         long[] sLeft = t.getLongArray("sourceLeft");
         for (int i = 0; i + 1 < sLeft.length; i += 2) g.sourceLeft.put(sLeft[i], (int) sLeft[i + 1]);
         g.keys = t.getInt("keys");
@@ -535,6 +538,7 @@ public class GameState extends SavedData {
         t.put("structures", sl);
         t.putLongArray("sources", sources);
         t.putBoolean("tieredSources", tieredSources);
+        t.putBoolean("variedStart", variedStart);
         long[] sLeft = new long[sourceLeft.size() * 2];
         int sAt = 0;
         for (java.util.Map.Entry<Long, Integer> x : sourceLeft.entrySet()) {

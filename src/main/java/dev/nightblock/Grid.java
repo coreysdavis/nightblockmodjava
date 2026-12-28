@@ -269,6 +269,9 @@ final class Grid {
             IslandPlan first = Islands.plan(level, gs);
             if (NbConfig.settings.startShop && !first.order.isEmpty() && !Islands.has(gs, first.order.get(0).name))
                 room(level, gs, "", first.dressed(first.order.get(0)), 0, true);
+            // And one or two small places, never the same few (0.152.0). One side of the block always stays free for the road.
+            if (gs.variedStart) for (IslandDef d : first.openings(gs.startZone.isEmpty() && !NbConfig.zones.isEmpty() ? NbConfig.zones.get(0).name : gs.startZone))
+                if (!Islands.has(gs, d.name)) room(level, gs, "", d, -1, true);
             return;
         }
         for (IslandDef d : NbConfig.islands) {
@@ -284,6 +287,18 @@ final class Grid {
             break;
         }
         ZoneDef start = NbConfig.zone("");
+        // 0.152.0: the first of the home zone's own shops comes early; the rest of its islands after the run's own.
+        int early = NbConfig.settings.zoneShopNight;
+        if (start != null && gs.variedStart && early > 0 && gs.round >= early) {
+            IslandDef shop = null;
+            boolean here = false;
+            for (IslandDef d : plan.rooms(start)) {
+                if (!IslandPlan.pooled(d)) continue;
+                if (shop == null) shop = d;
+                here |= Islands.has(gs, d.name);
+            }
+            if (shop != null && !here) came |= room(level, gs, "", plan.dressed(shop), -1, false);
+        }
         // 0.132.0: the home zone's own islands (zones.json "rooms") come too, once the run's own are all here.
         if (start != null && !came && plan.order.stream().allMatch(d -> Islands.has(gs, d.name))) {
             IslandDef own = nextRoom(gs, plan, start);
@@ -336,7 +351,7 @@ final class Grid {
         boolean canSecond = second != null && second.name != null && !second.name.isEmpty() && Structures.byName(gs, second.name) == null && !Devour.resting(gs, second.name);
         List<IslandDef> spare = new ArrayList<>();
         for (IslandDef d : NbConfig.islands) {
-            if (d != null && d.name != null && IslandPlan.pooled(d) && !plan.order.contains(d) && !Islands.has(gs, d.name)) spare.add(d);
+            if (d != null && d.name != null && IslandPlan.drawn(d) && !plan.order.contains(d) && !Islands.has(gs, d.name)) spare.add(d);
         }
         // A zone with shops of its own has those it left out before anybody else's (0.145.0).
         List<IslandDef> own = new ArrayList<>(), come = plan.rooms(z);

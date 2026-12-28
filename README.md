@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.151.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.152.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.151.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.152.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.151.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.152.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.151.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.152.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -934,6 +934,8 @@ nobody is near.
 | `gridGap` | 8 | blocks of nothing between one piece and the next (4 to 12) |
 | `gridLevel` | 12 | how far one level is above the next |
 | `startShop` | true | the first shop stands beside the block from the start, with a Moon Amulet for sale |
+| `openingsMin`, `openingsMax` | 1, 2 | how many small places stand beside the block from the start, besides that shop |
+| `zoneShopNight` | 4 | the night after which the first of the start zone's own shops arrives; 0: once the run's other islands are here |
 | `machinesPerIsland` | 1 | the most machines an island brings (Star Isle's stands do not count) |
 | `foodInChests` | false | food in every chest. Off, only the chests of the block's first phase have any (0.99.0) |
 | `animalsPerIsland` | 4 | an island that came with animals gets one more on every odd-numbered day while fewer than this live there (0 = never) |
@@ -1312,6 +1314,36 @@ come once the home islands are all here (from about night 10); behind a gate the
 | The Mantrap Forge | Hobnails | For ten minutes your boots walk up whole blocks without a jump. |
 | The Leech Wagon | Cure-All | Something good for five minutes. Nobody can say what. |
 | Stand and Deliver | Lost Parcel | One of the things only a shop in another zone sells. |
+
+**A different first day (0.152.0).** The first shop beside the block used to be the same early few. Now any of the run's
+shops can be the first (it still sells guns and the Moon Amulet and has a perk machine), and one or two small places stand
+beside the block with it, drawn afresh each run. Some only come when the run starts in their zone. At most one of them has
+something waiting on it. One side of the block always stays free for the road. Each has one thing in its middle to see from
+home: a hanging tree, a gibbet, the dead up to their chests in the mud, a garden party nobody left. They come without a card;
+the map lists them. `decor` in `islands.json` has two new words for this: `piece:<prop>` and `dead:<how>`.
+
+| Place | Starts in | What is there |
+|---|---|---|
+| The Hanging Tree | any zone | a chest (emerald, string, leather) |
+| The Drowned Shelf | any zone | a chest (emerald, fishing rod, bucket) |
+| The Cinder Step | any zone | a chest (emerald, charcoal), ore in the rock |
+| The Paddock | any zone | a chest (emerald, lead, wheat), a cow, a sheep, a chicken |
+| The First Grave | any zone | 2 husks; clear them for a chest (emerald, iron sword, iron ingot) |
+| The Lookout | any zone | a chest (emerald, spyglass, bow, arrow) |
+| The Toadstool | any zone | a chest (emerald, bone meal, red mushroom) |
+| The Crystal Splinter | any zone | a chest (emerald, amethyst shard, glass) |
+| The Upset Cart | the Old Road | a chest (emerald, oak planks, torch) |
+| The Toll Ditch | the Old Road | 2 husks; clear them for a chest (emerald, shield, bread) |
+| The Open Hand | the Cemetery | a stone hand, a chest (emerald, iron shovel, candle) |
+| The Bone Step | the Cemetery | 2 skeletons; clear them for a chest (emerald, bow, arrow) |
+| The Sunk Lawn | the Sunken Garden | a chest (emerald, shears, lily pad) |
+| The Web Bower | the Sunken Garden | 2 spiders; clear them for a chest (emerald, string, leather boots) |
+| The Slag Heap | the Foundry | a chest (emerald, iron pickaxe), ore in the rock |
+| The Quenching Shed | the Foundry | 2 husks; clear them for a chest (emerald, iron helmet, iron ingot) |
+
+The first of the start zone's own shops now arrives after night 4 instead of about night 10. A run begun before 0.152.0
+goes on as it was. Settings: `openingsMin`, `openingsMax`, `zoneShopNight`; the places are in `islands.json` with the pool
+`opening` (and `zone` for those of one zone).
 
 **Their voices.** Each has its own lines, shown over the hotbar, and a sound name for every one of them
 (`nightblock:keeper_smith.line_2`) as well as for a greeting, its shop opening, a sale, a refusal, shutting up shop and its work. None has a

@@ -254,6 +254,7 @@ public final class Game {
         gs.zoneOpened.clear();
         gs.grid = isVoid && "grid".equalsIgnoreCase(s.islandLayout);
         gs.tieredSources = gs.grid && s.sourceTiers && s.sourceBlocks;
+        gs.variedStart = true;
         gs.boards.clear();
         gs.barricades.clear();
         gs.oldBarricades.clear();

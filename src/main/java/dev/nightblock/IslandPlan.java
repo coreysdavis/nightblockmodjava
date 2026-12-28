@@ -25,16 +25,20 @@ final class IslandPlan {
     private final List<Integer> nights;
     /** Every gun the run's boards could hold, cheapest first: endless repeats are dealt from it. */
     private final List<String> gunsByPrice = new ArrayList<>();
+    /** The pool of what may stand beside the home block on the first day (0.152.0); it is not part of the draw below. */
+    static final String OPENING = "opening";
     private final long seed;
 
     private static IslandPlan cached;
     private static long cachedSeed;
     private static int cachedRun = Integer.MIN_VALUE, cachedConfig;
+    private static boolean cachedVaried;
 
-    static IslandPlan of(long worldSeed, int run) {
+    static IslandPlan of(long worldSeed, int run, boolean varied) {
         int config = System.identityHashCode(NbConfig.islands) * 31 + System.identityHashCode(NbConfig.settings);
-        if (cached == null || cachedSeed != worldSeed || cachedRun != run || cachedConfig != config) {
-            cached = new IslandPlan(worldSeed * 31 + run * 0x9E3779B97F4A7C15L);
+        if (cached == null || cachedSeed != worldSeed || cachedRun != run || cachedConfig != config || cachedVaried != varied) {
+            cached = new IslandPlan(worldSeed * 31 + run * 0x9E3779B97F4A7C15L, varied);
+            cachedVaried = varied;
             cachedSeed = worldSeed;
             cachedRun = run;
             cachedConfig = config;
@@ -52,7 +56,35 @@ final class IslandPlan {
         return d != null && d.pool != null && !d.pool.isEmpty();
     }
 
-    private IslandPlan(long seed) {
+    static boolean opening(IslandDef d) {
+        return d != null && OPENING.equals(d.pool);
+    }
+
+    /** One of the designs a run draws its islands from: pooled, and not an opening. */
+    static boolean drawn(IslandDef d) {
+        return pooled(d) && !opening(d);
+    }
+
+    /** What stands beside the home block on the first day, besides the first shop, in the order to try them. */
+    List<IslandDef> openings(String startZone) {
+        List<IslandDef> from = new ArrayList<>(), out = new ArrayList<>();
+        for (IslandDef d : NbConfig.islands) if (opening(d) && d.name != null && (d.zone == null || d.zone.isEmpty() || d.zone.equalsIgnoreCase(startZone))) from.add(d);
+        Random rng = new Random(seed ^ 0x0DA71L);
+        Collections.shuffle(from, rng);
+        int least = Math.max(0, NbConfig.settings.openingsMin), n = least + rng.nextInt(Math.max(0, NbConfig.settings.openingsMax - least) + 1);
+        boolean nest = false;
+        for (IslandDef d : from) {
+            if (out.size() >= n) break;
+            boolean guarded = d.guards != null && !d.guards.isEmpty();
+            if (guarded && nest) continue;
+            nest |= guarded;
+            out.add(d);
+        }
+        return out;
+    }
+
+    /** varied: the run began with 0.152.0 or later, and any of its shops may be the first. */
+    private IslandPlan(long seed, boolean varied) {
         this.seed = seed;
         Random rng = new Random(seed);
         NbConfig.Settings s = NbConfig.settings;
@@ -60,7 +92,7 @@ final class IslandPlan {
 
         // 1. Which designs come: so many from each pool.
         LinkedHashMap<String, List<IslandDef>> pools = new LinkedHashMap<>();
-        for (IslandDef d : NbConfig.islands) if (pooled(d) && d.name != null) pools.computeIfAbsent(d.pool, k -> new ArrayList<>()).add(d);
+        for (IslandDef d : NbConfig.islands) if (drawn(d) && d.name != null) pools.computeIfAbsent(d.pool, k -> new ArrayList<>()).add(d);
         List<IslandDef> picked = new ArrayList<>();
         for (Map.Entry<String, List<IslandDef>> e : pools.entrySet()) {
             List<IslandDef> from = new ArrayList<>(e.getValue());
@@ -75,6 +107,15 @@ final class IslandPlan {
         for (IslandDef d : picked) rank.put(d, d.afterNight + rng.nextDouble() * 3.0);
         picked.sort((a, b) -> Double.compare(rank.get(a), rank.get(b)));
         // The first island has to sell guns: nothing else does.
+        if (varied) {
+            List<IslandDef> armed = new ArrayList<>();
+            for (IslandDef d : picked) if (d.guns != null && !d.guns.isEmpty()) armed.add(d);
+            if (!armed.isEmpty()) {
+                IslandDef first = armed.get(new Random(seed ^ 0xF1257L).nextInt(armed.size()));
+                picked.remove(first);
+                picked.add(0, first);
+            }
+        }
         for (int i = 0; i < picked.size(); i++) {
             if (picked.get(i).guns != null && !picked.get(i).guns.isEmpty()) {
                 picked.add(0, picked.remove(i));
@@ -88,7 +129,7 @@ final class IslandPlan {
         LinkedHashSet<String> gunPool = new LinkedHashSet<>();
         LinkedHashSet<String> machinePool = new LinkedHashSet<>();
         for (IslandDef d : NbConfig.islands) {
-            if (!pooled(d)) continue;
+            if (!drawn(d)) continue;
             if (d.guns != null) for (String g : d.guns) {
                 WeaponDef w = GunBoards.weapon(g);
                 if (w != null && w.buyCost > 0 && Weapons.available(w)) gunPool.add(g);
@@ -140,7 +181,7 @@ final class IslandPlan {
             for (int k = 0; k < s.gearStands; k++) all.add(Math.min(all.size(), each * (k == 0 ? 1 : 5 * k + own.nextInt(3))), Gear.STAND);
         }
         List<IslandDef> later = new ArrayList<>();
-        for (IslandDef d : NbConfig.islands) if (pooled(d) && d.name != null && !order.contains(d)) later.add(d);
+        for (IslandDef d : NbConfig.islands) if (drawn(d) && d.name != null && !order.contains(d)) later.add(d);
         Collections.shuffle(later, rng);
         List<IslandDef> hosts = new ArrayList<>(order);
         hosts.addAll(later);

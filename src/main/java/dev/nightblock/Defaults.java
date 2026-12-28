@@ -1732,6 +1732,97 @@ final class Defaults {
     }
 
     /**
+     * What a run may find beside the home block on its first day, besides its first shop (0.152.0): settings
+     * "openingsMin" to "openingsMax" of these, drawn afresh each run. Those with a "zone" only come when the run starts
+     * there, and at most one of them has something waiting on it.
+     */
+    static List<NbConfig.IslandDef> openings() {
+        List<NbConfig.IslandDef> l = new ArrayList<>();
+        NbConfig.IslandDef d;
+        d = opening(l, "The Hanging Tree", "Nobody has come to cut them down. There is something in the chest for your trouble.", 1, 3, "minecraft:coarse_dirt", "minecraft:dirt", "", "", "crescent", "piece:hanging_tree", "bones", "lanterns");
+        d.chestLoot.add(loot("minecraft:emerald", 4, 7, 1));
+        d.chestLoot.add(loot("minecraft:string", 4, 8, 1));
+        d.chestLoot.add(loot("minecraft:leather", 2, 4, 1));
+        d = opening(l, "The Drowned Shelf", "It came up out of something. It is still dripping.", -1, 3, "minecraft:clay", "minecraft:mud", "", "", "rugged", "dead:drowned", "pond", "roots");
+        d.chestLoot.add(loot("minecraft:emerald", 4, 7, 1));
+        d.chestLoot.add(loot("minecraft:fishing_rod", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:bucket", 1, 1, 1));
+        d = opening(l, "The Cinder Step", "Still warm. There is coal in it, and a little iron.", 0, 3, "minecraft:blackstone", "minecraft:basalt", "", "", "rugged", "dead:burnt", "barrels");
+        d.chestLoot.add(loot("minecraft:emerald", 3, 5, 1));
+        d.chestLoot.add(loot("minecraft:charcoal", 6, 10, 1));
+        d.ores.addAll(List.of("minecraft:coal_ore", "minecraft:coal_ore", "minecraft:iron_ore", "minecraft:copper_ore"));
+        d = opening(l, "The Paddock", "Three animals, and a gate that was opened from the outside.", 0, 4, "minecraft:grass_block", "minecraft:dirt", "", "", "long", "piece:scarecrow", "hay", "flowers");
+        d.chestLoot.add(loot("minecraft:emerald", 3, 5, 1));
+        d.chestLoot.add(loot("minecraft:lead", 1, 2, 1));
+        d.chestLoot.add(loot("minecraft:wheat", 6, 10, 1));
+        d.animals.addAll(List.of("minecraft:cow", "minecraft:sheep", "minecraft:chicken"));
+        d = opening(l, "The First Grave", "Somebody dug it last night, for today. Clear it out for what is in it.", 0, 3, "minecraft:podzol", "minecraft:coarse_dirt", "", "", "rugged", "piece:open_grave", "graves");
+        d.chestLoot.add(loot("minecraft:emerald", 10, 14, 1));
+        d.chestLoot.add(loot("minecraft:iron_sword", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:iron_ingot", 3, 5, 1));
+        d.guards.addAll(List.of("minecraft:husk", "minecraft:husk"));
+        d = opening(l, "The Lookout", "A high place to see them coming from. The last one saw them.", 4, 2, "minecraft:stone_bricks", "minecraft:stone", "", "", "round", "piece:gibbet", "torches", "roots");
+        d.chestLoot.add(loot("minecraft:emerald", 3, 5, 1));
+        d.chestLoot.add(loot("minecraft:spyglass", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:bow", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:arrow", 12, 16, 1));
+        d = opening(l, "The Toadstool", "One night's growth. Look what it grew on.", 1, 3, "minecraft:mycelium", "minecraft:dirt", "minecraft:huge_red_mushroom", "", "round", "dead:sprouted", "bones", "roots");
+        d.chestLoot.add(loot("minecraft:emerald", 4, 7, 1));
+        d.chestLoot.add(loot("minecraft:bone_meal", 6, 10, 1));
+        d.chestLoot.add(loot("minecraft:red_mushroom", 3, 5, 1));
+        d = opening(l, "The Crystal Splinter", "It hums. It stops when you do.", 2, 3, "minecraft:calcite", "minecraft:smooth_basalt", "", "", "twin", "dead:crystal", "crystals", "lanterns");
+        d.chestLoot.add(loot("minecraft:emerald", 4, 7, 1));
+        d.chestLoot.add(loot("minecraft:amethyst_shard", 6, 10, 1));
+        d.chestLoot.add(loot("minecraft:glass", 8, 12, 1));
+        d = opening(l, "The Upset Cart", "The horse got away. The driver did not.", 0, 3, "minecraft:coarse_dirt", "minecraft:dirt", "", "the Old Road", "long", "piece:broken_cart", "dead:driver", "barrels", "hay");
+        d.chestLoot.add(loot("minecraft:emerald", 4, 7, 1));
+        d.chestLoot.add(loot("minecraft:oak_planks", 24, 32, 1));
+        d.chestLoot.add(loot("minecraft:torch", 6, 10, 1));
+        d = opening(l, "The Toll Ditch", "Two of them still wait for the toll. Clear them out for what they took.", 0, 3, "minecraft:grass_block", "minecraft:dirt", "", "the Old Road", "crescent", "piece:toll_barrier", "ruins", "torches");
+        d.chestLoot.add(loot("minecraft:emerald", 10, 14, 1));
+        d.chestLoot.add(loot("minecraft:shield", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:bread", 2, 4, 1));
+        d.guards.addAll(List.of("minecraft:husk", "minecraft:husk"));
+        d = opening(l, "The Open Hand", "It came up in the night. It is waiting to be given something.", 0, 3, "minecraft:podzol", "minecraft:coarse_dirt", "", "the Cemetery", "rugged", "piece:buried_giant_hand", "graves", "soul_lanterns");
+        d.chestLoot.add(loot("minecraft:emerald", 4, 7, 1));
+        d.chestLoot.add(loot("minecraft:iron_shovel", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:candle", 3, 5, 1));
+        d = opening(l, "The Bone Step", "They got up early. Clear them out for what they were buried with.", 1, 3, "minecraft:coarse_dirt", "minecraft:deepslate", "", "the Cemetery", "rugged", "piece:coffin", "graves", "bones");
+        d.chestLoot.add(loot("minecraft:emerald", 10, 14, 1));
+        d.chestLoot.add(loot("minecraft:bow", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:arrow", 12, 16, 1));
+        d.guards.addAll(List.of("minecraft:skeleton", "minecraft:skeleton"));
+        d = opening(l, "The Sunk Lawn", "The garden party is over. The water is still rising.", -1, 3, "minecraft:moss_block", "minecraft:mud", "", "the Sunken Garden", "round", "dead:guests", "pond", "flowers");
+        d.chestLoot.add(loot("minecraft:emerald", 4, 7, 1));
+        d.chestLoot.add(loot("minecraft:shears", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:lily_pad", 4, 6, 1));
+        d = opening(l, "The Web Bower", "A pretty place to sit. Something does. Clear it out for what is in the webs.", 0, 3, "minecraft:moss_block", "minecraft:dirt", "", "the Sunken Garden", "crescent", "dead:webbed", "bushes", "cobwebs");
+        d.chestLoot.add(loot("minecraft:emerald", 10, 14, 1));
+        d.chestLoot.add(loot("minecraft:string", 8, 12, 1));
+        d.chestLoot.add(loot("minecraft:leather_boots", 1, 1, 1));
+        d.guards.addAll(List.of("minecraft:spider", "minecraft:spider"));
+        d = opening(l, "The Slag Heap", "What the furnaces threw out. Some of it was iron.", 0, 3, "minecraft:smooth_basalt", "minecraft:blackstone", "", "the Foundry", "rugged", "dead:slag", "foundry", "dripstone");
+        d.chestLoot.add(loot("minecraft:emerald", 3, 5, 1));
+        d.chestLoot.add(loot("minecraft:iron_pickaxe", 1, 1, 1));
+        d.ores.addAll(List.of("minecraft:iron_ore", "minecraft:iron_ore", "minecraft:copper_ore", "minecraft:coal_ore"));
+        d = opening(l, "The Quenching Shed", "Two of the shift never clocked off. Clear them out for their pay.", 0, 3, "minecraft:smooth_basalt", "minecraft:blackstone", "", "the Foundry", "long", "piece:great_ladle", "barrels", "torches");
+        d.chestLoot.add(loot("minecraft:emerald", 10, 14, 1));
+        d.chestLoot.add(loot("minecraft:iron_helmet", 1, 1, 1));
+        d.chestLoot.add(loot("minecraft:iron_ingot", 3, 5, 1));
+        d.guards.addAll(List.of("minecraft:husk", "minecraft:husk"));
+        return l;
+    }
+
+    private static NbConfig.IslandDef opening(List<NbConfig.IslandDef> l, String name, String desc, int height, int radius, String top, String fill, String tree, String zone, String shape, String... decor) {
+        NbConfig.IslandDef d = look(island(name, desc, 0, 14, height, radius, top, fill, "minecraft:white_wool", tree), IslandPlan.OPENING, shape, decor);
+        d.stall = false;
+        d.zone = zone;
+        d.guardExtraNights = 0;
+        l.add(d);
+        return d;
+    }
+
+    /**
      * Thirteen designs besides Star Isle; a run gets six of them (settings "islandPicks": four shops, two others).
      * For pool islands "afterNight" is only a hint of how early they tend to come, and the guns and machines listed
      * are dealt out afresh each run: together the shop designs must name every machine and every gun for sale.
@@ -1950,6 +2041,7 @@ final class Defaults {
         // 0.27.0: every home island has the Old Road's look - a worn stretch of the road across it, and its props beside it.
         for (NbConfig.IslandDef i : l) i.decor.add("roadside");
         amulets(l);
+        l.addAll(openings());
         return l;
     }
 
@@ -2268,7 +2360,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 61;
+    static final int CONFIG_VERSION = 62;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(
