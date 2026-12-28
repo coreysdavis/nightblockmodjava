@@ -60,6 +60,11 @@ public class GameState extends SavedData {
     public final java.util.Set<String> met = new java.util.HashSet<>();
     /** Every guardian is beaten (winOnAllBosses): the run is won at the next dawn. */
     public boolean won;
+    /** The endgame (0.155.0, Ferryman): the nights survived when the first guardian fell (-1: none yet), how the run
+     *  ended ("" or "extracted"), and the Ferryman standing in the world tonight (null: none). */
+    public int firstKeyRound = -1;
+    public String ending = "";
+    public java.util.UUID ferryId;
     /** The zone this run started in (0.132.0; "" for the first in zones.json, as runs before it did). */
     public String startZone = "";
     /** The machines standing in this run, by block id (0.107.0): the map tells what is where from it. */
@@ -282,6 +287,9 @@ public class GameState extends SavedData {
         }
         for (Tag x : t.getList("met", Tag.TAG_STRING)) g.met.add(x.getAsString());
         g.won = t.getBoolean("won");
+        g.firstKeyRound = t.contains("firstKeyRound") ? t.getInt("firstKeyRound") : -1;
+        g.ending = t.getString("ending");
+        g.ferryId = t.hasUUID("ferryId") ? t.getUUID("ferryId") : null;
         g.startZone = t.getString("startZone");
         NbConfig.startAt(g.startZone);
         readBarricades(t, "barricades", g.oldBarricades);
@@ -474,6 +482,9 @@ public class GameState extends SavedData {
         for (String m : met) metList.add(StringTag.valueOf(m));
         t.put("met", metList);
         t.putBoolean("won", won);
+        t.putInt("firstKeyRound", firstKeyRound);
+        t.putString("ending", ending == null ? "" : ending);
+        if (ferryId != null) t.putUUID("ferryId", ferryId);
         t.putString("startZone", startZone == null ? "" : startZone);
         ListTag isl = new ListTag();
         for (Island x : islands) {

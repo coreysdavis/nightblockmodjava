@@ -2090,6 +2090,25 @@ Roadmenders' Quarry with ore); when the Old Road is home they come there instead
 likewise every zone's own islands come when it is home. A run already going keeps the zone it started in. On the map the
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
+**The Ferryman (0.155.0).** Beating the last guardian no longer wins the run by itself. Instead, once the team has beaten
+its **first** guardian, the Ferryman comes at nightfall on every **odd** night and waits until dawn: a long black boat let down
+on two ropes out of the haze beside the block, poled by a tall robed figure whose head is a lantern with a face in its flame.
+When everyone who is up stands in his boat for 10 seconds, he takes the team home: the run ends as a win, "YOU GOT AWAY", and
+he pays what he said. Downed players go home with the rest.
+
+- **His pay** grows the longer you hold out: nothing for the first key, then **6 stars for each key after it** and **1 star
+  for each night survived** since the first guardian fell. Four keys by about night 16 comes to some 28 stars. He says what
+  he pays when he lands, and again to anyone who walks up or right-clicks him.
+- **Waiting is the gamble:** every night pays more, but every night is harder, and if the whole team goes down the run is
+  lost with nothing from him.
+- **Where the boat lies:** on level ground near the block, or along the island's edge with part of it over the void; that
+  part's floor is held up by hidden barriers until he leaves. Nothing else is built or broken.
+- Coming later: from four keys, a way to fight the Coil itself, on the even nights.
+
+Settings: `ferryman` (`false` brings back the old win at the dawn after the last guardian), `ferryStarsPerKey` (6),
+`ferryStarsPerNight` (1), `ferryVoteSeconds` (10). `/nb debug ferry <keys>` makes him count that many keys (-1: the real
+count), for testing.
+
 **The bosses are the guardians (0.130.0).** The run is won by beating the guardian of every zone's main structure -
 the Tollkeeper, the Sexton, the Old Gardener and the Furnace Master, the ones that hold the keys - not the Juggernaut
 and the Reaper King, which are mini-bosses that come again and again (and are picked at random again). Each guardian
@@ -2403,6 +2422,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`, or `long` for a piece of two or three cells) |
 | `/nb debug structure` | op | bring in the next structure now |
 | `/nb debug key` | op | give the team a key |
+| `/nb debug ferry <keys>` | op | the Ferryman counts that many keys (-1: the guardians really beaten) |
 | `/nb debug gate` | op | open the first locked gate, as a key would |
 | `/nb debug zone` | op | something arrives in every open zone behind a gate |
 | `/nb debug bonus` | op | what a quiet night may bring a finished zone: a spare island or a second structure |

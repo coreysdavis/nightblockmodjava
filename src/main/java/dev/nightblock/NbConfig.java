@@ -943,6 +943,16 @@ public final class NbConfig {
         public boolean winOnAllBosses = true;
         public int winStars = 25;
         /**
+         * 0.155.0 (Ferryman): once a guardian is beaten the Ferryman comes at nightfall on odd nights, until dawn. When
+         * every player who is up stands in his boat for ferryVoteSeconds, the run ends as a win and he pays each player
+         * ferryStarsPerKey stars for every key after the first and ferryStarsPerNight for every night survived since the
+         * first guardian fell. With the Ferryman on, beating the last guardian no longer wins the run by itself.
+         */
+        public boolean ferryman = true;
+        public int ferryStarsPerKey = 6;
+        public int ferryStarsPerNight = 1;
+        public int ferryVoteSeconds = 10;
+        /**
          * Prestige (0.142.0, Looks): every so many stars earned, a player may choose a hat, a cape, a trail or a weapon
          * glow at the Relic Shrine, for good. The stars stay theirs. 0: off.
          */

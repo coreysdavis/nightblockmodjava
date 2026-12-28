@@ -125,7 +125,13 @@ final class PostRun {
             for (ServerPlayer p : all) if (p.getGameProfile().getName().equals(r.name())) ready = Boolean.TRUE.equals(HELD.get(p.getUUID()));
             out.add(new Net.PostRunRow(r.name(), r.kills(), r.downs(), r.revives(), r.emeralds(), ready));
         }
-        Net.PostRun msg = new Net.PostRun(open, gs.round, gs.placed, gs.tiles.size(), seconds, out, sights, gs.won);
+        String title = "", line = "";
+        if ("extracted".equals(gs.ending)) {
+            int keys = Ferryman.keys(gs);
+            title = "YOU GOT AWAY";
+            line = "The Ferryman took you home on night " + (gs.round + 1) + ", with " + keys + (keys == 1 ? " key" : " keys");
+        }
+        Net.PostRun msg = new Net.PostRun(open, gs.round, gs.placed, gs.tiles.size(), seconds, out, sights, gs.won, title, line);
         for (ServerPlayer p : all) {
             // The night is over: no more gloom over the fly-by (the game's own tick, which would say so, is held).
             if (open) Net.sendMood(p, 0, gs.round + 1);

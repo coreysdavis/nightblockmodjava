@@ -29,7 +29,7 @@ public final class Net {
 
     /** Server -> client: the look back after a run; open false ends it (the next run is starting). */
     public record PostRun(boolean open, int nights, long blocks, int tiles, int seconds, java.util.List<PostRunRow> rows,
-                          java.util.List<BlockPos> sights, boolean won) {}
+                          java.util.List<BlockPos> sights, boolean won, String title, String line) {}
 
     /** Client -> server: a melee swing (0.53.0): heavy with its charge 0..1, or light; or a shove while blocking. */
     public record MeleeSwing(byte kind, float charge) {}
@@ -339,6 +339,8 @@ public final class Net {
             b.writeVarInt(m.sights().size());
             for (BlockPos p : m.sights()) b.writeBlockPos(p);
             b.writeBoolean(m.won());
+            b.writeUtf(m.title(), 128);
+            b.writeUtf(m.line(), 256);
         }, b -> {
             boolean open = b.readBoolean();
             int nights = b.readVarInt();
@@ -351,7 +353,8 @@ public final class Net {
             java.util.List<BlockPos> sights = new java.util.ArrayList<>();
             for (int i = 0; i < k; i++) sights.add(b.readBlockPos());
             boolean won = b.readBoolean();
-            return new PostRun(open, nights, blocks, tiles, seconds, rows, sights, won);
+            String title = b.readUtf(128), line = b.readUtf(256);
+            return new PostRun(open, nights, blocks, tiles, seconds, rows, sights, won, title, line);
         }, (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> PostRunClient.receive(m)));
             ctx.get().setPacketHandled(true);

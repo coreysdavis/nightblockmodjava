@@ -210,6 +210,7 @@ public final class Game {
             reviveTick(level, gs, all);
         }
         nightTick(level, gs, all, gt);
+        Ferryman.tick(level, gs, all);
         if (gt % 10 == 0) updateBar(level, gs, all);
         if (gt % 20 == 0) Hints.tick(level, gs, all);
     }
@@ -264,6 +265,9 @@ public final class Game {
         gs.lamps.clear();
         gs.met.clear();
         gs.won = false;
+        gs.firstKeyRound = -1;
+        gs.ending = "";
+        gs.ferryId = null;
         // 0.132.0: where this run starts; the zone that is home in zones.json may lie behind a gate this time.
         gs.startZone = gs.grid ? NbConfig.pickStart(RNG) : "";
         NbConfig.startAt(gs.startZone);
@@ -902,6 +906,7 @@ public final class Game {
             sound(p, s.nightClearSound, 0.8F, 1.0F);
         }
         Ledger.dawn(gs.round, all);
+        Ferryman.dawn(level, gs);
         if (gs.won) {
             gameWon(level, gs, all);
             return;
@@ -944,6 +949,26 @@ public final class Game {
         if (!main) return;
         int[] n = guardians(gs);
         if (n[1] == 0) return;
+        if (n[0] >= 1 && gs.firstKeyRound < 0) {
+            gs.firstKeyRound = gs.round;
+            gs.setDirty();
+        }
+        if (s.ferryman) {
+            // 0.155.0: no win by itself. The Ferryman takes the team home, and pays more the longer they hold out.
+            int pay = Ferryman.pay(gs);
+            if (n[0] >= n[1]) Notices.all(level, Notices.card(Items.NETHER_STAR, ChatFormatting.GOLD, "Every guardian is down!",
+                    "The Ferryman pays " + pay + " stars now. Wait, and it's more.",
+                    "That was the last of the guardians. Leave with the Ferryman when he comes, on an odd night, for " + pay
+                            + " stars each, or hold out longer: every night you survive, he pays more."));
+            else if (n[0] == 1) Notices.all(level, Notices.card(Items.LANTERN, ChatFormatting.GOLD, "1 of " + n[1] + " guardians beaten",
+                    "Now the Ferryman will come, on odd nights.",
+                    "The first guardian is down. From now on the Ferryman comes at nightfall on odd nights: everyone in his boat, and he takes you home. "
+                            + "He pays nothing yet. Every key and every night you hold out makes it more."));
+            else Notices.all(level, Notices.card(Items.WITHER_SKELETON_SKULL, ChatFormatting.GOLD, n[0] + " of " + n[1] + " guardians beaten",
+                    "The Ferryman pays " + pay + " stars now.",
+                    n[0] + " of the " + n[1] + " guardians are beaten. The Ferryman would pay " + pay + " stars each to take you home now. Every key and every night makes it more."));
+            return;
+        }
         if (n[0] >= n[1]) {
             gs.won = true;
             gs.setDirty();
@@ -977,6 +1002,31 @@ public final class Game {
         nextRun(level, gs);
     }
 
+    /** The team left with the Ferryman (0.155.0): the run ends as a win, and he pays what he said. Like gameWon. */
+    static void extracted(ServerLevel level, GameState gs, List<ServerPlayer> all, int stars) {
+        int nights = gs.round;
+        gs.won = true;
+        gs.ending = "extracted";
+        gs.setDirty();
+        clearRun(level);
+        for (ServerPlayer p : all) {
+            Profile pr = Profiles.get(p);
+            pr.runs++;
+            pr.wins++;
+            if (stars > 0) Looks.earn(pr, stars);
+            pr.bestNight = Math.max(pr.bestNight, nights);
+            Profiles.save(p.getUUID());
+            title(p, Fonts.title("You got away", ChatFormatting.GOLD),
+                    Fonts.body("The Ferryman took you home" + (stars > 0 ? "  -  +" + stars + " stars" : ""), ChatFormatting.YELLOW));
+            sound(p, "minecraft:ui.toast.challenge_complete", 1.0F, 0.8F);
+            Notices.to(p, Notices.card(Items.LANTERN, ChatFormatting.GOLD, "You got away!", pr.shards + " stars to spend in /nb menu.",
+                    "The Ferryman took you home after " + nights + " nights" + (stars > 0 ? " and paid " + stars + " stars" : ", and paid nothing")
+                            + ". You have " + pr.shards + " stars to spend in /nb menu, or on Star Isle once it has come."));
+        }
+        if (PostRun.start(level, gs, all)) return;
+        nextRun(level, gs);
+    }
+
     /** Takes the run's monsters, defences and markers out of the world, at its end. */
     private static void clearRun(ServerLevel level) {
         for (Mob m : waveMobs(level)) m.discard();
@@ -986,6 +1036,7 @@ public final class Game {
         for (NightTrap t : level.getEntities(NightTrap.TYPE.get(), x -> true)) t.discard();
         removeMarkers(level, null);
         Balloons.clear(level);
+        Ferryman.clear(level, GameState.get(level));
     }
 
     static void gameOver(ServerLevel level, GameState gs, List<ServerPlayer> all) {

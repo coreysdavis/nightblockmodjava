@@ -131,6 +131,7 @@ public final class ModMobs {
         egg("pallbearer", PALLBEARER, 0x2C2834, 0xA8FF96);
         Wardens.init();
         Guardians.init();
+        Ferryman.init();
         NightTrap.init();
         Grenades.init();
         Goo.init();
@@ -178,6 +179,7 @@ public final class ModMobs {
         e.put(Grenades.DISCO_HEN.get(), Grenades.DiscoHen.attributes().build());
         Wardens.attributes(e);
         Guardians.attributes(e);
+        e.put(Ferryman.TYPE.get(), Ferryman.Boatman.attributes().build());
     }
 
     static void creativeTab(BuildCreativeModeTabContentsEvent e) {

@@ -61,6 +61,7 @@ public final class ClientModels {
         e.registerLayerDefinition(CarrierModel.LAYER, CarrierModel::create);
         WardenModels.layers(e);
         GuardianModels.layers(e);
+        e.registerLayerDefinition(FerrymanModel.LAYER, FerrymanModel::create);
     }
 
     /** The booth's canvas takes the colour of the island's awning. */
@@ -105,6 +106,7 @@ public final class ClientModels {
         e.registerEntityRenderer(ModMobs.KEEPER.get(), KeeperRenderer::new);
         WardenModels.renderers(e);
         GuardianModels.renderers(e);
+        e.registerEntityRenderer(Ferryman.TYPE.get(), FerrymanModel.Renderer::new);
     }
 
     private static void zombie(EntityRenderersEvent.RegisterRenderers e, RegistryObject<EntityType<SpecialZombie>> type, String name, float wide, float tall) {

@@ -629,6 +629,13 @@ final class Commands {
                     if (!gs.grid) return say(c, "This run's islands are not on the grid.");
                     return say(c, Grid.forceBonus(level, gs) ? "A bonus drifts in." : "No bonus left (or nowhere to put it).");
                 }))
+                .then(literal("ferry").then(argument("keys", IntegerArgumentType.integer(-1, 10)).executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    Ferryman.debugKeys = IntegerArgumentType.getInteger(c, "keys");
+                    if (Ferryman.debugKeys >= 1 && gs.firstKeyRound < 0) gs.firstKeyRound = gs.round;
+                    return say(c, "The Ferryman counts " + Ferryman.keys(gs) + " keys; he would pay " + Ferryman.pay(gs) + " stars.");
+                })))
                 .then(literal("key").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     Structures.giveKey(level, GameState.get(level));
