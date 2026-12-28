@@ -15,7 +15,7 @@ import java.util.function.Predicate;
 
 /**
  * The vending screen (0.156.0: VendScreen): every shop with a choice of things. A row of them along the top, the one you
- * picked turning beneath in the grip of whatever works the machine, and one big button. The server works out every line
+ * picked turning beneath on its hook, and one big button. The server works out every line
  * and does every deal; the screen shows what it was sent and says what was pressed.
  */
 final class Vend {

@@ -32,15 +32,15 @@ import java.util.Map;
 
 /**
  * The vending screen (0.156.0). Along the top everything the machine has; beneath, behind the glass, the one you picked,
- * turning in the grip of the hand that works it, with its neighbours waiting either side. The arrows, the wheel, the arrow
- * keys or a click on the row turn it; the big button (or Enter) buys. Then the hand lets go and it falls into the bin.
+ * turning on a butcher's hook, with its neighbours waiting either side. The arrows, the wheel, the arrow
+ * keys or a click on the row turn it; the big button (or Enter) buys. Then the hook tips and it falls into the bin.
  */
 public final class VendScreen extends Screen {
-    private static final ResourceLocation HAND = new ResourceLocation(Nightblock.MODID, "textures/gui/vend_hand.png");
-    private static final int HW = 128, HH = 80;
+    private static final ResourceLocation HOOK = new ResourceLocation(Nightblock.MODID, "textures/gui/vend_hook.png");
+    private static final int HW = 32, HH = 64;
     private static final int INK = 0xFFE4DCCB, DIM = 0xFF8F8778, GREEN = 0xFF5FE08A, RED = 0xFFE8705E, WHITE = 0xFFFFFFFF;
     private static final int CELL = 24, BUTTON = 26;
-    /** After a sale: the hand opens, it falls, and the hand comes back down with another (milliseconds). */
+    /** After a sale: the hook tips, it falls, and the hook comes back down with another (milliseconds). */
     private static final int LETS_GO = 120, FALLS = 520, BACK = 900;
 
     /** Trim, frame, cabinet, glass from top to bottom, picked cell: one set for each style. */
@@ -241,6 +241,20 @@ public final class VendScreen extends Screen {
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
     }
 
+    /** How far above the middle of the glass its middle hangs, so that the hook is through the top of it. */
+    private float hang(Vend.Row r) {
+        if (!r.entity().isEmpty() && helper(r.entity()) != null) return 0;
+        BakedModel m = minecraft.getItemRenderer().getModel(r.icon(), minecraft.level, minecraft.player, 0);
+        if (m.isCustomRenderer()) return 13;
+        if (m.isGui3d()) return 2;
+        // A flat picture: the first row with anything in it, about the middle.
+        var pic = m.getParticleIcon(net.minecraftforge.client.model.data.ModelData.EMPTY).contents();
+        int pw = pic.width(), ph = pic.height(), top = 0;
+        look:
+        for (; top < ph / 2; top++) for (int x = pw * 6 / 16; x < pw * 10 / 16; x++) if (!pic.isTransparent(0, x, top)) break look;
+        return 54F * top / ph - 3;
+    }
+
     private LivingEntity helper(String id) {
         return helpers.computeIfAbsent(id, k -> {
             try {
@@ -252,14 +266,14 @@ public final class VendScreen extends Screen {
         });
     }
 
-    private void hand(GuiGraphics g, int cx, int y, int pose, boolean front, float light) {
+    /** The hook on its chain: swung by so many degrees about its top. */
+    private void hook(GuiGraphics g, float cx, int y, float swing, boolean front) {
         g.flush();
         g.pose().pushPose();
-        g.pose().translate(0, 0, front ? 330 : 0);
-        RenderSystem.setShaderColor(light, light, light, 1F);
+        g.pose().translate(cx, y, front ? 330 : 0);
+        g.pose().mulPose(Axis.ZP.rotationDegrees(swing));
         RenderSystem.enableBlend();
-        g.blit(HAND, cx - HW / 2, y, front ? HW : 0, HH * pose, HW, HH, HW * 2, HH * 4);
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+        g.blit(HOOK, -HW / 2, 0, front ? HW : 0, 0, HW, HH, HW * 2, HH);
         g.pose().popPose();
     }
 
@@ -349,13 +363,14 @@ public final class VendScreen extends Screen {
         if (n > 0) {
             long t = now - sold;
             double off = Math.min(1, Math.abs(target - at) * 1.6);
-            // While it turns the hand is up out of the way; after a sale it goes to fetch the next.
+            // While it turns the hook is up out of the way; after a sale it goes to fetch the next.
             double lift = off, drop = 0;
-            int pose = (int) Math.round(3 * (1 - off));
+            // It is never quite still. Turning the carousel sets it swinging.
+            float swing = 2.2F * Mth.sin(now % 3600L / 3600F * Mth.TWO_PI) + (float) Mth.clamp((target - at) * 9, -14, 14), tip = 0;
             boolean held = true;
-            if (t < LETS_GO) pose = (int) (3 - 3 * t / LETS_GO);
+            if (t < LETS_GO) tip = 24F * t / LETS_GO;
             else if (t < FALLS) {
-                pose = 0;
+                tip = 24F * (1 - (float) (t - LETS_GO) / (FALLS - LETS_GO));
                 drop = Math.pow((t - LETS_GO) / 1000.0, 2) * 900;
                 if (!landed && drop > sh * 0.6) {
                     landed = true;
@@ -366,8 +381,8 @@ public final class VendScreen extends Screen {
                 lift *= lift;
                 held = false;
             }
-            int handY = y - 6 - (int) (lift * HH);
-            float midY = y - 6 + 50, turn = (now % 5200L) / 5200F * 360F;
+            int hookY = y - 24 - (int) (lift * HH);
+            float midY = y + 49, turn = (now % 5200L) / 5200F * 360F;
             if (now - refused < 350) cx += (int) (Math.sin((now - refused) * 0.05) * 3 * (1 - (now - refused) / 350.0));
 
             // The neighbours, small and dim, coming round.
@@ -378,13 +393,15 @@ public final class VendScreen extends Screen {
                 float px = cx + (float) (Math.sin(Mth.clamp(d, -2.4, 2.4) * 0.62) * (sw / 2.0 - 34) * 1.05);
                 model(g, view.rows().get(Math.floorMod(i, n)), px, midY + 8 - (float) near * 8, (float) (30 + 22 * near), turn, (float) (0.6 + 0.4 * near));
             }
-            hand(g, cx, handY, pose, false, 1F);
+            hook(g, cx, hookY, swing + tip, false);
             if (off < 0.02) {
                 Vend.Row r = row();
-                float iy = held ? midY + (float) drop : midY - (float) (lift * HH);
-                model(g, r, cx, iy, 52, turn, r.no().isEmpty() ? 1F : 0.45F);
+                float rest = midY - hang(r), iy = held ? rest + (float) drop : rest - (float) (lift * (HH + 24));
+                // What hangs there swings along with it; once let go it falls straight.
+                float ix = cx - (drop > 0 ? 0 : (float) Math.tan(swing * Mth.DEG_TO_RAD) * (iy - hookY));
+                model(g, r, ix, iy, 52, turn, r.no().isEmpty() ? 1F : 0.45F);
             }
-            hand(g, cx, handY, pose, true, 1F);
+            hook(g, cx, hookY, swing + tip, true);
         }
         g.disableScissor();
         if (n > 1) {
