@@ -701,5 +701,15 @@
   "block.nightblock.held_arch_0_1_0": "Barred Arch (Occupied)",
   "block.nightblock.held_arch": "Barred Arch (Occupied)",
   "block.nightblock.face_slab": "The Face in the Floor",
-  "block.nightblock.shrouded_dead": "The Shrouded Dead"
+  "block.nightblock.shrouded_dead": "The Shrouded Dead",
+  "block.nightblock.crypt_stone": "Crypt Stone",
+  "block.nightblock.crypt_stone_stairs": "Crypt Stone Stairs",
+  "block.nightblock.crypt_stone_slab": "Crypt Stone Slab",
+  "block.nightblock.crypt_stone_wall": "Crypt Stone Wall",
+  "block.nightblock.damp_crypt_stone": "Damp Crypt Stone",
+  "block.nightblock.crypt_flagstone": "Crypt Flagstone",
+  "block.nightblock.crypt_terracotta": "Terracotta Trim",
+  "block.nightblock.crypt_terracotta_stairs": "Terracotta Trim Stairs",
+  "block.nightblock.crypt_terracotta_slab": "Terracotta Trim Slab",
+  "block.nightblock.carved_terracotta": "Carved Terracotta"
 }

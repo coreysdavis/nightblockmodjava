@@ -1,0 +1,58 @@
+package dev.nightblock;
+
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraftforge.registries.RegistryObject;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The Crypt's own stone (0.172.0): big grey-blue blocks, the same gone damp and cracked, square flags for the floors,
+ * terracotta trim and carved terracotta. Building stuff like the charred wood: a zone's paving, a structure or a
+ * destination's palette can name them ("nightblock:crypt_stone"). Painted by tools/make_cryptstone.py.
+ */
+final class CryptBlocks {
+    private CryptBlocks() {}
+
+    static RegistryObject<Block> STONE, STAIRS, SLAB, WALL, DAMP, FLAGSTONE, TRIM, TRIM_STAIRS, TRIM_SLAB, CARVED;
+    static final List<RegistryObject<Block>> ALL = new ArrayList<>();
+
+    private static BlockBehaviour.Properties props(MapColor c) {
+        return BlockBehaviour.Properties.of().mapColor(c).strength(1.5F, 6.0F).sound(SoundType.DEEPSLATE_BRICKS);
+    }
+
+    private static RegistryObject<Block> add(String name, java.util.function.Supplier<Block> b) {
+        RegistryObject<Block> r = ModContent.BLOCKS.register(name, b);
+        ModContent.ITEMS.register(name, () -> new BlockItem(r.get(), new Item.Properties()));
+        ALL.add(r);
+        return r;
+    }
+
+    static void register() {
+        MapColor grey = MapColor.STONE, red = MapColor.TERRACOTTA_RED;
+        STONE = add("crypt_stone", () -> new Block(props(grey)));
+        STAIRS = add("crypt_stone_stairs", () -> new StairBlock(() -> STONE.get().defaultBlockState(), props(grey)));
+        SLAB = add("crypt_stone_slab", () -> new SlabBlock(props(grey)));
+        WALL = add("crypt_stone_wall", () -> new WallBlock(props(grey)));
+        DAMP = add("damp_crypt_stone", () -> new Block(props(grey)));
+        FLAGSTONE = add("crypt_flagstone", () -> new Block(props(grey)));
+        TRIM = add("crypt_terracotta", () -> new Block(props(red)));
+        TRIM_STAIRS = add("crypt_terracotta_stairs", () -> new StairBlock(() -> TRIM.get().defaultBlockState(), props(red)));
+        TRIM_SLAB = add("crypt_terracotta_slab", () -> new SlabBlock(props(red)));
+        CARVED = add("carved_terracotta", () -> new Block(props(red)));
+    }
+
+    /** One of these: kept when a workshop build is saved, like the charred wood. */
+    static boolean is(Block b) {
+        for (RegistryObject<Block> r : ALL) if (r.isPresent() && r.get() == b) return true;
+        return false;
+    }
+}

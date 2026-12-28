@@ -165,9 +165,12 @@ final class Props {
             int[][] pieces = row.length > 4 ? (int[][]) row[4] : new int[0][];
             boolean watcher = row.length > 5 && (Boolean) row[5];
             boolean soft = SOFT.contains(name);
-            RegistryObject<Block> b = ModContent.BLOCKS.register(name, () -> new BigProp(BlockBehaviour.Properties.of()
-                    .mapColor(soft ? MapColor.WOOD : MapColor.STONE).strength(1.2F, 3.0F).sound(soft ? SoundType.WOOD : SoundType.STONE)
-                    .noOcclusion().noLootTable().lightLevel(s -> light).pushReaction(PushReaction.BLOCK), cells, boxes, pieces, name));
+            RegistryObject<Block> b = ModContent.BLOCKS.register(name, () -> {
+                BlockBehaviour.Properties p = BlockBehaviour.Properties.of()
+                        .mapColor(soft ? MapColor.WOOD : MapColor.STONE).strength(1.2F, 3.0F).sound(soft ? SoundType.WOOD : SoundType.STONE)
+                        .noOcclusion().noLootTable().lightLevel(s -> light).pushReaction(PushReaction.BLOCK);
+                return CryptDoors.is(name) ? new CryptDoors.Door(p, cells, boxes, pieces, name) : new BigProp(p, cells, boxes, pieces, name);
+            });
             ModContent.ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
             ALL.put(name, b);
             // 0.71.0: the rest of its model, a 3x3x3 slice in each piece's cell.
@@ -307,19 +310,25 @@ final class Props {
      * model; Garden Parts fill the other cells it bumps into. Break any of it and all of it goes, with one roll for what
      * was under it.
      */
-    static final class BigProp extends PropBlock {
+    static class BigProp extends PropBlock {
         final int[][] cells;
         /** The cells (north as drawn) that hold a Piece of its model, and its name (for the pieces' blocks). */
         final int[][] pieces;
         final String name;
         /** Per facing: cell offset (packed) to the shape in that cell. */
-        private final List<Map<Long, VoxelShape>> shapes = new ArrayList<>();
+        private final List<Map<Long, VoxelShape>> shapes;
 
         BigProp(Properties p, int[][] cells, float[][] boxes, int[][] pieces, String name) {
             super(p, new float[]{0, 0, 0, 16, 16, 16});
             this.cells = cells;
             this.pieces = pieces;
             this.name = name;
+            this.shapes = cut(cells, boxes);
+        }
+
+        /** Those boxes, cut up by the cells they lie in, for each way it can face. */
+        static List<Map<Long, VoxelShape>> cut(int[][] cells, float[][] boxes) {
+            List<Map<Long, VoxelShape>> shapes = new ArrayList<>();
             for (int f = 0; f < 4; f++) {
                 Direction d = Direction.from2DDataValue(f);
                 Map<Long, VoxelShape> m = new java.util.HashMap<>();
@@ -341,6 +350,7 @@ final class Props {
                 }
                 shapes.add(m);
             }
+            return shapes;
         }
 
         private static float[] turnBox(float[] b, Direction f) {
@@ -356,7 +366,12 @@ final class Props {
             return ((long) (x + 8) << 16) | ((long) (y + 8) << 8) | (z + 8);
         }
 
-        VoxelShape cellShape(Direction f, int x, int y, int z) {
+        /** The bump of one of its cells as it stands now (a door that is open has less of it). */
+        VoxelShape cellShape(BlockState st, int x, int y, int z) {
+            return in(shapes, st.getValue(FACING), x, y, z);
+        }
+
+        static VoxelShape in(List<Map<Long, VoxelShape>> shapes, Direction f, int x, int y, int z) {
             VoxelShape s = shapes.get(f.get2DDataValue()).get(key(x, y, z));
             return s == null ? net.minecraft.world.phys.shapes.Shapes.empty() : s;
         }
@@ -405,7 +420,7 @@ final class Props {
 
         @Override
         public VoxelShape getShape(BlockState st, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-            return cellShape(st.getValue(FACING), 0, 0, 0);
+            return cellShape(st, 0, 0, 0);
         }
 
         /**
@@ -509,7 +524,16 @@ final class Props {
             BlockPos m = master(pos, st);
             BlockState ms = level.getBlockState(m);
             if (!(ms.getBlock() instanceof BigProp big)) return net.minecraft.world.phys.shapes.Shapes.empty();
-            return big.cellShape(ms.getValue(HorizontalDirectionalBlock.FACING), pos.getX() - m.getX(), pos.getY() - m.getY(), pos.getZ() - m.getZ());
+            return big.cellShape(ms, pos.getX() - m.getX(), pos.getY() - m.getY(), pos.getZ() - m.getZ());
+        }
+
+        /** 0.172.0: monsters go through an open door, and not at a shut one. */
+        @Override
+        @SuppressWarnings("deprecation")
+        public boolean isPathfindable(BlockState st, BlockGetter level, BlockPos pos, net.minecraft.world.level.pathfinder.PathComputationType type) {
+            BlockPos m = master(pos, st);
+            BlockState ms = level.getBlockState(m);
+            return ms.getBlock() instanceof CryptDoors.Door ? CryptDoors.way(ms, pos.subtract(m)) : super.isPathfindable(st, level, pos, type);
         }
 
         @Override

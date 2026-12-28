@@ -200,65 +200,121 @@ def ring(m, c, c2):
                 m.stone(m.part("fill%d_%d" % (k, s), x, y, 5, w, 6, 9), STONED, True, 0)
 
 
+class DoorBig(CryptBig):
+    """A door: its frame is the prop, and each of its moving parts is a model of its own (block/door/<name>_<part>) that
+    CryptDoorsClient draws where it has got to. All of them share the one texture, and the item shows it whole, shut."""
+    moving = None
+    shown = None
+
+    def part(self, name, *a, **k):
+        p = super().part(name, *a, **k)
+        p.group = self.moving
+        return p
+
+    def _elements(self):
+        els = super()._elements()
+        if self.shown == "all":
+            return els
+        return [e for e, p in zip(els, self.parts) if p.group == self.shown]
+
+    def icon(self):
+        self.shown = "all"
+        try:
+            return super().icon()
+        finally:
+            self.shown = None
+
+    def movers(self):
+        """One block down: a model can reach from a block below its own to two above, and these stand three high."""
+        os.makedirs(os.path.join(OUT, "models", "block", "door"), exist_ok=True)
+        for g in sorted({p.group for p in self.parts if p.group}):
+            self.shown = g
+            els = []
+            for e in self._elements():
+                e = dict(e, lo=[e["lo"][0], e["lo"][1] - 16, e["lo"][2]], hi=[e["hi"][0], e["hi"][1] - 16, e["hi"][2]])
+                assert all(-16 <= v <= 32 for v in e["lo"] + e["hi"]), (self.name, e["name"])
+                if e["rot"]:
+                    o = e["rot"][0]
+                    e["rot"] = ([o[0], o[1] - 16, o[2]], e["rot"][1], e["rot"][2])
+                els.append(e)
+            with open(os.path.join(OUT, "models", "block", "door", self.name + "_" + g + ".json"), "w", encoding="utf-8", newline="\n") as f:
+                json.dump(self._json(els), f, indent=1)
+        self.shown = None
+
+
 def leaf_rows():
-    """The opening's shape as stacked strips: y, height, half width (reaching in under the ring)."""
-    return ((0, 26, 18), (26, 6, 17), (32, 5, 14), (37, 5, 9))
+    """The opening's shape as stacked strips: y, height, half width (just reaching in under the ring)."""
+    return ((0, 26, 17), (26, 6, 17), (32, 5, 15), (37, 4, 11))
 
 
 def skull_door():
-    """The great door: planks behind a cage of pale steel, and a steel skull with its mouth open where a lock should be."""
-    m = CryptBig("skull_door", "Skull Door", 931, 0, 512)
+    """The great door: planks behind a cage of pale steel, and a steel skull with its mouth open where a lock should be.
+    Split down the middle, skull and all: "left" is the leaf at the low x, and each half of the jaw hangs by itself."""
+    m = DoorBig("skull_door", "Skull Door", 931, 0, 512)
     ring(m, STONE, STONEL)
-    for i, (y, h, half) in enumerate(leaf_rows()):
-        p = m.part("planks%d" % i, 8 - half, y, 9, half * 2, h, 3)
-        m.plain(p, WOOD, 7, "wood")
-        for f in ("north", "south"):
-            r = p.rect(f)
-            for x in range(r[2]):
-                if (x - half) % 5 == 0:
-                    for yy in range(r[3]):
-                        m.put(r, x, yy, mul(WOOD, 0.42))
-    for i, y in enumerate((3, 28)):
-        p = m.part("strap%d" % i, -10, y, 8, 36, 3, 5)
-        m.metal(p, STEEL, 0.06, 0)
-        mf.Foundry.rivet_row(m, p, ("north", "south"), 1, 4, mul(STEEL, 1.35))
-    m.metal(m.part("strap2", -10, 15, 8, 36, 2, 5), STEEL, 0.06, 0)
-    m.metal(m.part("upright", 7, 0, 8, 2, 41, 5), mul(STEEL, 0.9), 0.06, 0)
-    # the skull
-    head = m.part("head", 1, 14, 5, 14, 11, 4)
-    m.metal(head, mul(STEEL, 1.2), 0, 0)
-    r = head.rect("north")
-    for x in (2, 3, 4, 5, 8, 9, 10, 11):
-        for y in range(4, 8):
-            m.put(r, x, y, (14, 13, 16))
-    for x, y in ((6, 8), (7, 8), (6, 9), (7, 9)):
-        m.put(r, x, y, (14, 13, 16))
-    m.metal(m.part("cheek0", 2, 10, 5.5, 2, 4, 3), STEEL, 0, 0)
-    m.metal(m.part("cheek1", 12, 10, 5.5, 2, 4, 3), STEEL, 0, 0)
-    m.plain(m.part("throat", 4, 8, 7, 8, 6, 1), (14, 13, 16), 2)
-    for i in range(4):
-        m.metal(m.part("tooth%d" % i, 4.5 + i * 2, 12, 5.5, 1, 2, 1), mul(STEEL, 1.35), 0, 0)
-    jaw = m.part("jaw", 3, 5, 5, 10, 3, 3)
-    m.metal(jaw, mul(STEEL, 1.1), 0, 0)
-    for i in range(3):
-        m.metal(m.part("low%d" % i, 5 + i * 2.5, 8, 5.5, 1, 1, 1), mul(STEEL, 1.35), 0, 0)
+    black = (14, 13, 16)
+    for side in ("left", "right"):
+        lo = side == "left"
+        m.moving = side
+
+        def at(x, w):                         # x and width as if this were the left half; the right one is its mirror
+            return x if lo else 16 - x - w
+
+        for i, (y, h, half) in enumerate(leaf_rows()):
+            p = m.part("planks%d" % i, at(8 - half, half), y, 9, half, h, 3)
+            m.plain(p, WOOD, 7, "wood")
+            for f in ("north", "south"):
+                r = p.rect(f)
+                for x in range(r[2]):
+                    if (x if lo == (f == "south") else r[2] - 1 - x) % 5 == 4:
+                        for yy in range(r[3]):
+                            m.put(r, x, yy, mul(WOOD, 0.42))
+        for i, y in enumerate((3, 28)):
+            p = m.part("strap%d" % i, at(-9, 17), y, 8, 17, 3, 5)
+            m.metal(p, STEEL, 0.06, 0)
+            mf.Foundry.rivet_row(m, p, ("north", "south"), 1, 4, mul(STEEL, 1.35))
+        m.metal(m.part("strap2", at(-9, 17), 15, 8, 17, 2, 5), STEEL, 0.06, 0)
+        m.metal(m.part("upright", at(7, 1), 0, 8, 1, 41, 5), mul(STEEL, 0.9), 0.06, 0)
+        # half a skull
+        head = m.part("head", at(1, 7), 14, 5, 7, 11, 4)
+        m.metal(head, mul(STEEL, 1.2), 0, 0)
+        r = head.rect("north")
+        inner = 0 if lo else 6                # the column at the split (a north face runs from high x to low)
+        for d in (2, 3, 4, 5):
+            for y in range(4, 8):
+                m.put(r, abs(inner - d) if lo else 6 - d, y, black)
+        for y in (8, 9):
+            m.put(r, inner, y, black)
+        m.metal(m.part("cheek", at(2, 2), 10, 5.5, 2, 4, 3), STEEL, 0, 0)
+        m.plain(m.part("throat", at(4, 4), 5, 7, 4, 9, 1), black, 2)
+        for i, x in enumerate((4.5, 6.5)):
+            m.metal(m.part("tooth%d" % i, at(x, 1), 12, 5.5, 1, 2, 1), mul(STEEL, 1.35), 0, 0)
+        m.moving = "jaw_" + side
+        m.metal(m.part("jaw", at(3, 5), 7, 5, 5, 3, 3), mul(STEEL, 1.1), 0, 0)
+        m.metal(m.part("low", at(5, 1), 10, 5.5, 1, 1, 1), mul(STEEL, 1.35), 0, 0)
+        # what looks out once it wakes
+        m.moving = "eyes_" + side
+        m.plain(m.part("eye", at(3.5, 1), 18.5, 4.75, 1, 1, 1), EYE, 2)
+    m.moving = None
     m.solid = [(-16, 0, 3, 32, 48, 15)]
     return m
 
 
 def barred(name, title, seed, held):
-    m = CryptBig(name, title, seed, 0, 512)
+    m = DoorBig(name, title, seed, 0, 512)
     ring(m, TERRA, mul(TERRA, 1.12))
+    m.moving = "bars"
     for i, x in enumerate((-7, -1, 5, 11, 17, 23)):
         top = 24 + math.sqrt(max(0.0, 19.0 ** 2 - (x + 1 - 8) ** 2))
         m.metal(m.part("bar%d" % i, x, 0, 9, 2, int(top), 2), mul(IRON, 1.25), 0.3, 0)
     for i, y in enumerate((8, 28)):
         m.metal(m.part("tie%d" % i, -10, y, 8.5, 36, 2, 3), IRON, 0.3, 0)
-    m.solid = [(-16, 0, 3, 32, 48, 15)]
     if held:
+        m.moving = "upper"
         # One arm out between two bars to the elbow, hanging, the fingers spread; the other hand still has hold.
         m.plain(m.part("upper", 7.5, 25, 4, 3, 3, 10), mul(SKIN, 0.85), 5)
         m.plain(m.part("elbow", 7, 23.5, 3, 4, 4, 4), SKIN, 5)
+        m.moving = "fore"
         m.plain(m.part("fore", 7.5, 12, 3.5, 3, 12, 3), mul(SKIN, 0.94), 5)
         m.plain(m.part("hand", 6.5, 8, 3.5, 5, 4, 2), SKIN, 5)
         for i, h in enumerate((4, 5, 5, 4)):
@@ -268,6 +324,7 @@ def barred(name, title, seed, held):
                 q = p.rect(f)
                 m.put(q, 0, q[3] - 1, NAIL)
         m.plain(m.part("thumb", 11.5, 7, 3.25, 1, 4, 1, ([12, 11, 3.75], "z", 22.5)), mul(SKIN, 0.9), 5)
+        m.moving = "grip"
         for i in range(4):
             p = m.part("grip%d" % i, 15.5 + 0.5 * (i in (1, 2)), 17 + i * 2.2, 7.25, 5, 2, 2)
             m.plain(p, mul(SKIN, 0.98 - 0.05 * i), 4)
@@ -277,6 +334,8 @@ def barred(name, title, seed, held):
             m.put(q, q[2] - 1, 0, NAIL)
         m.plain(m.part("palm", 19.5, 17, 9, 3, 8, 3), mul(SKIN, 0.7), 5)
         m.plain(m.part("reach", 19.5, 18, 12, 3, 4, 3), mul(SKIN, 0.45), 5)
+    m.moving = None
+    m.solid = [(-16, 0, 3, 32, 48, 15)]
     return m
 
 
@@ -394,6 +453,8 @@ def build():
     for m in small + big:
         if m in big:
             brows.append(mp.big_row(m, lang))
+            if isinstance(m, DoorBig):
+                m.movers()
         else:
             m.save()
             with open(os.path.join(OUT, "models", "item", m.name + ".json"), "w", encoding="utf-8", newline="\n") as f:

@@ -17,6 +17,7 @@ public class Nightblock {
     public Nightblock() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ZoneGate.init();
+        CryptDoors.init();
         ModContent.BLOCKS.register(bus);
         ZoneGate.TILES.register(bus);
         ModContent.ITEMS.register(bus);
@@ -82,6 +83,7 @@ public class Nightblock {
             bus.addListener(ClientModels::renderers);
             bus.addListener(ClientModels::colours);
             bus.addListener(ZoneGateRenderer::models);
+            bus.addListener(CryptDoorsClient::models);
             bus.addListener(WonderParts::models);
             WonderParts.init();
             ShotFx.init();
