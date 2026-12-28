@@ -2144,14 +2144,16 @@ likewise every zone's own islands come when it is home. A run already going keep
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
 **Eclipse tools (0.161.0).** The Eclipse Nexus now takes tools as well as guns: hold a pickaxe, axe, shovel or sword (of
-any kind) and press F or right-click it, and for **40 emeralds** it becomes an Eclipse one at once (no moon trial). An
-Eclipse tool digs as well as netherite, never wears out, keeps the enchantments of the tool it was made from, and has a
-trick on right-click:
+any kind) and press F or right-click it, and for **40 emeralds** it becomes an Eclipse one at once (no moon trial). They
+look like old, much-used things: weathered iron with a bright worn edge, brass fittings, leather-wrapped hafts, and on the
+axe the Nexus's mark, a black disc in a brass ring. An Eclipse tool digs as well as netherite, never wears out, keeps the
+enchantments of the tool it was made from, and has a trick on right-click. None of them is any quicker than a bare hand at
+Nightblock's machines (the Arsenal Bench, the Mystery Box, the shrines and the rest), so no machine goes by accident:
 
 - **Eclipse Pickaxe:** digs one block at a time, as the one block and the source blocks are best dug, but fast, and a
   source block or the one block it breaks drops twice about one time in three. Right-click (every 15 seconds): the ore
-  within 14 blocks glows lilac through the rock for 10 seconds.
-- **Eclipse Axe:** wood, boards and props go in one swing. Right-click: it is thrown, spins out through every monster
+  within 14 blocks shows through the rock, outlined in dull gold, for 10 seconds.
+- **Eclipse Axe:** wood, boards and props (not machines) go in one swing. Right-click: it is thrown, spins out through every monster
   in a line (12 harm each), and comes back to your hand.
 - **Eclipse Shovel:** earth, sand and gravel go in one swing. Right-click (every 12 seconds): a wall of moon rock three
   wide and two high comes up two steps in front of you, and crumbles after 8 seconds. Breaking it leaves nothing, and it

@@ -82,7 +82,7 @@ public final class EclipseTools {
     static final Tier TIER = new ForgeTier(4, 0, 12.0F, 3.0F, 15, BlockTags.NEEDS_DIAMOND_TOOL, () -> Ingredient.EMPTY);
 
     private static Item.Properties props() {
-        return new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant();
+        return new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant();
     }
 
     public static final RegistryObject<Item> PICKAXE = ModContent.ITEMS.register("eclipse_pickaxe", () -> new Pick(props()));
@@ -98,14 +98,39 @@ public final class EclipseTools {
         MinecraftForge.EVENT_BUS.register(EclipseTools.class);
     }
 
+    /**
+     * One of Nightblock's own machines (the Arsenal Bench, the Mystery Box, the shrines, the vending machines...): Eclipse
+     * tools are no quicker at them than a bare hand, so no machine goes by accident. Props, boards, coffinwood and the
+     * moon's rock are not machines.
+     */
+    static boolean machine(BlockState state) {
+        Block b = state.getBlock();
+        net.minecraft.resources.ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(b);
+        if (id == null || !id.getNamespace().equals(Nightblock.MODID)) return false;
+        if (b instanceof Props.PropBlock || b instanceof Props.Part || b == ModContent.COFFIN_BOARD.get()) return false;
+        for (RegistryObject<Block> board : ModContent.BOARDS) if (board.get() == b) return false;
+        String path = id.getPath();
+        return !path.startsWith("coffinwood") && !path.startsWith("moon_");
+    }
+
+    /** What the Eclipse Axe takes in one swing: props, boards and wood. */
+    static boolean cleaves(BlockState state) {
+        Block b = state.getBlock();
+        if (machine(state)) return false;
+        if (b instanceof Props.PropBlock || b instanceof Props.Part || b == ModContent.COFFIN_BOARD.get()) return true;
+        for (RegistryObject<Block> board : ModContent.BOARDS) if (board.get() == b) return true;
+        return state.is(BlockTags.MINEABLE_WITH_AXE);
+    }
+
     static boolean is(ItemStack st) {
         Item i = st.getItem();
         return i instanceof Pick || i instanceof Hatchet || i instanceof Spade || i instanceof Blade;
     }
 
-    private static final DustParticleOptions PALE = new DustParticleOptions(new Vector3f(0.78F, 0.62F, 1.0F), 1.3F);
-    private static final DustParticleOptions MOON = new DustParticleOptions(new Vector3f(0.9F, 0.82F, 1.0F), 2.4F);
-    private static final DustParticleOptions DEEP = new DustParticleOptions(new Vector3f(0.42F, 0.18F, 0.75F), 1.6F);
+    /** Ash and the dull gold of an eclipse's ring: no bright colours, to suit old iron. */
+    private static final DustParticleOptions PALE = new DustParticleOptions(new Vector3f(0.78F, 0.70F, 0.52F), 1.3F);
+    private static final DustParticleOptions MOON = new DustParticleOptions(new Vector3f(0.92F, 0.80F, 0.50F), 2.4F);
+    private static final DustParticleOptions DEEP = new DustParticleOptions(new Vector3f(0.30F, 0.27F, 0.25F), 1.6F);
 
     // ================================================================== at the Eclipse Nexus
 
@@ -144,7 +169,7 @@ public final class EclipseTools {
         level.playSound(null, at, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, 0.8F);
         level.sendParticles(PALE, at.getX() + 0.5, at.getY() + 1.4, at.getZ() + 0.5, 30, 0.4, 0.5, 0.4, 0.02);
         String name = out.getHoverName().getString();
-        Notices.to(p, Notices.card(out.copy(), ChatFormatting.LIGHT_PURPLE, name + "!", Component.literal(trick(to)),
+        Notices.to(p, Notices.card(out.copy(), ChatFormatting.GOLD, name + "!", Component.literal(trick(to)),
                 Component.literal("The Eclipse Nexus hums... your " + was + " is now an " + name + ". It will never wear out. " + trick(to))));
         return true;
     }
@@ -160,14 +185,14 @@ public final class EclipseTools {
     }
 
     static String trick(Item i) {
-        if (i instanceof Pick) return "Digs fast, and source blocks drop twice now and then. Right-click: nearby ore glows through the rock.";
+        if (i instanceof Pick) return "Digs fast, and source blocks drop twice now and then. Right-click: nearby ore shows through the rock.";
         if (i instanceof Hatchet) return "Wood, boards and props in one swing. Right-click: throw it through the monsters, and it comes back.";
         if (i instanceof Spade) return "Earth, sand and gravel in one swing. Right-click: a wall of moon rock comes up in front of you.";
         return "Right-click: a pale crescent cuts every monster in front of you.";
     }
 
     private static void tip(List<Component> lines, Item i) {
-        lines.add(Component.literal(trick(i)).withStyle(ChatFormatting.LIGHT_PURPLE));
+        lines.add(Component.literal(trick(i)).withStyle(ChatFormatting.GOLD));
         lines.add(Component.literal("Never wears out.").withStyle(ChatFormatting.DARK_GRAY));
     }
 
@@ -179,8 +204,8 @@ public final class EclipseTools {
         }
 
         @Override
-        public boolean isFoil(ItemStack st) {
-            return true;
+        public float getDestroySpeed(ItemStack st, BlockState state) {
+            return machine(state) ? 1.0F : super.getDestroySpeed(st, state);
         }
 
         @Override
@@ -217,7 +242,7 @@ public final class EclipseTools {
             if (d == null) continue;
             CompoundTag t = new CompoundTag();
             t.put("block_state", NbtUtils.writeBlockState(level.getBlockState(q)));
-            t.putInt("glow_color_override", 0xC890FF);
+            t.putInt("glow_color_override", 0xE0B060);
             CompoundTag light = new CompoundTag();
             light.putInt("sky", 15);
             light.putInt("block", 15);
@@ -236,7 +261,7 @@ public final class EclipseTools {
         level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, 0.5F);
         level.sendParticles(PALE, p.getX(), p.getY() + 1, p.getZ(), 40, 2.5, 1.0, 2.5, 0.05);
         p.displayClientMessage(Component.literal(n == 0 ? "No ore close by." : n + (n == 1 ? " ore" : " ores") + " close by, glowing through the rock.")
-                .withStyle(ChatFormatting.LIGHT_PURPLE), true);
+                .withStyle(ChatFormatting.GOLD), true);
     }
 
     /** A source block (or the one block) broken with the Eclipse Pickaxe: now and then it drops twice. */
@@ -271,18 +296,14 @@ public final class EclipseTools {
         }
 
         @Override
-        public boolean isFoil(ItemStack st) {
-            return true;
-        }
-
-        @Override
         public void appendHoverText(ItemStack st, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
             tip(lines, this);
         }
 
         @Override
         public float getDestroySpeed(ItemStack st, BlockState state) {
-            return state.is(BlockTags.MINEABLE_WITH_AXE) ? 400F : super.getDestroySpeed(st, state);
+            if (machine(state)) return 1.0F;
+            return cleaves(state) ? 400F : super.getDestroySpeed(st, state);
         }
 
         /** No stripping of logs: right-click is always the throw. */
@@ -395,17 +416,13 @@ public final class EclipseTools {
         }
 
         @Override
-        public boolean isFoil(ItemStack st) {
-            return true;
-        }
-
-        @Override
         public void appendHoverText(ItemStack st, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
             tip(lines, this);
         }
 
         @Override
         public float getDestroySpeed(ItemStack st, BlockState state) {
+            if (machine(state)) return 1.0F;
             return state.is(BlockTags.MINEABLE_WITH_SHOVEL) ? 400F : super.getDestroySpeed(st, state);
         }
 
@@ -476,8 +493,8 @@ public final class EclipseTools {
         }
 
         @Override
-        public boolean isFoil(ItemStack st) {
-            return true;
+        public float getDestroySpeed(ItemStack st, BlockState state) {
+            return machine(state) ? 1.0F : super.getDestroySpeed(st, state);
         }
 
         @Override
