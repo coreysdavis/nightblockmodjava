@@ -149,7 +149,6 @@ public final class BenchRun {
         ServerLevel level = p.serverLevel();
         GameState gs = GameState.get(level);
         if (tick % 100 == 0) {
-            p.getFoodData().setFoodLevel(20);
             Weapons.refill(p.getMainHandItem());   // a player keeps buying ammo
         }
         if (!running) {

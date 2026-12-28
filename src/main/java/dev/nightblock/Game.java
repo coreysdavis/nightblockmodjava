@@ -309,8 +309,8 @@ public final class Game {
         applyAttributes(p, gs);
         toIsland(p, level, gs);
         p.setHealth(p.getMaxHealth());
-        p.getFoodData().setFoodLevel(20);
         p.removeAllEffects();
+        Meals.forget(p);
         giveKit(p, pr);
         gs.setDirty();
         // The first runs only: after that they know (the list on the map has it all the same).
@@ -466,7 +466,6 @@ public final class Game {
             regenClock.put(p.getUUID(), 0);
             if (p.getHealth() < p.getMaxHealth()) p.heal(1.0F);
         }
-        if (base >= s.assistNoHungerLevel && p.getFoodData().getFoodLevel() < 18) p.getFoodData().setFoodLevel(18);
     }
 
     /** Where the day starts after a night (and on a new run): later than vanilla dawn, for a shorter day. */
@@ -574,7 +573,7 @@ public final class Game {
                 reviveProgress.remove(d.getUUID());
                 continue;
             }
-            int prog = reviveProgress.merge(d.getUUID(), 5, Integer::sum);
+            int prog = reviveProgress.merge(d.getUUID(), Meals.now(helper) == Meals.Meal.FISH ? 8 : 5, Integer::sum);
             int pct = Math.min(100, prog * 100 / Math.max(1, s.reviveTicks));
             helper.displayClientMessage(Component.literal("Reviving " + d.getGameProfile().getName() + "... " + pct + "%").withStyle(ChatFormatting.YELLOW), true);
             d.displayClientMessage(Component.literal(helper.getGameProfile().getName() + " is reviving you... " + pct + "%").withStyle(ChatFormatting.YELLOW), true);
@@ -625,7 +624,6 @@ public final class Game {
         p.setExperienceLevels(0);
         p.setExperiencePoints(0);
         p.removeAllEffects();
-        p.getFoodData().setFoodLevel(20);
         rp.selfRevives = pr.level("second_wind");
         rp.assistRevivesUsed = old.assistRevivesUsed;
         rp.cacheNight = old.cacheNight;

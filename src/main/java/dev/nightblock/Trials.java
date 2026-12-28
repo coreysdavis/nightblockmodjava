@@ -224,7 +224,6 @@ final class Trials {
         p.removeAllEffects();
         p.clearFire();
         p.setHealth(p.getMaxHealth());
-        p.getFoodData().setFoodLevel(20);
         Moon.lighten(p, true);
         p.teleportTo(moon, c.getX() + kind.x + 0.5, ground(moon, c.getX() + kind.x, c.getZ() + kind.z), c.getZ() + kind.z + 0.5, kind.yaw, 0F);
 

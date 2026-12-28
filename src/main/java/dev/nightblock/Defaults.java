@@ -454,7 +454,7 @@ final class Defaults {
         s.shop.add(sale("Bone Meal", "Sixteen handfuls, to make things grow.", "minecraft:bone_meal", 16, 4, 1));
         s.shop.add(sale("Hay Bales", "Eight bales. Land on one and the fall hurts less.", "minecraft:hay_block", 8, 5, 1));
         s.shop.add(sale("Garden Fences", "Sixteen fences, for keeping things out of the beds.", "minecraft:oak_fence", 16, 5, 1));
-        s.shop.add(sale("Golden Carrots", "Six. Good food, and good for seeing in the dark.", "minecraft:golden_carrot", 6, 12, 1));
+        s.shop.add(sale("Golden Carrots", "Six, out of the shed's best bed.", "minecraft:golden_carrot", 6, 12, 1));
         s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
         d.stall = s;
         d.vending.addAll(List.of("nightblock:perk_vigor", "nightblock:perk_scavenger", "nightblock:perk_second_wind"));
@@ -837,7 +837,7 @@ final class Defaults {
         s.shop.add(sale("Stew", "Four bowls, hot.", "minecraft:mushroom_stew", 4, 4, 1));
         s.shop.add(sale("Baked Potatoes", "Twelve, wrapped in a cloth.", "minecraft:baked_potato", 12, 4, 1));
         s.shop.add(sale("Cooked Beef", "Eight steaks.", "minecraft:cooked_beef", 8, 6, 1));
-        s.shop.add(sale("Golden Carrots", "Eight. Good for the eyes at night.", "minecraft:golden_carrot", 8, 10, 1));
+        s.shop.add(sale("Golden Carrots", "Eight of them.", "minecraft:golden_carrot", 8, 10, 1));
         s.shop.add(sale("Cake", "A whole cake. Put it down and share it.", "minecraft:cake", 1, 6, 1));
         s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
         s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
@@ -1378,7 +1378,7 @@ final class Defaults {
         d.shop.add(sale("Steak", "Four, cooked. Better not ask.", "minecraft:cooked_beef", 4, 9, 1));
         d.shop.add(sale("Honey Bottles", "Two. Honey cures poison. There are no bees here.", "minecraft:honey_bottle", 2, 8, 1));
         d.shop.add(sale("Milk", "Washes off every potion effect, good and bad.", "minecraft:milk_bucket", 1, 8, 1));
-        d.shop.add(sale("Funeral Loaf", "Only here. Eat it, and you will not be hungry again for ten minutes.", "nightblock:funeral_loaf", 1, 12, 1));
+        d.shop.add(sale("Funeral Loaf", "Only here. For ten minutes, being hit does not stop you healing.", "nightblock:funeral_loaf", 1, 12, 1));
 
         d = grave(l, "The Weeping Plot", "gardener", "A flower bed the length of a person.", "minecraft:green_wool", "rugged", "graves", "flowers", "roots");
         d.shop.add(sale("Bone Meal", "Sixteen. There is plenty.", "minecraft:bone_meal", 16, 2, 1));
@@ -1547,7 +1547,7 @@ final class Defaults {
         d.shop.add(sale("Apples", "Eight, windfalls.", "minecraft:apple", 8, 5, 1));
         d.shop.add(sale("Eggs", "Eight.", "minecraft:egg", 8, 2, 1));
         d.shop.add(sale("Honey", "Two bottles.", "minecraft:honey_bottle", 2, 8, 1));
-        d.shop.add(sale("Shared Pie", "Only here. One pie, and everybody within 24 blocks has eaten their fill.", "nightblock:shared_pie", 1, 10, 1));
+        d.shop.add(sale("Shared Pie", "Only here. One pie, and everybody within 24 blocks has had pie.", "nightblock:shared_pie", 1, 10, 1));
 
         d = roadside(l, "The Harvest Row", "gardener", "A good year. It took somebody to make it one.", "minecraft:lime_wool", "rugged", "hay", "bushes");
         d.shop.add(sale("Hay Bales", "Eight.", "minecraft:hay_block", 8, 4, 1));
@@ -1635,7 +1635,7 @@ final class Defaults {
         d.shop.add(sale("Cooked Mutton", "Six.", "minecraft:cooked_mutton", 6, 7, 1));
         d.shop.add(sale("Apples", "Six. Fresh. We don't get fresh.", "minecraft:apple", 6, 10, 1));
         d.shop.add(sale("Milk", "It doesn't last in this heat.", "minecraft:milk_bucket", 1, 14, 1));
-        d.shop.add(sale("Lunch Tin", "Only here. A full meal once a day, for as long as you have it.", "nightblock:lunch_tin", 1, 24, 1));
+        d.shop.add(sale("Lunch Tin", "Only here. A meal once a day, a different one each day.", "nightblock:lunch_tin", 1, 24, 1));
 
         d = works(l, "The Rust Garden", "gardener", "Nothing grows on slag. This does.", "minecraft:brown_wool", "rugged", "ruins", "barrels");
         d.shop.add(sale("Weeping Vines", "Eight. The only thing that likes it here.", "minecraft:weeping_vines", 8, 2, 1));
@@ -1751,7 +1751,7 @@ final class Defaults {
         d.chestLoot.add(loot("minecraft:emerald", 3, 5, 1));
         d.chestLoot.add(loot("minecraft:charcoal", 6, 10, 1));
         d.ores.addAll(List.of("minecraft:coal_ore", "minecraft:coal_ore", "minecraft:iron_ore", "minecraft:copper_ore"));
-        d = opening(l, "The Paddock", "Three animals, and a gate that was opened from the outside.", 0, 4, "minecraft:grass_block", "minecraft:dirt", "", "", "long", "piece:scarecrow", "hay", "flowers");
+        d = opening(l, "The Paddock", "No animals, and a gate that was opened from the outside.", 0, 4, "minecraft:grass_block", "minecraft:dirt", "", "", "long", "piece:scarecrow", "hay", "flowers");
         d.chestLoot.add(loot("minecraft:emerald", 3, 5, 1));
         d.chestLoot.add(loot("minecraft:lead", 1, 2, 1));
         d.chestLoot.add(loot("minecraft:wheat", 6, 10, 1));
@@ -1986,7 +1986,7 @@ final class Defaults {
         l.add(d);
 
         // ------------------------------------------------------------ islands that are not shops (two a run)
-        d = look(island("Meadow Isle", "A wide meadow. Whatever walks off it turns up at home.", 2, 18, -1, 5,
+        d = look(island("Meadow Isle", "A wide meadow. Something has eaten everything that lived on it.", 2, 18, -1, 5,
                 "minecraft:grass_block", "minecraft:dirt", "minecraft:white_wool", "minecraft:oak"), "feature", "long", "flowers", "hay", "pond", "bushes", "roots");
         d.cells = 2;
         d.stall = false;
@@ -2360,7 +2360,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 63;
+    static final int CONFIG_VERSION = 64;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(
@@ -2716,4 +2716,21 @@ final class Defaults {
         x.weight = weight;
         return x;
     }
+
+    /** 0.159.0: what shops and islands said about hunger and animals, and what they say now. */
+    static final java.util.Map<String, String> REWORDED = java.util.Map.of(
+            "Six. Good food, and good for seeing in the dark.",
+            "Six, out of the shed's best bed.",
+            "Eight. Good for the eyes at night.",
+            "Eight of them.",
+            "Only here. Eat it, and you will not be hungry again for ten minutes.",
+            "Only here. For ten minutes, being hit does not stop you healing.",
+            "Only here. One pie, and everybody within 24 blocks has eaten their fill.",
+            "Only here. One pie, and everybody within 24 blocks has had pie.",
+            "Only here. A full meal once a day, for as long as you have it.",
+            "Only here. A meal once a day, a different one each day.",
+            "Three animals, and a gate that was opened from the outside.",
+            "No animals, and a gate that was opened from the outside.",
+            "A wide meadow. Whatever walks off it turns up at home.",
+            "A wide meadow. Something has eaten everything that lived on it.");
 }

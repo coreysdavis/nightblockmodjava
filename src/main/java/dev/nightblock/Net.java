@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "44";
+    private static final String VERSION = "45";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -285,6 +285,12 @@ public final class Net {
             if (p != null) ctx.get().enqueueWork(() -> Vend.act(p, m));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+
+        // The meal eaten, and when healing starts (0.159.0).
+        CHANNEL.registerMessage(59, Meals.State.class, Meals.State::write, Meals.State::read, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> VitalsHud.meal(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 
         // Map pings (0.126.0): a player points at a spot, everyone sees it for a few seconds.
         CHANNEL.registerMessage(41, MapPing.class, (m, b) -> {
@@ -592,6 +598,10 @@ public final class Net {
 
     static void sendArsenal(ServerPlayer p, Arsenal.View v) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), v);
+    }
+
+    static void sendMeal(ServerPlayer p, Meals.State m) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), m);
     }
 
     static void sendVend(ServerPlayer p, Vend.View v) {

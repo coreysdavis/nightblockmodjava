@@ -39,6 +39,13 @@ public final class VitalsHud {
     private static float shownHp = -1, lostHp, lostHold;
     private static long lastNanos;
 
+    /** What eating it does (0.159.0). */
+    @SubscribeEvent
+    public static void onTooltip(net.minecraftforge.event.entity.player.ItemTooltipEvent e) {
+        String line = Meals.line(e.getItemStack());
+        if (!line.isEmpty()) e.getToolTip().add(net.minecraft.network.chat.Component.literal(line).withStyle(net.minecraft.ChatFormatting.GOLD));
+    }
+
     @SubscribeEvent
     public static void onOverlay(RenderGuiOverlayEvent.Pre e) {
         var id = e.getOverlay().id();
@@ -153,7 +160,7 @@ public final class VitalsHud {
             g.pose().popPose();
         }
 
-        // Rounds, leaning like the bars, with the fire mode over the spare; the food ring on their left (0.122.0).
+        // Rounds, leaning like the bars, with the fire mode over the spare; the healing ring on their left (0.159.0).
         food(g, p, left, ammoTop, now);
         if (ammo != null) {
             String mag = String.valueOf(ammo[0]);
@@ -261,29 +268,38 @@ public final class VitalsHud {
         g.drawString(font, "x" + count, x + 12, y + 2, 0xFFE8E2D6, true);
     }
 
+    /** From the server (0.159.0): the meal that counts until dawn, and when the last hurt was. */
+    private static int meal = -1, healDelay;
+    private static long hurtNanos;
+
+    static void meal(Meals.State m) {
+        meal = m.meal();
+        healDelay = m.delay();
+        hurtNanos = System.nanoTime() - m.ago() * 50_000_000L;
+    }
+
     /**
-     * Food (0.122.0): a drumstick in a ring that empties anticlockwise as you get hungry (20 points round), and beside
-     * it a small upright bar for saturation, the hidden store that is used up before the ring starts to fall.
+     * Healing (0.159.0; the food ring before): the meal you have eaten, or a heart, in a ring that fills while you go unhurt.
+     * Full, you heal by yourself, and it glows as long as there is anything to heal. Nothing eaten and nothing to heal: not there.
      */
     private static void food(GuiGraphics g, LocalPlayer p, int x, int y, long now) {
-        var fd = p.getFoodData();
-        float food = fd.getFoodLevel() / 20F, sat = Math.min(1F, fd.getSaturationLevel() / 20F);
+        boolean hurt = p.getHealth() < p.getMaxHealth();
+        if (meal < 0 && !hurt) return;
+        float part = !hurt || healDelay <= 0 ? 1F : Math.min(1F, (now - hurtNanos) / 50_000_000F / healDelay);
         float cx = x + 9, cy = y + 9;
         g.flush();
         ring(g, cx, cy, 6.5F, 9F, 1F, 0xAA000000);
-        boolean hungry = fd.getFoodLevel() <= 6;
-        int colour = hungry && (now / 250_000_000L) % 2 == 0 ? 0xFFFF6A3A : 0xFFE0A040;
-        ring(g, cx, cy, 7F, 8.5F, food, colour);
+        int colour = part < 1 ? 0xFF9A8F80 : !hurt ? 0xFFE0A040 : (now / 500_000_000L) % 2 == 0 ? 0xFF7FD86A : 0xFF5FB84E;
+        ring(g, cx, cy, 7F, 8.5F, part, colour);
+        if (meal < 0 || meal >= Meals.Meal.values().length) {
+            g.blit(new net.minecraft.resources.ResourceLocation("textures/gui/icons.png"), x + 5, y + 5, 53, 1, 7, 7);
+            return;
+        }
         g.pose().pushPose();
         g.pose().translate(cx - 5, cy - 5, 0);
         g.pose().scale(10 / 16F, 10 / 16F, 1F);
-        g.renderItem(new ItemStack(net.minecraft.world.item.Items.COOKED_CHICKEN), 0, 0);
+        g.renderItem(new ItemStack(Meals.Meal.values()[meal].icon()), 0, 0);
         g.pose().popPose();
-        // Saturation: upright, at right angles to the bars.
-        int sx = x + 20, top = y + 1, bottom = y + 17;
-        g.fill(sx, top, sx + 3, bottom, 0xAA000000);
-        int fill = Math.round((bottom - top - 2) * sat);
-        if (fill > 0) g.fill(sx + 1, bottom - 1 - fill, sx + 2, bottom - 1, 0xFFF2E07A);
     }
 
     /** A ring (part of one: from the top, clockwise) between two radii. */

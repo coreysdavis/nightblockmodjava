@@ -93,7 +93,7 @@ final class Wares {
             .mapColor(MapColor.METAL).strength(0.4F, 6.0F).sound(SoundType.CHAIN).noCollission().noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY)));
 
     static final RegistryObject<Item> FUNERAL_LOAF = ware("funeral_loaf", () -> new Ware(new Item.Properties().stacksTo(16)
-            .food(new FoodProperties.Builder().nutrition(20).saturationMod(0.5F).alwaysEat().build()), "Eat it, and you will not be hungry", "again for ten minutes.") {
+            .food(new FoodProperties.Builder().nutrition(20).saturationMod(0.5F).alwaysEat().build()), "Eat it: for ten minutes, being hit", "does not stop you healing.") {
         @Override
         public ItemStack finishUsingItem(ItemStack st, Level level, LivingEntity e) {
             if (!level.isClientSide) e.getPersistentData().putLong(FED, level.getGameTime() + FED_TICKS);
@@ -232,7 +232,12 @@ final class Wares {
         long now = e.player.level().getGameTime(), until = e.player.getPersistentData().getLong(FED);
         if (until == 0) return;
         if (now >= until || until > now + FED_TICKS) e.player.getPersistentData().remove(FED);
-        else if (e.player.getFoodData().getFoodLevel() < 20) e.player.getFoodData().setFoodLevel(20);
+    }
+
+    /** Whether a Funeral Loaf still holds: their healing does not wait. */
+    static boolean fed(Player p) {
+        long until = p.getPersistentData().getLong(FED), now = p.level().getGameTime();
+        return now < until && until <= now + FED_TICKS;
     }
 
     private static final Set<MobEffect> ROT = Set.of(MobEffects.POISON, MobEffects.WITHER, MobEffects.HUNGER, MobEffects.WEAKNESS, MobEffects.MOVEMENT_SLOWDOWN,
@@ -827,7 +832,7 @@ final class Wares {
 
     static final class LunchTin extends Ware {
         LunchTin() {
-            super(new Properties().stacksTo(1), "A full meal, once a day, for as long as you have it.", "Nobody has seen who packs it.");
+            super(new Properties().stacksTo(1), "A meal, once a day, for as long as you have it.", "A different one each day. Nobody has seen who packs it.");
         }
 
         private static int today(ServerLevel level) {
@@ -852,18 +857,17 @@ final class Wares {
                     tell(p, "Empty. It is packed again after the night.");
                     return InteractionResultHolder.fail(st);
                 }
-                if (!p.getFoodData().needsFood()) {
-                    tell(p, "You are not hungry. It will keep.");
-                    return InteractionResultHolder.fail(st);
-                }
             }
             return net.minecraft.world.item.ItemUtils.startUsingInstantly(level, p, hand);
         }
 
         @Override
         public ItemStack finishUsingItem(ItemStack st, Level level, LivingEntity e) {
-            if (level instanceof ServerLevel sl && e instanceof Player p) {
-                p.getFoodData().eat(20, 0.7F);
+            if (level instanceof ServerLevel sl && e instanceof ServerPlayer p) {
+                Meals.Meal m = Meals.Meal.values()[Math.floorMod(today(sl) * 3 + (int) sl.getSeed(), 4)];
+                Meals.snack(p);
+                if (m == Meals.Meal.PIE) Meals.pie(p, 8);
+                else Meals.give(p, m);
                 st.getOrCreateTag().putInt("NbDay", today(sl));
                 sound(level, p.blockPosition(), SoundEvents.PLAYER_BURP, 0.5F, 0.9F);
             }
@@ -1227,7 +1231,7 @@ final class Wares {
 
     static final class SharedPie extends Ware {
         SharedPie() {
-            super(new Properties().stacksTo(8), "Eat it: everybody within " + PIE_RANGE + " blocks", "has eaten their fill.");
+            super(new Properties().stacksTo(8), "Eat it: everybody within " + PIE_RANGE + " blocks", "has had pie. Friends keep a meal of their own.");
         }
 
         @Override
@@ -1247,12 +1251,9 @@ final class Wares {
 
         @Override
         public ItemStack finishUsingItem(ItemStack st, Level level, LivingEntity e) {
-            if (!(level instanceof ServerLevel sl) || !(e instanceof Player p)) return st;
-            for (ServerPlayer o : sl.players()) {
-                if (o.isSpectator() || o.distanceToSqr(p) > PIE_RANGE * PIE_RANGE) continue;
-                o.getFoodData().eat(20, 0.6F);
-                sound(level, o.blockPosition(), SoundEvents.PLAYER_BURP, 0.5F, 1.0F);
-            }
+            if (!(level instanceof ServerLevel) || !(e instanceof ServerPlayer p)) return st;
+            Meals.snack(p);
+            Meals.pie(p, PIE_RANGE);
             sound(level, p.blockPosition(), SoundEvents.PARROT_FLY, 1.0F, 0.7F);
             used(p, st);
             return st;

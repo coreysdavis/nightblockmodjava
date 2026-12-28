@@ -81,7 +81,6 @@ public final class SimRun {
         if (tick % 100 == 1) {
             bot.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 400, 255, false, false));
             bot.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 400, 4, false, false));
-            bot.getFoodData().setFoodLevel(20);
         }
         if (tick == 5) floor(level, gs.origin);
         if (tick < 40) return;

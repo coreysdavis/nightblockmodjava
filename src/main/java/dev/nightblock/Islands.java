@@ -216,7 +216,8 @@ final class Islands {
             for (String id : dressed.machines) m.add(id.replace("nightblock:", ""));
             bits.add("machines " + String.join(", ", m));
         }
-        if (d.animals != null && !d.animals.isEmpty()) bits.add(d.animals.size() + " animals");
+        long animals = d.animals == null ? 0 : d.animals.stream().filter(x -> !Meals.gone(x)).count();
+        if (animals > 0) bits.add(animals + " animals");
         if (d.guards != null && !d.guards.isEmpty()) bits.add("a nest");
         if (d.ores != null && !d.ores.isEmpty()) bits.add("ores");
         return (has(gs, d.name) ? "[here] " : "[night " + night + "] ") + d.name + (bits.isEmpty() ? "" : ": " + String.join("; ", bits));
@@ -640,7 +641,7 @@ final class Islands {
         for (GameState.Island i : gs.islands) {
             if (i.animalDay >= day) continue;
             IslandDef d = dressed(level, gs, i.name);
-            if (d == null || d.animals == null || d.animals.isEmpty()) continue;
+            if (d == null || d.animals == null || d.animals.stream().allMatch(Meals::gone)) continue;
             int r = Math.max(i.radius, i.reach) + 2, half = Grid.cell() / 2;
             // The island itself, and the cells of its outlying lobes: its animals wander over to those.
             net.minecraft.world.phys.AABB own = new net.minecraft.world.phys.AABB(i.center).inflate(r, 14, r), box = own;
@@ -657,7 +658,7 @@ final class Islands {
                     a -> a.isAlive() && (own.intersects(a.getBoundingBox()) || WorldMap.under(gs, a.blockPosition(), i.name))).size() >= most) continue;
             BlockPos at = grazing(level, i, r);
             net.minecraft.world.entity.EntityType<?> type = net.minecraft.world.entity.EntityType.byString(d.animals.get(Game.RNG.nextInt(d.animals.size()))).orElse(null);
-            if (at == null || type == null) continue;
+            if (at == null || type == null || !NbConfig.settings.farmAnimals && Meals.farm(type)) continue;
             if (type.spawn(level, at, net.minecraft.world.entity.MobSpawnType.EVENT) instanceof net.minecraft.world.entity.Mob m) m.setPersistenceRequired();
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.getX() + 0.5, at.getY() + 0.7, at.getZ() + 0.5, 12, 0.4, 0.4, 0.4, 0);
         }

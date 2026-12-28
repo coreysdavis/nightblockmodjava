@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.158.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.159.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.158.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.159.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.158.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.159.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.158.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.159.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -102,7 +102,7 @@ in it comes from Ashen, from vanilla or from anyone else. It changes:
   iron frame, dark slots, a little night sky behind the player, and pale plates where the game writes a title (the
   game's lettering is dark grey and cannot be recoloured by a pack).
 
-Hearts, hunger, armour, furnaces and the other containers stay Ashen's.
+Hearts, armour, furnaces and the other containers stay Ashen's.
 
 **Nightblock PSX** (`shaderpack/Nightblock_PSX`), a fork of [PSX Shader](https://modrinth.com/shader/psx-shader) 0.0.6
 by serbernus (MIT License, Copyright (c) serbernus; `LICENSE.txt` is inside the zip, and the shader's options screen
@@ -230,7 +230,7 @@ Each player can turn it down or off on their own computer with `groundMist` in s
   whole thing off.
 
   ![The outline of the block a right-click would place](docs/reach_outline.png)
-- **Animals** - sometimes come out of the block. They appear on a block you have built next to it (never on the block itself,
+- **Animals** - sometimes came out of the block, until 0.159.0 (`farmAnimals`). They appear on a block you have built next to it (never on the block itself,
   so they are not in the way), and one that walks off the edge is put back on the island (`rescueAnimals`).
   Anything dropped over the void stops and hangs at the height of the one block, so nothing is lost off the edge:
   walk (or build) out to it.
@@ -947,6 +947,10 @@ nobody is near.
 | `zoneShopNight` | 4 | the night after which the first of the start zone's own shops arrives; 0: once the run's other islands are here |
 | `machinesPerIsland` | 1 | the most machines an island brings (Star Isle's stands do not count) |
 | `foodInChests` | false | food in every chest. Off, only the chests of the block's first phase have any (0.99.0) |
+| `healDelaySeconds` | 8 | there is no hunger (0.159.0): this long after you were last hurt you begin to heal by yourself |
+| `healEverySeconds` | 3 | half a heart every so many seconds from then on (0 = never) |
+| `farmAnimals` | false | cows, sheep, pigs, chickens and the like come out of the block, live on islands and spawn by themselves |
+| `leaveSeeds` | true | seeds and saplings a block dropped stay on the ground unless you sneak, or already carry some of the same |
 | `animalsPerIsland` | 4 | an island that came with animals gets one more on every odd-numbered day while fewer than this live there (0 = never) |
 | `boxAfterNight` | 5 | the Mystery Box turns up after this night |
 | `gridRoomDelay` | 1 | islands come this many nights later than `islandNights` says, so the first road comes first |
@@ -1172,6 +1176,23 @@ keeper** to see what they have. They turn to watch you, say a word when you walk
 led away; monsters leave them alone. The booth is a [protected area](#protected-areas) for the rest of the run, so
 nothing breaks it, and the island's chest stands beside it.
 
+**No hunger, and food as a treat (0.159.0).** There is no food bar: everyone can always run, and you heal slowly by yourself
+once you have gone 8 seconds without being hurt. The ring beside the ammo fills while you wait. Potions are still what
+heals you while something is chewing on you. Any food can be eaten at any time and gives back 2 hearts, slowly. Four meals
+each do one thing until dawn, and only the last one eaten counts:
+
+| Meal | Until dawn |
+|---|---|
+| steak, mutton or pork chops | healing starts after 4 seconds instead of 8 |
+| pumpkin pie | you heal faster, and so do friends within 8 blocks who have no meal of their own |
+| cooked cod or salmon | you get friends back up faster |
+| golden carrots | the good potions you drink last half as long again (not strength or resistance) |
+
+The Funeral Loaf keeps you healing through hits for ten minutes, the Lunch Tin holds a different one of the four meals each
+day, and the Shared Pie is a pie for everybody within 24 blocks. Farm animals no longer come (`farmAnimals`); bees still do.
+Flowers drop nothing, and seeds and saplings are left lying unless you sneak (`leaveSeeds`). Props and the Arsenal Bench
+break faster with an axe (stone props with a pickaxe too), the Relic Shrine with a pickaxe.
+
 **Food and animals (0.99.0).** Chests hold no food, golden apples included, except those of the block's first phase; the shops
 still sell it. An island that came with animals (Meadow Isle) gets a new one on every odd-numbered day while fewer than four live there.
 
@@ -1217,7 +1238,7 @@ What the dead have no use for is cheap, what they miss is dear, and each shop ha
 
 | Shop | Cheap | Dear | Only here |
 |---|---|---|---|
-| The Wake Table | bread, cookies, cake | steak, honey, milk | **Funeral Loaf** (12): eat it and you will not be hungry again for ten minutes |
+| The Wake Table | bread, cookies, cake | steak, honey, milk | **Funeral Loaf** (12): for ten minutes, being hit does not stop you healing |
 | The Weeping Plot | bone meal, beetroot seeds, saplings | carrots, wheat seeds, water | **Corpse Meal** (2 for 12): everything planted within three blocks is ripe at once |
 | The Tombcutter's | deepslate and stone bricks, iron bars | glass, ladders, scaffolding | **Burial Wall** (2 for 12): use it on the ground and a brick wall comes up across your way, five wide and three high |
 | The Gibbet Stand | arrows, spectral arrows, a bow | a crossbow, leads, a spyglass | **Gibbet Chain** (2 for 10): hangs down up to 24 blocks from an edge, and can be climbed |
@@ -1494,7 +1515,6 @@ Set `assistDynamic` to `false` in `settings.json` for a fixed level.
 |---|---|
 | every level | about 8% less damage taken, 10% more damage dealt, faster self-healing, monsters pick on them less |
 | 1+ | caught and put back when they fall off the island |
-| 3+ | never goes hungry |
 | 5+ | gets back up once per night for free (twice at 8) |
 
 ## Every night a little worse (0.118.0)
@@ -2207,7 +2227,7 @@ in pale red; absorption shows gold on the end; it pulses when you are low), and 
 silhouette, red when it needs reloading. A first go, to be improved like the benches.
 0.122.0: your perks as a row of small machines under the health bar, and food as a drumstick in a ring that empties as
 you get hungry (it pulses when you are close to starving), with saturation - the hidden store used up first - as a small
-upright bar beside it. Minecraft's food bar is gone.
+upright bar beside it. Minecraft's food bar is gone. (0.159.0: hunger is gone too, and the ring shows healing.)
 0.123.0: the corner stands on a dark, slanted plate with a brushed-metal face; the bars and the ammo numbers lean
 forward; the gun's fire mode (AUTO, SEMI, BURST) sits over the spare rounds, and the frag grenades and Disco Hens you
 carry are counted left of the gun.

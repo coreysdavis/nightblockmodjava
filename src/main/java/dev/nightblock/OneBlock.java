@@ -178,7 +178,7 @@ final class OneBlock {
             Weighted w = pickWeighted(ph.mobs);
             ResourceLocation rl = w == null ? null : ResourceLocation.tryParse(w.id);
             BlockPos at = Game.animalSpot(level, o);
-            if (rl != null && at != null && ForgeRegistries.ENTITY_TYPES.containsKey(rl)) {
+            if (rl != null && at != null && !Meals.gone(w.id) && ForgeRegistries.ENTITY_TYPES.containsKey(rl)) {
                 ForgeRegistries.ENTITY_TYPES.getValue(rl).spawn(level, at, MobSpawnType.EVENT);
             }
         }

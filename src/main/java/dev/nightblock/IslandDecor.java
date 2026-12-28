@@ -722,6 +722,7 @@ final class IslandDecor {
     /** Puts creatures on the island (they stay: no despawning). Returns the ones that appeared. */
     static List<Mob> creatures(ServerLevel level, BlockPos c, IslandShape sh, List<String> ids, Random rng) {
         List<Mob> out = new ArrayList<>();
+        if (ids != null) ids = ids.stream().filter(x -> !Meals.gone(x)).toList();
         if (ids == null || ids.isEmpty()) return out;
         List<BlockPos> spots = standable(level, c, sh, rng);
         if (spots.isEmpty()) return out;

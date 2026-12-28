@@ -202,7 +202,7 @@ public final class Menus {
                 if (Game.votes() && "nightblock:moon_amulet".equals(e.item)) continue;   // nights come by vote on this server
                 ItemStack icon = shopIcon(e);
                 if (icon.isEmpty()) continue;
-                stock.add(new Vend.Row(icon, e.summon == null ? "" : e.summon, e.name, e.desc, "", e.cost, 0, night < e.minNight ? "From night " + e.minNight : ""),
+                stock.add(new Vend.Row(icon, e.summon == null ? "" : e.summon, e.name, (e.desc + " " + Meals.line(icon)).trim(), "", e.cost, 0, night < e.minNight ? "From night " + e.minNight : ""),
                         pl -> buy(pl, e, Keepers.near(pl, d.name)), null);
             }
         });
@@ -597,7 +597,6 @@ public final class Menus {
                     nowLine,
                     lvl > 0 ? "Slowly heals on their own" : null,
                     lvl > 0 && lvl >= s.assistVoidRescueLevel ? "Caught when they fall off the island" : null,
-                    lvl >= s.assistNoHungerLevel ? "Never goes hungry" : null,
                     lvl >= s.assistFreeReviveLevel ? "Gets back up once per night for free" : null,
                     lvl > 0 ? "Monsters pick on them less" : null,
                     "They are never told about any of this."), null);

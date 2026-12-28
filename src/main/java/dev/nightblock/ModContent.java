@@ -213,6 +213,7 @@ public final class ModContent {
         Charred.register();
         Moon.register();
         Wares.register();
+        Meals.register();
     }
 
     static void creativeTab(BuildCreativeModeTabContentsEvent e) {

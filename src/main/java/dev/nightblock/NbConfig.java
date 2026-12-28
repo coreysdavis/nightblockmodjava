@@ -287,6 +287,21 @@ public final class NbConfig {
         public int[] templateAnchor;
     }
 
+    /** What an island from an older file still says about hunger and animals, in today's words (0.159.0). */
+    private static boolean reword(IslandDef d) {
+        if (d == null) return false;
+        boolean changed = false;
+        if (d.desc != null && Defaults.REWORDED.containsKey(d.desc)) {
+            d.desc = Defaults.REWORDED.get(d.desc);
+            changed = true;
+        }
+        if (d.shop != null) for (ShopEntry e : d.shop) if (e != null && e.desc != null && Defaults.REWORDED.containsKey(e.desc)) {
+            e.desc = Defaults.REWORDED.get(e.desc);
+            changed = true;
+        }
+        return changed;
+    }
+
     /** Gives a shop from an older file the keeper its place has now. One somebody chose themself (nightblock:...) stays. */
     private static boolean ownKeeper(IslandDef now, IslandDef file) {
         if (now.keeper == null || !now.keeper.startsWith("nightblock:") || file.keeper != null && file.keeper.startsWith("nightblock:")) return false;
@@ -540,6 +555,13 @@ public final class NbConfig {
         public double henRadius = 24, henDamage = 28, henBlastRadius = 6, boxHenChance = 0.08;
         /** Food in chests (0.99.0). Off: only the chests of the block's first phase have any. */
         public boolean foodInChests = false;
+        /** Whether cows, sheep, pigs, chickens and the like come out of the block, live on islands and spawn by themselves (0.159.0). */
+        public boolean farmAnimals = false;
+        /** There is no hunger (0.159.0): this long after you were last hurt you begin to heal by yourself, half a heart every so often (0 = never). */
+        public double healDelaySeconds = 8;
+        public double healEverySeconds = 3;
+        /** Seeds and saplings a block dropped stay on the ground unless you sneak, or already carry some of the same. */
+        public boolean leaveSeeds = true;
         /** An island that came with animals gets one more on every odd-numbered day while fewer than this live there (0 = never). */
         public int animalsPerIsland = 4;
         /** Box odds against the gun in hand: a better (higher-tier) weapon, the same tier, or a worse one. */
@@ -1510,7 +1532,6 @@ public final class NbConfig {
         public int assistRegenBaseTicks = 110;
         public int assistRegenTicksPerLevel = 12;
         public int assistVoidRescueLevel = 1;
-        public int assistNoHungerLevel = 3;
         public int assistFreeReviveLevel = 5;
         public double assistTargetBiasPerLevel = 0.35;
         /** The assist drifts around the slider value by itself. Everything below shapes that drift. */
@@ -2536,6 +2557,18 @@ public final class NbConfig {
                     if (u.rooms != null) for (IslandDef d : z.rooms) for (IslandDef x : u.rooms) if (x != null && d.name.equalsIgnoreCase(x.name)) changed |= ownKeeper(d, x);
                     if (u.destinations != null) for (DestinationDef d : z.destinations) for (DestinationDef x : u.destinations)
                         if (x != null && x.stall != null && d.stall != null && d.name.equalsIgnoreCase(x.name)) changed |= ownKeeper(d.stall, x.stall);
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+            }
+            if (settings.configVersion < 64) {                                                                   // 0.159.0: no hunger, and no farm animals
+                boolean changed = false;
+                for (IslandDef d : islands) changed |= reword(d);
+                if (changed) write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
+                changed = false;
+                for (ZoneDef u : zonesInFile) {
+                    if (u == null) continue;
+                    if (u.rooms != null) for (IslandDef d : u.rooms) changed |= reword(d);
+                    if (u.destinations != null) for (DestinationDef d : u.destinations) if (d != null) changed |= reword(d.stall);
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
             }
