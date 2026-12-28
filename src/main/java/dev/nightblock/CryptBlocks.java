@@ -16,7 +16,8 @@ import java.util.List;
 
 /**
  * The Crypt's own stone (0.172.0): big grey-blue blocks, the same gone damp and cracked, square flags for the floors,
- * terracotta trim and carved terracotta. Building stuff like the charred wood: a zone's paving, a structure or a
+ * terracotta trim and carved terracotta. None of it can be dug, blasted or clawed, like bedrock (the user's wish), though
+ * the Coil still eats it with the island it is on. Building stuff like the charred wood: a zone's paving, a structure or a
  * destination's palette can name them ("nightblock:crypt_stone"). Painted by tools/make_cryptstone.py.
  */
 final class CryptBlocks {
@@ -26,7 +27,7 @@ final class CryptBlocks {
     static final List<RegistryObject<Block>> ALL = new ArrayList<>();
 
     private static BlockBehaviour.Properties props(MapColor c) {
-        return BlockBehaviour.Properties.of().mapColor(c).strength(1.5F, 6.0F).sound(SoundType.DEEPSLATE_BRICKS);
+        return BlockBehaviour.Properties.of().mapColor(c).strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.DEEPSLATE_BRICKS);
     }
 
     private static RegistryObject<Block> add(String name, java.util.function.Supplier<Block> b) {

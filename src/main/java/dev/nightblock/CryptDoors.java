@@ -1,13 +1,10 @@
 package dev.nightblock;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -42,7 +39,7 @@ import java.util.Map;
  * opens, but the arm hanging out of it snatches back when somebody comes near, and creeps out again when they have gone.
  *
  * A door opens once and stays open: one that could be shut again would make the room behind it a place no monster can
- * reach. A new run builds it anew, shut. The moving parts are drawn by CryptDoorsClient.
+ * reach. A new run builds it anew, shut. No part of one can be broken, like bedrock. The moving parts are drawn by CryptDoorsClient.
  */
 final class CryptDoors {
     private CryptDoors() {}
@@ -72,16 +69,6 @@ final class CryptDoors {
         level.scheduleTick(m, d, 14);
         if (d.name.equals(SKULL)) level.playSound(null, m.above(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.BLOCKS, 1.6F, 0.5F);
         else level.playSound(null, m.above(), SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1.8F, 0.5F);
-        return true;
-    }
-
-    /** Whether bars that nobody may simply dig out stand there; says so to whoever tried. */
-    static boolean sealed(ServerPlayer p, BlockPos any) {
-        BlockPos m = Props.masterOf(p.serverLevel(), any);
-        if (m == null) return false;
-        BlockState st = p.serverLevel().getBlockState(m);
-        if (!(st.getBlock() instanceof Door d) || d.name.equals(SKULL) || st.getValue(PHASE) != SHUT) return false;
-        p.displayClientMessage(Component.literal("The bars will not budge.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
         return true;
     }
 

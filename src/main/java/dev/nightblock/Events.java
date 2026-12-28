@@ -226,10 +226,6 @@ public class Events {
     @SubscribeEvent
     public void onBreak(net.minecraftforge.event.level.BlockEvent.BreakEvent e) {
         if (!(e.getPlayer() instanceof ServerPlayer p) || p.isCreative()) return;
-        if (CryptDoors.sealed(p, e.getPos())) {
-            e.setCanceled(true);
-            return;
-        }
         if (e.getState().getBlock() instanceof Props.PropBlock pb && !Props.furniture(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(pb).getPath())) {
             Props.broken(p.serverLevel(), e.getPos(), p);
             return;

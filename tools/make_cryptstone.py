@@ -5,7 +5,7 @@ several faces each, picked by where the block stands, so a wall does not repeat.
 
 Run from the project folder:  python tools/make_cryptstone.py
 Writes  assets/nightblock/textures/block/, models/block/ (on the game's own parents), blockstates/, models/item/, the names
-        into lang/en_us.json, data/nightblock/loot_tables/blocks/, and the pickaxe and walls tags.
+        into lang/en_us.json, and the walls tag. No loot tables: they cannot be broken (CryptBlocks).
 """
 import json, os, random
 from PIL import Image
@@ -196,16 +196,10 @@ def build():
     for n, title in NAMES.items():
         write(os.path.join(mi, n + ".json"), {"parent": M(n + ("_inventory" if n == w else ""))})
         lang["block.nightblock." + n] = title
-        drop = {"type": "minecraft:item", "name": "nightblock:" + n}
-        if n.endswith("_slab"):
-            drop["functions"] = [{"function": "minecraft:set_count", "count": 2, "add": False, "conditions": [
-                {"condition": "minecraft:block_state_property", "block": "nightblock:" + n, "properties": {"type": "double"}}]}, {"function": "minecraft:explosion_decay"}]
-        write(os.path.join(D, "nightblock", "loot_tables", "blocks", n + ".json"), {"type": "minecraft:block", "pools": [
-            {"rolls": 1, "entries": [drop], "conditions": [{"condition": "minecraft:survives_explosion"}]}]}, 2)
     with open(lang_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(lang, f, indent=2, ensure_ascii=False)
         f.write("\n")
-    for tag, vals in (("mineable/pickaxe", list(NAMES)), ("walls", [w])):
+    for tag, vals in (("walls", [w]),):
         p, t = os.path.join(D, "minecraft", "tags", "blocks", tag + ".json"), {"replace": False, "values": []}
         if os.path.exists(p):
             with open(p, encoding="utf-8") as f:

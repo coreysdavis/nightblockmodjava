@@ -117,7 +117,7 @@ final class Props {
             "obelisk", "ring_cross", "sarcophagus", "coffin", "urn", "mourner_statue", "gargoyle", "skull_pile", "ribcage", "grave_lantern",
             "votive_candles", "briar", "grasping_hand", "raven_post", "iron_railing", "gargoyle_pillar", "buried_giant_hand",
             "mausoleum_front", "lychgate", "hanging_tree", "grave_bell", "open_grave", "cemetery_gate");
-    static RegistryObject<Block> PART, WIDE_PART;
+    static RegistryObject<Block> PART, WIDE_PART, DOOR_PART;
     /** The hidden blocks that carry the upper slices of the biggest props (0.71.0), by name. */
     static final Map<String, RegistryObject<Block>> PIECES = new LinkedHashMap<>();
 
@@ -165,9 +165,11 @@ final class Props {
             int[][] pieces = row.length > 4 ? (int[][]) row[4] : new int[0][];
             boolean watcher = row.length > 5 && (Boolean) row[5];
             boolean soft = SOFT.contains(name);
+            // The Crypt's doors cannot be broken, no more than bedrock can.
+            float hard = CryptDoors.is(name) ? -1.0F : 1.2F, tough = CryptDoors.is(name) ? 3600000.0F : 3.0F;
             RegistryObject<Block> b = ModContent.BLOCKS.register(name, () -> {
                 BlockBehaviour.Properties p = BlockBehaviour.Properties.of()
-                        .mapColor(soft ? MapColor.WOOD : MapColor.STONE).strength(1.2F, 3.0F).sound(soft ? SoundType.WOOD : SoundType.STONE)
+                        .mapColor(soft ? MapColor.WOOD : MapColor.STONE).strength(hard, tough).sound(soft ? SoundType.WOOD : SoundType.STONE)
                         .noOcclusion().noLootTable().lightLevel(s -> light).pushReaction(PushReaction.BLOCK);
                 return CryptDoors.is(name) ? new CryptDoors.Door(p, cells, boxes, pieces, name) : new BigProp(p, cells, boxes, pieces, name);
             });
@@ -178,7 +180,7 @@ final class Props {
                 String pn = pieceName(name, a);
                 PIECES.put(pn, ModContent.BLOCKS.register(pn, () -> {
                     BlockBehaviour.Properties pp = BlockBehaviour.Properties.of().mapColor(soft ? MapColor.WOOD : MapColor.STONE)
-                            .strength(1.2F, 3.0F).sound(soft ? SoundType.WOOD : SoundType.STONE).noOcclusion().noLootTable()
+                            .strength(hard, tough).sound(soft ? SoundType.WOOD : SoundType.STONE).noOcclusion().noLootTable()
                             .lightLevel(s -> light).pushReaction(PushReaction.BLOCK);
                     return watcher ? new WatchPiece(pp, a) : new Piece(pp, a);
                 }));
@@ -188,6 +190,8 @@ final class Props {
                 .strength(1.2F, 3.0F).sound(SoundType.STONE).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)));
         WIDE_PART = ModContent.BLOCKS.register("prop_part", () -> new WidePart(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
                 .strength(1.2F, 3.0F).sound(SoundType.STONE).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)));
+        DOOR_PART = ModContent.BLOCKS.register("crypt_door_part", () -> new WidePart(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
+                .strength(-1.0F, 3600000.0F).sound(SoundType.STONE).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)));
     }
 
     /** A piece's block name: the prop's, then its cell ("mausoleum_front_0_4_0"; "n2" is -2). */
@@ -408,6 +412,9 @@ final class Props {
                     BlockState ps = piece.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, f);
                     if (ps.hasProperty(WatchPiece.LOOK)) ps = ps.setValue(WatchPiece.LOOK, f);
                     level.setBlock(q, ps, 3);
+                } else if (this instanceof CryptDoors.Door) {
+                    level.setBlock(q, DOOR_PART.get().defaultBlockState()
+                            .setValue(WidePart.DX, t[0] + 3).setValue(WidePart.DY, t[1]).setValue(WidePart.DZ, t[2] + 3), 3);
                 } else if (Math.abs(t[0]) <= 1 && Math.abs(t[2]) <= 1 && t[1] >= 0 && t[1] <= 1) {
                     level.setBlock(q, PART.get().defaultBlockState()
                             .setValue(GardenPart.DX, t[0] + 1).setValue(GardenPart.DY, t[1]).setValue(GardenPart.DZ, t[2] + 1), 3);
