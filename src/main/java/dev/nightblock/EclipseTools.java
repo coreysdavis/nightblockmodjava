@@ -146,6 +146,26 @@ public final class EclipseTools {
         return null;
     }
 
+    /** The material of a plain tool ("wood", "iron"...), or "" if it is of none the game knows by name. */
+    static String material(ItemStack held) {
+        if (!(held.getItem() instanceof net.minecraft.world.item.TieredItem t)) return "";
+        net.minecraft.world.item.Tier tier = t.getTier();
+        if (tier == net.minecraft.world.item.Tiers.WOOD) return "wood";
+        if (tier == net.minecraft.world.item.Tiers.STONE) return "stone";
+        if (tier == net.minecraft.world.item.Tiers.IRON) return "iron";
+        if (tier == net.minecraft.world.item.Tiers.GOLD) return "gold";
+        if (tier == net.minecraft.world.item.Tiers.DIAMOND) return "diamond";
+        if (tier == net.minecraft.world.item.Tiers.NETHERITE) return "netherite";
+        return "";
+    }
+
+    /** The better the tool brought, the less the Nexus asks. */
+    static int cost(ItemStack held) {
+        NbConfig.Settings s = NbConfig.settings;
+        Integer by = s.eclipseToolCostByMaterial == null ? null : s.eclipseToolCostByMaterial.get(material(held));
+        return Math.max(0, by != null ? by : s.eclipseToolCost);
+    }
+
     /** F on the Eclipse Nexus: true if what is in hand is a tool, and so dealt with here. */
     static boolean engine(ServerPlayer p, BlockPos at) {
         ItemStack held = p.getMainHandItem();
@@ -155,9 +175,10 @@ public final class EclipseTools {
         }
         Item to = forTool(held);
         if (to == null) return false;
-        int cost = Math.max(0, NbConfig.settings.eclipseToolCost);
+        int cost = cost(held);
         if (!Game.pay(p, cost)) {
-            Machines.refuse(p, "The Eclipse Nexus costs " + cost + " emeralds for a tool. You have " + Game.emeralds(p) + ".");
+            Machines.refuse(p, "The Eclipse Nexus costs " + cost + " emeralds for your " + held.getHoverName().getString()
+                    + " (better tools cost less). You have " + Game.emeralds(p) + ".");
             return true;
         }
         ItemStack out = new ItemStack(to);
@@ -181,7 +202,7 @@ public final class EclipseTools {
         Item to = forTool(held);
         if (to == null) return null;
         return "Eclipse Nexus: your " + held.getHoverName().getString() + " becomes an " + new ItemStack(to).getHoverName().getString()
-                + " for " + Math.max(0, NbConfig.settings.eclipseToolCost) + " emeralds, press F. " + trick(to);
+                + " for " + cost(held) + " emeralds (better tools cost less), press F. " + trick(to);
     }
 
     static String trick(Item i) {

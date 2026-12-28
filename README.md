@@ -2144,7 +2144,9 @@ likewise every zone's own islands come when it is home. A run already going keep
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
 **Eclipse tools (0.161.0).** The Eclipse Nexus now takes tools as well as guns: hold a pickaxe, axe, shovel or sword (of
-any kind) and press F or right-click it, and for **40 emeralds** it becomes an Eclipse one at once (no moon trial). They
+any kind) and press F or right-click it, and it becomes an Eclipse one at once (no moon trial). The better the tool you
+bring, the less it costs: **60 emeralds** for wood, 50 for stone, 40 for iron, 35 for gold, 25 for diamond and 15 for
+netherite; whatever you bring, the Eclipse tool is the same. The Nexus says the price before you pay. They
 look like old, much-used things: weathered iron with a bright worn edge, brass fittings, leather-wrapped hafts, and on the
 axe the Nexus's mark, a black disc in a brass ring. An Eclipse tool digs as well as netherite, never wears out, keeps the
 enchantments of the tool it was made from, and has a trick on right-click. None of them is any quicker than a bare hand at
@@ -2161,7 +2163,8 @@ Nightblock's machines (the Arsenal Bench, the Mystery Box, the shrines and the r
 - **Eclipse Sword:** right-click sends a pale crescent ahead, cutting every monster within 6 blocks in front of you
   (9 harm each).
 
-Settings: `eclipseToolCost` (40), `eclipsePickDoubleChance` (0.33), `eclipseAxeDamage` (12), `eclipseSwordDamage` (9),
+Settings: `eclipseToolCostByMaterial` (the prices above), `eclipseToolCost` (40, for a tool of any other material),
+`eclipsePickDoubleChance` (0.33), `eclipseAxeDamage` (12), `eclipseSwordDamage` (9),
 `eclipseWallSeconds` (8). The four are also in the creative menu.
 
 **The Ferryman (0.157.0).** Beating the last guardian no longer wins the run by itself. Instead, once the team has beaten

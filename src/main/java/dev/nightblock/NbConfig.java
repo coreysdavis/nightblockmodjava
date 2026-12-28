@@ -507,6 +507,9 @@ public final class NbConfig {
          * sword's crescent; eclipseWallSeconds: how long the shovel's wall of moon rock stands.
          */
         public int eclipseToolCost = 40;
+        /** 0.161.0: what the Nexus charges by the material of the tool brought; a material not listed costs eclipseToolCost. */
+        public java.util.Map<String, Integer> eclipseToolCostByMaterial = new java.util.LinkedHashMap<>(java.util.Map.of(
+                "wood", 60, "stone", 50, "iron", 40, "gold", 35, "diamond", 25, "netherite", 15));
         public double eclipsePickDoubleChance = 0.33;
         public double eclipseAxeDamage = 12;
         public double eclipseSwordDamage = 9;
