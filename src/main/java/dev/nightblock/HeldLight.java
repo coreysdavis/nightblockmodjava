@@ -67,7 +67,7 @@ final class HeldLight {
         GameState.RunPlayer rp = gs.players.get(p.getUUID());
         if (rp != null && rp.downed) return 0;
         int n = 0;
-        if (s.heldLight) n = Math.max(shine(p.getMainHandItem()), shine(p.getOffhandItem())) - s.heldLightDim;
+        if (s.heldLight) n = Math.max(shine(p.getMainHandItem()), shine(p.getOffhandItem())) - (Dungeon.inside(gs, p.getX(), p.getY(), p.getZ()) != null ? 0 : s.heldLightDim);   // all of it down in the Crypt
         int assist = Profiles.get(p).assist;
         if (s.assistGlowLevel > 0 && assist >= s.assistGlowLevel) n = Math.max(n, s.assistGlowLight);
         return Math.max(0, Math.min(15, n));

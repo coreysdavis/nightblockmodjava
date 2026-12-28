@@ -23,7 +23,7 @@ import java.util.List;
 final class CryptBlocks {
     private CryptBlocks() {}
 
-    static RegistryObject<Block> STONE, STAIRS, SLAB, WALL, DAMP, FLAGSTONE, TRIM, TRIM_STAIRS, TRIM_SLAB, CARVED;
+    static RegistryObject<Block> STONE, STAIRS, SLAB, WALL, DAMP, FLAGSTONE, TRIM, TRIM_STAIRS, TRIM_SLAB, CARVED, LIME, SHAFT;
     static final List<RegistryObject<Block>> ALL = new ArrayList<>();
 
     private static BlockBehaviour.Properties props(MapColor c) {
@@ -48,7 +48,42 @@ final class CryptBlocks {
         TRIM = add("crypt_terracotta", () -> new Block(props(red)));
         TRIM_STAIRS = add("crypt_terracotta_stairs", () -> new StairBlock(() -> TRIM.get().defaultBlockState(), props(red)));
         TRIM_SLAB = add("crypt_terracotta_slab", () -> new SlabBlock(props(red)));
+        LIME = add("quicklime", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.CALCITE)));
+        SHAFT = ModContent.BLOCKS.register("light_shaft", LightShaft::new);
         CARVED = add("carved_terracotta", () -> new Block(props(red)));
+    }
+
+    /**
+     * Daylight falling through a hole in the Crypt's roof (0.173.0): a pale beam, only to look at. It is lit by the light
+     * that is really there, so it is bright at noon and all but gone at night. Anything can be put where it is.
+     */
+    static final class LightShaft extends Block {
+        static final net.minecraft.world.level.block.state.properties.BooleanProperty FOOT = net.minecraft.world.level.block.state.properties.BooleanProperty.create("foot");
+
+        LightShaft() {
+            super(BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(-1.0F, 3600000.0F).noLootTable().noCollission().noOcclusion().replaceable());
+            registerDefaultState(defaultBlockState().setValue(FOOT, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, net.minecraft.world.level.block.state.BlockState> b) {
+            b.add(FOOT);
+        }
+
+        @Override
+        public net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState s, net.minecraft.world.level.BlockGetter l, net.minecraft.core.BlockPos p, net.minecraft.world.phys.shapes.CollisionContext c) {
+            return net.minecraft.world.phys.shapes.Shapes.empty();
+        }
+
+        @Override
+        public boolean propagatesSkylightDown(net.minecraft.world.level.block.state.BlockState s, net.minecraft.world.level.BlockGetter l, net.minecraft.core.BlockPos p) {
+            return true;
+        }
+
+        @Override
+        public float getShadeBrightness(net.minecraft.world.level.block.state.BlockState s, net.minecraft.world.level.BlockGetter l, net.minecraft.core.BlockPos p) {
+            return 1.0F;
+        }
     }
 
     /** One of these: kept when a workshop build is saved, like the charred wood. */

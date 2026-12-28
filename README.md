@@ -2271,22 +2271,44 @@ behind a stone slab. Each keeper works until you come close, and each sells one 
 
 A world from before 0.172.0 gets the shops added to the Crypt in its zones.json. Everyone needs 0.172.0.
 
+![The Crypt](docs/crypt_dungeon.png)
+
+**The Crypt is one sealed dungeon (0.173.0).** Not islands under the sky any more. Behind the gate a stone landing leads into
+a stair house, the steps go down, and the daylight stops. Below lie passages with arched, ribbed ceilings, rooms where they
+meet, small side rooms (bones, tombs, a grave gift, something in a drain; some behind a skull door), the three shops as
+chambers at the end of a passage, and the Undercroft as the furthest room of all.
+- **Every piece joins on.** A passage that leads nowhere yet ends in a walled-up arch. When the next piece arrives, stone
+  grinds and the wall comes down. Pieces that meet are always joined, so there are ways round.
+- **None of its floors, walls or ceilings can be dug**, from inside or out. Only the Coil goes through them; the hole stays
+  open to the sky until something new grows there. If it eats the stairs, new ones come before anything else.
+- **It is black down there: bring a torch** (a chest at the foot of the stairs has some). In the dark, firelight is warmer,
+  reaches further and wavers a little, and a torch in the hand gives its full light. This needs no shader.
+- **Here and there the roof has a hole**, with a beam of daylight falling through it. It fades at night. You can drop in;
+  there is no way back up but the stairs, or what you build.
+- **The roof is quicklime**: half a heart a second to stand on (players only), with crosses of plain stone that are safe. A
+  base up there is possible, on your own blocks, and those can be clawed away or blown up like any others.
+- At night monsters come at you along the passages, out of sight where there is such a place, never on the roof overhead.
+
+A run never starts in the Crypt now (zones.json `underground`). The islands it had under the open sky are the Cemetery's: the
+Bonehouse (it was the Crypt's Ossuary), the Candle Gallery and the Sealed Stair, two of the three a run (`islandPicks`,
+`crypt_grounds`), and the Ossuary Court and the Dry Graves are among the grounds its buildings may have. A world from before
+0.173.0 gets all this in its zones.json; a run whose Crypt was already open keeps growing it the old way. `/nb debug dungeon`
+checks that nothing leads out and every room can be walked to. Everyone needs 0.173.0.
+
 **The Crypt (0.172.0), the fifth zone.** Behind its own gate (grey stone piers banded in terracotta, a skull in each,
 candles burning on top, iron bars like a portcullis) lie the halls under the dead: grey-blue stone trimmed in old
 terracotta brick, crypt passages that turn at right angles, candles that nobody living lights. Its props: candle stands
 and skull balusters, ossuary niches and bone urns, offering dishes, grates in the floor with something pale far below,
 tomb plaques, candle clusters; and at full size a knight's effigy on his tomb, an ossuary wall of skulls, a
 free-standing arch, a seven-armed candelabrum and the shrouded dead. Its roads have its own flagstones and terracotta
-among the stone bricks, and its own stone steps and posts; candle flames glow in the dark. Its islands: **the Ossuary** (guarded, with treasure), **the Candle Gallery** and **the Sealed
-Stair** (with ore). Its structure is **the Undercroft**, built of the Crypt's own stone and terracotta (they cannot be
+among the stone bricks, and its own stone steps and posts; candle flames glow in the dark. Its structure is **the Undercroft**, built of the Crypt's own stone and terracotta (they cannot be
 dug): a carved face in the yard floor, crypt lanterns at the door, and a windowless hall. A skull door in the stone
 screen at its back opens with a click, and behind it steps go down into a low room under the hall where no daylight
 reaches. **It is pitch dark: bring a torch** (there are some in the chest in the hall). Dead sconces on the walls, the
 shrouded dead on a slab, something watching from the drain. Four candles were set out down there for the dead and never
 lit. Light all four (a right-click does it, no flint needed, and each one you light lights the room a little more) and
 the barred arch across the back sinks into the floor: the Ossuarist and his skeletons rise from behind it. The steps are
-always a way out, and so is the hall floor overhead, which can be dug. Behind it, the Ossuary Court and the Dry
-Graves. **Its key is the fifth: the Coil now needs five keys.** A world from before 0.172.0 gets the Crypt added to its
+always a way out. **Its key is the fifth: the Coil now needs five keys.** A world from before 0.172.0 gets the Crypt added to its
 zones.json, and a settings.json still asking for four keys asks for five. Its eight shops are described above; the
 Crypt's own guardian fight is still to come.
 

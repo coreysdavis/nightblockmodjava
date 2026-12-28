@@ -724,5 +724,7 @@
   "block.nightblock.crypt_terracotta": "Terracotta Trim",
   "block.nightblock.crypt_terracotta_stairs": "Terracotta Trim Stairs",
   "block.nightblock.crypt_terracotta_slab": "Terracotta Trim Slab",
-  "block.nightblock.carved_terracotta": "Carved Terracotta"
+  "block.nightblock.carved_terracotta": "Carved Terracotta",
+  "block.nightblock.quicklime": "Quicklime",
+  "block.nightblock.light_shaft": "Daylight"
 }

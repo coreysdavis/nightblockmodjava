@@ -613,6 +613,10 @@ final class Commands {
                     int n = Structures.debugClearAll(level, GameState.get(level));
                     return say(c, n + " structure(s) cleared, as if their guardians were beaten.");
                 }))
+                .then(literal("dungeon").executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    return say(c, Dungeon.check(level, GameState.get(level)));
+                }))
                 .then(literal("structure").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);
