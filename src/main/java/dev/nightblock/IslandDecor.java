@@ -101,11 +101,14 @@ final class IslandDecor {
 
     /**
      * The island's decoration. As an arena (0.70.0, "arena" is the way its stall faces): only on the rim and never in
-     * the lane from the way in to the stall, with one set-piece in the middle when "room" (blocks from the middle to the
+     * the lane from the way in to the stall, with one set-piece beside that lane when "room" (blocks from the middle to the
      * stall's counter) leaves space for it.
      */
     static void decorate(ServerLevel level, BlockPos c, IslandShape sh, IslandDef d, Random rng, Direction arena, int room) {
-        if (arena != null && room >= 2) setPiece(level, c, d, arena, rng);
+        if (arena != null && room >= 2) {
+            BlockPos beside = beside(level, c, sh, arena, rng);
+            if (beside != null) setPiece(level, beside, c, d, arena, rng);
+        }
         if (d.decor == null || d.decor.isEmpty()) return;
         List<BlockPos> spots = standable(level, c, sh, rng);
         if (arena != null) {
@@ -382,13 +385,43 @@ final class IslandDecor {
     }
 
     /**
-     * The one thing in the middle of an arena, after the island's first decoration word it has a piece for: a fountain,
+     * Where an arena's set-piece stands: three blocks to one side of the middle, so that it never hides the stall from
+     * the road; a little nearer or further along if a machine, a board or the edge is in the way. Null: no room.
+     */
+    private static BlockPos beside(ServerLevel level, BlockPos c, IslandShape sh, Direction front, Random rng) {
+        Direction side = rng.nextBoolean() ? front.getClockWise() : front.getCounterClockWise();
+        for (int along : new int[]{0, 1, -1, 2, -2}) for (Direction s : new Direction[]{side, side.getOpposite()}) {
+            boolean ok = true;
+            for (int a = -2; a <= 2 && ok; a++) for (int x = 2; x <= 4 && ok; x++) {
+                if (Math.abs(a) == 2 && x != 3) continue;
+                int dx = s.getStepX() * x + front.getStepX() * (along + a), dz = s.getStepZ() * x + front.getStepZ() * (along + a);
+                ok = sh.has(dx, dz) && sh.top(dx, dz) == 0;
+                for (int y = 1; y <= 3 && ok; y++) ok = level.getBlockState(c.offset(dx, y, dz)).isAir();
+            }
+            if (ok) return c.relative(s, 3).relative(front, along);
+        }
+        return null;
+    }
+
+    /** A big prop there, unless it does not fit or any of it would reach into the lane to the stall. */
+    private static boolean big(ServerLevel level, BlockPos m, String name, Direction front, BlockPos middle) {
+        var b = Props.ALL.get(name);
+        if (b == null || !(b.get() instanceof Props.BigProp big)) return false;
+        for (int[] o : big.cells) {
+            int[] t = Props.turn(o[0], o[1], o[2], front);
+            if (Machines.inLane(front, m.getX() + t[0] - middle.getX(), m.getZ() + t[2] - middle.getZ())) return false;
+        }
+        return Props.placeBig(level, m, name, front);
+    }
+
+    /**
+     * The one thing beside the lane of an arena, after the island's first decoration word it has a piece for: a fountain,
      * a crystal pillar, a tomb, a broken column, a scarecrow, a milestone lamp, a planter, one of the zone's big props;
      * otherwise a brazier. Low enough to shoot over at its edges, big enough to go round.
      */
-    static void setPiece(ServerLevel level, BlockPos c, IslandDef d, Direction front, Random rng) {
+    private static void setPiece(ServerLevel level, BlockPos c, BlockPos middle, IslandDef d, Direction front, Random rng) {
         BlockPos m = c.above();
-        Direction side = front.getClockWise();
+        Direction side = front;                                                // long things lie along the lane, not across it
         if (d.decor != null) for (String raw : d.decor) {
             String w = raw == null ? "" : raw.trim().toLowerCase(java.util.Locale.ROOT);
             switch (w) {
@@ -411,14 +444,14 @@ final class IslandDecor {
                 }
                 case "graves", "cemetery" -> {
                     // 0.71.0: one of the Cemetery's big things - a mourner, a tomb, the crow tree, a giant's hand...
-                    if (bigPiece(level, m, front, rng, SET_CEMETERY)) return;
+                    if (bigPiece(level, m, middle, front, rng, SET_CEMETERY)) return;
                     for (int x = -1; x <= 1; x++) put(level, m.relative(side, x), Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState());
                     put(level, m.relative(side, 2), Blocks.MOSSY_STONE_BRICK_WALL.defaultBlockState());
                     put(level, m.relative(side, 2).above(), Blocks.SOUL_LANTERN.defaultBlockState());
                     return;
                 }
                 case "bones", "cobwebs" -> {
-                    // A tomb lying across the lane: a slab of stone with a lantern at its head.
+                    // A tomb lying along the lane: a slab of stone with a lantern at its head.
                     for (int x = -1; x <= 1; x++) put(level, m.relative(side, x), Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState());
                     put(level, m.relative(side, 2), Blocks.MOSSY_STONE_BRICK_WALL.defaultBlockState());
                     put(level, m.relative(side, 2).above(), Blocks.SOUL_LANTERN.defaultBlockState());
@@ -434,7 +467,7 @@ final class IslandDecor {
                 }
                 case "hay", "pumpkins", "targets", "barrels", "cake" -> {
                     // A scarecrow (0.71.0: the Old Road's, whose head turns at night).
-                    if (bigPiece(level, m, front, rng, new String[]{"scarecrow"})) return;
+                    if (bigPiece(level, m, middle, front, rng, new String[]{"scarecrow"})) return;
                     put(level, m, Blocks.OAK_FENCE.defaultBlockState());
                     put(level, m.above(), Blocks.HAY_BLOCK.defaultBlockState());
                     put(level, m.above(2), Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, front));
@@ -444,7 +477,7 @@ final class IslandDecor {
                 }
                 case "roadside" -> {
                     // 0.71.0: one of the Old Road's big things - a well, a wagon, the stone knight, a shrine...
-                    if (bigPiece(level, m, front, rng, SET_ROAD)) return;
+                    if (bigPiece(level, m, middle, front, rng, SET_ROAD)) return;
                     put(level, m, Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
                     put(level, m.above(), Blocks.STONE_BRICK_WALL.defaultBlockState());
                     put(level, m.above(2), Blocks.LANTERN.defaultBlockState());
@@ -477,7 +510,7 @@ final class IslandDecor {
                     String[] big = w.equals("garden") ? Props.GARDEN_BIG : w.equals("crypt") ? Props.CRYPT_BIG : Props.FOUNDRY_BIG;
                     List<String> l = new ArrayList<>(List.of(big));
                     Collections.shuffle(l, rng);
-                    for (String n : l) if (Props.placeBig(level, m, n, front)) return;
+                    for (String n : l) if (big(level, m, n, front, middle)) return;
                 }
                 default -> {}
             }
@@ -487,15 +520,15 @@ final class IslandDecor {
         put(level, m.above(), Blocks.CAMPFIRE.defaultBlockState());
     }
 
-    /** The big props that may stand in the middle of an arena (0.71.0): to fight round, and low enough at their edges. */
+    /** The big props that may be an arena's set-piece (0.71.0): to fight round, and low enough at their edges. */
     static final String[] SET_CEMETERY = {"mourner_statue", "sarcophagus", "buried_giant_hand", "hanging_tree", "obelisk", "grave_bell"};
     static final String[] SET_ROAD = {"old_well", "covered_wagon", "knight_statue", "wayshrine", "scarecrow", "standing_stones"};
 
-    /** One of those, in the middle, facing the way in; false when none fits. */
-    private static boolean bigPiece(ServerLevel level, BlockPos m, Direction front, Random rng, String[] from) {
+    /** One of those, facing the way in; false when none fits. */
+    private static boolean bigPiece(ServerLevel level, BlockPos m, BlockPos middle, Direction front, Random rng, String[] from) {
         List<String> l = new ArrayList<>(List.of(from));
         Collections.shuffle(l, rng);
-        for (String n : l) if (Props.placeBig(level, m, n, front)) return true;
+        for (String n : l) if (big(level, m, n, front, middle)) return true;
         return false;
     }
 

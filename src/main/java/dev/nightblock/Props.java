@@ -300,7 +300,7 @@ final class Props {
     }
 
     /** One of the cells, turned with the prop: north as drawn, then clockwise as the model is. */
-    private static int[] turn(int x, int y, int z, Direction f) {
+    static int[] turn(int x, int y, int z, Direction f) {
         return switch (f) {
             case EAST -> new int[]{-z, y, x};
             case SOUTH -> new int[]{-x, y, -z};
