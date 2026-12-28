@@ -28,6 +28,9 @@ import java.util.UUID;
  *
  * Only ever placed in air, never on the home block or a source block, and taken away again when the aim moves, the
  * gun goes away, its owner goes down, leaves, or the server stops.
+ *
+ * Its key (N, FlashClient) turns it off and on again. Every client is told whose flashlight is lit, so it can draw the
+ * round spot of each beam where it lands (FlashClient), its own and its allies'.
  */
 final class GunLight {
     private GunLight() {}
@@ -35,11 +38,31 @@ final class GunLight {
     static final ResourceLocation FLASHLIGHT = new ResourceLocation(Nightblock.MODID, "gun_flashlight");
     /** How far it reaches, the pool's light and the beam's. */
     static final double REACH = 28;
-    static final int POOL = 15, BEAM = 11;
+    static final int POOL = 15, BEAM = 8;
 
     private record Lit(ServerLevel level, List<BlockPos> at) {}
 
     private static final Map<UUID, Lit> LIT = new HashMap<>();
+    /** Who has switched theirs off. Kept for the server's life, so it stays off across deaths and nights. */
+    private static final java.util.Set<UUID> OFF = new java.util.HashSet<>();
+    /** Whose beam was lit at the last tick, as the clients were last told. */
+    private static java.util.Set<UUID> told = new java.util.HashSet<>();
+
+    /** The key: off if it was on, on if it was off. Only says so while a flashlight is fitted. */
+    static void toggle(ServerPlayer p) {
+        if (!FLASHLIGHT.equals(Gunsmith.fittedIn(p.getMainHandItem(), "LASER"))) return;
+        boolean off = !OFF.remove(p.getUUID());
+        if (off) OFF.add(p.getUUID());
+        p.displayClientMessage(net.minecraft.network.chat.Component.literal(off ? "Flashlight off" : "Flashlight on")
+                .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+        p.serverLevel().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.LEVER_CLICK,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.35F, off ? 1.4F : 1.8F);
+    }
+
+    /** Someone joined: everyone hears again whose beams are lit. */
+    static void resend() {
+        told = new java.util.HashSet<>(java.util.Set.of(new UUID(0, 0)));
+    }
 
     static void tick(MinecraftServer server) {
         if (server.getTickCount() % 2 != 0) return;
@@ -53,7 +76,8 @@ final class GunLight {
             LIT.remove(p.getUUID());
             if (want.isEmpty()) continue;
             for (int i = 0; i < want.size(); i++) {
-                level.setBlock(want.get(i), Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, i == 0 ? POOL : BEAM), 3);
+                int n = i == 0 ? Math.max(7, Math.min(13, (int) Math.round(6 + Math.sqrt(want.get(i).distToCenterSqr(p.getEyePosition())) * 0.3))) : BEAM;
+                level.setBlock(want.get(i), Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, n), 3);
             }
             LIT.put(p.getUUID(), new Lit(level, want));
         }
@@ -62,12 +86,19 @@ final class GunLight {
             clear(LIT.get(id));
             return true;
         });
+        java.util.Set<UUID> now = new java.util.HashSet<>();
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) if (on(p, gs)) now.add(p.getUUID());
+        if (!now.equals(told)) {
+            told = now;
+            Net.CHANNEL.send(net.minecraftforge.network.PacketDistributor.ALL.noArg(), new Net.FlashLit(new ArrayList<>(now)));
+        }
     }
 
     private static boolean on(ServerPlayer p, GameState gs) {
         if (!p.isAlive() || p.isSpectator()) return false;
         GameState.RunPlayer rp = gs.players.get(p.getUUID());
         if (rp != null && rp.downed) return false;
+        if (OFF.contains(p.getUUID())) return false;
         ItemStack gun = p.getMainHandItem();
         return FLASHLIGHT.equals(Gunsmith.fittedIn(gun, "LASER"));
     }

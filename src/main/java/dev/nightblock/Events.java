@@ -64,6 +64,7 @@ public class Events {
         TestMap.forget();
         HeldLight.clearAll();
         GunLight.clearAll();
+        MobLight.clearAll();
         Profiles.saveAll();
         Game.reset();
     }
@@ -81,6 +82,7 @@ public class Events {
             Trials.tick(e.getServer());
             HeldLight.tick(e.getServer());
             GunLight.tick(e.getServer());
+            MobLight.tick(e.getServer());
         }
     }
 
@@ -88,6 +90,7 @@ public class Events {
     public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) {
             Game.onLogin(p);
+            GunLight.resend();
             Trials.onLogin(p);
             Arena.onLogin(p);
             ZoneBiomes.sendGround(p);

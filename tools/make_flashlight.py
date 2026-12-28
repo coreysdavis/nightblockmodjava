@@ -82,6 +82,47 @@ def slot_icon():
     return im
 
 
+def spot():
+    """The beam's round spot where it lands (FlashClient draws it on the blocks it reaches): black is no light, white
+    doubles what is there. A hot middle, a darker band, a faint ring, a soft rim, black outside (and along the edge)."""
+    import math
+    n = 128
+    im = Image.new("RGB", (n, n), (0, 0, 0))
+    px = im.load()
+    for y in range(n):
+        for x in range(n):
+            r = math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n / 2 - 3)
+            if r >= 1:
+                continue
+            hot = math.exp(-(r / 0.28) ** 2) * 0.55          # the bright middle
+            body = 0.38 * (1 - r ** 2.2)                      # the spread
+            ring = 0.16 * math.exp(-((r - 0.78) / 0.06) ** 2)  # the faint ring a reflector leaves
+            rim = min(1.0, (1 - r) / 0.12)                    # a soft edge
+            v = (hot + body + ring) * rim
+            v *= 1 + 0.04 * math.sin(x * 1.7 + y * 2.3)        # a little unevenness, an old lens
+            v = max(0.0, min(1.0, v))
+            px[x, y] = (int(255 * v), int(246 * v), int(220 * v))  # a warm white
+    # Layered with a real flashlight's cookie (tools/art/flashlight_cookie2_cc0.png: "Flashlight Cookie Pack",
+    # cookie2, CC0, OpenGameArt): its rings and smudges over our soft spot, then pushed harder so it reads in the dark.
+    art = os.path.join(os.path.dirname(__file__), "art", "flashlight_cookie2_cc0.png")
+    if os.path.exists(art):
+        c = Image.open(art).convert("L").resize((n - 6, n - 6), Image.LANCZOS)
+        cp = c.load()
+        for y in range(n):
+            for x in range(n):
+                r = math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n / 2 - 3)
+                if r >= 1:
+                    px[x, y] = (0, 0, 0)
+                    continue
+                ours = px[x, y][0] / 255
+                theirs = cp[min(n - 7, max(0, x - 3)), min(n - 7, max(0, y - 3))] / 255
+                v = 0.25 * ours + 0.9 * theirs
+                v = min(1.0, max(0.0, (v - 0.06) * 1.25)) ** 1.15   # more contrast
+                v *= min(1.0, (1 - r) / 0.1)
+                px[x, y] = (int(255 * v), int(244 * v), int(214 * v))
+    return im
+
+
 # ---------------------------------------------------------------- the model (pixels; forward is -z, down is -y)
 def cube(origin, size, mat):
     u, v = PATCH[mat]
@@ -123,6 +164,10 @@ def main():
     texture().save(os.path.join(tex, "uv", NAME + ".png"))
     slot_icon().save(os.path.join(tex, "slot", NAME + "_slot.png"))
     write("assets/nightblock/geo_models/attachment/%s_geo.json" % NAME, model())
+    os.makedirs(os.path.join(RES, "assets/nightblock/textures/misc"), exist_ok=True)
+    spot().save(os.path.join(RES, "assets/nightblock/textures/misc/flashlight_spot.png"))
+    # Clamped, so what falls outside the spot stays black instead of the spot repeating; smoothed, as light is.
+    write("assets/nightblock/textures/misc/flashlight_spot.png.mcmeta", {"texture": {"blur": True, "clamp": True}})
     # No "laser" block: TaCZ draws no beam for it. The light is GunLight's.
     write("assets/nightblock/display/attachments/%s_display.json" % NAME, {
         "slot": "nightblock:attachment/slot/%s_slot" % NAME,
@@ -149,6 +194,7 @@ def main():
     with open(lang, encoding="utf-8") as f:
         names = json.load(f)
     names["nightblock.attachment.%s" % NAME] = "Gun Flashlight"
+    names["key.nightblock.flashlight"] = "Gun flashlight on or off"
     names["nightblock.attachment.%s.desc" % NAME] = "Goes where a laser goes. Lights up whatever the gun points at."
     with open(lang, "w", encoding="utf-8", newline="\n") as f:
         json.dump(names, f, indent=2, ensure_ascii=False)

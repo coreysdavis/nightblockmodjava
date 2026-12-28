@@ -2255,10 +2255,18 @@ two lines of hints move up over the zone list when the screen is too narrow for 
 
 **The Gun Flashlight (0.173.0).** A new attachment of Nightblock's own: a small black flashlight that goes in the
 laser slot of any gun that takes a laser (pistols and rifles alike), sold at the Gunsmith and found in Attachment
-Cases. Fitted to the gun in your hand, it lights whatever you point it at: a bright pool where the aim meets a wall or
-the floor, up to 28 blocks off, and a dimmer one half way there. Like the held torch it is an invisible light that
-everyone sees, with or without a shader; its lens glows on the gun. It is always on while the gun is in your hand,
-and goes out when you put the gun away or go down.
+Cases. Fitted to the gun in your hand, it lights whatever you point it at, up to 28 blocks off: a real flashlight's
+round spot, with its bright middle and faint rings, cast onto the blocks it reaches. It bends over the floor, a step
+or a corner and stops where they shadow it, and it brightens what is under it rather than painting over it. The light
+itself is an invisible light block that everyone sees; the spot is drawn for every player's lit flashlight, yours and
+your allies'. Its lens glows on the gun. **N** turns it off and on (Controls -> Nightblock to change the key); it goes
+out when you put the gun away or go down. The spot's rings come from "Flashlight Cookie Pack" (cookie2) on
+OpenGameArt, CC0. Under a shader pack the spot may not be drawn; the light still is.
+
+**Burning things light the dark (0.173.0).** A mob on fire, a blaze, a magma cube, a glow squid, an allay and the
+Lamplighter while his lamp burns now light the blocks round them as they move, as a held torch does, so a burning
+zombie coming down a black passage lights the walls as it comes. Glowing eyes stay only eyes and light nothing. Only
+the 32 nearest within 48 blocks of a player shine at once.
 
 **The Crypt's own shops (0.172.0).** Eight, three in a run (`islandPicks`, `crypt_shop`), behind the Crypt's gate. They shut at night
 behind a stone slab. Each keeper works until you come close, and each sells one thing nobody else does:

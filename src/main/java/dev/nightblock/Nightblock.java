@@ -63,6 +63,8 @@ public class Nightblock {
             LimbsClient.init();
             bus.addListener(LimbsClient::layers);
             GearClient.init();
+            FlashClient.init();
+            bus.addListener(FlashClient::keys);
             bus.addListener(GearClient::keys);
             bus.addListener(GearClient::layers);
             bus.addListener(LooksClient::layers);

@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "47";
+    private static final String VERSION = "48";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -139,6 +139,10 @@ public final class Net {
     // ---- gear (0.140.0, see Gear)
     /** Client -> server: 0 let go of the line or the rope, 1 use the tool, 2 take it in hand. Putting it away is choosing a hotbar slot. */
     public record GearKey(byte what) {}
+    /** Client -> server (0.173.0): the flashlight key. */
+    public record FlashKey() {}
+    /** Server -> client: the players whose gun flashlight is lit now (GunLight, FlashClient). */
+    public record FlashLit(List<java.util.UUID> who) {}
     /** Server -> client: your own tool (0 none, else Gear.Kind + 1); charges -1 when it has none; ticks until ready or until the next charge. */
     public record GearState(byte kind, byte charges, byte most, int left, int total) {}
     public record GearWorn(java.util.UUID who, byte kind) {}
@@ -186,6 +190,24 @@ public final class Net {
             b.writeVector3f(m.dir());
         }, b -> new LimbsOff(b.readVarInt(), b.readByte(), b.readByte(), b.readVector3f()), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LimbsClient.on(m.who(), m.mask(), m.fresh(), m.dir())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(62, FlashKey.class, (m, b) -> {}, b -> new FlashKey(), (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> GunLight.toggle(p));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(63, FlashLit.class, (m, b) -> {
+            b.writeVarInt(m.who().size());
+            for (java.util.UUID u : m.who()) b.writeUUID(u);
+        }, b -> {
+            int k = Math.min(b.readVarInt(), 256);
+            List<java.util.UUID> l = new java.util.ArrayList<>();
+            for (int i = 0; i < k; i++) l.add(b.readUUID());
+            return new FlashLit(l);
+        }, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                    () -> () -> FlashClient.lit(m.who())));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(50, GearKey.class, (m, b) -> b.writeByte(m.what()), b -> new GearKey(b.readByte()), (m, ctx) -> {

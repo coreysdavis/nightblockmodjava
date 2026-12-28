@@ -726,5 +726,6 @@
   "block.nightblock.crypt_terracotta_slab": "Terracotta Trim Slab",
   "block.nightblock.carved_terracotta": "Carved Terracotta",
   "nightblock.attachment.gun_flashlight": "Gun Flashlight",
-  "nightblock.attachment.gun_flashlight.desc": "Goes where a laser goes. Lights up whatever the gun points at."
+  "nightblock.attachment.gun_flashlight.desc": "Goes where a laser goes. Lights up whatever the gun points at.",
+  "key.nightblock.flashlight": "Gun flashlight on or off"
 }
