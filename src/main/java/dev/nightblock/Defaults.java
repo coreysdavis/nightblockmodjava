@@ -2365,7 +2365,7 @@ final class Defaults {
             "deagle", 15, "mp5", 25, "m870", 25, "ak47", 60, "aa12", 80, "m249", 120, "minigun", 200);
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
-    static final int MOBS_VERSION = 9;
+    static final int MOBS_VERSION = 10;
 
     /**
      * Speeds that changed with the movement rules (0.35.0, docs/movement.md): name, the old speedMult, the new one. An
@@ -2440,6 +2440,7 @@ final class Defaults {
         king.ability = "caller";
         king.nbt = "{HandItems:[{id:\"minecraft:netherite_hoe\",Count:1b},{}]}";
         l.add(king);
+        l.add(mob("nightblock:lamplighter", "Lamplighter", 14, 10, 1.0, 1.0, 1.0, 40, false, true));     // 0.161.0
 
         // Monsters of the zones behind the gates: they only come for players who are there.
         l.add(zoned(mob("minecraft:skeleton", "Bonewalker", 14, 1, 1.0, 1.0, 1.0, 1, false, false), "the Cemetery",

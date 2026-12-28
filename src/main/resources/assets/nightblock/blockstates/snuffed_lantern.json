@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "hanging=false": {
+   "model": "nightblock:block/snuffed_lantern"
+  },
+  "hanging=true": {
+   "model": "nightblock:block/snuffed_lantern_hanging"
+  }
+ }
+}

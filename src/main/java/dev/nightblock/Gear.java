@@ -59,7 +59,8 @@ final class Gear {
     enum Kind {
         ZIPLINE("zipline", "Zipline Launcher", "Strings a line both ways from where you stand. Anyone can ride it."),
         GRAPPLE("grapple", "Grapple", "Pulls you to whatever it bites. It can save you from a fall."),
-        PADS("pads", "Platform Launcher", "A wide platform of coffin boards, on a wall or in the air. It soon falls apart.");
+        PADS("pads", "Platform Launcher", "A wide platform of coffin boards, on a wall or in the air. It soon falls apart."),
+        FLARE("flare", "Flare Gun", "Sticks a flare in the ground or a monster. Tonight's next monsters come to it.");
 
         final String id, title, about;
 
@@ -153,11 +154,26 @@ final class Gear {
         if (!c.kind.equals(k == null ? "" : k.id)) {
             c.kind = k == null ? "" : k.id;
             c.readyAt = 0;
-            c.charges = NbConfig.settings.padCharges;
+            c.charges = most(k);
             c.chargeAt = 0;
             c.changed = true;
         }
         return c;
+    }
+
+    /** How many of it can be used in a row; 0: one at a time, with a wait after each. */
+    private static int most(Kind k) {
+        return k == Kind.PADS ? NbConfig.settings.padCharges : k == Kind.FLARE ? NbConfig.settings.flareCharges : 0;
+    }
+
+    private static int recharge(Kind k) {
+        return k == Kind.FLARE ? NbConfig.settings.flareRecharge : NbConfig.settings.padRecharge;
+    }
+
+    private static void spend(Clock c, Kind k, long now) {
+        if (c.charges >= most(k)) c.chargeAt = now + recharge(k);
+        c.charges--;
+        c.changed = true;
     }
 
     private static void wait(Clock c, long now, int ticks) {
@@ -168,15 +184,15 @@ final class Gear {
 
     // ------------------------------------------------------------------ the stand
 
-    /** Which tool of the stand is looked at: the top shelf, the middle or the bottom one. */
+    /** Which tool of the stand is looked at: one on each of its four shelves. */
     private static Kind shelf(BlockPos stand, Vec3 at) {
         double y = at.y - stand.getY();
-        return y > 1.27 ? Kind.ZIPLINE : y > 0.7 ? Kind.GRAPPLE : Kind.PADS;
+        return y > 1.41 ? Kind.ZIPLINE : y > 0.97 ? Kind.GRAPPLE : y > 0.53 ? Kind.FLARE : Kind.PADS;
     }
 
     static int cost(Kind k) {
         NbConfig.Settings s = NbConfig.settings;
-        return k == Kind.ZIPLINE ? s.ziplineCost : k == Kind.GRAPPLE ? s.grappleCost : s.padsCost;
+        return k == Kind.ZIPLINE ? s.ziplineCost : k == Kind.GRAPPLE ? s.grappleCost : k == Kind.FLARE ? s.flareCost : s.padsCost;
     }
 
     /** By night what is worn stays on; empty-handed they may still take one. */
@@ -274,7 +290,7 @@ final class Gear {
         ServerLevel level = p.serverLevel();
         long now = level.getGameTime();
         Clock c = clock(p, k);
-        if (k == Kind.PADS ? c.charges <= 0 : now < c.readyAt) {
+        if (most(k) > 0 ? c.charges <= 0 : now < c.readyAt) {
             Sfx.to(p, "gear_empty", 0.7F, 1F);
             return;
         }
@@ -282,6 +298,14 @@ final class Gear {
             case ZIPLINE -> string(level, gs, p, c, now);
             case GRAPPLE -> hook(level, p, c, now);
             case PADS -> pad(level, gs, p, c, now);
+            case FLARE -> {
+                spend(c, k, now);
+                Flares.shoot(level, p);
+                Sfx.at(level, p.getX(), p.getEyeY(), p.getZ(), "gear_flare_fire", 1.2F, 0.96F + level.random.nextFloat() * 0.08F);
+                Vec3 at = p.getEyePosition().add(p.getViewVector(1F).scale(1.2));
+                level.sendParticles(ParticleTypes.SMOKE, at.x, at.y - 0.3, at.z, 6, 0.05, 0.05, 0.05, 0.02);
+                Net.gear(p, new Net.GearHook(p.getId(), at.toVector3f(), at.toVector3f(), -1F));
+            }
         }
     }
 
@@ -478,9 +502,7 @@ final class Gear {
             refuse(p, "No room for a platform there.");
             return;
         }
-        if (c.charges >= s.padCharges) c.chargeAt = now + s.padRecharge;
-        c.charges--;
-        c.changed = true;
+        spend(c, Kind.PADS, now);
         Vec3 at = Vec3.atCenterOf(mid);
         Sfx.at(level, p.getX(), p.getEyeY(), p.getZ(), "gear_pad_fire", 1F, 0.95F + level.random.nextFloat() * 0.1F);
         Sfx.at(level, at.x, at.y, at.z, "gear_pad_open", 1.2F, 0.95F + level.random.nextFloat() * 0.1F);
@@ -525,18 +547,18 @@ final class Gear {
             Kind k = rp == null ? null : Kind.of(rp.gear);
             if (drawn(p) && (k == null || !able(p, gs, rp))) away(p);
             Clock c = clock(p, k);
-            int most = NbConfig.settings.padCharges;
-            if (k == Kind.PADS && c.charges < most && now >= c.chargeAt) {
+            int most = most(k);
+            if (c.charges < most && now >= c.chargeAt) {
                 c.charges++;
-                c.chargeAt = now + NbConfig.settings.padRecharge;
+                c.chargeAt = now + recharge(k);
                 c.changed = true;
             }
             if (c.changed) {
                 c.changed = false;
-                boolean pads = k == Kind.PADS;
+                boolean pads = most > 0;
                 long left = pads ? c.charges < most ? c.chargeAt - now : 0 : c.readyAt - now;
                 Net.gearTo(p, new Net.GearState((byte) (k == null ? 0 : k.ordinal() + 1), (byte) (pads ? c.charges : -1), (byte) most,
-                        (int) Math.max(0, left), pads ? NbConfig.settings.padRecharge : c.total));
+                        (int) Math.max(0, left), pads ? recharge(k) : c.total));
             }
         }
         if (now % 10 == 0) gnaw(level, gs, now);
