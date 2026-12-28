@@ -121,6 +121,26 @@ def pads(m, o=(0, 0, 0)):
     box(m, "fore", x + 7, y + 3, z + 3, 2, 2, 2, GRIP, 4)
 
 
+ORANGE = (226, 88, 30)
+
+
+def flare(m, o=(0, 0, 0)):
+    """A fat signal pistol: a wide barrel that breaks open over a hinge, a hammer, a hooked grip."""
+    x, y, z = o
+    barrel = box(m, "barrel", x + 5, y + 7, z + 1, 6, 6, 9, ORANGE)
+    bands(m, barrel, STEEL, (0, 1, 8))
+    m.box(barrel.rect("north"), 1, 1, 4, 4, (18, 12, 12), 3)
+    m.box(barrel.rect("north"), 2, 2, 2, 2, (255, 96, 48), 6)
+    box(m, "frame", x + 6, y + 6, z + 9, 4, 6, 4, IRON)
+    box(m, "hinge", x + 4, y + 6, z + 8, 8, 2, 2, BRASS, 3)
+    box(m, "hammer", x + 7, y + 11, z + 12, 2, 3, 2, STEEL)
+    box(m, "bead", x + 7, y + 13, z + 2, 2, 1, 1, BRASS, 3)
+    box(m, "guard", x + 7, y + 4, z + 8, 2, 2, 1, IRON, 3)
+    box(m, "grip", x + 6, y, z + 11, 4, 7, 3, GRIP, 4, ([x + 8, y + 7, z + 12], "x", -22.5))
+    for i in range(3):                                     # spare shells in loops along the side
+        box(m, "shell%d" % i, x + 11, y + 8, z + 2 + i * 2, 1, 3, 1, (206, 40, 30), 4)
+
+
 def picture(name, title, make, seed, gui, angle=(18, 128, 0), move=(0, 0, 0)):
     m = Machine(name, title, seed)
     make(m)
@@ -194,7 +214,7 @@ def boards():
 
 
 def stand():
-    """A tall open locker: the zipline launcher on the top shelf, the grapple in the middle, the platform launcher below."""
+    """A tall open locker of four shelves: the zipline launcher, the grapple, the flare gun and, lowest, the platform launcher."""
     m = Machine("gear_stand", "Gear Stand", 160, light=9)
     frame = (58, 66, 74)
     box(m, "foot", 0, 0, 2, 16, 2, 13, DARK)
@@ -209,41 +229,51 @@ def stand():
             q = side.rect(f)
             for y in range(2, 26, 8):
                 m.box(q, 2, y, 7, 1, mul(YELLOW, SHADE[f]), 4)
-    for y in (11, 20):
+    for y in (8, 15, 22):
         shelf = box(m, "shelf%d" % y, 1, y, 5, 14, 1, 7, STEEL)
         m.box(shelf.rect("north"), 0, 0, 14, 1, CYAN, 6)
     head = box(m, "head", 0, 30, 2, 16, 2, 13, TEAL)
     m.box(head.rect("north"), 2, 0, 12, 1, CYAN, 6)
     m.box(head.rect("north"), 2, 1, 12, 1, YELLOW, 6)
     # top: the zipline launcher, lying along the shelf, its muzzle to the left as you look at it
-    tube = box(m, "z_tube", 3, 25, 8, 10, 3, 3, TEAL)
+    tube = box(m, "z_tube", 3, 27, 8, 10, 3, 3, TEAL)
     for f in ("north", "up"):
         for x in (0, 1, 8, 9):
             for y in range(3):
                 m.put(tube.rect(f), x, y, YELLOW)
-    box(m, "z_bolt", 13, 26, 9, 2, 1, 1, STEEL, 3)
-    wound(m, m.part("z_reel", 6, 21, 7, 4, 4, 4), (112, 120, 128))
-    box(m, "z_grip", 3, 22, 9, 1, 3, 1, GRIP, 3)
-    # middle: the grapple
-    body = box(m, "g_body", 3, 15, 8, 6, 3, 3, RUST)
+    box(m, "z_bolt", 13, 28, 9, 2, 1, 1, STEEL, 3)
+    wound(m, m.part("z_reel", 6, 23, 7, 4, 4, 4), (112, 120, 128))
+    box(m, "z_grip", 3, 24, 9, 1, 3, 1, GRIP, 3)
+    # below it: the grapple
+    body = box(m, "g_body", 3, 18, 8, 6, 3, 3, RUST)
     for x in (0, 5):
         for y in range(3):
             m.put(body.rect("north"), x, y, BRASS)
-    box(m, "g_barrel", 9, 16, 9, 3, 1, 1, STEEL, 3)
-    wound(m, m.part("g_drum", 4, 14, 7, 4, 4, 1), ROPE)
-    box(m, "g_knuckle", 12, 15, 8, 1, 3, 3, BRASS)
-    for y in (14, 18):
+    box(m, "g_barrel", 9, 19, 9, 3, 1, 1, STEEL, 3)
+    wound(m, m.part("g_drum", 4, 17, 7, 4, 4, 1), ROPE)
+    box(m, "g_knuckle", 12, 18, 8, 1, 3, 3, BRASS)
+    for y in (17, 21):
         box(m, "g_claw%d" % y, 12, y, 9, 3, 1, 1, IRON, 3)
-    box(m, "g_grip", 4, 12, 9, 1, 2, 1, GRIP, 3)
+    box(m, "g_grip", 4, 16, 9, 1, 2, 1, GRIP, 3)
+    # then the flare gun
+    barrel = box(m, "f_barrel", 6, 11, 7, 7, 4, 4, ORANGE)
+    for f in ("north", "up"):
+        for x in (0, 6):
+            for y in range(4):
+                m.put(barrel.rect(f), x, y, STEEL)
+    m.box(barrel.rect("west"), 1, 1, 2, 2, (255, 96, 48), 6)
+    m.box(barrel.rect("east"), 1, 1, 2, 2, (255, 96, 48), 6)
+    box(m, "f_frame", 4, 11, 8, 2, 3, 2, IRON, 3)
+    box(m, "f_grip", 3, 9, 8, 2, 3, 2, GRIP, 3)
     # bottom: the platform launcher
-    barrel = m.part("p_barrel", 8, 4, 7, 5, 5, 4)
+    barrel = m.part("p_barrel", 8, 2, 7, 5, 5, 4)
     slats(m, barrel)
-    drum = m.part("p_drum", 4, 3, 6, 4, 7, 5)
+    drum = m.part("p_drum", 4, 2, 6, 4, 6, 5)
     slats(m, drum)
     m.box(drum.rect("north"), 1, 2, 2, 3, GLOW, 8)
     m.box(barrel.rect("west"), 1, 1, 2, 3, GLOW, 8)
     m.box(barrel.rect("east"), 1, 1, 2, 3, GLOW, 8)
-    box(m, "p_grip", 2, 3, 8, 2, 3, 1, GRIP, 3)
+    box(m, "p_grip", 2, 2, 8, 2, 3, 1, GRIP, 3)
     m.save()
     write(os.path.join(OUT, "models", "item", "gear_stand.json"), {"parent": "nightblock:block/gear_stand"})
     write(os.path.join(OUT, "blockstates", "gear_stand.json"), {"variants": {"facing=" + f: ({"model": "nightblock:block/gear_stand", "y": y} if y else {"model": "nightblock:block/gear_stand"})
@@ -254,7 +284,7 @@ def words():
     lang = os.path.join(OUT, "lang", "en_us.json")
     names = json.load(open(lang, encoding="utf-8"))
     names.update({"key.nightblock.gear": "Hold your gear", "block.nightblock.gear_stand": "Gear Stand", "block.nightblock.zip_post": "Zipline Post", "block.nightblock.gear_pad": "Launched Platform",
-                  "item.nightblock.gear_zipline": "Zipline Launcher", "item.nightblock.gear_grapple": "Grapple", "item.nightblock.gear_pads": "Platform Launcher",
+                  "item.nightblock.gear_zipline": "Zipline Launcher", "item.nightblock.gear_grapple": "Grapple", "item.nightblock.gear_pads": "Platform Launcher", "item.nightblock.gear_flare": "Flare Gun",
                   "item.nightblock.gear_claw": "Grapple Claw", "item.nightblock.gear_trolley": "Zipline Wheel"})
     write(lang, names, 2)
     tag = os.path.join(OUT, "..", "..", "data", "tacz", "tags", "blocks", "interact_key", "whitelist.json")
@@ -280,6 +310,7 @@ if __name__ == "__main__":
     picture("gear_zipline", "Zipline Launcher", zipline, 139, 0.78)
     picture("gear_grapple", "Grapple", grapple, 140, 0.78)
     picture("gear_pads", "Platform Launcher", pads, 141, 0.95)
+    picture("gear_flare", "Flare Gun", flare, 161, 0.95)
     picture("gear_claw", "Grapple Claw", claw, 144, 1.1)
     picture("gear_trolley", "Zipline Wheel", trolley, 145, 0.9)
     posts()

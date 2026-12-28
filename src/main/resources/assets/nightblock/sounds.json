@@ -1,4 +1,82 @@
 {
+ "lamplighter_breath": {
+  "subtitle": "subtitles.nightblock.lamplighter_breath",
+  "sounds": [
+   {"name": "nightblock:lamplighter_breath", "attenuation_distance": 40}
+  ]
+ },
+ "lamplighter_step": {
+  "subtitle": "subtitles.nightblock.lamplighter_step",
+  "sounds": [
+   "nightblock:lamplighter_step"
+  ]
+ },
+ "lamplighter_reach": {
+  "subtitle": "subtitles.nightblock.lamplighter_reach",
+  "sounds": [
+   "nightblock:lamplighter_reach"
+  ]
+ },
+ "lamplighter_snuff": {
+  "subtitle": "subtitles.nightblock.lamplighter_snuff",
+  "sounds": [
+   {"name": "nightblock:lamplighter_snuff", "attenuation_distance": 40}
+  ]
+ },
+ "lamplighter_dull": {
+  "subtitle": "subtitles.nightblock.lamplighter_dull",
+  "sounds": [
+   "nightblock:lamplighter_dull"
+  ]
+ },
+ "lamplighter_lit": {
+  "subtitle": "subtitles.nightblock.lamplighter_lit",
+  "sounds": [
+   {"name": "nightblock:lamplighter_lit", "attenuation_distance": 40}
+  ]
+ },
+ "lamplighter_swing": {
+  "subtitle": "subtitles.nightblock.lamplighter_swing",
+  "sounds": [
+   "nightblock:lamplighter_swing"
+  ]
+ },
+ "lamplighter_hurt": {
+  "subtitle": "subtitles.nightblock.lamplighter_hurt",
+  "sounds": [
+   "nightblock:lamplighter_hurt"
+  ]
+ },
+ "lamplighter_dies": {
+  "subtitle": "subtitles.nightblock.lamplighter_dies",
+  "sounds": [
+   {"name": "nightblock:lamplighter_dies", "attenuation_distance": 40}
+  ]
+ },
+ "lamp_relight": {
+  "subtitle": "subtitles.nightblock.lamp_relight",
+  "sounds": [
+   "nightblock:lamp_relight"
+  ]
+ },
+ "gear_flare_fire": {
+  "subtitle": "subtitles.nightblock.gear_flare_fire",
+  "sounds": [
+   "nightblock:gear_flare_fire"
+  ]
+ },
+ "flare_stick": {
+  "subtitle": "subtitles.nightblock.flare_stick",
+  "sounds": [
+   "nightblock:flare_stick"
+  ]
+ },
+ "flare_burn": {
+  "subtitle": "subtitles.nightblock.flare_burn",
+  "sounds": [
+   "nightblock:flare_burn"
+  ]
+ },
   "shutter_wood_rattle": {"sounds": [{"name": "minecraft:block.wooden_trapdoor.close", "type": "event"}]},
   "shutter_wood_slam": {"sounds": [{"name": "minecraft:block.wooden_door.close", "type": "event", "pitch": 0.6}]},
   "shutter_wood_open": {"sounds": [{"name": "minecraft:block.wooden_trapdoor.open", "type": "event"}]},

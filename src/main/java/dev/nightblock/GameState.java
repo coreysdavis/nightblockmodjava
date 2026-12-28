@@ -54,6 +54,8 @@ public class GameState extends SavedData {
     /** Where the Ammo Cache stands, or null. */
     public BlockPos cache;
     /** Hallow Lamps standing in the world (0.118.0), and the kinds of monster met this run (Progress). */
+    /** Lights the Lamplighter has put out (0.161.0), and what each was. */
+    final Map<Long, net.minecraft.world.level.block.state.BlockState> snuffed = new java.util.LinkedHashMap<>();
     /** Ziplines (0.140.0). */
     final java.util.List<Gear.Line> lines = new java.util.ArrayList<>();
     public final java.util.Set<BlockPos> lamps = new java.util.HashSet<>();
@@ -285,6 +287,9 @@ public class GameState extends SavedData {
             CompoundTag l = zl.getCompound(i);
             g.lines.add(new Gear.Line(l.getInt("id"), BlockPos.of(l.getLong("a")), BlockPos.of(l.getLong("b")), l.getUUID("owner"), l.getInt("hpA"), l.getInt("hpB")));
         }
+        ListTag sn = t.getList("snuffed", Tag.TAG_COMPOUND);
+        for (int i = 0; i < sn.size(); i++) g.snuffed.put(sn.getCompound(i).getLong("pos"),
+                net.minecraft.nbt.NbtUtils.readBlockState(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), sn.getCompound(i).getCompound("was")));
         for (Tag x : t.getList("met", Tag.TAG_STRING)) g.met.add(x.getAsString());
         g.won = t.getBoolean("won");
         g.firstKeyRound = t.contains("firstKeyRound") ? t.getInt("firstKeyRound") : -1;
@@ -478,6 +483,14 @@ public class GameState extends SavedData {
             zl.add(l);
         }
         t.put("ziplines", zl);
+        ListTag sn = new ListTag();
+        snuffed.forEach((pos, was) -> {
+            CompoundTag l = new CompoundTag();
+            l.putLong("pos", pos);
+            l.put("was", net.minecraft.nbt.NbtUtils.writeBlockState(was));
+            sn.add(l);
+        });
+        t.put("snuffed", sn);
         ListTag metList = new ListTag();
         for (String m : met) metList.add(StringTag.valueOf(m));
         t.put("met", metList);

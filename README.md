@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.160.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.161.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.160.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.161.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.160.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.161.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.160.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.161.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -607,7 +607,7 @@ Choices (in `settings.json` and `islands.json`):
 
 ### Gear (0.140.0, held in hand since 0.141.0)
 
-![The Gear Stand and its three tools](docs/gear.png)
+![The Gear Stand and its first three tools](docs/gear.png)
 
 Everyone can wear **one** tool for getting about. It has a slot of its own beside the hotbar. **X** (under Options > Controls >
 Nightblock) takes it in hand like any other item: a click of either button uses it, and the mouse wheel, a number key or X again
@@ -615,7 +615,7 @@ puts it away - the wheel goes back to the slot you came from. While you hold it 
 post, a shop or a chest still does what it always does. Everyone can see the tool in your hands, or on your back. It is bought at a **Gear Stand**: the first one stands on
 the second island of the run, another further on. Look at the shelf you want and press F; each costs 25 emeralds and takes the
 place of what you wore. At night you keep what you have on (with nothing on, you can still buy one). If the Coil eats you, it
-is gone. None of the three does any damage, and none grows stronger.
+is gone. None of the four does any damage, and none grows stronger.
 
 - **Zipline Launcher** - stand on the ground, aim at another island up to 48 blocks away and a line goes up between two posts.
   Aim at the side of an island and the post still goes on top. Anyone can ride it both ways: F at a post, jump or sneak to let
@@ -626,10 +626,15 @@ is gone. None of the three does any damage, and none grows stronger.
 - **Platform Launcher** - throws a seven by seven platform (three by three before 0.155.0) of coffin boards against a wall, or into the empty air in front of
   you. Landing on one never hurts, you can jump up through it from below, and it cracks and falls apart after 12 seconds. Three
   in a row; one comes back every 14 seconds, so nobody can live on them.
+- **Flare Gun** (0.161.0) - the flare sticks where it lands, in the ground or in a monster, and burns there for 15 seconds (8 in a
+  monster); shot into the sky it comes down slowly. While it burns, the night's next monsters arrive around it instead of anywhere
+  (never nearer to anyone than usual, and only if it lies within about 32 blocks of the player they are sent to), and monsters near it are seen through walls: put one in front of your
+  guns. It is also the sure way to hurt the Lamplighter. Two in a row; one comes back every 25 seconds.
 
 Settings: `gear` (off: no stands), `gearStands`, `gearStandRepeatChance`, `ziplineCost`, `grappleCost`, `padsCost`, `ziplines`,
 `zipRange`, `zipCooldown`, `zipSpeed`, `zipPostHealth`, `grappleRange`, `grappleCooldown`, `grappleSpeed`, `padRange`,
-`padSize`, `padCharges`, `padRecharge`, `padLife`. Models: `tools/make_gear.py`. Sounds: `tools/make_gear_sounds.py`, made from the
+`padSize`, `padCharges`, `padRecharge`, `padLife`, `flareCost`, `flareCharges`, `flareRecharge`, `flareBurn`, `flareStuckTicks`,
+`flareRadius`, `flareArrivals`. Models: `tools/make_gear.py`. Sounds: `tools/make_gear_sounds.py`, made from the
 recordings listed in `tools/wonder_sources/sources.csv`. Everyone needs 0.141.0 (it will not join a 0.140.0 game).
 
 ### The Pallbearer (0.143.0)
@@ -1900,12 +1905,28 @@ Nothing in the world moves meanwhile. `postRunScreen: false` goes back to starti
 
 ![Sentry Gun, Brute, Reaper King and Juggernaut](docs/bosses.png)
 
-Both bosses have their own model, skin and entity (`nightblock:juggernaut`, `nightblock:reaper_king`).
+All three have their own model, skin and entity (`nightblock:juggernaut`, `nightblock:reaper_king`, `nightblock:lamplighter`).
 
 | Boss | From night | What it does | What to do |
 |---|---|---|---|
 | **Juggernaut** (iron giant, twice your height, a furnace burning in its chest) | 5 | 100 health behind armour plates that break off; when you are close it glows, winds up for a second and slams the ground: 6 damage and a throw to everyone within 4.5 blocks | back off when it glows, shoot the plates off |
 | **Reaper King** (crowned skeleton in a black robe, with a scythe) | 10 | 140 health, its scythe withers you, and it keeps raising Risen | kill it and its Risen drop with it |
+| **Lamplighter** (twice a man's height, a street lamp for a head with a face behind the glass) | 10 | 100 health, but nothing hurts him in the dark. He walks to every light and puts it out, and his pole brings the dark down over your eyes | get him into light: see below |
+
+**The Lamplighter (0.161.0).**
+
+![The Lamplighter in the dark, at a light, and with a flare in him](docs/lamplighter.png)
+
+He can only be hurt while there is light where he stands, and his own lamp burns while he can be. Every light within 12 blocks
+draws him: he walks up to it, holds the bell of his pole over it for two seconds, and it is out. So wait for him at a lamp he has
+not reached yet, light one again behind his back (click it), set him on fire, or shoot a flare into him: that he cannot put out.
+With no light near him for 25 seconds his own lamp flares up for about five, so he can always be beaten.
+
+Nothing is lost: digging up a light he put out gives what it was, and once he is dead they all come back by themselves. He
+leaves shops, machines, Hallow Lamps and lava alone. Settings: `lamplighterLight`, `lamplighterSight`, `lamplighterReach`,
+`lamplighterSnuffTicks`, `lamplighterRest`, `lamplighterOwnEvery`, `lamplighterOwnTicks`; how often he comes is his weight in
+`mobs.json`. An existing `mobs.json` gets him by itself. Picture and sounds: `tools/make_lamplighter.py`,
+`tools/make_lamplighter_sounds.py`.
 
 `slam` is an ability like the others, so the roster can give it to any monster, and abilities can be combined with a comma
 (the Juggernaut is `"armored,slam"`).

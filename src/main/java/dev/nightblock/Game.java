@@ -191,6 +191,7 @@ public final class Game {
         GunMods.tick(level);
         Movement.tick(level);
         Gear.tick(level, gs);
+        Lamplighter.tick(level, gs);
         Looks.tick(server, gs);
         Machines.hints(level, gs);
         ZoneBanner.tick(level, gs);
@@ -229,6 +230,7 @@ public final class Game {
         int y = isVoid ? Math.max(level.getMinBuildHeight() + 2, Math.min(level.getMaxBuildHeight() - 8, s.originY)) : surface;
         BlockPos o = new BlockPos(x, y, z);
 
+        Lamplighter.clear(level, gs);
         Machines.clear(level, gs);
         Areas.clearRun(level.getServer());
         gs.origin = o;
@@ -1629,6 +1631,9 @@ public final class Game {
     /** With road: a share of the time, the far end of a road near the anchor (Grid.arrivals), if one is in range. */
     static BlockPos findSpawn(ServerLevel level, GameState gs, List<ServerPlayer> targets, ServerPlayer anchor, boolean road) {
         Settings s = NbConfig.settings;
+        // A burning flare calls them (0.161.0): the players' own choice of where goes before any chance.
+        BlockPos flare = road ? Flares.arrival(level, gs, targets, anchor) : null;
+        if (flare != null) return flare;
         if (road && gs.grid && s.destinationAmbushShare > 0 && !gs.sites.isEmpty() && RNG.nextDouble() < s.destinationAmbushShare) {
             BlockPos a = ambush(level, gs, targets, anchor);
             if (a != null) {
@@ -1666,8 +1671,11 @@ public final class Game {
 
     /** Ground within r across and dy up or down of the anchor, at least minSpawnDistance from every player. */
     private static List<BlockPos> scan(ServerLevel level, GameState gs, List<ServerPlayer> targets, ServerPlayer anchor, int r, int dy) {
+        return scan(level, gs, targets, anchor.getBlockX(), anchor.getBlockY(), anchor.getBlockZ(), r, dy);
+    }
+
+    static List<BlockPos> scan(ServerLevel level, GameState gs, List<ServerPlayer> targets, int ax, int ay, int az, int r, int dy) {
         Settings s = NbConfig.settings;
-        int ax = anchor.getBlockX(), ay = anchor.getBlockY(), az = anchor.getBlockZ();
         double minSq = (double) s.minSpawnDistance * s.minSpawnDistance;
         List<BlockPos> good = new ArrayList<>();
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();

@@ -540,7 +540,7 @@ final class Machines {
             case "amplifier" -> "Makes the gun in your hand stronger, level by level.";
             case "gunsmith" -> "Attachments for your guns.";
             case "wonder_engine" -> "Turns the gun in your hand into an Eclipse weapon.";
-            case "gear_stand" -> "One tool to wear for getting about: zipline, grapple or platform launcher. Change it by day.";
+            case "gear_stand" -> "One tool to wear for getting about: zipline, grapple, flare gun or platform launcher. Change it by day.";
             case "hen_house" -> "Disco Hens: throw one and the monsters go to look. A tenth dearer every time you buy.";
             case "upgrade_stockpile" -> GunMods.desc(GunMods.STOCKPILE);
             case "upgrade_ember" -> GunMods.desc(GunMods.EMBER);

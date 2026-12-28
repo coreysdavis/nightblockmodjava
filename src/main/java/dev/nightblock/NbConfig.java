@@ -579,6 +579,22 @@ public final class NbConfig {
         public int grappleRange = 12, grappleCooldown = 160;
         public double grappleSpeed = 1.3;
         public int padRange = 24, padCharges = 3, padRecharge = 280, padLife = 240;
+        /**
+         * The Flare Gun (0.161.0): flareCharges in a row, one back every flareRecharge. A flare burns flareBurn ticks on the ground,
+         * flareStuckTicks at most in a monster; monsters within flareRadius of it are seen through walls. flareArrivals: the
+         * next monsters of the night arrive around it.
+         */
+        public int flareCost = 25, flareCharges = 2, flareRecharge = 500, flareBurn = 300, flareStuckTicks = 160;
+        public double flareRadius = 9;
+        public boolean flareArrivals = true;
+        /**
+         * The Lamplighter (0.161.0), a boss who can only be hurt in block light of lamplighterLight or more. He looks for lights
+         * within lamplighterSight, puts one out from lamplighterReach blocks away in lamplighterSnuffTicks and leaves the next
+         * for lamplighterRest. After lamplighterOwnEvery ticks without light his own lamp burns for lamplighterOwnTicks.
+         */
+        public int lamplighterLight = 7, lamplighterSight = 12, lamplighterSnuffTicks = 44, lamplighterRest = 50;
+        public int lamplighterOwnEvery = 500, lamplighterOwnTicks = 90;
+        public double lamplighterReach = 3.0;
         /** Blocks along each side of a launched platform (odd; 3 before 0.155.0). */
         public int padSize = 7;
         public int boxHenCount = 3;

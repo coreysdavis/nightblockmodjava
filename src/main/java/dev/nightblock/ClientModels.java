@@ -59,6 +59,7 @@ public final class ClientModels {
         e.registerLayerDefinition(CoffinwrightModel.LAYER, CoffinwrightModel::create);
         e.registerLayerDefinition(EyeBatModel.LAYER, EyeBatModel::create);
         e.registerLayerDefinition(CarrierModel.LAYER, CarrierModel::create);
+        e.registerLayerDefinition(LamplighterModel.LAYER, LamplighterModel::create);
         WardenModels.layers(e);
         GuardianModels.layers(e);
         e.registerLayerDefinition(FerrymanModel.LAYER, FerrymanModel::create);
@@ -104,6 +105,8 @@ public final class ClientModels {
         e.registerEntityRenderer(ModMobs.COFFINWRIGHT.get(), CoffinwrightModel.Renderer::new);
         e.registerEntityRenderer(ModMobs.EYE_BAT.get(), EyeBatModel.Renderer::new);
         e.registerEntityRenderer(ModMobs.PALLBEARER.get(), CarrierModel.Renderer::new);
+        e.registerEntityRenderer(Lamplighter.TYPE.get(), LamplighterModel.Renderer::new);
+        e.registerEntityRenderer(Flares.TYPE.get(), LamplighterModel.FlareRenderer::new);
         e.registerEntityRenderer(ModMobs.KEEPER.get(), KeeperRenderer::new);
         WardenModels.renderers(e);
         GuardianModels.renderers(e);
