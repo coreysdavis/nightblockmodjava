@@ -447,7 +447,7 @@ final class Defaults {
         d.map = "kitchen_garden";
         d.afterNight = 1;
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:farmer";
+        s.keeper = "nightblock:grower_garden";
         s.awningBlock = "minecraft:green_wool";
         s.shop.add(sale("Baked Potatoes", "Eight, out of the shed's stove.", "minecraft:baked_potato", 8, 3, 1));
         s.shop.add(sale("Pumpkin Pie", "Four slices of last year's pumpkins.", "minecraft:pumpkin_pie", 4, 4, 1));
@@ -474,7 +474,7 @@ final class Defaults {
         d.afterNight = 3;
         d.palette.put("floor", "minecraft:dark_oak_planks");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:fisherman";
+        s.keeper = "nightblock:ferryman_garden";
         s.awningBlock = "minecraft:cyan_wool";
         s.shop.add(sale("Cooked Cod", "Six, caught in the mere. Best not to ask what else is in it.", "minecraft:cooked_cod", 6, 3, 1));
         s.shop.add(sale("Oak Boat", "The last one. Faster than wading.", "minecraft:oak_boat", 1, 4, 1));
@@ -501,7 +501,7 @@ final class Defaults {
         d.afterNight = 6;
         d.palette.put("hedge", "minecraft:azalea_leaves[persistent=true]");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:cleric";
+        s.keeper = "nightblock:topiary_garden";
         s.awningBlock = "minecraft:orange_wool";
         s.shop.add(sale("Glow Berries", "Twelve. Food, and a light where you plant them.", "minecraft:glow_berries", 12, 4, 1));
         s.shop.add(sale("Honey Bottles", "Four, from the orangery's bees.", "minecraft:honey_bottle", 4, 6, 1));
@@ -831,7 +831,7 @@ final class Defaults {
         d.palette.put("wall", "minecraft:bricks");
         d.palette.put("floor", "minecraft:dark_oak_planks");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:farmer";
+        s.keeper = "nightblock:cook_foundry";
         s.awningBlock = "minecraft:red_wool";
         s.shop.add(sale("Stew", "Four bowls, hot.", "minecraft:mushroom_stew", 4, 4, 1));
         s.shop.add(sale("Baked Potatoes", "Twelve, wrapped in a cloth.", "minecraft:baked_potato", 12, 4, 1));
@@ -859,7 +859,7 @@ final class Defaults {
         d.palette.put("floor", "minecraft:polished_deepslate");
         d.palette.put("fence", "minecraft:iron_bars");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:toolsmith";
+        s.keeper = "nightblock:cribman_foundry";
         s.awningBlock = "minecraft:gray_wool";
         s.shop.add(sale("Iron Pickaxe", "From the crib, sharpened.", "minecraft:iron_pickaxe", 1, 12, 1));
         s.shop.add(sale("Iron Axe", "From the crib, sharpened.", "minecraft:iron_axe", 1, 12, 1));
@@ -886,7 +886,7 @@ final class Defaults {
         d.map = "goods_yard";
         d.afterNight = 5;
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:mason";
+        s.keeper = "nightblock:foreman_foundry";
         s.awningBlock = "minecraft:yellow_wool";
         s.shop.add(sale("Rails", "Thirty-two rails, off the old line.", "minecraft:rail", 32, 6, 1));
         s.shop.add(sale("Minecart", "Put it on the rails and ride.", "minecraft:minecart", 1, 6, 1));
@@ -921,7 +921,7 @@ final class Defaults {
         d.palette.put("wall", "minecraft:bricks");
         d.palette.put("floor", "minecraft:polished_blackstone_bricks");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:armorer";
+        s.keeper = "nightblock:tapper_foundry";
         s.awningBlock = "minecraft:red_wool";
         s.shop.add(sale("Lava Bucket", "Straight from the tap. Mind your fingers.", "minecraft:lava_bucket", 1, 10, 1));
         s.shop.add(potion("Fire Resistance", "For when you can't mind them.", "minecraft:potion", "minecraft:fire_resistance", 10));
@@ -951,7 +951,7 @@ final class Defaults {
         d.palette.put("wall", "minecraft:bricks");
         d.palette.put("lowwall", "minecraft:mossy_stone_brick_wall");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:leatherworker";
+        s.keeper = "nightblock:pumper_garden";
         s.awningBlock = "minecraft:blue_wool";
         s.shop.add(sale("Water Bucket", "Fresh from the well.", "minecraft:water_bucket", 1, 4, 1));
         s.shop.add(sale("Cauldron", "Keeps a bucket's worth for later.", "minecraft:cauldron", 1, 6, 1));
@@ -1201,6 +1201,7 @@ final class Defaults {
 
         d = look(island("The Lily Stall", "A stall under a striped awning, knee-deep in flowers.", 1, 22, 1, 4,
                 "minecraft:moss_block", "minecraft:mud", "minecraft:lime_wool", "minecraft:azalea_tree"), "", "rugged", "flowers", "bushes", "pond", "lanterns", "roots", "garden");
+        d.keeper = "nightblock:florist_garden";
         d.shop.add(sale("Moss Blocks", "Thirty-two blocks of moss: soft, cheap, good for bridges.", "minecraft:moss_block", 32, 4, 1));
         d.shop.add(sale("Scaffolding", "Sixteen. Climb it, build out from it, knock it all down at once.", "minecraft:scaffolding", 16, 6, 1));
         d.shop.add(sale("Glow Berries", "Twelve. Food, and a light where you plant them.", "minecraft:glow_berries", 12, 4, 1));
@@ -1283,6 +1284,7 @@ final class Defaults {
 
         d = look(island("The Tinker's Stall", "Iron, tools and things that keep monsters out.", 1, 22, 1, 4,
                 "minecraft:smooth_basalt", "minecraft:blackstone", "minecraft:orange_wool", ""), "", "round", "barrels", "lanterns", "torches", "foundry");
+        d.keeper = "nightblock:tinker_foundry";
         d.coreBlock = "minecraft:deepslate";
         d.shop.add(sale("Blackstone Bricks", "Thirty-two bricks, as hard to claw through as anything.", "minecraft:polished_blackstone_bricks", 32, 6, 1));
         d.shop.add(sale("Iron Ingots", "Eight ingots.", "minecraft:iron_ingot", 8, 10, 1));
@@ -2175,7 +2177,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 59;
+    static final int CONFIG_VERSION = 60;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

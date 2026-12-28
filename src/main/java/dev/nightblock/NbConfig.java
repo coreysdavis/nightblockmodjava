@@ -2434,7 +2434,7 @@ public final class NbConfig {
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
             }
-            if (settings.configVersion < 59) {                                                                   // 0.149.0: keepers for the destinations and the zones' first stalls
+            if (settings.configVersion < 60) {                                                                   // 0.149.0, 0.150.0: keepers for the destinations and the zones' first stalls
                 boolean changed = false;
                 for (ZoneDef z : Defaults.zones()) for (ZoneDef u : zonesInFile) {
                     if (u == null || !z.name.equalsIgnoreCase(u.name)) continue;

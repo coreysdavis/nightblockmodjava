@@ -102,6 +102,16 @@ final class Shutters {
                 {"vigil_cemetery", "Light. Now I can rest my hands. Not my eyes."},
                 {"family_cemetery", "Bedtime. Shut the lid, Father. Yes. Yes!"},
                 {"mourner_cemetery", "I can't be out after dark. He'll want his hand back."},
+                {"grower_garden", "Folding up for the night. Good night. Good night, Mother."},
+                {"ferryman_garden", "Tide's in. I'm pulling the boat down."},
+                {"topiary_garden", "Night. I shut some of them, at night."},
+                {"pumper_garden", "I've got to let some of this out. Alone."},
+                {"florist_garden", "We close at dusk. Tuck your fingers in."},
+                {"cook_foundry", "Lid's going on. I'm stopping in."},
+                {"cribman_foundry", "Everything back in its drawer. Everything."},
+                {"foreman_foundry", "Last train. Don't wave at it."},
+                {"tapper_foundry", "Banking it down. It'll be up again by morning."},
+                {"tinker_foundry", "Back in the box with us."},
                 {"peddler", "I'm packing up. You should be running."}};
         for (String[] x : l) CLOSING.put(x[0], x[1]);
     }

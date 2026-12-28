@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.149.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.150.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.149.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.150.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.149.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.150.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.149.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.150.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1278,7 +1278,7 @@ Everyone needs 0.148.0.
 
 **Keepers for the places of the Old Road and the Cemetery (0.149.0).** The destinations and the zones' first stalls were all
 still minded by the Peddler. Ten of the twenty have somebody of their own now, with their own lines; what they sell and what
-it costs is as it was. (The Sunken Garden's and the Foundry's ten are next.)
+it costs is as it was.
 
 ![The coachman, the drover, the landlord, the innkeeper, the mourner; the sexton, the gravedigger, the chaplain, the vigil, the family](docs/keepers_places.png)
 
@@ -1287,6 +1287,14 @@ it costs is as it was. (The Sunken Garden's and the Foundry's ten are next.)
   keep the night hours of the dead; and Mourner's Rest, which stays open by day (she is alive, and sells Moon Amulets).
 - A `zones.json` from before gets them by itself, and so does a keeper already standing in a run. A keeper you chose yourself
   (`nightblock:...`) stays.
+
+**And for the places of the Sunken Garden and the Foundry (0.150.0).** The other ten. Every shop there is has a keeper of its own now;
+the Peddler only stands in for an island of your own making that names nobody.
+
+![The grower, the ferryman, the topiary, the pump man, the florist; the cook, the crib man, the foreman, the tapper, the tinker](docs/keepers_places2.png)
+
+- **The Sunken Garden:** the Kitchen Garden, the Willow Mere, the Drowned Parterre, the Pump House, the Lily Stall.
+- **The Foundry:** the Shift Canteen, the Casting Hall, the Goods Yard, the Tapping Floor, the Tinker's Stall.
 
 **Their voices.** Each has its own lines, shown over the hotbar, and a sound name for every one of them
 (`nightblock:keeper_smith.line_2`) as well as for a greeting, its shop opening, a sale, a refusal, shutting up shop and its work. None has a

@@ -58,7 +58,17 @@ public final class Voices {
             Map.entry("collector", "work_librarian"), Map.entry("coachman", "work_leatherworker"), Map.entry("drover", "work_butcher"), Map.entry("landlord", "work_cleric"),
             Map.entry("innkeeper", "work_librarian"), Map.entry("sexton_cemetery", "work_mason"), Map.entry("digger_cemetery", "work_farmer"),
             Map.entry("chaplain_cemetery", "work_cleric"), Map.entry("vigil_cemetery", "work_librarian"), Map.entry("family_cemetery", "work_mason"),
-            Map.entry("mourner_cemetery", "work_shepherd"));
+            Map.entry("mourner_cemetery", "work_shepherd"),
+            Map.entry("grower_garden", "work_farmer"),
+            Map.entry("ferryman_garden", "work_fisherman"),
+            Map.entry("topiary_garden", "work_shepherd"),
+            Map.entry("pumper_garden", "work_leatherworker"),
+            Map.entry("florist_garden", "work_farmer"),
+            Map.entry("cook_foundry", "work_butcher"),
+            Map.entry("cribman_foundry", "work_toolsmith"),
+            Map.entry("foreman_foundry", "work_cartographer"),
+            Map.entry("tapper_foundry", "work_armorer"),
+            Map.entry("tinker_foundry", "work_toolsmith"));
 
     static {
         KEEPER_DOES.put("greet", "Somebody walks up (any line that has no recording of its own)");

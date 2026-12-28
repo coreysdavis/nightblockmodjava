@@ -387,6 +387,16 @@ public final class Keepers {
         LINES.put("vigil_cemetery", List.of("I haven't shut them since Tuesday.", "Don't blink. I'll know. I don't.", "Every time I nod off, one of them sits up.", "These two aren't my hands. But they do help.", "Sit with me. It's your turn soon.", "I saw you coming. I see everything coming. I can't not."));
         LINES.put("family_cemetery", List.of("Good evening. Good evening. Evening!", "There's room for one more. There's always room for one more.", "Mother says you look thin. Father says you look nice.", "The little one wants to hold your hand.", "We share everything. We share the coat. We share the liver.", "Which of us did you ask? Yes. All of us."));
         LINES.put("mourner_cemetery", List.of("Forgive me. I've not been myself. I've not been anybody.", "Did you know him? You've his eyes. I have the other.", "Lend me your shoulder. I've somewhere to put it.", "I can't see for crying. I can't stop seeing, either.", "He used to hold me. Well. This is him holding me.", "Take something for the pain. I tried it. It takes something back."));
+        LINES.put("grower_garden", List.of("Pick one. Not that one. That one's my mother.", "They come up in rows. So did we.", "Don't pull the leaves. I'm not finished.", "You want to eat your greens. They want to eat theirs.", "I was planted Tuesday. I'm quite pleased.", "Water me on your way out."));
+        LINES.put("ferryman_garden", List.of("Mind the roof. It used to float.", "He's not using any of this. I asked.", "Shake hands? No? Everyone says that after.", "I had a smaller one before him. I grew.", "It's roomy, once you've cleared it out.", "Fresh today. Fresher than him."));
+        LINES.put("topiary_garden", List.of("Do I look even? Walk round me. Slowly.", "I count nine of you. No. Nine of me.", "They clipped me every spring. I've started clipping back.", "Don't touch the feathers. They'll blink.", "I saw you on the lawn. And on the stairs. And asleep.", "Hold still. You've a bit sticking out."));
+        LINES.put("pumper_garden", List.of("Don't. Make me. Laugh.", "It's all got to go somewhere.", "Forty years on this handle. I only stopped once.", "Careful with anything sharp.", "I can hear it moving, when I lie down.", "Have a drink. Please. Somebody have a drink."));
+        LINES.put("florist_garden", List.of("Smell. Go on. Closer than that.", "They last much longer if you don't cut them all the way off.", "For a wedding? A funeral? You don't know yet. How sweet.", "I'm the one in the middle.", "He loves me. He loves me not. He ran out.", "I'd give you a hand, but I've used them all."));
+        LINES.put("cook_foundry", List.of("Soup's on. I'm nearly done.", "Don't lift the lid. Oh. You've let the heat out.", "Needs salt. Cry a bit.", "Seconds? There's plenty of me.", "It was a slow day. It was a slow boil.", "I taste of the job."));
+        LINES.put("cribman_foundry", List.of("Everything has its drawer. Keep looking.", "Sign for it. If you lose it, I keep something of yours.", "Top left. No, that one's watching you.", "I can't find my tongue. Oh, there it is.", "Nothing leaves the crib. I haven't.", "You've lovely hands. I've a drawer that size."));
+        LINES.put("foreman_foundry", List.of("You're late. It wasn't.", "Mind the gap. I am one.", "I only looked round for a second.", "I'm all here. Give me a moment.", "Stand clear of the edge. Do as I say.", "They sent my hat home first."));
+        LINES.put("tapper_foundry", List.of("Hot today. Ha. Hot every day.", "Hold the bucket steady. This stings.", "I only drank it the once. It stayed.", "Don't stand so close. You'll smell yourself.", "There's always more. I can feel it coming up.", "Say when."));
+        LINES.put("tinker_foundry", List.of("Round and round and round it goes.", "Pop.", "I made myself a friend. He made himself at home.", "Don't touch the handle. He likes to be asked.", "Every spring goes somewhere. Mine goes in the neck.", "You jumped. You did. You jumped!"));
         LINES.put("peddler", PEDDLER());
     }
 
@@ -587,7 +597,23 @@ public final class Keepers {
                     up = 1.6;
                     yield net.minecraft.core.particles.ParticleTypes.ASH;
                 }
-                case "sexton_cemetery" -> null;
+                case "cook_foundry" -> {
+                    side = 0;
+                    out = 0;
+                    up = 2.5;
+                    yield net.minecraft.core.particles.ParticleTypes.CLOUD;
+                }
+                case "tapper_foundry" -> {
+                    side = 0;
+                    out = 0.55;
+                    up = stare > 0.7F ? 0.85 : 1.6;
+                    yield stare > 0.7F ? net.minecraft.core.particles.ParticleTypes.LAVA : net.minecraft.core.particles.ParticleTypes.SMOKE;
+                }
+                case "pumper_garden", "ferryman_garden" -> {
+                    side = 0;
+                    up = 1.3;
+                    yield net.minecraft.core.particles.ParticleTypes.FALLING_WATER;
+                }
                 case "digger_cemetery" -> {
                     side = random.nextBoolean() ? 0.6 : -0.6;
                     out = 0.8;
