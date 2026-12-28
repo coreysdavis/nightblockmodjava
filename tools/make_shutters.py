@@ -51,8 +51,18 @@ def steel(x, y, r):
     return mul((142, 82, 50), r.uniform(0.8, 1.1)) if math.sin(x * 0.9 + 2) + math.sin(y * 0.6) + math.sin((x + y) * 0.35) > 1.9 else c
 
 
+def boards(x, y, r):                                                             # whatever planks there were, nailed up in a hurry
+    for n, (y0, lean, c) in enumerate(((3, 0.16, (150, 112, 70)), (10, -0.10, (122, 88, 56)), (17, 0.07, (160, 124, 80)), (23, -0.17, (134, 98, 62)), (30, 0.05, (118, 84, 54)))):
+        d = y - (y0 + lean * (x - W / 2))
+        if -3 <= d < 3.4:
+            if x in (2 + n % 2, W - 4 + n % 2) and -1 <= d < 1:
+                return (46, 46, 54)
+            return mul(c, (1.16 if d < -2 else 0.62 if d > 2.4 else 1.0 if (x // 7 + n) % 3 else 0.9) * r.uniform(0.95, 1.05))
+    return (16, 12, 14)
+
+
 def eyes(px, style, r):
-    frame = {"wood": (62, 64, 72), "cloth": (110, 40, 36), "steel": (70, 72, 80), "roots": (60, 44, 34)}.get(style, (60, 60, 60))
+    frame = {"wood": (62, 64, 72), "cloth": (110, 40, 36), "steel": (70, 72, 80), "roots": (60, 44, 34), "boards": (92, 66, 42)}.get(style, (60, 60, 60))
     for y in range(6):
         for x in range(16):
             edge = x in (0, 15) or y in (0, 5)
@@ -65,7 +75,7 @@ def eyes(px, style, r):
 
 
 if __name__ == "__main__":
-    for style, f in (("wood", wood), ("cloth", cloth), ("gate", gate), ("steel", steel), ("roots", None)):
+    for style, f in (("wood", wood), ("cloth", cloth), ("gate", gate), ("steel", steel), ("boards", boards), ("roots", None)):
         r = random.Random(style)
         im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
         px = im.load()
@@ -97,4 +107,4 @@ if __name__ == "__main__":
                     px[x, H - 1] = (0, 0, 0, 0)
         eyes(px, style, r)
         im.save(os.path.join(OUT, "shutter_" + style + ".png"))
-    print("wrote 5 shutters")
+    print("wrote 6 shutters")

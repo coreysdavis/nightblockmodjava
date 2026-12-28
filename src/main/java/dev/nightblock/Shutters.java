@@ -32,10 +32,10 @@ final class Shutters {
     /** A trade still going on when it is time to shut may take this long. */
     static final int PATIENCE = 900;
 
-    /** What comes down in front: "wood", "cloth", "gate", "roots" or "steel". */
+    /** What comes down in front: "wood", "cloth", "gate", "roots", "steel" or "boards". */
     static String style(String look) {
         if (look.isEmpty()) return "cloth";
-        return look.endsWith("_cemetery") ? "gate" : look.endsWith("_garden") ? "roots" : look.endsWith("_foundry") ? "steel" : "wood";
+        return look.endsWith("_cemetery") ? "gate" : look.endsWith("_garden") ? "roots" : look.endsWith("_foundry") ? "steel" : look.endsWith("_road") ? "boards" : "wood";
     }
 
     /** Whether a shop is open, about to shut, or shut. hours is the island's own setting: "day", "night", "always", or empty for its keeper's habit. */
@@ -78,6 +78,7 @@ final class Shutters {
             "cloth", List.of("Shut. Keep moving.", "Don't lift the cloth.", "It's not me they're after."),
             "gate", List.of("Too early. The sun is still on you.", "Come back when it's dark.", "We don't get up for the living.", "Wait. We did."),
             "roots", List.of("It's all grown over. It does that at night.", "Shh. They're feeding.", "Don't pull at them. They pull back."),
+            "boards", List.of("Nailed up. From the inside.", "Keep to the road. Keep walking.", "There's no room at any inn.", "Was that you, or was that behind you?"),
             "steel", List.of("Shift's over.", "Door's locked for your safety. And ours.", "Nobody comes in after the whistle.", "Hands off. It's still hot."));
 
     static {
@@ -112,6 +113,14 @@ final class Shutters {
                 {"foreman_foundry", "Last train. Don't wave at it."},
                 {"tapper_foundry", "Banking it down. It'll be up again by morning."},
                 {"tinker_foundry", "Back in the box with us."},
+                {"baker_road", "Lid's going on. They sleep if it's dark."},
+                {"gardener_road", "Bar the door. He walks about at night."},
+                {"mason_road", "I'll slide under. You run."},
+                {"fletcher_road", "No more shooting. I need to shut it."},
+                {"painter_road", "Taking the faces in. The damp gets them."},
+                {"smith_road", "I'm setting it for the night. Don't put your hand in."},
+                {"brewer_road", "Feeding time. Off you go."},
+                {"collector_road", "Dark soon. That's when I ride."},
                 {"peddler", "I'm packing up. You should be running."}};
         for (String[] x : l) CLOSING.put(x[0], x[1]);
     }

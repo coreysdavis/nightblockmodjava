@@ -397,7 +397,7 @@ public final class Game {
         if (s.voidRescueForEveryone || (assist > 0 && assist >= s.assistVoidRescueLevel)) {
             toIsland(p, level, gs);
             tell(p, "You scramble back onto the island.", ChatFormatting.GRAY);
-        } else {
+        } else if (!Wares.feather(p, level, gs)) {
             down(p, gs);
         }
     }
@@ -647,6 +647,7 @@ public final class Game {
         ServerLevel level = server.overworld();
         RunPlayer rp = gs.player(p.getUUID());
         if (rp.downed) return;
+        Wares.torn(p);
         rp.lastDown = level.getGameTime();
         int assist = Profiles.get(p).assist;
         boolean free = assist > 0 && assist >= s.assistFreeReviveLevel && rp.assistRevivesUsed < (assist >= MAX_ASSIST ? 2 : 1);

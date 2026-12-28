@@ -198,7 +198,10 @@ public class Events {
             Game.onWaveMobDeath(mob, e.getSource());
             Specials.onDeath(mob, e.getSource());
             HallowLamp.bossDrop(mob);
-            if (e.getSource().getEntity() instanceof ServerPlayer by) WonderForms.onKill(by, mob);
+            if (e.getSource().getEntity() instanceof ServerPlayer by) {
+                WonderForms.onKill(by, mob);
+                Wares.bounty(by);
+            }
             NightBone.maybeDrop(mob, e.getSource());
         }
     }

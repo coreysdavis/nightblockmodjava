@@ -758,6 +758,7 @@ final class Defaults {
         LinkedHashMap<String, Integer> m = new LinkedHashMap<>();
         m.put("shop", 4);
         m.put("feature", 2);
+        m.put("road_shop", 3);
         m.put("cemetery_shop", 3);
         m.put("garden_shop", 3);
         m.put("foundry_shop", 3);
@@ -1068,6 +1069,7 @@ final class Defaults {
         z.destinations.add(droversCamp());
         z.destinations.add(crookedLantern());
         z.rooms.addAll(oldRoadRooms());
+        z.rooms.addAll(roadShops());
         l.add(z);
 
         z = new NbConfig.ZoneDef();
@@ -1534,6 +1536,95 @@ final class Defaults {
     }
 
     /** The Foundry's own shops (0.148.0), three to a run: the works has made parts of its people. Stone, metal and heat are cheap; what has to be shipped in is dear. */
+    /** The Old Road's own shops (0.151.0): three of them in a run. */
+    static List<NbConfig.IslandDef> roadShops() {
+        List<NbConfig.IslandDef> l = new ArrayList<>();
+        NbConfig.IslandDef d;
+        d = roadside(l, "The Blackbird Pie", "baker", "Pies for travellers. They are fresh. You can hear how fresh.", "minecraft:yellow_wool", "round", "barrels", "hay");
+        d.shop.add(sale("Bread", "Twelve loaves, the travellers' price.", "minecraft:bread", 12, 4, 1));
+        d.shop.add(sale("Pumpkin Pies", "Six.", "minecraft:pumpkin_pie", 6, 5, 1));
+        d.shop.add(sale("Cooked Chicken", "Eight. It was not only blackbirds.", "minecraft:cooked_chicken", 8, 6, 1));
+        d.shop.add(sale("Apples", "Eight, windfalls.", "minecraft:apple", 8, 5, 1));
+        d.shop.add(sale("Eggs", "Eight.", "minecraft:egg", 8, 2, 1));
+        d.shop.add(sale("Honey", "Two bottles.", "minecraft:honey_bottle", 2, 8, 1));
+        d.shop.add(sale("Shared Pie", "Only here. One pie, and everybody within 24 blocks has eaten their fill.", "nightblock:shared_pie", 1, 10, 1));
+
+        d = roadside(l, "The Harvest Row", "gardener", "A good year. It took somebody to make it one.", "minecraft:lime_wool", "rugged", "hay", "bushes");
+        d.shop.add(sale("Hay Bales", "Eight.", "minecraft:hay_block", 8, 4, 1));
+        d.shop.add(sale("Wheat Seeds", "Sixteen.", "minecraft:wheat_seeds", 16, 2, 1));
+        d.shop.add(sale("Carrots", "Twelve.", "minecraft:carrot", 12, 4, 1));
+        d.shop.add(sale("Oak Saplings", "Four.", "minecraft:oak_sapling", 4, 2, 1));
+        d.shop.add(sale("Dirt", "Thirty-two.", "minecraft:dirt", 32, 3, 1));
+        d.shop.add(sale("Bone Meal", "Sixteen.", "minecraft:bone_meal", 16, 6, 1));
+        d.shop.add(sale("Seed Bed", "Only here. Lay it on flat ground: a five by five vegetable plot, watered and half grown.", "nightblock:seed_bed", 1, 12, 1));
+
+        d = roadside(l, "The Flat Mason", "mason", "Roads mended. Roadmender included.", "minecraft:light_gray_wool", "tiered", "ruins", "barrels");
+        d.shop.add(sale("Cobblestone", "Sixty-four.", "minecraft:cobblestone", 64, 3, 1));
+        d.shop.add(sale("Stone Bricks", "Forty-eight.", "minecraft:stone_bricks", 48, 5, 1));
+        d.shop.add(sale("Mossy Stone Bricks", "Thirty-two.", "minecraft:mossy_stone_bricks", 32, 4, 1));
+        d.shop.add(sale("Gravel", "Thirty-two.", "minecraft:gravel", 32, 2, 1));
+        d.shop.add(sale("Stone Brick Walls", "Sixteen.", "minecraft:stone_brick_wall", 16, 3, 1));
+        d.shop.add(sale("Obsidian", "Four blocks.", "minecraft:obsidian", 4, 14, 1));
+        d.shop.add(sale("Rolled-Up Road", "Only here. For a minute the road lays itself under your feet wherever you walk, up to 60 stones.", "nightblock:rolled_road", 1, 9, 1));
+
+        d = roadside(l, "The Archery Green", "fletcher", "Straight ahead. It will tell you if you missed.", "minecraft:red_wool", "crescent", "targets", "hay");
+        d.shop.add(sale("Arrows", "Thirty-two.", "minecraft:arrow", 32, 5, 1));
+        d.shop.add(sale("Bow", "", "minecraft:bow", 1, 6, 1));
+        d.shop.add(sale("Targets", "Two.", "minecraft:target", 2, 3, 1));
+        d.shop.add(sale("Feathers", "Eight.", "minecraft:feather", 8, 2, 1));
+        d.shop.add(sale("Crossbow", "", "minecraft:crossbow", 1, 12, 1));
+        d.shop.add(sale("Spectral Arrows", "Eight. What they hit glows through walls.", "minecraft:spectral_arrow", 8, 8, 1));
+        d.shop.add(sale("Goose Feather", "Only here. Carry it: fall into the void, and it sets you back where you last stood. Once.", "nightblock:goose_feather", 1, 18, 1));
+
+        d = roadside(l, "The Wall of Faces", "painter", "Posters, signs and likenesses.", "minecraft:white_wool", "twin", "paint", "carpets");
+        d.shop.add(sale("Paintings", "Six. Nobody you know.", "minecraft:painting", 6, 3, 1));
+        d.shop.add(sale("Oak Signs", "Eight.", "minecraft:oak_sign", 8, 2, 1));
+        d.shop.add(sale("Item Frames", "Four.", "minecraft:item_frame", 4, 3, 1));
+        d.shop.add(sale("White Dye", "Sixteen.", "minecraft:white_dye", 16, 2, 1));
+        d.shop.add(sale("Red Dye", "Sixteen.", "minecraft:red_dye", 16, 2, 1));
+        d.shop.add(sale("Lanterns", "Six.", "minecraft:lantern", 6, 5, 1));
+        d.shop.add(sale("Wanted Poster", "Only here. The next 20 monsters you kill pay an emerald more each. Go down, and it is torn up.", "nightblock:wanted_poster", 1, 12, 1));
+
+        d = roadside(l, "The Mantrap Forge", "smith", "Traps, shoes, nails. Mind the plate.", "minecraft:brown_wool", "rugged", "barrels", "torches");
+        d.shop.add(sale("Iron Ingots", "Six.", "minecraft:iron_ingot", 6, 7, 1));
+        d.shop.add(sale("Iron Axe", "", "minecraft:iron_axe", 1, 6, 1));
+        d.shop.add(sale("Iron Pickaxe", "", "minecraft:iron_pickaxe", 1, 6, 1));
+        d.shop.add(sale("Shield", "", "minecraft:shield", 1, 10, 1));
+        d.shop.add(sale("Iron Leggings", "", "minecraft:iron_leggings", 1, 15, 1));
+        d.shop.add(sale("Rails", "Sixteen.", "minecraft:rail", 16, 3, 1));
+        d.shop.add(sale("Hobnails", "Only here. For ten minutes your boots walk up whole blocks without a jump.", "nightblock:hobnails", 1, 7, 1));
+
+        d = roadside(l, "The Leech Wagon", "brewer", "Cures for everything, and something that wants to be fed.", "minecraft:purple_wool", "round", "lanterns", "barrels");
+        d.shop.add(potion("Healing Potion", "", "minecraft:potion", "minecraft:strong_healing", 11));
+        d.shop.add(potion("Swiftness", "For 8 minutes.", "minecraft:potion", "minecraft:long_swiftness", 7));
+        d.shop.add(potion("Night Vision", "For 8 minutes.", "minecraft:potion", "minecraft:long_night_vision", 4));
+        d.shop.add(potion("Leaping", "For 8 minutes.", "minecraft:potion", "minecraft:long_leaping", 5));
+        d.shop.add(sale("Milk", "It settles the stomach.", "minecraft:milk_bucket", 1, 5, 1));
+        d.shop.add(sale("Cure-All", "Only here. It does something good for five minutes. Nobody can say what.", "nightblock:cure_all", 1, 4, 1));
+
+        d = roadside(l, "Stand and Deliver", "collector", "Honestly come by. Most of it.", "minecraft:black_wool", "long", "ruins", "lanterns");
+        d.shop.add(sale("Gold Ingots", "Six. Warm from somebody's pocket.", "minecraft:gold_ingot", 6, 8, 1));
+        d.shop.add(sale("Spyglass", "See them coming.", "minecraft:spyglass", 1, 3, 1));
+        d.shop.add(sale("Ender Pearls", "Two. For a quick way out.", "minecraft:ender_pearl", 2, 12, 1));
+        d.shop.add(sale("Saddle", "The horse is extra. There is no horse.", "minecraft:saddle", 1, 6, 1));
+        d.shop.add(sale("Diamonds", "Two.", "minecraft:diamond", 2, 20, 1));
+        d.shop.add(sale("Totem of Undying", "Saves you once. He should have had one.", "minecraft:totem_of_undying", 1, 60, 1));
+        d.shop.add(sale("Lost Parcel", "Only here. Never delivered. In it is one of the things only a shop in another zone sells.", "nightblock:lost_parcel", 1, 13, 1));
+
+        return l;
+    }
+
+    private static NbConfig.IslandDef roadside(List<NbConfig.IslandDef> l, String name, String trade, String desc, String awning, String shape, String... decor) {
+        List<String> all = new ArrayList<>(List.of(decor));
+        all.add("roadside");
+        NbConfig.IslandDef d = look(island(name, desc, 1, 22, 1, 4, "minecraft:grass_block", "minecraft:dirt", awning, "minecraft:oak"), "road_shop", shape, all.toArray(new String[0]));
+        d.keeper = "nightblock:" + trade + "_road";
+        d.chestLoot.add(loot("minecraft:emerald", 8, 14, 1));
+        d.chestLoot.add(loot("minecraft:bread", 3, 5, 1));
+        l.add(d);
+        return d;
+    }
+
     static List<NbConfig.IslandDef> foundryShops() {
         List<NbConfig.IslandDef> l = new ArrayList<>();
         NbConfig.IslandDef d;
@@ -2177,7 +2268,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 60;
+    static final int CONFIG_VERSION = 61;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

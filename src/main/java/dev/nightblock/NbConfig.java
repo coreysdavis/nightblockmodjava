@@ -2434,6 +2434,20 @@ public final class NbConfig {
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
             }
+            if (settings.configVersion < 61) {                                                                   // 0.151.0: the Old Road's own shops
+                if (settings.islandPicks != null) settings.islandPicks.putIfAbsent("road_shop", 3);
+                boolean changed = false;
+                for (ZoneDef u : zonesInFile) {
+                    if (u == null || !"the Old Road".equalsIgnoreCase(u.name)) continue;
+                    if (u.rooms == null) u.rooms = new ArrayList<>();
+                    for (IslandDef d : Defaults.roadShops()) {
+                        if (u.rooms.stream().anyMatch(x -> x != null && d.name.equalsIgnoreCase(x.name))) continue;
+                        u.rooms.add(d);
+                        changed = true;
+                    }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+            }
             if (settings.configVersion < 60) {                                                                   // 0.149.0, 0.150.0: keepers for the destinations and the zones' first stalls
                 boolean changed = false;
                 for (ZoneDef z : Defaults.zones()) for (ZoneDef u : zonesInFile) {
