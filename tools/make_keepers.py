@@ -2750,7 +2750,7 @@ def crypt_baker():
     f.box("head", (-5, -13, -4), (10, 13, 9), lambda face, x, y, w, h: None if face == "front" else PIT)       # the hollow
     f.box("head", (-4.5, -12.5, 3.5), (9, 12, 0), lambda face, x, y, w, h: PIT if face == "front" else None)
     f.part("veil", "head", (0, -13, -5.2))
-    f.box("veil", (-5, 0, 0), (10, 15, 0), lambda face, x, y, w, h: None if face not in ("front", "back") or y > h - 3 and (x // 2 + y) % 2 else
+    f.box("veil", (-5, 0, 0), (10, 15, 0), lambda face, x, y, w, h: None if face != "front" or y > h - 3 and (x // 2 + y) % 2 else
           mul(LINEN, 0.62) if y in (5, 6) and x in (2, 3, 6, 7) or y == 10 and 3 <= x <= 6 else mul(LINEN, 0.9 if x % 4 == 3 else 1.03))    # where a face would press
     sleeve = over(cloth(LINEN, folds=3), (("bottom",), dark), (SIDES, lambda x, y, w, h: "hole" if y == h - 1 and x % 2 else None))
     reach(f, 7.5, -9, (5, 6), cloth(LINEN, folds=3), sleeve, lambda *a: None)

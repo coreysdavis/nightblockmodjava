@@ -2253,6 +2253,24 @@ Roadmenders' Quarry with ore); when the Old Road is home they come there instead
 likewise every zone's own islands come when it is home. A run already going keeps the zone it started in. On the map the
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
+**The Crypt's own shops (0.173.0).** Eight, three in a run (`islandPicks`, `crypt_shop`), behind the Crypt's gate. They shut at night
+behind a stone slab. Each keeper works until you come close, and each sells one thing nobody else does:
+
+![The Crypt's keepers](docs/keepers_crypt.png)
+
+| Shop | Keeper | Only sold there |
+|---|---|---|
+| The Funeral Oven | a shroud, still kneading, with nobody under it | **Grave Bread**: eat it, and the next thing that hits you does nothing |
+| The Root Cellar | roots wearing a skeleton | **Corpse Candle**: burns blue while a monster is within 16 blocks |
+| The Unfinished Wall | a mason who walled himself in | **Loose Brick**: players walk through it, monsters cannot, but they can claw it down. Stand on it, or sneak to drop through |
+| The Bone Bow | a rib cage strung as a bow | **Bone Whistle**: every monster within 32 blocks goes to where it was blown for eight seconds (not guardians); eight uses, half a minute apart |
+| The Gilded Saint | a gold statue with somebody inside | **Saint's Eye**: hang it on a wall; monsters it sees within 24 blocks show through walls |
+| The Knight's Rest | a tomb's effigy that sits up to serve | **Effigy**: stone for five seconds; nothing hurts you or hunts you, and you can do nothing |
+| The Five Jars | burial jars, each holding a part of her | **Last Breath**: carry it; when you would go down at night you keep your feet ten seconds more, unhurt. Win the night in that time and you live |
+| The Chattering Wall | twelve skulls that finish each other's sentences | **Borrowed Skull**: pays for the next perk you buy, one a day |
+
+A world from before 0.173.0 gets the shops added to the Crypt in its zones.json. Everyone needs 0.173.0.
+
 **The Crypt (0.172.0), the fifth zone.** Behind its own gate (grey stone piers banded in terracotta, a skull in each,
 candles burning on top, iron bars like a portcullis) lie the halls under the dead: grey-blue stone trimmed in old
 terracotta brick, crypt passages that turn at right angles, candles that nobody living lights. Its props: candle stands
