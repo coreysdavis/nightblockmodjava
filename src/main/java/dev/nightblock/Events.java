@@ -62,6 +62,7 @@ public class Events {
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent e) {
         TestMap.forget();
+        HeldLight.clearAll();
         Profiles.saveAll();
         Game.reset();
     }
@@ -77,6 +78,7 @@ public class Events {
         if (e.phase == TickEvent.Phase.END) {
             Game.tick(e.getServer());
             Trials.tick(e.getServer());
+            HeldLight.tick(e.getServer());
         }
     }
 
@@ -98,6 +100,7 @@ public class Events {
             Trials.onLogout(p);
             Arena.onLogout(p);
             Hold.forget(p);
+            HeldLight.forget(p);
         }
     }
 
@@ -258,7 +261,10 @@ public class Events {
         }
         GameState.Tile t = Grid.gate(GameState.get(p.server), e.getPos());
         if (t != null) Grid.use(p, t);
-        else Structures.use(p, e.getPos());
+        else if (Structures.use(p, e.getPos())) {
+            e.setCanceled(true);
+            e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        }
     }
 
     @SubscribeEvent

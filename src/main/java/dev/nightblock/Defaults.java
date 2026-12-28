@@ -896,6 +896,7 @@ final class Defaults {
                 "crypt", 4, "minecraft:wither_skeleton", "The Ossuarist", 140, 8, "minecraft:skeleton", "minecraft:skeleton", "minecraft:stray");
         st.chestLoot.add(loot("minecraft:emerald", 14, 20, 1));
         st.chestLoot.add(loot("minecraft:candle", 6, 8, 1));
+        st.chestLoot.add(loot("minecraft:torch", 8, 12, 1));   // the undercroft is pitch dark
         st.chestLoot.add(loot("minecraft:arrow", 16, 24, 1));
         st.vaultLoot.add(loot("minecraft:emerald", 75, 95, 1));
         st.vaultLoot.add(loot("minecraft:diamond", 6, 8, 1));

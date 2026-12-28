@@ -525,6 +525,10 @@ public final class NbConfig {
         /** 0.170.0: Coil Offerings are found, not bought: the chance one lies in a vault's prize chest, and in any other chest of a structure or island. */
         public double offeringVaultChance = 0.5, offeringChestChance = 0.1;
         public boolean wonderEngineInVaults = true;
+        /** 0.172.0: a torch, lantern or other light held in either hand lights the dark round you (HeldLight). */
+        public boolean heldLight = true;
+        /** How much dimmer that light is than the block itself would be (a torch is 14). */
+        public int heldLightDim = 2;
         /**
          * 0.140.0: the moon trial. The Eclipse Nexus sends you alone to a crater on the moon with only the Eclipse
          * weapon, for trialSeconds; win and you pay wonderCost and keep it, lose and nothing has changed. Trying again
@@ -1634,6 +1638,10 @@ public final class NbConfig {
         public int assistRegenTicksPerLevel = 12;
         public int assistVoidRescueLevel = 1;
         public int assistFreeReviveLevel = 5;
+        /** 0.172.0: from this assist level a faint light goes with the player in the dark, torch or not (HeldLight; 0: never). */
+        public int assistGlowLevel = 4;
+        /** How bright that glow is (a torch is 14). */
+        public int assistGlowLight = 9;
         public double assistTargetBiasPerLevel = 0.35;
         /** The assist drifts around the slider value by itself. Everything below shapes that drift. */
         public boolean assistDynamic = true;
