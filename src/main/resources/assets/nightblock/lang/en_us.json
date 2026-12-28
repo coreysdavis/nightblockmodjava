@@ -653,5 +653,16 @@
   "item.nightblock.gear_bell": "Mourner's Bell",
   "subtitles.nightblock.gear_boots_hold": "Heavy Boots hold fast",
   "subtitles.nightblock.gear_frame_open": "Pack Frame opens",
-  "subtitles.nightblock.gear_bell_toll": "Mourner's Bell tolls"
+  "subtitles.nightblock.gear_bell_toll": "Mourner's Bell tolls",
+  "subtitles.nightblock.choir_breath": "Many mouths draw one breath",
+  "subtitles.nightblock.choir_shriek": "The Choir shrieks",
+  "subtitles.nightblock.choir_silence": "A mouth is sewn shut",
+  "subtitles.nightblock.choir_snap": "Threads tear, a voice returns",
+  "subtitles.nightblock.choir_rise": "Something is sung awake",
+  "subtitles.nightblock.choir_hurt": "The Choir falters",
+  "subtitles.nightblock.choir_clap": "A hymn book claps shut",
+  "subtitles.nightblock.choir_dies": "The Choir falls silent",
+  "subtitles.nightblock.choir_song": "The Choir sings",
+  "entity.nightblock.choir": "The Choir",
+  "item.nightblock.choir_spawn_egg": "The Choir Spawn Egg"
 }

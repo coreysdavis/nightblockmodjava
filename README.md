@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.167.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.169.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.167.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.169.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.167.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.169.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.167.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.169.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1942,13 +1942,14 @@ Nothing in the world moves meanwhile. `postRunScreen: false` goes back to starti
 
 ![Sentry Gun, Brute, Reaper King and Juggernaut](docs/bosses.png)
 
-All three have their own model, skin and entity (`nightblock:juggernaut`, `nightblock:reaper_king`, `nightblock:lamplighter`).
+All four have their own model, skin and entity (`nightblock:juggernaut`, `nightblock:reaper_king`, `nightblock:lamplighter`, `nightblock:choir`).
 
 | Boss | From night | What it does | What to do |
 |---|---|---|---|
 | **Juggernaut** (iron giant, twice your height, a furnace burning in its chest) | 5 | 100 health behind armour plates that break off; when you are close it glows, winds up for a second and slams the ground: 6 damage and a throw to everyone within 4.5 blocks | back off when it glows, shoot the plates off |
 | **Reaper King** (crowned skeleton in a black robe, with a scythe) | 10 | 140 health, its scythe withers you, and it keeps raising Risen | kill it and its Risen drop with it |
 | **Lamplighter** (twice a man's height, a street lamp for a head with a face behind the glass) | 10 | 100 health, but nothing hurts him in the dark. He walks to every light and puts it out, and his pole brings the dark down over your eyes | get him into light: see below |
+| **The Choir** (five singers sewn into one gown, sharing one hymn book) | 12 | 140 health. While it sings, monsters that die near it get back up; when they all draw breath, a shriek follows: up to 7 damage and slow feet within 9 blocks | shoot the singing heads until their mouths are sewn shut: see below |
 
 **The Lamplighter (0.161.0).**
 
@@ -1964,6 +1965,27 @@ leaves shops, machines, Hallow Lamps and lava alone. Settings: `lamplighterLight
 `lamplighterSnuffTicks`, `lamplighterRest`, `lamplighterOwnEvery`, `lamplighterOwnTicks`; how often he comes is his weight in
 `mobs.json`. An existing `mobs.json` gets him by itself. Picture and sounds: `tools/make_lamplighter.py`,
 `tools/make_lamplighter_sounds.py`.
+
+**The Choir (0.169.0).**
+
+![The Choir pulling two monsters up on red threads, and with three of its mouths sewn shut](docs/choir.png)
+
+Five heads, and each one that sings works for itself: it throws a red thread to a monster that fell within 24 blocks and pulls it
+back onto its feet in three and a half seconds, with half its life and all its limbs. So aim decides this fight:
+
+- **Shoot a singing head** (or use the knife on it) and its mouth is sewn shut for 25 seconds. Its eyes open, and follow you. What it
+  was pulling up at that moment falls back for good. Fewer singing heads, fewer monsters coming back, and a thinner song.
+- **While any head sings, the body hardly feels a thing**: a hit elsewhere does a quarter of its damage. One head takes a tenth of
+  the Choir's life at most, so a big gun cannot skip the others.
+- **All five shut:** it stands helpless for 9 seconds and takes a quarter more from everything. Then the threads tear, and it shrieks.
+- **A monster that lost its head stays down**, as do Eyeball Bats, bosses, and whatever falls into the void or beside a Hallow Lamp.
+- **The shriek** needs to see you: when they all draw breath, get behind something.
+
+What comes back is paid for already: no emeralds and no drops the second time. Blasts and Sentry Guns, which nobody aims, reach one of
+the heads at half strength, so it can always be beaten. Settings: `choirRadius`, `choirRaiseTicks`, `choirRestTicks`, `choirForgetTicks`,
+`choirRaisedHealth`, `choirHeadShare`, `choirBodyShare`, `choirSilentTicks`, `choirHushTicks`, `choirHushMult`, `choirShriekRadius`,
+`choirShriekDamage`, `choirShriekEvery`; how often it comes is its weight in `mobs.json`, and an existing `mobs.json` gets it by itself.
+Picture and sounds: `tools/make_choir.py`, `tools/make_choir_sounds.py`; the voices are cut from "Epic Endgame Cinematic" by cynicmusic (CC0).
 
 `slam` is an ability like the others, so the roster can give it to any monster, and abilities can be combined with a comma
 (the Juggernaut is `"armored,slam"`).

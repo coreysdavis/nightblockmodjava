@@ -604,6 +604,17 @@ public final class NbConfig {
         public int lamplighterLight = 7, lamplighterSight = 12, lamplighterSnuffTicks = 44, lamplighterRest = 50;
         public int lamplighterOwnEvery = 500, lamplighterOwnTicks = 90;
         public double lamplighterReach = 3.0;
+        /**
+         * The Choir (0.169.0), a boss of five singing heads. A monster that falls within choirRadius of it is pulled up again by one
+         * of them in choirRaiseTicks, with choirRaisedHealth of its life; that head rests choirRestTicks before the next. A head is
+         * silenced for choirSilentTicks once it has taken choirHeadShare of the Choir's life. While any sings, a hit elsewhere does
+         * choirBodyShare of its damage; with all five silent it is helpless for choirHushTicks and takes choirHushMult.
+         */
+        public double choirRadius = 24, choirRaisedHealth = 0.5, choirHeadShare = 0.11, choirBodyShare = 0.25, choirHushMult = 1.25;
+        public int choirRaiseTicks = 70, choirRestTicks = 40, choirForgetTicks = 400, choirSilentTicks = 500, choirHushTicks = 180;
+        /** Its shriek, after a long breath: reach, damage with all five heads singing, and the time between two. */
+        public double choirShriekRadius = 9, choirShriekDamage = 7;
+        public int choirShriekEvery = 260;
         /** Blocks along each side of a launched platform (odd; 3 before 0.155.0). */
         public int padSize = 7;
         public int boxHenCount = 3;
