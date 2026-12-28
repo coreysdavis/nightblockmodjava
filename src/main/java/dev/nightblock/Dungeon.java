@@ -587,7 +587,7 @@ final class Dungeon {
     static int idleRoof(GameState gs, int x, int z, List<ServerPlayer> targets) {
         if (over(gs, x + 0.5, z + 0.5) == null) return -1;
         for (ServerPlayer p : targets)
-            if (over(gs, p.getX(), p.getZ()) != null && inside(gs, p.getX(), p.getY(), p.getZ()) == null) return 0;
+            if (onTop(gs, p)) return 0;
         return 1;
     }
 
@@ -598,7 +598,7 @@ final class Dungeon {
             if (!p.isAlive() || p.isSpectator() || p.isCreative() || !p.onGround()) continue;
             if (!level.getBlockState(p.getOnPos()).is(CryptBlocks.EARTH.get())) continue;
             GameState.RunPlayer rp = gs.players.get(p.getUUID());
-            if (rp != null && rp.downed) continue;
+            if (rp != null && rp.downed || Crucified.holds(p)) continue;
             p.hurt(level.damageSources().magic(), 1.0F);
             level.sendParticles(ParticleTypes.SOUL, p.getX(), p.getY() + 0.2, p.getZ(), 4, 0.25, 0.05, 0.25, 0.02);
             level.playSound(null, p.blockPosition(), SoundEvents.SOUL_ESCAPE, SoundSource.BLOCKS, 1.2F, 0.6F);
@@ -1013,7 +1013,13 @@ final class Dungeon {
         return pieces + " pieces, " + walked.size() + " places to stand, not reached:" + (lost.length() == 0 ? " none" : lost) + "; ways out by digging: " + out.size() + " " + o.substring(0, Math.min(900, o.length()));
     }
 
+    /** On the land over it, not in it. */
+    static boolean onTop(GameState gs, ServerPlayer p) {
+        return over(gs, p.getX(), p.getZ()) != null && inside(gs, p.getX(), p.getY(), p.getZ()) == null;
+    }
+
     static void reset() {
+        Crucified.reset();
         REACH.clear();
     }
 }

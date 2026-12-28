@@ -732,5 +732,9 @@
   "block.nightblock.crucified_inverted": "Crucified, Upside Down",
   "block.nightblock.gibbet_full_0_3_0": "Occupied Gibbet",
   "block.nightblock.gibbet_full": "Occupied Gibbet",
-  "block.nightblock.cursed_gravedirt": "Cursed Gravedirt"
+  "block.nightblock.cursed_gravedirt": "Cursed Gravedirt",
+  "block.nightblock.empty_cross_0_3_0": "Empty Cross",
+  "block.nightblock.empty_cross": "Empty Cross",
+  "entity.nightblock.crucified_walker": "The Crucified",
+  "item.nightblock.crucified_walker_spawn_egg": "The Crucified Spawn Egg"
 }

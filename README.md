@@ -2294,6 +2294,18 @@ chambers at the end of a passage, and the Undercroft as the furthest room of all
   them, so breaking them costs you. A base up there is possible, on your own blocks, and those can be clawed away or blown up.
 - At night monsters come at you along the passages, out of sight where there is such a place, never on the roof overhead.
 
+**The Crucified (0.174.0).** At night, while somebody is up on the no man's land, one of the bodies on the crosses pulls its
+nails out and comes down. Nothing shows which one it will be, only the sound of the wood when it has begun. It walks with
+its arms still spread. When it draws them back, get out of them: whoever it closes them on it carries to its own cross, to
+hang there in its place. You can still shoot while it has you, and so can the others: hurt it enough and it lets go. It
+takes the place of one of the night's monsters, one is about at a time, and none comes down within the usual distance of a
+player. It leaves an empty cross behind, and a cross you broke by day lets nobody down (only those hanging the right way up
+do). Settings: `crucifiedEvery` (800 ticks; 0 for never), `crucifiedRange` (28), `crucifiedReachTicks` (14),
+`crucifiedHoldTicks` (130), `crucifiedLetGo` (0.2 of its health), `crucifiedSqueezeMult` (0.25), `crucifiedNailMult` (1.2),
+`crucifiedCarrySpeed` (0.95). `/nb debug crucified` brings one down.
+
+![The Crucified](docs/crucified.png)
+
 A run never starts in the Crypt now (zones.json `underground`). The islands it had under the open sky are the Cemetery's: the
 Bonehouse (it was the Crypt's Ossuary), the Candle Gallery and the Sealed Stair, two of the three a run (`islandPicks`,
 `crypt_grounds`), and the Ossuary Court and the Dry Graves are among the grounds its buildings may have. A world from before

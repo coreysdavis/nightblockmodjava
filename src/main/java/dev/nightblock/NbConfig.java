@@ -627,6 +627,14 @@ public final class NbConfig {
         public double midwifeFlee = 10, midwifeKeep = 20, midwifeSackHealth = 10, midwifeCrawlerHealth = 0.6;
         public int midwifeSackEvery = 160, midwifeSacks = 4, midwifeSackTicks = 200, midwifeBrood = 3;
         /**
+         * The Crucified (0.174.0): at night, with somebody on the land over the Crypt, one comes down off a cross within crucifiedRange
+         * blocks about every crucifiedEvery ticks (0: never), one at a time. It draws its arms back for crucifiedReachTicks, then
+         * carries whoever is in them to its cross for up to crucifiedHoldTicks, squeezing once a second; losing crucifiedLetGo of its
+         * health makes it let go. crucifiedSqueezeMult and crucifiedNailMult are shares of its attack damage.
+         */
+        public int crucifiedEvery = 800, crucifiedRange = 28, crucifiedReachTicks = 14, crucifiedHoldTicks = 130;
+        public double crucifiedLetGo = 0.2, crucifiedSqueezeMult = 0.25, crucifiedNailMult = 1.2, crucifiedCarrySpeed = 0.95;
+        /**
          * The Choir (0.169.0), a boss of five singing heads. A monster that falls within choirRadius of it is pulled up again by one
          * of them in choirRaiseTicks, with choirRaisedHealth of its life; that head rests choirRestTicks before the next. A head is
          * silenced for choirSilentTicks once it has taken choirHeadShare of the Choir's life. While any sings, a hit elsewhere does

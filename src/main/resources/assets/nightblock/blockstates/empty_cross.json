@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "nightblock:block/empty_cross"}, "facing=east": {"model": "nightblock:block/empty_cross", "y": 90}, "facing=south": {"model": "nightblock:block/empty_cross", "y": 180}, "facing=west": {"model": "nightblock:block/empty_cross", "y": 270}}}

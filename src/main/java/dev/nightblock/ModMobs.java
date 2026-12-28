@@ -136,6 +136,7 @@ public final class ModMobs {
         Choir.init();
         Tarot.init();
         Midwife.init();
+        Crucified.init();
         Worn.init();
         Flares.init();
         Gullet.init();
@@ -186,6 +187,7 @@ public final class ModMobs {
         e.put(Lamplighter.TYPE.get(), Lamplighter.attributes().build());
         e.put(Choir.TYPE.get(), Choir.attributes().build());
         e.put(Midwife.TYPE.get(), Midwife.attributes().build());
+        e.put(Crucified.TYPE.get(), Crucified.attributes().build());
         e.put(Midwife.SACK.get(), Midwife.sackAttributes().build());
         e.put(KEEPER.get(), Keepers.Keeper.attributes().build());
         e.put(SENTRY.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 80.0).add(Attributes.MOVEMENT_SPEED, 0.0)

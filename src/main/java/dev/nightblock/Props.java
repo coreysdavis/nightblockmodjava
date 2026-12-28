@@ -61,7 +61,7 @@ final class Props {
             "crates", "grain_sacks", "hitching_post", "toll_barrier", "inn_sign", "travelers_pack", "broken_fence", "weapon_rack",
             "thorn_trellis", "overgrown_topiary", "drowned_basket", "abandoned_tools", "dead_skep", "bramble_arch", "cold_frame",
             "empty_pegs", "breathing_bellows", "lychgate", "hanging_tree", "grave_bell", "open_grave", "covered_wagon", "scarecrow", "gibbet",
-            "fallen_tree", "dead_willow", "impaled_corpse", "head_on_pike", "pike_row", "crucified", "crucified_inverted", "gibbet_full");
+            "fallen_tree", "dead_willow", "impaled_corpse", "head_on_pike", "pike_row", "crucified", "crucified_inverted", "gibbet_full", "empty_cross");
     /** Furniture players make from coffin boards (0.47.0): it is theirs, so breaking it gives it back, nothing else. */
     static final java.util.Set<String> FURNITURE = java.util.Set.of("board_chair", "board_table", "board_bench");
     /**

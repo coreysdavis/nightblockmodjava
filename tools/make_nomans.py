@@ -123,7 +123,70 @@ def gibbet_full():
     return m
 
 
-BIG = [crucified, crucified_inverted, gibbet_full]
+def empty_cross():
+    """What the Crucified leaves: the timber, the ropes hanging undone, and dark marks where it was held."""
+    m = Big("empty_cross", "Empty Cross", 733, size=512)
+    m.plain(m.part("mound", 2, 0, 3, 12, 3, 12), (58, 46, 38), 8)
+    post = m.part("post", 6, 0, 8, 4, 62, 4)
+    m.plain(post, TIMBER, 7, "wood")
+    beam = m.part("beam", -15, 46, 8.5, 46, 4, 3)
+    m.plain(beam, TIMBER, 7, "wood")
+    for x0 in (0, 43):
+        for x in range(3):
+            for y in range(1, 4):
+                m.put(beam.rect("north"), x0 + x, y, BLOOD_DARK)
+    m.plain(m.part("rope0", 5, 45, 7.5, 6, 6, 5, solid=False), ROPE, 7)
+    m.plain(m.part("rope1", 5.5, 33, 7, 1, 12, 1, solid=False), ROPE, 7)
+    m.plain(m.part("rope2", 9.5, 37, 7, 1, 8, 1, solid=False), ROPE, 7)
+    return m
+
+
+BIG = [crucified, crucified_inverted, gibbet_full, empty_cross]
+
+
+def walker():
+    """The skin of the Crucified: the prop's body, box for box (CrucifiedModel)."""
+    r = random.Random(734)
+    im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    shade = {"up": 1.0, "down": 0.72, "north": 1.0, "south": 0.95, "west": 0.9, "east": 0.9}
+
+    def box(u, v, w, h, d, c, noise):
+        rects = {"up": (u + d, v, w, d), "down": (u + d + w, v, w, d), "west": (u, v + d, d, h), "north": (u + d, v + d, w, h),
+                 "east": (u + d + w, v + d, d, h), "south": (u + 2 * d + w, v + d, w, h)}
+        for f, (x0, y0, W, H) in rects.items():
+            for y in range(H):
+                for x in range(W):
+                    n = r.randint(-noise, noise)
+                    im.putpixel((x0 + x, y0 + y), tuple(max(0, min(255, int(k * shade[f]) + n)) for k in c) + (255,))
+        return rects
+
+    def put(rect, x, y, c):
+        im.putpixel((rect[0] + x, rect[1] + y), tuple(int(k) for k in c) + (255,))
+
+    head = box(0, 0, 7, 8, 7, SKIN, 7)["north"]
+    for ex in (1, 4):
+        for k in range(4):
+            put(head, ex + k % 2, 2 + k // 2, EYE)
+    for y in range(5, 8):
+        for x in range(2, 5):
+            put(head, x, y, EYE)
+    box(28, 0, 8, 5, 7, (38, 32, 30), 6)
+    jaw = box(0, 15, 5, 3, 5, mul(SKIN, 0.85), 6)["up"]
+    for x in range(1, 4):
+        for z in range(1, 4):
+            put(jaw, x, z, HOLLOW)
+    body = box(0, 23, 9, 17, 4, SKIN, 7)["north"]
+    for y in range(2, 16):
+        for x in range(2, 7):
+            put(body, x, y, HOLLOW if y % 3 else mul(BONE, 0.85))
+    box(26, 12, 10, 7, 5, RAG, 9)
+    box(26, 24, 3, 17, 3, SKIN, 7)
+    box(38, 24, 3, 15, 3, mul(SKIN, 0.92), 7)
+    box(26, 44, 3, 3, 5, mul(SKIN, 0.75), 6)
+    box(42, 44, 3, 5, 3, mul(SKIN, 0.8), 6)
+    box(50, 24, 1, 5, 1, mul(SKIN, 0.7), 5)
+    box(50, 32, 1, 1, 6, mul(IRON, 0.7), 4)
+    im.save(os.path.join(A, "textures", "entity", "crucified_walker.png"))
 
 
 def dirt(name, seed, bits):
@@ -171,6 +234,10 @@ def build():
     write(os.path.join(A, "blockstates", "cursed_gravedirt.json"), {"variants": {"": [dict({"model": "nightblock:block/" + n, "weight": (14, 14, 1, 1)[i]}, **({"y": y} if y else {}))
           for i, n in enumerate(names) for y in (0, 90, 180, 270)]}})
     write(os.path.join(A, "models", "item", "cursed_gravedirt.json"), {"parent": "nightblock:block/cursed_gravedirt"})
+    walker()
+    lang["entity.nightblock.crucified_walker"] = "The Crucified"
+    lang["item.nightblock.crucified_walker_spawn_egg"] = "The Crucified Spawn Egg"
+    write(os.path.join(A, "models", "item", "crucified_walker_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
     lang["block.nightblock.cursed_gravedirt"] = "Cursed Gravedirt"
     lang.pop("block.nightblock.quicklime", None)
     with open(p, "w", encoding="utf-8", newline="\n") as f:

@@ -175,6 +175,7 @@ public final class Game {
         Arena.tick(level, gs);
         Grid.tick(level, gs);
         Dungeon.tick(level, gs);
+        Crucified.tick(level, gs);
         if (gt % 100 == 0 || gt % 10 == 0 && !gs.oldBarricades.isEmpty()) Gates.sync(level, gs);
         if (gt % 20 == 0) Destinations.ends(level, gs);
         Devour.tick(level, gs);
@@ -1336,7 +1337,7 @@ public final class Game {
                     m.setTarget(better);
                 }
             }
-            boolean held = Gates.held(level, gs, m) || Limbs.spent(m) || m instanceof Midwife.Sack;   // a crawler stays where it fell; a sack where it was laid
+            boolean held = Gates.held(level, gs, m) || Limbs.spent(m) || m instanceof Midwife.Sack || m instanceof Crucified.Walker w && w.busy();   // a crawler stays where it fell; a sack where it was laid
             if (tgt instanceof ServerPlayer runner && s.farRespawnDistance > 0 && !Claw.busy(m) && !held) {
                 // Left far behind, it turns up again near the player it is after: running away buys a breather, not the night.
                 int left = m.distanceToSqr(tgt) > (double) s.farRespawnDistance * s.farRespawnDistance ? data.getInt(FAR) + 1 : 0;
