@@ -23,7 +23,7 @@ import java.util.List;
 final class CryptBlocks {
     private CryptBlocks() {}
 
-    static RegistryObject<Block> STONE, STAIRS, SLAB, WALL, DAMP, FLAGSTONE, TRIM, TRIM_STAIRS, TRIM_SLAB, CARVED, LIME, SHAFT;
+    static RegistryObject<Block> STONE, STAIRS, SLAB, WALL, DAMP, FLAGSTONE, TRIM, TRIM_STAIRS, TRIM_SLAB, CARVED, EARTH, SHAFT;
     static final List<RegistryObject<Block>> ALL = new ArrayList<>();
 
     private static BlockBehaviour.Properties props(MapColor c) {
@@ -48,9 +48,22 @@ final class CryptBlocks {
         TRIM = add("crypt_terracotta", () -> new Block(props(red)));
         TRIM_STAIRS = add("crypt_terracotta_stairs", () -> new StairBlock(() -> TRIM.get().defaultBlockState(), props(red)));
         TRIM_SLAB = add("crypt_terracotta_slab", () -> new SlabBlock(props(red)));
-        LIME = add("quicklime", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.CALCITE)));
+        EARTH = add("cursed_gravedirt", CursedEarth::new);
         SHAFT = ModContent.BLOCKS.register("light_shaft", LightShaft::new);
         CARVED = add("carved_terracotta", () -> new Block(props(red)));
+    }
+
+    /** The ground of the no man's land over the Crypt (0.173.0): it cannot be dug, and it eats at whoever stands on it (Dungeon.tick). */
+    static final class CursedEarth extends Block {
+        CursedEarth() {
+            super(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BLACK).strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.SOUL_SOIL));
+        }
+
+        @Override
+        public void animateTick(net.minecraft.world.level.block.state.BlockState s, net.minecraft.world.level.Level l, net.minecraft.core.BlockPos p, net.minecraft.util.RandomSource r) {
+            if (r.nextInt(90) == 0 && l.getBlockState(p.above()).isAir())
+                l.addParticle(net.minecraft.core.particles.ParticleTypes.SOUL, p.getX() + r.nextDouble(), p.getY() + 1.05, p.getZ() + r.nextDouble(), 0, 0.02, 0);
+        }
     }
 
     /**

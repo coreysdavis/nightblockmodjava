@@ -43,10 +43,13 @@ import java.util.UUID;
  * something is behind it. Two pieces that meet are always joined, so there are ways round.
  *
  * In: down the stairs behind the gate, or through a hole in the roof here and there, with daylight falling through it.
- * On top: a wide roof of quicklime (CryptBlocks.LIME) that eats at whoever stands on it, with crosses of plain stone to
- * step on. A base up there is possible, on the players' own blocks - and those can be clawed away.
+ * On top: a no man's land. Rolling ground of cursed grave earth (CryptBlocks.EARTH), which cannot be dug and eats at
+ * whoever stands on it, with the hung, the staked and the caged standing about, tombs, and paths laid by somebody out of
+ * their mind: cobble, gravel and trodden earth that is safe to walk on, with the same grave earth under it. A base up
+ * there is possible, on the players' own blocks - and those can be clawed away.
  *
- * Heights, from a piece's floor (0, the block walked on): rooms are open from 1 to 6, the stone over them is 7, the roof 8.
+ * Heights, from a piece's floor (0, the block walked on): rooms are open from 1 to 6, the stone over them is 7, the roof 8,
+ * and the ground on it (Dungeon.land) reaches from 9 to about 18, which is why a piece takes the cell over it too.
  */
 final class Dungeon {
     private Dungeon() {}
@@ -124,16 +127,24 @@ final class Dungeon {
             }
         }
         List<Spot> out = new ArrayList<>(found.values());
-        // Where players have built something, last of all.
-        for (Spot s : out) if (!clear(level, Grid.centre(gs, s.cx, s.cz, s.level))) score.merge(s, 100.0, Double::sum);
+        // Never where players have built something: its stone would take the place of it.
+        out.removeIf(s -> !clear(level, Grid.centre(gs, s.cx, s.cz, s.level)));
         out.sort((a, b) -> Double.compare(score.get(a), score.get(b)));
         return out;
     }
 
+    /** No more than a stray block or two of the players' in the way, from under its floor to over the ground on its roof. */
     private static boolean clear(ServerLevel level, BlockPos c) {
-        int half = Grid.cell() / 2, solid = 0;
-        for (BlockPos p : BlockPos.betweenClosed(c.offset(-half, BASE, -half), c.offset(Grid.cell() - half - 1, ROOF, Grid.cell() - half - 1)))
-            if (!level.getBlockState(p).isAir() && ++solid > 12) return false;
+        int half = Grid.cell() / 2, theirs = 0, other = 0;
+        GameState gs = GameState.get(level);
+        for (long k : gs.placedBlocks) {
+            int x = BlockPos.getX(k) - c.getX(), y = BlockPos.getY(k) - c.getY(), z = BlockPos.getZ(k) - c.getZ();
+            if (x >= -half && x < half && z >= -half && z < half && y >= BASE - 3 && y <= HIGH && ++theirs > 8) return false;
+        }
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-half, BASE, -half), c.offset(Grid.cell() - half - 1, ROOF, Grid.cell() - half - 1))) {
+            BlockState st = level.getBlockState(p);
+            if (!st.isAir() && !spill(st) && ++other > 12) return false;
+        }
         return true;
     }
 
@@ -158,8 +169,25 @@ final class Dungeon {
         return out;
     }
 
+    /** Nobody is left inside the stone of a piece that arrived where they were: they are set down in the middle of it. */
+    private static void free(ServerLevel level, GameState gs, Tile t) {
+        BlockPos c = Grid.centre(gs, t.cx, t.cz, t.level);
+        int half = Grid.cell() / 2;
+        for (ServerPlayer p : level.players()) {
+            if (p.isSpectator() || Math.abs(p.getX() - c.getX()) > half + 1 || Math.abs(p.getZ() - c.getZ()) > half + 1
+                    || p.getY() < c.getY() + BASE - 2 || p.getY() > c.getY() + HIGH || level.noCollision(p)) continue;
+            BlockPos to = null;
+            for (BlockPos q : BlockPos.withinManhattan(c.above(), 8, 1, 8)) if (stands(level, q)) {
+                to = q.immutable();
+                break;
+            }
+            if (to != null) p.teleportTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
+        }
+    }
+
     /** Joins a new piece to those that already pointed at it: their walls come down. */
     private static void join(ServerLevel level, GameState gs, Tile t) {
+        free(level, gs, t);
         for (int s = 0; s < 4; s++) {
             if ((t.joined & (1 << s)) == 0) continue;
             Tile n = Grid.at(gs, t.cx + Grid.DX[s], t.cz + Grid.DZ[s], t.level);
@@ -219,6 +247,7 @@ final class Dungeon {
         gs.setDirty();
         Devour.purgeNear(level, gs, Grid.centre(gs, cx, cz, lv), Grid.cell() / 2);
         entrance(level, gs, t, rng);
+        land(level, gs, t, 0, rng);
         join(level, gs, t);
         return true;
     }
@@ -260,7 +289,8 @@ final class Dungeon {
             }
             gs.setDirty();
             Devour.purgeNear(level, gs, Grid.centre(gs, t.cx, t.cz, t.level), Grid.cell() / 2);
-            passages(level, gs, t, first, rng);
+            boolean hole = passages(level, gs, t, first, rng);
+            land(level, gs, t, hole ? 3 : 0, rng);
             join(level, gs, t);
             return t;
         }
@@ -307,6 +337,7 @@ final class Dungeon {
                 Props.placeBig(level, c.above().relative(right, 7 * k).relative(front, 3), "ossuary_wall", k > 0 ? right.getOpposite() : right);
                 prop(level, c.above().relative(right, 7 * k).relative(back, 4), Props.CRYPT[rng.nextInt(4)], k > 0 ? right.getOpposite() : right);
             }
+            land(level, gs, t, 0, rng);
             join(level, gs, t);
             return true;
         }
@@ -340,6 +371,7 @@ final class Dungeon {
             m.place(level, c);
             Structures.build(level, gs, sd, zone, c, s.entry, rng);
             seal(level, c);
+            land(level, gs, t, 7, rng);
             join(level, gs, t);
             WorldMap.note(gs, sd.name, sd.desc, "", NbConfig.settings.wonderEngineInVaults ? "An Eclipse Nexus waits in its vault." : "");
             Notices.all(level, Notices.card(Items.SKELETON_SKULL, ChatFormatting.GOLD, sd.name, sd.desc, "A wall has come down before " + sd.name + ". " + sd.desc).map());
@@ -358,6 +390,184 @@ final class Dungeon {
             if (st.isAir() || st.hasBlockEntity() || st.getDestroySpeed(level, p) < 0 || !st.isCollisionShapeFullBlock(level, p)) continue;
             level.setBlock(p, (h == 0 ? CryptBlocks.FLAGSTONE : CryptBlocks.STONE).get().defaultBlockState(), 2);
         }
+    }
+
+    // ---------------------------------------------------------------- the land on top
+
+    /** The highest the ground on the roof gets, from a piece's floor, and what stands on it. */
+    private static final int HIGH = 26;
+    private static final Block[] BODY = {Blocks.SOUL_SOIL, Blocks.SOUL_SOIL, Blocks.SOUL_SOIL, Blocks.DEEPSLATE, Blocks.TUFF};
+
+    /** What a piece spills over its edge into the empty cell beside it: gone again when something grows there. */
+    private static boolean spill(BlockState st) {
+        if (st.is(CryptBlocks.EARTH.get()) || st.is(CryptBlocks.STONE.get())) return true;
+        for (Block b : BODY) if (st.is(b)) return true;
+        return false;
+    }
+
+    /** Smooth noise, -1 to 1, the same for the whole run wherever it is asked, so that the land runs on from piece to piece. */
+    private static double noise(long seed, double x, double z) {
+        int x0 = Mth.floor(x), z0 = Mth.floor(z);
+        double fx = x - x0, fz = z - z0;
+        fx = fx * fx * (3 - 2 * fx);
+        fz = fz * fz * (3 - 2 * fz);
+        return Mth.lerp(fz, Mth.lerp(fx, dot(seed, x0, z0), dot(seed, x0 + 1, z0)), Mth.lerp(fx, dot(seed, x0, z0 + 1), dot(seed, x0 + 1, z0 + 1)));
+    }
+
+    private static double dot(long seed, int x, int z) {
+        long h = seed + x * 0x9E3779B97F4A7C15L + z * 0xC2B2AE3D27D4EB4FL;
+        h = (h ^ h >>> 30) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ h >>> 27) * 0x94D049BB133111EBL;
+        return ((h ^ h >>> 31) >>> 11) * 0x1.0p-52 - 1;
+    }
+
+    /** How high the ground is there, from the pieces' floor: 9 to 18, hills some twenty blocks across with lumps on them. */
+    private static double hill(long seed, int x, int z) {
+        return 13 + 5.2 * noise(seed, x / 15.0, z / 15.0) + 1.4 * noise(seed + 1, x / 6.0, z / 6.0);
+    }
+
+    /** 0 off the path, else which paving. It bends back on itself, forks, crosses itself, and stops for no reason. */
+    private static Block path(long seed, int x, int z) {
+        double wx = x + 5 * noise(seed + 2, x / 7.0, z / 7.0), wz = z + 5 * noise(seed + 3, x / 7.0, z / 7.0);
+        boolean on = Math.abs(noise(seed + 4, wx / 13.0, wz / 13.0)) < 0.10 && noise(seed + 5, x / 9.0, z / 9.0) > -0.42
+                || Math.abs(noise(seed + 6, wx / 17.0, wz / 17.0)) < 0.065 && noise(seed + 7, x / 8.0, z / 8.0) > -0.1;
+        if (!on) return null;
+        double k = noise(seed + 8, x / 4.0, z / 4.0) + 0.5 * dot(seed + 9, x, z);
+        return k < -0.35 ? Blocks.GRAVEL : k < 0.05 ? Blocks.DIRT_PATH : k < 0.5 ? Blocks.COBBLESTONE : Blocks.MOSSY_COBBLESTONE;
+    }
+
+    private static double smooth(double d, double a, double b) {
+        double k = Mth.clamp((d - a) / (b - a), 0, 1);
+        return k * k * (3 - 2 * k);
+    }
+
+    /** A player beside an arriving piece is not to have its edge land on them. */
+    private static boolean someone(ServerLevel level, BlockPos p) {
+        for (ServerPlayer o : level.players()) if (o.getBoundingBox().inflate(0.3).intersects(new net.minecraft.world.phys.AABB(p))) return true;
+        return false;
+    }
+
+    /** What is on top of a piece. flat: how far round its middle the roof itself stays bare (a hole, the Undercroft's own roof), 0 for not at all. */
+    private static void land(ServerLevel level, GameState gs, Tile t, int flat, Random rng) {
+        BlockPos c = Grid.centre(gs, t.cx, t.cz, t.level);
+        int cell = Grid.cell(), half = cell / 2, rise = Grid.levelHeight();
+        long seed = gs.origin.asLong() * 31 + gs.run;
+        BlockState earth = CryptBlocks.EARTH.get().defaultBlockState();
+        boolean tomb = flat == 0 && t.up < 0 && rng.nextInt(3) == 0;
+        // Sides with nothing of the dungeon beyond them: the ground rolls over the edge and hangs there.
+        int bare = 0, shy = 0;                                                     // shy: a road or an island beside it, so not as far
+        for (int s = 0; s < 4; s++) {
+            int nx = t.cx + Grid.DX[s], nz = t.cz + Grid.DZ[s];
+            Tile n = Grid.at(gs, nx, nz, t.level), over = Grid.at(gs, nx, nz, t.level + 1);
+            if (n != null && n.deep || over != null && over.deep) continue;
+            bare |= 1 << s;
+            if (n != null || over != null || t.up == s || Grid.reserved(gs, nx, nz, t.level + 1)) shy |= 1 << s;
+        }
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        int out = 5;
+        List<BlockPos> open = new ArrayList<>();
+        for (int x = -half - out; x < cell - half + out; x++) for (int z = -half - out; z < cell - half + out; z++) {
+            int ox = x < -half ? -half - x : x > cell - half - 1 ? x - (cell - half - 1) : 0, oz = z < -half ? -half - z : z > cell - half - 1 ? z - (cell - half - 1) : 0;
+            boolean within = ox == 0 && oz == 0;
+            double far = 9;
+            if (!within) {
+                if (t.up >= 0 && (t.up % 2 == 0 ? oz : ox) > 0 && Math.abs(t.up % 2 == 0 ? x : z) <= 4) continue;   // not before the door
+                int sx = x < 0 ? 3 : 1, sz = z < 0 ? 0 : 2;
+                if (ox > 0 && oz > 0 || ox > 0 && (bare & 1 << sx) == 0 || oz > 0 && (bare & 1 << sz) == 0) continue;
+                if ((shy & 1 << (ox > 0 ? sx : sz)) != 0) far = 3;
+            }
+            int wx = c.getX() + x, wz = c.getZ() + z, d = Math.max(ox, oz);
+            double h = hill(seed, wx, wz);
+            if (flat > 0) h = Mth.lerp(smooth(Math.sqrt(x * x + z * z), flat, flat + 8), ROOF, h);
+            if (tomb && within) h = Mth.lerp(smooth(Math.max(Math.abs(x), Math.abs(z)), 4, 10), 11, h);
+            if (t.up >= 0) {
+                // Round the stair house: up to the road's level at the door, over the house's back further in.
+                double along = x * Grid.DX[t.up] + z * Grid.DZ[t.up], across = Math.abs(t.up % 2 == 0 ? x : z);
+                h = Mth.lerp(smooth(along, 2, 11), h, rise - smooth(across, 5, 12) * 2);
+            }
+            double lump = noise(seed + 10, wx / 3.0, wz / 3.0);
+            if (!within) {
+                double reach = 3 + 1.8 * lump;
+                if (d > Math.min(far, reach)) continue;
+                h -= d * 1.3;
+            }
+            int top = (int) Math.round(h), low = within ? ROOF + 1 : BASE - 2 + d * 2 + (int) Math.round(2 * lump);
+            if (within && (flat == 0 || Math.sqrt(x * x + z * z) > flat + 8)) top = Math.max(top, ROOF + 1);   // never bare roof in a hollow
+            if (within && top < ROOF + 1) {
+                open.add(new BlockPos(wx, c.getY() + ROOF, wz));
+                if (flat > 0 && Math.sqrt(x * x + z * z) > flat && level.getBlockState(m.set(wx, c.getY() + ROOF, wz)).is(CryptBlocks.STONE.get())) level.setBlock(m, earth, 2 | 16);
+                continue;
+            }
+            // It lies on what is there, never inside it (the stair house, the Undercroft's roof).
+            if (within) for (int y = HIGH; y > ROOF; y--) if (!level.getBlockState(m.set(wx, c.getY() + y, wz)).isAir()) {
+                low = y + 1;
+                break;
+            }
+            boolean ground = false;
+            for (int y = top; y >= low; y--) {
+                m.set(wx, c.getY() + y, wz);
+                if (!level.getBlockState(m).isAir() || !within && someone(level, m)) continue;
+                boolean first = !ground;
+                ground = true;
+                level.setBlock(m, first || y == ROOF + 1 || within && y == top - 1 ? earth : BODY[Math.floorMod((int) (noise(seed + 11, wx / 2.5 + y, wz / 2.5) * 9), BODY.length)].defaultBlockState(), 2 | 16);
+            }
+            if (!ground) continue;
+            Block paving = within ? path(seed, wx, wz) : null;
+            m.set(wx, c.getY() + top + 1, wz);
+            if (paving != null && top <= HIGH && level.getBlockState(m).isAir()) {
+                m.set(wx, c.getY() + top, wz);
+                level.setBlock(m, paving.defaultBlockState(), 2 | 16);
+                m.set(wx, c.getY() + top - 1, wz);
+                if (top - 1 > ROOF) level.setBlock(m, earth, 2 | 16);
+                else level.setBlock(m, earth, 2 | 16);
+            } else if (within) open.add(new BlockPos(wx, c.getY() + top, wz));
+        }
+        if (tomb) tomb(level, c.above(11), rng);
+        dead(level, t, open, rng);
+    }
+
+    private static final String[] HUNG = {"crucified", "crucified", "crucified", "crucified_inverted", "crucified_inverted", "gibbet_full", "gibbet_full", "gibbet", "pike_row", "pike_row", "hanging_tree"};
+    private static final String[] TOMBS = {"mausoleum_front", "sarcophagus", "open_grave", "coffin", "obelisk", "ring_cross", "mourner_statue", "buried_giant_hand", "gargoyle_pillar"};
+    private static final String[] STONES = {"headstone_round", "headstone_cross", "headstone_broken", "headstone_leaning", "headstone_leaning", "impaled_corpse", "impaled_corpse", "head_on_pike",
+            "grasping_hand", "ribcage", "skull_pile", "briar"};
+
+    /** The dead, on whatever ground is flat enough for them: the hung and the staked, tombs, and stones all facing different ways. */
+    private static void dead(ServerLevel level, Tile t, List<BlockPos> ground, Random rng) {
+        Collections.shuffle(ground, rng);
+        int hung = 3 + rng.nextInt(3), tombs = 1 + rng.nextInt(3), stones = 14 + rng.nextInt(8);
+        for (BlockPos g : ground) {
+            if (hung + tombs + stones <= 0) return;
+            if (!level.getBlockState(g).is(CryptBlocks.EARTH.get())) continue;
+            BlockPos p = g.above();
+            Direction f = DIR[rng.nextInt(4)];
+            if (hung > 0) {
+                if (Props.placeBig(level, p, HUNG[rng.nextInt(HUNG.length)], f)) hung--;
+            } else if (tombs > 0) {
+                if (Props.placeBig(level, p, TOMBS[rng.nextInt(TOMBS.length)], f)) tombs--;
+            } else if (prop(level, p, STONES[rng.nextInt(STONES.length)], f)) stones--;
+        }
+    }
+
+    /** A mausoleum with its door gone: the crypt's own stone, somebody's shelf of bones, and what was buried with them. */
+    private static void tomb(ServerLevel level, BlockPos c, Random rng) {
+        Direction f = DIR[rng.nextInt(4)], right = f.getClockWise();
+        for (int a = -3; a <= 3; a++) for (int b = -3; b <= 3; b++) {
+            BlockPos q = c.relative(f, a).relative(right, b);
+            boolean wall = Math.max(Math.abs(a), Math.abs(b)) == 2, inner = Math.max(Math.abs(a), Math.abs(b)) < 2, pier = Math.abs(a) == 2 && Math.abs(b) == 2;
+            boolean door = a == 2 && b == 0;
+            level.setBlock(q, (wall || inner ? CryptBlocks.FLAGSTONE : CryptBlocks.EARTH).get().defaultBlockState(), 2);
+            for (int h = 1; h <= 6; h++) {
+                Block k = Blocks.AIR;
+                if (wall && h <= 4 && !(door && h <= 3)) k = pier || h == 4 ? CryptBlocks.TRIM.get() : rng.nextInt(5) == 0 ? CryptBlocks.DAMP.get() : CryptBlocks.STONE.get();
+                if (h == 5 && (wall || inner) && !(inner && rng.nextInt(4) == 0)) k = CryptBlocks.SLAB.get();
+                if (door && h == 4) k = CryptBlocks.CARVED.get();
+                level.setBlock(q.above(h), k.defaultBlockState(), 2);
+            }
+        }
+        List<NbConfig.Loot> l = new ArrayList<>(List.of(Defaults.loot("minecraft:emerald", 12, 20, 1), Defaults.loot("minecraft:arrow", 8, 16, 1), Defaults.loot("minecraft:golden_apple", 1, 1, 1)));
+        Structures.chest(level, c.above().relative(f.getOpposite()), l);
+        prop(level, c.above().relative(f.getOpposite()).relative(right), "ossuary_niche", f);
+        prop(level, c.above().relative(f.getOpposite()).relative(right.getOpposite()), "candle_stand", f);
     }
 
     // ---------------------------------------------------------------- the roof
@@ -381,17 +591,17 @@ final class Dungeon {
         return 1;
     }
 
-    /** Quicklime eats at whoever stands on it: half a heart a second, players only. */
+    /** The grave earth eats at whoever stands on it: half a heart a second, players only. */
     static void tick(ServerLevel level, GameState gs) {
         if (!gs.grid || level.getGameTime() % 20 != 0) return;
         for (ServerPlayer p : level.players()) {
             if (!p.isAlive() || p.isSpectator() || p.isCreative() || !p.onGround()) continue;
-            if (!level.getBlockState(p.getOnPos()).is(CryptBlocks.LIME.get())) continue;
+            if (!level.getBlockState(p.getOnPos()).is(CryptBlocks.EARTH.get())) continue;
             GameState.RunPlayer rp = gs.players.get(p.getUUID());
             if (rp != null && rp.downed) continue;
-            p.hurt(level.damageSources().hotFloor(), 1.0F);
-            level.sendParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + 0.1, p.getZ(), 6, 0.25, 0.05, 0.25, 0.01);
-            level.playSound(null, p.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.35F, 1.4F);
+            p.hurt(level.damageSources().magic(), 1.0F);
+            level.sendParticles(ParticleTypes.SOUL, p.getX(), p.getY() + 0.2, p.getZ(), 4, 0.25, 0.05, 0.25, 0.02);
+            level.playSound(null, p.blockPosition(), SoundEvents.SOUL_ESCAPE, SoundSource.BLOCKS, 1.2F, 0.6F);
         }
     }
 
@@ -480,15 +690,16 @@ final class Dungeon {
             }
         }
 
-        /** Down it goes. The roof is lime with crosses of plain stone, one pattern over the whole dungeon; the underside is rough. */
+        /** Down it goes. The underside is rough; what is on top comes after (land). */
         void place(ServerLevel level, BlockPos c) {
             BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
             for (int x = -half; x < cell - half; x++) for (int z = -half; z < cell - half; z++) {
                 int wx = c.getX() + x, wz = c.getZ() + z;
+                // What had spilled over from next door.
+                for (int h = BASE - 4; h <= HIGH; h++) if ((h < BASE || h > top) && spill(level.getBlockState(m.set(wx, c.getY() + h, wz)))) level.setBlock(m, air, 2 | 16);
                 for (int h = BASE; h <= top; h++) {
                     BlockState st = b[x + half][h - BASE][z + half];
                     if (st == null) continue;
-                    if (h == ROOF && st != air && !st.is(CryptBlocks.TRIM.get()) && get(x, ROOF + 1, z) == null && !step(wx, wz)) st = CryptBlocks.LIME.get().defaultBlockState();
                     m.set(wx, c.getY() + h, wz);
                     if (level.getBlockState(m) != st) level.setBlock(m, st, 2 | 16);
                 }
@@ -499,12 +710,6 @@ final class Dungeon {
                 }
             }
         }
-    }
-
-    /** Plain stone in the lime: small crosses, two blocks apart at their tips. */
-    static boolean step(int x, int z) {
-        int a = Math.floorMod(x, 5), b = Math.floorMod(z, 5);
-        return a == 2 && b >= 1 && b <= 3 || b == 2 && a >= 1 && a <= 3;
     }
 
     private static void pillars(ServerLevel level, BlockPos c, int at) {
@@ -529,7 +734,7 @@ final class Dungeon {
     private static final String[] MIDDLES = {"knight_effigy", "crypt_arch", "candelabrum", "face_slab"};
 
     /** Passages, the room where they meet, and small rooms off them in the corners. */
-    private static void passages(ServerLevel level, GameState gs, Tile t, boolean first, Random rng) {
+    private static boolean passages(ServerLevel level, GameState gs, Tile t, boolean first, Random rng) {
         BlockPos c = Grid.centre(gs, t.cx, t.cz, t.level);
         Mass m = new Mass(rng);
         int ways = Integer.bitCount(t.open), r = ways >= 3 ? 5 : rng.nextInt(3) == 0 ? 4 : 2;
@@ -577,6 +782,7 @@ final class Dungeon {
                 if (level.getBlockState(web).isAir()) level.setBlock(web, Blocks.COBWEB.defaultBlockState(), 2);
             }
         }
+        return hole;
     }
 
     /** What is in a corner room. off: the passage it opens off; deep: which way it lies from there. */

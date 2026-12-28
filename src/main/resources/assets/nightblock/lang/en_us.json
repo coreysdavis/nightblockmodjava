@@ -725,6 +725,12 @@
   "block.nightblock.crypt_terracotta_stairs": "Terracotta Trim Stairs",
   "block.nightblock.crypt_terracotta_slab": "Terracotta Trim Slab",
   "block.nightblock.carved_terracotta": "Carved Terracotta",
-  "block.nightblock.quicklime": "Quicklime",
-  "block.nightblock.light_shaft": "Daylight"
+  "block.nightblock.light_shaft": "Daylight",
+  "block.nightblock.crucified_0_3_0": "Crucified",
+  "block.nightblock.crucified": "Crucified",
+  "block.nightblock.crucified_inverted_0_3_0": "Crucified, Upside Down",
+  "block.nightblock.crucified_inverted": "Crucified, Upside Down",
+  "block.nightblock.gibbet_full_0_3_0": "Occupied Gibbet",
+  "block.nightblock.gibbet_full": "Occupied Gibbet",
+  "block.nightblock.cursed_gravedirt": "Cursed Gravedirt"
 }

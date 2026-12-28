@@ -706,6 +706,15 @@ final class Devour extends SavedData {
         BlockPos c = Grid.centre(gs, t.cx, t.cz, t.level);
         int top = c.getY() + lh * (t.kind.equals("stairs") ? 2 : 1) + 10;
         out.add(new AABB(c.getX() - half, c.getY() - 16, c.getZ() - half, c.getX() + half, top, c.getZ() + half));
+        // 0.173.0: the ground over the Crypt rolls out past its edge where nothing is beyond it.
+        if (t.deep) for (int side = 0; side < 4; side++) {
+            int nx = t.cx + Grid.DX[side], nz = t.cz + Grid.DZ[side];
+            Tile n = Grid.at(gs, nx, nz, t.level), over = Grid.at(gs, nx, nz, t.level + 1);
+            if (n != null && n.deep || over != null && over.deep) continue;
+            int w = n != null || over != null ? 4 : 6;
+            int x = c.getX() + Grid.DX[side] * half, z = c.getZ() + Grid.DZ[side] * half, rx = Grid.DX[side] == 0 ? half : w, rz = Grid.DZ[side] == 0 ? half : w;
+            out.add(new AABB(x - rx, c.getY() - 10, z - rz, x + rx, top, z + rz));
+        }
         if (t.kind.equals("site")) {
             // A way in that something meets runs on past its own cell, over the gap to where the next road's arm ends:
             // five to walk on and a rail either side (Destinations.causeway), a block off the middle when it is turned.

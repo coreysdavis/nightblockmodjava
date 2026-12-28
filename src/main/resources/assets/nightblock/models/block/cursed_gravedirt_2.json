@@ -1,6 +1,6 @@
 {
  "parent": "minecraft:block/cube_all",
  "textures": {
-  "all": "nightblock:block/quicklime_2"
+  "all": "nightblock:block/cursed_gravedirt_2"
  }
 }

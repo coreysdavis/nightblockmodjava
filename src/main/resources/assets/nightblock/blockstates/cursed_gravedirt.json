@@ -1,0 +1,82 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "nightblock:block/cursed_gravedirt",
+    "weight": 14
+   },
+   {
+    "model": "nightblock:block/cursed_gravedirt",
+    "weight": 14,
+    "y": 90
+   },
+   {
+    "model": "nightblock:block/cursed_gravedirt",
+    "weight": 14,
+    "y": 180
+   },
+   {
+    "model": "nightblock:block/cursed_gravedirt",
+    "weight": 14,
+    "y": 270
+   },
+   {
+    "model": "nightblock:block/cursed_gravedirt_1",
+    "weight": 14
+   },
+   {
+    "model": "nightblock:block/cursed_gravedirt_1",
+    "weight": 14,
+    "y": 90
+   },
+   {
+    "model": "nightblock:block/cursed_gravedirt_1",
+    "weight": 14,
+    "y": 180
+   },
+   {
+    "model": "nightblock:block/cursed_gravedirt_1",
+    "weight": 14,
+    "y": 270
+   },
+   {
+    "model": "nightblock:block/cursed_gravedirt_2",
+    "weight": 1
+   },
+   {
+    "model": "nightblock:block/cursed_gravedirt_2",
+    "weight": 1,
+    "y": 90
+   },
+   {
+    "model": "nightblock:block/cursed_gravedirt_2",
+    "weight": 1,
+    "y": 180
+   },
+   {
+    "model": "nightblock:block/cursed_gravedirt_2",
+    "weight": 1,
+    "y": 270
+   },
+   {
+    "model": "nightblock:block/cursed_gravedirt_3",
+    "weight": 1
+   },
+   {
+    "model": "nightblock:block/cursed_gravedirt_3",
+    "weight": 1,
+    "y": 90
+   },
+   {
+    "model": "nightblock:block/cursed_gravedirt_3",
+    "weight": 1,
+    "y": 180
+   },
+   {
+    "model": "nightblock:block/cursed_gravedirt_3",
+    "weight": 1,
+    "y": 270
+   }
+  ]
+ }
+}

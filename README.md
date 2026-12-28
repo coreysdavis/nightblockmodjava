@@ -2285,8 +2285,13 @@ chambers at the end of a passage, and the Undercroft as the furthest room of all
   reaches further and wavers a little, and a torch in the hand gives its full light. This needs no shader.
 - **Here and there the roof has a hole**, with a beam of daylight falling through it. It fades at night. You can drop in;
   there is no way back up but the stairs, or what you build.
-- **The roof is quicklime**: half a heart a second to stand on (players only), with crosses of plain stone that are safe. A
-  base up there is possible, on your own blocks, and those can be clawed away or blown up like any others.
+- **On top is a no man's land.** Rolling black ground, hills and hollows that run on from piece to piece, and nothing of the
+  dungeon to be seen from outside but the stair house. The crucified stand about (some upside down, with a sack tied over
+  the head), gibbets with somebody still in them, bodies on stakes, rows of pikes, tombs, stones facing every way, and here
+  and there a small mausoleum you can go into, with a chest.
+- **The ground is cursed gravedirt**: half a heart a second to stand on (players only), and it cannot be dug. Paths of
+  cobble, gravel and trodden earth wander over it, fork, and stop for no reason. They are safe, but there is gravedirt under
+  them, so breaking them costs you. A base up there is possible, on your own blocks, and those can be clawed away or blown up.
 - At night monsters come at you along the passages, out of sight where there is such a place, never on the roof overhead.
 
 A run never starts in the Crypt now (zones.json `underground`). The islands it had under the open sky are the Cemetery's: the

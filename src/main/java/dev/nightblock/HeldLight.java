@@ -86,6 +86,12 @@ final class HeldLight {
             BlockState st = level.getBlockState(q);
             if (st.isAir() || q.equals(old) && st.is(Blocks.LIGHT)) return q;
         }
+        // In a shaft of daylight, which stays as it is (at night it gives nothing): just beside it.
+        if (level.getBlockState(head).is(CryptBlocks.SHAFT.get())) for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos q = head.relative(d);
+            BlockState st = level.getBlockState(q);
+            if (st.isAir() || q.equals(old) && st.is(Blocks.LIGHT)) return q;
+        }
         return null;
     }
 
