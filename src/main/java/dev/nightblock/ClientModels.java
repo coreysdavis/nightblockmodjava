@@ -110,6 +110,7 @@ public final class ClientModels {
         e.registerEntityRenderer(Ferryman.TYPE.get(), FerrymanModel.Renderer::new);
         e.registerEntityRenderer(Gullet.BLADE.get(), GulletClient.BladeRenderer::new);
         e.registerEntityRenderer(Gullet.COIL.get(), GulletClient.CoilRenderer::new);
+        e.registerEntityRenderer(EclipseTools.THROWN.get(), EclipseToolsClient.ThrownRenderer::new);
     }
 
     private static void zombie(EntityRenderersEvent.RegisterRenderers e, RegistryObject<EntityType<SpecialZombie>> type, String name, float wide, float tall) {

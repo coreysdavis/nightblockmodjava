@@ -133,6 +133,7 @@ public final class ModMobs {
         Guardians.init();
         Ferryman.init();
         Gullet.init();
+        EclipseTools.init();
         NightTrap.init();
         Grenades.init();
         Goo.init();

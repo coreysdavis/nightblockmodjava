@@ -2143,6 +2143,25 @@ Roadmenders' Quarry with ore); when the Old Road is home they come there instead
 likewise every zone's own islands come when it is home. A run already going keeps the zone it started in. On the map the
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
+**Eclipse tools (0.161.0).** The Eclipse Nexus now takes tools as well as guns: hold a pickaxe, axe, shovel or sword (of
+any kind) and press F or right-click it, and for **40 emeralds** it becomes an Eclipse one at once (no moon trial). An
+Eclipse tool digs as well as netherite, never wears out, keeps the enchantments of the tool it was made from, and has a
+trick on right-click:
+
+- **Eclipse Pickaxe:** digs one block at a time, as the one block and the source blocks are best dug, but fast, and a
+  source block or the one block it breaks drops twice about one time in three. Right-click (every 15 seconds): the ore
+  within 14 blocks glows lilac through the rock for 10 seconds.
+- **Eclipse Axe:** wood, boards and props go in one swing. Right-click: it is thrown, spins out through every monster
+  in a line (12 harm each), and comes back to your hand.
+- **Eclipse Shovel:** earth, sand and gravel go in one swing. Right-click (every 12 seconds): a wall of moon rock three
+  wide and two high comes up two steps in front of you, and crumbles after 8 seconds. Breaking it leaves nothing, and it
+  will not come up in protected places or off the home world.
+- **Eclipse Sword:** right-click sends a pale crescent ahead, cutting every monster within 6 blocks in front of you
+  (9 harm each).
+
+Settings: `eclipseToolCost` (40), `eclipsePickDoubleChance` (0.33), `eclipseAxeDamage` (12), `eclipseSwordDamage` (9),
+`eclipseWallSeconds` (8). The four are also in the creative menu.
+
 **The Ferryman (0.157.0).** Beating the last guardian no longer wins the run by itself. Instead, once the team has beaten
 its **first** guardian, the Ferryman comes at nightfall on every **odd** night and waits until dawn: a long black boat let down
 on two ropes out of the haze beside the block, poled by a tall robed figure whose head is a lantern with a face in its flame.

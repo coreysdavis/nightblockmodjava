@@ -500,6 +500,17 @@ public final class NbConfig {
          * (wonderEngineInVaults) and arrive with the islands that list nightblock:wonder_engine.
          */
         public int wonderCost = 100;
+        /**
+         * 0.161.0: Eclipse tools. The Eclipse Nexus turns a pickaxe, axe, shovel or sword into an Eclipse one for
+         * eclipseToolCost emeralds (no moon trial). eclipsePickDoubleChance: how often a source block broken with the
+         * pickaxe drops twice; eclipseAxeDamage: the thrown axe, to each monster it passes; eclipseSwordDamage: the
+         * sword's crescent; eclipseWallSeconds: how long the shovel's wall of moon rock stands.
+         */
+        public int eclipseToolCost = 40;
+        public double eclipsePickDoubleChance = 0.33;
+        public double eclipseAxeDamage = 12;
+        public double eclipseSwordDamage = 9;
+        public int eclipseWallSeconds = 8;
         public boolean wonderEngineInVaults = true;
         /**
          * 0.140.0: the moon trial. The Eclipse Nexus sends you alone to a crater on the moon with only the Eclipse
