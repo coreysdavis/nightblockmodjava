@@ -518,6 +518,8 @@ public final class NbConfig {
         public int[] toolAmpCosts = {20, 40, 70};
         /** 0.163.0: Eclipse grenades: how far the Bubble and Storm grenades reach, and how long the Black Hole one pulls. */
         public double eclipseGrenadeRadius = 4.5, eclipseGrenadeHoleSeconds = 5;
+        /** 0.166.0: the Midas Grenade's blast, as a share of the Frag Grenade's. */
+        public double eclipseGrenadeMidasDamage = 1.25;
         /** 0.166.0: the Coil Offering: at least this long to get off when the Coil turns to one, and the nights more it waits after eating one. */
         public int devourOfferingTurnSeconds = 45, devourOfferingRestNights = 1;
         /** 0.166.0: Coil Offerings are found, not bought: the chance one lies in a vault's prize chest, and in any other chest of a structure or island. */
@@ -2647,6 +2649,16 @@ public final class NbConfig {
             if (settings.configVersion < 67 && settings.limbMobs != null && !settings.limbMobs.isEmpty()) {     // 0.165.0: archers, Brutes, Bombers and Rotguts come apart too
                 settings.limbMobs = new ArrayList<>(settings.limbMobs);
                 for (String id : new Settings().limbMobs) if (!settings.limbMobs.contains(id)) settings.limbMobs.add(id);
+            }
+            if (settings.configVersion < 68) {                                                                   // 0.166.0: the last four Eclipse grenades
+                boolean changed = false;
+                for (ShopEntry e : EclipseGrenades.sales()) {
+                    if (shop.stream().noneMatch(o -> o != null && e.item.equals(o.item))) {
+                        shop.add(e);
+                        changed = true;
+                    }
+                }
+                if (changed) write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);

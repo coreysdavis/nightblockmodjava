@@ -345,6 +345,19 @@ final class WonderActs {
 
     private static final double SLACK = 1.3;
 
+    /** A Marionette Grenade (0.166.0): the monsters round where it went off are strung up. */
+    static void stringsOn(ServerPlayer p, WonderDef w, Mob m) {
+        hang(p, w, m);
+    }
+
+    /** A Block Party Grenade (0.166.0): the dancing wall stands where it went off, across the way it was thrown. */
+    static void partyAt(ServerPlayer p, WonderDef w, Vec3 at, Vec3 way) {
+        ServerLevel level = p.serverLevel();
+        Vec3 flat = new Vec3(way.x, 0, way.z);
+        flat = flat.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, p.getYRot()) : flat.normalize();
+        build(new Lob(++next, level, p.getUUID(), w, at, Vec3.ZERO, flat), at.add(0, 0.3, 0), p);
+    }
+
     private static void hang(ServerPlayer p, WonderDef w, Mob m) {
         ServerLevel level = p.serverLevel();
         long now = level.getGameTime();

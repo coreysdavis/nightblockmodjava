@@ -421,6 +421,11 @@ final class WonderFeats {
 
     private static final int MOST_STATUES = 16;
 
+    /** A Midas Grenade (0.166.0): a monster it killed turns to gold. */
+    static void midasOn(ServerPlayer p, WonderDef w, Mob m) {
+        gild(p, m, w);
+    }
+
     private static void gild(ServerPlayer p, Mob m, WonderDef w) {
         ServerLevel level = p.serverLevel();
         Vec3 at = m.position();

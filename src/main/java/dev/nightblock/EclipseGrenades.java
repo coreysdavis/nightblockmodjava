@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -50,7 +51,16 @@ final class EclipseGrenades {
             new Kind("storm", "storm_singer", "Storm Grenade", ChatFormatting.LIGHT_PURPLE,
                     "Lightning leaps from it to a monster,", "and on from monster to monster."),
             new Kind("garden", "reapers_garden", "Seed Grenade", ChatFormatting.DARK_GREEN,
-                    "Hungry plants grow where it lies,", "and bite what comes near."));
+                    "Hungry plants grow where it lies,", "and bite what comes near."),
+            // 0.166.0: the last four
+            new Kind("potato", "hot_potato", "Hot Potato Grenade", ChatFormatting.GOLD,
+                    "A hot potato for the nearest monster.", "It jumps to whoever it bumps, and bursts."),
+            new Kind("party", "block_party", "Block Party Grenade", ChatFormatting.LIGHT_PURPLE,
+                    "Toy blocks stand up as a dancing wall,", "then burst one after another."),
+            new Kind("strings", "marionette", "Marionette Grenade", ChatFormatting.GOLD,
+                    "Hangs the monsters near it on strings:", "they cannot leave the spot."),
+            new Kind("midas", "midas_touch", "Midas Grenade", ChatFormatting.YELLOW,
+                    "A golden blast. What it kills turns", "to gold: shoot the statue to burst it."));
 
     static final Map<String, RegistryObject<Item>> ITEMS = new LinkedHashMap<>();
 
@@ -127,14 +137,37 @@ final class EclipseGrenades {
                 Wonders.stormAt(p, w, at, reach + 2, damage);
             }
             case "garden" -> WonderTricks.gardenAt(p, w, at);
+            case "potato" -> {
+                List<Mob> near = near(level, at, reach, 1);
+                if (!near.isEmpty()) WonderTricks.potatoOn(p, w, near.get(0));
+            }
+            case "party" -> WonderActs.partyAt(p, w, at, at.subtract(p.position()));
+            case "strings" -> {
+                for (Mob m : near(level, at, reach, Math.max(1, w.jumps))) WonderActs.stringsOn(p, w, m);
+            }
+            case "midas" -> {
+                level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1.0F, 0.8F, 0.2F), 1.6F), at.x, at.y + 0.5, at.z, 40, reach * 0.4, 0.4, reach * 0.4, 0);
+                for (Mob m : near(level, at, reach, 99)) {
+                    Wonders.strike(level, p, m, damage * (float) s.eclipseGrenadeMidasDamage);
+                    if (!m.isAlive()) WonderFeats.midasOn(p, w, m);
+                }
+            }
             default -> { }
         }
         return true;
     }
 
+    /** Wave monsters nearest a point, nearest first, at most n. */
+    private static List<Mob> near(ServerLevel level, Vec3 at, double reach, int n) {
+        List<Mob> l = new ArrayList<>();
+        for (Mob m : Game.waveMobs(level)) if (m.isAlive() && m.distanceToSqr(at) < reach * reach) l.add(m);
+        l.sort(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(at)));
+        return l.size() > n ? l.subList(0, n) : l;
+    }
+
     /** A shop entry for each, for the bench's Defences page. */
     static List<NbConfig.ShopEntry> sales() {
-        int[] cost = {25, 30, 20, 15, 20, 20}, night = {4, 5, 3, 2, 3, 3};
+        int[] cost = {25, 30, 20, 15, 20, 20, 20, 20, 25, 30}, night = {4, 5, 3, 2, 3, 3, 3, 3, 4, 5};
         List<NbConfig.ShopEntry> l = new ArrayList<>();
         for (int i = 0; i < KINDS.size(); i++) {
             Kind k = KINDS.get(i);

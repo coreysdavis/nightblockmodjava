@@ -2210,8 +2210,13 @@ off two seconds later) and then does what its weapon does, where it lies, with t
 | Seed | Reaper's Garden | three hungry plants grow and bite what comes near | 20 | 3 |
 | Stasis | Stasis | everything near it stands still until hurt | 25 | 4 |
 | Black Hole | Black Hole | a dark ball drags the crowd in and collapses on them | 30 | 5 |
+| Hot Potato (0.166.0) | Hot Potato | a hot potato for the nearest monster; it jumps to whoever it bumps, and bursts | 20 | 3 |
+| Block Party (0.166.0) | Block Party | a dancing wall of toy blocks across the throw, bursting one after another | 20 | 3 |
+| Marionette (0.166.0) | Marionette | strings up the monsters near it: they cannot leave the spot | 25 | 4 |
+| Midas (0.166.0) | Midas Touch | a golden blast; what it kills turns to gold, and a shot bursts the statue | 30 | 5 |
 
-Settings: `eclipseGrenadeRadius` (4.5, how far the Bubble and Storm ones reach) and `eclipseGrenadeHoleSeconds` (5);
+Settings: `eclipseGrenadeRadius` (4.5, how far the Bubble, Storm, Hot Potato, Marionette and Midas ones reach),
+`eclipseGrenadeHoleSeconds` (5) and `eclipseGrenadeMidasDamage` (1.25 of a Frag Grenade);
 prices and nights in `shop.json`.
 
 **The Amplifier for tools and armour (0.163.0).** The Amplifier now takes more than guns: hold a pickaxe, axe, shovel,

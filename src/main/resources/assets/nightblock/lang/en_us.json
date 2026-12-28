@@ -654,5 +654,9 @@
   "subtitles.nightblock.gear_boots_hold": "Heavy Boots hold fast",
   "subtitles.nightblock.gear_frame_open": "Pack Frame opens",
   "subtitles.nightblock.gear_bell_toll": "Mourner's Bell tolls",
-  "block.nightblock.coil_offering": "Coil Offering"
+  "block.nightblock.coil_offering": "Coil Offering",
+  "item.nightblock.eclipse_grenade_potato": "Hot Potato Grenade",
+  "item.nightblock.eclipse_grenade_party": "Block Party Grenade",
+  "item.nightblock.eclipse_grenade_strings": "Marionette Grenade",
+  "item.nightblock.eclipse_grenade_midas": "Midas Grenade"
 }
