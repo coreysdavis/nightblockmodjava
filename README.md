@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.155.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.156.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.155.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.156.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.155.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.156.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.155.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.156.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1464,6 +1464,21 @@ Coffinwright, as far as its 40 boards reach. Two at once usually come in on two 
 
 In the same version the **Grapple** went from 32 blocks to 12 (`grappleRange`; a settings file that still had 32 is changed, any
 other number stays) and the **Platform Launcher** from 3x3 to 7x7 (`padSize`). The zipline is as it was.
+
+## The vending screen (0.156.0)
+
+Every keeper's shop, the Perk Shrine and the Supply Balloon now open as a machine instead of a chest.
+
+- **Along the top** is everything it has. Click one to go straight to it; what you cannot have yet is dark.
+- **Behind the glass** the one you picked turns in the grip of the hand that works the machine, with its neighbours waiting on
+  either side. The big arrows, the mouse wheel, the arrow keys, A and D or Tab turn the carousel. Helpers stand there as themselves.
+- **One big button** with the price: green when you can pay, "Not enough" when you cannot, or the night it comes. Enter works
+  too. A balloon gun has two buttons, one for stars and one for emeralds.
+- When you buy, the hand lets go, it falls into the bin and the hand brings the next. The goods are in your pockets at once.
+
+The server does every deal, one at a time, and only while you stand within 8 blocks; knocked further off, the screen shuts.
+The Arsenal Bench, Relic Shrine and Gunsmith keep their own screen, and machines that sell one thing are as they were. The
+hand: `tools/make_vend_hand.py`. Everyone needs 0.156.0 (it will not join a 0.155.0 game).
 
 ## Assist (the hidden handicap)
 

@@ -195,15 +195,15 @@ public final class Menus {
 
     /** A sky island's market stall. */
     public static void islandShop(ServerPlayer player, NbConfig.IslandDef d) {
-        Gui.open(player, d.name, 4, (page, p) -> {
-            page.set(4, Gui.icon(Items.EMERALD, Game.emeralds(p) + " emeralds", d.desc), null);
-            int slot = 9;
+        Vend.open(player, Vend.SHOP, d.name, d.desc, (stock, p) -> {
+            int night = GameState.get(p.server).round + 1;
             for (NbConfig.ShopEntry e : d.shop) {
-                if (e == null || slot >= 27) continue;
+                if (e == null) continue;
                 if (Game.votes() && "nightblock:moon_amulet".equals(e.item)) continue;   // nights come by vote on this server
-                ItemStack stock = shopIcon(e);
-                if (stock.isEmpty()) continue;
-                page.set(slot++, Gui.decorate(stock.copy(), e.name, e.desc, "Cost: " + e.cost + " emeralds"), pl -> buy(pl, e, Keepers.near(pl, d.name)));
+                ItemStack icon = shopIcon(e);
+                if (icon.isEmpty()) continue;
+                stock.add(new Vend.Row(icon, e.summon == null ? "" : e.summon, e.name, e.desc, "", e.cost, 0, night < e.minNight ? "From night " + e.minNight : ""),
+                        pl -> buy(pl, e, Keepers.near(pl, d.name)), null);
             }
         });
     }
@@ -218,23 +218,23 @@ public final class Menus {
     }
 
     /** One purchase from the Defences page or an island stall: an item, or a helper that appears next to you. */
-    private static void buy(ServerPlayer pl, NbConfig.ShopEntry e, Keepers.Keeper k) {
+    private static boolean buy(ServerPlayer pl, NbConfig.ShopEntry e, Keepers.Keeper k) {
         GameState g = GameState.get(pl.server);
         boolean helper = e.summon != null && !e.summon.isEmpty();
         ServerLevel level = pl.serverLevel();
         if (g.round + 1 < e.minNight) {
             refuse(pl, k);
-            return;
+            return false;
         }
         if (helper && level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(net.minecraft.world.entity.Mob.class),
                 x -> x.isAlive() && x.getTags().contains("nightblock_guard")).size() >= NbConfig.settings.maxGuards) {
             pl.displayClientMessage(Component.literal("You already have " + NbConfig.settings.maxGuards + " helpers.").withStyle(net.minecraft.ChatFormatting.RED), true);
             refuse(pl, k);
-            return;
+            return false;
         }
         if (!Game.pay(pl, e.cost)) {
             refuse(pl, k);
-            return;
+            return false;
         }
         if (helper) {
             net.minecraft.world.entity.Entity ent = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.tryParse(e.summon)).create(level);
@@ -252,6 +252,7 @@ public final class Menus {
         }
         if (k != null) k.say("yes", 0.8F);
         Gui.click(pl, true);
+        return true;
     }
 
     public static void roster(ServerPlayer player, int pageIndex) {
@@ -385,23 +386,20 @@ public final class Menus {
     // ---------------------------------------------------------------- perk shrine (emeralds)
 
     public static void perks(ServerPlayer player) {
-        Gui.open(player, "Perk Shrine", 3, (page, p) -> {
-            GameState gs = GameState.get(p.server);
-            RunPlayer rp = gs.players.get(p.getUUID());
-            page.set(4, Gui.icon(Items.EMERALD, Game.emeralds(p) + " emeralds", "Perks last until the run ends."), null);
-            int slot = 10;
+        Vend.open(player, Vend.SHRINE, "Perk Shrine", "Perks last until the run ends.", (stock, p) -> {
+            RunPlayer rp = GameState.get(p.server).players.get(p.getUUID());
             for (Map.Entry<String, PerkDef> e : NbConfig.settings.perks.entrySet()) {
                 String id = e.getKey();
                 PerkDef def = e.getValue();
-                if (def == null || slot > 16) continue;
-                boolean consumable = id.equals("second_wind");
-                boolean owned = rp != null && (consumable ? rp.selfRevives > 0 : rp.perks.contains(id));
-                ItemStack icon = Gui.icon(def.icon, def.name, def.desc,
-                        consumable && rp != null ? "You have: " + rp.selfRevives : null,
-                        owned && !consumable ? "Owned" : "Cost: " + def.cost + " emeralds");
-                page.set(slot++, icon, pl -> {
-                    if (!buyPerk(pl, id)) Gui.click(pl, false);
-                });
+                if (def == null) continue;
+                boolean twice = id.equals("second_wind");
+                int have = rp == null ? 0 : twice ? rp.selfRevives : rp.perks.contains(id) ? 1 : 0;
+                stock.add(new Vend.Row(Gui.icon(def.icon, def.name), "", def.name, def.desc, twice && have > 0 ? "You have " + have : "", def.cost, 0,
+                        have >= (twice ? 2 : 1) ? "Yours" : ""), pl -> {
+                    boolean ok = buyPerk(pl, id);
+                    if (!ok) Gui.click(pl, false);
+                    return ok;
+                }, null);
             }
         });
     }

@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "43";
+    private static final String VERSION = "44";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -272,6 +272,17 @@ public final class Net {
         CHANNEL.registerMessage(25, Arsenal.Act.class, Arsenal.Act::write, Arsenal.Act::read, (m, ctx) -> {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) ctx.get().enqueueWork(() -> Arsenal.act(p, m));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+
+        // The vending screen (0.156.0).
+        CHANNEL.registerMessage(57, Vend.View.class, Vend.View::write, Vend.View::read, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> VendScreen.receive(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(58, Vend.Act.class, Vend.Act::write, Vend.Act::read, (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> Vend.act(p, m));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
 
@@ -577,6 +588,10 @@ public final class Net {
     }
 
     static void sendArsenal(ServerPlayer p, Arsenal.View v) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), v);
+    }
+
+    static void sendVend(ServerPlayer p, Vend.View v) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), v);
     }
 

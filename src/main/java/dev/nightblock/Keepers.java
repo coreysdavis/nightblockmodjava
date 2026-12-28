@@ -477,7 +477,7 @@ public final class Keepers {
             boolean any = false;
             for (java.util.Iterator<UUID> i = customers.iterator(); i.hasNext(); ) {
                 Player p = level().getPlayerByUUID(i.next());
-                if (p == null || p.containerMenu == p.inventoryMenu || p.distanceToSqr(this) > 100) i.remove();
+                if (p == null || !Vend.busy(p) || p.distanceToSqr(this) > 100) i.remove();
                 else if (throwOut) {
                     p.closeContainer();
                     i.remove();

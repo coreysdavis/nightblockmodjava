@@ -110,49 +110,34 @@ public final class Balloons {
     }
 
     static void open(ServerPlayer player, SkyBalloon b) {
-        Gui.open(player, "Supply Balloon", 3, (page, p) -> {
-            Profile pr = Profiles.get(p);
-            page.set(4, Gui.icon(Items.NETHER_STAR, pr.shards + " stars", "Paid in stars, the currency you keep, or in emeralds.",
-                    "What you buy here is yours for this run."), null);
-            int[] slots = {11, 13, 15, 12, 14};
-            int i = 0;
+        Vend.open(player, Vend.BALLOON, "Supply Balloon", "What you buy here is yours for this run.", (stock, p) -> {
             for (String id : b.offers) {
                 WeaponDef w = Weapons.byId(id);
-                if (w == null || i >= slots.length) continue;
+                if (w == null) continue;
                 ItemStack icon = Weapons.create(w);
                 if (icon.isEmpty()) continue;
-                boolean bought = b.bought.contains(p.getUUID() + "|" + id);
-                page.set(slots[i++], Gui.decorate(icon, w.name, bought ? "You have bought this one." : "Cost: " + w.balloonShards + " stars",
-                        bought ? null : pr.shards >= w.balloonShards ? "Click to buy." : "Not enough stars yet."), pl -> {
-                    Profile prof = Profiles.get(pl);
-                    String key = pl.getUUID() + "|" + id;
-                    if (!b.isAlive() || b.leaving() || b.bought.contains(key) || prof.shards < w.balloonShards) {
-                        Gui.click(pl, false);
-                        return;
-                    }
-                    prof.shards -= w.balloonShards;
-                    Profiles.save(pl.getUUID());
-                    b.bought.add(key);
-                    Weapons.give(pl, w);
-                    Gui.click(pl, true);
-                });
                 int cost = emeralds(w);
-                if (cost > 0 && !bought) {
-                    // 0.140.0: the same gun for emeralds, on the row beneath.
-                    page.set(slots[i - 1] + 9, Gui.icon(Items.EMERALD, "Or " + cost + " emeralds", "Buy the " + w.name + " with emeralds instead.",
-                            Game.emeralds(p) >= cost ? "Click to buy." : "Not enough emeralds yet."), pl -> {
-                        String key = pl.getUUID() + "|" + id;
-                        if (!b.isAlive() || b.leaving() || b.bought.contains(key) || !Game.pay(pl, cost)) {
-                            Gui.click(pl, false);
-                            return;
-                        }
-                        b.bought.add(key);
-                        Weapons.give(pl, w);
-                        Gui.click(pl, true);
-                    });
-                }
+                stock.add(new Vend.Row(icon, "", w.name, cost > 0 ? "Pay in stars, the currency you keep, or in emeralds." : "Paid in stars, the currency you keep.", "",
+                        cost, w.balloonShards, b.bought.contains(p.getUUID() + "|" + id) ? "Bought" : ""),
+                        cost > 0 ? pl -> sell(pl, b, w, false) : null, pl -> sell(pl, b, w, true));
             }
         });
+    }
+
+    private static boolean sell(ServerPlayer pl, SkyBalloon b, WeaponDef w, boolean stars) {
+        String key = pl.getUUID() + "|" + w.id;
+        Profile prof = Profiles.get(pl);
+        boolean ok = b.isAlive() && !b.leaving() && !b.bought.contains(key) && (stars ? prof.shards >= w.balloonShards : Game.pay(pl, emeralds(w)));
+        if (ok) {
+            if (stars) {
+                prof.shards -= w.balloonShards;
+                Profiles.save(pl.getUUID());
+            }
+            b.bought.add(key);
+            Weapons.give(pl, w);
+        }
+        Gui.click(pl, ok);
+        return ok;
     }
 
     /** A balloon gun's emerald price: its own, or its star price at balloonEmeraldsPerStar. 0: stars only. */
