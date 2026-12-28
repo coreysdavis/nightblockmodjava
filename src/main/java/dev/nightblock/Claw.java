@@ -18,7 +18,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.FlyingMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
@@ -130,7 +129,7 @@ final class Claw {
                 t.movedAt = gt;
             }
             boolean inReach = d <= 1.6 + m.getBbWidth() + tgt.getBbWidth() * 0.5;
-            boolean shooting = m instanceof RangedAttackMob && m.hasLineOfSight(tgt);
+            boolean shooting = Movement.shoots(m) && m.hasLineOfSight(tgt);
             if (inReach || shooting) {
                 t.bestAt = gt;
                 t.movedAt = gt;

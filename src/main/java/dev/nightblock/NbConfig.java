@@ -1084,7 +1084,10 @@ public final class NbConfig {
          */
         public String gore = "full";
         /** Which monsters come apart (entity ids). */
-        public List<String> limbMobs = new ArrayList<>(List.of("minecraft:zombie", "minecraft:husk", "minecraft:drowned", "nightblock:risen", "nightblock:hollow"));
+        public List<String> limbMobs = new ArrayList<>(List.of("minecraft:zombie", "minecraft:husk", "minecraft:drowned", "nightblock:risen", "nightblock:hollow",
+                "minecraft:skeleton", "minecraft:stray", "nightblock:rattler", "nightblock:gravebow", "nightblock:brute", "nightblock:bomber", "nightblock:rotgut"));
+        /** 0.165.0: how wide the acid is that runs out of a torn Rotgut (1 as designed, 0 none). */
+        public double rotgutLeak = 1.0;
         /** The share of its health an arm or a leg must take before it comes off (a shotgun's pellets count 2.2 times, a heavy knife swing 2.5, a pistol or SMG 0.7). */
         public double limbArmShare = 0.45;
         public double limbLegShare = 0.55;
@@ -2640,6 +2643,10 @@ public final class NbConfig {
                     }
                 }
                 if (changed) write("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), shop);
+            }
+            if (settings.configVersion < 67 && settings.limbMobs != null && !settings.limbMobs.isEmpty()) {     // 0.165.0: archers, Brutes, Bombers and Rotguts come apart too
+                settings.limbMobs = new ArrayList<>(settings.limbMobs);
+                for (String id : new Settings().limbMobs) if (!settings.limbMobs.contains(id)) settings.limbMobs.add(id);
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);

@@ -43,7 +43,6 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -1344,7 +1343,7 @@ public final class Game {
             }
             if (tgt != null && !(m instanceof FlyingMob) && !m.isNoGravity()) {
                 boolean far = m.distanceToSqr(tgt) > 36.0;
-                boolean shooting = m instanceof RangedAttackMob && m.hasLineOfSight(tgt);
+                boolean shooting = Movement.shoots(m) && m.hasLineOfSight(tgt);
                 int stuck = far && !shooting && !Claw.busy(m) && !held && m.getNavigation().isDone() ? data.getInt(STUCK) + 1 : 0;
                 if (stuck >= 5 && tgt instanceof ServerPlayer anchor) {
                     BlockPos np = findSpawn(level, gs, targets, anchor);
