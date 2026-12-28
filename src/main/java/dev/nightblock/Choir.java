@@ -83,7 +83,8 @@ final class Choir {
     static void fallen(Mob m, DamageSource src) {
         if (Game.purging || !(m.level() instanceof ServerLevel level) || m instanceof Boss) return;
         CompoundTag d = m.getPersistentData();
-        if (d.getBoolean(Game.BOSS) || d.getBoolean(Trials.MOB) || EyeBats.unpaid(m) || m instanceof EyeBats.EyeBat || m instanceof Carrier.Bearer || Limbs.headless(m)) return;
+        if (d.getBoolean(Game.BOSS) || d.getBoolean(Trials.MOB) || EyeBats.unpaid(m) || m instanceof EyeBats.EyeBat || m instanceof Carrier.Bearer || Limbs.headless(m)
+                || m instanceof Midwife.Sack || m instanceof Midwife.Boss) return;     // 0.170.0: a burst sack stays burst
         if (src.is(DamageTypes.FELL_OUT_OF_WORLD) || src.is(DamageTypes.GENERIC_KILL)) return;
         double r = NbConfig.settings.choirRadius;
         Boss near = null;
