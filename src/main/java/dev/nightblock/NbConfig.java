@@ -501,13 +501,13 @@ public final class NbConfig {
          */
         public int wonderCost = 100;
         /**
-         * 0.161.0: Eclipse tools. The Eclipse Nexus turns a pickaxe, axe, shovel or sword into an Eclipse one for
+         * 0.162.0: Eclipse tools. The Eclipse Nexus turns a pickaxe, axe, shovel or sword into an Eclipse one for
          * eclipseToolCost emeralds (no moon trial). eclipsePickDoubleChance: how often a source block broken with the
          * pickaxe drops twice; eclipseAxeDamage: the thrown axe, to each monster it passes; eclipseSwordDamage: the
          * sword's crescent; eclipseWallSeconds: how long the shovel's wall of moon rock stands.
          */
         public int eclipseToolCost = 40;
-        /** 0.161.0: what the Nexus charges by the material of the tool brought; a material not listed costs eclipseToolCost. */
+        /** 0.162.0: what the Nexus charges by the material of the tool brought; a material not listed costs eclipseToolCost. */
         public java.util.Map<String, Integer> eclipseToolCostByMaterial = new java.util.LinkedHashMap<>(java.util.Map.of(
                 "wood", 60, "stone", 50, "iron", 40, "gold", 35, "diamond", 25, "netherite", 15));
         public double eclipsePickDoubleChance = 0.33;

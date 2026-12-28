@@ -72,7 +72,7 @@ final class Wonders {
     static void engine(ServerPlayer p, BlockPos at) {
         Settings s = NbConfig.settings;
         ItemStack held = p.getMainHandItem();
-        if (EclipseTools.engine(p, at)) return;                               // 0.161.0: a tool in hand
+        if (EclipseTools.engine(p, at)) return;                               // 0.162.0: a tool in hand
         WeaponDef def = Weapons.of(held);
         if (def == null) {
             Machines.refuse(p, "Hold the gun (or the pickaxe, axe, shovel or sword) you want to change and press F (interact) on the Eclipse Nexus.");
@@ -158,7 +158,7 @@ final class Wonders {
 
     /** What the Eclipse Nexus would do to the gun in hand (the action-bar hint). */
     static String hint(ServerPlayer p, ItemStack held) {
-        String tool = EclipseTools.hint(held);                                  // 0.161.0: a tool in hand
+        String tool = EclipseTools.hint(held);                                  // 0.162.0: a tool in hand
         if (tool != null) return tool;
         WeaponDef def = Weapons.of(held);
         WonderDef maybe = def == null ? null : forGun(def);

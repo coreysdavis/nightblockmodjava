@@ -61,7 +61,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Eclipse tools (0.161.0): the Eclipse Nexus makes them from a plain pickaxe, axe, shovel or sword, for emeralds and with
+ * Eclipse tools (0.162.0): the Eclipse Nexus makes them from a plain pickaxe, axe, shovel or sword, for emeralds and with
  * no moon trial. They never wear out, keep the enchantments of the tool they were made from, and each has a trick on
  * right-click, chosen for how tools are used in Nightblock (the one block and the source blocks are dug one at a time,
  * so the pickaxe digs no more than one block at once):
