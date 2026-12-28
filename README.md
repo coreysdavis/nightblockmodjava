@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.154.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.156.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.154.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.156.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.154.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.156.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.154.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.156.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -621,15 +621,15 @@ is gone. None of the three does any damage, and none grows stronger.
   Aim at the side of an island and the post still goes on top. Anyone can ride it both ways: F at a post, jump or sneak to let
   go. Scroll back to your gun to shoot on the way. Each player can have two lines; a third takes down the oldest. At night monsters close to a post
   pull at it until the line snaps (posts mend by day). Dig a post out to take a line down.
-- **Grapple** - pulls you to whatever it bites within 32 blocks and up over the edge, also in the middle of a fall (X, then click). Jump or
+- **Grapple** - pulls you to whatever it bites within 12 blocks (32 before 0.155.0) and up over the edge, also in the middle of a fall (X, then click). Jump or
   sneak lets go early. 8 seconds between shots.
-- **Platform Launcher** - throws a three by three platform of coffin boards against a wall, or into the empty air in front of
+- **Platform Launcher** - throws a seven by seven platform (three by three before 0.155.0) of coffin boards against a wall, or into the empty air in front of
   you. Landing on one never hurts, you can jump up through it from below, and it cracks and falls apart after 12 seconds. Three
   in a row; one comes back every 14 seconds, so nobody can live on them.
 
 Settings: `gear` (off: no stands), `gearStands`, `gearStandRepeatChance`, `ziplineCost`, `grappleCost`, `padsCost`, `ziplines`,
 `zipRange`, `zipCooldown`, `zipSpeed`, `zipPostHealth`, `grappleRange`, `grappleCooldown`, `grappleSpeed`, `padRange`,
-`padCharges`, `padRecharge`, `padLife`. Models: `tools/make_gear.py`. Sounds: `tools/make_gear_sounds.py`, made from the
+`padSize`, `padCharges`, `padRecharge`, `padLife`. Models: `tools/make_gear.py`. Sounds: `tools/make_gear_sounds.py`, made from the
 recordings listed in `tools/wonder_sources/sources.csv`. Everyone needs 0.141.0 (it will not join a 0.140.0 game).
 
 ### The Pallbearer (0.143.0)
@@ -1447,6 +1447,38 @@ the fight changes. Damage numbers are the same as before.
 Settings: `gore` ("full"; "light": limbs come off, no blood or bone; "off": nothing comes off. The server's decides whether limbs come
 off, each player's own how it looks), `limbMobs`, `limbArmShare`, `limbLegShare`, `limbArmWeakens`, `limbCrawlSlow`, `limbBleedSeconds`,
 `limbHeadlessChance`. To try it: `/nb limb <monsters> right_arm|left_arm|right_leg|left_leg|head`.
+
+## A cleverer Coffinwright (0.155.0)
+
+It used to fly straight at you, so every walkway came in at the same place. Now, when it leaves the ground, it looks at every side
+of the place you stand on. It prefers one that is open, behind your back, and not already bridged or taken by another
+Coffinwright, as far as its 40 boards reach. Two at once usually come in on two sides.
+
+- **Towers.** If you are up on something the horde cannot climb, it winds a stair of boards round it, one step a board, until the
+  top step stands against your floor. It asks the monsters near it whether they can already walk to you; if they can, it builds
+  nothing. Shoot it early, or break the boards (quickest with an axe).
+- **Out of the void.** One that floats in over the void goes to the horde first, so its boards start where the monsters stand.
+- **It is a ghost:** monsters crowding round it no longer push it off its work.
+
+`coffinwrightFlanks` (on) switches all of it off: then it comes straight at you as before.
+
+In the same version the **Grapple** went from 32 blocks to 12 (`grappleRange`; a settings file that still had 32 is changed, any
+other number stays) and the **Platform Launcher** from 3x3 to 7x7 (`padSize`). The zipline is as it was.
+
+## The vending screen (0.156.0)
+
+Every keeper's shop, the Perk Shrine and the Supply Balloon now open as a machine instead of a chest.
+
+- **Along the top** is everything it has. Click one to go straight to it; what you cannot have yet is dark.
+- **Behind the glass** the one you picked turns in the grip of the hand that works the machine, with its neighbours waiting on
+  either side. The big arrows, the mouse wheel, the arrow keys, A and D or Tab turn the carousel. Helpers stand there as themselves.
+- **One big button** with the price: green when you can pay, "Not enough" when you cannot, or the night it comes. Enter works
+  too. A balloon gun has two buttons, one for stars and one for emeralds.
+- When you buy, the hand lets go, it falls into the bin and the hand brings the next. The goods are in your pockets at once.
+
+The server does every deal, one at a time, and only while you stand within 8 blocks; knocked further off, the screen shuts.
+The Arsenal Bench, Relic Shrine and Gunsmith keep their own screen, and machines that sell one thing are as they were. The
+hand: `tools/make_vend_hand.py`. Everyone needs 0.156.0 (it will not join a 0.155.0 game).
 
 ## Assist (the hidden handicap)
 

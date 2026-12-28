@@ -313,6 +313,7 @@ public final class Melee {
 
     static void forget(UUID id) {
         Arsenal.forget(id);
+        Vend.forget(id);
         STAMINA.remove(id);
         SPENT_AT.remove(id);
         SHOWN.remove(id);

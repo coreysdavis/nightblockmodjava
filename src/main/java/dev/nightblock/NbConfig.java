@@ -531,9 +531,11 @@ public final class NbConfig {
         public int ziplineCost = 25, grappleCost = 25, padsCost = 25;
         public int ziplines = 2, zipRange = 48, zipCooldown = 100, zipPostHealth = 24;
         public double zipSpeed = 0.75;
-        public int grappleRange = 32, grappleCooldown = 160;
+        public int grappleRange = 12, grappleCooldown = 160;
         public double grappleSpeed = 1.3;
         public int padRange = 24, padCharges = 3, padRecharge = 280, padLife = 240;
+        /** Blocks along each side of a launched platform (odd; 3 before 0.155.0). */
+        public int padSize = 7;
         public int boxHenCount = 3;
         public double henRadius = 24, henDamage = 28, henBlastRadius = 6, boxHenChance = 0.08;
         /** Food in chests (0.99.0). Off: only the chests of the block's first phase have any. */
@@ -734,6 +736,8 @@ public final class NbConfig {
         public int stationSpareCost = 25;
         /** The Coffinwright (0.47.0): boards each one carries, and how long a board lasts before it rots away (ticks). */
         public int coffinwrightBoards = 40;
+        /** 0.155.0: it comes round the side or from behind, winds a stair up to a tower, and fetches monsters that are stuck. Off: straight at you. */
+        public boolean coffinwrightFlanks = true;
         public int coffinBoardLifeTicks = 6000;
         /** Shift + jump drops a player through a coffin board only when there is ground at most this many blocks below it. */
         public int boardDropMaxFall = 10;
@@ -2524,6 +2528,7 @@ public final class NbConfig {
                 }
                 if (changed) write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
             }
+            if (settings.configVersion < 63 && settings.grappleRange == 32) settings.grappleRange = 12;          // 0.155.0: it was plainly the best of the three
             if (settings.configVersion < 60) {                                                                   // 0.149.0, 0.150.0: keepers for the destinations and the zones' first stalls
                 boolean changed = false;
                 for (ZoneDef z : Defaults.zones()) for (ZoneDef u : zonesInFile) {

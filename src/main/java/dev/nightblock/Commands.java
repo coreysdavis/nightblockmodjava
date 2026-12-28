@@ -538,7 +538,24 @@ final class Commands {
                         case "defences" -> Menus.arsenal(p);
                         case "spares" -> Relics.open(p);
                         case "crate" -> Menus.mysteryCrate(p, p.blockPosition());
-                        default -> Relics.open(p);
+                        default -> {
+                            // shop0, shop1...: every shop there is, in the order of the files; shop999: the bench's stock in one machine
+                            String m = StringArgumentType.getString(c, "menu");
+                            if (!m.matches("shop[0-9]{1,3}")) {
+                                Relics.open(p);
+                                break;
+                            }
+                            java.util.List<NbConfig.IslandDef> all = new java.util.ArrayList<>(NbConfig.islands);
+                            for (NbConfig.ZoneDef z : NbConfig.zones) if (z != null && z.rooms != null) all.addAll(z.rooms);
+                            all.removeIf(x -> x == null || x.shop == null || x.shop.isEmpty());
+                            int n = Integer.parseInt(m.substring(4));
+                            NbConfig.IslandDef isle = new NbConfig.IslandDef();
+                            isle.name = "Everything";
+                            isle.shop = NbConfig.shop;
+                            if (n < all.size()) isle = all.get(n);
+                            Menus.islandShop(p, isle);
+                            return say(c, all.size() + " shops; " + isle.name + ": " + isle.shop.size());
+                        }
                     }
                     StringBuilder sb = new StringBuilder(p.containerMenu.getClass().getSimpleName() + ":");
                     for (int i = 0; i < p.containerMenu.slots.size() - 36; i++) {
