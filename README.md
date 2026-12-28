@@ -2257,12 +2257,29 @@ two lines of hints move up over the zone list when the screen is too narrow for 
 candles burning on top, iron bars like a portcullis) lie the halls under the dead: grey-blue stone trimmed in old
 terracotta brick, crypt passages that turn at right angles, candles that nobody living lights. Its props: candle stands
 and skull balusters, ossuary niches and bone urns, offering dishes, grates in the floor with something pale far below,
-tomb plaques; and at full size a knight's effigy on his tomb, an ossuary wall of skulls, a free-standing arch and a
-seven-armed candelabrum. Its islands: **the Ossuary** (guarded, with treasure), **the Candle Gallery** and **the Sealed
-Stair** (with ore). Its structure is **the Undercroft**: four candles were set out for the dead and never lit, two on
-plinths in the yard, one on the altar, one on the roof. Light all four (a right-click does it, no flint needed) and the
-stone over the vault sinks away, and the Ossuarist and his skeletons wake. Behind it, the Ossuary Court and the Dry
-Graves. **Its key is the fifth: the Coil now needs five keys.** A world from before 0.172.0 gets the Crypt added to its
+tomb plaques, candle clusters; and at full size a knight's effigy on his tomb, an ossuary wall of skulls, a
+free-standing arch, a seven-armed candelabrum and the shrouded dead. Its roads have its own flagstones and terracotta
+among the stone bricks, and its own stone steps and posts; candle flames glow in the dark. Its islands: **the Ossuary** (guarded, with treasure), **the Candle Gallery** and **the Sealed
+Stair** (with ore). Its structure is **the Undercroft**, built of the Crypt's own stone and terracotta (they cannot be
+dug): a carved face in the yard floor, crypt lanterns at the door, and a windowless hall. A skull door in the stone
+screen at its back opens with a click, and behind it steps go down into a low room under the hall where no daylight
+reaches. **It is pitch dark: bring a torch** (there are some in the chest in the hall). Dead sconces on the walls, the
+shrouded dead on a slab, something watching from the drain. Four candles were set out down there for the dead and never
+lit. Light all four (a right-click does it, no flint needed, and each one you light lights the room a little more) and
+the barred arch across the back sinks into the floor: the Ossuarist and his skeletons rise from behind it. The steps are
+always a way out, and so is the hall floor overhead, which can be dug. Behind it, the Ossuary Court and the Dry
+Graves.
+
+**Light and dark (0.172.0).**
+- **Real darkness:** wherever no sky light reaches you (the undercroft, a sealed room, a tunnel), the screen eases down
+  to Minecraft's darkest brightness, so unlit places go truly black instead of the grey the brightness slider leaves.
+  Lights still shine as they always did. Your brightness setting is not changed or saved.
+- **A torch in your hand lights the way:** holding a torch, lantern, glowstone or anything else that shines, in either
+  hand, lights the dark around you a little less than the block itself would (an invisible light block goes with you,
+  so it works with or without a shader). Settings: `heldLight` (true), `heldLightDim` (2).
+- **A faint glow on a high assist:** from assist level 4 a player carries a soft light of their own in the dark, torch
+  or not, so a small child is never lost in the black. Settings: `assistGlowLevel` (4; 0 for never), `assistGlowLight`
+  (9; a torch is 14). **Its key is the fifth: the Coil now needs five keys.** A world from before 0.172.0 gets the Crypt added to its
 zones.json, and a settings.json still asking for four keys asks for five. The Crypt's own guardian fight and shopkeeper
 are still to come.
 

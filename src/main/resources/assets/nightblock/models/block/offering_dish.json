@@ -280,7 +280,12 @@
      ],
      "texture": "#t"
     }
-   }
+   },
+   "forge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "shade": false
   },
   {
    "name": "c1",
@@ -418,7 +423,12 @@
      ],
      "texture": "#t"
     }
-   }
+   },
+   "forge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "shade": false
   },
   {
    "name": "c2",
@@ -556,7 +566,12 @@
      ],
      "texture": "#t"
     }
-   }
+   },
+   "forge_data": {
+    "block_light": 15,
+    "sky_light": 15
+   },
+   "shade": false
   },
   {
    "name": "stub",

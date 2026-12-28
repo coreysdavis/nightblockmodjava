@@ -617,7 +617,9 @@ final class Commands {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);
                     if (!gs.grid) return say(c, "This run's islands are not on the grid.");
-                    return say(c, Grid.forceStructure(level, gs) ? "A structure drifts in." : "No structure left to bring in (or nowhere to put it).");
+                    if (!Grid.forceStructure(level, gs)) return say(c, "No structure left to bring in (or nowhere to put it).");
+                    GameState.Structure s = gs.structures.get(gs.structures.size() - 1);
+                    return say(c, "A structure drifts in: " + s.name + " at " + s.center.toShortString() + ", facing " + s.side + ".");
                 }))
                 .then(literal("revives").then(argument("n", IntegerArgumentType.integer(0, 999)).executes(c -> {
                     // Dev: how many times you get yourself back up (the bench leaves a pile of them).

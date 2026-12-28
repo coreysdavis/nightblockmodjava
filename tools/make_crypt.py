@@ -40,6 +40,12 @@ class Crypt(mf.Foundry):
     def model(self):
         m = super().model()
         m["credit"] = "Nightblock - made with tools/make_crypt.py"
+        # 0.172.0: candle flames glow in the dark instead of taking the room's light (as tools/make_undercroft.py does).
+        assert len(m["elements"]) == len(self.parts)
+        for e, part in zip(m["elements"], self.parts):
+            if part.name.endswith("_f"):
+                e["forge_data"] = {"block_light": 15, "sky_light": 15}
+                e["shade"] = False
         return m
 
     # ---- materials

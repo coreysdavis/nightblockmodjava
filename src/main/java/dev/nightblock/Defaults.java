@@ -826,7 +826,8 @@ final class Defaults {
 
     /** The Crypt's big things beside its walks (0.172.0). */
     static final List<String> CRYPT_LANDMARKS = List.of("nightblock:knight_effigy", "nightblock:knight_effigy", "nightblock:ossuary_wall",
-            "nightblock:crypt_arch", "nightblock:crypt_arch", "nightblock:candelabrum", "nightblock:candelabrum");
+            "nightblock:crypt_arch", "nightblock:crypt_arch", "nightblock:candelabrum", "nightblock:candelabrum", "nightblock:shrouded_dead",
+            "nightblock:shrouded_dead");
 
     /**
      * The Crypt (0.172.0), the fifth zone: the halls under the dead, grey stone trimmed in terracotta, candles that nobody
@@ -841,16 +842,17 @@ final class Defaults {
         sources(z, "minecraft:stone", 16, "minecraft:andesite", 12, "minecraft:deepslate", 10, "minecraft:tuff", 8, "minecraft:bone_block", 8,
                 "minecraft:coal_ore", 8, "minecraft:iron_ore", 8, "minecraft:gold_ore", 5, "minecraft:lapis_ore", 3, "minecraft:diamond_ore", 1);
         z.road = "crypt passage";
-        z.paving.addAll(List.of("minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks", "minecraft:stone_bricks",
+        // Its own flagstones and terracotta among the stone bricks (CryptBlocks; they cannot be dug, the rest can).
+        z.paving.addAll(List.of("minecraft:stone_bricks", "minecraft:stone_bricks", "nightblock:crypt_flagstone", "nightblock:crypt_flagstone",
                 "minecraft:polished_andesite", "minecraft:polished_andesite", "minecraft:cracked_stone_bricks", "minecraft:chiseled_stone_bricks",
-                "minecraft:bricks"));
+                "nightblock:crypt_terracotta"));
         z.verge.addAll(List.of("minecraft:andesite", "minecraft:andesite", "minecraft:gravel", "minecraft:cobblestone", "minecraft:tuff",
                 "minecraft:bone_block"));
         z.rock.addAll(List.of("minecraft:stone", "minecraft:stone", "minecraft:andesite", "minecraft:deepslate", "minecraft:tuff", "minecraft:cobblestone"));
-        z.stairs = "minecraft:stone_brick_stairs";
-        z.post = "minecraft:stone_brick_wall";
+        z.stairs = "nightblock:crypt_stone_stairs";
+        z.post = "nightblock:crypt_stone_wall";
         z.lamp = "minecraft:lantern";
-        z.clutter.addAll(List.of("minecraft:skeleton_skull", "minecraft:cobweb", "minecraft:brick_wall"));
+        z.clutter.addAll(List.of("minecraft:skeleton_skull", "minecraft:cobweb", "minecraft:brick_wall", "nightblock:candle_cluster", "nightblock:candle_cluster"));
         z.clutter.addAll(CRYPT_CLUTTER);
         z.landmarks.addAll(CRYPT_LANDMARKS);
         z.ragged = 0.12;
@@ -899,6 +901,7 @@ final class Defaults {
                 "crypt", 4, "minecraft:wither_skeleton", "The Ossuarist", 140, 8, "minecraft:skeleton", "minecraft:skeleton", "minecraft:stray");
         st.chestLoot.add(loot("minecraft:emerald", 14, 20, 1));
         st.chestLoot.add(loot("minecraft:candle", 6, 8, 1));
+        st.chestLoot.add(loot("minecraft:torch", 8, 12, 1));   // the undercroft is pitch dark
         st.chestLoot.add(loot("minecraft:arrow", 16, 24, 1));
         st.vaultLoot.add(loot("minecraft:emerald", 75, 95, 1));
         st.vaultLoot.add(loot("minecraft:diamond", 6, 8, 1));
