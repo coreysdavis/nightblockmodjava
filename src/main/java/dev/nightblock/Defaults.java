@@ -229,7 +229,7 @@ final class Defaults {
         d.map = "waystation";
         d.afterNight = 3;
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:butcher";
+        s.keeper = "nightblock:coachman";
         s.awningBlock = "minecraft:brown_wool";
         s.shop.add(sale("Bread", "Six loaves, still warm somehow.", "minecraft:bread", 6, 3, 1));
         s.shop.add(sale("Lanterns", "Four lanterns for the road.", "minecraft:lantern", 4, 4, 1));
@@ -254,7 +254,7 @@ final class Defaults {
         d.map = "drovers_camp";
         d.afterNight = 5;
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:leatherworker";
+        s.keeper = "nightblock:drover";
         s.awningBlock = "minecraft:green_wool";
         s.shop.add(sale("Cooked Mutton", "Five chops off the drovers' fire.", "minecraft:cooked_mutton", 5, 3, 1));
         s.shop.add(sale("Leather Tunic", "Thick drover's leather.", "minecraft:leather_chestplate", 1, 5, 1));
@@ -277,7 +277,7 @@ final class Defaults {
         d.map = "crooked_lantern";
         d.afterNight = 7;
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:butcher";
+        s.keeper = "nightblock:landlord";
         s.awningBlock = "minecraft:red_wool";
         s.shop.add(sale("Stew", "Three bowls of the house stew.", "minecraft:rabbit_stew", 3, 4, 1));
         s.shop.add(sale("Pies", "Four pies from the kitchen.", "minecraft:pumpkin_pie", 4, 4, 1));
@@ -305,7 +305,7 @@ final class Defaults {
         d.map = "sextons_lodge";
         d.afterNight = 1;
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:mason";
+        s.keeper = "nightblock:sexton_cemetery";
         s.awningBlock = "minecraft:brown_wool";
         s.shop.add(sale("Lanterns", "Four lanterns, for digging after dark.", "minecraft:lantern", 4, 4, 1));
         s.shop.add(sale("Dark Oak Planks", "Sixty-four coffin boards. They board up a window just as well.", "minecraft:dark_oak_planks", 64, 5, 1));
@@ -336,7 +336,7 @@ final class Defaults {
         d.afterNight = 4;
         d.palette.put("wall", "nightblock:coffinwood_planks");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:toolsmith";
+        s.keeper = "nightblock:digger_cemetery";
         s.awningBlock = "minecraft:gray_wool";
         s.shop.add(sale("Torches", "Sixteen torches. Light the rows before they wake.", "minecraft:torch", 16, 3, 1));
         s.shop.add(sale("Spruce Logs", "Thirty-two logs, for whatever needs building in a hurry.", "minecraft:spruce_log", 32, 5, 1));
@@ -362,7 +362,7 @@ final class Defaults {
         d.afterNight = 3;
         d.palette.put("floor", "minecraft:deepslate_tiles");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:cleric";
+        s.keeper = "nightblock:chaplain_cemetery";
         s.awningBlock = "minecraft:purple_wool";
         s.shop.add(sale("Candles", "Eight candles for the dark corners.", "minecraft:candle", 8, 3, 1));
         s.shop.add(sale("Soul Lanterns", "Four blue lanterns.", "minecraft:soul_lantern", 4, 4, 1));
@@ -395,7 +395,7 @@ final class Defaults {
         d.palette.put("floor", "minecraft:dark_oak_planks");
         d.palette.put("lowwall", "nightblock:coffinwood_slab[type=bottom]");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:cleric";
+        s.keeper = "nightblock:vigil_cemetery";
         s.awningBlock = "minecraft:blue_wool";
         s.shop.add(sale("Candles", "Eight candles for the long night.", "minecraft:candle", 8, 3, 1));
         s.shop.add(sale("Lanterns", "Four lanterns, for sitting up late.", "minecraft:lantern", 4, 4, 1));
@@ -422,7 +422,7 @@ final class Defaults {
         d.palette.put("floor", "minecraft:polished_deepslate");
         d.palette.put("hedge", "minecraft:spruce_leaves[persistent=true]");
         NbConfig.IslandDef s = new NbConfig.IslandDef();
-        s.keeper = "minecraft:cleric";
+        s.keeper = "nightblock:family_cemetery";
         s.awningBlock = "minecraft:black_wool";
         s.shop.add(sale("Soul Lanterns", "Four blue lanterns.", "minecraft:soul_lantern", 4, 4, 1));
         s.shop.add(sale("Deepslate Bricks", "Thirty-two bricks, harder to claw through than stone.", "minecraft:deepslate_bricks", 32, 6, 1));
@@ -977,6 +977,7 @@ final class Defaults {
         List<NbConfig.IslandDef> out = new ArrayList<>();
         NbConfig.IslandDef d = look(island("The Last Inn", "The last inn before the dark. The landlord still serves, and asks nothing about where you are going.", 1, 22, 1, 5,
                 "minecraft:grass_block", "minecraft:dirt", "minecraft:brown_wool", "minecraft:spruce"), "", "round", "roadside", "lanterns", "barrels", "hay");
+        d.keeper = "nightblock:innkeeper";
         d.shop.add(sale("Torches", "Sixteen torches.", "minecraft:torch", 16, 2, 1));
         d.shop.add(sale("Bread", "Six loaves for the road.", "minecraft:bread", 6, 3, 1));
         d.shop.add(sale("Cobblestone", "Sixty-four stones to wall yourself in.", "minecraft:cobblestone", 64, 5, 1));
@@ -1100,6 +1101,8 @@ final class Defaults {
 
         NbConfig.IslandDef d = look(island("Mourner's Rest", "A candle-lit stall among the headstones. Things for the living.", 1, 22, 1, 4,
                 "minecraft:podzol", "minecraft:coarse_dirt", "minecraft:black_wool", "minecraft:dark_oak"), "", "rugged", "graves", "soul_lanterns", "cobwebs", "roots");
+        d.keeper = "nightblock:mourner_cemetery";
+        d.hours = "day";                                                       // she is not dead, and her Moon Amulets are wanted by day
         d.coreBlock = "minecraft:deepslate";
         d.shop.add(sale("Soul Lanterns", "Four blue lanterns.", "minecraft:soul_lantern", 4, 4, 1));
         d.shop.add(sale("Candles", "Eight candles for the dark corners.", "minecraft:candle", 8, 3, 1));
@@ -2172,7 +2175,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 58;
+    static final int CONFIG_VERSION = 59;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

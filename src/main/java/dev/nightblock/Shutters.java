@@ -92,7 +92,17 @@ final class Shutters {
                 {"brewer_garden", "We all go home at dusk. All of us. In here."}, {"collector_garden", "Good night, friend! It will keep a light on!"},
                 {"baker_foundry", "Oven's banked. Don't stand near the door."}, {"gardener_foundry", "It folds up at dark. Mind the edges."}, {"mason_foundry", "I have to set. Don't jog me."},
                 {"fletcher_foundry", "Doors. I get prickly at night."}, {"painter_foundry", "No light, no me. Hurry."}, {"smith_foundry", "That's the whistle. My head's killing me."},
-                {"brewer_foundry", "Pressure's up. Shutting the valve."}, {"collector_foundry", "Clocking off. You're not."}, {"peddler", "I'm packing up. You should be running."}};
+                {"brewer_foundry", "Pressure's up. Shutting the valve."}, {"collector_foundry", "Clocking off. You're not."}, {"coachman", "No more coaches tonight. He's gone quiet."},
+                {"drover", "That's the evening bell. Get in the pen."},
+                {"landlord", "Time, please. Time. I'm corking it."},
+                {"innkeeper", "I'm locking the door. Both of them."},
+                {"sexton_cemetery", "Morning bell. I'll just hang about."},
+                {"digger_cemetery", "Sun. I can smell it. Down I go."},
+                {"chaplain_cemetery", "It's getting warm. I'd better set."},
+                {"vigil_cemetery", "Light. Now I can rest my hands. Not my eyes."},
+                {"family_cemetery", "Bedtime. Shut the lid, Father. Yes. Yes!"},
+                {"mourner_cemetery", "I can't be out after dark. He'll want his hand back."},
+                {"peddler", "I'm packing up. You should be running."}};
         for (String[] x : l) CLOSING.put(x[0], x[1]);
     }
 

@@ -376,6 +376,17 @@ public final class Keepers {
                 "Wipe the glass. I want to see your face.", "Don't tap. It's loud in here.", "Drink up. I'll make more."));
         LINES.put("collector_foundry", List.of("You're late.", "Your card says you died here on a Tuesday.", "Nobody's paid until everybody's back. Nobody's come back.",
                 "Sign here. Then here. Then a finger.", "We dock for screaming.", "Tick. That was yours."));
+        // Those who mind a place of their own: the destinations, and the first stalls of a zone (0.149.0).
+        LINES.put("coachman", List.of("Climb in. He was going your way too.", "Whoa. Whoa. That's what he says.", "Last coach left. I had the driver.", "Don't mind him. He only talks when I yawn.", "Sixteen hands. Four of them his.", "Feed me first. Then we'll see about change."));
+        LINES.put("drover", List.of("Did you hear a bell? Good. That was me saying hello.", "They all went on without me. Then they came back without them.", "If it rings and I'm not moving, run.", "Count them for me. I can only see the ground.", "It's quiet inside. Apart from the ringing.", "Don't pull it. Everybody wants to pull it."));
+        LINES.put("landlord", List.of("Shh. He's asleep. I'll serve you.", "What'll it be? We've one of everything. Somewhere.", "There's a fellow at the bottom owes me for three.", "Mind the lid.", "On the house. In the house. All the same to me.", "Drink up. Plenty of room."));
+        LINES.put("innkeeper", List.of("One room left. Knock first.", "Breakfast is at seven. So is he.", "The last guest never checked out. He's very quiet.", "You'd like it. It's dark, and it fits.", "Don't look through the keyhole. It's rude, and I'm looking.", "Sign the book. Just the first name. That's all they'll need."));
+        LINES.put("sexton_cemetery", List.of("Hold on. I'll come down. No. I won't.", "I ring it for everybody. Nobody rang it for me.", "Is it noon? I count by the twitching.", "That's your size. I've a good eye, from up here.", "Lovely view. You get used to the neck.", "One for each year. How old are you?"));
+        LINES.put("digger_cemetery", List.of("Come closer. Let me see you. With these.", "You're warm. That won't do at all.", "I found this one a new place. Then I ate the old one.", "Hold your hand out. Just the one.", "They sound so different when they're awake.", "I heard your heart from under the hill."));
+        LINES.put("chaplain_cemetery", List.of("Come in out of the dark. I'll go soft if you stand so close.", "I had a better face this morning.", "Take a light. Take a finger.", "We burn at both ends here.", "It doesn't hurt. It only gets shorter.", "Blow one out and somebody goes. Go on."));
+        LINES.put("vigil_cemetery", List.of("I haven't shut them since Tuesday.", "Don't blink. I'll know. I don't.", "Every time I nod off, one of them sits up.", "These two aren't my hands. But they do help.", "Sit with me. It's your turn soon.", "I saw you coming. I see everything coming. I can't not."));
+        LINES.put("family_cemetery", List.of("Good evening. Good evening. Evening!", "There's room for one more. There's always room for one more.", "Mother says you look thin. Father says you look nice.", "The little one wants to hold your hand.", "We share everything. We share the coat. We share the liver.", "Which of us did you ask? Yes. All of us."));
+        LINES.put("mourner_cemetery", List.of("Forgive me. I've not been myself. I've not been anybody.", "Did you know him? You've his eyes. I have the other.", "Lend me your shoulder. I've somewhere to put it.", "I can't see for crying. I can't stop seeing, either.", "He used to hold me. Well. This is him holding me.", "Take something for the pain. I tried it. It takes something back."));
         LINES.put("peddler", PEDDLER());
     }
 
@@ -576,6 +587,18 @@ public final class Keepers {
                     up = 1.6;
                     yield net.minecraft.core.particles.ParticleTypes.ASH;
                 }
+                case "sexton_cemetery" -> null;
+                case "digger_cemetery" -> {
+                    side = random.nextBoolean() ? 0.6 : -0.6;
+                    out = 0.8;
+                    yield stare > 0.4F ? null : new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, Blocks.COARSE_DIRT.defaultBlockState());
+                }
+                case "coachman" -> {
+                    side = 0;
+                    out = 0.9;
+                    up = 1.9;
+                    yield stare < 0.2F && random.nextInt(3) == 0 ? net.minecraft.core.particles.ParticleTypes.CLOUD : null;
+                }
                 case "baker_foundry" -> net.minecraft.core.particles.ParticleTypes.SMOKE;
                 case "smith" -> {
                     side = 0;
@@ -677,6 +700,10 @@ public final class Keepers {
             if (level().isClientSide) clientTick();
             if (!level().isClientSide) Shutters.noise(this);
             if (level().isClientSide || tickCount % 10 != 0 || !(level() instanceof ServerLevel sl)) return;
+            if (look().isEmpty() && tickCount % 100 == 0) {             // its place has had a keeper of its own made since it was built
+                NbConfig.IslandDef d = Islands.def(island);
+                if (d != null && !Keepers.look(d.keeper, d.name).isEmpty()) entityData.set(LOOK, Keepers.look(d.keeper, d.name));
+            }
             Shutters.tick(this, sl);
             // The look follows the setting, also for keepers from before it was changed.
             boolean villager = "villager".equalsIgnoreCase(NbConfig.settings.keeperLook);

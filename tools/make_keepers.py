@@ -1620,6 +1620,416 @@ def iron_collector():
     return f.finish()
 
 
+# ---------------------------------------------------------------------------------- the ones who mind a place of their own
+# Destinations and the first stalls of each zone (0.149.0). Until then every one of them was the Peddler.
+
+HAIR, NIGHT, PALE, WAX, CLOAK = (38, 30, 28), (44, 44, 56), (196, 184, 166), (236, 222, 184), (30, 28, 34)
+
+
+def fire(f, name, parent, pivot, w, h):
+    """A candle's flame, two crossed sheets: flame() in yellow."""
+    def burn(face, x, y, ww, hh):
+        up = (hh - 1 - y) / max(1, hh - 1)
+        dx = abs(x + 0.5 - ww / 2)
+        return None if dx > (ww / 2) * (1 - up ** 1.4) + 0.35 else lit((255, 246, 200) if up < 0.4 and dx < 1 else (255, 196, 80) if up < 0.75 else (240, 120, 40))
+    f.part(name, parent, pivot)
+    f.box(name, (-w / 2, -h, 0), (w, h, 0), burn)
+    f.part(name + "_b", name, (0, 0, 0), (0, math.pi / 2, 0))
+    f.box(name + "_b", (-w / 2, -h, 0), (w, h, 0), burn)
+
+
+def coachman():
+    """The last coach came in with nobody holding the reins. The horse has been wearing him since."""
+    f = Figure(4801)
+    cloth, over = f.cloth, f.over
+    coat, hide, mane = (92, 44, 40), (96, 68, 50), (34, 26, 24)
+    f.part("body", None, (0, 13, 0), (0.06, 0, 0))
+    f.box("body", (-8, -13, -5), (16, 24, 10), over(cloth(coat, folds=5), (("front",), lambda x, y, w, h: GOLD if x in (5, 10) and y % 4 == 2 else mul(coat, 0.6) if x in (7, 8) else None)))
+    f.box("body", (-9.5, -14, -6), (19, 7, 12), cloth(mul(coat, 0.8), folds=4))                          # a driver's cape
+    f.part("head", "body", (0, -13, 0))
+    fur = cloth(hide, 6)
+    f.box("head", (-3.5, -7, -2), (7, 8, 7), fur)
+    f.box("head", (-4.5, -15, -4), (9, 9, 9), over(fur, (("left", "right"), lambda x, y, w, h: PIT if 2 <= x <= 5 and 2 <= y <= 4 else None)))
+    f.box("head", (-1.5, -15.5, 4), (3, 15, 3), cloth(mane, 9, folds=2))
+    for s in (-1, 1):
+        f.box("head", (-4.5 if s < 0 else 2.5, -18, 2), (2, 3, 2), fur)
+        f.box("head", (4.6 * s - 0.5, -13, -1), (1, 3, 3), over(cloth((226, 220, 206), 4), (ALL, lambda x, y, w, h: PIT if y == 1 and x == 1 else None)))
+    f.box("head", (-5, -16, -4), (10, 1, 9), cloth(CLOAK))                                                # and his hat
+    f.box("head", (-3.5, -22, -2.5), (7, 6, 7), over(cloth(CLOAK, 4), (SIDES, lambda x, y, w, h: (130, 40, 36) if y == 5 else None)))
+    gum = (150, 62, 66)
+    teeth = lambda x, y, w, h: TOOTH if x % 2 == 0 else mul(TOOTH, 0.7)
+    f.part("snout", "head", (0, -12, -3))
+    f.box("snout", (-4, -2.5, -11), (8, 5, 11), over(fur, (("front",), lambda x, y, w, h: PIT if y in (1, 2) and x in (1, 6) else None), (("bottom",), lambda *a: gum)))
+    f.box("snout", (-3.5, 2.5, -10.6), (7, 1, 1), over(cloth(TOOTH), (("front",), teeth)))
+    f.part("jaw", "head", (0, -9, -3))
+    f.box("jaw", (-3.5, 0, -10), (7, 3, 10), over(fur, (("top",), lambda *a: gum)))
+    f.box("jaw", (-3, -1, -9.6), (6, 1, 1), over(cloth(TOOTH), (("front",), teeth)))
+    f.part("rider", "head", (0, -9.5, -2))                                                                # what is left of him, looking out
+    f.box("rider", (-3, -3.5, -5), (6, 7, 5), over(cloth(PALE, 4), (("front",), pixels(["......", "kk..kk", "kw..wk", "......", ".kkkk.", ".kkkk.", "......"], {"k": PIT, "w": lit((255, 236, 190))}))))
+    reach(f, 8.5, -11, (5, 4), cloth(coat), cloth(mul(coat, 1.15)), cloth((60, 44, 36)))
+    f.part("tool", "right_fore", (0, 9.5, 0), (0.5, 0, 0))                                                # the whip
+    f.box("tool", (-0.5, -0.5, -13), (1, 1, 14), cloth(WOOD))
+    f.box("tool", (-0.5, 0, -13), (1, 6, 1), cloth(mane))
+    bench(f, WOOD, (112, 78, 48), lambda x, y, w, h: STRAW if (x + y) % 3 else mul(STRAW, 0.8))
+    f.box("piece", (-3, -1, -2), (6, 1, 1), cloth(IRON))                                                  # a horseshoe, for a boot
+    f.box("piece", (-3, -1, -1), (2, 1, 3), cloth(IRON))
+    f.box("piece", (1, -1, -1), (2, 1, 3), cloth(IRON))
+    f.box("counter", (9, -7, -19), (5, 7, 5), lambda face, x, y, w, h: IRON if face in ("top", "bottom") or x in (0, 4) or y in (0, 6) else lit((255, 206, 110)))
+    f.box("counter", (10.5, -9, -17.5), (2, 2, 2), cloth(IRON))
+    return f.finish()
+
+
+def drover():
+    """They hung a bell on him so that he would not stray."""
+    f = Figure(4802)
+    cloth, over = f.cloth, f.over
+    brass, skin = (172, 128, 58), (158, 120, 98)
+    cow = over(cloth((222, 212, 196), 6), (ALL, lambda x, y, w, h: (62, 42, 34) if math.sin(x * 0.55 + 1) + math.sin(y * 0.5) + math.sin((x - y) * 0.35) > 0.8 else None))
+    f.part("body", None, (0, 13, 0), (0.05, 0, 0))
+    f.box("body", (-8, -12, -5), (16, 23, 10), cow)
+    f.box("body", (-3, -14, -3), (6, 2, 6), over(cloth(skin), (("top",), lambda *a: (92, 28, 26))))
+    f.box("body", (-14, -14, -2), (28, 3, 4), cloth(WOOD, folds=5))                                      # an ox's yoke
+    for s in (-1, 1):
+        f.box("body", (11 * s - 1, -33, -1), (2, 20, 2), cloth(WOOD))
+    f.box("body", (-13, -35, -1.5), (26, 2, 3), cloth(mul(WOOD, 0.8), folds=5))
+    f.part("bell", "body", (0, -33, 0))
+    ring = over(cloth(brass, 7), (SIDES, lambda x, y, w, h: mul(brass, 1.25) if x in (2, 3) else (92, 130, 104) if (x * 5 + y * 7) % 17 == 0 else None))
+    f.part("shell", "bell", (0, 7, 0))                                                                     # sits down on the shoulders, or is drawn up
+    f.box("shell", (-1.5, -3, -1.5), (3, 3, 3), cloth(IRON))
+    f.box("shell", (-4, 0, -4), (8, 3, 8), ring)
+    dark = (("bottom",), lambda *a: PIT)
+    f.box("shell", (-5.5, 3, -5.5), (11, 6, 11), over(ring, dark))
+    f.box("shell", (-7, 9, -7), (14, 3, 14), over(ring, dark, (SIDES, lambda x, y, w, h: mul(brass, 0.6) if y == 0 else None)))
+    f.part("head", "bell", (0, 7, 0))                                                                      # the clapper
+    f.box("head", (-0.5, 0, -0.5), (1, 7, 1), cloth((120, 96, 66)))
+    f.box("head", (-4, 6, -4), (8, 8, 8), over(cloth(skin, 5), (("front",), pixels(
+        ["........", ".kkkkkk.", ".ktktkk.", "........", "...dd...", ".kk..kk.", ".kw..wk.", "........"], {"k": PIT, "t": TOOTH, "d": mul(skin, 0.7), "w": lit((255, 240, 200))}))))
+    f.box("head", (-4.5, 13, -3.5), (9, 1, 8), cloth(HAIR, 8))                                            # the right way up for him
+    for i in range(5):
+        f.box("head", (-4 + 1.7 * i, 14, -2 + i % 2 * 2), (1, 2 + i % 3, 1), cloth(HAIR))
+    reach(f, 8, -10, (4, 3), cow, cloth(skin), cloth(mul(skin, 0.9)), True)
+    bench(f, WOOD, (112, 78, 48), lambda x, y, w, h: STRAW if (x + y) % 3 else mul(STRAW, 0.8))
+    f.box("piece", (-3, -2, -2), (6, 2, 4), cow)
+    f.box("counter", (9, -6, -19), (5, 5, 5), ring)
+    f.box("counter", (8, -1, -20), (7, 1, 7), ring)
+    f.box("counter", (10.5, -8, -17.5), (2, 2, 2), cloth(IRON))
+    return f.finish()
+
+
+def landlord():
+    """Drink up, he said, and they did, and it was his turn."""
+    f = Figure(4803)
+    cloth, over = f.cloth, f.over
+    oak, skin = (134, 88, 50), (204, 150, 122)
+    staves = over(cloth(oak, 6, folds=3), (("top", "left", "right", "bottom"), lambda x, y, w, h: IRON if (y if h == 14 and w != 14 else x) in (2, 11) else None))
+    f.part("legs", None, (0, 13, 0))
+    f.box("legs", (-7, -2, -5), (14, 13, 10), cloth((58, 48, 44)))
+    f.part("body", None, (0, 13, 0))
+    f.box("body", (-10, -17, -7), (20, 13, 14), staves)                                                  # a barrel on its side, with the end to you
+    f.box("body", (-7, -20, -7), (14, 19, 14), staves)
+    f.part("maw", "body", (0, -10.5, -7.1))                                                               # what the end hides
+    def gullet(face, x, y, w, h):
+        d = math.hypot(x - 8.5, (y - 8) * 1.05)
+        return None if face != "front" or d > 9 else TOOTH if 6.6 < d and int(math.degrees(math.atan2(y - 8, x - 8.5)) + 360) // 12 % 2 else (110, 26, 30) if d > 5 else (52, 10, 16) if d > 3 else PIT
+    f.box("maw", (-9, -8.5, 0), (18, 17, 0), gullet)
+    f.part("guest", "maw", (0, 0, -0.1))                                                                  # somebody who had one too many
+    f.box("guest", (-3, -6, 0), (6, 6, 0), pixelface(["..ss..", ".ssss.", ".wssw.", ".ssss.", ".skks.", "..ss.."], {"s": (122, 104, 96), "w": lit((255, 236, 190)), "k": PIT}))
+    lid = lambda half: over(cloth(mul(oak, 1.15), 5, folds=3), (("front",), lambda x, y, w, h: IRON if (y == 1 if half == "up" else y == h - 2) else None))
+    f.part("lid_up", "body", (0, -19, -7))
+    f.box("lid_up", (-7, 0, -1.5), (14, 9, 1), lid("up"))
+    f.part("lid_dn", "body", (0, -2, -7))
+    f.box("lid_dn", (-7, -8, -1.5), (14, 8, 1), lid("dn"))
+    for i in range(7):                                                                                   # the staves bite
+        f.box("lid_up", (-7 + 2 * i, 9, -1.3), (1, 2, 1), cloth(TOOTH))
+        f.box("lid_dn", (-6 + 2 * i, -10, -1.7), (1, 2, 1), cloth(TOOTH))
+    f.box("lid_up", (-1, 6, -3.5), (2, 2, 2), cloth(COPPER))                                             # the tap
+    f.box("lid_up", (-0.5, 5, -4.5), (1, 3, 1), cloth(COPPER))
+    f.part("head", "body", (0, -20, 0))                                                                   # nobody has told the head
+    f.box("head", (-3.5, -7, -3.5), (7, 7, 7), over(cloth(skin, 5), (("front",), pixels([".......", ".......", "hh...hh", "kk...kk", "..rrr..", ".hhhhh.", "..kkk.."], {"k": (70, 40, 36), "h": (150, 120, 84), "r": (206, 92, 76)}))))
+    f.box("head", (-4, -8, -4), (8, 2, 8), cloth((206, 196, 176)))
+    for s, side in ((-1, "right"), (1, "left")):
+        f.part(side + "_arm", "body", (10 * s, -15, 0), (-0.55, 0, -0.15 * s))
+        f.part(side + "_fore", side + "_arm", (0, 8, 0), (-0.85, 0, 0.25 * s))
+        f.box(side + "_arm", (-2.5, -2, -2.5), (5, 10, 5), cloth((206, 196, 176), folds=3))
+        f.box(side + "_fore", (-2, 0, -2), (4, 8, 4), cloth(skin))
+        f.box(side + "_fore", (-2.5, 7, -2.5), (5, 4, 4), cloth(skin))
+    f.part("tool", "right_fore", (0, 11, 0), (1.4, 0, 0))                                                 # a cloth and a mug
+    f.box("tool", (-2.5, -3, -2.5), (5, 6, 5), over(cloth((150, 152, 158)), (("top",), lambda x, y, w, h: (246, 240, 220) if 0 < x < 4 and 0 < y < 4 else None)))
+    bench(f, WOOD, (112, 78, 48), lambda x, y, w, h: (96, 56, 30))
+    f.box("piece", (-2.5, -1, -2), (5, 1, 4), cloth((206, 196, 176)))
+    for (x, z) in ((8, -20), (12, -18.5)):
+        f.box("counter", (x, -5, z), (4, 5, 4), over(cloth((150, 152, 158)), (("top",), lambda x, y, w, h: (246, 240, 220) if 0 < x < 3 and 0 < y < 3 else None)))
+    return f.finish()
+
+
+def innkeeper():
+    """There is always a room. It is quite a small room."""
+    f = Figure(4804)
+    cloth, over = f.cloth, f.over
+    gown, oak, skin = (150, 146, 132), (104, 64, 40), (206, 196, 178)
+    f.part("body", None, (0, 13, 0), (0.04, 0, 0))
+    f.box("body", (-5.5, -13, -4), (11, 24, 8), cloth(gown, folds=3))
+    f.box("body", (-6.5, -14, -4.5), (13, 4, 9), cloth(mul(gown, 0.8)))
+    f.box("body", (-3, -7, -5), (6, 1, 1), cloth(IRON))                                                   # everybody's keys
+    for i in range(3):
+        f.box("body", (-3 + 2 * i, -6, -5), (1, 3 + i % 2, 1), cloth(GOLD))
+    f.part("head", "body", (0, -14, 0))
+    frame = cloth(mul(oak, 0.62), 5)
+    f.box("head", (-7, -20, -3), (14, 20, 7), over(frame, (("front",), lambda x, y, w, h: (18, 12, 14) if 1 < x < 12 and 1 < y else None)))
+    f.box("head", (-8, -22, -4), (16, 2, 9), frame)
+    f.part("lodger", "head", (0, -6, -3.1))                                                               # who has it now
+    f.box("lodger", (-4, -7, 0), (8, 11, 0), pixelface([".ssssss.", "ssssssss", "skkssKKs", "skwssWKs", "skkssKKs", "ssssssss", "ssskksss", "sskkkkss", "sskkkkss", "sskkkkss", ".sskkss."],
+          {"s": skin, "k": PIT, "K": PIT, "w": lit((255, 240, 200)), "W": lit((255, 240, 200))}))
+    f.part("door", "head", (-5, -10, -3.2))                                                               # hinged on its right
+    panel = (("front", "back"), lambda x, y, w, h: mul(oak, 0.68) if x in (1, 8) and (2 <= y <= 7 or 10 <= y <= 15) or 1 <= x <= 8 and y in (2, 7, 10, 15) else None)
+    f.box("door", (0, -8, -1), (10, 18, 1), over(cloth(oak, 5), panel, (("front",), pixels(["ggg", "..g", ".g.", ".g."], {"g": GOLD}, 4, 3))))
+    f.box("door", (8, 1, -2), (1, 2, 1), cloth(GOLD))
+    f.part("keyhole", "door", (8.5, 4.5, -1.1))                                                          # it is being looked through
+    f.box("keyhole", (-0.5, -1, 0), (1, 2, 0), lambda *a: lit((255, 240, 200)))
+    f.part("grip", "head", (5.5, -5, -4))                                                                 # and it has hold of the frame
+    for i in range(4):
+        f.box("grip", (-1.5, -3 + 1.7 * i, -0.6), (4, 1, 1), cloth(skin))
+    reach(f, 6.5, -11, (4, 3), cloth(gown), cloth(mul(gown, 0.9)), cloth(skin), True)
+    f.part("tool", "left_fore", (0, 10, -1), (1.55, 0, 0))                                                # a candle to light you up
+    f.box("tool", (-2, 0, -2), (4, 1, 4), cloth(GOLD))
+    f.box("tool", (-1, -6, -1), (2, 6, 2), cloth(WAX))
+    fire(f, "candle", "tool", (0, -6, 0), 3, 5)
+    bench(f, WOOD, (112, 78, 48), lambda x, y, w, h: (206, 196, 176))
+    f.box("piece", (-3.5, -1, -2.5), (7, 1, 5), over(cloth((236, 228, 206)), (("top",), lambda x, y, w, h: (70, 60, 70) if y % 2 and x != 3 else None)))
+    f.box("counter", (8, -3, -20), (7, 3, 5), cloth(oak))
+    f.box("counter", (10, -5, -18.5), (3, 2, 3), cloth(GOLD, 10))                                         # ring for service
+    return f.finish()
+
+
+def dead_sexton():
+    """He rings it himself, morning and evening. There was only the one rope."""
+    f = Figure(4811)
+    cloth, over = f.cloth, f.over
+    coat, skin, rope = (56, 54, 62), (150, 142, 146), (170, 142, 96)
+    twist = over(cloth(rope, 6), (SIDES, lambda x, y, w, h: mul(rope, 0.7) if (x + y) % 3 == 0 else None))
+    f.part("hang", None, (0, -25, 0))
+    f.box("hang", (-1.5, -8, 0), (3, 26, 3), twist)
+    f.part("body", "hang", (0, 34, 0))
+    f.box("body", (-6.5, -13, -4), (13, 22, 8), over(cloth(coat, folds=4), (("front",), lambda x, y, w, h: (120, 116, 112) if abs(x - 6) < 2 - y * 0.2 else None)))
+    f.box("body", (-7.5, -13, -4.5), (15, 4, 9), cloth(mul(coat, 0.8)))
+    f.box("body", (-1.5, -21, -1.5), (3, 9, 3), over(cloth(skin), (SIDES, lambda x, y, w, h: (110, 76, 92) if y in (1, 4, 6) else None)))        # a good deal of neck
+    f.box("body", (-2.5, -20, -2.5), (5, 2, 5), twist)
+    f.part("head", "body", (0, -20, 0))
+    f.box("head", (-4, -8, -4.5), (8, 8, 8), over(cloth(skin, 5), (("front",), pixels(["........", "........", ".kk..kk.", ".kk..kk.", "........", "..kkkk..", "..kkkk..", "........"], {"k": PIT})),
+          (("top", "back"), lambda x, y, w, h: HAIR if (x * 3 + y) % 5 else None)))
+    f.box("head", (-1, -2.5, -6), (2, 4, 2), cloth((112, 60, 84)))                                        # his tongue
+    f.part("awake", "head", (0, 0, 0))
+    f.box("awake", (-4, -8, -4.7), (8, 8, 0), pixelface(["........", "........", ".kb..bk.", "........", "........", "........", "........", "........"], {"b": lit(BLUE), "k": PIT}))
+    for s, side in ((-1, "right"), (1, "left")):
+        f.part(side + "_arm", "body", (7.5 * s, -11, 0), (0, 0, -0.06 * s))
+        f.part(side + "_fore", side + "_arm", (0, 8, 0))
+        f.box(side + "_arm", (-1.5, -2, -2), (3, 10, 4), cloth(coat))
+        f.box(side + "_fore", (-1.5, 0, -1.5), (3, 7, 3), cloth(coat))
+        for i in range(3):
+            f.box(side + "_fore", (-1.6 + 1.1 * i, 7, -0.5), (1, 4, 1), cloth(skin))
+    bench(f, (92, 76, 62), (76, 62, 54), lambda x, y, w, h: SOIL)
+    f.box("piece", (-3, -2, -1.5), (6, 2, 3), cloth(BONE))
+    f.box("counter", (8, -4, -20), (8, 4, 7), cloth((82, 58, 44), folds=3))                               # a very small coffin
+    f.box("counter", (9, -5, -19), (6, 1, 5), over(cloth((82, 58, 44)), (("top",), lambda x, y, w, h: GOLD if x == 2 or y == 2 else None)))
+    return f.finish()
+
+
+def dead_digger():
+    """He has not needed the spade for years. Nor the eyes."""
+    f = Figure(4812)
+    cloth, over = f.cloth, f.over
+    fur, flesh, claw = (48, 42, 48), (222, 134, 132), (214, 200, 170)
+    pelt = over(cloth(fur, 8), (ALL, lambda x, y, w, h: SOIL if (x * 7 + y * 5) % 23 == 0 else None))
+    f.part("body", None, (0, 9, 1), (0.16, 0, 0))
+    f.box("body", (-10, -13, -6), (20, 27, 13), pelt)
+    f.box("body", (-8, -16, -5), (16, 3, 11), pelt)
+    f.box("body", (-5, -8, -7), (10, 16, 1), cloth((104, 84, 62), folds=4))
+    f.part("head", "body", (0, -14, -4))
+    f.box("head", (-5, -7, -5), (10, 9, 9), pelt)                                                         # no eyes: there is no place for them
+    f.box("head", (-3.5, -5, -9), (7, 6, 4), pelt)
+    f.box("head", (-2.5, -4, -11), (5, 4, 2), cloth(flesh, 6))
+    f.part("mouth", "head", (0, -2, -11.2))
+    def round_mouth(face, x, y, w, h):
+        d = math.hypot(x - 3, y - 3)
+        return None if face != "front" or d > 3.6 else TOOTH if 2 < d and (x + y) % 2 else (150, 40, 50) if d > 2 else PIT
+    f.box("mouth", (-3.5, -3.5, 0), (7, 7, 0), round_mouth)
+    for i in range(10):                                                                                  # and round it, what he feels his way with
+        f.part("ray%d" % i, "head", (0, -2, -11), (0, 0, i * math.tau / 10))
+        f.part("finger%d" % i, "ray%d" % i, (0, -2, 0))
+        f.box("finger%d" % i, (-1, -6, -0.5), (2, 6, 1), over(cloth(flesh, 6), (("front",), lambda x, y, w, h: mul(flesh, 1.12) if y % 2 else mul(flesh, 0.8))))
+    f.box("head", (-6, -9, -4), (12, 2, 9), cloth((92, 70, 50)))                                          # the cap
+    f.box("head", (-5, -11, -3), (10, 2, 7), cloth((92, 70, 50)))
+    for s, side in ((-1, "right"), (1, "left")):
+        f.part(side + "_arm", "body", (10.5 * s, -9, -2), (-1.0, 0, -0.10 * s))
+        f.part(side + "_fore", side + "_arm", (0, 7, 0), (-0.85, 0, 0.14 * s))
+        f.box(side + "_arm", (-3, -2, -3), (6, 10, 6), pelt)
+        f.box(side + "_fore", (-4, 0, -1.5), (8, 7, 3), cloth(flesh, 7))                                   # hands like shovels
+        for i in range(5):
+            f.box(side + "_fore", (-4.2 + 1.75 * i, 7, -0.5), (1, 4 + (i in (1, 2, 3)) * 2, 1), cloth(claw))
+    bench(f, (92, 76, 62), (76, 62, 54), lambda x, y, w, h: SOIL)
+    f.box("piece", (-3, -2, -2.5), (6, 2, 5), cloth(SOIL, 12))
+    f.box("piece", (-1, -3, -1), (3, 1, 1), cloth(BONE))
+    f.box("counter", (8, -3, -20), (7, 3, 6), cloth(SOIL, 12))
+    for i, x in enumerate((9, 10.5, 12, 13.5)):                                                           # what he brought up
+        f.box("counter", (x, -7 - i % 2, -17), (1, 4 + i % 2, 1), cloth(BONE))
+    return f.finish()
+
+
+def dead_chaplain():
+    """One candle is lit from the next. He was the first."""
+    f = Figure(4813)
+    cloth, over = f.cloth, f.over
+    robe, sash = (70, 48, 82), (214, 200, 160)
+    wax = over(cloth(WAX, 5), (SIDES, lambda x, y, w, h: mul(WAX, 0.86) if x % 3 == 1 and h > 3 else None))
+    drip = over(wax, (SIDES, lambda x, y, w, h: "hole" if y > h - 1 - (x * 5) % 4 else None))
+    f.part("body", None, (0, 13, 0), (0.04, 0, 0))
+    f.box("body", (-7, -13, -5), (14, 24, 10), over(cloth(robe, folds=4), (("front",), lambda x, y, w, h: sash if x in (3, 4, 9, 10) else None)))
+    f.box("body", (-8, -15, -6), (16, 8, 12), drip)                                                       # it has run down over his shoulders
+    f.part("head", "body", (0, -14, 0))
+    f.box("head", (-4.5, -11, -4.5), (9, 12, 9), wax)
+    for i, (x, z, h) in enumerate(((-3.5, -3.5, 3), (0, -4, 5), (3.5, -3, 2), (-2, 2, 6), (2.5, 2, 4))):
+        f.box("head", (x - 1, -11 - h, z - 1), (2, h, 2), wax)
+        fire(f, "wick%d" % i, "head", (x, -11 - h, z), 3, 4)
+    f.part("face", "head", (0, -9, -4.6))                                                                  # as low as it has got today
+    slid = ["ssssssss", "ssssssss", "skkssssss"[:8], "skkssskk", "skkssskk", "ssssskks"[:8], "ssdsskks"[:8], "ssdsssss", "ssdsssss", "ssssssss", "sskkssss", "skkkksss", "skkkkkss", "sskkkkss", "ssskkkss", ".ssssss.", "..ss.ss.", "..s...s."]
+    f.box("face", (-4, 0, -2), (8, 18, 2), lambda face, x, y, w, h: {"s": mul(WAX, 0.93), "k": (70, 40, 34), "d": mul(WAX, 0.75)}.get(slid[y][x]) if face == "front" else mul(WAX, 0.85) if y < 15 else None)
+    f.part("awake", "face", (0, 0, -2.1))
+    f.box("awake", (-4, 0, 0), (8, 18, 0), pixelface(["." * 8] * 3 + [".ww.....", "......ww"] + ["." * 8] * 13, {"w": lit((255, 206, 100))}))
+    for s, side in ((-1, "right"), (1, "left")):
+        f.part(side + "_arm", "body", (7.5 * s, -11, 0), (-0.62, -0.10, 0) if s < 0 else (-0.45, 0, -0.95))
+        f.part(side + "_fore", side + "_arm", (0, 6.5, 0), (-1.0, 0, 0) if s < 0 else (-0.5, 0, -1.9))
+        f.box(side + "_arm", (-2.5, -2, -2.5), (5, 9, 5), cloth(robe))
+        f.box(side + "_fore", (-1.5, -1, -1.5), (3, 9, 3), wax)
+        if s < 0:
+            for i in range(3):
+                f.box(side + "_fore", (-1.6 + 1.1 * i, 8, -0.5), (1, 4, 1), wax)
+        else:                                                                                            # one hand is lit too
+            f.box(side + "_fore", (-3, 8, -1), (6, 4, 2), wax)
+            for i, (x, h) in enumerate(((-3, 4), (-1.2, 5), (0.6, 5), (2.2, 3))):
+                f.box(side + "_fore", (x, 12, -0.5), (1, h, 1), wax)
+                f.part("tip%d" % i, side + "_fore", (x + 0.5, 12 + h, 0), (math.pi, 0, 0))
+                fire(f, "wick%d" % (5 + i), "tip%d" % i, (0, 0, 0), 3, 4)
+    bench(f, (92, 76, 62), (76, 62, 54), lambda x, y, w, h: WAX if (x + y) % 2 else mul(WAX, 0.8))
+    for i, (x, z, h) in enumerate(((9, -19, 6), (12, -17, 9), (13, -20, 4))):
+        f.box("counter", (x, -h, z), (2, h, 2), wax)
+        fire(f, "wick%d" % (9 + i), "counter", (x + 1, -h, z + 1), 3, 4)
+    f.box("piece", (-4, -2, -1), (8, 2, 2), wax)
+    return f.finish()
+
+
+def dead_vigil():
+    """Somebody has to stay awake with them. It takes four hands."""
+    f = Figure(4814)
+    cloth, over = f.cloth, f.over
+    robe, skin = (48, 46, 56), (172, 164, 156)
+    f.part("body", None, (0, 13, 0), (0.08, 0, 0))
+    f.box("body", (-7, -13, -4.5), (14, 24, 9), cloth(robe, folds=4))
+    f.box("body", (-8, -14, -5), (16, 5, 10), cloth(mul(robe, 0.8)))
+    f.part("head", "body", (0, -14, -1))
+    f.box("head", (-5.5, -11, -4), (11, 11, 8), over(cloth(skin, 5), (("front",), pixels(["..........."] * 8 + ["...kkkkk...", "...kkkkk...", "..........."], {"k": (70, 48, 50)}))))
+    f.box("head", (-6, -12, -3), (12, 3, 8), cloth((206, 202, 196), 9))
+    for s, side in ((-1, "r"), (1, "l")):
+        f.part("ball_" + side, "head", (3.2 * s, -6, -4))
+        f.box("ball_" + side, (-3, -3, -3), (6, 6, 4), over(cloth((236, 230, 216), 3), (("front", "left", "right"), lambda x, y, w, h: (190, 70, 66) if (x * 3 + y * 4) % 7 == 0 and (x in (0, 5) or y in (0, 5)) else None)))
+        f.part("pupil_" + side, "ball_" + side, (0, 0, -3.1))
+        f.box("pupil_" + side, (-0.5, -0.5, 0), (1, 1, 0), lambda *a: PIT)
+        f.box("pupil_" + side, (-1.5, -1.5, 0.05), (3, 3, 0), lambda *a: lit((110, 170, 220)))
+        f.part("lid_" + side, "head", (3.2 * s, -9.6, -4))                                                   # they will keep trying to shut
+        f.box("lid_" + side, (-3.5, -1, -3.4), (7, 3, 4), cloth(mul(skin, 0.82)))
+        f.part("hold_" + side, "body", (7 * s, -13, -2), (0, 0, -2.52 * s))                                # the other two hands
+        f.box("hold_" + side, (-1.5, -1, -1.5), (3, 14, 3), cloth(robe))
+        f.part("holdf_" + side, "hold_" + side, (0, 12.2, 0), (0, 0, -1.9 * s))
+        f.box("holdf_" + side, (-1, -1, -1.5), (2, 7, 3), cloth(robe))
+        f.box("holdf_" + side, (-1.5, 5, -7), (3, 2, 7), cloth(skin))
+        for i in range(2):
+            f.box("holdf_" + side, (-1.5 + 2 * i, 5 + (0 if s > 0 else 0), -9), (1, 3, 2), cloth(skin))
+    reach(f, 7.5, -10, (4, 3), cloth(robe), cloth(robe), cloth(skin), True)
+    bench(f, (92, 76, 62), (76, 62, 54), lambda x, y, w, h: WAX if (x + y) % 2 else mul(WAX, 0.8))
+    f.box("piece", (-4, -1, -2.5), (8, 1, 5), over(cloth((222, 212, 186)), (("top",), lambda x, y, w, h: (70, 60, 60) if y in (1, 3) and x not in (3, 4) else None)))
+    f.box("counter", (9, -9, -18), (2, 9, 2), cloth(WAX))
+    fire(f, "wick0", "counter", (10, -9, -17), 3, 5)
+    f.box("counter", (12, -3, -19), (4, 3, 4), over(cloth(GRAVE), (("top",), lambda *a: (40, 24, 18))))        # coffee
+    return f.finish()
+
+
+def dead_family():
+    """The vault was built for one."""
+    f = Figure(4815)
+    cloth, over = f.cloth, f.over
+    shroud = (112, 116, 128)
+    f.part("body", None, (0, 13, 0), (0.03, 0, 0))
+    f.box("body", (-8, -12, -5.5), (16, 23, 11), over(cloth(shroud, folds=4), (("front",), lambda x, y, w, h: mul(shroud, 0.6) if x in (7, 8) else None)))
+    f.box("body", (-9, -13, -6), (18, 4, 12), cloth(mul(shroud, 0.8), folds=3))
+    def skull(part, r, tall, deep, bone, brow):
+        w = 2 * r
+        rows = lambda x, y, ww, h: PIT if (1 <= x < 1 + r - 2 or ww - r + 1 <= x < ww - 1) and brow <= y < brow + max(2, r - 2) else PIT if y >= h - 2 and x % 2 and 0 < x < ww - 1 else None
+        f.box(part, (-r, -tall, -deep / 2), (w, tall, deep), over(cloth(bone, 5), (("front",), rows)))
+        f.part(part + "_eyes", part, (0, 0, -deep / 2 - 0.15))
+        f.box(part + "_eyes", (-r, -tall, 0), (w, tall, 0), lambda face, x, y, ww, h: lit(BLUE) if face == "front" and y == brow + 1 and x in (1 + (r - 2) // 2, ww - 2 - (r - 2) // 2) else None)
+    f.part("head", "body", (0, -13, 0))                                                                    # Father
+    skull("head", 5, 9, 9, (206, 196, 170), 2)
+    f.box("head", (-4, -1, -6), (8, 5, 2), over(cloth((150, 146, 140), 9, folds=2), (SIDES, lambda x, y, w, h: "hole" if y == h - 1 and x % 2 else None)))
+    f.part("head2", "body", (0, -22, 0))                                                                   # Mother
+    skull("head2", 4, 7, 7, (222, 214, 190), 2)
+    f.box("head2", (-5, -8, -3), (10, 7, 8), over(cloth((72, 60, 84)), (("front",), lambda x, y, w, h: "hole")))
+    f.part("head3", "body", (0, -29, 0))                                                                   # and the little one
+    skull("head3", 3, 5, 5, (232, 226, 206), 1)
+    f.part("wax", "head3", (0, -5, 0))
+    f.box("wax", (-1, -2, -1), (2, 2, 2), cloth(WAX))
+    flame(f, "candle", "wax", (0, -2, 0), 3, 3)
+    reach(f, 9, -11, (5, 3), cloth(shroud), cloth(BONE), cloth(BONE), True)
+    for s, side in ((-1, "right"), (1, "left")):                                                         # hers, and then the small ones
+        for n, (x, y, l) in enumerate(((5, -23, 7), (3, -29.5, 4))):
+            f.part("%s_arm%d" % (side, n + 2), "body", (x * s, y + 1, -1), (-0.8, 0, -0.6 * s))
+            f.box("%s_arm%d" % (side, n + 2), (-0.5, 0, -0.5), (1, l, 1), cloth(BONE))
+            f.box("%s_arm%d" % (side, n + 2), (-1.5, l, -0.5), (3, 2, 1), over(cloth(BONE), (("front", "back"), lambda x, y, w, h: "hole" if x == 1 and y == 1 else None)))
+    bench(f, (92, 76, 62), (76, 62, 54), lambda x, y, w, h: SOIL)
+    f.box("piece", (-3, -2, -2), (6, 2, 4), cloth(SLATE))
+    f.box("counter", (8, -6, -20), (7, 6, 6), over(cloth(GRAVE), (("front",), pixels([".......", ".k.k.k.", ".k.k.k.", ".k.k.k.", ".......", "......."], {"k": PIT}))))
+    f.box("counter", (7.5, -8, -20.5), (8, 2, 7), cloth(mul(GRAVE, 1.15)))
+    return f.finish()
+
+
+def mourner():
+    """She has cried her eyes out. All but one."""
+    f = Figure(4816)
+    cloth, over = f.cloth, f.over
+    dress, skin = (34, 32, 42), (226, 208, 196)
+    f.part("body", None, (0, 13, 0), (0.05, 0, 0))
+    f.box("body", (-6, -13, -4), (12, 14, 8), over(cloth(dress, 5, folds=3), (("front",), lambda x, y, w, h: (120, 116, 128) if x in (5, 6) and y % 3 == 1 else None)))
+    f.box("body", (-10, -1, -7), (20, 12, 14), cloth(dress, 5, folds=4))
+    f.box("body", (-8, -14, -5), (16, 6, 10), over(cloth(mul(dress, 1.3), 5), (SIDES, lambda x, y, w, h: "hole" if y == h - 1 and x % 2 else None)))
+    f.part("head", "body", (0, -14, 0))                                                                    # a wrist, and on it a hand
+    f.box("head", (-2, -5, -1.5), (4, 6, 3), cloth(skin, 4))
+    f.box("head", (-4.5, -12, -2), (9, 8, 4), over(cloth(skin, 4), (("front",), lambda x, y, w, h: mul(skin, 0.8) if y == 1 and x % 7 or x == 6 and y > 4 else None)))
+    for i, (x, l) in enumerate(((-3.4, 6), (-1.2, 8), (1.2, 8), (3.4, 6))):
+        f.part("digit%d" % i, "head", (x, -12, 0), (0, 0, 0.09 * (i - 1.5)))
+        f.box("digit%d" % i, (-1, -l / 2, -1), (2, l // 2, 2), cloth(skin, 4))
+        f.part("tipp%d" % i, "digit%d" % i, (0, -l / 2, 0))
+        f.box("tipp%d" % i, (-1, -l / 2, -1), (2, l // 2, 2), over(cloth(skin, 4), (("front",), lambda x, y, w, h: (120, 30, 44) if y == 0 else None)))
+    f.part("thumb", "head", (4.5, -7, 0), (0, 0, 0.8))
+    f.box("thumb", (-1, -5, -1), (2, 5, 2), cloth(skin, 4))
+    f.part("shut", "head", (0, -8, -2.1))
+    f.box("shut", (-3.5, -2, 0), (7, 4, 0), pixelface([".......", "k.....k", ".kkkkk.", "..k.k.."], {"k": (90, 50, 52)}))
+    f.part("awake", "head", (0, -8, -2.15))
+    f.box("awake", (-3.5, -2.5, 0), (7, 5, 0), pixelface([".kkkkk.", "kwwrwwk", "wwrkrww", "kwwrwwk", ".kkkkk."], {"k": (90, 50, 52), "w": lit((250, 244, 230)), "r": lit((150, 190, 220))}))
+    f.part("tear", "head", (0, -5.5, -2.2))
+    f.box("tear", (-0.5, 0, 0), (1, 2, 0), lambda *a: (90, 120, 160))
+    f.part("veil", "head", (0, -20, 1))                                                                    # drawn over all of it, till she lifts it
+    crape = over(cloth(CLOAK, 3, folds=3), (SIDES, lambda x, y, w, h: "hole" if y == h - 1 and x % 3 == 1 else (92, 88, 104) if y == h - 3 else None))
+    f.box("veil", (-7, 1, -5.5), (14, 20, 9), crape)
+    for (x, h) in ((-5, 2), (-1.7, 4), (1.7, 4), (5, 2)):                                                  # it does not lie as it would on a head
+        f.box("veil", (x - 1.5, 1 - h, -2), (3, h, 3), cloth(CLOAK, 3))
+    reach(f, 6.5, -11, (3, 3), cloth(dress, 5), cloth(dress, 5), cloth(skin), True)
+    bench(f, (92, 76, 62), (76, 62, 54), lambda x, y, w, h: SOIL)
+    f.box("piece", (-3, -1, -2), (6, 1, 4), over(cloth((206, 206, 214)), (ALL, lambda x, y, w, h: (150, 150, 166) if (x + y) % 3 == 0 else None)))      # a wet handkerchief
+    for i, (x, z) in enumerate(((9, -19), (11.5, -18), (10, -16.5))):
+        f.box("counter", (x, -7 - i % 2, z), (1, 7 + i % 2, 1), cloth((74, 104, 66)))
+        f.box("counter", (x - 1, -9 - i % 2, z - 1), (3, 2, 3), cloth((236, 234, 226)))
+    f.box("counter", (9, -4, -19), (4, 4, 4), cloth(GRAVE))
+    return f.finish()
+
+
 LOOKS = {"baker": lambda: baker(""), "baker_cemetery": lambda: baker("cemetery"), "baker_garden": shroom_baker, "baker_foundry": lambda: baker("foundry"),
          "gardener": gardener, "mason": mason, "fletcher": fletcher, "painter": painter, "smith": smith, "brewer": brewer, "collector": collector,
          "gardener_cemetery": dead_gardener, "mason_cemetery": dead_mason, "fletcher_cemetery": dead_fletcher, "painter_cemetery": dead_painter,
@@ -1627,7 +2037,10 @@ LOOKS = {"baker": lambda: baker(""), "baker_cemetery": lambda: baker("cemetery")
          "gardener_garden": garden_gardener, "mason_garden": garden_mason, "fletcher_garden": garden_fletcher, "painter_garden": garden_painter,
          "smith_garden": garden_smith, "brewer_garden": garden_brewer, "collector_garden": garden_collector,
          "gardener_foundry": iron_gardener, "mason_foundry": iron_mason, "fletcher_foundry": iron_fletcher, "painter_foundry": iron_painter,
-         "smith_foundry": iron_smith, "brewer_foundry": iron_brewer, "collector_foundry": iron_collector}
+         "smith_foundry": iron_smith, "brewer_foundry": iron_brewer, "collector_foundry": iron_collector,
+         "coachman": coachman, "drover": drover, "landlord": landlord, "innkeeper": innkeeper,
+         "sexton_cemetery": dead_sexton, "digger_cemetery": dead_digger, "chaplain_cemetery": dead_chaplain, "vigil_cemetery": dead_vigil,
+         "family_cemetery": dead_family, "mourner_cemetery": mourner}
 
 
 # ---------------------------------------------------------------------------------------------------- writing it out
@@ -1692,23 +2105,23 @@ def preview(figs, path, views=((0.0, 0.12), (0.65, 0.25), (2.6, 0.2))):
             R, T = place[b[0]]
             (x, y, z), (w, h, d), g = b[1], b[2], b[4]
             for face, (u, v, fw, fh) in rects(b).items():
-                for i in range(fw * 8):
-                    for j in range(fh * 8):
-                        a, c = (i + 0.5) / 8, (j + 0.5) / 8
-                        t = sk[v + int(c), u + int(a)]
-                        if not t[3]:
-                            continue
-                        p = {"front": (a, c, 0), "back": (w - a, c, d), "right": (0, c, d - a), "left": (w, c, a), "top": (a, 0, d - c), "bottom": (a, h, d - c)}[face]
-                        q = [o + (-g + p[k] * (s + 2 * g) / s if s else p[k]) for k, (o, s) in enumerate(zip((x, y, z), (w, h, d)))]
-                        k = {"front": 1.0, "back": 0.8, "left": 0.8, "right": 0.8, "top": 1.05, "bottom": 0.6}[face]
-                        pts.append(T + R @ np.array(q)); cols.append(np.minimum(t[:3] * k, 255))
-        pts, cols = np.array(pts), np.array(cols)
+                a, c = (v.ravel() for v in np.meshgrid((np.arange(fw * 8) + 0.5) / 8, (np.arange(fh * 8) + 0.5) / 8))
+                t = sk[v + c.astype(int), u + a.astype(int)].reshape(-1, 4)
+                a, c, t = a[t[:, 3] > 0], c[t[:, 3] > 0], t[t[:, 3] > 0]
+                if not len(t):
+                    continue
+                o = np.zeros_like(a)
+                p = {"front": (a, c, o), "back": (w - a, c, o + d), "right": (o, c, d - a), "left": (o + w, c, a), "top": (a, o, d - c), "bottom": (a, o + h, d - c)}[face]
+                q = [e + (-g + p[k] * (z_ + 2 * g) / z_ if z_ else p[k]) for k, (e, z_) in enumerate(zip((x, y, z), (w, h, d)))]
+                k = {"front": 1.0, "back": 0.8, "left": 0.8, "right": 0.8, "top": 1.05, "bottom": 0.6}[face]
+                pts.append(np.stack(q, 1) @ R.T + T); cols.append(np.minimum(t[:, :3] * k, 255))
+        pts, cols = np.concatenate(pts), np.concatenate(cols)
         for m, (yaw, pitch) in enumerate(views):
             q = pts @ (rot((pitch, 0, 0)) @ rot((0, yaw, 0))).T
             sx = (W / 2 - q[:, 0] * -Z).astype(int); sy = (H - 60 + (q[:, 1] - 24) * Z + 0).astype(int)
             order = np.argsort(-q[:, 2])
             img = np.full((H, W, 3), (58, 60, 70), np.uint8)
-            ok = [i for i in order if 0 <= sx[i] < W - 1 and 0 <= sy[i] < H - 1]
+            ok = order[(0 <= sx[order]) & (sx[order] < W - 1) & (0 <= sy[order]) & (sy[order] < H - 1)]
             img[sy[ok], sx[ok]] = cols[ok]
             sheet.paste(Image.fromarray(img), (n * W, m * H))
     sheet.save(path)

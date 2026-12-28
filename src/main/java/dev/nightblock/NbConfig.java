@@ -283,6 +283,14 @@ public final class NbConfig {
         public int[] templateAnchor;
     }
 
+    /** Gives a shop from an older file the keeper its place has now. One somebody chose themself (nightblock:...) stays. */
+    private static boolean ownKeeper(IslandDef now, IslandDef file) {
+        if (now.keeper == null || !now.keeper.startsWith("nightblock:") || file.keeper != null && file.keeper.startsWith("nightblock:")) return false;
+        file.keeper = now.keeper;
+        if (file.hours == null || file.hours.isEmpty()) file.hours = now.hours;
+        return true;
+    }
+
     static IslandDef copy(IslandDef d) {
         return GSON.fromJson(GSON.toJson(d), IslandDef.class);
     }
@@ -2423,6 +2431,16 @@ public final class NbConfig {
                         u.rooms.add(d);
                         changed = true;
                     }
+                }
+                if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+            }
+            if (settings.configVersion < 59) {                                                                   // 0.149.0: keepers for the destinations and the zones' first stalls
+                boolean changed = false;
+                for (ZoneDef z : Defaults.zones()) for (ZoneDef u : zonesInFile) {
+                    if (u == null || !z.name.equalsIgnoreCase(u.name)) continue;
+                    if (u.rooms != null) for (IslandDef d : z.rooms) for (IslandDef x : u.rooms) if (x != null && d.name.equalsIgnoreCase(x.name)) changed |= ownKeeper(d, x);
+                    if (u.destinations != null) for (DestinationDef d : z.destinations) for (DestinationDef x : u.destinations)
+                        if (x != null && x.stall != null && d.stall != null && d.name.equalsIgnoreCase(x.name)) changed |= ownKeeper(d.stall, x.stall);
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
             }
