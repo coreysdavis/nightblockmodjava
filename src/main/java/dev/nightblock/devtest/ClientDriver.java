@@ -616,6 +616,13 @@ public final class ClientDriver {
                 log("  playing: " + now);
             }
             case "useitem" -> log("  useitem -> " + mc.gameMode.useItem(p, InteractionHand.MAIN_HAND));
+            // "useat x y z": right-click that block's top, wherever you look.
+            case "useat" -> {
+                String[] v = arg.split(" ");
+                net.minecraft.core.BlockPos bp = new net.minecraft.core.BlockPos(Integer.parseInt(v[0]), Integer.parseInt(v[1]), Integer.parseInt(v[2]));
+                log("  useat -> " + mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND,
+                        new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(bp), net.minecraft.core.Direction.UP, bp, false)));
+            }
             case "use" -> {
                 if (mc.hitResult instanceof BlockHitResult bhr && bhr.getType() == HitResult.Type.BLOCK) {
                     log("  use -> " + mc.gameMode.useItemOn(p, InteractionHand.MAIN_HAND, bhr));

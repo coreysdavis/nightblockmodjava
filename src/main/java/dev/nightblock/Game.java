@@ -105,6 +105,7 @@ public final class Game {
     public static void reset() {
         if (bar != null) bar.removeAllPlayers();
         Arena.reset();
+        Gullet.reset();
         Powerups.reset();
         Claw.reset();
         Movement.reset();
@@ -211,6 +212,7 @@ public final class Game {
         }
         nightTick(level, gs, all, gt);
         Ferryman.tick(level, gs, all);
+        Gullet.tick(level, gs, all);
         if (gt % 10 == 0) updateBar(level, gs, all);
         if (gt % 20 == 0) Hints.tick(level, gs, all);
     }
@@ -657,7 +659,10 @@ public final class Game {
         int assist = Profiles.get(p).assist;
         boolean free = assist > 0 && assist >= s.assistFreeReviveLevel && rp.assistRevivesUsed < (assist >= MAX_ASSIST ? 2 : 1);
         // 0.140.0: in a guardian's fight a down is a down by day too, as at night (Arena), and getting up is at the mist.
-        BlockPos arena = eaten ? null : Arena.downSpot(p);
+        BlockPos inArena = eaten ? null : Arena.downSpot(p);
+        BlockPos inCoil = inArena == null && !eaten ? Gullet.downSpot(p) : null;
+        final boolean inGullet = inCoil != null;
+        final BlockPos arena = inArena != null ? inArena : inCoil;
 
         if ((!gs.roundActive && arena == null) || !eaten && (free || rp.selfRevives > 0)) {
             if (gs.roundActive || arena != null) {
@@ -667,7 +672,8 @@ public final class Game {
             invuln(p, 80);
             p.setHealth(p.getMaxHealth());
             server.tell(new TickTask(server.getTickCount() + 1, () -> {
-                if (arena != null) Arena.toMist(p);
+                if (arena != null && inGullet) Gullet.toStart(p);
+                else if (arena != null) Arena.toMist(p);
                 else toIsland(p, level, gs);
                 p.clearFire();
             }));
@@ -768,6 +774,11 @@ public final class Game {
         long t = level.getDayTime();
         long dayTime = t % 24000L;
         boolean night = dayTime >= s.nightStartTime && dayTime < 23000;
+        if (Gullet.active()) {
+            // 0.156.0: the team is down fighting the Coil, and the night above waits for it to end.
+            if (gs.roundActive && (dayTime < s.nightStartTime || dayTime >= 22000)) level.setDayTime(t - dayTime + 18000);
+            return;
+        }
 
         if (!gs.roundActive) {
             if (gs.nightCleared && !night) {
@@ -907,6 +918,7 @@ public final class Game {
         }
         Ledger.dawn(gs.round, all);
         Ferryman.dawn(level, gs);
+        Gullet.dawn(level);
         if (gs.won) {
             gameWon(level, gs, all);
             return;
@@ -1027,6 +1039,38 @@ public final class Game {
         nextRun(level, gs);
     }
 
+    /** The fight with the Coil is over (0.156.0): won, the run is won; lost, it is lost. Each player gets stars. */
+    static void coilEnd(ServerLevel level, GameState gs, List<ServerPlayer> all, boolean won, int stars) {
+        int nights = gs.round;
+        gs.won = won;
+        gs.ending = won ? "coil_won" : "coil_lost";
+        gs.setDirty();
+        clearRun(level);
+        for (ServerPlayer p : all) {
+            Profile pr = Profiles.get(p);
+            pr.runs++;
+            if (won) pr.wins++;
+            if (stars > 0) Looks.earn(pr, stars);
+            pr.bestNight = Math.max(pr.bestNight, nights);
+            Profiles.save(p.getUUID());
+            if (won) {
+                title(p, Fonts.title("The Coil is slain", ChatFormatting.GOLD), Fonts.body("The run is won  -  +" + stars + " stars", ChatFormatting.YELLOW));
+                sound(p, "minecraft:ui.toast.challenge_complete", 1.0F, 0.7F);
+            } else {
+                title(p, Fonts.title("The Coil has you", ChatFormatting.DARK_RED), Fonts.body(stars > 0 ? "+" + stars + " stars" : "Nothing to show for it", ChatFormatting.GRAY));
+                sound(p, NbConfig.settings.gameOverSound, 0.6F, 0.6F);
+            }
+            Notices.to(p, Notices.card(Items.NETHER_STAR, won ? ChatFormatting.GOLD : ChatFormatting.DARK_RED, won ? "The Coil is slain!" : "The Coil has you",
+                    pr.shards + " stars to spend in /nb menu.",
+                    (won ? "You killed the Coil on night " + (nights + 1) + " and won the run, with " + stars + " stars each."
+                            : "The Coil got the whole team on night " + (nights + 1) + ". The run is lost" + (stars > 0 ? ", but you keep " + stars + " stars each." : "."))
+                            + " You have " + pr.shards + " stars to spend in /nb menu, or on Star Isle once it has come."));
+            if (!won) Hints.afterRun(p, pr.runs);
+        }
+        if (PostRun.start(level, gs, all)) return;
+        nextRun(level, gs);
+    }
+
     /** Takes the run's monsters, defences and markers out of the world, at its end. */
     private static void clearRun(ServerLevel level) {
         for (Mob m : waveMobs(level)) m.discard();
@@ -1037,6 +1081,7 @@ public final class Game {
         removeMarkers(level, null);
         Balloons.clear(level);
         Ferryman.clear(level, GameState.get(level));
+        Gullet.clear(level);
     }
 
     static void gameOver(ServerLevel level, GameState gs, List<ServerPlayer> all) {

@@ -240,6 +240,7 @@ public class Events {
     @SubscribeEvent
     public void onUseBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
         if (!e.getLevel().isClientSide) Arena.onRightClick(e);     // 0.140.0: a toll bell rung in a guardian's fight
+        if (!e.getLevel().isClientSide) Gullet.onRightClick(e);    // 0.156.0: a bell rung in the Coil's fight
         if (!(e.getEntity() instanceof ServerPlayer p) || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
         if (OneBlock.menu(p, e.getPos())) {
             e.setCanceled(true);

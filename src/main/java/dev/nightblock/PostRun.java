@@ -130,6 +130,12 @@ final class PostRun {
             int keys = Ferryman.keys(gs);
             title = "YOU GOT AWAY";
             line = "The Ferryman took you home on night " + (gs.round + 1) + ", with " + keys + (keys == 1 ? " key" : " keys");
+        } else if ("coil_won".equals(gs.ending)) {
+            title = "THE COIL IS SLAIN";
+            line = "You killed the Coil on night " + (gs.round + 1);
+        } else if ("coil_lost".equals(gs.ending)) {
+            title = "THE COIL HAS YOU";
+            line = "It got the whole team on night " + (gs.round + 1);
         }
         Net.PostRun msg = new Net.PostRun(open, gs.round, gs.placed, gs.tiles.size(), seconds, out, sights, gs.won, title, line);
         for (ServerPlayer p : all) {

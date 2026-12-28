@@ -230,7 +230,7 @@ public final class Ferryman {
     }
 
     /** The top of the ground at x z near y: a solid block with two free above, or null. */
-    private static Integer ground(ServerLevel level, int x, int y, int z) {
+    static Integer ground(ServerLevel level, int x, int y, int z) {
         for (int i = 0; i <= 8; i++) {                                        // nearest the block's height first: 0, -1, +1, -2...
             int dy = i % 2 == 0 ? -(i / 2) : (i + 1) / 2;
             BlockPos p = new BlockPos(x, y + dy, z);

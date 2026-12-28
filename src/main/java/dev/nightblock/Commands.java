@@ -629,6 +629,18 @@ final class Commands {
                     if (!gs.grid) return say(c, "This run's islands are not on the grid.");
                     return say(c, Grid.forceBonus(level, gs) ? "A bonus drifts in." : "No bonus left (or nowhere to put it).");
                 }))
+                .then(literal("coil").executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    if (Gullet.active()) return say(c, "The Coil's fight: " + Gullet.status());
+                    Gullet.begin(level, gs, new java.util.ArrayList<>(c.getSource().getServer().getPlayerList().getPlayers()));
+                    return say(c, "Down to the Coil.");
+                }).then(argument("health", IntegerArgumentType.integer(1, 100)).executes(c -> {
+                    ServerLevel realm = Arena.realm(c.getSource().getServer());
+                    if (!Gullet.active() || realm == null || !(realm.getEntity(Gullet.fight.coil) instanceof Gullet.Coil k)) return say(c, "No fight with the Coil is on.");
+                    k.setHealth(k.getMaxHealth() * IntegerArgumentType.getInteger(c, "health") / 100F);
+                    return say(c, "The Coil is at " + IntegerArgumentType.getInteger(c, "health") + "%.");
+                })))
                 .then(literal("ferry").then(argument("keys", IntegerArgumentType.integer(-1, 10)).executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);

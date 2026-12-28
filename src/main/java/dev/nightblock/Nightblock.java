@@ -54,6 +54,7 @@ public class Nightblock {
             Gloom.init();
             Colossus.init();
             DevourFx.init();
+            GulletClient.init();
             BoardDropClient.init();
             PostRunClient.init();
             MapClient.init();

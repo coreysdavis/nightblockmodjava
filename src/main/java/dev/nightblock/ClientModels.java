@@ -62,6 +62,7 @@ public final class ClientModels {
         WardenModels.layers(e);
         GuardianModels.layers(e);
         e.registerLayerDefinition(FerrymanModel.LAYER, FerrymanModel::create);
+        e.registerLayerDefinition(GulletClient.BLADE, GulletClient.BladeModel::create);
     }
 
     /** The booth's canvas takes the colour of the island's awning. */
@@ -107,6 +108,8 @@ public final class ClientModels {
         WardenModels.renderers(e);
         GuardianModels.renderers(e);
         e.registerEntityRenderer(Ferryman.TYPE.get(), FerrymanModel.Renderer::new);
+        e.registerEntityRenderer(Gullet.BLADE.get(), GulletClient.BladeRenderer::new);
+        e.registerEntityRenderer(Gullet.COIL.get(), GulletClient.CoilRenderer::new);
     }
 
     private static void zombie(EntityRenderersEvent.RegisterRenderers e, RegistryObject<EntityType<SpecialZombie>> type, String name, float wide, float tall) {

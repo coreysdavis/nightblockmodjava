@@ -953,6 +953,28 @@ public final class NbConfig {
         public int ferryStarsPerNight = 1;
         public int ferryVoteSeconds = 10;
         /**
+         * 0.156.0 (Gullet): with the Ferryman on, once the team has coilKeys keys a blade of the Coil's falls beside the
+         * block on even nights; everyone up round it for coilVoteSeconds goes down to fight the Coil. Its health is
+         * coilHealth, and coilHealthPerPlayer more of it for each player after the first. Killing it wins the run with
+         * coilWinStars each; losing gives half of what the Ferryman would have paid, and the run is lost.
+         * coilStareDamage a half-second while it can see you, coilBiteSeconds to get off a marked island, coilBiteDamage
+         * to anyone still on it, coilMouthSeconds for its teeth to close and coilCrushDamage to anyone near when they do,
+         * at most coilMonstersMax monsters off its spines at once, and coilMusic the music pool its fight plays.
+         */
+        public boolean coilFight = true;
+        public int coilKeys = 4;
+        public int coilVoteSeconds = 10;
+        public int coilWinStars = 75;
+        public double coilHealth = 3000;
+        public double coilHealthPerPlayer = 0.6;
+        public double coilStareDamage = 1.0;
+        public int coilBiteSeconds = 12;
+        public double coilBiteDamage = 10;
+        public int coilMouthSeconds = 30;
+        public double coilCrushDamage = 14;
+        public int coilMonstersMax = 4;
+        public String coilMusic = "guardian_furnace";
+        /**
          * Prestige (0.142.0, Looks): every so many stars earned, a player may choose a hat, a cape, a trail or a weapon
          * glow at the Relic Shrine, for good. The stars stay theirs. 0: off.
          */

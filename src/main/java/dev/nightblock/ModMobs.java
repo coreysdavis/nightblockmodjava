@@ -132,6 +132,7 @@ public final class ModMobs {
         Wardens.init();
         Guardians.init();
         Ferryman.init();
+        Gullet.init();
         NightTrap.init();
         Grenades.init();
         Goo.init();
@@ -180,6 +181,7 @@ public final class ModMobs {
         Wardens.attributes(e);
         Guardians.attributes(e);
         e.put(Ferryman.TYPE.get(), Ferryman.Boatman.attributes().build());
+        Gullet.attributes(e);
     }
 
     static void creativeTab(BuildCreativeModeTabContentsEvent e) {

@@ -2103,11 +2103,36 @@ he pays what he said. Downed players go home with the rest.
   lost with nothing from him.
 - **Where the boat lies:** on level ground near the block, or along the island's edge with part of it over the void; that
   part's floor is held up by hidden barriers until he leaves. Nothing else is built or broken.
-- Coming later: from four keys, a way to fight the Coil itself, on the even nights.
+- From four keys, the **even** nights bring a way to fight the Coil instead (below).
 
 Settings: `ferryman` (`false` brings back the old win at the dawn after the last guardian), `ferryStarsPerKey` (6),
 `ferryStarsPerNight` (1), `ferryVoteSeconds` (10). `/nb debug ferry <keys>` makes him count that many keys (-1: the real
 count), for testing.
+
+**The Coil (0.156.0).** Once the team has **four keys**, a blade of the Coil's breaks off on every **even** night (the
+Ferryman has the odd ones) and falls beside the block, point down, taller than a house and humming. When everyone who is up
+has stood round it for 10 seconds, it drags the team down to **the Gullet**: a ring of eight small islands over the void,
+joined by causeways, each with two standing stones and a bell. The Coil rises out of the void in the middle. The blade goes
+at dawn if nobody takes it. While the team is down there, the night above waits for them.
+
+1. **The stare** (the first third of its health). It looks about, then turns its eyes on someone: anyone it can see takes a
+   little harm and goes dark at the edges. Hide behind a standing stone. Its eyes can only be hurt while it looks away.
+2. **The bites** (the second third). It dives and marks an island in red with a countdown, then comes up under it and eats
+   it, causeways and all, and stays up a while to be shot. Get off the red island, or **ring its bell** in time: the Coil
+   flinches and misses, and stays up longer taking double harm. Each bell rings once. It never eats the last two islands.
+   Now and then a monster falls off its spines onto the ring.
+3. **The mouth** (the last third). It lays its head beside an island with its jaws open: shoot the soft roof of its mouth
+   before the teeth close (30 seconds). When they meet, anyone near its mouth is crushed, and it opens again.
+
+Falling off brings you back on the nearest island with a little harm. Downs and revives work as at night. **Killing it wins
+the run**: "THE COIL IS SLAIN" and **75 stars** each. If the whole team is down, the run is **lost** ("THE COIL HAS YOU"), and
+each player keeps half of what the Ferryman would have paid. Its health is 3000, and 60% more for each player after the
+first. For now its fight plays the Furnace guardian's music, slowed; music of its own is still to come.
+
+Settings: `coilFight` (`false`: no blade), `coilKeys` (4), `coilVoteSeconds` (10), `coilWinStars` (75), `coilHealth` (3000),
+`coilHealthPerPlayer` (0.6), `coilStareDamage` (1.0 each half second), `coilBiteSeconds` (12), `coilBiteDamage` (10),
+`coilMouthSeconds` (30), `coilCrushDamage` (14), `coilMonstersMax` (4), `coilMusic` (`guardian_furnace`). `/nb debug coil`
+takes everyone straight down to the fight (or says how it stands); `/nb debug coil <percent>` sets the Coil's health.
 
 **The bosses are the guardians (0.130.0).** The run is won by beating the guardian of every zone's main structure -
 the Tollkeeper, the Sexton, the Old Gardener and the Furnace Master, the ones that hold the keys - not the Juggernaut
@@ -2423,6 +2448,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb debug structure` | op | bring in the next structure now |
 | `/nb debug key` | op | give the team a key |
 | `/nb debug ferry <keys>` | op | the Ferryman counts that many keys (-1: the guardians really beaten) |
+| `/nb debug coil [percent]` | op | everyone down to the Coil's fight; with a percent, sets the Coil's health |
 | `/nb debug gate` | op | open the first locked gate, as a key would |
 | `/nb debug zone` | op | something arrives in every open zone behind a gate |
 | `/nb debug bonus` | op | what a quiet night may bring a finished zone: a spare island or a second structure |
