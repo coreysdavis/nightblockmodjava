@@ -24,6 +24,11 @@ import java.lang.reflect.Method;
  * Each time, what TaCZ's states were is sent to the server, which writes them in its log with its own side of them,
  * so the cause can be found from a playtest.
  *
+ * 0.175.0: one pull that fired nothing is not a stuck gun. TaCZ rightly ignores a pull made faster than the gun's fire
+ * rate (or while it is drawn, or a knife swing), and redrawing on that put semi-automatics away in plain use. Now a gun
+ * is stuck only after MISSES pulls in a row, each made once the gun was ready, fired nothing; or an automatic's trigger
+ * held for HOLD with nothing fired. Any shot clears the count.
+ *
  * By reflection, like the rest of what Nightblock asks of TaCZ.
  */
 final class TaczUnstick {
@@ -34,7 +39,12 @@ final class TaczUnstick {
      * Anything else: the trigger held (or pulled) for one of the gun's own shot intervals and SLACK more with nothing
      * fired, and the gun is drawn again; not again within AGAIN, and never while it is still being drawn.
      */
-    private static final long FLAG = 100L, SLACK = 150L, MIN = 250L, AGAIN = 1200L;
+    private static final long FLAG = 100L, SLACK = 150L, MIN = 250L, AGAIN = 3000L;
+    /** Pulls in a row that fired nothing, all within WINDOW ms, before the gun counts as stuck. */
+    private static final int MISSES = 3;
+    private static final long WINDOW = 5000L;
+    /** An automatic held this long (ms, or four of its shot intervals if longer) with nothing fired is stuck. */
+    private static final long HOLD = 1000L;
 
     private static KeyMapping shootKey;
     private static Method fromLocal, draw, fromLiving, synReload, isReloading, synBolt, synDraw, synShootCd, synMelee, synSprint;
@@ -44,6 +54,8 @@ final class TaczUnstick {
     private static boolean broken;
 
     private static long pressAt = -1, shotAtPress = -1, lastFix = -1, flagDownAt = -1, flagShot = -1;
+    private static long firstMissAt = -1, seenShot = -1;
+    private static int misses;
     private static boolean wasDown;
 
     static void init() {
@@ -127,42 +139,78 @@ final class TaczUnstick {
                     report("put TaCZ's shot flag back", state);
                 }
             } else flagDownAt = -1;
+            if (last != seenShot) {
+                // Any shot at all: the gun works.
+                seenShot = last;
+                misses = 0;
+                firstMissAt = -1;
+            }
+            Object mode = fireMode.invoke(g, gun);
+            boolean auto = "AUTO".equals(String.valueOf(mode));
+            Object index = ((java.util.Optional<?>) gunIndex.invoke(null, gunId.invoke(g, gun))).orElse(null);
+            if (index == null) return;
+            Object d = gunData.invoke(index);
+            long interval = (long) shootInterval.invoke(d, p, mode, gun);
+            long wait = Math.max(MIN, interval + SLACK);
+            long drawn = drawnAt.getLong(data);
+            boolean drawing = drawn >= 0 && now - drawn < (long) ((float) drawTime.invoke(d) * 1000F) + SLACK;
             if (pressed) {
-                pressAt = now;
+                // A pull before the gun is ready again (faster than its fire rate, a clock that jumped ahead, still
+                // being drawn) is rightly ignored by TaCZ: it is not watched.
+                boolean ready = !drawing && (last > now + 1000 || now - last >= interval + SLACK);
+                // The pull before, still waiting and nothing fired since: a miss (pulls quicker than `wait` apart).
+                if (ready && pressAt >= 0 && last == shotAtPress && heldBack(p, g, gun) == null && miss(now)) {
+                    pressAt = -1;
+                    fix(p, g, gun, data, auto, now);
+                    return;
+                }
+                pressAt = ready ? now : -1;
                 shotAtPress = last;
             }
             if (pressAt < 0) return;
             if (last > shotAtPress) {
-                // It fired: all is well.
                 pressAt = -1;
                 return;
             }
-            Object mode = fireMode.invoke(g, gun);
-            boolean auto = "AUTO".equals(String.valueOf(mode));
-            if (auto && !down) {
+            if (drawing) {
                 pressAt = -1;
                 return;
             }
-            Object index = ((java.util.Optional<?>) gunIndex.invoke(null, gunId.invoke(g, gun))).orElse(null);
-            if (index == null) return;
-            Object d = gunData.invoke(index);
-            long wait = Math.max(MIN, (long) shootInterval.invoke(d, p, mode, gun) + SLACK);
-            // A last shot "in the future" (a clock that jumped) holds the trigger for good: that one is stuck too.
-            if (now - pressAt < wait || last <= now + 1000 && now - last < wait || lastFix >= 0 && now - lastFix < AGAIN) return;
-            // Still being drawn (just switched to, or just drawn again): that is not stuck.
-            long drawn = drawnAt.getLong(data);
-            if (drawn >= 0 && now - drawn < (long) ((float) drawTime.invoke(d) * 1000F) + SLACK) return;
-            String why = heldBack(p, g, gun);
+            boolean holding = auto && down;
+            if (holding) {
+                // An automatic held: stuck only once held a good while with nothing fired.
+                if (now - pressAt < Math.max(HOLD, interval * 4)) return;
+            } else {
+                if (now - pressAt < wait) return;
+                // One pull that fired nothing: counted, not acted on alone.
+                pressAt = -1;
+                if (heldBack(p, g, gun) != null || !miss(now)) return;
+            }
             pressAt = -1;
-            if (why != null) return;
-            lastFix = now;
-            String state = state(p, g, gun, data, auto);
-            report("drew it again", state);
-            draw.invoke(fromLocal.invoke(null, p), gun);
+            fix(p, g, gun, data, auto, now);
         } catch (ReflectiveOperationException | RuntimeException ex) {
             broken = true;
             Nightblock.LOG.warn("Nightblock: the stuck-gun watch stopped", ex);
         }
+    }
+
+    /** Counts one pull that fired nothing; true once there have been MISSES of them within WINDOW. */
+    private static boolean miss(long now) {
+        if (firstMissAt < 0 || now - firstMissAt > WINDOW) {
+            firstMissAt = now;
+            misses = 0;
+        }
+        return ++misses >= MISSES;
+    }
+
+    /** Draws the gun again, unless it was just done or something rightly holds the gun back. */
+    private static void fix(LocalPlayer p, Object g, ItemStack gun, Object data, boolean auto, long now) throws ReflectiveOperationException {
+        misses = 0;
+        firstMissAt = -1;
+        if (lastFix >= 0 && now - lastFix < AGAIN || heldBack(p, g, gun) != null) return;
+        lastFix = now;
+        report("drew it again", state(p, g, gun, data, auto));
+        draw.invoke(fromLocal.invoke(null, p), gun);
     }
 
     private static void report(String what, String state) {
