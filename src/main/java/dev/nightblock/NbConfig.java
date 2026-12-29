@@ -637,6 +637,17 @@ public final class NbConfig {
         public int crucifiedEvery = 800, crucifiedRange = 28, crucifiedReachTicks = 14, crucifiedHoldTicks = 130;
         public double crucifiedLetGo = 0.2, crucifiedSqueezeMult = 0.25, crucifiedNailMult = 1.2, crucifiedCarrySpeed = 0.95;
         /**
+         * The Stevedore (0.177.0), a boss who throws the others. Every stevedoreEvery ticks he lifts one of the night within
+         * stevedoreGrab blocks, or one off his beam (stevedoreSpecials: how often that is a Bomber or the like), marks a spot
+         * within stevedoreRange for stevedoreAimTicks and throws it there. It strikes for stevedoreImpact (machines take
+         * stevedoreMachineMult times that), breaks up to stevedoreBlocks of the players' blocks, and gets up with
+         * stevedoreLanded of its life. stevedoreArm: the share of his life an arm takes before it is off; stevedoreBackfire: the
+         * share he loses when a Bomber goes off in his hand. stevedoreSmashTicks and stevedoreSmashEvery: his fists, close to.
+         */
+        public int stevedoreEvery = 100, stevedoreAimTicks = 30, stevedoreBlocks = 4, stevedoreSmashTicks = 16, stevedoreSmashEvery = 45;
+        public double stevedoreGrab = 5, stevedoreRange = 32, stevedoreSpecials = 0.5, stevedoreImpact = 3.0, stevedoreMachineMult = 4.0;
+        public double stevedoreLanded = 0.5, stevedoreArm = 0.2, stevedoreBackfire = 0.12;
+        /**
          * The Choir (0.169.0), a boss of five singing heads. A monster that falls within choirRadius of it is pulled up again by one
          * of them in choirRaiseTicks, with choirRaisedHealth of its life; that head rests choirRestTicks before the next. A head is
          * silenced for choirSilentTicks once it has taken choirHeadShare of the Choir's life. While any sings, a hit elsewhere does

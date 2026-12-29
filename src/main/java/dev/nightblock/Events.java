@@ -43,6 +43,7 @@ public class Events {
         Game.reset();
         Gear.reset();
         Lamplighter.reset();
+        Stevedore.reset();
         Tarot.forget();
         Looks.reset();
         Carrier.reset();

@@ -193,6 +193,7 @@ public final class Game {
         GunMods.tick(level);
         Movement.tick(level);
         Gear.tick(level, gs);
+        Stevedore.tick(level);
         Lamplighter.tick(level, gs);
         Tarot.tick(level, gs);
         Looks.tick(server, gs);
@@ -1308,6 +1309,7 @@ public final class Game {
                 if (lastFew) m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false));
                 continue;
             }
+            if (Stevedore.carried(m)) continue;                          // in the Stevedore's hand, or on its way from it
             if (Limbs.headless(m)) {
                 // Blind: it goes for nobody (Limbs), and is gone in a moment.
                 if (lastFew) m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false));
@@ -1346,7 +1348,7 @@ public final class Game {
                     m.setTarget(better);
                 }
             }
-            boolean held = Gates.held(level, gs, m) || Limbs.spent(m) || m instanceof Midwife.Sack || m instanceof Crucified.Walker w && w.busy();   // a crawler stays where it fell; a sack where it was laid
+            boolean held = Gates.held(level, gs, m) || Limbs.spent(m) || m instanceof Midwife.Sack || m instanceof Crucified.Walker w && w.busy() || m instanceof Stevedore.Boss b && b.busy();   // a crawler stays where it fell; a sack where it was laid
             if (tgt instanceof ServerPlayer runner && s.farRespawnDistance > 0 && !Claw.busy(m) && !held) {
                 // Left far behind, it turns up again near the player it is after: running away buys a breather, not the night.
                 int left = m.distanceToSqr(tgt) > (double) s.farRespawnDistance * s.farRespawnDistance ? data.getInt(FAR) + 1 : 0;

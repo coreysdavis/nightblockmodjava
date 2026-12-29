@@ -1974,7 +1974,7 @@ Nothing in the world moves meanwhile. `postRunScreen: false` goes back to starti
 
 ![Sentry Gun, Brute, Reaper King and Juggernaut](docs/bosses.png)
 
-All four have their own model, skin and entity (`nightblock:juggernaut`, `nightblock:reaper_king`, `nightblock:lamplighter`, `nightblock:choir`).
+All five have their own model, skin and entity (`nightblock:juggernaut`, `nightblock:reaper_king`, `nightblock:lamplighter`, `nightblock:choir`, `nightblock:stevedore`).
 
 | Boss | From night | What it does | What to do |
 |---|---|---|---|
@@ -1982,6 +1982,24 @@ All four have their own model, skin and entity (`nightblock:juggernaut`, `nightb
 | **Reaper King** (crowned skeleton in a black robe, with a scythe) | 10 | 140 health, its scythe withers you, and it keeps raising Risen | kill it and its Risen drop with it |
 | **Lamplighter** (twice a man's height, a street lamp for a head with a face behind the glass) | 10 | 100 health, but nothing hurts him in the dark. He walks to every light and puts it out, and his pole brings the dark down over your eyes | get him into light: see below |
 | **The Choir** (five singers sewn into one gown, sharing one hymn book) | 12 | 140 health. While it sings, monsters that die near it get back up; when they all draw breath, a shriek follows: up to 7 damage and slow feet within 9 blocks | shoot the singing heads until their mouths are sewn shut: see below |
+| **Stevedore** (a hulk on short legs, with four bodies hung from a beam over his shoulders) | 8 | 130 health. He throws other monsters at you, your Sentry Guns and what you built | shoot the body in his hand, or shoot his arms off: see below |
+
+**The Stevedore (0.177.0).**
+
+![The Stevedore with a zombie in his hand](docs/stevedore.png)
+
+He takes the nearest monster of the night, or one of the four bodies off his beam, holds it over his head for a second and a half
+and throws it in a high arc, over walls. An orange ring shows where it will come down. He picks between machines, what players
+built and the players themselves, never the same kind twice in a row while there is another. What he throws lands with half its
+health and goes on from there; a Night Hound lands unhurt, a Bomber blows up, a Rotgut leaves its cloud, a Broodmother bursts
+open and a Wailer screams at once. A landing breaks at most four built blocks, and they drop.
+
+* **Shoot the body in his hand** and he drops it. A Bomber goes off in his face for 12% of his health.
+* **Shoot an arm off** (a fifth of his health in hits on that arm) and he throws less far and less often; with both gone he cannot
+  throw at all, and comes at you.
+* **Close to him** he brings both fists down. He needs open sky, or a roof more than 7 blocks up, to throw: under a low one he walks in.
+
+He comes on boss nights and does not count towards the zone guardians. Settings: everything that begins with `stevedore` in `settings.json`.
 
 **The Lamplighter (0.161.0).**
 

@@ -2545,7 +2545,7 @@ final class Defaults {
             "deagle", 15, "mp5", 25, "m870", 25, "ak47", 60, "aa12", 80, "m249", 120, "minigun", 200);
 
     /** Bump when mobs() gains entries, so older mobs.json files get them added. */
-    static final int MOBS_VERSION = 13;   // 0.174.0: the Crucified
+    static final int MOBS_VERSION = 14;   // 0.177.0: the Stevedore
 
     /**
      * Speeds that changed with the movement rules (0.35.0, docs/movement.md): name, the old speedMult, the new one. An
@@ -2623,6 +2623,7 @@ final class Defaults {
         l.add(mob("nightblock:lamplighter", "Lamplighter", 14, 10, 1.0, 1.0, 1.0, 40, false, true));     // 0.161.0
         l.add(mob("nightblock:choir", "The Choir", 14, 12, 1.0, 1.0, 1.0, 45, false, true));     // 0.169.0
         l.add(mob("nightblock:midwife", "Midwife", 14, 8, 1.0, 1.0, 1.0, 40, false, true));             // 0.170.0
+        l.add(mob(Stevedore.ID, Stevedore.NAME, 14, 8, 1.0, 1.0, 1.0, 45, false, true));             // 0.177.0
         l.add(mob(Crucified.ID, Crucified.NAME, 0, 1, 1.0, 1.0, 1.0, 8, true, false));     // 0.174.0; never drawn (weight 0): it comes off a cross
 
         // Monsters of the zones behind the gates: they only come for players who are there.

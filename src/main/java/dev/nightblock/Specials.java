@@ -407,6 +407,27 @@ final class Specials {
         level.sendParticles(ParticleTypes.SOUL, spot.getX() + 0.5, spot.getY() + 0.6, spot.getZ() + 0.5, 20, 0.3, 0.5, 0.3, 0.03);
     }
 
+    /** Thrown by a Stevedore, it has come down: what it has in it comes out. True when that was the end of it. */
+    static boolean landed(ServerLevel level, Mob m) {
+        CompoundTag d = m.getPersistentData();
+        if (!d.contains(ABILITY) || d.getBoolean(DONE)) return false;
+        boolean over = false;
+        for (String a : parts(d.getString(ABILITY))) switch (a) {
+            case "bomber" -> {
+                d.putBoolean(DONE, true);
+                explode(level, m, null);
+                m.discard();
+                return true;
+            }
+            case "bile", "brood" -> over = true;
+            case "spit" -> Goo.puddle(level, m.position(), NbConfig.settings.gooRadius);
+            case "wailer", "caller" -> d.putLong(NEXT + a, 0);                       // at once
+            default -> { }
+        }
+        if (over) m.hurt(level.damageSources().genericKill(), Float.MAX_VALUE);     // onDeath does the rest
+        return over;
+    }
+
     /** It has been sung back onto its feet (Choir): its fuse is out, and there are no more little ones in it. */
     static void again(Mob m) {
         CompoundTag d = m.getPersistentData();
