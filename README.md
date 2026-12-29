@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.178.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.179.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.178.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.179.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.178.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.179.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.178.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.179.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -2301,6 +2301,14 @@ OpenGameArt, CC0. Under a shader pack the spot may not be drawn; the light still
 Lamplighter while his lamp burns now light the blocks round them as they move, as a held torch does, so a burning
 zombie coming down a black passage lights the walls as it comes. Glowing eyes stay only eyes and light nothing. Only
 the 32 nearest within 48 blocks of a player shine at once.
+
+**The Coil fights fair, and a guardian stays beaten (0.179.0).** In the Coil's fight, hiding works: lose its line of sight for
+a moment and it loses you, and looks about with its eyes open to be shot. The fog in its realm is thinner, a line tells anyone
+far off which way its mouth lies open, and the Coil in the sky is gone while you fight the one below. A lost fight no longer cuts
+away: the view goes behind you and you watch its jaws close. A guardian you have beaten stays beaten when the Coil eats its
+structure: you keep its key, and the structure comes back already won. The Coil waits for a guardian fight on a structure it is
+hunting (see the Old Road). Hitting a cold candle in the Crypt lights it. Only Nightblock's own music plays now. The air drop shows
+its prices on its buttons. A 0.178.0 game will not join a 0.179.0 server.
 
 **What a bow is for (0.178.0).** Three fletchers each sell an arrow nobody else has. They hit no harder than any arrow, but
 do what no bullet can. They work in a bow or a crossbow (the ones in your other hand are shot first), are spent when they

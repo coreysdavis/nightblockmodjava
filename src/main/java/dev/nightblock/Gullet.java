@@ -751,6 +751,28 @@ public final class Gullet {
 
     // ================================================================== the end
 
+    /** A new run starts while a fight is on: put it away quietly, with no game over and no pay. */
+    static void abandon(ServerLevel overworld) {
+        Fight f = fight;
+        if (f == null) return;
+        fight = null;
+        if (f.bar != null) f.bar.removeAllPlayers();
+        ServerLevel realm = Arena.realm(overworld.getServer());
+        if (realm != null) {
+            forceLoad(realm, false);
+            if (realm.getEntity(f.coil) instanceof Coil c) c.discard();
+            for (Mob m : realm.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Mob.class), m -> m.getTags().contains("nb_gullet"))) m.discard();
+            Game.removeMarkers(realm, null);
+        }
+        for (UUID id : f.team) {
+            ServerPlayer p = overworld.getServer().getPlayerList().getPlayer(id);
+            if (p == null) continue;
+            Net.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Net.ArenaMusic("", 1.0F));
+            Net.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Net.CoilCam(false));
+        }
+        Nightblock.LOG.info("Nightblock: the Coil's fight put away for a new run");
+    }
+
     static void end(ServerLevel overworld, ServerLevel realm, GameState gs, boolean won) {
         Fight f = fight;
         if (f == null) return;

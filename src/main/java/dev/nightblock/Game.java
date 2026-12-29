@@ -236,6 +236,7 @@ public final class Game {
         int y = isVoid ? Math.max(level.getMinBuildHeight() + 2, Math.min(level.getMaxBuildHeight() - 8, s.originY)) : surface;
         BlockPos o = new BlockPos(x, y, z);
 
+        Gullet.abandon(level);
         Lamplighter.clear(level, gs);
         Tarot.clear(level, gs);
         Machines.clear(level, gs);
