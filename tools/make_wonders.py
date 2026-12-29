@@ -156,6 +156,12 @@ WONDERS = {
 }
 
 
+# 0.178.0: these had the slot for a bigger magazine, but none on their list (/nb debug parts finds such guns).
+BIG_MAGS = {g: "extended_mag" for g in ("constellation", "echo_chamber", "quartermaster", "rebound", "spectrum")}
+BIG_MAGS.update({g: "light_extended_mag" for g in ("double_helix", "last_rites", "life_insurance", "locust", "piledriver", "ricochet_rabbit",
+                                                  "roadrunner", "snowball", "timekeeper", "trinity")})
+
+
 def extended(mag):
     """Rounds with TaCZ's three bigger magazines: about a quarter, a half and all again."""
     return [mag + max(1, round(mag * 0.25)), mag + max(2, round(mag * 0.5)), mag + max(3, mag)]
@@ -212,7 +218,8 @@ def gun_json(gid, w):
         "allow_attachment_types": w["attachments"],
     })
     # without this list TaCZ lets nothing at all be fitted
-    write_json(os.path.join(DATA, "tacz_tags", "attachments", "allow_attachments", gid + ".json"), ["#tacz:" + x for x in w["tags"]])
+    write_json(os.path.join(DATA, "tacz_tags", "attachments", "allow_attachments", gid + ".json"),
+               ["#tacz:" + x for x in w["tags"] + ([BIG_MAGS[gid]] if gid in BIG_MAGS and BIG_MAGS[gid] not in w["tags"] else [])])
     sounds = {
         "draw": "nightblock:wonder/draw", "put_away": "nightblock:wonder/put_away",
         "shoot": "nightblock:wonder/" + gid + "_shoot", "shoot_3p": "nightblock:wonder/" + gid + "_shoot_3p",

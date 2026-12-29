@@ -2294,6 +2294,9 @@ the map and the compass. Gun boards follow distance as source blocks do: nothing
 from 45, tier 3 from 90, tier 4 from 140 (`gunBoardFrom`; [] turns it off). Boards already up in a run stay as they are. An
 amplified tool keeps its level when it becomes an Eclipse tool, and shears can be amplified. Minecraft's own wandering trader
 and pillager patrols no longer come (`vanillaVisitors` true brings them back).
+F opens the Crypt's doors and the balloon's crate and works with anything in hand, not only a gun. Fifteen Eclipse guns that
+refused bigger magazines take them, the Eclipse Nexus fills the bigger magazine, and changing one no longer costs rounds. The
+Gunsmith and the cases no longer offer a part for a slot the gun does not have (`/nb debug parts` checks every gun).
 
 **A boss who throws, and repairs for operators (0.177.0).** The Stevedore comes on boss nights from night 8 and throws other
 monsters over your walls (see Bosses). `/nb fix` shows an operator what is stuck in a run and mends it, with no restart and no debug

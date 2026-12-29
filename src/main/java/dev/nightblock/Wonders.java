@@ -114,6 +114,8 @@ final class Wonders {
     /** The gun in hand has just become an Eclipse weapon (at once, or by winning its trial): pockets, cards, sounds. */
     static void made(ServerPlayer p, ItemStack held, WeaponDef def, WonderDef w, BlockPos at) {
         int back = Gunsmith.dropUnfit(p, held);
+        // 0.178.0: full to the top of a bigger magazine, if it kept one.
+        if (w.mag > 0 && Gunsmith.magazine(held) > w.mag) held.getOrCreateTag().putInt("GunCurrentAmmoCount", Gunsmith.magazine(held));
         Notices.to(p, Notices.card(held.copy(), ChatFormatting.LIGHT_PURPLE, w.name + "!", net.minecraft.network.chat.Component.literal(w.desc),
                 net.minecraft.network.chat.Component.literal("The Eclipse Nexus hums... your " + def.name + " is now the " + w.name + "! " + w.desc
                         + (back > 0 ? " Its old attachments that no longer fit are in your pockets." : ""))));

@@ -1,6 +1,7 @@
 package dev.nightblock;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -161,7 +162,8 @@ final class Gunsmith {
 
     private static boolean fits(Object g, ItemStack gunStack, Part part) {
         ItemStack att = attachmentStack(part.id());
-        return !att.isEmpty() && Boolean.TRUE.equals(call(allowAttachment, g, gunStack, att));
+        // The slot too (0.178.0): some guns' lists name parts for a slot they do not have (the M249's lasers), and those can never be fitted.
+        return !att.isEmpty() && Boolean.TRUE.equals(call(allowType, g, gunStack, part.type())) && Boolean.TRUE.equals(call(allowAttachment, g, gunStack, att));
     }
 
     /** What sits in the slot of that TaCZ type (its enum name, as "LASER") on a gun: its id, or null (GunLight). */
@@ -389,6 +391,91 @@ final class Gunsmith {
         } catch (ReflectiveOperationException | LinkageError e) {
             return 0;
         }
+    }
+
+    /** What each player had in hand a tick ago: which gun, which magazine on it, its rounds loaded and spare. */
+    private record Load(int slot, String gun, String mag, int in, int spare) {}
+
+    private static final Map<java.util.UUID, Load> loads = new java.util.HashMap<>();
+
+    /**
+     * 0.178.0: no round is lost to a change of magazine. TaCZ empties the gun into the spare rounds then, and throws away
+     * what is over the most they may be: with full pockets, all that was loaded. Those go back into the gun; and what is
+     * in it over what a smaller magazine holds goes to the spare rounds.
+     */
+    static void tick(ServerPlayer p) {
+        ItemStack st = p.getMainHandItem();
+        NbConfig.WeaponDef def = Weapons.of(st);
+        CompoundTag t = st.getTag();
+        if (def == null || t == null || !Wonders.isTaczGun(st) || def.ammoTag == null || def.ammoTag.isEmpty() || !t.contains(def.ammoTag)) {
+            loads.remove(p.getUUID());
+            return;
+        }
+        Load now = load(p, t, def), was = loads.put(p.getUUID(), now);
+        if (was == null || was.slot != now.slot || !was.gun.equals(now.gun) || was.mag.equals(now.mag)) return;
+        int room = magazine(st);
+        // Only when rounds went missing, or there are more in it than it holds (not another gun of the same kind put in hand).
+        if (room <= 0 || !(now.in == 0 && now.spare < was.in + was.spare || now.in > room)) return;
+        int all = Math.max(was.in + was.spare, now.in + now.spare), in = Math.min(room, Math.max(was.in, now.in));
+        t.putInt("GunCurrentAmmoCount", in);
+        t.putInt(def.ammoTag, all - in);
+        loads.put(p.getUUID(), load(p, t, def));
+    }
+
+    private static Load load(ServerPlayer p, CompoundTag t, NbConfig.WeaponDef def) {
+        return new Load(p.getInventory().selected, t.getString("GunId"), t.contains("AttachmentEXTENDED_MAG") ? t.get("AttachmentEXTENDED_MAG").toString() : "",
+                t.getInt("GunCurrentAmmoCount"), t.getInt(def.ammoTag));
+    }
+
+    /** For tests (/nb debug refit): what TaCZ does when a part is put on the gun in hand from its own screen. "" takes the magazine off. */
+    static String refit(ServerPlayer p, String id) {
+        ItemStack st = p.getMainHandItem();
+        Object g = gun(st);
+        if (g == null) return "no gun";
+        try {
+            if (id.equals("none")) {
+                for (Slot s : slots()) if (((Enum<?>) s.type()).name().equals("EXTENDED_MAG")) unload.invoke(g, st, s.type());
+            } else install.invoke(g, st, attachmentStack(new ResourceLocation(id)));
+            g.getClass().getMethod("dropAllAmmo", net.minecraft.world.entity.player.Player.class, ItemStack.class).invoke(g, p, st);
+        } catch (ReflectiveOperationException e) {
+            return e.toString();
+        }
+        return "room for " + magazine(st);
+    }
+
+    /** For tests (/nb debug parts): every part the bench would sell for every gun and Eclipse weapon, fitted; what does not take. */
+    static List<String> check() {
+        List<String> out = new ArrayList<>();
+        if (!tacz()) return List.of("no TaCZ");
+        List<ItemStack> all = new ArrayList<>();
+        for (NbConfig.WeaponDef d : NbConfig.weapons) if (Weapons.available(d)) all.add(Weapons.create(d));
+        for (NbConfig.WonderDef w : NbConfig.settings.wonders) all.add(Wonders.make(w));
+        int tried = 0;
+        for (ItemStack st : all) {
+            Object g = gun(st);
+            if (g == null) continue;
+            String id = st.getTag().getString("GunId");
+            for (Part part : parts()) {
+                boolean listed = Boolean.TRUE.equals(call(allowAttachment, g, st, attachmentStack(part.id())));
+                if (listed && !fits(g, st, part)) out.add(id + ": " + part.id() + " is on its list, but it has no such slot");
+                if (!fits(g, st, part)) continue;
+                tried++;
+                ItemStack c = st.copy();
+                call(install, g, c, attachmentStack(part.id()));
+                if (!part.id().equals(fitted(g, c, part.type()))) out.add(id + ": " + part.id() + " does not go on (there is " + fitted(g, c, part.type()) + ")");
+                if (part.id().getPath().contains("extended_mag") && magazine(c) <= magazine(st)) out.add(id + ": " + part.id() + " gives no more rounds (" + magazine(c) + ")");
+            }
+        }
+        for (NbConfig.WeaponDef d : NbConfig.weapons) {
+            NbConfig.WonderDef w = Weapons.available(d) ? Wonders.forGun(d) : null;
+            if (w == null) continue;
+            ItemStack a = Weapons.create(d), b = a.copy();
+            Wonders.become(b, w);
+            for (Part part : parts()) if (gun(a) != null && gun(b) != null && fits(gun(a), a, part) && !fits(gun(b), b, part) && part.id().getPath().contains("extended_mag_3"))
+                out.add(d.id + " takes " + part.id().getPath() + ", its " + w.name + " does not");
+        }
+        out.add(all.size() + " guns, " + tried + " fittings tried");
+        return out;
     }
 
     /** After a gun became something else (the Eclipse Nexus): parts its new slots do not take go back to the player. */

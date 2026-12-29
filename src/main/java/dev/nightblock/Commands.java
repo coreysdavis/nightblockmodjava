@@ -505,6 +505,12 @@ final class Commands {
                     if (w == null || Wonders.of(p.getMainHandItem()) != null) return say(c, "Hold a plain gun that has an Eclipse weapon.");
                     return Trials.start(p, w, 0, p.blockPosition(), k) ? 1 : say(c, "The moon is missing.");
                 })))
+                .then(literal("refit").then(argument("part", StringArgumentType.greedyString()).executes(c ->
+                        say(c, "REFIT " + Gunsmith.refit(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "part"))))))
+                .then(literal("parts").executes(c -> {
+                    for (String line : Gunsmith.check()) c.getSource().sendSuccess(() -> Component.literal("PARTS " + line), false);
+                    return 1;
+                }))
                 .then(literal("mix").then(argument("night", IntegerArgumentType.integer(1, 200)).executes(c -> {
                     String line = Game.mix(IntegerArgumentType.getInteger(c, "night"));
                     c.getSource().sendSuccess(() -> Component.literal(line), false);
