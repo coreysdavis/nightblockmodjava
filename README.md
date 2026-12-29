@@ -104,6 +104,19 @@ in it comes from Ashen, from vanilla or from anyone else. It changes:
 
 Hearts, armour, furnaces and the other containers stay Ashen's.
 
+**Nightblock Lite and Nightblock High** (0.180.0, `shaderpack/Nightblock`): Nightblock's own shader, written for
+the mod, without the old-console look. **Nightblock Lite** is the shader switched on in the packs: the game's own
+lighting, plus everything the mod needs from a shader (each zone's look, colder nights, the deeper void, the soft
+haze with the Coil kept clear of it, a gun in the hand that is never lost in the dark, the ground mist, glowing eyes
+and glowing parts of models, and lava that drifts, glows and shimmers), for any computer. **Nightblock High** adds
+shadows from the sun and the moon (the sky's share of the light dims in shadow, so torchlight and Nightblock's dark
+nights stay as they are), a glow round every bright light, firelight that flickers a little, and darker corners, for
+a strong graphics card. Pick one in Options -> Video Settings -> Shader Packs; Nightblock PSX is still there for the
+old-console look. One source makes both: edit `shaderpack/Nightblock/shaders` (defaults in `settings.glsl`) and run
+`python tools/make_shaders.py` (`--run` also copies them into the dev client); `tools/make_pack.py` runs it.
+
+![Nightblock Lite and Nightblock High](docs/shaders_lite_high.png)
+
 **Nightblock PSX** (`shaderpack/Nightblock_PSX`), a fork of [PSX Shader](https://modrinth.com/shader/psx-shader) 0.0.6
 by serbernus (MIT License, Copyright (c) serbernus; `LICENSE.txt` is inside the zip, and the shader's options screen
 has an **About** page saying so). What is changed, all marked "Nightblock" in the files:

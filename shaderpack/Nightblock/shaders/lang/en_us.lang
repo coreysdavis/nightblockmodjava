@@ -1,0 +1,45 @@
+screen.ABOUT = About %PACK%
+screen.ABOUT.comment = Nightblock's own shader, made for the Nightblock mod. Nightblock Lite for any computer, Nightblock High for a strong one.
+screen.LOOK = Zones, haze, night and hands
+screen.HIGH = Shadows and light (Nightblock High)
+
+option.CREDIT_NB = %PACK%
+value.CREDIT_NB.0 = made for Nightblock
+option.CREDIT_NB.comment = The zones' looks, colder nights, the soft haze, the Coil kept clear of fog, lit guns in the hand, and lava that glows and shimmers.
+
+option.ZONE_THEMES = Zone Looks
+value.ZONE_THEMES.0 = Off
+value.ZONE_THEMES.1 = On
+option.ZONE_STRENGTH = Zone Look Strength
+option.NIGHT_GRADE = Cold Nights
+value.NIGHT_GRADE.0 = Off
+value.NIGHT_GRADE.1 = On
+option.NIGHT_DARKEN = Night Brightness
+option.VOID_DEEPEN = Void Brightness
+option.VOID_DEEPEN.comment = How bright the sky stays below the horizon, where the void is.
+option.FOG_SOFT = Soft Haze Edge
+value.FOG_SOFT.0 = Off
+value.FOG_SOFT.1 = On
+option.HAND_LIGHT = Held Item Light
+option.HAND_LIGHT.comment = The least light a gun in your hand gets, so it is never lost in the dark.
+option.COIL_CLEAR = The Coil Through the Haze
+value.COIL_CLEAR.0 = Fogged
+value.COIL_CLEAR.1 = Clear
+option.LAVA_GLOW = Lava Glow
+option.LAVA_HEAT = Heat Over Lava
+option.VIGNETTE = Dark Corners
+value.VIGNETTE.0.0 = Off
+
+option.SHADOWS = Shadows
+option.SHADOWS.comment = Nightblock High only.
+value.SHADOWS.0 = Off
+value.SHADOWS.1 = On
+option.shadowMapResolution = Shadow Detail
+option.shadowDistance = Shadow Distance
+option.SHADOW_DARKNESS = Light Left in Shadow
+option.SHADOW_SOFT = Shadow Softness
+option.MOON_SHADOWS = Moon Shadows
+option.BLOOM = Glow Round Lights
+option.BLOOM.comment = Nightblock High only.
+option.TORCH_FLICKER = Firelight Flicker
+option.TORCH_FLICKER.comment = Nightblock High only.
