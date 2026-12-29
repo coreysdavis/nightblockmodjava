@@ -325,10 +325,10 @@ Each player can turn it down or off on their own computer with `groundMist` in s
 
   ![Late afternoon](docs/gloom_dusk.png)
   ![Eyes in the dark](docs/gloom_eyes.png)
-- **Its own music** - 21 pieces: for the title screen, the day, the first nights, the later nights and a night with a
-  boss, with quiet sounds between them by day, one for the pack nights, one for the Sunken Garden, two for the Cemetery
-  (its days and its nights) and three for the Foundry (its days, its nights and its worst nights). All of it is yours to
-  replace. See [The soundtrack](#the-soundtrack-01310).
+- **Its own music** - 26 pieces: for the title screen, the day, the first nights, the later nights and a night with a
+  boss, with quiet sounds between them by day, one for the pack nights, two each for the Old Road, the Cemetery, the
+  Sunken Garden and the Crypt (their days and their nights) and three for the Foundry (its days, its nights and its
+  worst nights). All of it is yours to replace. See [The soundtrack](#the-soundtrack-01310).
 - **Stars and emeralds on screen** - the bottom left corner shows the emeralds you carry and your stars
   (`"hudTracker": false` in your own `settings.json` hides it).
 - **Going down** - you become a ghost with a marker; a teammate stands at it and holds **F** for 3 seconds to pick you up.
@@ -3068,10 +3068,16 @@ shader in the mod pack, draws it.
 | By day | [NotThatEast](https://opengameart.org/content/sci-fi-adventure-eastern-quiet-piano-loop) | KiluaBoy | `music_not_that_east` |
 | Between pieces by day | [Forgoten tomb ambience](https://opengameart.org/content/forgoten-tomb-ambience) | kindland | `music_forgotten_tombs` |
 | Between pieces by day | [Dark Shrine Loop](https://opengameart.org/content/dark-shrine-loop) | qubodup | `music_dark_shrine` |
+| By day on the Old Road | Milestones | Nightblock | `music_milestones` |
+| A night on the Old Road | The Toll (not the Tollkeeper's piece of that name) | Nightblock | `music_the_toll` |
+| By day in the Crypt | No Daylight | Nightblock | `music_no_daylight` |
+| A night in the Crypt | Bricked In | Nightblock | `music_bricked_in` |
 | By day in the Cemetery | Pale Ash | Nightblock | `music_pale_ash` |
 | A night in the Cemetery | Last Rites | Nightblock | `music_last_rites` |
 | Not played now (it was the Cemetery's day before Pale Ash) | [Haunting piano](https://opengameart.org/content/haunting-piano) | Emma M. Andersson (Emma_MA) | `music_haunting_piano` |
-| By day in the Sunken Garden | [Aquaria](https://opengameart.org/content/aquaria) | cynicmusic | `music_aquaria` |
+| By day in the Sunken Garden | Still Water | Nightblock | `music_still_water` |
+| A night in the Sunken Garden | Pulled Under | Nightblock | `music_pulled_under` |
+| Not played now (it was the Sunken Garden's day before Still Water) | [Aquaria](https://opengameart.org/content/aquaria) | cynicmusic | `music_aquaria` |
 | By day in the Foundry | Cold Furnace | Nightblock | `music_cold_furnace` |
 | A night in the Foundry | Night Shift | Nightblock | `music_night_shift` |
 | A night in the Foundry with a boss, a blood moon | White Heat | Nightblock | `music_white_heat` |
@@ -3086,16 +3092,18 @@ shader in the mod pack, draws it.
 | Not played now (a boss night before Colossus) | [Boss Battle #2 \[Symphonic Metal\]](https://opengameart.org/content/boss-battle-2-symphonic-metal) | nene | `music_metal` |
 | Not played now (a boss night before Colossus) | [Army Approaching](https://opengameart.org/content/jrpg-pack-5-action) | Juhani Junkala (SubspaceAudio) | `music_army_approaching` |
 
-All but the nine marked Nightblock are other people's recordings, given to the public domain (CC0) by their authors on
-[OpenGameArt](https://opengameart.org) and used with thanks. `tools/make_music_cast.py` cuts the silence off their ends,
-brings them to one loudness and writes `assets/nightblock/music_cast.json`, the list the game goes by.
+All but the fifteen marked Nightblock are other people's recordings, given to the public domain (CC0) by their authors
+on [OpenGameArt](https://opengameart.org) and used with thanks. `tools/make_music_cast.py` cuts the silence off their
+ends, brings them to one loudness and writes `assets/nightblock/music_cast.json`, the list the game goes by.
 
 Every piece of a group plays once, in a random order, before any comes again, and none plays twice running. By day a
 piece is followed by a minute or so of a quieter sound, then the next piece; at night one runs into the next until the
 night is won. The music follows you into a zone that has its own after a few seconds there, fades over at nightfall and
-dawn, and changes when a boss arrives or falls. The Foundry's, the Cemetery's, the boss nights' and the pack nights'
-have an opening that plays once and a long part that then repeats, with no quiet sounds between. While a Disco Hen
-dances near you the music makes way for hers.
+dawn, and changes when a boss arrives or falls. The rows without a place are for where no zone's own piece is: out over
+the void, on the Moon, in a zone of your own in zones.json, and all through a run with `islandLayout` "drift". The quiet
+sounds are heard there too, and in no zone. The zones' own pieces, the boss nights' and the pack nights' have an opening
+that plays once and a long part that then repeats, with no quiet sounds between. While a Disco Hen dances near you the
+music makes way for hers.
 
 **A piece for a zone** goes in the table `ZONES` in `tools/make_music_cast.py`, and then
 `python tools/make_music_cast.py --zones <the ost folder>` puts it in the game. Its pool says where it plays: the zone's

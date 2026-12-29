@@ -27,6 +27,12 @@
  {"id": "music/white_heat", "pool": "foundry_boss", "title": "White Heat", "author": "Nightblock", "url": "", "seconds": 117.33, "intro": "music/white_heat_intro", "loop": "music/white_heat_loop"},
  {"id": "music/pale_ash", "pool": "cemetery", "title": "Pale Ash", "author": "Nightblock", "url": "", "seconds": 130.0, "intro": "music/pale_ash_intro", "loop": "music/pale_ash_loop"},
  {"id": "music/last_rites", "pool": "cemetery_night", "title": "Last Rites", "author": "Nightblock", "url": "", "seconds": 122.14, "intro": "music/last_rites_intro", "loop": "music/last_rites_loop"},
+ {"id": "music/no_daylight", "pool": "crypt", "title": "No Daylight", "author": "Nightblock", "url": "", "seconds": 132.0, "intro": "music/no_daylight_intro", "loop": "music/no_daylight_loop"},
+ {"id": "music/bricked_in", "pool": "crypt_night", "title": "Bricked In", "author": "Nightblock", "url": "", "seconds": 126.67, "intro": "music/bricked_in_intro", "loop": "music/bricked_in_loop"},
+ {"id": "music/milestones", "pool": "old_road", "title": "Milestones", "author": "Nightblock", "url": "", "seconds": 120.0, "intro": "music/milestones_intro", "loop": "music/milestones_loop"},
+ {"id": "music/the_toll", "pool": "old_road_night", "title": "The Toll", "author": "Nightblock", "url": "", "seconds": 117.6, "intro": "music/the_toll_intro", "loop": "music/the_toll_loop"},
+ {"id": "music/still_water", "pool": "sunken_garden", "title": "Still Water", "author": "Nightblock", "url": "", "seconds": 124.8, "intro": "music/still_water_intro", "loop": "music/still_water_loop"},
+ {"id": "music/pulled_under", "pool": "sunken_garden_night", "title": "Pulled Under", "author": "Nightblock", "url": "", "seconds": 114.0, "intro": "music/pulled_under_intro", "loop": "music/pulled_under_loop"},
  {"id": "music/off_the_leash", "pool": "hounds", "title": "Off the Leash", "author": "Nightblock", "url": "", "seconds": 113.14, "intro": "music/off_the_leash_intro", "loop": "music/off_the_leash_loop"},
  {"id": "music/colossus", "pool": "boss", "title": "Colossus", "author": "Nightblock", "url": "", "seconds": 128.0, "intro": "music/colossus_intro", "loop": "music/colossus_loop"}
 ]

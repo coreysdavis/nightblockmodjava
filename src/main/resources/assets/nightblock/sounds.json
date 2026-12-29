@@ -1317,5 +1317,53 @@
     "stream": true
    }
   ]
+ },
+ "music_no_daylight": {
+  "sounds": [
+   {
+    "name": "nightblock:music/no_daylight_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_bricked_in": {
+  "sounds": [
+   {
+    "name": "nightblock:music/bricked_in_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_milestones": {
+  "sounds": [
+   {
+    "name": "nightblock:music/milestones_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_the_toll": {
+  "sounds": [
+   {
+    "name": "nightblock:music/the_toll_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_still_water": {
+  "sounds": [
+   {
+    "name": "nightblock:music/still_water_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_pulled_under": {
+  "sounds": [
+   {
+    "name": "nightblock:music/pulled_under_intro",
+    "stream": true
+   }
+  ]
  }
 }

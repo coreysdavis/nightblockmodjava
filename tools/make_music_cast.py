@@ -67,6 +67,12 @@ ZONES = {
     "white_heat": ("foundry_boss", "White Heat", "foundry"),
     "pale_ash": ("cemetery", "Pale Ash", "cemetery"),
     "last_rites": ("cemetery_night", "Last Rites", "cemetery"),
+    "no_daylight": ("crypt", "No Daylight", "crypt"),
+    "bricked_in": ("crypt_night", "Bricked In", "crypt"),
+    "milestones": ("old_road", "Milestones", "old_road"),
+    "the_toll": ("old_road_night", "The Toll", "old_road"),
+    "still_water": ("sunken_garden", "Still Water", "sunken_garden"),
+    "pulled_under": ("sunken_garden_night", "Pulled Under", "sunken_garden"),
     "off_the_leash": ("hounds", "Off the Leash", "rounds"),
     "colossus": ("boss", "Colossus", "rounds"),
 }
