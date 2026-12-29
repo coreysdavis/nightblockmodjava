@@ -50,6 +50,7 @@
     "nightblock:snuffed_lantern",
     "nightblock:snuffed_torch",
     "nightblock:snuffed_wall_torch",
-    "nightblock:snuffed_block"
+    "nightblock:snuffed_block",
+    "nightblock:grinder"
   ]
 }

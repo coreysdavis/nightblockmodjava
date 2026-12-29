@@ -98,6 +98,8 @@ public class GameState extends SavedData {
     /** The phase the players picked at the block (0.37.0): -1 follows the newest one reached. */
     public int phaseChoice = -1;
     public long doubleUntil, instaUntil, lastPowerup;
+    /** The day (round) the Grinder was fired, or -1: it runs until that day's nightfall (0.180.0). */
+    public int grinderDay = -1;
     public final Map<UUID, RunPlayer> players = new HashMap<>();
 
     /** A sky island this run has (see Islands). */
@@ -286,6 +288,7 @@ public class GameState extends SavedData {
         g.phaseIdx = t.contains("phaseIdx") ? t.getInt("phaseIdx") : OneBlock.indexByBlocks(g.placed);
         g.phaseChoice = t.contains("phaseChoice") ? t.getInt("phaseChoice") : -1;
         g.doubleUntil = t.getLong("doubleUntil");
+        g.grinderDay = t.contains("grinderDay") ? t.getInt("grinderDay") : -1;
         g.instaUntil = t.getLong("instaUntil");
         g.lastPowerup = t.getLong("lastPowerup");
         g.cache = t.contains("cache") ? BlockPos.of(t.getLong("cache")) : null;
@@ -461,6 +464,7 @@ public class GameState extends SavedData {
         t.putInt("phaseIdx", phaseIdx);
         t.putInt("phaseChoice", phaseChoice);
         t.putLong("doubleUntil", doubleUntil);
+        t.putInt("grinderDay", grinderDay);
         t.putLong("instaUntil", instaUntil);
         t.putLong("lastPowerup", lastPowerup);
         if (box != null) t.putLong("box", box.asLong());

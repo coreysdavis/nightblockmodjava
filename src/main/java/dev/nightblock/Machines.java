@@ -173,6 +173,7 @@ final class Machines {
                 else if (perk.equals("gunsmith:")) Gunsmith.open(sp);
                 else if (perk.equals("wonder:")) Wonders.engine(sp, pos);
                 else if (perk.equals("hens:")) Grenades.henHouse(sp, pos);
+                else if (perk.equals("grinder:")) Grinder.use(sp, pos);
                 else if (perk.equals("gear:")) Gear.stand(sp, pos, hit.getLocation());
                 else perkMachine(sp, perk);
                 Hold.after(sp);
@@ -386,6 +387,7 @@ final class Machines {
                 if (EclipseBows.undoable(held)) Hold.look(p, EclipseBows.turned(held), 0);
                 else if (Wonders.undoable(held)) Hold.look(p, Wonders.plain(held), 0);
             } else if (m.perk.equals("hens:")) Hold.look(p, new ItemStack(Grenades.HEN.get()), Grenades.henCost(rp, pos));
+            else if (m.perk.equals("grinder:")) Grinder.ring(gs, p);
             else {
                 PerkDef perk = s.perks.get(m.perk);
                 if (perk != null && !(m.perk.equals("second_wind") ? rp.selfRevives >= 2 : rp.perks.contains(m.perk)))
@@ -421,6 +423,7 @@ final class Machines {
             if (k.equals("gunsmith:")) return Gunsmith.hint(held) + have;
             if (k.equals("wonder:")) return Wonders.hint(p, held) + (def != null && Wonders.of(held) == null ? have : "");
             if (k.equals("hens:")) return Grenades.henHouseHint(gs, p, pos);
+            if (k.equals("grinder:")) return Grinder.hint(gs, p);
             if (k.startsWith("relic:")) {
                 NbConfig.UpgradeDef u = s.metaUpgrades.get(k.substring(6));
                 if (u == null) return null;
@@ -579,6 +582,7 @@ final class Machines {
             case "wonder_engine" -> "Turns the gun in your hand into an Eclipse weapon.";
             case "gear_stand" -> "One thing to wear: a tool for getting about, or gear that works by itself. Change it by day.";
             case "hen_house" -> "Disco Hens: throw one and the monsters go to look. A tenth dearer every time you buy.";
+            case "grinder" -> "Fire it with coal, then feed it blocks: eight come back as one Gravecrete, twice as tough as stone.";
             case "upgrade_stockpile" -> GunMods.desc(GunMods.STOCKPILE);
             case "upgrade_ember" -> GunMods.desc(GunMods.EMBER);
             case "upgrade_tempest" -> GunMods.desc(GunMods.TEMPEST);

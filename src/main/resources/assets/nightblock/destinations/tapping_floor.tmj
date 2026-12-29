@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 6,
- "nextobjectid": 32,
+ "nextobjectid": 33,
  "properties": [
   {
    "name": "cell",
@@ -2228,6 +2228,25 @@
      "rotation": 0,
      "visible": true,
      "point": true
+    },
+    {
+     "id": 32,
+     "name": "grinder",
+     "type": "grinder",
+     "x": 184.0,
+     "y": 152.0,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "s"
+      }
+     ]
     }
    ]
   }

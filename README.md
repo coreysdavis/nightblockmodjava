@@ -1883,6 +1883,15 @@ keeper at the door: Water Bucket 4 (the cheapest anywhere), Cauldron 6, Sponge 1
 Water Breathing 8, Healing 12. Lava and water side by side still make cobblestone, and fire still spreads. Existing
 settings files get both places (config version 55).
 
+**The Grinder and Gravecrete (0.180.0).** A coal-fired Grinder stands in the yard of the Tapping Floor: a brick firebox,
+an iron drum housing with its teeth showing through a slot, and a hopper on top. It is cold until someone holds coal at
+it and holds F: 4 coal (or charcoal; a coal block counts as nine) fire it for everyone until nightfall, and at night its
+fire is out. While it runs, hold a stack of blocks at it and hold F: it eats the stack, and every 8 solid blocks come back
+as one **Gravecrete**, dark cement packed with chips of bone, twice as hard as stone to blow up or for monsters to claw
+through. Slabs, dirt, sand and gravel count half; what is left over toward the next one is kept for your next go. Wood it
+spits back out, and it takes none of the mod's own machines or props. Settings: `grinder` (off: no Grinder),
+`grinderCoal`, `grinderBlocks`.
+
 **Streams over the void stop (0.146.0).** Water or lava that runs over an island's edge no longer falls for ever into
 the void. A stream falls at most 8 blocks; if there is nothing to land on within 32 blocks below it there, it stops and
 its end breaks up into spray (mist and drips, or embers and smoke). With something in range below (a lower island, a

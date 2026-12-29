@@ -612,6 +612,12 @@ public final class NbConfig {
         public double grappleSpeed = 1.3;
         public int padRange = 24, padCharges = 3, padRecharge = 280, padLife = 240;
         /**
+         * The Grinder (0.180.0) on the Foundry's Tapping Floor: grinderCoal coal fires it until nightfall; every grinderBlocks
+         * solid blocks fed to it come back as one Gravecrete (slabs, dirt, sand and gravel count half; wood is refused).
+         */
+        public boolean grinder = true;
+        public int grinderCoal = 4, grinderBlocks = 8;
+        /**
          * Gear that is only worn (0.164.0, Worn). frameSlots: room in the Pack Frame, in rows of nine (9 to 54). bellRange: how
          * many blocks behind its wearer the Mourner's Bell notices a monster.
          */

@@ -253,6 +253,7 @@ public final class Game {
         gs.bossToSpawn = 0;
         gs.roundTotal = 0;
         gs.doubleUntil = 0;
+        gs.grinderDay = -1;
         gs.instaUntil = 0;
         gs.lastPowerup = 0;
         gs.players.clear();

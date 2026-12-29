@@ -107,6 +107,11 @@ public final class ModContent {
     }
     /** Sells Disco Hens, once a run to each player (0.99.0, Grenades). */
     public static final RegistryObject<Block> HEN_HOUSE = machine("hen_house", "hens:", MapColor.COLOR_RED, 10);
+    /** The Foundry's coal-fired Grinder and the block it makes (0.180.0, see Grinder). */
+    public static final RegistryObject<Block> GRINDER = machine("grinder", "grinder:", MapColor.COLOR_GRAY, 9);
+    public static final RegistryObject<Block> GRAVECRETE = BLOCKS.register("gravecrete", () -> new Block(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.DEEPSLATE).strength(3.0F, 12.0F).requiresCorrectToolForDrops().sound(net.minecraft.world.level.block.SoundType.DEEPSLATE_BRICKS)));
+    public static final RegistryObject<Item> GRAVECRETE_ITEM = ITEMS.register("gravecrete", () -> new BlockItem(GRAVECRETE.get(), new Item.Properties()));
     /** One worn tool for getting about (0.140.0, Gear): where it is bought, the ends of a line, a launched platform's boards. */
     public static final RegistryObject<Block> GEAR_STAND = machine("gear_stand", "gear:", MapColor.COLOR_CYAN, 9);
     public static final RegistryObject<Block> ZIP_POST = BLOCKS.register("zip_post", () -> new Gear.Post(
@@ -244,7 +249,7 @@ public final class ModContent {
             e.accept(EclipseBows.CROSSBOW);
             e.accept(COLDFIRE_TORCH_ITEM);
             for (RegistryObject<Block> b : java.util.List.of(PERK_VIGOR, PERK_IRONSKIN, PERK_DEADEYE, PERK_SWIFT, PERK_SCAVENGER,
-                    PERK_SECOND_WIND, AMPLIFIER, HEN_HOUSE, GEAR_STAND, MYSTERY_BOX, AMMO_CACHE)) e.accept(b.get());
+                    PERK_SECOND_WIND, AMPLIFIER, HEN_HOUSE, GRINDER, GEAR_STAND, MYSTERY_BOX, AMMO_CACHE)) e.accept(b.get());
             for (RegistryObject<Block> b : BOARDS) e.accept(b.get());
             for (RegistryObject<Block> b : Props.ALL.values()) e.accept(b.get());
             for (RegistryObject<Block> b : BLOCKS.getEntries()) {
