@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "51";
+    private static final String VERSION = "52";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -149,6 +149,8 @@ public final class Net {
     public record HoldState(byte state, short held, short need, net.minecraft.world.item.ItemStack icon) {}
     /** Server -> client (0.179.0): the Coil's fight is lost, so watch it from behind yourself (true), or have your own view back. */
     public record CoilCam(boolean on) {}
+    /** Server -> client (0.180.0): whether an empty gun reloads by itself for you (AutoReload; the assist's switch). */
+    public record AutoReloadOn(boolean on) {}
     public record GearWorn(java.util.UUID who, byte kind) {}
     public record GearLine(org.joml.Vector3f a, org.joml.Vector3f b) {}
     /** Server -> client: who wears what, and every line there is. */
@@ -194,6 +196,10 @@ public final class Net {
             b.writeVector3f(m.dir());
         }, b -> new LimbsOff(b.readVarInt(), b.readByte(), b.readByte(), b.readVector3f()), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LimbsClient.on(m.who(), m.mask(), m.fresh(), m.dir())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(66, AutoReloadOn.class, (m, b) -> b.writeBoolean(m.on()), b -> new AutoReloadOn(b.readBoolean()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> AutoReload.on = m.on()));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(65, CoilCam.class, (m, b) -> b.writeBoolean(m.on()), b -> new CoilCam(b.readBoolean()), (m, ctx) -> {
@@ -725,6 +731,10 @@ public final class Net {
 
     static void sendCrumbs(ServerPlayer p, java.util.List<Crumb> list) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Crumbs(list));
+    }
+
+    static void sendAutoReload(ServerPlayer p) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new AutoReloadOn(Profiles.get(p).autoReload));
     }
 
     static void sendMood(ServerPlayer p, int phase, int night) {

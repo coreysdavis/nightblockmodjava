@@ -27,6 +27,8 @@ public final class Profiles {
         public String name = "";
         public int shards = 0;
         public int assist = 0;
+        /** 0.180.0: their empty gun reloads by itself (AutoReload); the host's switch, next to the assist level but apart from it. */
+        public boolean autoReload = false;
         public int bestNight = 0;
         public int totalKills = 0;
         public int runs = 0;

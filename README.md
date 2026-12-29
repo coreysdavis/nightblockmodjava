@@ -1597,6 +1597,11 @@ recently downed or the last one standing; less when they are healthy and during 
 over several seconds so nothing visibly switches on. The slider screen shows the level in force right now.
 Set `assistDynamic` to `false` in `settings.json` for a fixed level.
 
+**Auto reload (0.180.0).** Under the slider is a switch: with it on, that player's gun reloads by itself as soon as it is
+empty and they have ammo for it. It is apart from the level (it works with the assist off too), and it is remembered for
+them from run to run. `/nb assist <player> autoreload on` or `off` does the same. It leaves TaCZ's own `AutoReload` setting
+in the player's files alone; somebody who has switched that on themselves keeps it.
+
 | Per level | Effect |
 |---|---|
 | every level | about 8% less damage taken, 10% more damage dealt, faster self-healing, monsters pick on them less |
@@ -2878,6 +2883,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb hints` | all | show yourself the hints again from the start |
 | `/nb stats` | all | run and lifetime numbers |
 | `/nb assist [player] [0-8]` | host / op | assist slider |
+| `/nb assist <player> autoreload on / off` | host / op | their empty gun reloads by itself |
 | `/nb give <weapon> [player]` | op | hand out a configured weapon |
 | `/nb shards <player> <amount>` | op | add or remove shards |
 | `/nb night start / clear / set <n>` | op | control the night |

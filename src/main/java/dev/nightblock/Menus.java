@@ -591,7 +591,8 @@ public final class Menus {
                 ItemStack head = new ItemStack(Items.PLAYER_HEAD);
                 head.getOrCreateTag().putString("SkullOwner", other.getGameProfile().getName());
                 int lvl = Profiles.get(other).assist;
-                Gui.decorate(head, other.getGameProfile().getName(), "Assist: " + (lvl == 0 ? "off" : lvl + " / " + Game.MAX_ASSIST), "Click to change");
+                Gui.decorate(head, other.getGameProfile().getName(), "Assist: " + (lvl == 0 ? "off" : lvl + " / " + Game.MAX_ASSIST),
+                        Profiles.get(other).autoReload ? "Auto reload: on" : null, "Click to change");
                 UUID id = other.getUUID();
                 page.set(slot++, head, pl -> assistSlider(pl, id));
             }
@@ -630,7 +631,20 @@ public final class Menus {
                     Gui.click(pl, true);
                 });
             }
+            page.set(20, Gui.icon(pr.autoReload ? Items.LIME_DYE : Items.GRAY_DYE, "Auto reload: " + (pr.autoReload ? "on" : "off"),
+                    "Their gun reloads by itself when it is empty.", "Works at any assist level, also with it off.", "Click to switch"), pl -> {
+                autoReload(pl.server, target, !Profiles.get(target).autoReload);
+                Gui.click(pl, true);
+            });
             page.set(22, Gui.icon(Items.ARROW, "Back"), Menus::assistList);
         });
+    }
+
+    /** Switches auto reload for a player, at once if they are here. */
+    static void autoReload(net.minecraft.server.MinecraftServer server, UUID target, boolean on) {
+        Profiles.get(target).autoReload = on;
+        Profiles.save(target);
+        ServerPlayer t = server.getPlayerList().getPlayer(target);
+        if (t != null) Net.sendAutoReload(t);
     }
 }

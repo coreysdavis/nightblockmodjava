@@ -95,6 +95,7 @@ public class Events {
             Trials.onLogin(p);
             Arena.onLogin(p);
             ZoneBiomes.sendGround(p);
+            Net.sendAutoReload(p);
             noShoving(p);
         }
     }
