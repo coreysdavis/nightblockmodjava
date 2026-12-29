@@ -397,6 +397,11 @@ final class Machines {
         else if (st.getBlock() instanceof GunBoards.PostBlock) GunBoards.ring(gs, p, pos.above());
     }
 
+    /** What you have is said only after a price. */
+    private static String board(String hint, String have) {
+        return hint.contains(" emeralds") ? hint + have : hint;
+    }
+
     private static String hint(ServerLevel level, GameState gs, ServerPlayer p, BlockPos pos, BlockState st) {
         NbConfig.Settings s = NbConfig.settings;
         ItemStack held = p.getMainHandItem();
@@ -436,8 +441,8 @@ final class Machines {
         if (st.getBlock() instanceof AmmoCache.CacheBlock) return AmmoCache.hint(gs, p, st);
         if (st.getBlock() instanceof BoxBlock) return boxHint(p);
         if (st.getBlock() instanceof Gates.Barricade) return Gates.hint(level, gs, pos, have);
-        if (st.getBlock() instanceof GunBoards.BoardBlock) return GunBoards.hint(gs, p, pos) + have;
-        if (st.getBlock() instanceof GunBoards.PostBlock && gs.boards.containsKey(pos.above())) return GunBoards.hint(gs, p, pos.above()) + have;
+        if (st.getBlock() instanceof GunBoards.BoardBlock) return board(GunBoards.hint(gs, p, pos), have);
+        if (st.getBlock() instanceof GunBoards.PostBlock && gs.boards.containsKey(pos.above())) return board(GunBoards.hint(gs, p, pos.above()), have);
         return null;
     }
 

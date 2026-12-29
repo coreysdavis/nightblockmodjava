@@ -739,7 +739,8 @@ The settings are `fragDamage`, `fragDamagePerNight`, `fragRadius`, `henHouse`, `
 ![A gun board on Orchard Isle: "M1911 10 emeralds"](docs/gun_board.png)
 
 Guns are bought "off the wall": chalk boards on the islands' rims, each showing the outline of its kind of gun, with
-the gun's name and price floating above. Press F on a board (or right-click it) to buy that gun. Use it again while you carry
+the gun's name floating above and its price in emeralds under that, in green. Point your crosshair at a board and the line over the
+hotbar tells you what the gun is like (0.179.0). Press F on a board (or right-click it) to buy that gun. Use it again while you carry
 it to refill its ammo (4 emeralds per weapon tier, `ammoRefillCost`). Everyone starts each run with their starting
 weapon, and the first shop, with its boards, stands beside the block from the start.
 

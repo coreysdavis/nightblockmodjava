@@ -33,7 +33,7 @@ import java.util.List;
 
 /**
  * Gun boards: chalkboards on the sky islands, each selling one gun "off the wall" (islands.json "guns").
- * Right-click to buy it; right-click while carrying it to refill its ammo. A floating label says which gun and the price.
+ * Right-click to buy it; right-click while carrying it to refill its ammo. Floating over it are its name and its price in green; looking at it tells what the gun is like.
  */
 final class GunBoards {
     private GunBoards() {}
@@ -253,12 +253,28 @@ final class GunBoards {
         return dz >= 0 ? Direction.SOUTH : Direction.NORTH;
     }
 
+    private static final double NAME_UP = 0.85, PRICE_UP = 0.6;
+
+    /** The gun's name, and under it what it costs. What the gun is like is told to whoever looks at the board (hint). */
     private static void label(ServerLevel level, BlockPos at, WeaponDef def) {
-        line(level, at, 0.85, Component.literal(def.name).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)
-                .append(Component.literal("  " + price(def) + " emeralds").withStyle(ChatFormatting.GREEN)));
-        // And under it what the gun is, for whoever does not know guns (0.176.0).
-        String about = Weapons.describe(def);
-        if (!about.isEmpty()) line(level, at, 0.6, Component.literal(about).withStyle(ChatFormatting.GRAY));
+        line(level, at, NAME_UP, name(def));
+        line(level, at, PRICE_UP, cost(def));
+    }
+
+    private static Component name(WeaponDef def) {
+        return Component.literal(def.name).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD);
+    }
+
+    private static Component cost(WeaponDef def) {
+        return Component.literal(String.valueOf(price(def))).withStyle(ChatFormatting.GREEN);
+    }
+
+    /** A board hung before 0.179.0, loaded again: its two lines said name and price, and what the gun is. */
+    static void relabel(ServerLevel level, net.minecraft.world.entity.Entity e) {
+        if (!(e instanceof ArmorStand) || !e.getTags().contains(LABEL_TAG)) return;
+        String id = GameState.get(level).boards.get(e.blockPosition());
+        WeaponDef def = id == null ? null : weapon(id);
+        if (def != null) e.setCustomName(e.getY() - e.getBlockY() > (NAME_UP + PRICE_UP) / 2 ? name(def) : cost(def));
     }
 
     private static void line(ServerLevel level, BlockPos at, double up, Component text) {
@@ -371,7 +387,9 @@ final class GunBoards {
             String name = Weapons.displayName(st);
             return full(st, w) ? "Your " + name + " is full" : "Refill your " + name + ": " + refillCost(w) + " emeralds, hold F";
         }
-        return "Buy the " + def.name + ": " + price(def) + " emeralds, hold F (or right-click with empty hands)";
+        // The sign says the name and the price, and the ring that F is held: so here is what the gun is like.
+        String about = Weapons.describe(def);
+        return about.isEmpty() ? "Buy the " + def.name + ": hold F" : about;
     }
 
     private static boolean full(ItemStack st, WeaponDef def) {
