@@ -325,11 +325,11 @@ Each player can turn it down or off on their own computer with `groundMist` in s
 
   ![Late afternoon](docs/gloom_dusk.png)
   ![Eyes in the dark](docs/gloom_eyes.png)
-- **Its own music** - 35 pieces: for the title screen, the day, the first nights, the later nights and a night with a
-  boss, with quiet sounds between them by day, one for the pack nights, two each for the Old Road, the Cemetery, the
-  Sunken Garden and the Crypt (their days and their nights) and three for the Foundry (its days, its nights and its
-  worst nights), one for each stage of the Coil's fight, one for the moon trials, one for a lost run and one for the
-  Coil's end, and three tunes that open shops play. All of it is yours to replace. See [The soundtrack](#the-soundtrack-01310).
+- **Its own music** - 23 pieces, all written for it: for the title screen and the day at home, the nights, a night with a
+  boss and the pack nights, two each for the Old Road, the Cemetery, the Sunken Garden and the Crypt (their days and their
+  nights) and three for the Foundry (its days, its nights and its worst nights), one for each stage of the Coil's fight,
+  one for the moon trials, one for a lost run and one for the Coil's end, and three tunes that open shops play. All of it is
+  yours to replace. See [The soundtrack](#the-soundtrack-01310).
 - **Stars and emeralds on screen** - the bottom left corner shows the emeralds you carry and your stars
   (`"hudTracker": false` in your own `settings.json` hides it).
 - **Going down** - you become a ghost with a marker; a teammate stands at it and holds **F** for 3 seconds to pick you up.
@@ -3185,68 +3185,54 @@ shader in the mod pack, draws it.
 
 #### The soundtrack (0.131.0)
 
-| When | Piece | By | Name |
-|---|---|---|---|
-| Title screen | Nightblock | Nightblock | `music_nightblock` |
-| Not played now (it was the title screen's before Nightblock) | [Bluelab](https://opengameart.org/content/free-music-pack) | Alexander Ehlers | `music_warped` |
-| By day | Lantern Waltz | Nightblock (`tools/make_music.py`) | `music_day` |
-| By day | [Rising Moon](https://opengameart.org/content/fantasy-rising-moon) | RandomMind | `music_rising_moon` |
-| By day | [Preparing For Battle](https://opengameart.org/content/jrpg-pack-5-action) | Juhani Junkala (SubspaceAudio) | `music_preparing_for_battle` |
-| By day | [NotThatEast](https://opengameart.org/content/sci-fi-adventure-eastern-quiet-piano-loop) | KiluaBoy | `music_not_that_east` |
-| Between pieces by day | [Forgoten tomb ambience](https://opengameart.org/content/forgoten-tomb-ambience) | kindland | `music_forgotten_tombs` |
-| Between pieces by day | [Dark Shrine Loop](https://opengameart.org/content/dark-shrine-loop) | qubodup | `music_dark_shrine` |
-| By day on the Old Road | Milestones | Nightblock | `music_milestones` |
-| A night on the Old Road | The Toll (not the Tollkeeper's piece of that name) | Nightblock | `music_the_toll` |
-| By day in the Crypt | No Daylight | Nightblock | `music_no_daylight` |
-| A night in the Crypt | Bricked In | Nightblock | `music_bricked_in` |
-| By day in the Cemetery | Pale Ash | Nightblock | `music_pale_ash` |
-| A night in the Cemetery | Last Rites | Nightblock | `music_last_rites` |
-| Not played now (it was the Cemetery's day before Pale Ash) | [Haunting piano](https://opengameart.org/content/haunting-piano) | Emma M. Andersson (Emma_MA) | `music_haunting_piano` |
-| By day in the Sunken Garden | Still Water | Nightblock | `music_still_water` |
-| A night in the Sunken Garden | Pulled Under | Nightblock | `music_pulled_under` |
-| Not played now (it was the Sunken Garden's day before Still Water) | [Aquaria](https://opengameart.org/content/aquaria) | cynicmusic | `music_aquaria` |
-| By day in the Foundry | Cold Furnace | Nightblock | `music_cold_furnace` |
-| A night in the Foundry | Night Shift | Nightblock | `music_night_shift` |
-| A night in the Foundry with a boss, a blood moon | White Heat | Nightblock | `music_white_heat` |
-| A pack night, in any zone | Off the Leash | Nightblock | `music_off_the_leash` |
-| Nights 1 to 8 | They Are Coming | Nightblock (`tools/make_music.py`) | `music_night` |
-| Nights 1 to 8 | [Dramatic Boss Encounter](https://opengameart.org/content/dramatic-boss-encounter) | cynicmusic | `music_dramatic_boss_encounter` |
-| Nights 1 to 8 | [Great mission](https://opengameart.org/content/free-music-pack) | Alexander Ehlers | `music_great_mission` |
-| Night 9 and later | [Night Prowler](https://opengameart.org/content/night-prowler) | section31 | `music_night_prowler` |
-| Night 9 and later | [Waking the devil](https://opengameart.org/content/free-music-pack) | Alexander Ehlers | `music_waking_the_devil` |
-| Night 9 and later | [Doomed](https://opengameart.org/content/free-music-pack) | Alexander Ehlers | `music_doomed` |
-| A night with a boss, a blood moon | Colossus | Nightblock | `music_colossus` |
-| A run is lost | Lights Out | Nightblock | `music_lights_out` |
-| The Coil's fight, the stare | The Coil: The Stare | Nightblock | `music_coil_1_stare` |
-| The Coil's fight, the bites | The Coil: The Bites | Nightblock | `music_coil_2_bites` |
-| The Coil's fight, the mouth | The Coil: The Mouth | Nightblock | `music_coil_3_mouth` |
-| The Coil is slain | The Coil: Slain | Nightblock | `music_coil_4_slain` |
-| A moon trial | Red Ring | Nightblock | `music_red_ring` |
-| At an open shop | Everything Must Go | Nightblock | `music_everything_must_go` |
-| At an open shop | Last Customer | Nightblock | `music_last_customer` |
-| At an open shop | Fresh Today | Nightblock | `music_fresh_today` |
-| Not played now (a boss night before Colossus) | [Boss Battle #2 \[Symphonic Metal\]](https://opengameart.org/content/boss-battle-2-symphonic-metal) | nene | `music_metal` |
-| Not played now (a boss night before Colossus) | [Army Approaching](https://opengameart.org/content/jrpg-pack-5-action) | Juhani Junkala (SubspaceAudio) | `music_army_approaching` |
+| When | Piece | Name |
+|---|---|---|
+| Title screen | Nightblock | `music_nightblock` |
+| By day, outside the zones | Nightblock | `music_nightblock` |
+| Nights 1 to 8, outside the zones | Night Shift | `music_night_shift` |
+| Night 9 and later, outside the zones | Last Rites, Bricked In (night about) | `music_last_rites`, `music_bricked_in` |
+| By day in the Foundry | Cold Furnace | `music_cold_furnace` |
+| A night in the Foundry | Night Shift | `music_night_shift` |
+| A night in the Foundry with a boss, a blood moon | White Heat | `music_white_heat` |
+| By day in the Cemetery | Pale Ash | `music_pale_ash` |
+| A night in the Cemetery | Last Rites | `music_last_rites` |
+| By day in the Sunken Garden | Still Water | `music_still_water` |
+| A night in the Sunken Garden | Pulled Under | `music_pulled_under` |
+| By day on the Old Road | Milestones | `music_milestones` |
+| A night on the Old Road | The Toll | `music_the_toll` |
+| By day in the Crypt | No Daylight | `music_no_daylight` |
+| A night in the Crypt | Bricked In | `music_bricked_in` |
+| A night with a boss, a blood moon | Colossus | `music_colossus` |
+| A pack night, in any zone | Off the Leash | `music_off_the_leash` |
+| The Furnace Master's fight | White Heat | `music_white_heat` |
+| The other guardians' fights | Colossus | `music_colossus` |
+| The Coil's fight, the stare | The Coil: The Stare | `music_coil_1_stare` |
+| The Coil's fight, the bites | The Coil: The Bites | `music_coil_2_bites` |
+| The Coil's fight, the mouth | The Coil: The Mouth | `music_coil_3_mouth` |
+| The Coil is slain | The Coil: Slain | `music_coil_4_slain` |
+| A run is lost | Lights Out | `music_lights_out` |
+| A moon trial | Red Ring | `music_red_ring` |
+| At an open shop | Everything Must Go | `music_everything_must_go` |
+| At an open shop | Last Customer | `music_last_customer` |
+| At an open shop | Fresh Today | `music_fresh_today` |
 
-All but the twenty-five marked Nightblock are other people's recordings, given to the public domain (CC0) by their authors
-on [OpenGameArt](https://opengameart.org) and used with thanks. `tools/make_music_cast.py` cuts the silence off their
-ends, brings them to one loudness and writes `assets/nightblock/music_cast.json`, the list the game goes by.
+All of it was written for Nightblock and is synthesised, nothing sampled or borrowed (0.179.0; the public domain pieces and
+the first tunes that filled the gaps until then are gone). The one tune from elsewhere is the Disco Hen's.
+`tools/make_music_cast.py` puts the pieces in and writes `assets/nightblock/music_cast.json`, the list the game goes by.
 
-Every piece of a group plays once, in a random order, before any comes again, and none plays twice running. By day a
-piece is followed by a minute or so of a quieter sound, then the next piece; at night one runs into the next until the
-night is won. The music follows you into a zone that has its own after a few seconds there, fades over at nightfall and
-dawn, and changes when a boss arrives or falls. The rows without a place are for where no zone's own piece is: out over
-the void, in a zone of your own in zones.json, and all through a run with `islandLayout` "drift". The quiet
-sounds are heard there too, and in no zone. The title screen's piece, the zones' own, the boss nights' and the pack nights' have an opening
-that plays once and a long part that then repeats, with no quiet sounds between. While a Disco Hen dances near you the
-music makes way for hers.
+A few pieces serve in more than one place until those have their own; go from one such place to the other and the piece
+plays on. Where a place has two, they take turns, night about. The music follows you into a zone after a few seconds there,
+fades over at nightfall and dawn, and changes when a boss arrives or falls. "Outside the zones" is home, out over the void,
+in a zone of your own in zones.json, and all through a run with `islandLayout` "drift". A piece has an opening that plays
+once and a long part that then repeats; by day outside the zones it plays about twice through, and then it is quiet for 45
+to 90 seconds. While a Disco Hen dances near you the music makes way for hers.
 
 When a run is lost, whatever is playing stops dead and Lights Out plays once, under the Game Over title and the look back
 after it; then the day's music comes back. It fades out if the next run begins first. A run that is won does not have it,
 but one won over the Coil has The Coil: Slain in the same way.
 
 The Coil's fight changes its music with its stages. `coilMusic` in `settings.json` on the server: `coil` is that music,
-any other pool of `music_cast.json` (`guardian_furnace`, which it was before) plays through the whole fight.
+any other pool of `music_cast.json` (such as `guardian_furnace`) plays through the whole fight.
 A moon trial has Red Ring from arriving in the crater until the trial is over; `moonMusic: false` leaves the moon silent.
 
 An open shop plays a tune, always the same one for the same keeper, heard from up to 16 blocks away and only from the
@@ -3254,12 +3240,11 @@ nearest shop. It stops when the shutter comes down, and the zone's music goes do
 Jukebox/Note Blocks slider, and `shopMusicVolume` (0.6; 0 turns it off). Like `moonMusic`, it is each player's own setting.
 
 **A piece for a zone** goes in the table `ZONES` in `tools/make_music_cast.py`, and then
-`python tools/make_music_cast.py --zones <the ost folder>` puts it in the game. Its pool says where it plays: the zone's
+`python tools/make_music_cast.py <the ost folder>` puts it in the game. Its pool says where it plays: the zone's
 biome for its days (`foundry`, `cemetery`, `sunken_garden`, `crypt`, `old_road`), that name with `_night` for its nights
 (`foundry_night`), that name with `_boss` for its nights with a boss or a blood moon (`foundry_boss`), `boss` for those
-of every zone without its own, `hounds` for the pack nights of every zone, `menu` for the title screen, `moon` for the moon trials, `coil_1` to `coil_3` for the Coil's stages, or `None` while it is not decided, which
-leaves it out. A zone without one of these plays what everywhere plays then. Such a piece has its pool to itself: others
-in it are not played. Each is two Ogg Vorbis files of one sample rate, `<name>_intro.ogg` and `<name>_loop.ogg`: the
+of every zone without its own, `day`, `early` and `late` for everywhere outside the zones, `guardian_furnace` and the like for a guardian's fight, `hounds` for the pack nights of every zone, `menu` for the title screen, `moon` for the moon trials, `coil_1` to `coil_3` for the Coil's stages, or `None` while it is not decided, which
+leaves it out. A zone without one of these plays what everywhere plays then. A piece can have several pools. Each is two Ogg Vorbis files of one sample rate, `<name>_intro.ogg` and `<name>_loop.ogg`: the
 intro plays once, then the loop repeats without a gap until the music changes. The loop follows itself as well as the
 intro, so the intro has to end with the same music as the loop does. A piece that plays once, in one file, goes in the
 table `ONCE` below it: its pool is `game_over` or `coil_slain`. The shops' tunes are in `SHOPS`: one mono file each, a loop by itself.

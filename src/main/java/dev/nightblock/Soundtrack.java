@@ -41,8 +41,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
 /**
- * The mod's music, on each player's own computer: pieces for the title screen, the day (with quiet sounds between them,
- * and some zones that have a piece of their own), the first nights, the later nights, and a night with a boss. A zone's
+ * The mod's music, on each player's own computer: pieces for the title screen, the day (with quiet between,
+ * and the zones have a piece of their own), the first nights, the later nights, and a night with a boss. A zone's
  * day music is the pool named after its biome (foundry), its nights' that name with _night (foundry_night), and that of its
  * nights with a boss or a blood moon that name with _boss; without one, a zone has what everywhere has. A pack night has
  * the pool hounds in every zone. The Coil's
@@ -65,8 +65,6 @@ final class Soundtrack {
     /** The pools that belong to a time, not a place. */
     private static final Set<String> HOURS = Set.of("menu", "game_over", "coil_slain", "moon", "none", "day", "early", "late", "boss", "hounds", "own music_night", "own music_boss");
     private static final RandomSource RNG = RandomSource.create();
-    /** The next piece comes in this long before the end of the one before it (the files fade out over their last moments). */
-    private static final int OVERLAP = 40;
     /** How much of the music goes at the counter of a shop that is playing. */
     private static final float SHOP_DIP = 0.7F;
     /** How long the camera has to be in (or out of) a zone before the music follows. */
@@ -82,8 +80,6 @@ final class Soundtrack {
     private static String playing;
     private static Piece last;
     private static ResourceLocation lastOwn;
-    /** By day: the next thing is one of the quiet sounds, not a piece. */
-    private static boolean gapNext;
     private static int rest;
     private static String zone = "", zoneSeen = "";
     private static int zoneTicks;
@@ -330,6 +326,10 @@ final class Soundtrack {
         if (henTicks > 0 && !mc.isPaused()) henTicks--;
         String want = !s.soundtrack || vol <= 0 ? null : want(mc, phase, night);
         if (want == null) ending = null;
+        if (want != null && !want.equals(playing) && ending == null && track != null && track.goal > 0 && track.parts != null
+                && CAST.getOrDefault(want, List.of()).contains(track.parts)) {
+            playing = want;                         // another place, but the same piece belongs there: it plays on
+        }
         if (want == null ? playing != null : !want.equals(playing)) {
             // The Coil's next stage: its piece opens with the change, so it comes in at once as the last one drops away.
             boolean stage = want != null && want.startsWith("coil_");
@@ -341,10 +341,9 @@ final class Soundtrack {
             if (ending != null || stage || moon) rest = 0;
             else if (GAME_OVER.equals(playing) || COIL_SLAIN.equals(playing)) rest = Math.max(rest, 60);   // it has faded out by then
             playing = want;
-            gapNext = false;
         }
         if (want == null || want.equals(NONE)) return;
-        boolean own = want.startsWith("own "), byDay = !own && phase == 0 && !want.equals("menu") && ending == null && !want.startsWith("guardian_") && !want.startsWith("coil_") && !want.equals(MOON);
+        boolean own = want.startsWith("own ");
         if (track != null) {
             track.aim(vol);
             boolean active = mc.getSoundManager().isActive(track);
@@ -357,11 +356,10 @@ final class Soundtrack {
             // The piece is ending, or has ended (or the game dropped it, or could not play it).
             // A fight's piece is back soon: going to another dimension stops every sound.
             if (!active && track.age < 40) rest = want.startsWith("coil_") || want.equals(MOON) ? 20 : 200;
-            else if (want.equals("own music_day")) rest = 900 + RNG.nextInt(900);
+            else if (want.equals("own music_day") || want.equals("day")) rest = 900 + RNG.nextInt(900);
             else if (want.equals("menu")) rest = 300;
             else rest = 0;
-            // One of the quiet sounds is longer than the quiet needs to be: it makes way.
-            if (active && byDay && !gapNext) track.fadeOut();
+            if (active) track.fadeOut(0.005F);
             track = null;
         }
         if (mc.isPaused() || henTicks > 0 && ending == null || --rest > 0) return;
@@ -381,24 +379,19 @@ final class Soundtrack {
             // At night one piece loops, unless the player has given several: then one follows another.
             next = new Track(se, !key.equals("music_day") && OwnAudio.count(key) < 2, vol, true, -1, null);
         } else {
-            boolean gap = byDay && gapNext;
-            Piece p = draw(gap ? "gap" : want);
+            Piece p = draw(want);
             SoundEvent se = p == null ? null : Sfx.event(p.key);
             if (se == null) {
                 ending = null;
-                gapNext = false;
                 rest = 200;
                 return;
             }
             last = p;
             pieceKey = p.key;
-            // Another sound in its place (settings.json) has a length of its own: it plays to its end.
-            // So does a piece in two files, which has no end of its own.
-            int due = own(p.key) || p.loop != null || ending != null ? -1 : Math.max(40, p.ticks - OVERLAP);
-            if (gap) due = due < 0 ? 1600 : Math.min(due, 1200 + RNG.nextInt(800));
-            next = new Track(se, false, vol, gap, due, p.loop == null ? null : p);
+            // It has no end of its own, or plays to the one it has. But a day at home is long, and has one piece: twice through, then it is quiet for a while.
+            int due = want.equals("day") && p.loop != null && !own(p.key) ? p.ticks * 2 : -1;
+            next = new Track(se, false, vol, false, due, p.loop == null ? null : p);
             if (ending != null || want.startsWith("coil_") || want.equals(MOON)) next.whole();
-            if (byDay) gapNext = !gap;
         }
         mc.getMusicManager().stopPlaying();
         track = next;
@@ -423,7 +416,7 @@ final class Soundtrack {
         String own = snd == null ? null : OwnAudio.fileOf(snd.getLocation());
         String file = snd == null ? "?" : own != null ? own : snd.getLocation().toString();
         if (track.repeats()) file += " then " + track.parts.loop;
-        String when = track.due < 0 ? secs(track.age) + (track.repeats() ? ", repeats" : "") : secs(track.age) + " of " + secs(track.due + OVERLAP);
+        String when = track.due < 0 ? secs(track.age) + (track.repeats() ? ", repeats" : "") : secs(track.age) + " of " + secs(track.due);
         return pieceKey + " (pool: " + pool + ", file: " + file + ", " + when + ")";
     }
 

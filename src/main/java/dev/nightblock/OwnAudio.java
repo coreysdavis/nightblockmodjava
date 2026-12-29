@@ -340,7 +340,7 @@ public final class OwnAudio {
         } catch (Exception ex) {
             Nightblock.LOG.warn("Nightblock: could not read its own sounds.json: {}", ex.toString());
         }
-        out.putIfAbsent("music_boss", "");
+        for (String k : new String[]{"music_day", "music_night", "music_boss"}) out.putIfAbsent(k, "");      // the player's own, and settings.json's
         return out;
     }
 

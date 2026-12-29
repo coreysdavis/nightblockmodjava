@@ -59,8 +59,8 @@ function Guess($file) {
 
 # ---- the game's own sounds, to hear what a slot replaces ----
 # Which sound each slot stands in for: the game writes it into sounds/NAMING.md (creatures' "Sounds like now" column).
-$replaces = @{ "music/day" = "nightblock:music_day"; "music/night" = "nightblock:music_night"
-               "music/boss" = "nightblock:music_metal"; "music/menu" = "nightblock:music_warped" }
+$replaces = @{ "music/day" = "nightblock:music_nightblock"; "music/night" = "nightblock:music_night_shift"
+               "music/boss" = "nightblock:music_colossus"; "music/menu" = "nightblock:music_nightblock" }
 $whatIs = @{ "music/day" = "Day music"; "music/night" = "Night music"; "music/boss" = "Boss music"
              "music/menu" = "Title screen music" }
 $naming = Join-Path $root "sounds\NAMING.md"
