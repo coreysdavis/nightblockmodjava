@@ -1,0 +1,96 @@
+{
+ "credit": "Nightblock - made with tools/grinder/make_grinder.py",
+ "ambientocclusion": false,
+ "textures": {
+  "lava": "minecraft:block/lava_still",
+  "particle": "minecraft:block/lava_still"
+ },
+ "elements": [
+  {
+   "name": "lava",
+   "from": [
+    0,
+    5.9,
+    1.9
+   ],
+   "to": [
+    16,
+    9.1,
+    8.1
+   ],
+   "shade": false,
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      1.9,
+      16,
+      8.1
+     ],
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
+    },
+    "north": {
+     "uv": [
+      0,
+      6,
+      16,
+      9.1
+     ],
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
+    },
+    "south": {
+     "uv": [
+      0,
+      6,
+      16,
+      9.1
+     ],
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
+    },
+    "east": {
+     "uv": [
+      1.9,
+      6,
+      8.1,
+      9.1
+     ],
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
+    },
+    "west": {
+     "uv": [
+      1.9,
+      6,
+      8.1,
+      9.1
+     ],
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
+    }
+   }
+  }
+ ]
+}

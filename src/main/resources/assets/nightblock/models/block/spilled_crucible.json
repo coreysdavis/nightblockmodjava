@@ -3,7 +3,8 @@
  "ambientocclusion": false,
  "textures": {
   "t": "nightblock:block/spilled_crucible",
-  "particle": "nightblock:block/spilled_crucible"
+  "particle": "nightblock:block/spilled_crucible",
+  "lava": "minecraft:block/lava_still"
  },
  "elements": [
   {
@@ -444,57 +445,87 @@
    "faces": {
     "up": {
      "uv": [
-      7.25,
-      0.0,
-      7.625,
-      0.375
+      0,
+      0,
+      6,
+      6
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "north": {
      "uv": [
-      7.25,
-      0.375,
-      7.625,
-      0.4375
+      0,
+      0,
+      6,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "east": {
      "uv": [
-      7.625,
-      0.375,
-      8.0,
-      0.4375
+      0,
+      0,
+      6,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "west": {
      "uv": [
-      6.875,
-      0.375,
-      7.25,
-      0.4375
+      0,
+      0,
+      6,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "south": {
      "uv": [
-      8.0,
-      0.375,
-      8.375,
-      0.4375
+      0,
+      0,
+      6,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "down": {
      "uv": [
-      7.625,
-      0.0,
-      8.0,
-      0.375
+      0,
+      0,
+      6,
+      6
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     }
    },
    "rotation": {
@@ -505,7 +536,8 @@
     ],
     "axis": "x",
     "angle": -45
-   }
+   },
+   "shade": false
   },
   {
    "name": "tongue",
@@ -522,59 +554,90 @@
    "faces": {
     "up": {
      "uv": [
-      8.5,
-      0.0,
-      8.625,
-      0.125
+      0,
+      0,
+      2,
+      2.0
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "north": {
      "uv": [
-      8.5,
-      0.125,
-      8.625,
-      0.5625
+      0,
+      0,
+      2,
+      7
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "east": {
      "uv": [
-      8.625,
-      0.125,
-      8.75,
-      0.5625
+      0,
+      0,
+      2.0,
+      7
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "west": {
      "uv": [
-      8.375,
-      0.125,
-      8.5,
-      0.5625
+      0,
+      0,
+      2.0,
+      7
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "south": {
      "uv": [
-      8.75,
-      0.125,
-      8.875,
-      0.5625
+      0,
+      0,
+      2,
+      7
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "down": {
      "uv": [
-      8.625,
-      0.0,
-      8.75,
-      0.125
+      0,
+      0,
+      2,
+      2.0
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     }
-   }
+   },
+   "shade": false
   },
   {
    "name": "pool",
@@ -591,59 +654,90 @@
    "faces": {
     "up": {
      "uv": [
-      9.1875,
-      0.0,
-      9.8125,
-      0.3125
+      0,
+      0,
+      10,
+      5
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "north": {
      "uv": [
-      9.1875,
-      0.3125,
-      9.8125,
-      0.375
+      0,
+      0,
+      10,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "east": {
      "uv": [
-      9.8125,
-      0.3125,
-      10.125,
-      0.375
+      0,
+      0,
+      5,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "west": {
      "uv": [
-      8.875,
-      0.3125,
-      9.1875,
-      0.375
+      0,
+      0,
+      5,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "south": {
      "uv": [
-      10.125,
-      0.3125,
-      10.75,
-      0.375
+      0,
+      0,
+      10,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "down": {
      "uv": [
-      9.8125,
-      0.0,
-      10.4375,
-      0.3125
+      0,
+      0,
+      10,
+      5
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     }
-   }
+   },
+   "shade": false
   },
   {
    "name": "splash",
@@ -660,59 +754,90 @@
    "faces": {
     "up": {
      "uv": [
-      10.875,
-      0.0,
-      11.0625,
-      0.125
+      0,
+      0,
+      3,
+      2
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "north": {
      "uv": [
-      10.875,
-      0.125,
-      11.0625,
-      0.1875
+      0,
+      0,
+      3,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "east": {
      "uv": [
-      11.0625,
-      0.125,
-      11.1875,
-      0.1875
+      0,
+      0,
+      2,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "west": {
      "uv": [
-      10.75,
-      0.125,
-      10.875,
-      0.1875
+      0,
+      0,
+      2,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "south": {
      "uv": [
-      11.1875,
-      0.125,
-      11.375,
-      0.1875
+      0,
+      0,
+      3,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "down": {
      "uv": [
-      11.0625,
-      0.0,
-      11.25,
-      0.125
+      0,
+      0,
+      3,
+      2
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     }
-   }
+   },
+   "shade": false
   }
  ],
  "display": {

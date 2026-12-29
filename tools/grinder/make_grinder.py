@@ -196,7 +196,28 @@ def write(path, obj, indent=1):
 def files():
     write(os.path.join(A, "models", "block", "grinder.json"), {"textures": {"particle": "nightblock:block/grinder"}})
     write(os.path.join(A, "blockstates", "grinder.json"), {"variants": {"": {"model": "nightblock:block/grinder"}}})
-    write(os.path.join(A, "blockstates", "grinder_part.json"), {"variants": {"": {"model": "nightblock:block/grinder"}}})
+    # The trough's lava is real terrain (0.180.0): the three parts along the front row hold it as block models, in the game's
+    # own lava texture at full brightness, so it looks like a lava pool with or without the shader (which takes it as lava,
+    # block id 3). The model's own lava box (42 x 3 x 6 at x -21, y 6, z -22) sits just inside.
+    lit = {"block_light": 15, "sky_light": 15, "ambient_occlusion": False}
+    for piece, (x0, x1) in ((1, (2.9, 16)), (2, (0, 16)), (3, (0, 13.1))):
+        faces = {}
+        for f, uv in (("up", [x0, 1.9, x1, 8.1]), ("north", [x0, 6, x1, 9.1]), ("south", [x0, 6, x1, 9.1]),
+                      ("east", [1.9, 6, 8.1, 9.1]), ("west", [1.9, 6, 8.1, 9.1])):
+            faces[f] = {"uv": uv, "texture": "#lava", "forge_data": dict(lit)}
+        write(os.path.join(A, "models", "block", "grinder_trough_%d.json" % piece), {
+            "credit": "Nightblock - made with tools/grinder/make_grinder.py", "ambientocclusion": False,
+            "textures": {"lava": "minecraft:block/lava_still", "particle": "minecraft:block/lava_still"},
+            "elements": [{"name": "lava", "from": [x0, 5.9, 1.9], "to": [x1, 9.1, 8.1], "shade": False, "faces": faces}]})
+    variants = {}
+    for facing, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        variants["facing=%s,trough=0" % facing] = {"model": "nightblock:block/grinder"}
+        for piece in (1, 2, 3):
+            v = {"model": "nightblock:block/grinder_trough_%d" % piece}
+            if y:
+                v["y"] = y
+            variants["facing=%s,trough=%d" % (facing, piece)] = v
+    write(os.path.join(A, "blockstates", "grinder_part.json"), {"variants": variants})
     write(os.path.join(A, "blockstates", "gravecrete.json"), {"variants": {"": {"model": "nightblock:block/gravecrete"}}})
     write(os.path.join(A, "models", "block", "gravecrete.json"), {"parent": "minecraft:block/cube_all", "textures": {"all": "nightblock:block/gravecrete"}})
     write(os.path.join(A, "models", "item", "gravecrete.json"), {"parent": "nightblock:block/gravecrete"})

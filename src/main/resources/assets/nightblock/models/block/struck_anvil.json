@@ -3,7 +3,8 @@
  "ambientocclusion": false,
  "textures": {
   "t": "nightblock:block/struck_anvil",
-  "particle": "nightblock:block/struck_anvil"
+  "particle": "nightblock:block/struck_anvil",
+  "lava": "minecraft:block/lava_still"
  },
  "elements": [
   {
@@ -435,57 +436,87 @@
    "faces": {
     "up": {
      "uv": [
-      8.0,
-      0.0,
-      8.5,
-      0.125
+      0,
+      0,
+      8,
+      2
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "north": {
      "uv": [
-      8.0,
-      0.125,
-      8.5,
-      0.1875
+      0,
+      0,
+      8,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "east": {
      "uv": [
-      8.5,
-      0.125,
-      8.625,
-      0.1875
+      0,
+      0,
+      2,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "west": {
      "uv": [
-      7.875,
-      0.125,
-      8.0,
-      0.1875
+      0,
+      0,
+      2,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "south": {
      "uv": [
-      8.625,
-      0.125,
-      9.125,
-      0.1875
+      0,
+      0,
+      8,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "down": {
      "uv": [
-      8.5,
-      0.0,
-      9.0,
-      0.125
+      0,
+      0,
+      8,
+      2
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     }
    },
    "rotation": {
@@ -496,7 +527,8 @@
     ],
     "axis": "y",
     "angle": 22.5
-   }
+   },
+   "shade": false
   },
   {
    "name": "hammer_head",

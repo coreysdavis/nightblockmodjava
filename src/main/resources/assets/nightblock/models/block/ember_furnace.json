@@ -3,7 +3,8 @@
  "ambientocclusion": false,
  "textures": {
   "t": "nightblock:block/ember_furnace",
-  "particle": "nightblock:block/ember_furnace"
+  "particle": "nightblock:block/ember_furnace",
+  "lava": "minecraft:block/lava_still"
  },
  "elements": [
   {
@@ -366,59 +367,90 @@
    "faces": {
     "up": {
      "uv": [
-      10.5625,
-      2.875,
-      11.5625,
-      2.9375
+      0,
+      0,
+      16,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "north": {
      "uv": [
-      10.5625,
-      2.9375,
-      11.5625,
-      3.625
+      0,
+      0,
+      16,
+      11
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "east": {
      "uv": [
-      11.5625,
-      2.9375,
-      11.625,
-      3.625
+      0,
+      0,
+      1,
+      11
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "west": {
      "uv": [
-      10.5,
-      2.9375,
-      10.5625,
-      3.625
+      0,
+      0,
+      1,
+      11
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "south": {
      "uv": [
-      11.625,
-      2.9375,
-      12.625,
-      3.625
+      0,
+      0,
+      16,
+      11
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "down": {
      "uv": [
-      11.5625,
-      2.875,
-      12.5625,
-      2.9375
+      0,
+      0,
+      16,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     }
-   }
+   },
+   "shade": false
   },
   {
    "name": "arch",

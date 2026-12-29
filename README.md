@@ -1883,6 +1883,11 @@ keeper at the door: Water Bucket 4 (the cheapest anywhere), Cauldron 6, Sponge 1
 Water Breathing 8, Healing 12. Lava and water side by side still make cobblestone, and fire still spreads. Existing
 settings files get both places (config version 55).
 
+**The Foundry's molten metal is lava (0.180.0).** The props that spill molten metal (the Spilled Crucible, the Great
+Ladle, the Ember Furnace's mouth, the Mould Tray's last ingot, the struck blades and the Smokestack Stump's embers), and
+the Grinder's trough, show the game's own animated lava at full brightness: they glow in the dark like a lava pool, and
+the Nightblock shader gives them the same drifting crust and glow it gives real lava (`tools/lava_faces.py`).
+
 **The Grinder and Gravecrete (0.180.0).** A coal-fired Grinder stands in the yard of the Tapping Floor, three blocks by
 three and taller than a man: a trough of lava and a firebox glowing behind a grate, an iron housing banded in copper with
 a brass control panel, a hopper on top where two shafts of interlocking cutter discs wait, a ram on a frame over them, a

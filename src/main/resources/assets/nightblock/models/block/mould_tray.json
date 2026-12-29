@@ -3,7 +3,8 @@
  "ambientocclusion": false,
  "textures": {
   "t": "nightblock:block/mould_tray",
-  "particle": "nightblock:block/mould_tray"
+  "particle": "nightblock:block/mould_tray",
+  "lava": "minecraft:block/lava_still"
  },
  "elements": [
   {
@@ -504,59 +505,90 @@
    "faces": {
     "up": {
      "uv": [
-      10.1875,
-      0.0,
-      10.3125,
-      0.1875
+      0,
+      0,
+      2.0,
+      2.5
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "north": {
      "uv": [
-      10.1875,
-      0.1875,
-      10.3125,
-      0.25
+      0,
+      0,
+      2.0,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "east": {
      "uv": [
-      10.3125,
-      0.1875,
-      10.5,
-      0.25
+      0,
+      0,
+      2.5,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "west": {
      "uv": [
-      10.0,
-      0.1875,
-      10.1875,
-      0.25
+      0,
+      0,
+      2.5,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "south": {
      "uv": [
-      10.5,
-      0.1875,
-      10.625,
-      0.25
+      0,
+      0,
+      2.0,
+      1
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "down": {
      "uv": [
-      10.3125,
-      0.0,
-      10.4375,
-      0.1875
+      0,
+      0,
+      2.0,
+      2.5
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     }
-   }
+   },
+   "shade": false
   },
   {
    "name": "tong_a",

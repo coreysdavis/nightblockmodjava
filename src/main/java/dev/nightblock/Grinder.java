@@ -73,14 +73,24 @@ final class Grinder {
 
     /** The rest of its three by three by three: invisible and solid, so the model has something to bump into. */
     public static class Part extends Block {
+        /** 0: nothing to draw; 1 to 3: a piece of the trough's lava along the front row, left to right. */
+        static final net.minecraft.world.level.block.state.properties.IntegerProperty TROUGH =
+                net.minecraft.world.level.block.state.properties.IntegerProperty.create("trough", 0, 3);
+
         Part(Properties props) {
             super(props);
+            registerDefaultState(stateDefinition.any().setValue(FACING, net.minecraft.core.Direction.NORTH).setValue(TROUGH, 0));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> b) {
+            b.add(FACING, TROUGH);
         }
 
         @Override
         @SuppressWarnings("deprecation")
         public net.minecraft.world.level.block.RenderShape getRenderShape(BlockState st) {
-            return net.minecraft.world.level.block.RenderShape.INVISIBLE;
+            return st.getValue(TROUGH) > 0 ? net.minecraft.world.level.block.RenderShape.MODEL : net.minecraft.world.level.block.RenderShape.INVISIBLE;
         }
 
         @Override
@@ -153,9 +163,12 @@ final class Grinder {
      * block in the middle of the bottom row and invisible parts filling the rest of the three by three by three.
      */
     static void build(ServerLevel level, GameState gs, BlockPos at, net.minecraft.core.Direction f, String place) {
-        BlockState part = ModContent.GRINDER_PART.get().defaultBlockState();
+        net.minecraft.core.Direction right = f.getClockWise();
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) for (int y = 0; y <= 2; y++) {
             BlockPos q = at.offset(x, y, z);
+            int out = x * f.getStepX() + z * f.getStepZ(), side = x * right.getStepX() + z * right.getStepZ();
+            BlockState part = ModContent.GRINDER_PART.get().defaultBlockState().setValue(FACING, f)
+                    .setValue(Part.TROUGH, y == 0 && out == 1 ? side + 2 : 0);              // the front row holds the trough's lava
             level.setBlock(q, x == 0 && y == 0 && z == 0 ? ModContent.GRINDER.get().defaultBlockState().setValue(FACING, f).setValue(LIT, lit(gs)) : part, 3);
         }
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {                     // stacks and frame stand above: keep it clear

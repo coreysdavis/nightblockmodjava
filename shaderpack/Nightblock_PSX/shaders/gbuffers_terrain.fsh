@@ -80,6 +80,8 @@ void main()
 
     //Nightblock: lava has its own look, keeps its glow and shows through the haze, and lights the bloom buffer.
     bool lava = nb_id > 1.5 && nb_id < 2.5;
+    //Nightblock (0.180.0): a prop's molten faces (block id 3) are lava too: the game's lava texture, lit at full brightness.
+    if (nb_id > 2.5 && nb_id < 3.5 && coord1.x > 0.94 && albedo.r > 0.55 && albedo.b < albedo.r * 0.45) lava = true;
     float heat = 0.0;
     if (lava) {
         albedo.rgb = nb_lava(albedo.rgb, vertex_coord0 + cameraPosition, nb_up, frameTimeCounter, heat);

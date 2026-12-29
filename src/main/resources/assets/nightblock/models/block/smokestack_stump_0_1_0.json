@@ -3,7 +3,8 @@
  "ambientocclusion": false,
  "textures": {
   "t": "nightblock:block/smokestack_stump",
-  "particle": "nightblock:block/smokestack_stump"
+  "particle": "nightblock:block/smokestack_stump",
+  "lava": "minecraft:block/lava_still"
  },
  "elements": [
   {
@@ -399,59 +400,90 @@
    "faces": {
     "up": {
      "uv": [
-      9.1875,
-      3.3125,
-      9.875,
-      4.0
+      0,
+      0,
+      16,
+      16
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "north": {
      "uv": [
-      9.1875,
-      4.0,
-      9.875,
-      4.0625
+      0,
+      0,
+      16,
+      2
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "east": {
      "uv": [
-      9.875,
-      4.0,
-      10.5625,
-      4.0625
+      0,
+      0,
+      16,
+      2
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "west": {
      "uv": [
-      8.5,
-      4.0,
-      9.1875,
-      4.0625
+      0,
+      0,
+      16,
+      2
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "south": {
      "uv": [
-      10.5625,
-      4.0,
-      11.25,
-      4.0625
+      0,
+      0,
+      16,
+      2
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     },
     "down": {
      "uv": [
-      9.875,
-      3.3125,
-      10.5625,
-      4.0
+      0,
+      0,
+      16,
+      16
      ],
-     "texture": "#t"
+     "texture": "#lava",
+     "forge_data": {
+      "block_light": 15,
+      "sky_light": 15,
+      "ambient_occlusion": false
+     }
     }
-   }
+   },
+   "shade": false
   },
   {
    "name": "door",

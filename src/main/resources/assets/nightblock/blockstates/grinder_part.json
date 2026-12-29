@@ -1,7 +1,61 @@
 {
  "variants": {
-  "": {
+  "facing=north,trough=0": {
    "model": "nightblock:block/grinder"
+  },
+  "facing=north,trough=1": {
+   "model": "nightblock:block/grinder_trough_1"
+  },
+  "facing=north,trough=2": {
+   "model": "nightblock:block/grinder_trough_2"
+  },
+  "facing=north,trough=3": {
+   "model": "nightblock:block/grinder_trough_3"
+  },
+  "facing=east,trough=0": {
+   "model": "nightblock:block/grinder"
+  },
+  "facing=east,trough=1": {
+   "model": "nightblock:block/grinder_trough_1",
+   "y": 90
+  },
+  "facing=east,trough=2": {
+   "model": "nightblock:block/grinder_trough_2",
+   "y": 90
+  },
+  "facing=east,trough=3": {
+   "model": "nightblock:block/grinder_trough_3",
+   "y": 90
+  },
+  "facing=south,trough=0": {
+   "model": "nightblock:block/grinder"
+  },
+  "facing=south,trough=1": {
+   "model": "nightblock:block/grinder_trough_1",
+   "y": 180
+  },
+  "facing=south,trough=2": {
+   "model": "nightblock:block/grinder_trough_2",
+   "y": 180
+  },
+  "facing=south,trough=3": {
+   "model": "nightblock:block/grinder_trough_3",
+   "y": 180
+  },
+  "facing=west,trough=0": {
+   "model": "nightblock:block/grinder"
+  },
+  "facing=west,trough=1": {
+   "model": "nightblock:block/grinder_trough_1",
+   "y": 270
+  },
+  "facing=west,trough=2": {
+   "model": "nightblock:block/grinder_trough_2",
+   "y": 270
+  },
+  "facing=west,trough=3": {
+   "model": "nightblock:block/grinder_trough_3",
+   "y": 270
   }
  }
 }
