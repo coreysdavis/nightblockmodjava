@@ -632,7 +632,7 @@ is gone. None of them does any damage, and none grows stronger.
   go. Scroll back to your gun to shoot on the way. Each player can have two lines; a third takes down the oldest. At night monsters close to a post
   pull at it until the line snaps (posts mend by day). Dig a post out to take a line down.
 - **Grapple** - pulls you to whatever it bites within 12 blocks (32 before 0.155.0) and up over the edge, also in the middle of a fall (X, then click). Jump or
-  sneak lets go early. 8 seconds between shots.
+  sneak lets go early. 5 seconds between shots (8 before 0.180.0).
 - **Platform Launcher** - throws a seven by seven platform (three by three before 0.155.0) of coffin boards against a wall, or into the empty air in front of
   you. Landing on one never hurts, you can jump up through it from below, and it cracks and falls apart after 12 seconds. Three
   in a row; one comes back every 14 seconds, so nobody can live on them.

@@ -101,7 +101,7 @@ public final class EclipseTools {
     /**
      * One of Nightblock's own machines (the Arsenal Bench, the Mystery Box, the shrines, the vending machines...): Eclipse
      * tools are no quicker at them than a bare hand, so no machine goes by accident. Props, boards, coffinwood and the
-     * moon's rock are not machines.
+     * moon's rock and the ruins' charred wood are not machines.
      */
     static boolean machine(BlockState state) {
         Block b = state.getBlock();
@@ -110,7 +110,7 @@ public final class EclipseTools {
         if (b instanceof Props.PropBlock || b instanceof Props.Part || b == ModContent.COFFIN_BOARD.get()) return false;
         for (RegistryObject<Block> board : ModContent.BOARDS) if (board.get() == b) return false;
         String path = id.getPath();
-        return !path.startsWith("coffinwood") && !path.startsWith("moon_") && !path.startsWith("snuffed_");
+        return !path.startsWith("coffinwood") && !path.startsWith("moon_") && !path.startsWith("snuffed_") && !path.startsWith("charred_");
     }
 
     /** What the Eclipse Axe takes in one swing: props, boards and wood. */

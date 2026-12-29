@@ -608,7 +608,7 @@ public final class NbConfig {
         public int ziplineCost = 25, grappleCost = 25, padsCost = 25;
         public int ziplines = 2, zipRange = 48, zipCooldown = 100, zipPostHealth = 24;
         public double zipSpeed = 0.75;
-        public int grappleRange = 12, grappleCooldown = 160;
+        public int grappleRange = 12, grappleCooldown = 100;
         public double grappleSpeed = 1.3;
         public int padRange = 24, padCharges = 3, padRecharge = 280, padLife = 240;
         /**
@@ -2816,6 +2816,7 @@ public final class NbConfig {
                     startAt(startZone);
                 }
             }
+            if (settings.configVersion < 75 && settings.grappleCooldown == 160) settings.grappleCooldown = 100;   // 0.180.0: the grapple waits 5 s, not 8
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
         }
