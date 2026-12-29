@@ -114,7 +114,7 @@ final class Powerups {
             case FULL_AMMO -> {
                 for (ServerPlayer p : all) {
                     Weapons.refillAll(p);
-                    if (p.getInventory().contains(new ItemStack(Items.BOW)) || p.getInventory().contains(new ItemStack(Items.CROSSBOW))) {
+                    if (EclipseBows.carries(p)) {
                         ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.ARROW, 16));
                     }
                 }

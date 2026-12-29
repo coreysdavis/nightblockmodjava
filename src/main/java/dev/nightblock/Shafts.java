@@ -178,6 +178,7 @@ final class Shafts {
         protected void onHitEntity(EntityHitResult hit) {
             super.onHitEntity(hit);
             if (!(level() instanceof ServerLevel level) || !(hit.getEntity() instanceof Mob m)) return;
+            if (getPierceLevel() > 0 && isRemoved()) return;                 // it had gone through all it can before this one
             if (kind() == CHAIN) chain(level, m.position());
             else if (holds(m) && (kind() != HOOK || getOwner() != null)) bind(level, kind(), m.position(), getOwner(), List.of(m));
         }
@@ -191,7 +192,7 @@ final class Shafts {
         private boolean done;
 
         private void chain(ServerLevel level, Vec3 at) {
-            if (done) return;
+            if (done && getPierceLevel() <= 0) return;                    // the Rib Cage's goes on, and chains at every body
             List<Mob> l = new ArrayList<>(level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(CHAIN_REACH), m -> holds(m) && m.position().distanceTo(at) <= CHAIN_REACH));
             l.sort(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(at)));
             if (l.isEmpty()) return;

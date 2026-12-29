@@ -28,7 +28,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * The Amplifier for tools and armour (0.163.0): hold a pickaxe, axe, shovel, sword, shears or a piece of armour at the Amplifier
+ * The Amplifier for tools and armour (0.163.0): hold a pickaxe, axe, shovel, sword, shears, bow, crossbow or a piece of armour at the Amplifier
  * and it goes up a level, three in all, each giving what the best enchantments would for that thing, so an enchanting
  * table is never needed. Nothing already on it is ever made weaker. Eclipse tools can be amplified too (they never wear
  * out, so they get no Unbreaking). The level is kept on the item and shown in its tooltip.
@@ -48,6 +48,8 @@ final class ToolAmp {
         if (i instanceof ShovelItem) return "shovel";
         if (i instanceof SwordItem) return "sword";
         if (i instanceof ShearsItem) return "shears";
+        if (i instanceof net.minecraft.world.item.BowItem) return "bow";
+        if (i instanceof net.minecraft.world.item.CrossbowItem) return "crossbow";
         if (i instanceof ArmorItem a) return a.getEquipmentSlot() == EquipmentSlot.FEET ? "boots" : "armour";
         return null;
     }
@@ -77,6 +79,9 @@ final class ToolAmp {
                 if (level >= 2) m.put(Enchantments.KNOCKBACK, 1);
                 if (level >= 3) m.put(Enchantments.FIRE_ASPECT, 1);
             }
+            // 0.178.0: these only get faster (EclipseBows.onDraw for the bow), never harder.
+            case "bow" -> {}
+            case "crossbow" -> m.put(Enchantments.QUICK_CHARGE, level);
             case "boots" -> {
                 m.put(Enchantments.ALL_DAMAGE_PROTECTION, new int[]{0, 1, 3, 4}[level]);
                 if (level >= 2) m.put(Enchantments.FALL_PROTECTION, level == 2 ? 2 : 4);
@@ -97,7 +102,14 @@ final class ToolAmp {
         return sb.toString();
     }
 
+    /** All that a level gives, in words. */
+    private static String said(Map<Enchantment, Integer> m, String kind, int level) {
+        String s = words(m) + more(kind, level);
+        return s.startsWith(", ") ? s.substring(2) : s;
+    }
+
     private static String more(String kind, int level) {
+        if (kind.equals("bow")) return ", " + EclipseBows.words(level);
         return !kind.equals("shears") || level < 2 ? "" : level == 2 ? ", cuts the webs next to it too" : ", cuts every web within 2 blocks";
     }
 
@@ -153,7 +165,7 @@ final class ToolAmp {
         held.getOrCreateTag().putInt(TAG, lvl + 1);
         if (held.isDamageableItem()) held.setDamageValue(0);                                                         // mended too
         lore(held, lvl + 1);
-        Game.tell(p, name + " is now level " + (lvl + 1) + ": " + words(add) + more(kind, lvl + 1) + (held.isDamageableItem() ? ", and good as new." : "."), ChatFormatting.LIGHT_PURPLE);
+        Game.tell(p, name + " is now level " + (lvl + 1) + ": " + said(add, kind, lvl + 1) + (held.isDamageableItem() ? ", and good as new." : "."), ChatFormatting.LIGHT_PURPLE);
         if (p.level() instanceof ServerLevel sl) {
             sl.sendParticles(ParticleTypes.ELECTRIC_SPARK, p.getX(), p.getY() + 1, p.getZ(), 30, 0.4, 0.5, 0.4, 0.2);
             sl.playSound(null, p.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 1.4F);

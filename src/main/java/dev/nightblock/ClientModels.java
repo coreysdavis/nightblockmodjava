@@ -49,6 +49,19 @@ public final class ClientModels {
         return new ResourceLocation(Nightblock.MODID, "textures/entity/" + name + ".png");
     }
 
+    /** The Eclipse bow and crossbow are drawn, loaded and held as the game's own are (their models choose by these). */
+    private static void bows() {
+        net.minecraft.world.item.Item bow = EclipseBows.BOW.get(), cross = EclipseBows.CROSSBOW.get();
+        ResourceLocation pull = new ResourceLocation("pull"), pulling = new ResourceLocation("pulling");
+        net.minecraft.client.renderer.item.ItemProperties.register(bow, pull, (st, l, who, n) -> who == null || who.getUseItem() != st ? 0F : (st.getUseDuration() - who.getUseItemRemainingTicks()) / 20F);
+        net.minecraft.client.renderer.item.ItemProperties.register(bow, pulling, (st, l, who, n) -> who != null && who.isUsingItem() && who.getUseItem() == st ? 1F : 0F);
+        net.minecraft.client.renderer.item.ItemProperties.register(cross, pull, (st, l, who, n) -> who == null || net.minecraft.world.item.CrossbowItem.isCharged(st) ? 0F
+                : (st.getUseDuration() - who.getUseItemRemainingTicks()) / (float) net.minecraft.world.item.CrossbowItem.getChargeDuration(st));
+        net.minecraft.client.renderer.item.ItemProperties.register(cross, pulling, (st, l, who, n) -> who != null && who.isUsingItem() && who.getUseItem() == st
+                && !net.minecraft.world.item.CrossbowItem.isCharged(st) ? 1F : 0F);
+        net.minecraft.client.renderer.item.ItemProperties.register(cross, new ResourceLocation("charged"), (st, l, who, n) -> net.minecraft.world.item.CrossbowItem.isCharged(st) ? 1F : 0F);
+    }
+
     static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
         for (String z : ZOMBIES) e.registerLayerDefinition(layer(z), () -> body(z));
         e.registerLayerDefinition(layer("sentry"), ClientModels::sentry);
@@ -78,6 +91,7 @@ public final class ClientModels {
     }
 
     static void renderers(EntityRenderersEvent.RegisterRenderers e) {
+        bows();
         zombie(e, ModMobs.BOMBER, "bomber", 1.0F, 1.0F);
         zombie(e, ModMobs.ROTGUT, "rotgut", 1.1F, 1.0F);
         zombie(e, ModMobs.WAILER, "wailer", 0.92F, 1.12F);

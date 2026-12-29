@@ -2477,6 +2477,8 @@ good as new. Nothing already on it is made weaker, and the level shows in its to
 |---|---|---|---|
 | Pickaxe | Efficiency II | Efficiency IV, Fortune I | Efficiency V, Fortune III |
 | Shears (0.178.0) | Efficiency II | Efficiency IV, cuts the webs next to it too | Efficiency V, cuts every web within 2 blocks |
+| Bow (0.178.0) | draws a third faster | two thirds faster | twice as fast |
+| Crossbow (0.178.0) | Quick Charge I | Quick Charge II | Quick Charge III |
 | Axe, shovel | Efficiency II | Efficiency IV | Efficiency V |
 | Sword | Sharpness II | Sharpness IV, Knockback I | Sharpness V, Knockback I, Fire Aspect I |
 | Armour | Protection I | Protection III | Protection IV |
@@ -2485,6 +2487,18 @@ good as new. Nothing already on it is made weaker, and the level shows in its to
 Everything that wears out also gets Unbreaking I, II and III; Eclipse tools never wear out, so they do not. A tool
 keeps its level when the Eclipse Nexus changes it (0.178.0; an Eclipse tool made before that gets its level back). Setting:
 `toolAmpCosts` (20, 40, 70).
+
+**The Eclipse bow and crossbow (0.178.0).** Hold a bow or crossbow at the Eclipse Nexus and press F: **100 emeralds**, no moon
+trial. Neither hits harder than a plain one; they get more out of each arrow (see "What a bow is for"). They never wear out
+and keep their enchantments, Amplifier level and loaded bolt. Holding F there turns them back; nothing is paid back.
+
+- **Sinew**, the bow: two long bones strung with a raw tendon. Fully drawn, it looses three of your arrow in a narrow fan
+  and uses up one: a Hangman's Arrow hangs three.
+- **Rib Cage**, the crossbow: a spine whose ribs close over the bolt as it is loaded. The bolt goes through up to six
+  monsters in a line, and a special arrow works on each: one Hook Arrow drags in the whole line.
+
+Full Ammo gives arrows to whoever carries a bow or crossbow of any kind (before, only a plain, unchanged one counted).
+Setting: `eclipseBowCost` (100). Their pictures: `tools/make_eclipse_bows.py`.
 
 **Eclipse tools (0.162.0).** The Eclipse Nexus now takes tools as well as guns: hold a pickaxe, axe, shovel or sword (of
 any kind) and press F or right-click it, and it becomes an Eclipse one at once (no moon trial). The better the tool you

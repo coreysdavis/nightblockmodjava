@@ -383,7 +383,8 @@ final class Machines {
                     if (tier < s.weaponTierCosts.length) Hold.look(p, held.copy(), s.weaponTierCosts[tier]);
                 } else if (ToolAmp.kind(held) != null && ToolAmp.cost(ToolAmp.level(held)) >= 0 && ToolAmp.level(held) < ToolAmp.TOP) Hold.look(p, held.copy(), ToolAmp.cost(ToolAmp.level(held)));
             } else if (m.perk.equals("wonder:")) {
-                if (Wonders.undoable(held)) Hold.look(p, Wonders.plain(held), 0);
+                if (EclipseBows.undoable(held)) Hold.look(p, EclipseBows.turned(held), 0);
+                else if (Wonders.undoable(held)) Hold.look(p, Wonders.plain(held), 0);
             } else if (m.perk.equals("hens:")) Hold.look(p, new ItemStack(Grenades.HEN.get()), Grenades.henCost(rp, pos));
             else {
                 PerkDef perk = s.perks.get(m.perk);

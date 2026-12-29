@@ -240,6 +240,8 @@ public final class ModContent {
             e.accept(EclipseTools.AXE);
             e.accept(EclipseTools.SHOVEL);
             e.accept(EclipseTools.SWORD);
+            e.accept(EclipseBows.BOW);
+            e.accept(EclipseBows.CROSSBOW);
             e.accept(COLDFIRE_TORCH_ITEM);
             for (RegistryObject<Block> b : java.util.List.of(PERK_VIGOR, PERK_IRONSKIN, PERK_DEADEYE, PERK_SWIFT, PERK_SCAVENGER,
                     PERK_SECOND_WIND, AMPLIFIER, HEN_HOUSE, GEAR_STAND, MYSTERY_BOX, AMMO_CACHE)) e.accept(b.get());

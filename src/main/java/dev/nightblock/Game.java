@@ -921,7 +921,7 @@ public final class Game {
             boolean ammo = wasPack && s.packNightFullAmmo;
             if (ammo) {
                 Weapons.refillAll(p);
-                if (p.getInventory().contains(new ItemStack(Items.BOW)) || p.getInventory().contains(new ItemStack(Items.CROSSBOW))) {
+                if (EclipseBows.carries(p)) {
                     ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.ARROW, 16));
                 }
             }
