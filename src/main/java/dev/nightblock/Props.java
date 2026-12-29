@@ -61,7 +61,7 @@ final class Props {
             "crates", "grain_sacks", "hitching_post", "toll_barrier", "inn_sign", "travelers_pack", "broken_fence", "weapon_rack",
             "thorn_trellis", "overgrown_topiary", "drowned_basket", "abandoned_tools", "dead_skep", "bramble_arch", "cold_frame",
             "empty_pegs", "breathing_bellows", "lychgate", "hanging_tree", "grave_bell", "open_grave", "covered_wagon", "scarecrow", "gibbet",
-            "fallen_tree", "dead_willow", "impaled_corpse", "head_on_pike", "pike_row");
+            "fallen_tree", "dead_willow", "impaled_corpse", "head_on_pike", "pike_row", "crucified", "crucified_inverted", "gibbet_full", "empty_cross");
     /** Furniture players make from coffin boards (0.47.0): it is theirs, so breaking it gives it back, nothing else. */
     static final java.util.Set<String> FURNITURE = java.util.Set.of("board_chair", "board_table", "board_bench");
     /**
@@ -157,6 +157,7 @@ final class Props {
         bigRows.addAll(List.of(FoundryList.BIG));
         bigRows.addAll(List.of(CryptList.BIG));
         bigRows.addAll(List.of(UndercroftList.BIG));
+        bigRows.addAll(List.of(NoMansList.BIG));
         for (Object[] row : bigRows) {
             String name = (String) row[0];
             int light = (Integer) row[1];
@@ -300,7 +301,7 @@ final class Props {
     }
 
     /** One of the cells, turned with the prop: north as drawn, then clockwise as the model is. */
-    private static int[] turn(int x, int y, int z, Direction f) {
+    static int[] turn(int x, int y, int z, Direction f) {
         return switch (f) {
             case EAST -> new int[]{-z, y, x};
             case SOUTH -> new int[]{-x, y, -z};

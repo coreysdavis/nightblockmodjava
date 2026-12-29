@@ -102,6 +102,7 @@ public final class Game {
     static final String FAR = "NbFar";
 
     public static void reset() {
+        Dungeon.reset();
         if (bar != null) bar.removeAllPlayers();
         Arena.reset();
         Gullet.reset();
@@ -173,6 +174,8 @@ public final class Game {
         Structures.tick(level, gs);
         Arena.tick(level, gs);
         Grid.tick(level, gs);
+        Dungeon.tick(level, gs);
+        Crucified.tick(level, gs);
         if (gt % 100 == 0 || gt % 10 == 0 && !gs.oldBarricades.isEmpty()) Gates.sync(level, gs);
         if (gt % 20 == 0) Destinations.ends(level, gs);
         Devour.tick(level, gs);
@@ -1334,7 +1337,7 @@ public final class Game {
                     m.setTarget(better);
                 }
             }
-            boolean held = Gates.held(level, gs, m) || Limbs.spent(m) || m instanceof Midwife.Sack;   // a crawler stays where it fell; a sack where it was laid
+            boolean held = Gates.held(level, gs, m) || Limbs.spent(m) || m instanceof Midwife.Sack || m instanceof Crucified.Walker w && w.busy();   // a crawler stays where it fell; a sack where it was laid
             if (tgt instanceof ServerPlayer runner && s.farRespawnDistance > 0 && !Claw.busy(m) && !held) {
                 // Left far behind, it turns up again near the player it is after: running away buys a breather, not the night.
                 int left = m.distanceToSqr(tgt) > (double) s.farRespawnDistance * s.farRespawnDistance ? data.getInt(FAR) + 1 : 0;
@@ -1640,6 +1643,14 @@ public final class Game {
         // A burning flare calls them (0.161.0): the players' own choice of where goes before any chance.
         BlockPos flare = road ? Flares.arrival(level, gs, targets, anchor) : null;
         if (flare != null) return flare;
+        // Down in the Crypt they come along its passages, never on the roof over it (0.173.0).
+        if (Dungeon.inside(gs, anchor.getX(), anchor.getY(), anchor.getZ()) != null) {
+            BlockPos d = Dungeon.spawn(level, gs, targets, anchor, RNG);
+            if (d != null) {
+                level.sendParticles(ParticleTypes.LARGE_SMOKE, d.getX() + 0.5, d.getY() + 0.8, d.getZ() + 0.5, 8, 0.4, 0.6, 0.4, 0.01);
+                return d;
+            }
+        }
         if (road && gs.grid && s.destinationAmbushShare > 0 && !gs.sites.isEmpty() && RNG.nextDouble() < s.destinationAmbushShare) {
             BlockPos a = ambush(level, gs, targets, anchor);
             if (a != null) {
@@ -1707,6 +1718,7 @@ public final class Game {
 
     /** Open air a fair way out from the anchor, about its height, clear of every player: for a Coffinwright to float in at. */
     static BlockPos airSpot(ServerLevel level, List<ServerPlayer> targets, ServerPlayer anchor) {
+        if (Dungeon.inside(GameState.get(level), anchor.getX(), anchor.getY(), anchor.getZ()) != null) return Dungeon.spawn(level, GameState.get(level), targets, anchor, RNG);
         double minSq = Math.pow(Math.max(12, NbConfig.settings.minSpawnDistance), 2);
         for (int i = 0; i < 24; i++) {
             double a = RNG.nextDouble() * Math.PI * 2, d = 16 + RNG.nextDouble() * 8;

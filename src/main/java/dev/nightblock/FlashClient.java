@@ -38,7 +38,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Client only: the gun flashlight's key and its round spot (0.173.0). The server lights the place (GunLight); this
+ * Client only: the gun flashlight's key and its round spot (0.174.0). The server lights the place (GunLight); this
  * draws the beam's own shape there: a round spot with a hot middle and a faint ring, cast like a slide from a
  * projector onto whatever the beam reaches - a wall, the floor, round a corner, over a step - so it bends over the
  * blocks as real light does and stops where they shadow it. It brightens what is under it rather than painting over

@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The gun flashlight (0.173.0). A gun with nightblock:gun_flashlight in its laser slot, held in the main hand, lights
+ * The gun flashlight (0.174.0). A gun with nightblock:gun_flashlight in its laser slot, held in the main hand, lights
  * what it points at: a bright pool where the look ray meets a block (or at the end of its reach), and a dimmer one
  * half way there, so the beam reads as a beam. Invisible light blocks, as HeldLight's, so everyone sees it, with or
  * without a shader.

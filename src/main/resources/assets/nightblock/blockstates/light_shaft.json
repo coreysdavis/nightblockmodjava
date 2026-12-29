@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "foot=false": {
+   "model": "nightblock:block/light_shaft"
+  },
+  "foot=true": {
+   "model": "nightblock:block/light_shaft_foot"
+  }
+ }
+}

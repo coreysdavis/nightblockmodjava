@@ -1,4 +1,4 @@
-"""The gun flashlight (0.173.0): a TaCZ attachment that goes in the laser slot of any gun that takes one, and lights
+"""The gun flashlight (0.174.0): a TaCZ attachment that goes in the laser slot of any gun that takes one, and lights
 the way the gun points (GunLight.java does the light; this makes what you see and what TaCZ needs to know).
 
 Writes, all ours:

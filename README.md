@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.172.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.174.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.172.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.174.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.172.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.174.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.172.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.174.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -2023,7 +2023,7 @@ Picture and sounds: `tools/make_choir.py`, `tools/make_choir_sounds.py`; the voi
 
 ## Islands as arenas (0.70.0)
 
-A sky island with a stall now arrives laid out like a small arena. The stall stands on the far rim, facing the way you come in (the road's end, or home), with the chest beside it. The machines and gun boards stand round the sides, facing the middle, and never in the way between the road and the counter. One set-piece stands in the middle, after the island's first decoration word: a fountain (pond), a crystal pillar (crystals), a tomb (graves), a broken column (ruins), a scarecrow (hay, pumpkins, targets), a milestone lamp (roadside, lanterns), a planter (flowers, bushes), one of the zone's big props (garden, foundry), or else a brazier. The rest of the decoration keeps to the rim. The tree grows on the rim to the stall's right.
+A sky island with a stall now arrives laid out like a small arena. The stall stands on the far rim, facing the way you come in (the road's end, or home), with the chest beside it. The machines and gun boards stand round the sides, facing the middle, and never in the way between the road and the counter. One set-piece stands to one side of the way to the counter, so it never hides the stall (until 0.173.0 it stood in the middle), after the island's first decoration word: a fountain (pond), a crystal pillar (crystals), a tomb (graves), a broken column (ruins), a scarecrow (hay, pumpkins, targets), a milestone lamp (roadside, lanterns), a planter (flowers, bushes), one of the zone's big props (garden, foundry), or else a brazier. The rest of the decoration keeps to the rim. The tree grows on the rim to the stall's right.
 
 To make room, an island with a stall is at least radius 5 (`arenaRadius` in settings.json, 2-6). Set `islandArenas` to false for the old layout (stall in the middle, facing home). Islands saved in the island workshop keep their saved build. Islands already in a run stay as they were built.
 
@@ -2253,7 +2253,7 @@ Roadmenders' Quarry with ore); when the Old Road is home they come there instead
 likewise every zone's own islands come when it is home. A run already going keeps the zone it started in. On the map the
 two lines of hints move up over the zone list when the screen is too narrow for both.
 
-**The Gun Flashlight (0.173.0).** A new attachment of Nightblock's own: a small black flashlight that goes in the
+**The Gun Flashlight (0.174.0).** A new attachment of Nightblock's own: a small black flashlight that goes in the
 laser slot of any gun that takes a laser (pistols and rifles alike), sold at the Gunsmith and found in Attachment
 Cases. Fitted to the gun in your hand, it lights whatever you point it at, up to 28 blocks off: a real flashlight's
 round spot, with its bright middle and faint rings, cast onto the blocks it reaches. It bends over the floor, a step
@@ -2263,7 +2263,7 @@ your allies'. Its lens glows on the gun. **N** turns it off and on (Controls -> 
 out when you put the gun away or go down. The spot's rings come from "Flashlight Cookie Pack" (cookie2) on
 OpenGameArt, CC0. Under a shader pack the spot may not be drawn; the light still is.
 
-**Burning things light the dark (0.173.0).** A mob on fire, a blaze, a magma cube, a glow squid, an allay and the
+**Burning things light the dark (0.174.0).** A mob on fire, a blaze, a magma cube, a glow squid, an allay and the
 Lamplighter while his lamp burns now light the blocks round them as they move, as a held torch does, so a burning
 zombie coming down a black passage lights the walls as it comes. Glowing eyes stay only eyes and light nothing. Only
 the 32 nearest within 48 blocks of a player shine at once.
@@ -2286,22 +2286,61 @@ behind a stone slab. Each keeper works until you come close, and each sells one 
 
 A world from before 0.172.0 gets the shops added to the Crypt in its zones.json. Everyone needs 0.172.0.
 
+![The Crypt](docs/crypt_dungeon.png)
+
+**The Crypt is one sealed dungeon (0.173.0).** Not islands under the sky any more. Behind the gate a stone landing leads into
+a stair house, the steps go down, and the daylight stops. Below lie passages with arched, ribbed ceilings, rooms where they
+meet, small side rooms (bones, tombs, a grave gift, something in a drain; some behind a skull door), the three shops as
+chambers at the end of a passage, and the Undercroft as the furthest room of all.
+- **Every piece joins on.** A passage that leads nowhere yet ends in a walled-up arch. When the next piece arrives, stone
+  grinds and the wall comes down. Pieces that meet are always joined, so there are ways round.
+- **None of its floors, walls or ceilings can be dug**, from inside or out. Only the Coil goes through them; the hole stays
+  open to the sky until something new grows there. If it eats the stairs, new ones come before anything else.
+- **It is black down there: bring a torch** (a chest at the foot of the stairs has some). In the dark, firelight is warmer,
+  reaches further and wavers a little, and a torch in the hand gives its full light. This needs no shader.
+- **Here and there the roof has a hole**, with a beam of daylight falling through it. It fades at night. You can drop in;
+  there is no way back up but the stairs, or what you build.
+- **On top is a no man's land.** Rolling black ground, hills and hollows that run on from piece to piece, and nothing of the
+  dungeon to be seen from outside but the stair house. The crucified stand about (some upside down, with a sack tied over
+  the head), gibbets with somebody still in them, bodies on stakes, rows of pikes, tombs, stones facing every way, and here
+  and there a small mausoleum you can go into, with a chest.
+- **The ground is cursed gravedirt**: half a heart a second to stand on (players only), and it cannot be dug. Paths of
+  cobble, gravel and trodden earth wander over it, fork, and stop for no reason. They are safe, but there is gravedirt under
+  them, so breaking them costs you. A base up there is possible, on your own blocks, and those can be clawed away or blown up.
+- At night monsters come at you along the passages, out of sight where there is such a place, never on the roof overhead.
+
+**The Crucified (0.174.0).** At night, while somebody is up on the no man's land, one of the bodies on the crosses pulls its
+nails out and comes down. Nothing shows which one it will be, only the sound of the wood when it has begun. It walks with
+its arms still spread. When it draws them back, get out of them: whoever it closes them on it carries to its own cross, to
+hang there in its place. You can still shoot while it has you, and so can the others: hurt it enough and it lets go. It
+takes the place of one of the night's monsters, one is about at a time, and none comes down within the usual distance of a
+player. It leaves an empty cross behind, and a cross you broke by day lets nobody down (only those hanging the right way up
+do). Settings: `crucifiedEvery` (800 ticks; 0 for never), `crucifiedRange` (28), `crucifiedReachTicks` (14),
+`crucifiedHoldTicks` (130), `crucifiedLetGo` (0.2 of its health), `crucifiedSqueezeMult` (0.25), `crucifiedNailMult` (1.2),
+`crucifiedCarrySpeed` (0.95). `/nb debug crucified` brings one down.
+
+![The Crucified](docs/crucified.png)
+
+A run never starts in the Crypt now (zones.json `underground`). The islands it had under the open sky are the Cemetery's: the
+Bonehouse (it was the Crypt's Ossuary), the Candle Gallery and the Sealed Stair, two of the three a run (`islandPicks`,
+`crypt_grounds`), and the Ossuary Court and the Dry Graves are among the grounds its buildings may have. A world from before
+0.173.0 gets all this in its zones.json; a run whose Crypt was already open keeps growing it the old way. `/nb debug dungeon`
+checks that nothing leads out and every room can be walked to. Everyone needs 0.173.0.
+
 **The Crypt (0.172.0), the fifth zone.** Behind its own gate (grey stone piers banded in terracotta, a skull in each,
 candles burning on top, iron bars like a portcullis) lie the halls under the dead: grey-blue stone trimmed in old
 terracotta brick, crypt passages that turn at right angles, candles that nobody living lights. Its props: candle stands
 and skull balusters, ossuary niches and bone urns, offering dishes, grates in the floor with something pale far below,
 tomb plaques, candle clusters; and at full size a knight's effigy on his tomb, an ossuary wall of skulls, a
 free-standing arch, a seven-armed candelabrum and the shrouded dead. Its roads have its own flagstones and terracotta
-among the stone bricks, and its own stone steps and posts; candle flames glow in the dark. Its islands: **the Ossuary** (guarded, with treasure), **the Candle Gallery** and **the Sealed
-Stair** (with ore). Its structure is **the Undercroft**, built of the Crypt's own stone and terracotta (they cannot be
+among the stone bricks, and its own stone steps and posts; candle flames glow in the dark. Its structure is **the Undercroft**, built of the Crypt's own stone and terracotta (they cannot be
 dug): a carved face in the yard floor, crypt lanterns at the door, and a windowless hall. A skull door in the stone
 screen at its back opens with a click, and behind it steps go down into a low room under the hall where no daylight
 reaches. **It is pitch dark: bring a torch** (there are some in the chest in the hall). Dead sconces on the walls, the
 shrouded dead on a slab, something watching from the drain. Four candles were set out down there for the dead and never
 lit. Light all four (a right-click does it, no flint needed, and each one you light lights the room a little more) and
 the barred arch across the back sinks into the floor: the Ossuarist and his skeletons rise from behind it. The steps are
-always a way out, and so is the hall floor overhead, which can be dug. Behind it, the Ossuary Court and the Dry
-Graves. **Its key is the fifth: the Coil now needs five keys.** A world from before 0.172.0 gets the Crypt added to its
+always a way out. **Its key is the fifth: the Coil now needs five keys.** A world from before 0.172.0 gets the Crypt added to its
 zones.json, and a settings.json still asking for four keys asks for five. Its eight shops are described above; the
 Crypt's own guardian fight is still to come.
 

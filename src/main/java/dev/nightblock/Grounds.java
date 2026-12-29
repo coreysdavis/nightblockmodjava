@@ -87,7 +87,7 @@ final class Grounds {
         Grounds g = new Grounds(level, c, side, zone, rng);
         ZoneDef z = NbConfig.zone(zone);
         int relief = z == null ? 0 : Mth.clamp(z.relief, 0, 4);
-        String kind = index > 0 ? "wild" : Structures.kind(sd);
+        String kind = "The Ossuary Court".equals(name) ? "crypt" : index > 0 ? "wild" : Structures.kind(sd);
         switch (kind) {
             case "chapel" -> g.graveyard(relief, sd.groundsLoot);
             case "glasshouse" -> g.garden(relief, sd.groundsLoot);

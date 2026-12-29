@@ -67,7 +67,7 @@ final class HeldLight {
         GameState.RunPlayer rp = gs.players.get(p.getUUID());
         if (rp != null && rp.downed) return 0;
         int n = 0;
-        if (s.heldLight) n = Math.max(shine(p.getMainHandItem()), shine(p.getOffhandItem())) - s.heldLightDim;
+        if (s.heldLight) n = Math.max(shine(p.getMainHandItem()), shine(p.getOffhandItem())) - (Dungeon.inside(gs, p.getX(), p.getY(), p.getZ()) != null ? 0 : s.heldLightDim);   // all of it down in the Crypt
         int assist = Profiles.get(p).assist;
         if (s.assistGlowLevel > 0 && assist >= s.assistGlowLevel) n = Math.max(n, s.assistGlowLight);
         return Math.max(0, Math.min(15, n));
@@ -83,6 +83,12 @@ final class HeldLight {
         BlockPos feet = p.blockPosition(), head = feet.above();
         for (BlockPos q : new BlockPos[]{head, feet}) {
             if (q.equals(gs.origin) || Structures.isSource(gs, q)) continue;
+            BlockState st = level.getBlockState(q);
+            if (st.isAir() || q.equals(old) && st.is(Blocks.LIGHT)) return q;
+        }
+        // In a shaft of daylight, which stays as it is (at night it gives nothing): just beside it.
+        if (level.getBlockState(head).is(CryptBlocks.SHAFT.get())) for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos q = head.relative(d);
             BlockState st = level.getBlockState(q);
             if (st.isAir() || q.equals(old) && st.is(Blocks.LIGHT)) return q;
         }

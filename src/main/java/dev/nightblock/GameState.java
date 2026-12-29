@@ -202,6 +202,8 @@ public class GameState extends SavedData {
         public int joined;
         /** Nobody has set foot on it since it drifted in (0.92.0, for the map). */
         public boolean fresh = true;
+        /** 0.173.0: a piece of an underground zone (Dungeon): its whole cell is stone, hollowed out. */
+        public boolean deep;
         /** Worked out from the above when first asked for. */
         public transient Object shape;
     }
@@ -363,6 +365,7 @@ public class GameState extends SavedData {
             x.crags = it.getInt("crags");
             x.joined = it.getInt("joined");
             x.fresh = it.getBoolean("fresh");
+            x.deep = it.getBoolean("deep");
             g.tiles.add(x);
         }
         ListTag sl = t.getList("structures", Tag.TAG_COMPOUND);
@@ -554,6 +557,7 @@ public class GameState extends SavedData {
             }
             if (x.joined != 0) it.putInt("joined", x.joined);
             if (x.fresh) it.putBoolean("fresh", true);
+            if (x.deep) it.putBoolean("deep", true);
             tl.add(it);
         }
         t.put("tiles", tl);

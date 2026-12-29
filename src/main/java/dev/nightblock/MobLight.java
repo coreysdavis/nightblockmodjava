@@ -25,7 +25,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Things that burn light the dark as they go (0.173.0). Minecraft draws a blaze or a burning zombie bright but lets it
+ * Things that burn light the dark as they go (0.174.0). Minecraft draws a blaze or a burning zombie bright but lets it
  * light nothing round it; here a mob on fire, a blaze, a magma cube, a glow squid, an allay and the Lamplighter while
  * his lamp burns carry an invisible light block, as a held torch does (HeldLight), so a burning thing coming down a
  * black passage lights the walls as it comes. Glowing eyes stay only eyes: they light nothing.

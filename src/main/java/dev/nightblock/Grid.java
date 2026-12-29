@@ -116,21 +116,23 @@ final class Grid {
     }
 
     /** The level a tile's opening on that side is at: its own, or one up at the high end of a stairway. */
-    private static int exitLevel(Tile t, int side) {
+    static int exitLevel(Tile t, int side) {
         return t.level + (t.up == side ? 1 : 0);
     }
 
     static Tile at(GameState gs, int cx, int cz, int level) {
         for (Tile t : gs.tiles) {
-            if (t.cx == cx && t.cz == cz && (t.level == level || ((t.up >= 0 || t.kind.equals("structure")) && t.level + 1 == level))) return t;
+            if (t.cx == cx && t.cz == cz && (t.level == level || ((t.up >= 0 || t.deep || t.kind.equals("structure")) && t.level + 1 == level))) return t;
         }
         return null;
     }
 
     /** Kept empty: the cell behind a gate. */
-    private static boolean reserved(GameState gs, int cx, int cz, int level) {
+    static boolean reserved(GameState gs, int cx, int cz, int level) {
         for (Tile t : gs.tiles) {
-            if (locked(t) && t.cx + DX[t.gate] == cx && t.cz + DZ[t.gate] == cz && exitLevel(t, t.gate) == level) return true;
+            if (!locked(t) || t.cx + DX[t.gate] != cx || t.cz + DZ[t.gate] != cz) continue;
+            int lv = exitLevel(t, t.gate);
+            if (lv == level || lv - 1 == level && Dungeon.underground(t.zone)) return true;     // and under it, where stairs go down
         }
         return false;
     }
@@ -148,7 +150,7 @@ final class Grid {
         List<End> out = new ArrayList<>();
         for (Tile t : gs.tiles) {
             boolean isHome = t.kind.equals("home"), site = t.kind.equals("site");
-            if (!t.in.equals(zone) || (isHome ? !home : !roads || !(road(t) || site))) continue;
+            if (t.deep || !t.in.equals(zone) || (isHome ? !home : !roads || !(road(t) || site))) continue;
             for (int s = 0; s < 4; s++) {
                 if ((t.open & (1 << s)) == 0 || (t.gate == s && !plainArch(t))) continue;
                 int cx = t.cx + DX[s], cz = t.cz + DZ[s], lv = exitLevel(t, s);
@@ -179,7 +181,7 @@ final class Grid {
      * How much room every part of the map has left to grow: for each zone, the roads (and sides of the home block)
      * pointing at free cells; for each locked gate, the free cells next to the cell kept behind it.
      */
-    private static Map<String, Integer> room(GameState gs) {
+    static Map<String, Integer> room(GameState gs) {
         Map<String, Integer> out = new java.util.HashMap<>();
         for (Tile t : gs.tiles) {
             if (!out.containsKey(t.in)) out.put(t.in, ends(gs, t.in, true, t.in.isEmpty()).size());
@@ -195,7 +197,7 @@ final class Grid {
      * True when what was just added to the map took the last way out from some other part of it (or from its own
      * zone): a zone with no road pointing at a free cell can never get another island, and so never its key.
      */
-    private static boolean starves(Map<String, Integer> before, GameState gs) {
+    static boolean starves(Map<String, Integer> before, GameState gs) {
         Map<String, Integer> now = room(gs);
         for (Map.Entry<String, Integer> e : before.entrySet()) {
             if (e.getValue() > 0 && now.getOrDefault(e.getKey(), 0) == 0) return true;
@@ -251,7 +253,7 @@ final class Grid {
         Random rng = rng(level, gs);
         for (int i = gs.tiles.size() - 1; i >= 0; i--) {
             Tile t = gs.tiles.get(i);
-            if (road(t) && t.up == 0 && Sources.somewhere(level, gs, middle(gs, t), 5, null, rng)) return;
+            if (road(t) && !t.deep && t.up == 0 && Sources.somewhere(level, gs, middle(gs, t), 5, null, rng)) return;
         }
     }
 
@@ -425,6 +427,7 @@ final class Grid {
             Nightblock.LOG.warn("Nightblock: destination {} has no map \"{}\"", dd.name, dd.map);
             return false;
         }
+        if (Dungeon.deep(gs, zone)) return false;
         Random rng = rng(level, gs);
         List<End> ends = ends(gs, zone, true, false);
         if (ends.size() < 2) {
@@ -576,6 +579,7 @@ final class Grid {
 
     private static boolean room(ServerLevel level, GameState gs, String zone, IslandDef d, int index, boolean besideHome) {
         Random rng = rng(level, gs);
+        if (Dungeon.deep(gs, zone)) return Dungeon.room(level, gs, zone, d, rng);
         int cell = cell();
         List<End> ends = ends(gs, zone, !besideHome, besideHome);
         Tile junction = null;
@@ -646,6 +650,7 @@ final class Grid {
     /** A zone's structure takes a whole cell (and the one above it) at the end of a road, its entrance facing that road. */
     private static boolean structure(ServerLevel level, GameState gs, String zone, StructureDef sd) {
         Random rng = rng(level, gs);
+        if (Dungeon.deep(gs, zone)) return Dungeon.structure(level, gs, zone, sd, rng);
         List<End> ends = ends(gs, zone, true, false);
         if (ends.size() < 3) {
             road(level, gs, zone, 3, null, true);
@@ -675,13 +680,15 @@ final class Grid {
             // Its grounds: one or two more cells, behind it or beside it.
             List<String> names = new ArrayList<>();
             if (sd.grounds != null && !sd.grounds.isEmpty()) {
+                List<String> yardNames = new ArrayList<>(sd.grounds);
+                if (yardNames.size() > 2) Collections.shuffle(yardNames, rng);
                 List<Tile> yards = annexes(gs, t, side, Math.min(2, sd.grounds.size()), before, rng, p -> Grounds.clear(level, p));
                 for (int i = 0; i < yards.size(); i++) {
                     Tile y = yards.get(i);
                     int towards = 0;
                     for (int d = 0; d < 4; d++) if ((y.joined & (1 << d)) != 0) towards = d;
-                    Grounds.build(level, sd, zone, centre(gs, y.cx, y.cz, y.level), towards, sd.grounds.get(i), i, rng);
-                    names.add(sd.grounds.get(i));
+                    Grounds.build(level, sd, zone, centre(gs, y.cx, y.cz, y.level), towards, yardNames.get(i), i, rng);
+                    names.add(yardNames.get(i));
                     if (gs.tieredSources && NbConfig.settings.sourceGrounds) Sources.somewhere(level, gs, centre(gs, y.cx, y.cz, y.level), 8, null, rng);
                 }
             }
@@ -754,6 +761,7 @@ final class Grid {
      */
     private static Tile road(ServerLevel level, GameState gs, String zone, int spare, String kind, boolean announce) {
         Random rng = rng(level, gs);
+        if (Dungeon.deep(gs, zone)) return Dungeon.passage(level, gs, zone, rng, announce);
         boolean wantLong = "long".equals(kind);
         if (wantLong) kind = null;
         List<End> roadEnds = ends(gs, zone, true, false), homeEnds = ends(gs, zone, false, true);
@@ -985,6 +993,10 @@ final class Grid {
                 to = z;
             }
         }
+        if (Dungeon.underground(to) && at(gs, t.cx + DX[t.gate], t.cz + DZ[t.gate], exitLevel(t, t.gate) - 1) != null) {
+            t.gate = -1;                                                       // no room under it for the stairs down
+            return;
+        }
         t.zone = to;
     }
 
@@ -1007,7 +1019,7 @@ final class Grid {
         double near = 2.25; // a cell and a half
         for (Tile t : gs.tiles) {
             // A piece reaches from a little under its level to a little above it; stairs and structures to the level above too.
-            double lo = t.level - 0.3, hi = t.level + ((t.up >= 0 || t.kind.equals("structure")) ? 1 : 0) + 0.9;
+            double lo = t.level - 0.3, hi = t.level + ((t.up >= 0 || t.kind.equals("structure") && !t.deep) ? 1 : 0) + 0.9;
             double dy = fy < lo ? lo - fy : fy > hi ? fy - hi : 0;
             double d = (t.cx - fx) * (t.cx - fx) + (t.cz - fz) * (t.cz - fz) + 4 * dy * dy;
             if (d < near) {
@@ -1483,6 +1495,7 @@ final class Grid {
             return;
         }
         Random rng = rng(level, gs);
+        if (Dungeon.underground(zone) && Dungeon.enter(level, gs, gate, zone, rng)) return;
         Tile best = null;
         int bestEnds = -1;
         for (String k : new String[]{"cross", "tee", "elbow", "hall"}) {
@@ -1643,7 +1656,7 @@ final class Grid {
         List<BlockPos> out = new ArrayList<>();
         if (!gs.grid) return out;
         for (Tile t : gs.tiles) {
-            if (!road(t)) continue;
+            if (!road(t) || t.deep) continue;
             for (int s = 0; s < 4; s++) {
                 if ((t.open & (1 << s)) == 0 || (t.joined & (1 << s)) != 0) continue;
                 int lv = exitLevel(t, s);
@@ -1750,6 +1763,8 @@ final class Grid {
      */
     static boolean idle(GameState gs, int x, int z, List<ServerPlayer> targets) {
         if (!gs.grid) return false;
+        int roof = Dungeon.idleRoof(gs, x, z, targets);
+        if (roof >= 0) return roof == 1;
         for (ServerPlayer p : targets) {
             double px = p.getX() - (x + 0.5), pz = p.getZ() - (z + 0.5);
             if (px * px + pz * pz <= 144) return false;

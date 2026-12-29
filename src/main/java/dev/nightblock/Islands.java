@@ -372,6 +372,32 @@ final class Islands {
         place(level, gs, d, rng, sh, r, reach, c, o);
     }
 
+    /** An island of an underground zone (0.173.0): its stall and what goes with it, set up in a chamber that is already there. */
+    static void chamber(ServerLevel level, GameState gs, IslandDef d, BlockPos c, BlockPos stall, Direction front) {
+        boolean nest = d.guards != null && !d.guards.isEmpty();
+        if (d.stall && NbConfig.settings.shopkeepers) {
+            Keepers.build(level, stall, d, front);
+            BlockPos[] b = Keepers.box(stall, front);
+            Areas.addRun(level.getServer(), d.name + " shop", b[0], b[1]);
+        } else if (d.stall) buildStall(level, stall, d);
+        if (!nest) chest(level, d.stall ? Keepers.beside(stall, front) : stall, d);
+        GameState.Island isl = new GameState.Island();
+        isl.name = d.name;
+        isl.center = c;
+        isl.radius = isl.reach = 8;
+        isl.nest = nest ? NEST_ASLEEP : 0;
+        isl.stall = stall;
+        isl.arena = front;
+        gs.islands.add(isl);
+        List<String> machines = Machines.furnish(level, gs, isl, d);
+        GunBoards.build(level, gs, isl, d);
+        isl.arena = null;
+        isl.animalDay = gs.round + 1;
+        gs.setDirty();
+        WorldMap.note(gs, d.name, d.desc, machines.isEmpty() ? "" : "Machines: " + String.join(", ", machines) + ".", "", "");
+        Notices.all(level, Notices.card(Items.CANDLE, ChatFormatting.AQUA, d.name, d.desc, "A wall has come down: " + d.name + " is open. " + d.desc).map());
+    }
+
     private static void place(ServerLevel level, GameState gs, IslandDef d, Random rng, IslandShape sh, int r, int reach, BlockPos c, BlockPos from) {
         NbConfig.Settings s = NbConfig.settings;
         BlockPos o = gs.origin;

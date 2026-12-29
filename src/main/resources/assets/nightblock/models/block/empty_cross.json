@@ -1,0 +1,139 @@
+{
+ "credit": "Nightblock - made with tools/make_props.py",
+ "ambientocclusion": false,
+ "textures": {
+  "t": "nightblock:block/empty_cross",
+  "particle": "nightblock:block/empty_cross"
+ },
+ "elements": [
+  {
+   "name": "mound",
+   "from": [
+    2,
+    0,
+    3
+   ],
+   "to": [
+    14,
+    3,
+    15
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0.375,
+      0.0,
+      0.75,
+      0.375
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      0.375,
+      0.375,
+      0.75,
+      0.4688
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      0.75,
+      0.375,
+      1.125,
+      0.4688
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      0.0,
+      0.375,
+      0.375,
+      0.4688
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      1.125,
+      0.375,
+      1.5,
+      0.4688
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      0.75,
+      0.0,
+      1.125,
+      0.375
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "post",
+   "from": [
+    6,
+    0,
+    8
+   ],
+   "to": [
+    10,
+    32,
+    12
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1.625,
+      1.0625,
+      1.75,
+      2.0625
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      1.75,
+      1.0625,
+      1.875,
+      2.0625
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      1.5,
+      1.0625,
+      1.625,
+      2.0625
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      1.875,
+      1.0625,
+      2.0,
+      2.0625
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      1.75,
+      0.0,
+      1.875,
+      0.125
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ]
+}

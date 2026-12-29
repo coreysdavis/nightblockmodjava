@@ -613,6 +613,10 @@ final class Commands {
                     int n = Structures.debugClearAll(level, GameState.get(level));
                     return say(c, n + " structure(s) cleared, as if their guardians were beaten.");
                 }))
+                .then(literal("dungeon").executes(c -> {
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    return say(c, Dungeon.check(level, GameState.get(level)));
+                }))
                 .then(literal("structure").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);
@@ -696,6 +700,13 @@ final class Commands {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);
                     return say(c, Grid.forceZone(level, gs) ? "Something drifts in behind the gate." : "No zone behind a gate is open (or nowhere to put anything).");
+                }))
+                .then(literal("crucified").executes(c -> {
+                    // One comes down now, off a cross near a player.
+                    ServerLevel level = c.getSource().getServer().overworld();
+                    GameState gs = GameState.get(level);
+                    java.util.List<net.minecraft.server.level.ServerPlayer> l = Game.targets(level, gs);
+                    return say(c, !l.isEmpty() && Crucified.wake(level, gs, l, l.get(0)) ? "One comes down." : "No cross near enough (and far enough).");
                 }))
                 .then(literal("props").then(argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
                         .then(argument("radius", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 96)).executes(c -> {

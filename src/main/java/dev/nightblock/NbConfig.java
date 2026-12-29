@@ -59,10 +59,10 @@ public final class NbConfig {
         String want = settings.startZone == null ? "" : settings.startZone.trim();
         if (want.equalsIgnoreCase("random")) {
             List<ZoneDef> ok = new ArrayList<>();
-            for (ZoneDef z : zonesInFile) if (z != null && z.name != null && !z.name.isEmpty()) ok.add(z);
+            for (ZoneDef z : zonesInFile) if (z != null && z.name != null && !z.name.isEmpty() && !z.underground) ok.add(z);
             return ok.isEmpty() ? "" : ok.get(rng.nextInt(ok.size())).name;
         }
-        for (ZoneDef z : zonesInFile) if (z != null && z.name != null && z.name.equalsIgnoreCase(want)) return z.name;
+        for (ZoneDef z : zonesInFile) if (z != null && z.name != null && z.name.equalsIgnoreCase(want) && !z.underground) return z.name;
         return "";
     }
 
@@ -127,6 +127,11 @@ public final class NbConfig {
          * desert zone) or "none". It lies on the zone's own biome (above), so a zone with biome "none" has none.
          */
         public String groundEffect = "mist";
+        /**
+         * 0.173.0: not islands under the sky but one sealed dungeon under it (Dungeon): its gate opens on stairs down, its
+         * islands are chambers off its passages. Such a zone is never the one a run starts in.
+         */
+        public boolean underground;
         /** How much of it: 1 normal, 0.5 a little, 2 thick. */
         public double groundDensity = 1.0;
         /** Its colour, "#rrggbb"; empty: a pale shade of the zone's haze. */
@@ -621,6 +626,14 @@ public final class NbConfig {
          */
         public double midwifeFlee = 10, midwifeKeep = 20, midwifeSackHealth = 10, midwifeCrawlerHealth = 0.6;
         public int midwifeSackEvery = 160, midwifeSacks = 4, midwifeSackTicks = 200, midwifeBrood = 3;
+        /**
+         * The Crucified (0.174.0): at night, with somebody on the land over the Crypt, one comes down off a cross within crucifiedRange
+         * blocks about every crucifiedEvery ticks (0: never), one at a time. It draws its arms back for crucifiedReachTicks, then
+         * carries whoever is in them to its cross for up to crucifiedHoldTicks, squeezing once a second; losing crucifiedLetGo of its
+         * health makes it let go. crucifiedSqueezeMult and crucifiedNailMult are shares of its attack damage.
+         */
+        public int crucifiedEvery = 800, crucifiedRange = 28, crucifiedReachTicks = 14, crucifiedHoldTicks = 130;
+        public double crucifiedLetGo = 0.2, crucifiedSqueezeMult = 0.25, crucifiedNailMult = 1.2, crucifiedCarrySpeed = 0.95;
         /**
          * The Choir (0.169.0), a boss of five singing heads. A monster that falls within choirRadius of it is pulled up again by one
          * of them in choirRaiseTicks, with choirRaisedHealth of its life; that head rests choirRestTicks before the next. A head is
@@ -2732,6 +2745,28 @@ public final class NbConfig {
                     }
                 }
                 if (changed) write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+            }
+            if (settings.configVersion < 72) {                                                                   // 0.173.0: the Crypt goes underground
+                if (settings.islandPicks != null) settings.islandPicks.putIfAbsent("crypt_grounds", 2);
+                ZoneDef crypt = null, yard = null;
+                for (ZoneDef u : zonesInFile) {
+                    if (u != null && "the Crypt".equalsIgnoreCase(u.name)) crypt = u;
+                    if (u != null && "the Cemetery".equalsIgnoreCase(u.name)) yard = u;
+                }
+                if (crypt != null && !crypt.underground) {
+                    crypt.underground = true;
+                    // Its islands under the open sky, and the grounds of its structure, go to the Cemetery.
+                    if (crypt.rooms != null) crypt.rooms.removeIf(d -> d != null && ("The Ossuary".equals(d.name) || "The Candle Gallery".equals(d.name) || "The Sealed Stair".equals(d.name)));
+                    if (crypt.structure != null && crypt.structure.grounds != null) crypt.structure.grounds.removeAll(Defaults.CRYPT_GROUNDS);
+                    if (yard != null) {
+                        if (yard.rooms == null) yard.rooms = new ArrayList<>();
+                        for (IslandDef d : Defaults.cryptGrounds()) if (yard.rooms.stream().noneMatch(x -> x != null && d.name.equalsIgnoreCase(x.name))) yard.rooms.add(d);
+                        for (StructureDef sd : new StructureDef[]{yard.structure, yard.second})
+                            if (sd != null && sd.grounds != null) for (String g : Defaults.CRYPT_GROUNDS) if (!sd.grounds.contains(g)) sd.grounds.add(g);
+                    }
+                    write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+                    startAt(startZone);
+                }
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
