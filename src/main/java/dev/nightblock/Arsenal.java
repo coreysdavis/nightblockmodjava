@@ -140,7 +140,7 @@ final class Arsenal {
             if (e == null) continue;
             ItemStack icon = Menus.shopIcon(e);
             if (icon.isEmpty()) continue;
-            rows.add(new Row(STOCK, i, e.name, page(e), icon, e.name, e.desc, e.cost, night >= e.minNight ? "" : "From night " + e.minNight, 0, 0, 0, List.of()));
+            rows.add(new Row(STOCK, i, e.name, page(e), icon, e.name, Menus.uncounted(e), e.cost, night >= e.minNight ? "" : "From night " + e.minNight, 0, 0, 0, List.of()));
         }
         return new View(open, ARSENAL, Game.emeralds(p), Profiles.get(p).shards, rows);
     }

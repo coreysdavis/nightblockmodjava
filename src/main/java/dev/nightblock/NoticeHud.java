@@ -30,17 +30,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Client only (0.93.0): draws what Notices sends. Cards slide in at the right, three at most, the rest wait their turn;
+ * Client only (0.93.0): draws what Notices sends. Cards slide in at the right, two at most (0.175.0: was three), a few more wait their turn;
  * a line over the hotbar answers what the player just did; and under the night bar stands whatever is dangerous for as
  * long as it is: the Coil's countdown, and every friend who is down.
  */
 public final class NoticeHud {
     private NoticeHud() {}
 
-    private static final int WIDTH = 158, SHOWN = 3, WAITING = 8, SLIDE = 6, KEPT = 60;
+    private static final int WIDTH = 158, SHOWN = 2, WAITING = 4, SLIDE = 6, KEPT = 60;
 
     private static final class Card {
-        final Notice n;
+        Notice n;
         int age, times = 1;
 
         Card(Notice n) {
@@ -48,8 +48,8 @@ public final class NoticeHud {
         }
 
         int life() {
-            int l = 110 + (int) ((n.title().getString().length() + n.line().getString().length()) * 1.3F);
-            return Math.min(l, 220);
+            int l = 80 + (int) ((n.title().getString().length() + n.line().getString().length()) * 1.1F);
+            return Math.min(l, 170);
         }
     }
 
@@ -78,9 +78,10 @@ public final class NoticeHud {
         log.add(0, n);
         while (log.size() > KEPT) log.remove(log.size() - 1);
         if (n.kind() == Notices.LOG) return;
-        for (List<Card> l : List.of(up, waiting)) for (Card c : l) if (c.n.title().equals(n.title()) && c.n.line().equals(n.line())) {
-            // The same again: a count on the one that is there.
+        for (List<Card> l : List.of(up, waiting)) for (Card c : l) if (c.n.title().equals(n.title()) && c.n.kind() == n.kind()) {
+            // The same again (or the same news with a new line): a count on the one that is there, saying the newest.
             c.times++;
+            c.n = n;
             c.age = Math.min(c.age, SLIDE);
             return;
         }
@@ -132,7 +133,7 @@ public final class NoticeHud {
         // They wait while the player is busy in a screen, and through the look back after a run.
         if (PostRunClient.active || mc.screen != null && !(mc.screen instanceof ChatScreen)) return;
         for (Card c : up) c.age++;
-        up.removeIf(c -> c.age >= (waiting.isEmpty() ? c.life() : Math.min(c.life(), 90)));
+        up.removeIf(c -> c.age >= (waiting.isEmpty() ? c.life() : Math.min(c.life(), 60)));
         // Something urgent does not wait: the oldest plain news makes room for it.
         if (up.size() >= SHOWN && !waiting.isEmpty() && waiting.get(0).n.kind() == Notices.DANGER)
             for (Card c : up) if (c.n.kind() != Notices.DANGER) {

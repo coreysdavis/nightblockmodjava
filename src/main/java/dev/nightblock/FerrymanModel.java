@@ -31,7 +31,7 @@ import org.joml.Matrix4f;
 public final class FerrymanModel extends HierarchicalModel<Ferryman.Boatman> {
     static final ModelLayerLocation LAYER = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "ferryman"), "main");
     /** The boat, model units: its floor's top is at the figure's feet; the bow is FORE_Z ahead, the stern AFT_Z behind. */
-    static final float FORE_Z = -30, AFT_Z = 10, POST_TOP = -14;
+    static final float FORE_Z = -50, AFT_Z = 12, POST_TOP = -14;   // 0.175.0: longer (was -30, 10)
 
     private final ModelPart root, boat, man, lantern, rightArm, leftArm, pole, lamp;
 
@@ -51,11 +51,16 @@ public final class FerrymanModel extends HierarchicalModel<Ferryman.Boatman> {
         float q = Mth.HALF_PI;
         // floor top at the feet: the boat part sits a unit low
         PartDefinition boat = mesh.getRoot().addOrReplaceChild("boat", CubeListBuilder.create(), PartPose.offset(0, 25, 0));
-        boat.addOrReplaceChild("floor", CubeListBuilder.create().texOffs(0, 0).addBox(-20, -1, -8, 40, 1, 16),
-                PartPose.offsetAndRotation(0, 0, -10, 0, q, 0));
-        for (int s = -1; s <= 1; s += 2) {
-            boat.addOrReplaceChild(s < 0 ? "side_r" : "side_l", CubeListBuilder.create().texOffs(0, 17).addBox(-20, -6, -0.5F, 40, 6, 1),
-                    PartPose.offsetAndRotation(8.5F * s, 0, -10, 0, q, 0));
+        // Floor and sides in two lengths each, so the long boat still paints from the skin's 40-long planks.
+        float seg = (AFT_Z - FORE_Z) / 2;
+        for (int k = 0; k < 2; k++) {
+            float mid = FORE_Z + seg * (k + 0.5F);
+            boat.addOrReplaceChild("floor" + k, CubeListBuilder.create().texOffs(0, 0).addBox(-seg / 2, -1, -8, seg, 1, 16),
+                    PartPose.offsetAndRotation(0, 0, mid, 0, q, 0));
+            for (int s = -1; s <= 1; s += 2) {
+                boat.addOrReplaceChild((s < 0 ? "side_r" : "side_l") + k, CubeListBuilder.create().texOffs(0, 17).addBox(-seg / 2, -6, -0.5F, seg, 6, 1),
+                        PartPose.offsetAndRotation(8.5F * s, 0, mid, 0, q, 0));
+            }
         }
         boat.addOrReplaceChild("bow", CubeListBuilder.create().texOffs(0, 24).addBox(-9, -7, -0.5F, 18, 7, 1), PartPose.offset(0, 0, FORE_Z));
         boat.addOrReplaceChild("stern", CubeListBuilder.create().texOffs(0, 24).addBox(-9, -6, -0.5F, 18, 6, 1), PartPose.offset(0, 0, AFT_Z));
@@ -149,7 +154,7 @@ public final class FerrymanModel extends HierarchicalModel<Ferryman.Boatman> {
         /** The boat is far longer than the box he is clicked in, and its ropes go up into the haze. */
         @Override
         public boolean shouldRender(Ferryman.Boatman b, Frustum f, double x, double y, double z) {
-            return b.shouldRender(x, y, z) && f.isVisible(b.getBoundingBox().inflate(6, 0, 6).expandTowards(0, ROPE_UP, 0));
+            return b.shouldRender(x, y, z) && f.isVisible(b.getBoundingBox().inflate(9, 0, 9).expandTowards(0, ROPE_UP, 0));
         }
 
         @Override

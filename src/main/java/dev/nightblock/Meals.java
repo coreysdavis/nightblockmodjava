@@ -255,17 +255,20 @@ final class Meals {
 
     // ---------------------------------------------------------------- what stays on the ground, and what stays away
 
-    /** Seeds and saplings a block dropped are left lying, unless you sneak or already carry some of the same. */
+    /**
+     * Seeds and flowers a block dropped are left lying, unless you sneak or already carry some of the same. Saplings are
+     * picked up like anything else (0.175.0: they grow trees, so they are worth having).
+     */
     private static void pickup(EntityItemPickupEvent e) {
         ItemStack st = e.getItem().getItem();
         if (!NbConfig.settings.leaveSeeds || !(e.getEntity() instanceof ServerPlayer p) || p.isShiftKeyDown() || e.getItem().getOwner() != null) return;
-        if (!st.is(Tags.Items.SEEDS) && !st.is(ItemTags.SAPLINGS)) return;
+        if (!st.is(Tags.Items.SEEDS) && !st.is(ItemTags.SMALL_FLOWERS) && !st.is(ItemTags.TALL_FLOWERS)) return;
         if (p.getInventory().hasAnyMatching(x -> x.is(st.getItem()))) return;
         e.setCanceled(true);
         Mend m = MENDS.computeIfAbsent(p.getUUID(), k -> new Mend());
         if (m.hinted) return;
         m.hinted = true;
-        p.displayClientMessage(Component.literal("Sneak to pick up seeds and saplings.").withStyle(ChatFormatting.GRAY), true);
+        p.displayClientMessage(Component.literal("Sneak to pick up seeds and flowers.").withStyle(ChatFormatting.GRAY), true);
     }
 
     static boolean farm(EntityType<?> t) {

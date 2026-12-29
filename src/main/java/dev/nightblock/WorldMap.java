@@ -323,7 +323,7 @@ final class WorldMap {
         if (isl != null && d != null && d.stall && d.shop != null) for (NbConfig.ShopEntry e : d.shop) {
             if (e == null || Game.votes() && "nightblock:moon_amulet".equals(e.item)) continue;
             ItemStack st = Menus.shopIcon(e);
-            if (!st.isEmpty()) things.add(thing(STOCK, st, e.name, e.cost, e.desc));
+            if (!st.isEmpty()) things.add(thing(STOCK, st, st.getCount() > 1 ? e.name + " x" + st.getCount() : e.name, e.cost, Menus.uncounted(e)));
         }
         GameState.Structure st = Structures.byName(gs, name);
         if (st != null) {

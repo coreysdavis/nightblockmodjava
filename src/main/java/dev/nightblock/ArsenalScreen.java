@@ -166,7 +166,7 @@ public final class ArsenalScreen extends Screen {
 
     /** A line's name: the Gunsmith's are its parts' own (TaCZ names them on this side only). */
     private static String name(Arsenal.Row r) {
-        if (!r.name().isEmpty()) return r.name();
+        if (!r.name().isEmpty()) return r.kind() == Arsenal.STOCK && r.icon().getCount() > 1 ? r.name() + " x" + r.icon().getCount() : r.name();
         String n = r.icon().getHoverName().getString();
         return r.kind() == Gunsmith.LOOSE && r.level() > 1 ? n + " x" + r.level() : n;
     }

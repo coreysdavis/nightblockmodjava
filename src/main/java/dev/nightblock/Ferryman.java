@@ -49,7 +49,7 @@ public final class Ferryman {
     static void init() {}
 
     /** The boat, in blocks from the figure, who stands at its stern: it reaches FORE ahead of him and AFT behind. */
-    static final double FORE = 3.75, AFT = 1.25, HALF_WIDTH = 1.1;
+    static final double FORE = 6.25, AFT = 1.5, HALF_WIDTH = 1.1;   // FerrymanModel.FORE_Z and AFT_Z at twice size
     /** How high above its place it starts, and how long it takes to come down and to go back up. */
     static final double DROP = 36;
     static final int ARRIVE_TICKS = 140, LEAVE_TICKS = 110;
@@ -140,7 +140,6 @@ public final class Ferryman {
         aboardTicks = 0;
         if (b == null) return;
         b.leave();
-        say(level, b, keys(gs) >= 1 ? "Two nights. Then I come again, and I pay more." : "Dawn. I don't wait.");
     }
 
     /** The run is over: he goes at once. */
@@ -165,7 +164,6 @@ public final class Ferryman {
                 p.displayClientMessage(Component.literal("In the boat: " + aboard + " of " + need + ". Everyone who is up must come.").withStyle(ChatFormatting.GOLD), true);
             return;
         }
-        if (aboardTicks == 0) say(level, b, "Sit still. Don't look over the side.");
         aboardTicks += 5;
         int left = seconds - aboardTicks / 20;
         for (ServerPlayer p : all) if (b.holds(p))
@@ -277,7 +275,6 @@ public final class Ferryman {
         Vec3 target;
         /** Ticks since he started down; ticks since he started back up (-1: not yet). */
         int arriving, leaving = -1;
-        private final java.util.Map<java.util.UUID, Long> greeted = new java.util.HashMap<>();
         /** Barriers holding up the part of the floor over the void while he waits. */
         final List<BlockPos> floor = new java.util.ArrayList<>();
 
@@ -371,19 +368,10 @@ public final class Ferryman {
                 if (arriving == ARRIVE_TICKS) {
                     lay();
                     sl.playSound(null, getX(), getY(), getZ(), SoundEvents.WOOD_PLACE, SoundSource.NEUTRAL, 1.0F, 0.6F);
-                    say(sl, this, offer(gs));
-                    for (Player p : sl.players()) greeted.put(p.getUUID(), sl.getGameTime());
                 }
             } else {
                 setPos(target.x, target.y, target.z);
-                if (tickCount % 20 == 0) for (Player p : sl.players()) {
-                    if (p.distanceToSqr(this) > 25) continue;
-                    Long last = greeted.get(p.getUUID());
-                    if (last != null && sl.getGameTime() - last < 1200) continue;
-                    greeted.put(p.getUUID(), sl.getGameTime());
-                    if (p instanceof ServerPlayer sp) sp.sendSystemMessage(Component.literal("The Ferryman: ").withStyle(ChatFormatting.GOLD)
-                            .append(Component.literal(offer(gs)).withStyle(ChatFormatting.YELLOW, ChatFormatting.ITALIC)));
-                }
+                // 0.175.0: he speaks only when spoken to (right-clicked); the card when he comes says the rest.
             }
             setDeltaMovement(Vec3.ZERO);
         }

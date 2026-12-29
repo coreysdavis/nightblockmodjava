@@ -290,6 +290,37 @@ public final class MapScreen extends Screen {
     /** A line of the legend. places: where there is one, the nearest first. */
     private record Key(String name, ItemStack icon, List<double[]> places) {}
 
+    /**
+     * The legend in folding groups (0.175.0): a heading line is a group's name, its count and an arrow; clicking it
+     * folds or opens the group. What is folded is kept while the game runs.
+     */
+    private static final String[][] GROUPS = {
+            {"Places", "Home", "New", "Gates", "Vaults", "Nests"},
+            {"Shopping", "Shops", "Guns", "Ammo Cache", "Mystery Box", "Star stands"},
+            {"Machines", "Machines", "Amplifier", "Eclipse Nexus", "Hen House", "Gear Stand"}};
+    private static final java.util.Set<String> folded = new java.util.HashSet<>(java.util.Set.of("Machines"));
+
+    /** A legend line: a group's heading (key null) or one of its keys. */
+    private record Line(String group, Key key, int count) {}
+
+    private static String groupOf(Key k) {
+        for (String[] g : GROUPS) for (int i = 1; i < g.length; i++) if (k.name().startsWith(g[i])) return g[0];
+        return GROUPS[0][0];
+    }
+
+    private List<Line> lines() {
+        List<Key> keys = keys();
+        List<Line> l = new ArrayList<>();
+        for (String[] g : GROUPS) {
+            List<Key> in = new ArrayList<>();
+            for (Key k : keys) if (groupOf(k).equals(g[0])) in.add(k);
+            if (in.isEmpty()) continue;
+            l.add(new Line(g[0], null, in.size()));
+            if (!folded.contains(g[0])) for (Key k : in) l.add(new Line(g[0], k, 0));
+        }
+        return l;
+    }
+
     private List<Key> keys() {
         List<Key> l = new ArrayList<>();
         Data d = data();
@@ -371,9 +402,15 @@ public final class MapScreen extends Screen {
             if (i < l.size()) take(l.get(i));
             return;
         }
-        List<Key> l = keys();
-        if (i >= l.size()) return;
-        Key k = l.get(i);
+        List<Line> ls = lines();
+        if (i >= ls.size()) return;
+        Line line = ls.get(i);
+        if (line.key() == null) {
+            if (!folded.remove(line.group())) folded.add(line.group());
+            click(folded.contains(line.group()) ? 0.8F : 1.0F);
+            return;
+        }
+        Key k = line.key();
         lastOf = k.name().equals(lastKey) ? (lastOf + 1) % k.places().size() : 0;
         lastKey = k.name();
         glide(k.places().get(Math.min(lastOf, k.places().size() - 1)));
@@ -382,7 +419,7 @@ public final class MapScreen extends Screen {
 
     private void legend(GuiGraphics g, int mx, int my) {
         boolean asked = !search.getValue().isBlank();
-        List<Key> keys = keys();
+        List<Line> keys = lines();
         List<Hit> hits = hits();
         int zones = data().zones().size() * 11 + 8, room = height - 23 - zones - 4;
         rowH = asked ? 21 : Mth.clamp(room / Math.max(1, keys.size()), 9, 14);
@@ -405,7 +442,16 @@ public final class MapScreen extends Screen {
                 g.pose().popPose();
                 continue;
             }
-            Key e = keys.get(i);
+            Line line = keys.get(i);
+            if (line.key() == null) {
+                g.fill(2, y + rowH - 1, LEGEND - 2, y + rowH, 0xFF33323C);
+                String arrow = folded.contains(line.group()) ? "+ " : "- ";
+                g.drawString(font, arrow + line.group(), 5, y + (rowH - 8) / 2, i == over ? 0xFFFFFFFF : 0xFFE8C77A);
+                String many = String.valueOf(line.count());
+                g.drawString(font, many, LEGEND - 5 - font.width(many), y + (rowH - 8) / 2, 0xFF77757A);
+                continue;
+            }
+            Key e = line.key();
             if (e.icon().isEmpty()) {
                 g.fill(8, y + rowH / 2 - 4, 16, y + rowH / 2 + 4, 0xFFFFD84A);
                 g.fill(10, y + rowH / 2 - 2, 14, y + rowH / 2 + 2, 0xFF0B0C12);

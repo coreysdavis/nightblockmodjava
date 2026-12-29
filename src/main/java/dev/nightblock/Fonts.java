@@ -25,6 +25,13 @@ public final class Fonts {
     public static final ResourceLocation TITLE = new ResourceLocation(Nightblock.MODID, "title");
     public static final ResourceLocation HEADING = new ResourceLocation(Nightblock.MODID, "heading");
     public static final ResourceLocation BODY = new ResourceLocation(Nightblock.MODID, "body");
+    /** Little pictures for text (0.175.0): \uE100 is an emerald. */
+    public static final ResourceLocation ICONS = new ResourceLocation(Nightblock.MODID, "icons");
+
+    /** An emerald, in its own colours, to sit in a line of text. */
+    static MutableComponent emerald() {
+        return net.minecraft.network.chat.Component.literal("\uE100").withStyle(Style.EMPTY.withFont(ICONS).withColor(ChatFormatting.WHITE));
+    }
 
     static boolean on() {
         return NbConfig.settings.fancyFonts;

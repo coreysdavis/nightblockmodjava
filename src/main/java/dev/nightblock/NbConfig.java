@@ -672,7 +672,7 @@ public final class NbConfig {
         /** There is no hunger (0.159.0): this long after you were last hurt you begin to heal by yourself, half a heart every so often (0 = never). */
         public double healDelaySeconds = 8;
         public double healEverySeconds = 3;
-        /** Seeds and saplings a block dropped stay on the ground unless you sneak, or already carry some of the same. */
+        /** Seeds and flowers a block dropped stay on the ground unless you sneak, or already carry some of the same (saplings are picked up). */
         public boolean leaveSeeds = true;
         /** An island that came with animals gets one more on every odd-numbered day while fewer than this live there (0 = never). */
         public int animalsPerIsland = 4;

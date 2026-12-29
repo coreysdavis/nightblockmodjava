@@ -329,6 +329,13 @@ public final class VendScreen extends Screen {
             g.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, i == p ? c[5] : i == over ? 0xFF2F2A31 : 0xFF17141A);
             g.renderOutline(x + 1, y + 1, CELL - 2, CELL - 2, i == p ? c[0] : i == over ? c[1] : 0xFF2C2730);
             icon(g, r.icon(), x + CELL / 2F, y + CELL / 2F, 16, r.no().isEmpty() ? 1F : 0.35F);
+            if (r.icon().getCount() > 1) {
+                String many = String.valueOf(r.icon().getCount());
+                g.pose().pushPose();
+                g.pose().translate(0, 0, 200);
+                g.drawString(font, many, x + CELL - 2 - font.width(many), y + CELL - 10, 0xFFFFFFFF, true);
+                g.pose().popPose();
+            }
         }
         if (first > 0) g.drawString(font, "<", rowX() - 7, rowY() + 8, c[0], false);
         if (first + shown() < n) g.drawString(font, ">", rowX() + shown() * CELL + 2, rowY() + 8, c[0], false);
@@ -341,7 +348,8 @@ public final class VendScreen extends Screen {
             g.drawCenteredString(font, "Sold out.", cx, y, DIM);
             return;
         }
-        String name = r.note().isEmpty() ? r.name() : r.name() + "  (" + r.note() + ")";
+        String name = r.icon().getCount() > 1 ? r.name() + " x" + r.icon().getCount() : r.name();
+        if (!r.note().isEmpty()) name += "  (" + r.note() + ")";
         g.drawCenteredString(font, name, cx, y, c[0]);
         int lines = 0;
         for (FormattedCharSequence s : font.split(Component.literal(r.desc()), w - 20)) {

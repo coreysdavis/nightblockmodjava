@@ -1191,7 +1191,7 @@ public final class Game {
         gs.setDirty();
         for (ServerPlayer o : level.getServer().getPlayerList().getPlayers()) {
             title(o, Fonts.title("Blood Moon", ChatFormatting.DARK_RED),
-                    Fonts.body(p.getGameProfile().getName() + " woke it. Kills pay half again as much.", ChatFormatting.RED));
+                    Fonts.body(p.getGameProfile().getName() + " woke it.  +" + Math.round((s.bloodMoonPay - 1) * 100) + "% ", ChatFormatting.RED).append(Fonts.emerald()));
             sound(o, "minecraft:entity.wither.spawn", 0.5F, 0.6F);
             sound(o, "minecraft:entity.wolf.howl", 1.0F, 0.6F);
         }

@@ -160,6 +160,25 @@ public final class Menus {
 
     // ---------------------------------------------------------------- defences
 
+    private static final java.util.regex.Pattern COUNTED = java.util.regex.Pattern.compile(
+            "^(?i)(?:a dozen|a pair|a stack|a few|half a dozen|(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen"
+            + "|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty)(?:-(?:one|two|three|four|five|six|seven|eight|nine))?)"
+            + "\\b((?:[ ,][^ .,;:!?(]+){0,4}?)[.,;:!?]\\s*");
+
+    /**
+     * A shop line's words without the count it starts with ("Six loaves, still warm." is "Still warm."): the count is
+     * shown as "x6" with the picture instead (0.175.0). Applied as it is shown, so worlds' own shop lists change too.
+     */
+    static String uncounted(NbConfig.ShopEntry e) {
+        String desc = e.desc;
+        if (desc == null) return "";
+        if (e.count <= 1 || e.summon != null && !e.summon.isEmpty()) return desc;
+        java.util.regex.Matcher m = COUNTED.matcher(desc);
+        if (!m.find()) return desc;
+        String rest = desc.substring(m.end());
+        return rest.isEmpty() ? rest : Character.toUpperCase(rest.charAt(0)) + rest.substring(1);
+    }
+
     static ItemStack shopIcon(NbConfig.ShopEntry e) {
         ResourceLocation item = ResourceLocation.tryParse(e.summon == null || e.summon.isEmpty() ? e.item : e.icon);
         if (e.summon != null && !e.summon.isEmpty()) {
@@ -202,7 +221,7 @@ public final class Menus {
                 if (Game.votes() && "nightblock:moon_amulet".equals(e.item)) continue;   // nights come by vote on this server
                 ItemStack icon = shopIcon(e);
                 if (icon.isEmpty()) continue;
-                stock.add(new Vend.Row(icon, e.summon == null ? "" : e.summon, e.name, (e.desc + " " + Meals.line(icon)).trim(), "", e.cost, 0, night < e.minNight ? "From night " + e.minNight : ""),
+                stock.add(new Vend.Row(icon, e.summon == null ? "" : e.summon, e.name, (uncounted(e) + " " + Meals.line(icon)).trim(), "", e.cost, 0, night < e.minNight ? "From night " + e.minNight : ""),
                         pl -> buy(pl, e, Keepers.near(pl, d.name)), null);
             }
         });
