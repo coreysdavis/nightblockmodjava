@@ -1323,6 +1323,8 @@ public final class Game {
             List<ServerPlayer> seen = Wares.seen(m, targets);            // not one with a Patient Reed standing still
             if (WonderTricks.turned(tgt)) {
                 // Busy with one that changed sides.
+            } else if (Wares.painted(tgt)) {
+                // Somebody threw High-Visibility Paint over that one: they all want it.
             } else if (Wardens.taunted(m, tgt)) {
                 // A Stonewarden called it onto itself: it stays on the Stonewarden for now.
             } else if (Grenades.lured(m, tgt)) {
@@ -1352,7 +1354,7 @@ public final class Game {
                     m.setTarget(better);
                 }
             }
-            boolean held = Gates.held(level, gs, m) || Limbs.spent(m) || m instanceof Midwife.Sack || m instanceof Crucified.Walker w && w.busy() || m instanceof Stevedore.Boss b && b.busy();   // a crawler stays where it fell; a sack where it was laid
+            boolean held = Gates.held(level, gs, m) || Shafts.held(m) || Limbs.spent(m) || m instanceof Midwife.Sack || m instanceof Crucified.Walker w && w.busy() || m instanceof Stevedore.Boss b && b.busy();   // a crawler stays where it fell; a sack where it was laid
             if (tgt instanceof ServerPlayer runner && s.farRespawnDistance > 0 && !Claw.busy(m) && !held) {
                 // Left far behind, it turns up again near the player it is after: running away buys a breather, not the night.
                 int left = m.distanceToSqr(tgt) > (double) s.farRespawnDistance * s.farRespawnDistance ? data.getInt(FAR) + 1 : 0;

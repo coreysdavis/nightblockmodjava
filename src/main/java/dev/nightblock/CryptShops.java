@@ -51,7 +51,7 @@ final class CryptShops {
         d.shop.add(sale("Glow Item Frames", "Four.", "minecraft:glow_item_frame", 4, 4, 1));
         d.shop.add(sale("Yellow Dye", "Sixteen.", "minecraft:yellow_dye", 16, 2, 1));
         d.shop.add(sale("Golden Apples", "Two. They are only leaf outside.", "minecraft:golden_apple", 2, 20, 1));
-        d.shop.add(sale("Saint's Eye", "Only here. Hang it on a wall: monsters it sees show through walls.", "nightblock:saints_eye", 1, 10, 1));
+        d.shop.add(sale("Saint's Eye", "Only here. Hang it on a wall: whatever it stares at can only crawl. It weeps while it looks.", "nightblock:saints_eye", 1, 18, 1));
 
         d = shop(l, "The Knight's Rest", "smith", "He was buried with all of it. He says you can have it, for a price.", "minecraft:gray_wool", "long", "ruins", "torches");
         d.shop.add(sale("Shield", "", "minecraft:shield", 1, 9, 1));

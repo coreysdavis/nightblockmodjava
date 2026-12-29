@@ -1580,7 +1580,7 @@ final class Defaults {
 
         d = grave(l, "The Gibbet Stand", "fletcher", "They hung him up beside his own stall. He still opens on time.", "minecraft:brown_wool", "crescent", "graves", "bones", "cobwebs");
         d.shop.add(sale("Arrows", "Thirty-two, pulled out of people.", "minecraft:arrow", 32, 4, 1));
-        d.shop.add(sale("Spectral Arrows", "Eight. What they hit glows through walls.", "minecraft:spectral_arrow", 8, 4, 1));
+        d.shop.add(sale("Hangman's Arrows", "Four. What they hit is hoisted up by the neck and hangs there for six seconds.", "nightblock:noose_arrow", 4, 8, 1));
         d.shop.add(sale("Bow", "One owner.", "minecraft:bow", 1, 5, 1));
         d.shop.add(sale("Crossbow", "", "minecraft:crossbow", 1, 18, 1));
         d.shop.add(sale("Leads", "Two.", "minecraft:lead", 2, 8, 1));
@@ -1594,7 +1594,7 @@ final class Defaults {
         d.shop.add(sale("Red Dye", "Eight.", "minecraft:red_dye", 8, 5, 1));
         d.shop.add(sale("Yellow Dye", "Eight.", "minecraft:yellow_dye", 8, 5, 1));
         d.shop.add(sale("Paintings", "Four. They were all somebody.", "minecraft:painting", 4, 7, 1));
-        d.shop.add(sale("Death Mask", "Only here. Look through it once: for twenty seconds every monster within 48 blocks can be seen through walls.", "nightblock:death_mask", 1, 10, 1));
+        d.shop.add(sale("Death Mask", "Only here. Put on a dead man's face: for twenty seconds monsters take you for one of them, until you hit or shoot. Guardians are not fooled.", "nightblock:death_mask", 1, 10, 1));
 
         d = grave(l, "The Coffin Forge", "smith", "Nails, hinges, handles. The hammering comes from inside.", "minecraft:blue_wool", "rugged", "graves", "soul_lanterns", "barrels");
         d.shop.add(sale("Iron Shovel", "The one thing everybody here needed.", "minecraft:iron_shovel", 1, 3, 1));
@@ -1752,7 +1752,7 @@ final class Defaults {
         d.shop.add(sale("Targets", "Two.", "minecraft:target", 2, 3, 1));
         d.shop.add(sale("Feathers", "Eight.", "minecraft:feather", 8, 2, 1));
         d.shop.add(sale("Crossbow", "", "minecraft:crossbow", 1, 12, 1));
-        d.shop.add(sale("Spectral Arrows", "Eight. What they hit glows through walls.", "minecraft:spectral_arrow", 8, 8, 1));
+        d.shop.add(sale("Hook Arrows", "Six. What they hit is dragged to you, over whatever lies between.", "nightblock:hook_arrow", 6, 8, 1));
         d.shop.add(sale("Goose Feather", "Only here. Carry it: fall into the void, and it sets you back where you last stood. Once.", "nightblock:goose_feather", 1, 18, 1));
 
         d = roadside(l, "The Wall of Faces", "painter", "Posters, signs and likenesses.", "minecraft:white_wool", "twin", "paint", "carpets");
@@ -1839,7 +1839,7 @@ final class Defaults {
         d.shop.add(sale("Crossbow", "", "minecraft:crossbow", 1, 8, 1));
         d.shop.add(sale("Shears", "", "minecraft:shears", 1, 3, 1));
         d.shop.add(sale("Chains", "Eight.", "minecraft:chain", 8, 3, 1));
-        d.shop.add(sale("Spectral Arrows", "Eight. What they hit glows through walls.", "minecraft:spectral_arrow", 8, 8, 1));
+        d.shop.add(sale("Chain Arrows", "Four. Up to four monsters where one lands are chained to the spot for eight seconds.", "nightblock:chain_arrow", 4, 10, 1));
         d.shop.add(sale("Bow", "Wood. Fancy.", "minecraft:bow", 1, 14, 1));
         d.shop.add(sale("Homing Rivet", "Only here. Use it once to mark where you stand, and again, from anywhere, to be pulled back.", "nightblock:homing_rivet", 1, 14, 1));
 
@@ -1850,7 +1850,7 @@ final class Defaults {
         d.shop.add(sale("Torches", "Thirty-two. It likes them close.", "minecraft:torch", 32, 3, 1));
         d.shop.add(sale("Blue Dye", "Eight.", "minecraft:blue_dye", 8, 6, 1));
         d.shop.add(sale("Paintings", "Four. The rest burned.", "minecraft:painting", 4, 9, 1));
-        d.shop.add(sale("High-Visibility Paint", "Only here. For ten minutes every player can be seen through walls by all the others.", "nightblock:hivis_paint", 1, 6, 1));
+        d.shop.add(sale("High-Visibility Paint", "Only here. Throw it at a monster: for ten seconds all the others go for that one.", "nightblock:hivis_paint", 1, 6, 1));
 
         d = works(l, "The Headstrong Smithy", "smith", "He uses his head.", "minecraft:red_wool", "rugged", "torches", "barrels");
         d.shop.add(sale("Iron Ingots", "Eight ingots.", "minecraft:iron_ingot", 8, 7, 1));
@@ -2538,7 +2538,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 73;
+    static final int CONFIG_VERSION = 74;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(
@@ -2898,6 +2898,38 @@ final class Defaults {
         x.weapon = id;
         x.weight = weight;
         return x;
+    }
+
+    /** 0.178.0: goods that did nothing but make monsters glow do something of their own; three fletchers sell an arrow of theirs. */
+    static boolean unglow(NbConfig.IslandDef d) {
+        if (d == null || d.shop == null) return false;
+        boolean changed = false;
+        for (int i = 0; i < d.shop.size(); i++) {
+            NbConfig.ShopEntry e = d.shop.get(i);
+            if (e == null || e.item == null) continue;
+            String say = switch (e.item) {
+                case "nightblock:death_mask" -> "Only here. Put on a dead man's face: for twenty seconds monsters take you for one of them, until you hit or shoot. Guardians are not fooled.";
+                case "nightblock:hivis_paint" -> "Only here. Throw it at a monster: for ten seconds all the others go for that one.";
+                case "nightblock:saints_eye" -> "Only here. Hang it on a wall: whatever it stares at can only crawl. It weeps while it looks.";
+                default -> null;
+            };
+            if (say != null) {
+                e.desc = say;
+                if (e.item.equals("nightblock:saints_eye") && e.cost == 10) e.cost = 18;
+                changed = true;
+            }
+            NbConfig.ShopEntry now = !e.item.equals("minecraft:spectral_arrow") || d.name == null ? null : switch (d.name) {
+                case "The Gibbet Stand" -> sale("Hangman's Arrows", "Four. What they hit is hoisted up by the neck and hangs there for six seconds.", "nightblock:noose_arrow", 4, 8, 1);
+                case "The Archery Green" -> sale("Hook Arrows", "Six. What they hit is dragged to you, over whatever lies between.", "nightblock:hook_arrow", 6, 8, 1);
+                case "The Rivet Stand" -> sale("Chain Arrows", "Four. Up to four monsters where one lands are chained to the spot for eight seconds.", "nightblock:chain_arrow", 4, 10, 1);
+                default -> null;
+            };
+            if (now != null) {
+                d.shop.set(i, now);
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     /** 0.159.0: what shops and islands said about hunger and animals, and what they say now. */

@@ -2802,6 +2802,18 @@ public final class NbConfig {
             if (settings.configVersion < 73) {                                                                   // the Coil's fight has music of its own; what was the default until now makes way
                 if ("guardian_furnace".equals(settings.coilMusic)) settings.coilMusic = "coil";
             }
+            if (settings.configVersion < 74) {                                                                   // 0.178.0: goods that only made monsters glow, and the fletchers' arrows
+                boolean changed = false;
+                for (ZoneDef u : zonesInFile) {
+                    if (u == null) continue;
+                    if (u.rooms != null) for (IslandDef d : u.rooms) changed |= Defaults.unglow(d);
+                    if (u.destinations != null) for (DestinationDef d : u.destinations) if (d != null) changed |= Defaults.unglow(d.stall);
+                }
+                if (changed) {
+                    write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+                    startAt(startZone);
+                }
+            }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
         }

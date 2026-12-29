@@ -638,11 +638,11 @@ return switch (k) {
         }
     }
 
-    /** 0 nothing, else the kind + 1, and 8 more with the tool in hand. */
+    /** 0 nothing, else the kind + 1, and 64 more with the tool in hand, 32 more under a Death Mask. */
     private static byte worn(String k) {
-        boolean hand = k.startsWith("+");
-        Kind kind = Kind.of(hand ? k.substring(1) : k);
-        return (byte) (kind == null ? 0 : kind.ordinal() + 1 + (hand ? 64 : 0));
+        boolean hand = k.contains("+"), mask = k.startsWith("!");
+        Kind kind = Kind.of(k.replace("+", "").replace("!", ""));
+        return (byte) (kind == null ? mask ? 32 : 0 : kind.ordinal() + 1 + (hand ? 64 : 0) + (mask ? 32 : 0));
     }
 
     /** Everyone knows every line, and who wears what. */
@@ -650,7 +650,8 @@ return switch (k) {
         Map<UUID, String> now = new HashMap<>();
         for (ServerPlayer p : all) {
             GameState.RunPlayer rp = gs.players.get(p.getUUID());
-            if (rp != null && !rp.gear.isEmpty()) now.put(p.getUUID(), (drawn(p) ? "+" : "") + rp.gear);
+            boolean mask = Wares.masked(p);
+            if (rp != null && !rp.gear.isEmpty() || mask) now.put(p.getUUID(), (mask ? "!" : "") + (drawn(p) ? "+" : "") + (rp == null ? "" : rp.gear));
         }
         if (!now.equals(worn)) {
             worn = now;

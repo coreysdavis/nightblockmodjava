@@ -104,6 +104,9 @@ public final class ClientModels {
         e.registerEntityRenderer(Grenades.DISCO_HEN.get(), DiscoHenModel.Renderer::new);
         e.registerEntityRenderer(ModMobs.SKY_BALLOON.get(), BalloonRenderer::new);
         e.registerEntityRenderer(Tarot.TYPE.get(), TarotClient.Renderer::new);
+        e.registerEntityRenderer(Wares.CAN.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        e.registerEntityRenderer(Shafts.SHAFT.get(), ShaftsClient.Arrows::new);
+        e.registerEntityRenderer(Shafts.BIND.get(), ShaftsClient.Ropes::new);
         e.registerEntityRenderer(ModMobs.NIGHT_HOUND.get(), ctx -> new HoundRenderer(ctx, "night_hound", false));
         e.registerEntityRenderer(ModMobs.TAMED_HOUND.get(), ctx -> new HoundRenderer(ctx, "night_hound_tame", true));
         e.registerEntityRenderer(ModMobs.LEAPER.get(), LeaperRenderer::new);

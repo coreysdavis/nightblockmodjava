@@ -71,7 +71,7 @@ import java.util.UUID;
 final class CryptWares {
     private CryptWares() {}
 
-    static final int CANDLE_RANGE = 16, EYE_RANGE = 24, WHISTLE_RANGE = 32, WHISTLE_TICKS = 160, WHISTLE_REST = 600, STONE_TICKS = 100, BREATH_TICKS = 200;
+    static final int CANDLE_RANGE = 16, EYE_RANGE = 16, WHISTLE_RANGE = 32, WHISTLE_TICKS = 160, WHISTLE_REST = 600, STONE_TICKS = 100, BREATH_TICKS = 200;
     private static final String BREAD = "nbGraveBread", BREATH = "nbLastBreathUntil", SKULL_DAY = "nbSkullDay", STATUE = "nbStatue";
     /** A monster is near (the candle), or in sight (the eye). */
     static final BooleanProperty AWAKE = BooleanProperty.create("awake");
@@ -100,7 +100,7 @@ final class CryptWares {
             "You can walk through it. Nothing else can.", "Monsters can still claw it down."));
     static final RegistryObject<Item> BONE_WHISTLE = Wares.ware("bone_whistle", Whistle::new);
     static final RegistryObject<Item> EYE_ITEM = Wares.ware("saints_eye", () -> placed(SAINTS_EYE.get(), 16,
-            "Hang it on a wall. It watches the way it faces:", "monsters it sees within " + EYE_RANGE + " blocks", "show through walls."));
+            "Hang it on a wall. It watches the way it faces:", "monsters it sees within " + EYE_RANGE + " blocks", "can only crawl, and it weeps while it looks."));
     static final RegistryObject<Item> EFFIGY = Wares.ware("effigy", Effigy::new);
     static final RegistryObject<Item> LAST_BREATH = Wares.ware("last_breath", () -> new Wares.Ware(new Item.Properties().stacksTo(4),
             "Carry it: when you would go down at night, you keep", "your feet for ten seconds more, and nothing hurts you.", "Win the night in that time, and you live."));
@@ -272,14 +272,15 @@ final class CryptWares {
             boolean any = false;
             for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(EYE_RANGE), CryptWares::foe)) {
                 Vec3 to = m.getEyePosition().subtract(at);
-                if (to.length() > EYE_RANGE || to.normalize().dot(way) < 0.5 || !clear(level, at, m)) continue;
-                m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0, false, false));
+                if (Wares.big(m) || to.length() > EYE_RANGE || to.normalize().dot(way) < 0.5 || !clear(level, at, m)) continue;
+                m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 25, 3, false, false));
                 any = true;
             }
             if (any != s.getValue(AWAKE)) {
                 level.setBlock(pos, s.setValue(AWAKE, any), 2);
                 if (any) level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.0F, 0.6F);
             }
+            if (any) level.sendParticles(ParticleTypes.FALLING_OBSIDIAN_TEAR, at.x + way.x * 0.05, at.y - 0.12, at.z + way.z * 0.05, 3, 0.12, 0.03, 0.12, 0);
             level.scheduleTick(pos, this, 10);
         }
 

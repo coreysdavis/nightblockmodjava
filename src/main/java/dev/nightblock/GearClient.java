@@ -465,7 +465,7 @@ public final class GearClient {
     }
 
     /** A cord of this colour in the light of the place, from a to b, hanging through a little. */
-    private static void cord(MultiBufferSource.BufferSource buf, Matrix4f m, Minecraft mc, Vec3 a, Vec3 b, float w, int rgb, double sag, int parts) {
+    static void cord(MultiBufferSource.BufferSource buf, Matrix4f m, Minecraft mc, Vec3 a, Vec3 b, float w, int rgb, double sag, int parts) {
         Vec3 way = b.subtract(a).normalize(), side = Math.abs(way.y) > 0.98 ? new Vec3(1, 0, 0) : way.cross(new Vec3(0, 1, 0)).normalize(), over = side.cross(way);
         for (Vec3 x : new Vec3[]{side.add(over).scale(w * 0.71), side.subtract(over).scale(w * 0.71)}) {
             VertexConsumer v = buf.getBuffer(RenderType.leash());
@@ -562,7 +562,7 @@ public final class GearClient {
     static boolean inHand(Player p) {
         if (p == Minecraft.getInstance().player) return Gear.drawn(p);
         Byte k = worn.get(p.getUUID());
-        return k != null && k > 8;
+        return k != null && (k & 64) != 0;
     }
 
     /** Held out in both hands, like a crossbow. */
@@ -584,6 +584,16 @@ public final class GearClient {
         public void render(PoseStack pose, MultiBufferSource buf, int light, AbstractClientPlayer p, float a, float b, float part, float c, float d, float f) {
             Byte k = worn.get(p.getUUID());
             if (k == null || k == 0 || p.isInvisible() || p.isSpectator()) return;
+            if ((k & 32) != 0) {                                      // a Death Mask, over their own face
+                pose.pushPose();
+                getParentModel().head.translateAndRotate(pose);
+                pose.translate(0, -0.25, -0.3);
+                pose.mulPose(Axis.ZP.rotationDegrees(180));
+                pose.scale(0.62F, 0.62F, 0.9F);
+                Minecraft.getInstance().getItemRenderer().renderStatic(new ItemStack(Wares.DEATH_MASK.get()), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buf, p.level(), 0);
+                pose.popPose();
+            }
+            if ((k & 31) == 0) return;
             pose.pushPose();
             if (inHand(p)) {
                 boolean right = p.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
@@ -592,11 +602,11 @@ public final class GearClient {
                 pose.mulPose(Axis.YP.rotationDegrees(180));
                 pose.translate(right ? 0.0625 : -0.0625, 0.1, -0.7);
                 pose.scale(0.75F, 0.75F, 0.75F);
-                Minecraft.getInstance().getItemRenderer().renderStatic(stack(k & 63), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buf, p.level(), 0);
+                Minecraft.getInstance().getItemRenderer().renderStatic(stack(k & 31), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buf, p.level(), 0);
                 pose.popPose();
                 return;
             }
-            Gear.Kind what = Gear.Kind.values()[Math.min((k & 63) - 1, Gear.Kind.values().length - 1)];
+            Gear.Kind what = Gear.Kind.values()[Math.min((k & 31) - 1, Gear.Kind.values().length - 1)];
             if (what.passive) {
                 worn(what, pose, buf, light, p);
                 pose.popPose();
@@ -607,7 +617,7 @@ public final class GearClient {
             pose.mulPose(Axis.ZP.rotationDegrees(180 + 14));
             pose.mulPose(Axis.YP.rotationDegrees(90));
             pose.scale(0.62F, 0.62F, 0.62F);
-            Minecraft.getInstance().getItemRenderer().renderStatic(stack(k & 63), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buf, p.level(), 0);
+            Minecraft.getInstance().getItemRenderer().renderStatic(stack(k & 31), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buf, p.level(), 0);
             pose.popPose();
         }
 

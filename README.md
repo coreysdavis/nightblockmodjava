@@ -1274,8 +1274,8 @@ What the dead have no use for is cheap, what they miss is dear, and each shop ha
 | The Wake Table | bread, cookies, cake | steak, honey, milk | **Funeral Loaf** (12): for ten minutes, being hit does not stop you healing |
 | The Weeping Plot | bone meal, beetroot seeds, saplings | carrots, wheat seeds, water | **Corpse Meal** (2 for 12): everything planted within three blocks is ripe at once |
 | The Tombcutter's | deepslate and stone bricks, iron bars | glass, ladders, scaffolding | **Burial Wall** (2 for 12): use it on the ground and a brick wall comes up across your way, five wide and three high |
-| The Gibbet Stand | arrows, spectral arrows, a bow | a crossbow, leads, a spyglass | **Gibbet Chain** (2 for 10): hangs down up to 24 blocks from an edge, and can be climbed |
-| The Last Likeness | black and white dye, candles | red and yellow dye, paintings | **Death Mask** (10): for twenty seconds every monster within 48 blocks can be seen through walls |
+| The Gibbet Stand | arrows, Hangman's Arrows, a bow | a crossbow, leads, a spyglass | **Gibbet Chain** (2 for 10): hangs down up to 24 blocks from an edge, and can be climbed |
+| The Last Likeness | black and white dye, candles | red and yellow dye, paintings | **Death Mask** (10): for twenty seconds monsters take you for one of them, until you hit or shoot; guardians are not fooled |
 | The Coffin Forge | shovel, axe, shield, boots | helmet, chestplate | **Coffin Nails** (14): mends all the armour, shields and tools you carry; not guns |
 | The Embalmer's | healing splash, night vision, slow falling | regeneration, swiftness | **Embalming Fluid** (12): poison, wither, slowness and the like leave you and stay away for three minutes |
 | The Grave Robber's | bones, gold, a Totem of Undying | diamonds, golden apples | **Grave Robber's Spade** (25): there is always something under a grave, an urn or old bones broken with it; sixty blocks and it is done |
@@ -1314,8 +1314,8 @@ nowhere else.
 | The Slag Oven | baked potatoes, bread, dried kelp | mutton, apples, milk | **Lunch Tin** (24): a full meal once a day, for as long as you have it |
 | The Rust Garden | nether wart, crimson fungus, weeping vines | dirt, wheat seeds, oak saplings | **Slag Sapling** (14): plant it and up comes a tree with iron, copper, coal and a little gold in its crown |
 | The Mould Shop | blackstone bricks, iron bars, bricks, cut copper | oak planks, obsidian | **Girder** (2 for 12): use it at an edge and a steel deck runs out ahead of you, two wide and up to 16 blocks long |
-| The Rivet Stand | arrows, a crossbow, shears, chains | a bow, spectral arrows | **Homing Rivet** (14): use it once to mark where you stand, and again, from anywhere, to be pulled back |
-| The Scorched Wall | black and orange dye, concrete, torches | blue dye, paintings | **High-Visibility Paint** (6): for ten minutes every player can be seen through walls by all the others |
+| The Rivet Stand | arrows, a crossbow, shears, chains | a bow, Chain Arrows | **Homing Rivet** (14): use it once to mark where you stand, and again, from anywhere, to be pulled back |
+| The Scorched Wall | black and orange dye, concrete, torches | blue dye, paintings | **High-Visibility Paint** (6): throw it at a monster; it is blinded, and for ten seconds all the others go for it |
 | The Headstrong Smithy | iron, an iron pickaxe and sword, an anvil | an iron chestplate, diamond boots | **Pocket Crucible** (14): smelts all the ore and cooks all the food you carry, at once; eight times |
 | The Still | fire resistance, swiftness, water breathing, healing splash | regeneration | **Overtime Tonic** (10): the good potion effects you have now last five minutes longer, not strength or resistance |
 | The Pay Office | gold, redstone, a clock | diamonds, netherite scrap, a totem of undying | **Time Card** (16): punch it by day and the night comes two minutes later; once a day |
@@ -2299,6 +2299,16 @@ Lamplighter while his lamp burns now light the blocks round them as they move, a
 zombie coming down a black passage lights the walls as it comes. Glowing eyes stay only eyes and light nothing. Only
 the 32 nearest within 48 blocks of a player shine at once.
 
+**What a bow is for (0.178.0).** Three fletchers each sell an arrow nobody else has. They hit no harder than any arrow, but
+do what no bullet can. They work in a bow or a crossbow (the ones in your other hand are shot first), are spent when they
+land, and never hold a guardian.
+
+| Arrow | Sold at | What it does |
+|---|---|---|
+| **Hangman's Arrow** (4 for 8) | The Gibbet Stand, the Cemetery | hoists what it hits by the neck; it hangs there for six seconds |
+| **Chain Arrow** (4 for 10) | The Rivet Stand, the Foundry | chains up to four monsters where it lands to the spot for eight seconds |
+| **Hook Arrow** (6 for 8) | The Archery Green, the Old Road | drags what it hits to you, over whatever lies between |
+
 **Reasons to go out (0.178.0).** The Ferryman and the supply balloon land at the end of a road and not at home, and are on
 the map and the compass. Gun boards follow distance as source blocks do: nothing over tier 1 nearer than 45 blocks, tier 2
 from 45, tier 3 from 90, tier 4 from 140 (`gunBoardFrom`; [] turns it off). Boards already up in a run stay as they are. An
@@ -2344,7 +2354,7 @@ behind a stone slab. Each keeper works until you come close, and each sells one 
 | The Root Cellar | roots wearing a skeleton | **Corpse Candle**: burns blue while a monster is within 16 blocks |
 | The Unfinished Wall | a mason who walled himself in | **Loose Brick**: players walk through it, monsters cannot, but they can claw it down. Stand on it, or sneak to drop through |
 | The Bone Bow | a rib cage strung as a bow | **Bone Whistle**: every monster within 32 blocks goes to where it was blown for eight seconds (not guardians); eight uses, half a minute apart |
-| The Gilded Saint | a gold statue with somebody inside | **Saint's Eye**: hang it on a wall; monsters it sees within 24 blocks show through walls |
+| The Gilded Saint | a gold statue with somebody inside | **Saint's Eye** (18): hang it on a wall; monsters it sees within 16 blocks can only crawl, and it weeps while it looks |
 | The Knight's Rest | a tomb's effigy that sits up to serve | **Effigy**: stone for five seconds; nothing hurts you or hunts you, and you can do nothing |
 | The Five Jars | burial jars, each holding a part of her | **Last Breath**: carry it; when you would go down at night you keep your feet ten seconds more, unhurt. Win the night in that time and you live |
 | The Chattering Wall | twelve skulls that finish each other's sentences | **Borrowed Skull**: pays for the next perk you buy, one a day |

@@ -18,6 +18,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -85,8 +86,8 @@ import java.util.UUID;
 final class Wares {
     private Wares() {}
 
-    static final int FED_TICKS = 12000, EMBALMED_TICKS = 3600, SEEN_TICKS = 400, SEEN_RANGE = 48, CHAIN = 24;
-    private static final String FED = "nbFedUntil", EMBALMED = "nbEmbalmedUntil";
+    static final int FED_TICKS = 12000, EMBALMED_TICKS = 3600, MASK_TICKS = 400, CHAIN = 24;
+    private static final String MASK = "nbMaskUntil", FED = "nbFedUntil", EMBALMED = "nbEmbalmedUntil";
     static final List<RegistryObject<Item>> ALL = new ArrayList<>();
 
     static final RegistryObject<Block> GIBBET_CHAIN = ModContent.BLOCKS.register("gibbet_chain", () -> new ChainBlock(BlockBehaviour.Properties.of()
@@ -141,7 +142,7 @@ final class Wares {
 
     // ---- the Foundry's
 
-    static final int GIRDER = 16, PAINT_TICKS = 12000, OVERTIME_TICKS = 6000, CARD_TICKS = 2400;
+    static final int GIRDER = 16, PAINTED_TICKS = 200, OVERTIME_TICKS = 6000, CARD_TICKS = 2400;
     static final RegistryObject<Item> LUNCH_TIN = ware("lunch_tin", () -> new LunchTin());
     static final RegistryObject<Item> SLAG_SAPLING = ware("slag_sapling", () -> new SlagSapling());
     static final RegistryObject<Item> GIRDER_ITEM = ware("girder", () -> new Girder());
@@ -170,6 +171,7 @@ final class Wares {
     /** From ModContent, while things are being registered. */
     static void register() {
         CryptWares.register();
+        Shafts.register();
         MinecraftForge.EVENT_BUS.addListener(Wares::tick);
         MinecraftForge.EVENT_BUS.addListener(Wares::player);
         MinecraftForge.EVENT_BUS.addListener(Wares::effect);
@@ -186,6 +188,7 @@ final class Wares {
             STILL.clear();
             STOOD.clear();
             LAYING.clear();
+            PAINTED.clear();
         });
     }
 
@@ -228,6 +231,7 @@ final class Wares {
     private static void player(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || e.player.level().isClientSide) return;
         if (e.player instanceof ServerPlayer p && p.getPersistentData().contains(REED)) reed(p);
+        if (e.player instanceof ServerPlayer p && p.getPersistentData().contains(MASK)) mask(p);
         if (e.player instanceof ServerPlayer p) onTheRoad(p);
         if (e.player.tickCount % 20 != 0) return;
         long now = e.player.level().getGameTime(), until = e.player.getPersistentData().getLong(FED);
@@ -337,6 +341,7 @@ final class Wares {
     /** The wall comes up a row at a time, and never through anybody. */
     private static void tick(TickEvent.ServerTickEvent e) {
         if (e.phase != TickEvent.Phase.END) return;
+        if (!PAINTED.isEmpty()) wet();
         if (!AFRAID.isEmpty()) flee(e.getServer().getTickCount());
         for (Iterator<Rising> i = RISING.iterator(); i.hasNext(); ) {
             Rising r = i.next();
@@ -434,25 +439,43 @@ final class Wares {
 
     static final class DeathMask extends Ware {
         DeathMask() {
-            super(new Properties().stacksTo(8), "Look through it once: for twenty seconds every monster", "within " + SEEN_RANGE + " blocks can be seen through walls.", "Your friends see them too.");
+            super(new Properties().stacksTo(8), "Put on a dead man's face: for " + MASK_TICKS / 20 + " seconds monsters take you", "for one of their own. Hit or shoot, and it falls off.", "Guardians are not fooled.");
         }
 
         @Override
         public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
             ItemStack st = p.getItemInHand(hand);
             if (!(level instanceof ServerLevel sl)) return InteractionResultHolder.success(st);
-            List<Mob> l = sl.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(SEEN_RANGE), m -> m.isAlive() && (m instanceof Enemy || m.getPersistentData().getBoolean(Game.WAVE)));
-            if (l.isEmpty()) {
-                tell(p, "Nothing looks back. The mask is still whole.");
-                return InteractionResultHolder.fail(st);
-            }
-            for (Mob m : l) m.addEffect(new MobEffectInstance(MobEffects.GLOWING, SEEN_TICKS, 0, false, false));
+            if (masked(p)) return InteractionResultHolder.fail(st);
+            p.getPersistentData().putLong(MASK, level.getGameTime() + MASK_TICKS);
+            sound(level, p.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, 1.2F, 0.5F);
             sound(level, p.blockPosition(), SoundEvents.SOUL_ESCAPE, 1.5F, 0.5F);
-            sound(level, p.blockPosition(), SoundEvents.DECORATED_POT_SHATTER, 0.8F, 0.7F);
             sl.sendParticles(ParticleTypes.SCULK_SOUL, p.getX(), p.getEyeY(), p.getZ(), 10, 0.4, 0.3, 0.4, 0.03);
             used(p, st);
             return InteractionResultHolder.consume(st);
         }
+    }
+
+    /** Under a Death Mask: also what everybody else sees on their face (Gear.tellAll). */
+    static boolean masked(Player p) {
+        return running(p, MASK, MASK_TICKS);
+    }
+
+    private static void mask(ServerPlayer p) {
+        long now = p.level().getGameTime(), left = p.getPersistentData().getLong(MASK) - now;
+        if (!masked(p)) {
+            p.getPersistentData().remove(MASK);
+            sound(p.level(), p.blockPosition(), SoundEvents.DECORATED_POT_SHATTER, 0.9F, 0.7F);
+            tell(p, "The mask is gone. They know you.");
+            return;
+        }
+        if (now % 10 == 0) tell(p, "They take you for one of them: " + (left + 19) / 20);
+        if (now % 5 == 0) for (Mob m : p.level().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(64), x -> x.getTarget() == p && !big(x))) m.setTarget(null);
+    }
+
+    private static boolean anyMask() {
+        for (ServerPlayer p : net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers()) if (p.getPersistentData().contains(MASK)) return true;
+        return false;
     }
 
     static final class CoffinNails extends Ware {
@@ -529,6 +552,7 @@ final class Wares {
     /** The player gave themself away: a shot (WonderForms hears it), a blow. */
     static void stirred(ServerPlayer p) {
         Tarot.stirred(p);
+        if (masked(p)) p.getPersistentData().putLong(MASK, 1);        // it falls off (mask)
         Stood s = STILL.get(p.getUUID());
         if (s != null) STILL.put(p.getUUID(), new Stood(s.x, s.y, s.z, p.level().getGameTime() + LOUD_TICKS));
     }
@@ -553,7 +577,7 @@ final class Wares {
     }
 
     static boolean hidden(ServerPlayer p) {
-        if (Tarot.hidden(p) || CryptWares.stone(p)) return true;
+        if (Tarot.hidden(p) || CryptWares.stone(p) || masked(p)) return true;
         Stood s = STILL.get(p.getUUID());
         return s != null && running(p, REED, REED_TICKS) && p.level().getGameTime() - s.since >= STILL_TICKS && p.distanceToSqr(s.x, s.y, s.z) <= 0.01;
     }
@@ -565,7 +589,8 @@ final class Wares {
 
     /** Which of these players this night monster can go for (Game.tend). */
     static List<ServerPlayer> seen(Mob m, List<ServerPlayer> targets) {
-        if (AFRAID.isEmpty() && STILL.isEmpty() && !Tarot.anyHidden() && !CryptWares.anyStone() || big(m)) return targets;
+        if (Shafts.helpless(m) || painted(m)) return List.of();
+        if (AFRAID.isEmpty() && STILL.isEmpty() && !Tarot.anyHidden() && !CryptWares.anyStone() && !anyMask() || big(m)) return targets;
         if (afraid(m)) return List.of();
         List<ServerPlayer> l = new ArrayList<>(targets);
         l.removeIf(Wares::hidden);
@@ -573,7 +598,19 @@ final class Wares {
     }
 
     private static void target(LivingChangeTargetEvent e) {
-        if (!(e.getNewTarget() instanceof ServerPlayer p) || AFRAID.isEmpty() && STILL.isEmpty() && !Tarot.anyHidden() && !CryptWares.anyStone() || big(e.getEntity())) return;
+        if (!(e.getNewTarget() instanceof ServerPlayer p)) return;
+        if (Shafts.helpless(e.getEntity()) || painted(e.getEntity())) {
+            e.setNewTarget(null);
+            return;
+        }
+        if (!PAINTED.isEmpty() && e.getEntity() instanceof Mob m && paintable(m)) {
+            Mob to = paintedNear(m);
+            if (to != null) {
+                e.setNewTarget(to);
+                return;
+            }
+        }
+        if (AFRAID.isEmpty() && STILL.isEmpty() && !Tarot.anyHidden() && !CryptWares.anyStone() && !anyMask() || big(e.getEntity())) return;
         if (afraid(e.getEntity()) || hidden(p)) e.setNewTarget(null);
     }
 
@@ -1008,20 +1045,108 @@ final class Wares {
 
     static final class Paint extends Ware {
         Paint() {
-            super(new Properties().stacksTo(8), "For ten minutes every player can be seen", "through walls by all the others.");
+            super(new Properties().stacksTo(8), "Throw it at a monster: for " + PAINTED_TICKS / 20 + " seconds all the others", "near it go for that one, and leave you alone.", "It does not take on guardians.");
         }
 
         @Override
         public InteractionResultHolder<ItemStack> use(Level level, Player p, InteractionHand hand) {
             ItemStack st = p.getItemInHand(hand);
-            if (!(level instanceof ServerLevel sl)) return InteractionResultHolder.success(st);
-            for (ServerPlayer o : sl.getServer().getPlayerList().getPlayers()) {
-                if (o.isSpectator()) continue;
-                o.addEffect(new MobEffectInstance(MobEffects.GLOWING, PAINT_TICKS, 0, false, false, true));
-                sound(o.level(), o.blockPosition(), SoundEvents.SLIME_BLOCK_PLACE, 0.8F, 1.3F);
+            if (!level.isClientSide) {
+                Can c = new Can(CAN.get(), p, level);
+                c.setItem(new ItemStack(this));
+                c.shootFromRotation(p, p.getXRot(), p.getYRot(), -4F, 1.1F, 0.6F);
+                level.addFreshEntity(c);
+                sound(level, p.blockPosition(), SoundEvents.SPLASH_POTION_THROW, 0.8F, 0.6F);
+                used(p, st);
             }
-            used(p, st);
-            return InteractionResultHolder.consume(st);
+            return InteractionResultHolder.sidedSuccess(st, level.isClientSide);
+        }
+    }
+
+    static final RegistryObject<EntityType<Can>> CAN = ModMobs.ENTITIES.register("paint_can", () -> EntityType.Builder.<Can>of(Can::new, net.minecraft.world.entity.MobCategory.MISC)
+            .sized(0.35F, 0.35F).clientTrackingRange(6).updateInterval(5).noSave().build("nightblock:paint_can"));
+
+    static final class Can extends net.minecraft.world.entity.projectile.ThrowableItemProjectile {
+        Can(EntityType<? extends Can> type, Level level) {
+            super(type, level);
+        }
+
+        Can(EntityType<? extends Can> type, LivingEntity by, Level level) {
+            super(type, by, level);
+        }
+
+        @Override
+        protected Item getDefaultItem() {
+            return HIVIS_PAINT.get();
+        }
+
+        @Override
+        protected boolean canHitEntity(Entity e) {
+            return super.canHitEntity(e) && !(e instanceof Player);
+        }
+
+        /** On the one it hits, or the nearest to where it bursts. */
+        @Override
+        protected void onHit(net.minecraft.world.phys.HitResult hit) {
+            super.onHit(hit);
+            if (!(level() instanceof ServerLevel sl) || isRemoved()) return;
+            Vec3 at = hit.getLocation();
+            Entity on = hit instanceof net.minecraft.world.phys.EntityHitResult eh ? eh.getEntity() : null;
+            if (!paintable(on)) on = sl.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(2.5), Wares::paintable).stream()
+                    .min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(at))).orElse(null);
+            splash(sl, at, 40, 0.5);
+            sound(sl, BlockPos.containing(at), SoundEvents.SLIME_BLOCK_BREAK, 1.4F, 0.7F);
+            sound(sl, BlockPos.containing(at), SoundEvents.METAL_BREAK, 1F, 0.8F);
+            if (on instanceof Mob m) {
+                PAINTED.put(m.getId(), new Painted(m, getOwner() instanceof ServerPlayer p ? p : null, sl.getGameTime() + PAINTED_TICKS));
+                m.setTarget(null);                  // it is in its eyes as well: it goes for nobody, so the rest catch up with it
+                m.getNavigation().stop();
+            }
+            else if (getOwner() instanceof ServerPlayer p) tell(p, "Nobody wears it. It has to land on a monster.");
+            discard();
+        }
+    }
+
+    private record Painted(Mob m, @Nullable ServerPlayer by, long until) {}
+
+    private static final Map<Integer, Painted> PAINTED = new HashMap<>();
+    private static final double PAINT_REACH = 20;
+
+    private static void splash(ServerLevel sl, Vec3 at, int n, double r) {
+        sl.sendParticles(new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1F, 0.86F, 0.05F), 1.6F), at.x, at.y, at.z, n, r, r, r, 0);
+    }
+
+    private static boolean paintable(@Nullable Entity e) {
+        return e instanceof Mob m && m.isAlive() && monster(m) && !big(m) && !WonderTricks.turned(m);
+    }
+
+    /** The one in paint that the others are after. */
+    static boolean painted(@Nullable Entity e) {
+        if (PAINTED.isEmpty() || e == null) return false;
+        Painted x = PAINTED.get(e.getId());
+        return x != null && x.m == e && e.isAlive() && e.level().getGameTime() < x.until;
+    }
+
+    @Nullable
+    private static Mob paintedNear(Mob m) {
+        for (Painted x : PAINTED.values()) if (x.m != m && painted(x.m) && x.m.level() == m.level() && x.m.distanceToSqr(m) < PAINT_REACH * PAINT_REACH) return x.m;
+        return null;
+    }
+
+    private static void wet() {
+        for (Iterator<Painted> i = PAINTED.values().iterator(); i.hasNext(); ) {
+            Painted x = i.next();
+            if (x.m.isRemoved() || !painted(x.m)) {
+                i.remove();
+                if (x.m.level() instanceof ServerLevel sl) for (Mob m : sl.getEntitiesOfClass(Mob.class, x.m.getBoundingBox().inflate(PAINT_REACH + 8), o -> o.getTarget() == x.m)) m.setTarget(null);
+                continue;
+            }
+            if (!(x.m.level() instanceof ServerLevel sl)) continue;
+            if (sl.getGameTime() % 3 == 0) splash(sl, x.m.getBoundingBox().getCenter(), 5, x.m.getBbWidth() * 0.4);
+            if (sl.getGameTime() % 10 != 0) continue;
+            if (x.by != null) x.m.setLastHurtByPlayer(x.by);        // what they do to it counts as the thrower's
+            for (Mob m : sl.getEntitiesOfClass(Mob.class, x.m.getBoundingBox().inflate(PAINT_REACH), o -> o != x.m && paintable(o) && !painted(o) && !painted(o.getTarget()) && !Shafts.helpless(o)))
+                m.setTarget(x.m);
         }
     }
 
