@@ -119,6 +119,9 @@ public final class Gullet {
         UUID coil;
         ServerBossEvent bar;
         int phase = 0, t = 0, step = 0, marked = -1, mark = 0, starer = -1, crush = 0, intro = 100, dying = -1;
+        /** 0.179.0: how long the one it stares at has been out of its sight; a rest after it loses them; the lost fight's last moments. */
+        int hidden = 0, calm = 0, losing = -1;
+        Vec3 seen;
         UUID stareAt;
         int pay;
         /** Whom the music has been told to, and which: a player who comes back is another ServerPlayer. */
@@ -391,9 +394,49 @@ public final class Gullet {
             end(overworld, realm, gs, false);
             return;
         }
-        if (up.isEmpty()) {
-            Nightblock.LOG.info("Nightblock: the Coil's fight is lost: the whole team is down ({} in the realm of {})", team.stream().filter(p -> p.level() == realm).count(), team.size());
-            end(overworld, realm, gs, false);
+        if (up.isEmpty() || f.losing >= 0) {
+            // 0.179.0: not a cut to the end: everyone watches from behind themselves as it comes down on them and shuts its jaws.
+            if (f.losing < 0) {
+                Nightblock.LOG.info("Nightblock: the Coil's fight is lost: the whole team is down ({} in the realm of {})", team.stream().filter(p -> p.level() == realm).count(), team.size());
+                f.losing = 0;
+                c.invulnerable = true;
+                c.staring(false);
+                c.anchor(1);
+                for (ServerPlayer p : team) if (p.level() == realm) {
+                    Net.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Net.CoilCam(true));
+                    Game.title(p, Component.literal("The Coil has you").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD), Component.empty());
+                }
+                realm.playSound(null, c.getX(), c.getY(), c.getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6.0F, 0.35F);
+            }
+            Vec3 mid = Vec3.ZERO;
+            int n = 0;
+            for (ServerPlayer p : team) if (p.level() == realm) {
+                mid = mid.add(p.position());
+                n++;
+            }
+            mid = n > 0 ? mid.scale(1.0 / n) : new Vec3(CX + 0.5, DECK, CZ + 0.5);
+            int k = f.losing++;
+            // It rises over them from beyond the ring, its mouth wide, then comes down and the teeth meet just before them.
+            Vec3 from = new Vec3(mid.x - CX - 0.5, 0, mid.z - CZ - 0.5);
+            from = from.lengthSqr() < 1 ? new Vec3(1, 0, 0) : from.normalize();
+            double e = Math.min(1, k / 50.0);
+            e = 1 - (1 - e) * (1 - e);
+            Vec3 at = mid.add(from.scale(Mth.lerp(e, 40, 10))).add(0, Mth.lerp(e, 20, 3.5), 0);
+            if (k == 0 || k == 25) for (ServerPlayer p : team) if (p.level() == realm) {
+                // Turned to face it, so the view from behind them has it coming at them.
+                Vec3 d = at.subtract(p.getEyePosition());
+                float yaw = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG);
+                float pitch = (float) (-Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG);
+                p.connection.teleport(p.getX(), p.getY(), p.getZ(), yaw, pitch);
+            }
+            c.setPos(at.x, at.y, at.z);
+            float jaw = k < 50 ? 55 : k < 58 ? 55 * (1 - (k - 50) / 8F) : 0;
+            c.pose(face(c, mid), k < 50 ? 10 : 25, jaw, 0);
+            if (k == 58) {
+                realm.playSound(null, mid.x, mid.y, mid.z, SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.HOSTILE, 6.0F, 0.4F);
+                realm.playSound(null, mid.x, mid.y, mid.z, SoundEvents.PLAYER_HURT_SWEET_BERRY_BUSH, SoundSource.HOSTILE, 3.0F, 0.5F);
+            }
+            if (k >= 100) end(overworld, realm, gs, false);
             return;
         }
         f.bar.setProgress(Mth.clamp(c.getHealth() / c.getMaxHealth(), 0, 1));
@@ -449,9 +492,18 @@ public final class Gullet {
     /** Phase 1: it looks for you, and stares; out of its sight behind a stone you are safe. */
     private static void stare(ServerLevel realm, Fight f, Coil c, List<ServerPlayer> up) {
         // a slow cycle: 6 s of looking about (eyes open to shots), 2 s turning to someone, 4 s staring
-        int cycle = f.t % 240;
         Vec3 home = new Vec3(CX + 0.5, DECK + 16 + Math.sin(f.t * 0.02) * 1.5, CZ + 0.5);
         c.setPos(home.x, home.y, home.z);
+        if (f.calm > 0) {
+            // 0.179.0: it lost them, and looks about for them a while, its eyes open to shots.
+            f.calm--;
+            f.t--;
+            c.invulnerable = false;
+            c.staring(false);
+            c.pose(turn(c.getYRot(), face(c, isle((f.calm / 40) % ISLANDS)), 1.2F), -15, 4 + 4 * Mth.sin(f.t * 0.05F), 0);
+            return;
+        }
+        int cycle = f.t % 240;
         if (cycle == 120 || f.stareAt == null && cycle > 120) {
             ServerPlayer p = up.get(realm.random.nextInt(up.size()));
             f.stareAt = p.getUUID();
@@ -459,10 +511,29 @@ public final class Gullet {
             realm.playSound(null, home.x, home.y, home.z, SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.HOSTILE, 3.0F, 0.6F);
         }
         ServerPlayer target = f.stareAt == null ? null : realm.getServer().getPlayerList().getPlayer(f.stareAt);
+        // 0.179.0: it looks where it last saw you, not through the stone at you; out of its sight long enough, and it loses you.
+        if (target != null && cycle >= 120) {
+            Vec3 eye0 = c.position().add(0, 0.5, 0);
+            boolean sees = realm.clip(new ClipContext(target.getEyePosition(), eye0, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, target)).getType() != HitResult.Type.BLOCK;
+            if (sees || f.seen == null) {
+                f.seen = target.position();
+                f.hidden = 0;
+            } else if (++f.hidden >= (up.size() == 1 ? 15 : 25) && cycle >= 135) {
+                f.stareAt = null;
+                f.seen = null;
+                f.hidden = 0;
+                f.t += 240 - cycle;
+                // On your own it looks about longer before it turns on you again: there is nobody else to turn on.
+                f.calm = up.size() == 1 ? 100 : 40;
+                target.displayClientMessage(Component.literal("It has lost you. Shoot its eyes while it looks about!").withStyle(ChatFormatting.GOLD), true);
+                realm.playSound(null, home.x, home.y, home.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 2.0F, 0.8F);
+                return;
+            }
+        } else f.seen = null;
         boolean staring = cycle >= 160 && target != null;
         c.invulnerable = cycle >= 120;
         c.staring(staring);
-        float yaw = target != null && cycle >= 120 ? face(c, target.position()) : face(c, isle((f.t / 120) % ISLANDS));
+        float yaw = target != null && cycle >= 120 ? face(c, f.seen != null ? f.seen : target.position()) : face(c, isle((f.t / 120) % ISLANDS));
         c.pose(turn(c.getYRot(), yaw, cycle >= 120 ? 4F : 1.2F), -15, 4 + 4 * Mth.sin(f.t * 0.05F), 0);
         if (cycle == 239) f.stareAt = null;
         if (staring && f.t % 10 == 0) {
@@ -604,6 +675,14 @@ public final class Gullet {
         int k = f.crush++ % (close + 60);
         float open = k < close ? 55 * (1 - k / (float) close) + 4 : (k < close + 10 ? 0 : 55 * Math.min(1, (k - close - 10) / 50F));
         c.pose((float) (Mth.atan2(-az, -ax) * Mth.RAD_TO_DEG) - 90, -4, open, 0);
+        if (k % 40 == 0 && (k < close - 100 || k > close + 10)) for (ServerPlayer p : up) {
+            // 0.179.0: which way it lies, for anyone not by its mouth already.
+            if (p.position().distanceTo(roof) < 14) continue;
+            String[] dirs = {"south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"};
+            float bearing = (float) (Mth.atan2(roof.x - p.getX(), roof.z - p.getZ()) * Mth.RAD_TO_DEG);
+            String way = dirs[Math.floorMod(Math.round(-bearing / 45F), 8)];
+            p.displayClientMessage(Component.literal("Its mouth lies open to the " + way + ", by an island's edge. Shoot the roof of its mouth!").withStyle(ChatFormatting.GOLD), true);
+        }
         if (k == close - 100) for (ServerPlayer p : up) p.displayClientMessage(Component.literal("The teeth are closing! Step back from its mouth!").withStyle(ChatFormatting.RED), true);
         if (k == close) {
             realm.playSound(null, roof.x, roof.y, roof.z, SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.HOSTILE, 5.0F, 0.4F);
@@ -688,6 +767,7 @@ public final class Gullet {
         Game.removeMarkers(realm, null);
         for (ServerPlayer p : team) {
             Net.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Net.ArenaMusic("", 1.0F));
+            Net.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Net.CoilCam(false));
             GameState.RunPlayer rp = gs.players.get(p.getUUID());
             if (rp != null && rp.downed) Game.revive(p, gs, false);
             else Game.toIsland(p, overworld, gs);

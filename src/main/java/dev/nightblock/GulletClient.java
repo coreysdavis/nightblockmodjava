@@ -42,6 +42,21 @@ import org.joml.Vector3f;
 public final class GulletClient {
     private GulletClient() {}
 
+    private static net.minecraft.client.CameraType before;
+
+    /** 0.179.0: a lost fight is watched from behind yourself, the jaws coming down; then your own view comes back. */
+    static void camera(boolean on) {
+        Minecraft mc = Minecraft.getInstance();
+        Nightblock.LOG.info("Nightblock: the Coil's camera {}", on ? "from behind" : "back");
+        if (on) {
+            if (before == null) before = mc.options.getCameraType();
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        } else if (before != null) {
+            mc.options.setCameraType(before);
+            before = null;
+        }
+    }
+
     static void init() {
         MinecraftForge.EVENT_BUS.register(GulletClient.class);
     }

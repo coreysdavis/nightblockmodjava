@@ -219,6 +219,9 @@ public final class Gloom {
             e.setFarPlaneDistance(Math.min(far, Mth.lerp(g, far, Mth.lerp(d, 52.0F, 19.0F))));
         } else {
             float want = Mth.lerp(d, 132.0F, (float) NbConfig.settings.gloomNightSight);
+            // 0.179.0: in the Coil's arena it is too big to lose in the haze: it lies off the edge of an island, far out.
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            if (mc.level != null && mc.level.dimension() == Arena.REALM && Gullet.inside(e.getCamera().getPosition())) want = Math.max(want, 96.0F);
             float f = Math.min(far, Mth.lerp(g, far, want));
             if (f >= far) return; // something else (blindness, a short view distance) already has it closer
             e.setFarPlaneDistance(f);

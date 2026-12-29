@@ -130,6 +130,8 @@ public final class Colossus {
         if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || kind < 0 || !NbConfig.settings.theCoil) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || e.getCamera().getFluidInCamera() != FogType.NONE) return;
+        // 0.179.0: not in the guardians' realm, where the Coil itself may be fought: there is only one of it.
+        if (mc.level.dimension() == Arena.REALM) return;
         float pt = mc.isPaused() ? 0 : e.getPartialTick();
         float t = age + pt;
         float env = Mth.clamp(Math.min(t / 260.0F, (life - t) / 260.0F), 0, 1);
