@@ -903,6 +903,32 @@ final class Arena {
         for (Entity e : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box(s).inflate(4))) e.discard();
     }
 
+    /** For /nb fix fight: every fight that is on ends, not won, and can be begun again. How many there were. */
+    static int callOff(MinecraftServer server, GameState gs) {
+        ServerLevel realm = realm(server);
+        int n = 0;
+        if (realm != null) for (Structure s : new ArrayList<>(gs.structures)) {
+            Fight f = fightIn(s);
+            Kind k = kind(s);
+            if (f == null || k == null) continue;
+            List<ServerPlayer> here = here(realm, s);
+            Guardian boss = bossOf(realm, f);
+            if (boss != null) retreat(realm, gs, s, k, f, boss, here);
+            else {
+                // Its guardian is gone: a new one comes when somebody goes down again.
+                end(realm, s, k, f, here);
+                f.boss = null;
+                for (ServerPlayer p : here) {
+                    RunPlayer rp = gs.players.get(p.getUUID());
+                    if (rp != null && rp.downed) Game.revive(p, gs, false);
+                    else Game.toIsland(p, server.overworld(), gs);
+                }
+            }
+            n++;
+        }
+        return n;
+    }
+
     /** Everyone inside went down: they all wake at the mist with a little health, and the guardian is whole again in its place. */
     private static void retreat(ServerLevel level, GameState gs, Structure s, Kind k, Fight f, Guardian boss, List<ServerPlayer> here) {
         end(level, s, k, f, here);
