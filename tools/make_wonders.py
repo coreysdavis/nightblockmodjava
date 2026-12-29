@@ -156,6 +156,11 @@ WONDERS = {
 }
 
 
+def extended(mag):
+    """Rounds with TaCZ's three bigger magazines: about a quarter, a half and all again."""
+    return [mag + max(1, round(mag * 0.25)), mag + max(2, round(mag * 0.5)), mag + max(3, mag)]
+
+
 def write_json(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -192,6 +197,8 @@ def gun_json(gid, w):
         "rpm": w["rpm"],
         "bullet": b,
         **({"ammo_amount": w["mag"]} if w["mag"] else {}),       # none: it eats straight from the pocket
+        # without these a bigger magazine fits but holds no more (until 0.176.0)
+        **({"extended_mag_ammo_amount": extended(w["mag"])} if w["mag"] and "extended_mag" in w.get("attachments", []) else {}),
         "bolt": w.get("bolt", "closed_bolt"),
         "reload": {"type": w.get("reload_type", "magazine"), "feed": w["reload"][0], "cooldown": w["reload"][1]},
         "draw_time": w["draw"], "put_away_time": w["put_away"], "aim_time": w["aim"], "sprint_time": w["sprint"],

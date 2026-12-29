@@ -99,6 +99,19 @@ public final class Weapons {
         st.getOrCreateTagElement("display").put("Lore", lore);
     }
 
+    /** What the gun is, in plain words: its own desc, or Nightblock's for that id. */
+    public static String describe(WeaponDef def) {
+        if (def == null) return "";
+        return def.desc != null && !def.desc.isBlank() ? def.desc : Defaults.weaponDesc(def.id);
+    }
+
+    /** What this gun in hand is: an Eclipse weapon's own words, or its gun's. */
+    public static String describe(ItemStack st) {
+        NbConfig.WonderDef w = Wonders.of(st);
+        if (w != null && w.desc != null && !w.desc.isBlank()) return w.desc;
+        return describe(of(st));
+    }
+
     /** What Nightblock calls the gun: its Eclipse weapon's name, or its own. */
     public static String displayName(ItemStack st) {
         NbConfig.WonderDef w = Wonders.of(st);

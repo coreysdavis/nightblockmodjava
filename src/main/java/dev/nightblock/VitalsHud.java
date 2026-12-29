@@ -42,6 +42,11 @@ public final class VitalsHud {
     /** What eating it does (0.159.0). */
     @SubscribeEvent
     public static void onTooltip(net.minecraftforge.event.entity.player.ItemTooltipEvent e) {
+        // What a gun is, for whoever does not know an AA-12 from an AWP (0.176.0). The wands say so themselves.
+        if (!(e.getItemStack().getItem() instanceof RayGun)) {
+            String about = Weapons.describe(e.getItemStack());
+            if (!about.isEmpty()) e.getToolTip().add(1, net.minecraft.network.chat.Component.literal(about).withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
         String line = Meals.line(e.getItemStack());
         if (!line.isEmpty()) e.getToolTip().add(net.minecraft.network.chat.Component.literal(line).withStyle(net.minecraft.ChatFormatting.GOLD));
     }

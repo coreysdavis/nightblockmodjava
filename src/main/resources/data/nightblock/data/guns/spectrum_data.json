@@ -28,6 +28,7 @@
     }
   },
   "ammo_amount": 25,
+  "extended_mag_ammo_amount": [31, 37, 50],
   "bolt": "closed_bolt",
   "reload": {
     "type": "magazine",

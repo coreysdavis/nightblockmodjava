@@ -138,6 +138,7 @@ final class Defaults {
                 default -> { }
             }
         }
+        for (WeaponDef w : l) w.desc = weaponDesc(w.id);
         // Rare guns balloons can also carry, for shards.
         for (WeaponDef w : l) {
             switch (w.id) {
@@ -150,6 +151,75 @@ final class Defaults {
             }
         }
         return l;
+    }
+
+    /** What each gun is, in plain words (0.176.0): short enough for the line under its wall board. */
+    static String weaponDesc(String id) {
+        return switch (id == null ? "" : id) {
+            case "glock" -> "A light pistol: steady, with plenty of shots.";
+            case "m1911" -> "An old pistol: few shots, but they hit hard.";
+            case "deagle" -> "A huge pistol: slow, and every shot hits hard.";
+            case "deagle_golden" -> "A golden huge pistol: slow, hard-hitting shots.";
+            case "p320" -> "A light pistol, quick to shoot.";
+            case "cz75" -> "A pistol that keeps firing while you hold it.";
+            case "b93r" -> "A pistol that fires three shots each pull.";
+            case "timeless50" -> "A big pistol: slow, heavy shots.";
+            case "mp5" -> "A small gun that fires fast while you hold it.";
+            case "uzi" -> "A tiny gun that sprays bullets while held.";
+            case "vector" -> "Fires very fast while held, and empties fast.";
+            case "p90" -> "Fires fast while held, with a big magazine.";
+            case "ump45" -> "Fires while held: slower, harder hits.";
+            case "m870" -> "A pump shotgun: a spray of pellets, best up close.";
+            case "aa12" -> "A shotgun that fires as fast as you pull.";
+            case "db_short" -> "A cut-down shotgun: two big blasts, close up.";
+            case "db_long" -> "A two-barrel shotgun: two blasts, then reload.";
+            case "sks" -> "A rifle: one strong shot each pull, reaches far.";
+            case "ak47" -> "A rifle that fires while held. Hits hard.";
+            case "m4a1", "hk416" -> "A rifle that fires while held. Steady.";
+            case "m16a1", "g36k", "qbz95", "type81" -> "A rifle that fires while you hold it.";
+            case "m16a4" -> "A rifle that fires three shots each pull.";
+            case "aug", "scar_l" -> "A rifle that fires while held. Accurate.";
+            case "scar_h" -> "A heavy rifle: hard hits while you hold it.";
+            case "spr15hb" -> "A rifle: one careful shot each pull.";
+            case "g3" -> "A big rifle: one strong shot each pull.";
+            case "mk14" -> "A big rifle: strong shots that reach far.";
+            case "springfield1873" -> "An old rifle: one shot, then reload.";
+            case "awp" -> "A sniper rifle: aim far, one huge shot.";
+            case "m700" -> "A sniper rifle: one big shot, then the bolt.";
+            case "m107" -> "A huge sniper rifle: shots go through crowds.";
+            case "m95" -> "The biggest sniper rifle: one enormous shot.";
+            case "m249" -> "A machine gun: a long belt, fires while held.";
+            case "rpk" -> "A heavy rifle with a big magazine, held fire.";
+            case "minigun" -> "Spins up, then pours out bullets while held.";
+            case "rpg7" -> "Fires a rocket that bursts where it hits.";
+            case "m320" -> "Lobs a grenade that bursts where it lands.";
+            case "sparkcaster" -> "A wand: a zap that goes through three monsters.";
+            case "frostbloom" -> "A wand: freezes the monsters near what it hits.";
+            default -> "";
+        };
+    }
+
+    /** What a shop's plain Minecraft wares are for, when its entry says nothing (0.176.0). */
+    static String itemDesc(String item) {
+        String id = item == null ? "" : item.replace("minecraft:", "");
+        if (id.endsWith("_helmet") || id.endsWith("_chestplate") || id.endsWith("_leggings") || id.endsWith("_boots")) return "Armour: wear it to take less harm.";
+        if (id.endsWith("_pickaxe")) return "Digs stone and ore quickly.";
+        if (id.endsWith("_axe")) return "Chops wood fast, and hits hard.";
+        if (id.endsWith("_shovel")) return "Digs dirt, sand and gravel quickly.";
+        if (id.endsWith("_sword")) return "A sword: hits much harder than a fist.";
+        return switch (id) {
+            case "bow" -> "Shoots arrows: hold to pull, let go to shoot. Needs arrows.";
+            case "crossbow" -> "Loads an arrow, then shoots it hard and far. Needs arrows.";
+            case "arrow" -> "For a bow or a crossbow.";
+            case "shield" -> "Hold right-click to block hits from the front.";
+            case "fishing_rod" -> "Cast it into water and pull up fish to eat.";
+            case "flint_and_steel" -> "Lights a fire. Careful where!";
+            case "shears" -> "Cuts webs and leaves fast.";
+            case "enchanted_golden_apple" -> "Heals a lot, and guards you for a while.";
+            case "golden_apple" -> "Heals you, and guards you a little.";
+            case "torch" -> "Light to see by. Place it on the ground or a wall.";
+            default -> "";
+        };
     }
 
     /** A gun any island's boards may be dealt (0.37.0), with its board outline and balloon price. */

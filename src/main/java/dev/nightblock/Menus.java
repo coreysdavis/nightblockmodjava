@@ -171,7 +171,7 @@ public final class Menus {
      */
     static String uncounted(NbConfig.ShopEntry e) {
         String desc = e.desc;
-        if (desc == null) return "";
+        if (desc == null || desc.isBlank()) return e.summon != null && !e.summon.isEmpty() ? "" : Defaults.itemDesc(e.item);
         if (e.count <= 1 || e.summon != null && !e.summon.isEmpty()) return desc;
         java.util.regex.Matcher m = COUNTED.matcher(desc);
         if (!m.find()) return desc;

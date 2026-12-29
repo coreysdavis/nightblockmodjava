@@ -63,7 +63,12 @@ public final class MapScreen extends Screen {
     private String lastKey = "";
     private int lastOf;
     private net.minecraft.client.gui.components.EditBox search;
-    private Button find, newsButton;
+    private Button find, newsButton, turnButton;
+    /**
+     * The map turned so that the way you face is up (0.176.0), to the nearest of north, east, south and west: the map
+     * is drawn in whole cells, so it turns in quarters, and names and pictures stay upright. Kept while the game runs.
+     */
+    private static boolean facing;
     /** The button went down on the map itself, and has gone this far since. */
     private boolean held, turning;
     private double dragged;
@@ -90,6 +95,10 @@ public final class MapScreen extends Screen {
             if (news) chosen = null;
             scroll = 0;
         }).bounds(width - 62, 24, 56, 18).build());
+        turnButton = addRenderableWidget(Button.builder(Component.literal(facing ? "North up" : "My way up"), b -> {
+            facing = !facing;
+            b.setMessage(Component.literal(facing ? "North up" : "My way up"));
+        }).bounds(width - 62, 46, 56, 18).build());
         up = addRenderableWidget(Button.builder(Component.literal("▲"), b -> storey++).bounds(width - 24, height - 66, 18, 18).build());
         down = addRenderableWidget(Button.builder(Component.literal("▼"), b -> storey--).bounds(width - 24, height - 46, 18, 18).build());
     }
@@ -181,8 +190,7 @@ public final class MapScreen extends Screen {
         dragged += Math.abs(dx) + Math.abs(dy);
         if (dragged < 4) return true;
         gliding = false;
-        midX -= dx / zoom;
-        midZ -= dy / zoom;
+        shift(-dx, -dy);
         return true;
     }
 
@@ -193,7 +201,7 @@ public final class MapScreen extends Screen {
         if (super.mouseClicked(x, y, button)) return true;
         setFocused(null);
         if (button == 1 && x < right() && !(x < LEGEND && y < legendEnd) && !overNews(x, y)) {
-            double hx = midX + (x - mid()) / zoom, hz = midZ + (y - height / 2.0) / zoom;
+            double hx = hx(x, y), hz = hz(x, y);
             if (hasShiftDown()) {
                 MapClient.toggleMark(hx, hz, storey, Math.max(0.15, 8.0 / zoom));
                 click(1.6F);
@@ -235,19 +243,19 @@ public final class MapScreen extends Screen {
         shown = thing;
         turned = 0;
         news = false;
-        midX += (mid() - was) / zoom;
+        shift(mid() - was, 0);
         click(1.2F);
     }
 
     private void shut() {
         double was = mid();
         chosen = null;
-        midX += (mid() - was) / zoom;
+        shift(mid() - was, 0);
         click(0.9F);
     }
 
     private Cell under(double x, double y) {
-        double hx = midX + (x - mid()) / zoom, hz = midZ + (y - height / 2.0) / zoom;
+        double hx = hx(x, y), hz = hz(x, y);
         Cell over = null;
         for (Cell c : data().cells()) {
             if (Math.abs(c.cx() - hx) > 0.5 || Math.abs(c.cz() - hz) > 0.5) continue;
@@ -614,19 +622,59 @@ public final class MapScreen extends Screen {
         }
         if (x >= right() || x < LEGEND && y < legendEnd) return true;
         gliding = false;
-        double gx = midX + (x - mid()) / zoom, gz = midZ + (y - height / 2.0) / zoom;
+        double gx = hx(x, y), gz = hz(x, y);
         zoom = Mth.clamp(zoom * (float) Math.pow(1.18, amount), 14, 130);
-        midX = gx - (x - mid()) / zoom;
-        midZ = gz - (y - height / 2.0) / zoom;
+        midX = gx - gridDx((x - mid()) / zoom, (y - height / 2.0) / zoom);
+        midZ = gz - gridDz((x - mid()) / zoom, (y - height / 2.0) / zoom);
         return true;
     }
 
-    private float sx(double cx) {
-        return (float) (mid() + (cx - midX) * zoom);
+    /** Quarter turns of the map: 0 with north up, 1 east, 2 south, 3 west. */
+    private int turn() {
+        if (!facing || minecraft == null || minecraft.player == null) return 0;
+        return Math.floorMod(Math.round((minecraft.player.getYRot() + 180) / 90F), 4);
     }
 
-    private float sy(double cz) {
-        return (float) (height / 2.0 + (cz - midZ) * zoom);
+    /** Across the screen, for a step on the grid. */
+    private double across(double dx, double dz) {
+        return switch (turn()) { case 1 -> dz; case 2 -> -dx; case 3 -> -dz; default -> dx; };
+    }
+
+    /** Down the screen, for a step on the grid. */
+    private double downward(double dx, double dz) {
+        return switch (turn()) { case 1 -> -dx; case 2 -> -dz; case 3 -> dx; default -> dz; };
+    }
+
+    /** The step on the grid (x) for a step on the screen. */
+    private double gridDx(double u, double v) {
+        return switch (turn()) { case 1 -> -v; case 2 -> -u; case 3 -> v; default -> u; };
+    }
+
+    private double gridDz(double u, double v) {
+        return switch (turn()) { case 1 -> u; case 2 -> -v; case 3 -> -u; default -> v; };
+    }
+
+    private float sx(double cx, double cz) {
+        return (float) (mid() + across(cx - midX, cz - midZ) * zoom);
+    }
+
+    private float sy(double cx, double cz) {
+        return (float) (height / 2.0 + downward(cx - midX, cz - midZ) * zoom);
+    }
+
+    /** The grid under a spot of the screen. */
+    private double hx(double x, double y) {
+        return midX + gridDx((x - mid()) / zoom, (y - height / 2.0) / zoom);
+    }
+
+    private double hz(double x, double y) {
+        return midZ + gridDz((x - mid()) / zoom, (y - height / 2.0) / zoom);
+    }
+
+    /** The map moved across the screen by so many pixels. */
+    private void shift(double u, double v) {
+        midX += gridDx(u, v) / zoom;
+        midZ += gridDz(u, v) / zoom;
     }
 
     // ---------------------------------------------------------------- drawing
@@ -651,6 +699,8 @@ public final class MapScreen extends Screen {
         if (chosen != null && place() == null) chosen = null;       // the Coil has had it
         find.setX(right() - 62);
         newsButton.setX(right() - 62);
+        turnButton.setX(right() - 62);
+        turnButton.visible = !news;                                 // the news list hangs there
         up.setX(right() - 24);
         down.setX(right() - 24);
         if (gliding) {
@@ -698,7 +748,9 @@ public final class MapScreen extends Screen {
         pings(g, ms);
         if (blink != null && ms < blinkUntil) {
             float a = Math.min(1, (blinkUntil - ms) / 500F), m = 2 + 3 * pulse;
-            int bx = Math.round(sx(blink[0] - blink[3]) - m), by = Math.round(sy(blink[1] - blink[4]) - m), ex = Math.round(sx(blink[0] + blink[3]) + m), ey = Math.round(sy(blink[1] + blink[4]) + m);
+            float ax = sx(blink[0] - blink[3], blink[1] - blink[4]), ay = sy(blink[0] - blink[3], blink[1] - blink[4]);
+            float cx2 = sx(blink[0] + blink[3], blink[1] + blink[4]), cy2 = sy(blink[0] + blink[3], blink[1] + blink[4]);
+            int bx = Math.round(Math.min(ax, cx2) - m), by = Math.round(Math.min(ay, cy2) - m), ex = Math.round(Math.max(ax, cx2) + m), ey = Math.round(Math.max(ay, cy2) + m);
             for (int i = 0; i < 2; i++) g.renderOutline(bx + i, by + i, ex - bx - 2 * i, ey - by - 2 * i, argb(a, 0xFFFFFF));
         }
         frame(g, d, left, pulse);
@@ -768,9 +820,11 @@ public final class MapScreen extends Screen {
     /** A dot at every corner of the grid: the empty sky between things. */
     private void dots(GuiGraphics g) {
         if (zoom < 20) return;
-        for (int x = (int) Math.floor(midX - mid() / zoom); x <= midX + (width - mid()) / zoom + 1; x++)
-            for (int z = (int) Math.floor(midZ - height / 2.0 / zoom); z <= midZ + height / 2.0 / zoom + 1; z++) {
-                int px = (int) sx(x + 0.5), py = (int) sy(z + 0.5);
+        double r = Math.max(width, height) / zoom + 1;
+        for (int x = (int) Math.floor(midX - r); x <= midX + r; x++)
+            for (int z = (int) Math.floor(midZ - r); z <= midZ + r; z++) {
+                int px = (int) sx(x + 0.5, z + 0.5), py = (int) sy(x + 0.5, z + 0.5);
+                if (px < 0 || py < 0 || px > width || py > height) continue;
                 g.fill(px, py, px + 1, py + 1, 0xFF2A2C38);
             }
     }
@@ -787,8 +841,9 @@ public final class MapScreen extends Screen {
 
     /** A rectangle in a cell's own units, its middle at 0, 0. Rounded to whole pixels here so that neighbours meet. */
     private void rect(GuiGraphics g, Cell c, float x0, float z0, float x1, float z1, int colour) {
-        double ox = sx(c.cx()), oy = sy(c.cz()), k = zoom / U;
-        g.fill((int) Math.round(ox + x0 * k), (int) Math.round(oy + z0 * k), (int) Math.round(ox + x1 * k), (int) Math.round(oy + z1 * k), colour);
+        double ox = sx(c.cx(), c.cz()), oy = sy(c.cx(), c.cz()), k = zoom / U;
+        double u0 = across(x0, z0), v0 = downward(x0, z0), u1 = across(x1, z1), v1 = downward(x1, z1);
+        g.fill((int) Math.round(ox + Math.min(u0, u1) * k), (int) Math.round(oy + Math.min(v0, v1) * k), (int) Math.round(ox + Math.max(u0, u1) * k), (int) Math.round(oy + Math.max(v0, v1) * k), colour);
     }
 
     /**
@@ -932,7 +987,8 @@ public final class MapScreen extends Screen {
         if (zoom < 24) return;
         for (Cell c : d.cells()) {
             if (c.gate() < 0 || !on(c, storey)) continue;
-            float x = sx(c.cx() + Grid.DX[c.gate()] * 0.45), y = sy(c.cz() + Grid.DZ[c.gate()] * 0.45);
+            double gx = c.cx() + Grid.DX[c.gate()] * 0.45, gz = c.cz() + Grid.DZ[c.gate()] * 0.45;
+            float x = sx(gx, gz), y = sy(gx, gz);
             item(g, new ItemStack(Items.IRON_DOOR), x, y, Mth.clamp(zoom * 0.3F, 9, 16));
         }
     }
@@ -971,7 +1027,8 @@ public final class MapScreen extends Screen {
                 fresh |= c.fresh();
             }
             if (x0 > x1) continue;
-            spots.add(new Spot(i, sx((x0 + x1) / 2), sy((z0 + z1) / 2), sy(z0) - zoom * 0.36F - 6 * small(), sy(z1) + zoom * 0.36F, here, fresh, marked));
+            float ya = sy(x0, z0), yb = sy(x1, z1);
+            spots.add(new Spot(i, sx((x0 + x1) / 2, (z0 + z1) / 2), sy((x0 + x1) / 2, (z0 + z1) / 2), Math.min(ya, yb) - zoom * 0.36F - 6 * small(), Math.max(ya, yb) + zoom * 0.36F, here, fresh, marked));
         }
         // What matters most gets its name down first.
         spots.sort(java.util.Comparator.comparingInt(s -> s.marked() ? 0 : over != null && over.place() == s.place() ? 1 : !s.here() ? 5 : s.fresh() ? 2 : 3));
@@ -997,17 +1054,17 @@ public final class MapScreen extends Screen {
         for (Spot s : spots) if (s.fresh() && !s.marked()) label(g, List.of("NEW"), s.x(), s.top(), 0xFFFFE07A, false);
         for (Cell c : d.cells()) {
             if (c.gate() < 0 || !on(c, storey) || zoom < 34) continue;
-            label(g, wrap(ZoneBanner.zoneName(c.gateZone()), 60), sx(c.cx() + Grid.DX[c.gate()] * 0.75), sy(c.cz() + Grid.DZ[c.gate()] * 0.75) - 4, 0xFFB9B4C8, false);
+            label(g, wrap(ZoneBanner.zoneName(c.gateZone()), 60), sx(c.cx() + Grid.DX[c.gate()] * 0.75, c.cz() + Grid.DZ[c.gate()] * 0.75), sy(c.cx() + Grid.DX[c.gate()] * 0.75, c.cz() + Grid.DZ[c.gate()] * 0.75) - 4, 0xFFB9B4C8, false);
         }
         // A marked piece of road has no name to carry the clock.
-        for (Cell c : d.cells()) if (c.marked() && c.place() < 0) label(g, List.of(MapClient.clock(left)), sx(c.cx()), sy(c.cz()) - 3, 0xFFFFD0C8, true);
+        for (Cell c : d.cells()) if (c.marked() && c.place() < 0) label(g, List.of(MapClient.clock(left)), sx(c.cx(), c.cz()), sy(c.cx(), c.cz()) - 3, 0xFFFFD0C8, true);
     }
 
     private void players(GuiGraphics g, Data d) {
         var me = minecraft.player;
         for (WorldMap.Mate m : MapClient.mates) {
             if (me != null && m.id().equals(me.getUUID())) continue;
-            float x = sx(gridX(m.x())), y = sy(gridZ(m.z()));
+            float x = sx(gridX(m.x()), gridZ(m.z())), y = sy(gridX(m.x()), gridZ(m.z()));
             PlayerInfo info = minecraft.getConnection() == null ? null : minecraft.getConnection().getPlayerInfo(m.id());
             g.pose().pushPose();
             g.pose().translate(0, 0, 250);
@@ -1020,10 +1077,10 @@ public final class MapScreen extends Screen {
         if (me == null) return;
         // You (0.105.0): a light spreading out the way you look, and in front of a round body one long, white-tipped
         // point. Nothing behind has a corner, so there is only one end it could be facing.
-        float x = sx(gridX(me.getX())), y = sy(gridZ(me.getZ()));
+        float x = sx(gridX(me.getX()), gridZ(me.getZ())), y = sy(gridX(me.getX()), gridZ(me.getZ()));
         g.pose().pushPose();
         g.pose().translate(x, y, 260);
-        g.pose().mulPose(new Quaternionf().rotationZ((float) Math.toRadians(me.getYRot() + 180)));
+        g.pose().mulPose(new Quaternionf().rotationZ((float) Math.toRadians(me.getYRot() + 180 - turn() * 90)));
         g.flush();
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
@@ -1046,10 +1103,23 @@ public final class MapScreen extends Screen {
         g.pose().popPose();
     }
 
+    /** A compass under the buttons (0.176.0): the four letters where those ways lie on the map, north in red. */
+    private void compass(GuiGraphics g, int cx, int cy) {
+        g.fill(cx - 15, cy - 15, cx + 16, cy + 16, 0xC0101118);
+        g.renderOutline(cx - 15, cy - 15, 31, 31, 0xFF3A3A48);
+        g.fill(cx - 9, cy, cx + 10, cy + 1, 0xFF3A3A48);
+        g.fill(cx, cy - 9, cx + 1, cy + 10, 0xFF3A3A48);
+        String[] names = {"N", "E", "S", "W"};
+        for (int s = 0; s < 4; s++) {
+            int u = (int) Math.round(across(Grid.DX[s], Grid.DZ[s]) * 10), v = (int) Math.round(downward(Grid.DX[s], Grid.DZ[s]) * 10);
+            g.drawCenteredString(font, names[s], cx + u + 1, cy + v - 3, s == 0 ? 0xFFFF5A48 : 0xFFB9B4C8);
+        }
+    }
+
     /** Your own marks (0.126.0): a teal pin, a diamond on a short stem, fainter on other storeys. */
     private void marks(GuiGraphics g, long ms) {
         for (MapClient.Mark k : MapClient.marks) {
-            float a = k.level() == storey ? 1F : 0.35F, x = sx(k.gx()), y = sy(k.gz());
+            float a = k.level() == storey ? 1F : 0.35F, x = sx(k.gx(), k.gz()), y = sy(k.gx(), k.gz());
             g.pose().pushPose();
             g.pose().translate(x, y, 240);
             g.fill(-1, -6, 1, 0, argb(a, 0x0A1A1C));
@@ -1077,7 +1147,7 @@ public final class MapScreen extends Screen {
         for (MapClient.Ping p : MapClient.pings) {
             long age = ms - p.born();
             float fade = Math.min(1F, (MapClient.PING_MS - age) / 2500F) * (p.level() == storey ? 1F : 0.4F);
-            float x = sx(p.gx()), y = sy(p.gz());
+            float x = sx(p.gx(), p.gz()), y = sy(p.gx(), p.gz());
             g.pose().pushPose();
             g.pose().translate(x, y, 270);
             org.joml.Matrix4f m = g.pose().last().pose();
@@ -1092,7 +1162,7 @@ public final class MapScreen extends Screen {
         com.mojang.blaze3d.systems.RenderSystem.enableCull();
         for (MapClient.Ping p : MapClient.pings) {
             float fade = Math.min(1F, (MapClient.PING_MS - (ms - p.born())) / 2500F);
-            if (fade > 0.1F) text(g, p.name(), sx(p.gx()), sy(p.gz()) + 6, argb(Math.max(0.3F, fade), 0xFFD890));
+            if (fade > 0.1F) text(g, p.name(), sx(p.gx(), p.gz()), sy(p.gx(), p.gz()) + 6, argb(Math.max(0.3F, fade), 0xFFD890));
         }
     }
 
@@ -1124,6 +1194,7 @@ public final class MapScreen extends Screen {
     private void frame(GuiGraphics g, Data d, long left, float pulse) {
         g.pose().pushPose();
         g.pose().translate(0, 0, 300);
+        if (!news) compass(g, right() - 34, 90);
         boolean onIt = left >= 0 && MapClient.onMarked();
         if (left >= 0) {
             String s = onIt ? "The Coil is coming for the ground you stand on: " + MapClient.clock(left) : "The Coil strikes the red ground in " + MapClient.clock(left);

@@ -225,14 +225,21 @@ final class GunBoards {
     }
 
     private static void label(ServerLevel level, BlockPos at, WeaponDef def) {
+        line(level, at, 0.85, Component.literal(def.name).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)
+                .append(Component.literal("  " + price(def) + " emeralds").withStyle(ChatFormatting.GREEN)));
+        // And under it what the gun is, for whoever does not know guns (0.176.0).
+        String about = Weapons.describe(def);
+        if (!about.isEmpty()) line(level, at, 0.6, Component.literal(about).withStyle(ChatFormatting.GRAY));
+    }
+
+    private static void line(ServerLevel level, BlockPos at, double up, Component text) {
         ArmorStand label = EntityType.ARMOR_STAND.create(level);
         if (label == null) return;
-        label.moveTo(at.getX() + 0.5, at.getY() + 0.85, at.getZ() + 0.5);
+        label.moveTo(at.getX() + 0.5, at.getY() + up, at.getZ() + 0.5);
         label.setInvisible(true);
         label.setNoGravity(true);
         label.setInvulnerable(true);
-        label.setCustomName(Component.literal(def.name).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD)
-                .append(Component.literal("  " + price(def) + " emeralds").withStyle(ChatFormatting.GREEN)));
+        label.setCustomName(text);
         label.setCustomNameVisible(true);
         net.minecraft.nbt.CompoundTag t = label.saveWithoutId(new net.minecraft.nbt.CompoundTag());
         t.putBoolean("Marker", true);

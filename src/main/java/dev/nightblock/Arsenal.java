@@ -125,7 +125,7 @@ final class Arsenal {
             boolean own = def.id.equals(s.starterWeapon) || def.id.equals(Profiles.get(p).loadout);
             notes.add(own ? "More ammo: the pistol board at the first shop, or a Full Ammo drop." : "More ammo: its gun board, or a Full Ammo drop.");
             if (level < s.weaponTierCosts.length && !upgrades) notes.add("Next level: at the Amplifier, " + amplifier(p, gs));
-            rows.add(new Row(GUN, i, def.id, "guns", st.copy(), Weapons.displayName(st), "", s.weaponSellPerTier * Math.max(1, def.tier),
+            rows.add(new Row(GUN, i, def.id, "guns", st.copy(), Weapons.displayName(st), Weapons.describe(st), s.weaponSellPerTier * Math.max(1, def.tier),
                     carried <= 1 ? "Your only gun" : "", level, most, upgrades && level < s.weaponTierCosts.length ? s.weaponTierCosts[level] : 0, notes));
         }
         if (GunBoards.benchSellsGuns(gs)) for (int i = 0; i < NbConfig.weapons.size(); i++) {
@@ -133,7 +133,7 @@ final class Arsenal {
             if (def == null || def.buyCost <= 0) continue;
             ItemStack icon = Weapons.create(def);
             if (icon.isEmpty()) continue;
-            rows.add(new Row(GUN_FOR_SALE, i, def.id, "sale", icon, def.name, "", def.buyCost, night >= def.buyMinNight ? "" : "From night " + def.buyMinNight, 0, 0, 0, List.of()));
+            rows.add(new Row(GUN_FOR_SALE, i, def.id, "sale", icon, def.name, Weapons.describe(def), def.buyCost, night >= def.buyMinNight ? "" : "From night " + def.buyMinNight, 0, 0, 0, List.of()));
         }
         for (int i = 0; i < NbConfig.shop.size(); i++) {
             ShopEntry e = NbConfig.shop.get(i);

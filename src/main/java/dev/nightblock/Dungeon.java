@@ -101,10 +101,24 @@ final class Dungeon {
         return t.deep && (t.open & (1 << side)) != 0 && t.up != side;
     }
 
-    private record Spot(int cx, int cz, int level, int entry) {}
+    /** A free cell, and the side it is come into from. from: a piece with no passage that way yet, to be broken through. */
+    private record Spot(int cx, int cz, int level, int entry, Tile from) {
+        Spot(int cx, int cz, int level, int entry) {
+            this(cx, cz, level, entry, null);
+        }
+    }
 
-    /** Free cells that a passage of this zone points at, nearest its heart first, those that close a loop before others. */
     private static List<Spot> spots(ServerLevel level, GameState gs, String zone, Random rng) {
+        return spots(level, gs, zone, rng, false);
+    }
+
+    /**
+     * Free cells that a passage of this zone points at, nearest its heart first, those that close a loop before others.
+     * It must never come to a stop, or the zone's structure and its key never come (a run was stuck so in 0.175.0):
+     * when everything it points at is taken it builds there all the same, and with breach, when nothing at all is
+     * pointed at, a wall of some piece beside a free cell is broken through.
+     */
+    private static List<Spot> spots(ServerLevel level, GameState gs, String zone, Random rng, boolean breach) {
         Tile heart = null;
         Map<Long, Spot> found = new HashMap<>();
         Map<Spot, Double> score = new HashMap<>();
@@ -126,11 +140,56 @@ final class Dungeon {
                 score.put(n, Math.abs(cx - heart.cx) + Math.abs(cz - heart.cz) + rng.nextDouble() * 2.5);
             }
         }
-        List<Spot> out = new ArrayList<>(found.values());
+        List<Spot> all = new ArrayList<>(found.values());
+        all.sort((a, b) -> Double.compare(score.get(a), score.get(b)));
         // Never where players have built something: its stone would take the place of it.
+        List<Spot> out = new ArrayList<>(all);
         out.removeIf(s -> !clear(level, Grid.centre(gs, s.cx, s.cz, s.level)));
-        out.sort((a, b) -> Double.compare(score.get(a), score.get(b)));
+        if (out.isEmpty() && !all.isEmpty()) {
+            Nightblock.LOG.warn("Nightblock: everywhere {} could grow is built over ({}); it grows there all the same", zone, all);
+            return all;
+        }
+        if (out.isEmpty() && breach && heart != null) out = breaches(gs, zone, heart, rng);
         return out;
+    }
+
+    /** Free cells beside the zone's pieces on a side with no passage yet; plain passages first, the stairs last. */
+    private static List<Spot> breaches(GameState gs, String zone, Tile heart, Random rng) {
+        List<Spot> out = new ArrayList<>();
+        Map<Spot, Double> score = new HashMap<>();
+        for (Tile t : gs.tiles) {
+            if (!t.deep || !t.in.equalsIgnoreCase(zone) || t.kind.equals("room") || t.kind.equals("structure")) continue;
+            for (int s = 0; s < 4; s++) {
+                if ((t.open & (1 << s)) != 0 || t.up == s) continue;
+                int cx = t.cx + Grid.DX[s], cz = t.cz + Grid.DZ[s];
+                if (!free(gs, cx, cz, t.level)) continue;
+                Spot n = new Spot(cx, cz, t.level, (s + 2) & 3, t);
+                out.add(n);
+                score.put(n, (t.kind.equals("stairs") ? 100 : 0) + Math.abs(cx - heart.cx) + Math.abs(cz - heart.cz) + rng.nextDouble() * 2.5);
+            }
+        }
+        out.sort((a, b) -> Double.compare(score.get(a), score.get(b)));
+        if (!out.isEmpty()) Nightblock.LOG.warn("Nightblock: no passage of {} leads anywhere free; a wall is broken through at {}", zone, out.get(0));
+        return out;
+    }
+
+    /** A passage hewn out of a piece that had none on that side, from its edge in to where it is open already. */
+    private static void breakThrough(ServerLevel level, GameState gs, Tile t, int side) {
+        t.open |= 1 << side;
+        t.joined |= 1 << side;
+        gs.setDirty();
+        BlockPos c = Grid.centre(gs, t.cx, t.cz, t.level);
+        BlockState floor = CryptBlocks.FLAGSTONE.get().defaultBlockState(), air = Blocks.AIR.defaultBlockState();
+        for (int u = edge(side); u >= 1; u--) {
+            boolean open = true;
+            for (int a = -2; a <= 2; a++) for (int h = 1; h <= height(a); h++) if (!level.getBlockState(at(c, side, u, a, h)).isAir()) open = false;
+            if (open && u < edge(side) - 1) break;
+            for (int a = -2; a <= 2; a++) {
+                for (int h = 1; h <= height(a); h++) level.setBlock(at(c, side, u, a, h), air, 3);
+                BlockPos f = at(c, side, u, a, 0);
+                if (level.getBlockState(f).isAir()) level.setBlock(f, floor, 3);
+            }
+        }
     }
 
     /** No more than a stray block or two of the players' in the way, from under its floor to over the ground on its roof. */
@@ -271,8 +330,10 @@ final class Dungeon {
 
     private static Tile piece(ServerLevel level, GameState gs, String zone, boolean first, Random rng) {
         Map<String, Integer> before = Grid.room(gs);
-        for (Spot s : spots(level, gs, zone, rng)) {
+        for (Spot s : spots(level, gs, zone, rng, true)) {
             Tile t = tile(gs, zone, "hall", s.cx, s.cz, s.level);
+            int had = s.from == null ? 0 : s.from.open;
+            if (s.from != null) s.from.open |= 1 << ((s.entry + 2) & 3);           // so that met() sees the way it will have
             t.joined = met(gs, t);
             t.open = t.joined;
             List<Integer> more = new ArrayList<>();
@@ -285,9 +346,11 @@ final class Dungeon {
             gs.tiles.add(t);
             if (Grid.starves(before, gs)) {
                 gs.tiles.remove(t);
+                if (s.from != null) s.from.open = had;
                 continue;
             }
             gs.setDirty();
+            if (s.from != null) breakThrough(level, gs, s.from, (s.entry + 2) & 3);
             Devour.purgeNear(level, gs, Grid.centre(gs, t.cx, t.cz, t.level), Grid.cell() / 2);
             boolean hole = passages(level, gs, t, first, rng);
             land(level, gs, t, hole ? 3 : 0, rng);

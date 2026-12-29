@@ -1898,6 +1898,8 @@ public final class NbConfig {
         public int balloonEmeralds = 0;
         /** Which gun board shows it: pistol, smg, shotgun, rifle, sniper, heavy or launcher. */
         public String board = "";
+        /** What it is, in plain words, for whoever does not know guns (0.176.0): shops, balloons, its wall board and its tooltip show it. Empty: Nightblock's own words for that id. */
+        public String desc = "";
         /** 0.37.0: the boards of any island may be dealt this gun, not only those whose islands.json entry lists it. */
         public boolean anyBoard = false;
     }
