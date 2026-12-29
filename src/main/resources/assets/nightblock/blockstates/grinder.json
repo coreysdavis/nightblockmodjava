@@ -1,19 +1,7 @@
 {
  "variants": {
-  "facing=north": {
+  "": {
    "model": "nightblock:block/grinder"
-  },
-  "facing=east": {
-   "model": "nightblock:block/grinder",
-   "y": 90
-  },
-  "facing=south": {
-   "model": "nightblock:block/grinder",
-   "y": 180
-  },
-  "facing=west": {
-   "model": "nightblock:block/grinder",
-   "y": 270
   }
  }
 }

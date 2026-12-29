@@ -199,6 +199,7 @@ public final class Game {
         Tarot.tick(level, gs);
         Looks.tick(server, gs);
         Machines.hints(level, gs);
+        Grinder.tick(level, gs);
         ZoneBanner.tick(level, gs);
         WorldMap.tick(level, gs);
         ZoneBiomes.tick(level, gs);
@@ -254,6 +255,7 @@ public final class Game {
         gs.roundTotal = 0;
         gs.doubleUntil = 0;
         gs.grinderDay = -1;
+        gs.grinders.clear();
         gs.instaUntil = 0;
         gs.lastPowerup = 0;
         gs.players.clear();

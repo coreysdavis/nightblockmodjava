@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.items.ItemHandlerHelper;
@@ -21,13 +22,193 @@ import net.minecraftforge.registries.ForgeRegistries;
 import javax.annotation.Nullable;
 
 /**
- * The Grinder (0.180.0), on the Foundry's Tapping Floor. Cold until someone feeds its firebox coal (grinderCoal of it,
+ * The Grinder (0.180.0), in the yard of the Foundry's Tapping Floor: one animated model three blocks by three (made in
+ * Blender, tools/grinder): a lava trough and a firebox behind a grate, a housing with a brass control panel, a hopper of
+ * interlocking cutter discs on top, a ram on a frame, a flywheel, a chute and two copper smokestacks. Cold and still until
+ * fired; then its shafts turn, the ram thumps and the lamp lights until nightfall. Cold until someone feeds its firebox coal (grinderCoal of it,
  * coal or charcoal); then it runs until nightfall for everyone. Hold a stack of blocks at it and it eats the stack:
  * every grinderBlocks solid blocks come back as one Gravecrete, twice as hard to blast or claw through as stone. Slabs,
  * dirt, sand and gravel count half; what is left over is kept for that player's next go. Wood it spits back out.
  */
 final class Grinder {
     private Grinder() {}
+
+    // ------------------------------------------------------------------ its blocks
+
+    static final net.minecraft.world.level.block.state.properties.BooleanProperty LIT =
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
+    static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING =
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+
+    /** The middle block of the bottom row: it carries the animated model (GeckoLib) and whether the Grinder runs. */
+    public static class Machine extends net.minecraft.world.level.block.BaseEntityBlock {
+        Machine(Properties props) {
+            super(props);
+            registerDefaultState(stateDefinition.any().setValue(FACING, net.minecraft.core.Direction.NORTH).setValue(LIT, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> b) {
+            b.add(FACING, LIT);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public net.minecraft.world.level.block.RenderShape getRenderShape(BlockState st) {
+            return net.minecraft.world.level.block.RenderShape.ENTITYBLOCK_ANIMATED;
+        }
+
+        @Override
+        public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState st) {
+            return new Tile(pos, st);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public net.minecraft.world.InteractionResult use(BlockState st, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player,
+                                                         net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+            return press(level, pos, player);
+        }
+    }
+
+    /** The rest of its three by three by three: invisible and solid, so the model has something to bump into. */
+    public static class Part extends Block {
+        Part(Properties props) {
+            super(props);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public net.minecraft.world.level.block.RenderShape getRenderShape(BlockState st) {
+            return net.minecraft.world.level.block.RenderShape.INVISIBLE;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public float getShadeBrightness(BlockState st, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+            return 1.0F;
+        }
+
+        @Override
+        public boolean propagatesSkylightDown(BlockState st, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+            return true;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public net.minecraft.world.InteractionResult use(BlockState st, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player,
+                                                         net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+            return press(level, pos, player);
+        }
+    }
+
+    /** Touch the class so its block entity type is registered (with ZoneGate's). */
+    static void init() {}
+
+    static final net.minecraftforge.registries.RegistryObject<net.minecraft.world.level.block.entity.BlockEntityType<Tile>> TILE = ZoneGate.TILES.register("grinder",
+            () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(Tile::new, ModContent.GRINDER.get()).build(null));
+
+    private static final software.bernie.geckolib.core.animation.RawAnimation COLD = software.bernie.geckolib.core.animation.RawAnimation.begin().thenLoop("animation.grinder.cold");
+    private static final software.bernie.geckolib.core.animation.RawAnimation RUNNING = software.bernie.geckolib.core.animation.RawAnimation.begin().thenLoop("animation.grinder.running");
+    private static final software.bernie.geckolib.core.animation.RawAnimation GRIND = software.bernie.geckolib.core.animation.RawAnimation.begin().thenPlay("animation.grinder.grind");
+
+    /** The Grinder's animated model: still and dark while cold; shafts turning, ram thumping and lamp lit while it runs. */
+    public static class Tile extends net.minecraft.world.level.block.entity.BlockEntity implements software.bernie.geckolib.animatable.GeoBlockEntity {
+        private final software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache cache = software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
+
+        Tile(BlockPos pos, BlockState st) {
+            super(TILE.get(), pos, st);
+        }
+
+        @Override
+        public void registerControllers(software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar controllers) {
+            controllers.add(new software.bernie.geckolib.core.animation.AnimationController<>(this, "grinder", 5,
+                    state -> state.setAndContinue(getBlockState().getValue(LIT) ? RUNNING : COLD))
+                    .triggerableAnim("grind", GRIND));
+        }
+
+        @Override
+        public software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+            return cache;
+        }
+
+        @Override
+        public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+            return new net.minecraft.world.phys.AABB(worldPosition).inflate(2, 0, 2).expandTowards(0, 4, 0);
+        }
+    }
+
+    private static net.minecraft.world.InteractionResult press(net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player) {
+        if (!level.isClientSide && player instanceof ServerPlayer sp && Hold.press(sp, pos)) {
+            use(sp, pos);
+            Hold.after(sp);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    // ------------------------------------------------------------------ the build
+
+    /**
+     * Puts the Grinder up round at (the middle of its three by three, at floor level), its front facing f: the model
+     * block in the middle of the bottom row and invisible parts filling the rest of the three by three by three.
+     */
+    static void build(ServerLevel level, GameState gs, BlockPos at, net.minecraft.core.Direction f, String place) {
+        BlockState part = ModContent.GRINDER_PART.get().defaultBlockState();
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) for (int y = 0; y <= 2; y++) {
+            BlockPos q = at.offset(x, y, z);
+            level.setBlock(q, x == 0 && y == 0 && z == 0 ? ModContent.GRINDER.get().defaultBlockState().setValue(FACING, f).setValue(LIT, lit(gs)) : part, 3);
+        }
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {                     // stacks and frame stand above: keep it clear
+            for (int y = 3; y <= 4; y++) if (!level.getBlockState(at.offset(x, y, z)).isAir()) level.setBlock(at.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+            if (level.getBlockState(at.offset(x, -1, z)).isAir()) level.setBlock(at.offset(x, -1, z), Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), 3);
+        }
+        Areas.addRun(level.getServer(), place + " grinder", at.offset(-1, 0, -1), at.offset(1, 4, 1));
+        gs.grinders.add(at.asLong());
+        gs.setDirty();
+        Nightblock.LOG.info("Nightblock: the Grinder built at {} in {}, facing {}", at.toShortString(), place, f);
+    }
+
+    /** The Grinder whose three by three by three holds pos, or null. */
+    @Nullable
+    static BlockPos machineOf(GameState gs, BlockPos pos) {
+        for (long l : gs.grinders) {
+            BlockPos m = BlockPos.of(l);
+            if (Math.abs(pos.getX() - m.getX()) <= 1 && Math.abs(pos.getZ() - m.getZ()) <= 1 && pos.getY() >= m.getY() && pos.getY() <= m.getY() + 2) return m;
+        }
+        return null;
+    }
+
+    /** Once a second: each Grinder follows whether it runs; a running one smokes from its stacks and spits from its lava. */
+    static void tick(ServerLevel level, GameState gs) {
+        if (gs.grinders.isEmpty() || level.getGameTime() % 20 != 0) return;
+        boolean on = lit(gs);
+        for (long l : gs.grinders) {
+            BlockPos m = BlockPos.of(l);
+            if (!level.isLoaded(m)) continue;
+            BlockState st = level.getBlockState(m);
+            if (!(st.getBlock() instanceof Machine)) continue;
+            if (st.getValue(LIT) != on) level.setBlock(m, st.setValue(LIT, on), 3);
+            net.minecraft.core.Direction f = st.getValue(FACING), right = f.getClockWise();
+            net.minecraft.world.phys.Vec3 c = net.minecraft.world.phys.Vec3.atBottomCenterOf(m);
+            if (on) for (int side : new int[]{-1, 1}) {
+                net.minecraft.world.phys.Vec3 top = c.add(right.getStepX() * side * 1.06 - f.getStepX() * 1.19, 3.85, right.getStepZ() * side * 1.06 - f.getStepZ() * 1.19);
+                level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, top.x, top.y, top.z, 1, 0.05, 0.05, 0.05, 0.01);
+            }
+            if (level.random.nextInt(on ? 2 : 4) == 0) {
+                net.minecraft.world.phys.Vec3 lava = c.add(f.getStepX() * 1.2 + right.getStepX() * (level.random.nextDouble() - 0.5) * 2, 0.5,
+                        f.getStepZ() * 1.2 + right.getStepZ() * (level.random.nextDouble() - 0.5) * 2);
+                level.sendParticles(ParticleTypes.LAVA, lava.x, lava.y, lava.z, 1, 0.05, 0, 0.05, 0);
+            }
+        }
+    }
+
+    /** When it takes a stack: the model shudders and its cutters spin (GeckoLib's triggered animation). */
+    private static void shudder(ServerLevel level, BlockPos clicked) {
+        BlockPos m = machineOf(GameState.get(level.getServer()), clicked);
+        if (m != null && level.getBlockEntity(m) instanceof Tile t) t.triggerAnim("grinder", "grind");
+    }
+
+    // ------------------------------------------------------------------ using it
 
     /** Half-blocks a player has put in that have not yet made a whole Gravecrete. */
     static final String OWED = "nb_grinder_owed";
@@ -126,6 +307,7 @@ final class Grinder {
         p.getPersistentData().putInt(OWED, owed);
         held.setCount(0);
         if (out > 0) ItemHandlerHelper.giveItemToPlayer(p, gravecrete(out));
+        shudder(p.serverLevel(), pos);
         ServerLevel level = p.serverLevel();
         level.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 2.2, pos.getZ() + 0.5, 8, 0.2, 0.3, 0.2, 0.02);
         level.playSound(null, pos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1.0F, 0.7F);

@@ -675,6 +675,13 @@ final class Commands {
                     if (!gs.grid) return say(c, "This run's islands are not on the grid.");
                     return say(c, Grid.forceBonus(level, gs) ? "A bonus drifts in." : "No bonus left (or nowhere to put it).");
                 }))
+                .then(literal("grinder").executes(c -> {
+                    // 0.180.0: the Foundry's Grinder, built four blocks in front of you, facing you.
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    net.minecraft.core.Direction f = p.getDirection();
+                    Grinder.build(p.serverLevel(), GameState.get(p.serverLevel()), p.blockPosition().relative(f, 5), f.getOpposite(), "Debug");
+                    return say(c, "A Grinder stands in front of you.");
+                }))
                 .then(literal("coil").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);

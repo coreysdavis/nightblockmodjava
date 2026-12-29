@@ -18,6 +18,7 @@ public class Nightblock {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ZoneGate.init();
         CryptDoors.init();
+        Grinder.init();
         ModContent.BLOCKS.register(bus);
         ZoneGate.TILES.register(bus);
         ModContent.ITEMS.register(bus);

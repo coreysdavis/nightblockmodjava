@@ -1883,10 +1883,12 @@ keeper at the door: Water Bucket 4 (the cheapest anywhere), Cauldron 6, Sponge 1
 Water Breathing 8, Healing 12. Lava and water side by side still make cobblestone, and fire still spreads. Existing
 settings files get both places (config version 55).
 
-**The Grinder and Gravecrete (0.180.0).** A coal-fired Grinder stands in the yard of the Tapping Floor: a brick firebox,
-an iron drum housing with its teeth showing through a slot, and a hopper on top. It is cold until someone holds coal at
-it and holds F: 4 coal (or charcoal; a coal block counts as nine) fire it for everyone until nightfall, and at night its
-fire is out. While it runs, hold a stack of blocks at it and hold F: it eats the stack, and every 8 solid blocks come back
+**The Grinder and Gravecrete (0.180.0).** A coal-fired Grinder stands in the yard of the Tapping Floor, three blocks by
+three and taller than a man: a trough of lava and a firebox glowing behind a grate, an iron housing banded in copper with
+a brass control panel, a hopper on top where two shafts of interlocking cutter discs wait, a ram on a frame over them, a
+flywheel on its side, a chute, and two copper smokestacks. It is one animated model (made in Blender, `tools/grinder`). It
+is cold and still until someone holds coal at it and holds F: 4 coal (or charcoal; a coal block counts as nine) fire it for everyone until nightfall: its shafts turn, its ram
+thumps, its lamp lights and its stacks smoke. At night its fire is out. While it runs, hold a stack of blocks at it and hold F: it eats the stack with a shudder, and every 8 solid blocks come back
 as one **Gravecrete**, dark cement packed with chips of bone, twice as hard as stone to blow up or for monsters to claw
 through. Slabs, dirt, sand and gravel count half; what is left over toward the next one is kept for your next go. Wood it
 spits back out, and it takes none of the mod's own machines or props. Settings: `grinder` (off: no Grinder),
@@ -2906,6 +2908,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb fix fight` | op | calls off a guardian fight that hangs: the team wakes at the mist and the guardian is whole again; a fight whose structure is gone from the map is ended too |
 | `/nb fix player <name>` | op | brings a player home from wherever they are, back on their feet if they were down |
 | `/nb island` | op | bring in the next sky island now (a piece of road once every island is here) |
+| `/nb debug grinder` | op | puts up the Foundry's Grinder five blocks in front of you, facing you |
 | `/nb debug grid` | op | the map of this run: every cell, level by level |
 | `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`, or `long` for a piece of two or three cells) |
 | `/nb debug structure` | op | bring in the next structure now |

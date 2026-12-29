@@ -113,6 +113,7 @@ public final class ClientModels {
         e.registerEntityRenderer(ModMobs.SENTRY.get(), SentryRenderer::new);
         e.registerBlockEntityRenderer(ZoneGate.TILE.get(), ctx -> new ZoneGateRenderer());
         e.registerBlockEntityRenderer(CryptDoors.TILE.get(), ctx -> new CryptDoorsClient());
+        e.registerBlockEntityRenderer(Grinder.TILE.get(), ctx -> new GrinderRenderer());
         e.registerEntityRenderer(NightTrap.TYPE.get(), TrapRenderer::new);
         e.registerEntityRenderer(Grenades.THROWN.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         e.registerEntityRenderer(Grenades.DISCO_HEN.get(), DiscoHenModel.Renderer::new);

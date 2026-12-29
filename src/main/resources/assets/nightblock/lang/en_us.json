@@ -749,6 +749,7 @@
   "entity.nightblock.stevedore": "Stevedore",
   "item.nightblock.stevedore_spawn_egg": "Stevedore Spawn Egg",
   "item.nightblock.gear_purse": "Miser's Purse",
+  "block.nightblock.gravecrete": "Gravecrete",
   "block.nightblock.grinder": "Grinder",
-  "block.nightblock.gravecrete": "Gravecrete"
+  "block.nightblock.grinder_part": "Grinder"
 }

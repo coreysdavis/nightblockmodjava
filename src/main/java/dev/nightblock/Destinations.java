@@ -486,10 +486,7 @@ public final class Destinations {
                     chests++;
                 }
                 case "grinder" -> {
-                    if (NbConfig.settings.grinder) {
-                        Machines.put(level, at, ModContent.GRINDER.get(), f);
-                        Nightblock.LOG.info("Nightblock: a Grinder at {} in {}", at.toShortString(), d.name);
-                    }
+                    if (NbConfig.settings.grinder) Grinder.build(level, gs, at, f, d.name);
                 }
                 case "spawn" -> site.spawns.add(at);
                 case "ambush" -> site.ambushes.add(at);
