@@ -67,7 +67,7 @@ final class Repair {
             NbConfig.ZoneDef z = NbConfig.zone(e.getKey());
             int pieces = 0, nights = gs.round - e.getValue();
             for (GameState.Tile t : gs.tiles) if (e.getKey().equalsIgnoreCase(t.in)) pieces++;
-            String s = e.getKey() + ": " + pieces + " pieces, open for " + nights + " nights";
+            String s = e.getKey() + ": " + pieces + (pieces == 1 ? " piece" : " pieces") + ", open for " + nights + (nights == 1 ? " night" : " nights");
             if (z != null && z.structure != null && z.structure.name != null && !z.structure.name.isEmpty()) {
                 GameState.Structure st = Structures.byName(gs, z.structure.name);
                 if (st != null) s += "; " + st.name + (st.state == 2 ? " is beaten" : " is here, not beaten");

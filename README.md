@@ -2823,6 +2823,13 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb spawn <name or entity id>` | op | spawn one roster monster now |
 | `/nb powerup <type>` | op | trigger a pickup |
 | `/nb newrun` | op | end the run and start a fresh island |
+| `/nb fix` | op | what looks stuck in this run, and what to do about it (0.177.0; every `/nb fix` works from the server console too, and is written to the log) |
+| `/nb fix zone <zone>` | op | brings the next thing to an open zone now, as a night would: its structure when that is due, else an island or a road |
+| `/nb fix key [count]` | op | gives the team a key |
+| `/nb fix gate <zone>` | op | opens the gate to a locked zone, with no key used |
+| `/nb fix beaten <structure>` | op | a structure that is here counts as beaten: its key, its stars for whoever is online, and its place in the count of guardians |
+| `/nb fix fight` | op | calls off a guardian fight that hangs: the team wakes at the mist and the guardian is whole again |
+| `/nb fix player <name>` | op | brings a player home from wherever they are, back on their feet if they were down |
 | `/nb island` | op | bring in the next sky island now (a piece of road once every island is here) |
 | `/nb debug grid` | op | the map of this run: every cell, level by level |
 | `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`, or `long` for a piece of two or three cells) |
