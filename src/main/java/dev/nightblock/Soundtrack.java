@@ -4,14 +4,18 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.AudioStream;
+import net.minecraft.client.sounds.SoundBufferLibrary;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -20,6 +24,7 @@ import net.minecraftforge.client.event.sound.PlaySoundEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -32,29 +37,45 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 /**
  * The mod's music, on each player's own computer: pieces for the title screen, the day (with quiet sounds between them,
- * and two zones that have a piece of their own), the first nights, the later nights, and a night with a boss. Which piece
- * belongs where is in assets/nightblock/music_cast.json, written by tools/make_music_cast.py. The player's own files
- * (OwnAudio) and settings.json "sounds" come before any of it. Never loaded on a dedicated server.
+ * and some zones that have a piece of their own), the first nights, the later nights, and a night with a boss. A zone's
+ * day music is the pool named after its biome (foundry), its nights' that name with _night (foundry_night), and that of its
+ * nights with a boss or a blood moon that name with _boss; without one, a zone has what everywhere has. A pack night has
+ * the pool hounds in every zone. The Coil's
+ * fight has a pool for each of its stages (coil_1 to coil_3), a moon trial the pool moon; the shops' tunes are in the pool shop (ShopMusic). A run that is lost has the pool game_over, and one won over the
+ * Coil coil_slain: once, from the first beat. Which piece belongs where is in assets/nightblock/music_cast.json, written by
+ * tools/make_music_cast.py. The player's own files (OwnAudio) and settings.json "sounds" come before any of it. Never loaded on a dedicated server.
  */
 final class Soundtrack {
     private Soundtrack() {}
 
-    /** One piece of the cast: its name in sounds.json, and how long it is in ticks. */
-    private record Piece(String key, int ticks) {}
+    /**
+     * One piece of the cast: its name in sounds.json, and how long it is in ticks. A piece in two files (IntroLoopStream)
+     * has both of them here, and repeats until the music changes; for the others they are null.
+     */
+    private record Piece(String key, int ticks, ResourceLocation intro, ResourceLocation loop) {}
 
     private static final Map<String, List<Piece>> CAST = new HashMap<>();
     /** What is still to be played of each pool before any of it comes round again. */
     private static final Map<String, Deque<Piece>> BAGS = new HashMap<>();
     /** The pools that belong to a time, not a place. */
-    private static final Set<String> HOURS = Set.of("menu", "day", "early", "late", "boss", "own music_night", "own music_boss");
+    private static final Set<String> HOURS = Set.of("menu", "game_over", "coil_slain", "moon", "none", "day", "early", "late", "boss", "hounds", "own music_night", "own music_boss");
     private static final RandomSource RNG = RandomSource.create();
     /** The next piece comes in this long before the end of the one before it (the files fade out over their last moments). */
     private static final int OVERLAP = 40;
+    /** How much of the music goes at the counter of a shop that is playing. */
+    private static final float SHOP_DIP = 0.7F;
     /** How long the camera has to be in (or out of) a zone before the music follows. */
     private static final int ZONE_HOLD = 80;
+
+    /** The pools of a run's end: lost, and the Coil killed. Their one piece plays once, whatever the hour. */
+    static final String GAME_OVER = "game_over", COIL_SLAIN = "coil_slain";
+    /** A moon trial's pool; and what plays when nothing is to: there is no such pool. */
+    static final String MOON = "moon", NONE = "none";
 
     private static Track track;
     /** What is playing: a pool of the cast, or "own ..." for the player's own files (or a sound settings.json names). null: the game's own music. */
@@ -74,7 +95,21 @@ final class Soundtrack {
     private static String guardian = "";
     private static float guardianPitch = 1.0F;
 
+    /** GAME_OVER or COIL_SLAIN when the run has just ended so: its piece has the floor until it ends, the next run begins or night falls. Else null. */
+    private static String ending;
+
+    /** What the server says is to be heard whatever the hour: a guardian's pool, one of the Coil's, a moon trial's, GAME_OVER or COIL_SLAIN once when the run ends so, or "" for no more of it. */
     static void guardian(String pool, float pitch) {
+        if (GAME_OVER.equals(pool) || COIL_SLAIN.equals(pool)) {
+            if (!CAST.containsKey(pool) || !NbConfig.settings.soundtrack || NbConfig.settings.musicVolume <= 0) return;
+            // Dead silent at once, also what is still fading out: the piece opens with a blow.
+            Minecraft.getInstance().getSoundManager().stop(null, SoundSource.MUSIC);
+            track = null;
+            playing = null;
+            guardian = "";
+            ending = pool;
+            return;
+        }
         guardian = pool == null ? "" : pool;
         guardianPitch = Mth.clamp(pitch, 0.5F, 2.0F);
     }
@@ -85,12 +120,18 @@ final class Soundtrack {
             for (JsonElement e : all) {
                 JsonObject o = e.getAsJsonObject();
                 CAST.computeIfAbsent(o.get("pool").getAsString(), k -> new ArrayList<>())
-                        .add(new Piece(o.get("id").getAsString().replace('/', '_'), (int) (o.get("seconds").getAsDouble() * 20)));
+                        .add(new Piece(o.get("id").getAsString().replace('/', '_'), (int) (o.get("seconds").getAsDouble() * 20), file(o, "intro"), file(o, "loop")));
             }
+            // A piece that repeats has its pool to itself: it never makes way, so another would only be heard now and then.
+            for (List<Piece> pool : CAST.values()) if (pool.stream().anyMatch(p -> p.loop != null)) pool.removeIf(p -> p.loop == null);
         } catch (Exception ex) {
             Nightblock.LOG.warn("Nightblock: could not read its music list: {}", ex.toString());
         }
         MinecraftForge.EVENT_BUS.register(Soundtrack.class);
+    }
+
+    private static ResourceLocation file(JsonObject o, String part) {
+        return o.has(part) ? new ResourceLocation(Nightblock.MODID, o.get(part).getAsString()) : null;
     }
 
     /** One piece playing: it fades in, and fades out when told to rather than stopping dead. */
@@ -99,8 +140,14 @@ final class Soundtrack {
         /** In ticks: how long it has played, and when the next one is due (-1: not known, or it loops). */
         private int age, due;
         private float goal;
+        /** The piece, when it is one in two files; else null. */
+        private final Piece parts;
+        /** How much quieter it gets each tick on its way out. */
+        private float drop = 0.012F;
+        /** It starts at full strength, and makes way for no hen. */
+        private boolean whole;
 
-        Track(SoundEvent event, boolean loop, float goal, boolean slowly, int due) {
+        Track(SoundEvent event, boolean loop, float goal, boolean slowly, int due, Piece parts) {
             super(event, SoundSource.MUSIC, SoundInstance.createUnseededRandom());
             this.looping = loop;
             this.delay = 0;
@@ -110,6 +157,36 @@ final class Soundtrack {
             this.goal = goal;
             this.step = slowly ? 0.012F : 0.05F;
             this.due = due;
+            this.parts = parts;
+        }
+
+        /** Playing its intro and then its loop: not when a resource pack or settings.json has put another sound in its place. */
+        boolean repeats() {
+            return parts != null && getSound() != null && getSound().getLocation().equals(parts.intro);
+        }
+
+        @Override
+        public CompletableFuture<AudioStream> getStream(SoundBufferLibrary buffers, Sound sound, boolean looping) {
+            if (!repeats()) return super.getStream(buffers, sound, looping);
+            ResourceManager files = Minecraft.getInstance().getResourceManager();
+            return CompletableFuture.supplyAsync(() -> {
+                try {
+                    return new IntroLoopStream(bytes(files, parts.intro), bytes(files, parts.loop));
+                } catch (IOException ex) {
+                    throw new CompletionException(ex);
+                }
+            }, Util.backgroundExecutor()).handle((s, ex) -> {
+                if (ex == null) return CompletableFuture.<AudioStream>completedFuture(s);
+                // Without its loop it plays its intro, and the next piece follows.
+                Nightblock.LOG.warn("Nightblock: {} cannot repeat: {}", parts.key, ex.toString());
+                return super.getStream(buffers, sound, false);
+            }).thenCompose(f -> f);
+        }
+
+        private static byte[] bytes(ResourceManager files, ResourceLocation id) throws IOException {
+            try (InputStream in = files.open(Sound.SOUND_LISTER.idToFile(id))) {
+                return in.readAllBytes();
+            }
         }
 
         /** Of the player's own files, not the one that has just played. */
@@ -124,8 +201,9 @@ final class Soundtrack {
         public void tick() {
             age++;
             if (goal > 0 && playing != null && playing.startsWith("guardian_")) pitch += (guardianPitch - pitch) * 0.05F;
-            float to = henTicks > 0 ? 0 : goal;
-            volume = to > volume ? Math.min(to, volume + step) : Math.max(to, volume - 0.012F);
+            // Beside a shop with a tune of its own it goes down, not out.
+            float to = henTicks > 0 && !whole ? 0 : goal * (1 - SHOP_DIP * ShopMusic.near());
+            volume = to > volume ? Math.min(to, volume + step) : Math.max(to, volume - drop);
             if (goal <= 0 && volume <= 0.001F) stop();
         }
 
@@ -134,7 +212,18 @@ final class Soundtrack {
             return true;
         }
 
+        Track whole() {
+            whole = true;
+            volume = goal;
+            return this;
+        }
+
         void fadeOut() {
+            goal = 0;
+        }
+
+        void fadeOut(float drop) {
+            this.drop = drop;
             goal = 0;
         }
 
@@ -152,7 +241,27 @@ final class Soundtrack {
         henTicks = 10;
     }
 
+    static boolean henDancing() {
+        return henTicks > 0;
+    }
+
+    static boolean ending() {
+        return ending != null;
+    }
+
+    /** The tune of the shop with this number, or null if there are none. */
+    static SoundEvent shopTune(int shop) {
+        List<Piece> all = CAST.get("shop");
+        return all == null || all.isEmpty() ? null : Sfx.event(all.get(Math.floorMod(shop, all.size())).key);
+    }
+
+    /** The next run has begun, or its night has: what is left of the Game Over piece fades out. */
+    static void moveOn() {
+        ending = null;
+    }
+
     static void leave() {
+        ending = null;
         if (track != null) track.fadeOut();
         track = null;
         playing = null;
@@ -169,24 +278,35 @@ final class Soundtrack {
     /** What should be playing now. phase and night are what the server last said (Gloom). */
     private static String want(Minecraft mc, int phase, int night) {
         if (mc.level == null) return mc.getOverlay() != null || OwnAudio.hasMenu() ? null : "menu";
+        if (ending != null) return ending;
+        // On the moon there is its own piece while the trial is on, and otherwise nothing.
+        if (mc.level.dimension().equals(Trials.MOON)) return MOON.equals(guardian) && NbConfig.settings.moonMusic && CAST.containsKey(MOON) ? MOON : NONE;
         if (!guardian.isEmpty() && CAST.containsKey(guardian)) return guardian;
         if (phase < 0) return null;
-        if (phase == 0) return own("music_day") ? "own music_day" : zone.isEmpty() ? "day" : zone;
+        if (phase == 0) return own("music_day") ? "own music_day" : CAST.containsKey(zone) ? zone : "day";
         if (phase >= 2 && own("music_boss")) return "own music_boss";
         if (own("music_night")) return "own music_night";
+        // A pack night is the hounds' everywhere, before a zone's own worst nights.
+        if (phase == 4 && CAST.containsKey("hounds")) return "hounds";
+        String here = zone + (phase >= 2 ? "_boss" : "_night");
+        if (CAST.containsKey(here)) return here;
         return phase >= 2 ? "boss" : night > NbConfig.settings.musicEarlyNights ? "late" : "early";
     }
 
-    /** The zone the camera is in, if it has a piece of its own, once it has been there (or out of it) for a few seconds. */
+    /** The zone the camera is in, if it has any music of its own, once it has been there (or out of it) for a few seconds. */
     private static void zone(Minecraft mc) {
         if (mc.level == null || mc.isPaused() || !mc.gameRenderer.getMainCamera().isInitialized()) return;
         String at = mc.level.getBiome(BlockPos.containing(mc.gameRenderer.getMainCamera().getPosition())).unwrapKey()
-                .map(k -> k.location()).filter(r -> r.getNamespace().equals(Nightblock.MODID) && CAST.containsKey(r.getPath())).map(ResourceLocation::getPath).orElse("");
+                .map(k -> k.location()).filter(r -> r.getNamespace().equals(Nightblock.MODID) && hasMusic(r.getPath())).map(ResourceLocation::getPath).orElse("");
         if (!at.equals(zoneSeen)) {
             zoneSeen = at;
             zoneTicks = 0;
         }
         if (++zoneTicks >= ZONE_HOLD) zone = at;
+    }
+
+    private static boolean hasMusic(String zone) {
+        return CAST.containsKey(zone) || CAST.containsKey(zone + "_night") || CAST.containsKey(zone + "_boss");
     }
 
     /** The next piece of a pool: all of them in a random order before any comes again, and never one twice running. */
@@ -209,23 +329,34 @@ final class Soundtrack {
         zone(mc);
         if (henTicks > 0 && !mc.isPaused()) henTicks--;
         String want = !s.soundtrack || vol <= 0 ? null : want(mc, phase, night);
+        if (want == null) ending = null;
         if (want == null ? playing != null : !want.equals(playing)) {
-            if (track != null) track.fadeOut();
+            // The Coil's next stage: its piece opens with the change, so it comes in at once as the last one drops away.
+            boolean stage = want != null && want.startsWith("coil_");
+            boolean moon = MOON.equals(want);
+            if (track != null) track.fadeOut(stage ? 0.07F : NONE.equals(want) ? 0.03F : 0.012F);
             track = null;
             // Day music waits a little before it starts; the night's comes straight in under the bell.
-            rest = "own music_day".equals(want) || "day".equals(want) && (playing == null || HOURS.contains(playing)) ? 100 : 30;
+            rest = "own music_day".equals(want) || "day".equals(want) && (playing == null || HOURS.contains(playing) || playing.endsWith("_night") || playing.endsWith("_boss")) ? 100 : 30;
+            if (ending != null || stage || moon) rest = 0;
+            else if (GAME_OVER.equals(playing) || COIL_SLAIN.equals(playing)) rest = Math.max(rest, 60);   // it has faded out by then
             playing = want;
             gapNext = false;
         }
-        if (want == null) return;
-        boolean own = want.startsWith("own "), byDay = !own && phase == 0 && !want.equals("menu") && !want.startsWith("guardian_");
-        boolean over = false;
+        if (want == null || want.equals(NONE)) return;
+        boolean own = want.startsWith("own "), byDay = !own && phase == 0 && !want.equals("menu") && ending == null && !want.startsWith("guardian_") && !want.startsWith("coil_") && !want.equals(MOON);
         if (track != null) {
             track.aim(vol);
             boolean active = mc.getSoundManager().isActive(track);
             if (active && (track.due < 0 || track.age < track.due)) return;
+            if (ending != null) {
+                ending = null;
+                track = null;
+                return;
+            }
             // The piece is ending, or has ended (or the game dropped it, or could not play it).
-            if (!active && track.age < 40) rest = 200;
+            // A fight's piece is back soon: going to another dimension stops every sound.
+            if (!active && track.age < 40) rest = want.startsWith("coil_") || want.equals(MOON) ? 20 : 200;
             else if (want.equals("own music_day")) rest = 900 + RNG.nextInt(900);
             else if (want.equals("menu")) rest = 300;
             else rest = 0;
@@ -233,9 +364,10 @@ final class Soundtrack {
             if (active && byDay && !gapNext) track.fadeOut();
             track = null;
         }
-        if (mc.isPaused() || henTicks > 0 || --rest > 0) return;
+        if (mc.isPaused() || henTicks > 0 && ending == null || --rest > 0) return;
         if (mc.options.getSoundSourceVolume(SoundSource.MUSIC) <= 0 || mc.options.getSoundSourceVolume(SoundSource.MASTER) <= 0) {
             rest = 40;
+            ending = null;   // not heard now, so not later either
             return;
         }
         Track next;
@@ -247,12 +379,13 @@ final class Soundtrack {
                 return;
             }
             // At night one piece loops, unless the player has given several: then one follows another.
-            next = new Track(se, !key.equals("music_day") && OwnAudio.count(key) < 2, vol, true, -1);
+            next = new Track(se, !key.equals("music_day") && OwnAudio.count(key) < 2, vol, true, -1, null);
         } else {
             boolean gap = byDay && gapNext;
             Piece p = draw(gap ? "gap" : want);
             SoundEvent se = p == null ? null : Sfx.event(p.key);
             if (se == null) {
+                ending = null;
                 gapNext = false;
                 rest = 200;
                 return;
@@ -260,9 +393,11 @@ final class Soundtrack {
             last = p;
             pieceKey = p.key;
             // Another sound in its place (settings.json) has a length of its own: it plays to its end.
-            int due = own(p.key) ? -1 : Math.max(40, p.ticks - OVERLAP);
+            // So does a piece in two files, which has no end of its own.
+            int due = own(p.key) || p.loop != null || ending != null ? -1 : Math.max(40, p.ticks - OVERLAP);
             if (gap) due = due < 0 ? 1600 : Math.min(due, 1200 + RNG.nextInt(800));
-            next = new Track(se, false, vol, gap, due);
+            next = new Track(se, false, vol, gap, due, p.loop == null ? null : p);
+            if (ending != null || want.startsWith("coil_") || want.equals(MOON)) next.whole();
             if (byDay) gapNext = !gap;
         }
         mc.getMusicManager().stopPlaying();
@@ -287,7 +422,8 @@ final class Soundtrack {
         Sound snd = track.getSound();
         String own = snd == null ? null : OwnAudio.fileOf(snd.getLocation());
         String file = snd == null ? "?" : own != null ? own : snd.getLocation().toString();
-        String when = track.due < 0 ? secs(track.age) : secs(track.age) + " of " + secs(track.due + OVERLAP);
+        if (track.repeats()) file += " then " + track.parts.loop;
+        String when = track.due < 0 ? secs(track.age) + (track.repeats() ? ", repeats" : "") : secs(track.age) + " of " + secs(track.due + OVERLAP);
         return pieceKey + " (pool: " + pool + ", file: " + file + ", " + when + ")";
     }
 
@@ -325,6 +461,6 @@ final class Soundtrack {
     static String debugState() {
         return "music=" + (playing == null ? "none" : playing.replace(' ', ':')) + " musicVolume=" + (track == null ? "0" : String.format(java.util.Locale.ROOT, "%.2f", track.level()))
                 + " musicFile=" + (track == null || track.getSound() == null ? "none" : track.getSound().getLocation().getPath())
-                + " musicAge=" + (track == null ? 0 : track.age) + "/" + (track == null ? 0 : track.due) + " musicRest=" + rest + " playingNow=" + Minecraft.getInstance().getSoundManager().getDebugString().replace(' ', '_') + " musicHen=" + henTicks;
+                + " musicAge=" + (track == null ? 0 : track.age) + "/" + (track == null ? 0 : track.due) + " musicRest=" + rest + " playingNow=" + Minecraft.getInstance().getSoundManager().getDebugString().replace(' ', '_') + " musicHen=" + henTicks + " shopMusic=" + ShopMusic.debugState();
     }
 }

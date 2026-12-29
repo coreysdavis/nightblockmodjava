@@ -110,7 +110,7 @@ public final class Net {
     /** Server -> client: a power-up went off there. kind is Powerups.Type's ordinal. */
     public record Fx(int kind, double x, double y, double z) {}
 
-    /** Server -> client: the hour. 0 day, 1 night, 2 a night with a boss or a pack out, 3 a blood moon; and which night it is (by day, the next). */
+    /** Server -> client: the hour. 0 day, 1 night, 2 a night with a boss out, 3 a blood moon, 4 a pack night (2 and up look alike but for the red moon); and which night it is (by day, the next). */
     public record Mood(int phase, int night) {}
 
     /** Server -> client: the Coil shows itself. kind 0 arches, 1 passing below, 2 the head; where round the sky (degrees); how long (ticks). */

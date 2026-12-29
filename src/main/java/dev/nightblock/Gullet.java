@@ -47,9 +47,11 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 /**
  * The endgame's second half (0.157.0; design in endgame-design.md): the fight with the Coil.
@@ -119,6 +121,8 @@ public final class Gullet {
         int phase = 0, t = 0, step = 0, marked = -1, mark = 0, starer = -1, crush = 0, intro = 100, dying = -1;
         UUID stareAt;
         int pay;
+        /** Whom the music has been told to, and which: a player who comes back is another ServerPlayer. */
+        final Map<ServerPlayer, String> music = new WeakHashMap<>();
     }
 
     static Fight fight;
@@ -296,8 +300,17 @@ public final class Gullet {
             Game.title(p, Component.literal("The Coil").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
                     Component.literal("Hide from its eyes. Ring the bells. Don't stand where it bites.").withStyle(ChatFormatting.GRAY));
             Sfx.to(p, "guardian_stinger", 0.9F, 0.6F);
-            Net.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Net.ArenaMusic(s.coilMusic, 0.8F));
+            music(p, f);
         }
+    }
+
+    /** Tells a player here what the fight sounds like now, if they do not know: the Coil's own music has a pool for each stage, any other in coilMusic plays all through. */
+    private static void music(ServerPlayer p, Fight f) {
+        String set = NbConfig.settings.coilMusic == null ? "" : NbConfig.settings.coilMusic.trim();
+        boolean own = set.equals("coil");
+        String pool = own ? "coil_" + Math.max(1, f.phase) : set;
+        if (pool.equals(f.music.put(p, pool))) return;
+        Net.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Net.ArenaMusic(pool, own ? 1.0F : 0.8F));
     }
 
     /** The arena's chunks stay loaded while the fight is on, so the Coil is there before anyone has arrived. */
@@ -367,6 +380,7 @@ public final class Gullet {
         for (ServerPlayer p : team) {
             if (p.level() != realm) continue;
             if (!f.bar.getPlayers().contains(p)) f.bar.addPlayer(p);
+            music(p, f);
             GameState.RunPlayer rp = gs.players.get(p.getUUID());
             if (rp == null || !rp.downed) up.add(p);
             if (p.getY() < DECK - 18 && !p.isSpectator()) catchFall(realm, p, f);

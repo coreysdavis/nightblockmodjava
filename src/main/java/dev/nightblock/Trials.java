@@ -255,10 +255,16 @@ final class Trials {
         t.bar = new ServerBossEvent(Component.literal("The moon is waking...").withStyle(ChatFormatting.RED), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
         t.bar.addPlayer(p);
         ACTIVE.put(t.who, t);
+        music(p, "moon");
 
         Game.title(p, Component.literal(kind.title).withStyle(ChatFormatting.RED), Component.literal(kind.sub));
         moon.playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8F, 0.6F);
         return true;
+    }
+
+    /** The trial's music starts when they are there, and is over when the trial is (Soundtrack). */
+    private static void music(ServerPlayer p, String pool) {
+        Net.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), new Net.ArenaMusic(pool, 1.0F));
     }
 
     private static int freeArena() {
@@ -557,6 +563,7 @@ final class Trials {
     private static void end(ServerLevel moon, Trial t, ServerPlayer p, boolean won, long now) {
         t.won = won;
         t.doneAt = now;
+        music(p, "");
         for (UUID id : t.mobs) if (moon.getEntity(id) instanceof Mob m) m.discard();
         t.bar.setName(Component.literal(won ? "Tamed!" : "The shadow has passed").withStyle(won ? ChatFormatting.GOLD : ChatFormatting.GRAY));
         t.bar.setColor(won ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.WHITE);
@@ -596,6 +603,7 @@ final class Trials {
         CompoundTag save = p.getPersistentData().getCompound(SAVE);
         if (save.isEmpty()) return;
         p.getPersistentData().remove(SAVE);
+        music(p, "");
         WonderDef w = Wonders.byId(save.getString("Wonder"));
         int dust = p.getInventory().countItem(Moon.DUST.get());
         Moon.lighten(p, false);
