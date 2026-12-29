@@ -183,6 +183,7 @@ public final class EclipseTools {
         }
         ItemStack out = new ItemStack(to);
         EnchantmentHelper.setEnchantments(EnchantmentHelper.getEnchantments(held), out);
+        ToolAmp.carry(held, out);
         String was = held.getHoverName().getString();
         p.setItemInHand(InteractionHand.MAIN_HAND, out);
         ServerLevel level = p.serverLevel();
@@ -288,6 +289,7 @@ public final class EclipseTools {
     /** A source block (or the one block) broken with the Eclipse Pickaxe: now and then it drops twice. */
     @SubscribeEvent
     public static void onBreak(BlockEvent.BreakEvent e) {
+        ToolAmp.webs(e);
         if (!(e.getPlayer() instanceof ServerPlayer p) || !(e.getLevel() instanceof ServerLevel level)) return;
         BlockPos pos = e.getPos();
         Long until = walls.remove(key(level, pos));

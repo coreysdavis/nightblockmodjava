@@ -75,6 +75,8 @@ public class GameState extends SavedData {
     public int firstKeyRound = -1;
     public String ending = "";
     public java.util.UUID ferryId;
+    /** Where he is to be found, and the supply balloon (0.178.0, Berth); null while they are not here. */
+    public BlockPos ferryAt, balloonAt;
     /** The zone this run started in (0.132.0; "" for the first in zones.json, as runs before it did). */
     public String startZone = "";
     /** The machines standing in this run, by block id (0.107.0): the map tells what is where from it. */
@@ -306,6 +308,8 @@ public class GameState extends SavedData {
         g.firstKeyRound = t.contains("firstKeyRound") ? t.getInt("firstKeyRound") : -1;
         g.ending = t.getString("ending");
         g.ferryId = t.hasUUID("ferryId") ? t.getUUID("ferryId") : null;
+        g.ferryAt = t.contains("ferryAt") ? BlockPos.of(t.getLong("ferryAt")) : null;
+        g.balloonAt = t.contains("balloonAt") ? BlockPos.of(t.getLong("balloonAt")) : null;
         g.startZone = t.getString("startZone");
         NbConfig.startAt(g.startZone);
         readBarricades(t, "barricades", g.oldBarricades);
@@ -515,6 +519,8 @@ public class GameState extends SavedData {
         t.putInt("firstKeyRound", firstKeyRound);
         t.putString("ending", ending == null ? "" : ending);
         if (ferryId != null) t.putUUID("ferryId", ferryId);
+        if (ferryAt != null) t.putLong("ferryAt", ferryAt.asLong());
+        if (balloonAt != null) t.putLong("balloonAt", balloonAt.asLong());
         t.putString("startZone", startZone == null ? "" : startZone);
         ListTag isl = new ListTag();
         for (Island x : islands) {

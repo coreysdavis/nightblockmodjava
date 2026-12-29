@@ -150,7 +150,7 @@ final class GunBoards {
         java.util.Collections.shuffle(slots, new java.util.Random(level.getSeed() * 31 + gs.run * 0x9E3779B97F4A7C15L + isl.center.asLong()));
         int slot = 0;
         for (String id : d.guns) {
-            WeaponDef def = weapon(id);
+            WeaponDef def = fit(level, gs, weapon(id), isl.center);
             if (def == null || !Weapons.available(def)) continue;
             Block b = board(def);
             while (slot < slots.size()) {
@@ -173,7 +173,7 @@ final class GunBoards {
                 level.sendParticles(ParticleTypes.CLOUD, face.getX() + 0.5, face.getY(), face.getZ() + 0.5, 12, 0.4, 0.8, 0.4, 0.02);
                 gs.boards.put(face, def.id);
                 label(level, face, def);
-                if (DebugBot.enabled()) Nightblock.LOG.info("BOARD {} at {} {} facing {}", def.id, face.toShortString(),
+                if (DebugBot.enabled()) Nightblock.LOG.info("BOARD tier {} at {} blocks: {} at {} {} facing {}", def.tier, (int) Sources.distance(gs, face), def.id, face.toShortString(),
                         level.getBlockState(face).getValue(BoardBlock.WALL) ? "on a wall" : "on a post", dir);
                 names.add(def.name);
                 break;
@@ -198,6 +198,35 @@ final class GunBoards {
         label(level, face, def);
         gs.setDirty();
         return true;
+    }
+
+    /** The best tier of gun a board that far from the block may have (gunBoardFrom). */
+    static int best(double distance) {
+        double[] from = NbConfig.settings.gunBoardFrom;
+        int t = 1;
+        for (int i = 0; from != null && i < from.length; i++) if (from[i] <= distance) t = i + 1;
+        return t;
+    }
+
+    /**
+     * 0.178.0: the further out, the better the guns, as with source blocks. A gun too good for a board so near the block,
+     * or more than one tier under what may hang so far out, makes way for one that fits and hangs nowhere yet.
+     * The pistol everyone starts with hangs anywhere: its board is where its ammo is.
+     */
+    static WeaponDef fit(ServerLevel level, GameState gs, WeaponDef def, BlockPos at) {
+        double[] from = NbConfig.settings.gunBoardFrom;
+        if (def == null || from == null || from.length == 0 || def.id.equals(NbConfig.settings.starterWeapon)) return def;
+        int top = best(Sources.distance(gs, at)), low = Math.max(1, top - 1);
+        if (def.tier <= top && def.tier >= low) return def;
+        List<WeaponDef> right = new ArrayList<>(), under = new ArrayList<>();
+        for (String id : Islands.plan(level, gs).gunsByPrice) {
+            WeaponDef w = weapon(id);
+            if (w == null || w.tier > top || !Weapons.available(w) || gs.boards.containsValue(id)) continue;
+            (w.tier >= low ? right : under).add(w);
+        }
+        List<WeaponDef> of = !right.isEmpty() ? right : def.tier > top ? under : List.of();
+        if (of.isEmpty()) return def.tier > top ? null : def;
+        return of.get(new java.util.Random(level.getSeed() * 31 + gs.run * 7919L + at.asLong() + def.id.hashCode()).nextInt(of.size()));
     }
 
     static WeaponDef weapon(String id) {

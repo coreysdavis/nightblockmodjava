@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Supply balloons: after a night is survived, a balloon floats down beside the island's block with a crate of special
+ * Supply balloons: after a night is survived, a balloon floats down at the end of a road (Berth) with a crate of special
  * weapons, bought with shards (the permanent currency). It hangs there all day and floats away when night falls.
  * What it can carry is every weapon in weapons.json with a "balloonShards" price.
  */
@@ -56,27 +56,48 @@ public final class Balloons {
         List<String> offers = pickOffers();
         if (offers.isEmpty()) return false;
         clear(level);
-        BlockPos o = gs.origin;
-        // Beside the block, close enough to reach from it; preferably over empty space.
-        List<Direction> dirs = new ArrayList<>(Direction.Plane.HORIZONTAL.stream().toList());
-        Collections.shuffle(dirs, Game.RNG);
-        Direction side = dirs.get(0);
-        for (Direction d : dirs) {
-            BlockPos at = o.relative(d, 3).above();
-            if (level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir()) {
-                side = d;
-                break;
-            }
+        BlockPos o = null;
+        for (int i = 0; i < 12; i++) {                                           // an end of a road with nothing built over it
+            BlockPos at = Berth.pick(level, gs, gs.ferryAt);
+            if (at.equals(gs.origin)) break;
+            level.getChunk(at);
+            if (!level.getBlockState(at.above()).isAir() || !level.getBlockState(at.above(2)).isAir()) continue;
+            o = at;
+            break;
         }
-        double x = o.getX() + 0.5 + side.getStepX() * 2.9, z = o.getZ() + 0.5 + side.getStepZ() * 2.9;
-        double hover = o.getY() + 1.2;
+        double x, z, hover;
+        if (o != null) {
+            x = o.getX() + 0.5;
+            z = o.getZ() + 0.5;
+            hover = o.getY() + 1.2;
+        } else {
+            o = gs.origin;
+            // Beside the block, close enough to reach from it; preferably over empty space.
+            List<Direction> dirs = new ArrayList<>(Direction.Plane.HORIZONTAL.stream().toList());
+            Collections.shuffle(dirs, Game.RNG);
+            Direction side = dirs.get(0);
+            for (Direction d : dirs) {
+                BlockPos at = o.relative(d, 3).above();
+                if (level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir()) {
+                    side = d;
+                    break;
+                }
+            }
+            x = o.getX() + 0.5 + side.getStepX() * 2.9;
+            z = o.getZ() + 0.5 + side.getStepZ() * 2.9;
+            hover = o.getY() + 1.2;
+        }
         SkyBalloon b = ModMobs.SKY_BALLOON.get().create(level);
         if (b == null) return false;
         b.moveTo(x, hover + 36, z, Game.RNG.nextFloat() * 360F, 0);
         b.setTargetY((float) hover);
         b.offers.addAll(offers);
+        gs.balloonAt = o;
+        gs.setDirty();
+        Berth.hold(level, o);
         level.addFreshEntity(b);
-        Notices.all(level, Notices.card(net.minecraft.world.item.Items.CHEST, ChatFormatting.LIGHT_PURPLE, "A supply balloon!", "It lands beside the block. Right-click its crate.", ""));
+        String where = Berth.where(gs, o);
+        Notices.all(level, Notices.card(net.minecraft.world.item.Items.CHEST, ChatFormatting.LIGHT_PURPLE, "A supply balloon!", "It lands " + where + ".", "A supply balloon lands " + where + ", and stays until nightfall. Right-click its crate. It is on your map and your compass."));
         for (ServerPlayer p : level.players()) p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.MASTER, 0.8F, 1.2F);
         return true;
     }
@@ -102,6 +123,7 @@ public final class Balloons {
 
     /** Night is falling: every balloon lets go and drifts up and away. */
     static void leaveAll(ServerLevel level) {
+        GameState.get(level).balloonAt = null;
         for (SkyBalloon b : level.getEntities(ModMobs.SKY_BALLOON.get(), x -> true)) b.setLeaving();
     }
 

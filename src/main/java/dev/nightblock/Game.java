@@ -216,6 +216,7 @@ public final class Game {
             reviveTick(level, gs, all);
         }
         nightTick(level, gs, all, gt);
+        Berth.tick(level, gs);
         Ferryman.tick(level, gs, all);
         Gullet.tick(level, gs, all);
         if (gt % 10 == 0) updateBar(level, gs, all);
@@ -277,6 +278,8 @@ public final class Game {
         gs.firstKeyRound = -1;
         gs.ending = "";
         gs.ferryId = null;
+        gs.ferryAt = null;
+        gs.balloonAt = null;
         // 0.132.0: where this run starts; the zone that is home in zones.json may lie behind a gate this time.
         gs.startZone = gs.grid ? NbConfig.pickStart(RNG) : "";
         NbConfig.startAt(gs.startZone);

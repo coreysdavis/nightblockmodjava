@@ -376,8 +376,8 @@ in settings.json switch the two off.
 
 ![A supply balloon hanging beside the block](docs/balloon.png)
 
-From night 2 on, after every night a striped balloon floats down beside the block with a crate. Right-click the crate
-(from the block, it is in reach) to see what it brought: three special weapons, paid for in **shards**, the currency you
+From night 2 on, after every night a striped balloon floats down with a crate, at the end of a road that runs off into empty
+sky (0.178.0; before that, beside the block). It is on the map and the compass bar while it is there. Right-click the crate to see what it brought: three special weapons, paid for in **shards**, the currency you
 keep between runs. What you buy lasts the run. Each player can buy each offer once. When night falls it floats away.
 
 Every balloon carries at least one of Nightblock's own beam weapons (TaCZ has no energy weapons, so these are made for
@@ -2289,6 +2289,12 @@ Lamplighter while his lamp burns now light the blocks round them as they move, a
 zombie coming down a black passage lights the walls as it comes. Glowing eyes stay only eyes and light nothing. Only
 the 32 nearest within 48 blocks of a player shine at once.
 
+**Reasons to go out (0.178.0).** The Ferryman and the supply balloon land at the end of a road and not at home, and are on
+the map and the compass. Gun boards follow distance as source blocks do: nothing over tier 1 nearer than 45 blocks, tier 2
+from 45, tier 3 from 90, tier 4 from 140 (`gunBoardFrom`; [] turns it off). Boards already up in a run stay as they are. An
+amplified tool keeps its level when it becomes an Eclipse tool, and shears can be amplified. Minecraft's own wandering trader
+and pillager patrols no longer come (`vanillaVisitors` true brings them back).
+
 **A boss who throws, and repairs for operators (0.177.0).** The Stevedore comes on boss nights from night 8 and throws other
 monsters over your walls (see Bosses). `/nb fix` shows an operator what is stuck in a run and mends it, with no restart and no debug
 mode (see the commands). A 0.176.0 game will not join a 0.177.0 server.
@@ -2443,12 +2449,14 @@ good as new. Nothing already on it is made weaker, and the level shows in its to
 | | Level 1 | Level 2 | Level 3 |
 |---|---|---|---|
 | Pickaxe | Efficiency II | Efficiency IV, Fortune I | Efficiency V, Fortune III |
+| Shears (0.178.0) | Efficiency II | Efficiency IV, cuts the webs next to it too | Efficiency V, cuts every web within 2 blocks |
 | Axe, shovel | Efficiency II | Efficiency IV | Efficiency V |
 | Sword | Sharpness II | Sharpness IV, Knockback I | Sharpness V, Knockback I, Fire Aspect I |
 | Armour | Protection I | Protection III | Protection IV |
 | Boots | Protection I | Protection III, Feather Falling II | Protection IV, Feather Falling IV |
 
-Everything that wears out also gets Unbreaking I, II and III; Eclipse tools never wear out, so they do not. Setting:
+Everything that wears out also gets Unbreaking I, II and III; Eclipse tools never wear out, so they do not. A tool
+keeps its level when the Eclipse Nexus changes it (0.178.0; an Eclipse tool made before that gets its level back). Setting:
 `toolAmpCosts` (20, 40, 70).
 
 **Eclipse tools (0.162.0).** The Eclipse Nexus now takes tools as well as guns: hold a pickaxe, axe, shovel or sword (of
@@ -2477,7 +2485,7 @@ Settings: `eclipseToolCostByMaterial` (the prices above), `eclipseToolCost` (40,
 
 **The Ferryman (0.157.0).** Beating the last guardian no longer wins the run by itself. Instead, once the team has beaten
 its **first** guardian, the Ferryman comes at nightfall on every **odd** night and waits until dawn: a long black boat let down
-on two ropes out of the haze beside the block, poled by a tall robed figure whose head is a lantern with a face in its flame.
+on two ropes out of the haze at a road's end, another one each time (0.178.0), poled by a tall robed figure whose head is a lantern with a face in its flame.
 When everyone who is up stands in his boat for 10 seconds, he takes the team home: the run ends as a win, "YOU GOT AWAY", and
 he pays what he said. Downed players go home with the rest.
 
@@ -2486,7 +2494,9 @@ he pays what he said. Downed players go home with the rest.
   he pays when he lands, and again to anyone who walks up or right-clicks him.
 - **Waiting is the gamble:** every night pays more, but every night is harder, and if the whole team goes down the run is
   lost with nothing from him.
-- **Where the boat lies:** on level ground near the block, or along the island's edge with part of it over the void; that
+- **Where the boat lies:** at the end of a road at least `deadEndMin` (40) blocks from home. The card says how far and which way,
+  and he is on the map and the compass bar. The Coil does not eat that piece of road while he is there. `deadEndArrivals`
+  false brings him and the balloon back beside the block. The boat lies on level ground, or along the island's edge with part of it over the void; that
   part's floor is held up by hidden barriers until he leaves. Nothing else is built or broken.
 - From five keys (four before the Crypt, 0.172.0), the **even** nights bring a way to fight the Coil instead (below).
 

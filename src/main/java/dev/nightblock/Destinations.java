@@ -803,7 +803,7 @@ public final class Destinations {
                 int n = 1 + (order.size() > 1 && guns.size() > 1 && rng.nextBoolean() ? 1 : 0);
                 List<String> names = new ArrayList<>();
                 for (int i = 0, g = 0; i < order.size() && names.size() < n && g < guns.size(); g++) {
-                    var def = GunBoards.weapon(guns.get(g));
+                    var def = GunBoards.fit(level, gs, GunBoards.weapon(guns.get(g)), corner);
                     if (def == null || !Weapons.available(def)) continue;
                     Marker k = order.get(i++);
                     if (GunBoards.hang(level, gs, spot(m, k, corner, r), facing(k, m, r), def)) names.add(def.name);

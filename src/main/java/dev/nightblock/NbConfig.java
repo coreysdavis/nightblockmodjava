@@ -523,6 +523,13 @@ public final class NbConfig {
         public int eclipseWallSeconds = 8;
         /** 0.163.0: the Amplifier for tools and armour, the cost of each of its three levels (in emeralds). */
         public int[] toolAmpCosts = {20, 40, 70};
+        /** 0.178.0: how far from the block, in blocks, a gun board must be to have a gun of tier 1, 2, 3, 4. Empty: any gun anywhere. */
+        public double[] gunBoardFrom = {0, 45, 90, 140};
+        /** 0.178.0 (Berth): the Ferryman and the supply balloon land at the end of a road, at least deadEndMin blocks out; false: beside the block. */
+        public boolean deadEndArrivals = true;
+        public double deadEndMin = 40;
+        /** 0.178.0: whether Minecraft's own wandering trader and pillager patrols come. */
+        public boolean vanillaVisitors = false;
         /** 0.163.0: Eclipse grenades: how far the Bubble and Storm grenades reach, and how long the Black Hole one pulls. */
         public double eclipseGrenadeRadius = 4.5, eclipseGrenadeHoleSeconds = 5;
         /** 0.170.0: the Midas Grenade's blast, as a share of the Frag Grenade's. */
