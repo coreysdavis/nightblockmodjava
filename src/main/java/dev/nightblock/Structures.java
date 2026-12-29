@@ -692,24 +692,31 @@ final class Structures {
         level.sendParticles(ParticleTypes.POOF, hatch.getX() + 0.5, hatch.getY() + 1, hatch.getZ() + 0.5, 20, 0.4, 0.2, 0.4, 0.02);
     }
 
+    /**
+     * 0.172.0: a crypt's cold candle lights with a touch, no flint needed. 0.177.0: a hit lights it too instead of
+     * knocking it off, since with a gun in hand right-click aims and never reaches the candle. True when it was lit here.
+     */
+    static boolean lightCandle(ServerPlayer p, BlockPos pos) {
+        BlockState here = p.serverLevel().getBlockState(pos);
+        if (!here.is(Blocks.CANDLE) || here.getValue(CandleBlock.LIT)) return false;
+        for (Structure s : GameState.get(p.server).structures) {
+            if (s.state != 0 || !kind(s).equals("crypt")) continue;
+            for (int[] k : CANDLES) if (at(s, k[0], k[1], k[2]).equals(pos)) {
+                p.serverLevel().setBlock(pos, here.setValue(CandleBlock.LIT, true), 3);
+                p.serverLevel().playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, 0.7F);
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** A player right-clicked a block: the bell of a chapel whose vault is still shut opens it. */
     /** True when it was used up here (a crypt candle lit), so that what is in the hand is not placed too. */
     static boolean use(ServerPlayer p, BlockPos pos) {
         GameState gs = GameState.get(p.server);
         if (gs.structures.isEmpty()) return false;
         BlockState here = p.serverLevel().getBlockState(pos);
-        if (here.is(Blocks.CANDLE) && !here.getValue(CandleBlock.LIT)) {
-            // 0.172.0: a crypt's cold candle lights with a touch, no flint needed.
-            for (Structure s : gs.structures) {
-                if (s.state != 0 || !kind(s).equals("crypt")) continue;
-                for (int[] k : CANDLES) if (at(s, k[0], k[1], k[2]).equals(pos)) {
-                    p.serverLevel().setBlock(pos, here.setValue(CandleBlock.LIT, true), 3);
-                    p.serverLevel().playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, 0.7F);
-                    return true;
-                }
-            }
-            return false;
-        }
+        if (here.is(Blocks.CANDLE)) return lightCandle(p, pos);
         if (!here.is(Blocks.BELL)) return false;
         for (Structure s : gs.structures) {
             if (s.state != 0 || !kind(s).equals("chapel") || !at(s, 5, 5, 11).equals(pos)) continue;
