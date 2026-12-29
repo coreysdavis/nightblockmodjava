@@ -461,7 +461,15 @@ final class Devour extends SavedData {
         return t.cx == 0 && t.cz == 0 && t.level == 0;
     }
 
+    /** 0.178.0: whether the Coil is after the piece of the map there just now. */
+    static boolean hunts(ServerLevel level, GameState gs, BlockPos p) {
+        Tile t = Grid.tileAt(gs, p.getX(), p.getY(), p.getZ());
+        return t != null && get(level).marked.contains(key(t));
+    }
+
     static boolean edible(GameState gs, Tile t) {
+        // 0.178.0: not the road's end where the Ferryman or the supply balloon is (Berth).
+        for (BlockPos p : new BlockPos[]{gs.ferryAt, gs.balloonAt}) if (p != null && Grid.tileAt(gs, p.getX(), p.getY(), p.getZ()) == t) return false;
         if (isHome(t)) return false;                                         // home: only on its own (see mark)
         switch (t.kind) {
             case "hall", "elbow", "tee", "cross", "stairs", "room", "site", "structure", "annex" -> {}

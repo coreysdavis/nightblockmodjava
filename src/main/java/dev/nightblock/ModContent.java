@@ -116,7 +116,7 @@ public final class ModContent {
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.4F, 0.5F).sound(SoundType.WOOD).noOcclusion().noLootTable().lightLevel(s -> 6)));
     /** Only pictures, in Gear.Kind order: the tools themselves are worn, never carried. And the claw, and the wheel riders hang from. */
     public static final java.util.List<RegistryObject<Item>> GEAR = java.util.List.of(picture("gear_zipline"), picture("gear_grapple"), picture("gear_pads"), picture("gear_flare"),
-            picture("gear_boots"), picture("gear_frame"), picture("gear_bell"));
+            picture("gear_boots"), picture("gear_frame"), picture("gear_bell"), picture("gear_purse"));
     /** One of the Heavy Boots, for the feet. */
     public static final RegistryObject<Item> GEAR_BOOT = picture("gear_boot");
     public static final RegistryObject<Item> GEAR_CLAW = picture("gear_claw");
@@ -240,6 +240,8 @@ public final class ModContent {
             e.accept(EclipseTools.AXE);
             e.accept(EclipseTools.SHOVEL);
             e.accept(EclipseTools.SWORD);
+            e.accept(EclipseBows.BOW);
+            e.accept(EclipseBows.CROSSBOW);
             e.accept(COLDFIRE_TORCH_ITEM);
             for (RegistryObject<Block> b : java.util.List.of(PERK_VIGOR, PERK_IRONSKIN, PERK_DEADEYE, PERK_SWIFT, PERK_SCAVENGER,
                     PERK_SECOND_WIND, AMPLIFIER, HEN_HOUSE, GEAR_STAND, MYSTERY_BOX, AMMO_CACHE)) e.accept(b.get());

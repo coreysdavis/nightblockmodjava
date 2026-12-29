@@ -1,6 +1,12 @@
 {
   "replace": false,
   "values": [
-    "minecraft:interaction"
+    "minecraft:interaction",
+    "nightblock:sky_balloon",
+    "nightblock:ferryman",
+    "nightblock:keeper",
+    "nightblock:coffinwright",
+    "nightblock:tarot_spread",
+    "nightblock:sentry"
   ]
 }

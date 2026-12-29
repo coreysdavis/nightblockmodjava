@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Supply balloons: after a night is survived, a balloon floats down beside the island's block with a crate of special
+ * Supply balloons: after a night is survived, a balloon floats down at the end of a road (Berth) with a crate of special
  * weapons, bought with shards (the permanent currency). It hangs there all day and floats away when night falls.
  * What it can carry is every weapon in weapons.json with a "balloonShards" price.
  */
@@ -56,27 +56,49 @@ public final class Balloons {
         List<String> offers = pickOffers();
         if (offers.isEmpty()) return false;
         clear(level);
-        BlockPos o = gs.origin;
-        // Beside the block, close enough to reach from it; preferably over empty space.
-        List<Direction> dirs = new ArrayList<>(Direction.Plane.HORIZONTAL.stream().toList());
-        Collections.shuffle(dirs, Game.RNG);
-        Direction side = dirs.get(0);
-        for (Direction d : dirs) {
-            BlockPos at = o.relative(d, 3).above();
-            if (level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir()) {
-                side = d;
-                break;
-            }
+        BlockPos o = null;
+        for (int i = 0; i < 12; i++) {                                           // an end of a road with nothing built over it
+            BlockPos at = Berth.pick(level, gs, gs.ferryAt);
+            if (at.equals(gs.origin)) break;
+            level.getChunk(at);
+            if (!level.getBlockState(at.above()).isAir() || !level.getBlockState(at.above(2)).isAir()) continue;
+            o = at;
+            break;
         }
-        double x = o.getX() + 0.5 + side.getStepX() * 2.9, z = o.getZ() + 0.5 + side.getStepZ() * 2.9;
-        double hover = o.getY() + 1.2;
+        double x, z, hover;
+        if (o != null) {
+            x = o.getX() + 0.5;
+            z = o.getZ() + 0.5;
+            hover = o.getY() + 1.2;
+        } else {
+            o = gs.origin;
+            // Beside the block, close enough to reach from it; preferably over empty space.
+            List<Direction> dirs = new ArrayList<>(Direction.Plane.HORIZONTAL.stream().toList());
+            Collections.shuffle(dirs, Game.RNG);
+            Direction side = dirs.get(0);
+            for (Direction d : dirs) {
+                BlockPos at = o.relative(d, 3).above();
+                if (level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir()) {
+                    side = d;
+                    break;
+                }
+            }
+            x = o.getX() + 0.5 + side.getStepX() * 2.9;
+            z = o.getZ() + 0.5 + side.getStepZ() * 2.9;
+            hover = o.getY() + 1.2;
+        }
         SkyBalloon b = ModMobs.SKY_BALLOON.get().create(level);
         if (b == null) return false;
         b.moveTo(x, hover + 36, z, Game.RNG.nextFloat() * 360F, 0);
         b.setTargetY((float) hover);
         b.offers.addAll(offers);
+        b.ammo = Game.RNG.nextDouble() < NbConfig.settings.balloonAmmoChance;
+        gs.balloonAt = o;
+        gs.setDirty();
+        Berth.hold(level, o);
         level.addFreshEntity(b);
-        Notices.all(level, Notices.card(net.minecraft.world.item.Items.CHEST, ChatFormatting.LIGHT_PURPLE, "A supply balloon!", "It lands beside the block. Right-click its crate.", ""));
+        String where = Berth.where(gs, o);
+        Notices.all(level, Notices.card(net.minecraft.world.item.Items.CHEST, ChatFormatting.LIGHT_PURPLE, "A supply balloon!", "It lands " + where + ".", "A supply balloon lands " + where + ", and stays until nightfall. Right-click its crate. It is on your map and your compass."));
         for (ServerPlayer p : level.players()) p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.MASTER, 0.8F, 1.2F);
         return true;
     }
@@ -102,6 +124,7 @@ public final class Balloons {
 
     /** Night is falling: every balloon lets go and drifts up and away. */
     static void leaveAll(ServerLevel level) {
+        GameState.get(level).balloonAt = null;
         for (SkyBalloon b : level.getEntities(ModMobs.SKY_BALLOON.get(), x -> true)) b.setLeaving();
     }
 
@@ -111,6 +134,13 @@ public final class Balloons {
 
     static void open(ServerPlayer player, SkyBalloon b) {
         Vend.open(player, Vend.BALLOON, "Supply Balloon", "What you buy here is yours for this run.", (stock, p) -> {
+            if (b.ammo) {
+                WeaponDef w = Weapons.of(p.getMainHandItem());
+                boolean gun = w != null && w.reserveAmmo > 0 && !p.getMainHandItem().getTag().getBoolean(Weapons.TAG_FALLBACK);
+                stock.add(new Vend.Row(new ItemStack(ModContent.AMMO_CACHE.get()), "", "Full ammo", gun ? "Fills your " + Weapons.displayName(p.getMainHandItem()) + " to the top, magazine and all. Once each."
+                        : "Fills the gun in your hand to the top, magazine and all. Once each.", "", gun ? ammoCost(w) : 0, 0,
+                        b.bought.contains(p.getUUID() + "|ammo") ? "Bought" : !gun ? "Hold a gun" : brimming(p.getMainHandItem(), w) ? "Already full" : ""), pl -> fill(pl, b), null);
+            }
             for (String id : b.offers) {
                 WeaponDef w = Weapons.byId(id);
                 if (w == null) continue;
@@ -122,6 +152,30 @@ public final class Balloons {
                         cost > 0 ? pl -> sell(pl, b, w, false) : null, pl -> sell(pl, b, w, true));
             }
         });
+    }
+
+    static int ammoCost(WeaponDef w) {
+        return Math.max(1, (int) Math.round(GunBoards.refillCost(w) * NbConfig.settings.balloonAmmoMult));
+    }
+
+    private static boolean brimming(ItemStack st, WeaponDef w) {
+        net.minecraft.nbt.CompoundTag t = st.getOrCreateTag();
+        return t.contains(w.maxAmmoTag) && t.getInt(w.ammoTag) >= t.getInt(w.maxAmmoTag) && t.getInt("GunCurrentAmmoCount") >= Gunsmith.magazine(st);
+    }
+
+    private static boolean fill(ServerPlayer p, SkyBalloon b) {
+        ItemStack st = p.getMainHandItem();
+        WeaponDef w = Weapons.of(st);
+        String key = p.getUUID() + "|ammo";
+        boolean ok = w != null && w.reserveAmmo > 0 && b.isAlive() && !b.leaving() && !b.bought.contains(key) && !brimming(st, w) && Game.pay(p, ammoCost(w));
+        if (ok) {
+            b.bought.add(key);
+            Weapons.refill(st);
+            int mag = Gunsmith.magazine(st);
+            if (mag > st.getTag().getInt("GunCurrentAmmoCount") && Wonders.isTaczGun(st)) st.getTag().putInt("GunCurrentAmmoCount", mag);
+        }
+        Gui.click(p, ok);
+        return ok;
     }
 
     private static boolean sell(ServerPlayer pl, SkyBalloon b, WeaponDef w, boolean stars) {
@@ -152,6 +206,7 @@ public final class Balloons {
         private static final EntityDataAccessor<Boolean> LEAVING = SynchedEntityData.defineId(SkyBalloon.class, EntityDataSerializers.BOOLEAN);
 
         final List<String> offers = new ArrayList<>();
+        boolean ammo;
         final Set<String> bought = new LinkedHashSet<>();
 
         public SkyBalloon(EntityType<? extends SkyBalloon> type, Level level) {
@@ -241,6 +296,7 @@ public final class Balloons {
         protected void readAdditionalSaveData(CompoundTag t) {
             setTargetY(t.getFloat("TargetY"));
             if (t.getBoolean("Leaving")) setLeaving();
+            ammo = t.getBoolean("Ammo");
             offers.clear();
             ListTag o = t.getList("Offers", Tag.TAG_STRING);
             for (int i = 0; i < o.size(); i++) offers.add(o.getString(i));
@@ -256,6 +312,7 @@ public final class Balloons {
             ListTag o = new ListTag();
             for (String s : offers) o.add(StringTag.valueOf(s));
             t.put("Offers", o);
+            t.putBoolean("Ammo", ammo);
             ListTag b = new ListTag();
             for (String s : bought) b.add(StringTag.valueOf(s));
             t.put("Bought", b);

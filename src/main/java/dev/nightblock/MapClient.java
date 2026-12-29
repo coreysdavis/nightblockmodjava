@@ -107,8 +107,12 @@ public final class MapClient {
     static void pinged(Net.MapPinged m) {
         Minecraft mc = Minecraft.getInstance();
         long now = net.minecraft.Util.getMillis();
-        pings.removeIf(p -> p.name().equals(m.name()) || now - p.born() > PING_MS);
-        pings.add(new Ping(m.name(), m.gx(), m.gz(), m.level(), now));
+        // 0.178.0: one that stands (the Ferryman, the balloon) comes again and again, and says nothing.
+        boolean standing = m.name().startsWith(Berth.MapClientNames.STANDING);
+        String name = standing ? m.name().substring(1) : m.name();
+        pings.removeIf(p -> p.name().equals(name) || now - p.born() > PING_MS);
+        pings.add(new Ping(name, m.gx(), m.gz(), m.level(), now));
+        if (standing) return;
         if (mc.player == null) return;
         mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
                 net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value(), 1.5F, 0.6F));

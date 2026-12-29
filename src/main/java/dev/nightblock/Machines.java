@@ -281,7 +281,7 @@ final class Machines {
             refuse(p, def.name + " costs " + def.cost + " emeralds. You have " + Game.emeralds(p) + ".");
             return;
         }
-        if (!Hold.ready(p, def.name)) return;
+        if (!Hold.ready(p, Gui.icon(def.icon, def.name))) return;
         if (!Menus.buyPerk(p, id)) {
             refuse(p, def.name + " costs " + def.cost + " emeralds. You have " + Game.emeralds(p) + ".");
             return;
@@ -311,7 +311,7 @@ final class Machines {
             refuse(p, "Amplifying the " + def.name + " costs " + cost + " emeralds. You have " + Game.emeralds(p) + ".");
             return;
         }
-        if (!Hold.ready(p, "level " + (tier + 1))) return;
+        if (!Hold.ready(p, held.copy())) return;
         if (!Menus.upgrade(p, p.getInventory().selected)) {
             refuse(p, "Amplifying the " + def.name + " costs " + cost + " emeralds. You have " + Game.emeralds(p) + ".");
             return;
@@ -365,8 +365,36 @@ final class Machines {
                 continue;
             }
             String text = hint(level, gs, p, pos, st);
+            if (text != null) ring(gs, p, pos, st);
             if (text != null) p.displayClientMessage(net.minecraft.network.chat.Component.literal(text).withStyle(ChatFormatting.YELLOW), true);
         }
+    }
+
+    /** 0.178.0: where F has to be held, a picture of what that gets, in a ring (Hold, HoldRing). */
+    private static void ring(GameState gs, ServerPlayer p, BlockPos pos, BlockState st) {
+        GameState.RunPlayer rp = gs.players.get(p.getUUID());
+        if (rp == null || rp.downed) return;
+        NbConfig.Settings s = NbConfig.settings;
+        ItemStack held = p.getMainHandItem();
+        if (st.getBlock() instanceof MachineBlock m) {
+            if (m.perk == null) {
+                int tier = Weapons.tier(held);
+                if (Weapons.of(held) != null) {
+                    if (tier < s.weaponTierCosts.length) Hold.look(p, held.copy(), s.weaponTierCosts[tier]);
+                } else if (ToolAmp.kind(held) != null && ToolAmp.cost(ToolAmp.level(held)) >= 0 && ToolAmp.level(held) < ToolAmp.TOP) Hold.look(p, held.copy(), ToolAmp.cost(ToolAmp.level(held)));
+            } else if (m.perk.equals("wonder:")) {
+                if (EclipseBows.undoable(held)) Hold.look(p, EclipseBows.turned(held), 0);
+                else if (Wonders.undoable(held)) Hold.look(p, Wonders.plain(held), 0);
+            } else if (m.perk.equals("hens:")) Hold.look(p, new ItemStack(Grenades.HEN.get()), Grenades.henCost(rp, pos));
+            else {
+                PerkDef perk = s.perks.get(m.perk);
+                if (perk != null && !(m.perk.equals("second_wind") ? rp.selfRevives >= 2 : rp.perks.contains(m.perk)))
+                    Hold.look(p, Gui.icon(perk.icon, perk.name), CryptWares.skull(p) ? 0 : perk.cost);
+            }
+        } else if (st.getBlock() instanceof BoxBlock && !(st.getBlock() instanceof AmmoCache.CacheBlock)) {
+            if (roll == null) Hold.look(p, new ItemStack(ModContent.MYSTERY_BOX.get()), s.mysteryCrateCost);
+        } else if (st.getBlock() instanceof GunBoards.BoardBlock) GunBoards.ring(gs, p, pos);
+        else if (st.getBlock() instanceof GunBoards.PostBlock) GunBoards.ring(gs, p, pos.above());
     }
 
     private static String hint(ServerLevel level, GameState gs, ServerPlayer p, BlockPos pos, BlockState st) {
@@ -386,7 +414,7 @@ final class Machines {
             }
             if (k.startsWith("workshop:")) return GunMods.hint(k.substring(9), held, def) + (def != null ? have : "");
             if (k.equals("gunsmith:")) return Gunsmith.hint(held) + have;
-            if (k.equals("wonder:")) return Wonders.hint(p, held) + (def != null ? have : "");
+            if (k.equals("wonder:")) return Wonders.hint(p, held) + (def != null && Wonders.of(held) == null ? have : "");
             if (k.equals("hens:")) return Grenades.henHouseHint(gs, p, pos);
             if (k.startsWith("relic:")) {
                 NbConfig.UpgradeDef u = s.metaUpgrades.get(k.substring(6));
@@ -703,7 +731,7 @@ final class Machines {
             pool.add(Grenades.BOX_HEN);
             if (Game.RNG.nextDouble() < s.boxHenChance) pick = Grenades.BOX_HEN;
         }
-        if (Game.emeralds(p) >= s.mysteryCrateCost && !Hold.ready(p, "a Mystery Box roll")) return;
+        if (Game.emeralds(p) >= s.mysteryCrateCost && !Hold.ready(p, new ItemStack(ModContent.MYSTERY_BOX.get()))) return;
         if (!Game.pay(p, s.mysteryCrateCost)) {
             refuse(p, "The Mystery Box costs " + s.mysteryCrateCost + " emeralds. You have " + Game.emeralds(p) + ".");
             return;

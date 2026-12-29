@@ -16,9 +16,76 @@ final class Purse {
     @SubscribeEvent
     public void onTick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !(e.player instanceof ServerPlayer p) || p.tickCount % 10 != 0) return;
+        if (sweep(p)) return;
         if (!NbConfig.settings.emeraldsToBlocks || p.isCreative() || p.isSpectator() || !p.isAlive()) return;
         if (p.containerMenu != p.inventoryMenu || !p.inventoryMenu.getCarried().isEmpty()) return;
         tidy(p.getInventory().items);
+    }
+
+    // ------------------------------------------------------------------ the Miser's Purse (0.178.0): gear that holds them all
+
+    static final int HANDFUL = 10;
+
+    private static GameState.RunPlayer wearer(ServerPlayer p) {
+        GameState.RunPlayer rp = GameState.get(p.server).players.get(p.getUUID());
+        return rp != null && Gear.Kind.PURSE.id.equals(rp.gear) ? rp : null;
+    }
+
+    static int in(ServerPlayer p) {
+        GameState.RunPlayer rp = wearer(p);
+        return rp == null ? 0 : rp.purse;
+    }
+
+    /** Takes up to that many out to pay with; how many it was. */
+    static int take(ServerPlayer p, int want) {
+        GameState.RunPlayer rp = wearer(p);
+        int n = rp == null ? 0 : Math.min(want, rp.purse);
+        if (n > 0) {
+            rp.purse -= n;
+            GameState.get(p.server).setDirty();
+        }
+        return n;
+    }
+
+    /** What lies in the pockets goes into the purse; not what is in hand (to give away, or to feed a Sentry). True: they wear one. */
+    private static boolean sweep(ServerPlayer p) {
+        GameState.RunPlayer rp = wearer(p);
+        if (rp == null) return false;
+        if (p.isCreative() || p.isSpectator() || !p.isAlive() || Trials.trying(p) || p.containerMenu != p.inventoryMenu || !p.inventoryMenu.getCarried().isEmpty()) return true;
+        NonNullList<ItemStack> items = p.getInventory().items;
+        int n = 0;
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack st = items.get(i);
+            if (i == p.getInventory().selected || !plain(st, false) && !plain(st, true)) continue;
+            n += st.getCount() * (plain(st, true) ? 9 : 1);
+            items.set(i, ItemStack.EMPTY);
+        }
+        if (n > 0) {
+            rp.purse += n;
+            GameState.get(p.server).setDirty();
+        }
+        return true;
+    }
+
+    /** The gear key: a handful comes out, into an empty hand, else thrown in front of them (for a friend). */
+    static void handful(ServerPlayer p, GameState gs, GameState.RunPlayer rp) {
+        int n = Math.min(HANDFUL, rp.purse);
+        if (n <= 0 || Trials.trying(p)) return;
+        rp.purse -= n;
+        gs.setDirty();
+        ItemStack out = new ItemStack(Items.EMERALD, n), hand = p.getMainHandItem();
+        if (hand.isEmpty() && !Gear.drawn(p)) p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, out);
+        else if (plain(hand, false) && hand.getCount() + n <= hand.getMaxStackSize()) hand.grow(n);
+        else p.drop(out, false, true);
+        p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.BONE_BLOCK_HIT, net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 0.7F);
+    }
+
+    /** It comes off: all of it goes back into the pockets, as blocks and what is left over. */
+    static void empty(ServerPlayer p, GameState.RunPlayer rp) {
+        int n = rp.purse;
+        rp.purse = 0;
+        for (int b = n / 9; b > 0; b -= 64) net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.EMERALD_BLOCK, Math.min(64, b)));
+        if (n % 9 > 0) net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.EMERALD, n % 9));
     }
 
     /** All or nothing: when the blocks would not fit, the emeralds stay as they are. */

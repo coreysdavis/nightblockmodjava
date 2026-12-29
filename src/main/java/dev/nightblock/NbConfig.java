@@ -507,6 +507,8 @@ public final class NbConfig {
          * (wonderEngineInVaults) and arrive with the islands that list nightblock:wonder_engine.
          */
         public int wonderCost = 100;
+        /** 0.178.0: how many ticks F is held at the Nexus to turn an Eclipse weapon back into the gun it was. 0: it cannot be done. */
+        public int wonderUndoTicks = 40;
         /**
          * 0.162.0: Eclipse tools. The Eclipse Nexus turns a pickaxe, axe, shovel or sword into an Eclipse one for
          * eclipseToolCost emeralds (no moon trial). eclipsePickDoubleChance: how often a source block broken with the
@@ -514,6 +516,8 @@ public final class NbConfig {
          * sword's crescent; eclipseWallSeconds: how long the shovel's wall of moon rock stands.
          */
         public int eclipseToolCost = 40;
+        /** 0.178.0: what the Nexus charges to make a bow or crossbow an Eclipse one (EclipseBows). No moon trial. */
+        public int eclipseBowCost = 100;
         /** 0.162.0: what the Nexus charges by the material of the tool brought; a material not listed costs eclipseToolCost. */
         public java.util.Map<String, Integer> eclipseToolCostByMaterial = new java.util.LinkedHashMap<>(java.util.Map.of(
                 "wood", 60, "stone", 50, "iron", 40, "gold", 35, "diamond", 25, "netherite", 15));
@@ -523,6 +527,13 @@ public final class NbConfig {
         public int eclipseWallSeconds = 8;
         /** 0.163.0: the Amplifier for tools and armour, the cost of each of its three levels (in emeralds). */
         public int[] toolAmpCosts = {20, 40, 70};
+        /** 0.178.0: how far from the block, in blocks, a gun board must be to have a gun of tier 1, 2, 3, 4. Empty: any gun anywhere. */
+        public double[] gunBoardFrom = {0, 45, 90, 140};
+        /** 0.178.0 (Berth): the Ferryman and the supply balloon land at the end of a road, at least deadEndMin blocks out; false: beside the block. */
+        public boolean deadEndArrivals = true;
+        public double deadEndMin = 40;
+        /** 0.178.0: whether Minecraft's own wandering trader and pillager patrols come. */
+        public boolean vanillaVisitors = false;
         /** 0.163.0: Eclipse grenades: how far the Bubble and Storm grenades reach, and how long the Black Hole one pulls. */
         public double eclipseGrenadeRadius = 4.5, eclipseGrenadeHoleSeconds = 5;
         /** 0.170.0: the Midas Grenade's blast, as a share of the Frag Grenade's. */
@@ -604,7 +615,7 @@ public final class NbConfig {
          * Gear that is only worn (0.164.0, Worn). frameSlots: room in the Pack Frame, in rows of nine (9 to 54). bellRange: how
          * many blocks behind its wearer the Mourner's Bell notices a monster.
          */
-        public int bootsCost = 25, frameCost = 25, bellCost = 25, frameSlots = 18, bellRange = 10;
+        public int bootsCost = 25, frameCost = 25, bellCost = 25, purseCost = 15, frameSlots = 18, bellRange = 10;
         /**
          * The Flare Gun (0.161.0): flareCharges in a row, one back every flareRecharge. A flare burns flareBurn ticks on the ground,
          * flareStuckTicks at most in a monster; monsters within flareRadius of it are seen through walls. flareArrivals: the
@@ -636,6 +647,17 @@ public final class NbConfig {
          */
         public int crucifiedEvery = 800, crucifiedRange = 28, crucifiedReachTicks = 14, crucifiedHoldTicks = 130;
         public double crucifiedLetGo = 0.2, crucifiedSqueezeMult = 0.25, crucifiedNailMult = 1.2, crucifiedCarrySpeed = 0.95;
+        /**
+         * The Stevedore (0.177.0), a boss who throws the others. Every stevedoreEvery ticks he lifts one of the night within
+         * stevedoreGrab blocks, or one off his beam (stevedoreSpecials: how often that is a Bomber or the like), marks a spot
+         * within stevedoreRange for stevedoreAimTicks and throws it there. It strikes for stevedoreImpact (machines take
+         * stevedoreMachineMult times that), breaks up to stevedoreBlocks of the players' blocks, and gets up with
+         * stevedoreLanded of its life. stevedoreArm: the share of his life an arm takes before it is off; stevedoreBackfire: the
+         * share he loses when a Bomber goes off in his hand. stevedoreSmashTicks and stevedoreSmashEvery: his fists, close to.
+         */
+        public int stevedoreEvery = 100, stevedoreAimTicks = 30, stevedoreBlocks = 4, stevedoreSmashTicks = 16, stevedoreSmashEvery = 45;
+        public double stevedoreGrab = 5, stevedoreRange = 32, stevedoreSpecials = 0.5, stevedoreImpact = 3.0, stevedoreMachineMult = 4.0;
+        public double stevedoreLanded = 0.5, stevedoreArm = 0.2, stevedoreBackfire = 0.12;
         /**
          * The Choir (0.169.0), a boss of five singing heads. A monster that falls within choirRadius of it is pulled up again by one
          * of them in choirRaiseTicks, with choirRaisedHealth of its life; that head rests choirRestTicks before the next. A head is
@@ -688,6 +710,8 @@ public final class NbConfig {
         public int balloonFirstNight = 2;
         public int balloonEvery = 1;
         public int balloonOffers = 3;
+        /** 0.178.0: how often a balloon also carries full ammo for the gun in hand, and its price: so many times a wall board's. */
+        public double balloonAmmoChance = 0.35, balloonAmmoMult = 3;
         /**
          * 0.140.0: a supply balloon's guns can be bought with emeralds too, beneath the star price: a gun's own
          * balloonEmeralds, or (when that is 0) its balloonShards times this. 0 here and there: stars only.
@@ -2779,6 +2803,18 @@ public final class NbConfig {
             }
             if (settings.configVersion < 73) {                                                                   // the Coil's fight has music of its own; what was the default until now makes way
                 if ("guardian_furnace".equals(settings.coilMusic)) settings.coilMusic = "coil";
+            }
+            if (settings.configVersion < 74) {                                                                   // 0.178.0: goods that only made monsters glow, and the fletchers' arrows
+                boolean changed = false;
+                for (ZoneDef u : zonesInFile) {
+                    if (u == null) continue;
+                    if (u.rooms != null) for (IslandDef d : u.rooms) changed |= Defaults.unglow(d);
+                    if (u.destinations != null) for (DestinationDef d : u.destinations) if (d != null) changed |= Defaults.unglow(d.stall);
+                }
+                if (changed) {
+                    write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+                    startAt(startZone);
+                }
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);

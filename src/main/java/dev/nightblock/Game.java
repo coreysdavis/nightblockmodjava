@@ -193,6 +193,8 @@ public final class Game {
         GunMods.tick(level);
         Movement.tick(level);
         Gear.tick(level, gs);
+        Stevedore.tick(level);
+        for (ServerPlayer p : all) Gunsmith.tick(p);
         Lamplighter.tick(level, gs);
         Tarot.tick(level, gs);
         Looks.tick(server, gs);
@@ -215,6 +217,7 @@ public final class Game {
             reviveTick(level, gs, all);
         }
         nightTick(level, gs, all, gt);
+        Berth.tick(level, gs);
         Ferryman.tick(level, gs, all);
         Gullet.tick(level, gs, all);
         if (gt % 10 == 0) updateBar(level, gs, all);
@@ -276,6 +279,8 @@ public final class Game {
         gs.firstKeyRound = -1;
         gs.ending = "";
         gs.ferryId = null;
+        gs.ferryAt = null;
+        gs.balloonAt = null;
         // 0.132.0: where this run starts; the zone that is home in zones.json may lie behind a gate this time.
         gs.startZone = gs.grid ? NbConfig.pickStart(RNG) : "";
         NbConfig.startAt(gs.startZone);
@@ -916,7 +921,7 @@ public final class Game {
             boolean ammo = wasPack && s.packNightFullAmmo;
             if (ammo) {
                 Weapons.refillAll(p);
-                if (p.getInventory().contains(new ItemStack(Items.BOW)) || p.getInventory().contains(new ItemStack(Items.CROSSBOW))) {
+                if (EclipseBows.carries(p)) {
                     ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.ARROW, 16));
                 }
             }
@@ -1308,6 +1313,7 @@ public final class Game {
                 if (lastFew) m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false));
                 continue;
             }
+            if (Stevedore.carried(m)) continue;                          // in the Stevedore's hand, or on its way from it
             if (Limbs.headless(m)) {
                 // Blind: it goes for nobody (Limbs), and is gone in a moment.
                 if (lastFew) m.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0, false, false));
@@ -1317,6 +1323,8 @@ public final class Game {
             List<ServerPlayer> seen = Wares.seen(m, targets);            // not one with a Patient Reed standing still
             if (WonderTricks.turned(tgt)) {
                 // Busy with one that changed sides.
+            } else if (Wares.painted(tgt)) {
+                // Somebody threw High-Visibility Paint over that one: they all want it.
             } else if (Wardens.taunted(m, tgt)) {
                 // A Stonewarden called it onto itself: it stays on the Stonewarden for now.
             } else if (Grenades.lured(m, tgt)) {
@@ -1346,7 +1354,7 @@ public final class Game {
                     m.setTarget(better);
                 }
             }
-            boolean held = Gates.held(level, gs, m) || Limbs.spent(m) || m instanceof Midwife.Sack || m instanceof Crucified.Walker w && w.busy();   // a crawler stays where it fell; a sack where it was laid
+            boolean held = Gates.held(level, gs, m) || Shafts.held(m) || Limbs.spent(m) || m instanceof Midwife.Sack || m instanceof Crucified.Walker w && w.busy() || m instanceof Stevedore.Boss b && b.busy();   // a crawler stays where it fell; a sack where it was laid
             if (tgt instanceof ServerPlayer runner && s.farRespawnDistance > 0 && !Claw.busy(m) && !held) {
                 // Left far behind, it turns up again near the player it is after: running away buys a breather, not the night.
                 int left = m.distanceToSqr(tgt) > (double) s.farRespawnDistance * s.farRespawnDistance ? data.getInt(FAR) + 1 : 0;
@@ -1896,7 +1904,7 @@ public final class Game {
 
     /** Emeralds in the pockets, an emerald block counting nine (0.37.0). */
     static int emeralds(ServerPlayer p) {
-        int n = 0;
+        int n = Purse.in(p);
         Inventory inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack st = inv.getItem(i);
@@ -1911,6 +1919,9 @@ public final class Game {
         if (cost <= 0 || p.isCreative()) return true;
         if (emeralds(p) < cost) return false;
         Ledger.spent(p, cost);
+        Tarot.paid(p, cost);
+        cost -= Purse.take(p, cost);
+        if (cost <= 0) return true;
         Inventory inv = p.getInventory();
         int loose = inv.clearOrCountMatchingItems(st -> st.is(Items.EMERALD), cost, p.inventoryMenu.getCraftSlots());
         int rest = cost - loose;
@@ -1920,7 +1931,6 @@ public final class Game {
             int change = blocks * 9 - rest;
             if (change > 0) ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.EMERALD, change));
         }
-        Tarot.paid(p, cost);
         return true;
     }
 

@@ -39,6 +39,17 @@
     "nightblock:ammo_cache",
     "nightblock:wonder_engine",
     "nightblock:gear_stand",
-    "nightblock:zip_post"
+    "nightblock:zip_post",
+    "nightblock:skull_door",
+    "nightblock:barred_arch",
+    "nightblock:held_arch",
+    "nightblock:crypt_door_part",
+    "nightblock:prop_part",
+    "nightblock:ember_furnace",
+    "nightblock:hallow_lamp",
+    "nightblock:snuffed_lantern",
+    "nightblock:snuffed_torch",
+    "nightblock:snuffed_wall_torch",
+    "nightblock:snuffed_block"
   ]
 }

@@ -308,7 +308,7 @@ public final class VitalsHud {
     }
 
     /** A ring (part of one: from the top, clockwise) between two radii. */
-    private static void ring(GuiGraphics g, float cx, float cy, float r0, float r1, float part, int argb) {
+    static void ring(GuiGraphics g, float cx, float cy, float r0, float r1, float part, int argb) {
         if (part <= 0) return;
         var m = g.pose().last().pose();
         RenderSystem.enableBlend();

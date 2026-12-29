@@ -181,6 +181,8 @@
   "item.nightblock.eclipse_axe": "Eclipse Axe",
   "item.nightblock.eclipse_shovel": "Eclipse Shovel",
   "item.nightblock.eclipse_sword": "Eclipse Sword",
+  "item.nightblock.eclipse_bow": "Sinew",
+  "item.nightblock.eclipse_crossbow": "Rib Cage",
   "entity.nightblock.eclipse_axe_thrown": "Eclipse Axe",
   "block.nightblock.shop_booth": "Shop Booth",
   "item.nightblock.moon_amulet": "Moon Amulet",
@@ -191,6 +193,10 @@
   "item.nightblock.gibbet_chain": "Gibbet Chain",
   "block.nightblock.gibbet_chain": "Gibbet Chain",
   "item.nightblock.death_mask": "Death Mask",
+  "item.nightblock.noose_arrow": "Hangman's Arrow",
+  "item.nightblock.chain_arrow": "Chain Arrow",
+  "item.nightblock.hook_arrow": "Hook Arrow",
+  "entity.nightblock.shaft": "Arrow",
   "item.nightblock.coffin_nails": "Coffin Nails",
   "item.nightblock.embalming_fluid": "Embalming Fluid",
   "item.nightblock.robbers_spade": "Grave Robber's Spade",
@@ -739,5 +745,8 @@
   "block.nightblock.empty_cross_0_3_0": "Empty Cross",
   "block.nightblock.empty_cross": "Empty Cross",
   "entity.nightblock.crucified_walker": "The Crucified",
-  "item.nightblock.crucified_walker_spawn_egg": "The Crucified Spawn Egg"
+  "item.nightblock.crucified_walker_spawn_egg": "The Crucified Spawn Egg",
+  "entity.nightblock.stevedore": "Stevedore",
+  "item.nightblock.stevedore_spawn_egg": "Stevedore Spawn Egg",
+  "item.nightblock.gear_purse": "Miser's Purse"
 }

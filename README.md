@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.176.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.178.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.176.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.178.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.176.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.178.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.176.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.178.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -376,9 +376,12 @@ in settings.json switch the two off.
 
 ![A supply balloon hanging beside the block](docs/balloon.png)
 
-From night 2 on, after every night a striped balloon floats down beside the block with a crate. Right-click the crate
-(from the block, it is in reach) to see what it brought: three special weapons, paid for in **shards**, the currency you
+From night 2 on, after every night a striped balloon floats down with a crate, at the end of a road that runs off into empty
+sky (0.178.0; before that, beside the block). It is on the map and the compass bar while it is there. Right-click the crate to see what it brought: three special weapons, paid for in **shards**, the currency you
 keep between runs. What you buy lasts the run. Each player can buy each offer once. When night falls it floats away.
+
+About one balloon in three also carries **full ammo** (0.178.0) for the gun in your hand, magazine and all, once for each
+player, at three times what the gun's wall board asks. Settings: `balloonAmmoChance`, `balloonAmmoMult`.
 
 Every balloon carries at least one of Nightblock's own beam weapons (TaCZ has no energy weapons, so these are made for
 this mod, with their own look):
@@ -415,6 +418,10 @@ bought; keep holding after and nothing more is bought until you let go and press
 told at once, without the hold. Menus (the workshops, the Gunsmith, the Eclipse Nexus, star stands) open on a press as
 before. Setting: `holdToBuyTicks` (16 ticks; 0 buys on a press, as before). TaCZ's F does not repeat by itself while
 held, so the client sends the use again every 4 ticks while F is held on one of these (`Hold.java`, `ClientHooks`).
+
+**The ring (0.178.0).** Look at anything F has to be held on and a ring stands under the crosshair with a picture of what
+you would get and the key itself on it. It fills while you hold and turns green when the thing is yours; a red one means
+you cannot pay. It replaces the row of green bars.
 
 The machines: **Vigor** (+4 hearts), **Swift** (move faster), **Ironskin** (take less damage), **Second Wind** (get
 back up by yourself, hold up to two), **Deadeye** (more damage), **Scavenger** (more emeralds from kills), the
@@ -646,6 +653,9 @@ themselves, and everyone can see them on you.
   Coil eats you, it is gone with the rest.
 - **Mourner's Bell** - tolls when a monster comes up behind you within 10 blocks, from the side it comes from, and a mark low on the
   screen shows which side. Once for each monster, until you have seen it in front of you or 8 seconds have gone by.
+- **Miser's Purse** (0.178.0) - 15 emeralds. Swallows every emerald in your pockets, and everything that costs emeralds takes
+  from it first. X takes 10 out, to hand over or to feed a Sentry; emeralds in your hand stay there. Taking it off gives them
+  all back. Setting: `purseCost`.
 
 
 Settings: `gear` (off: no stands), `gearStands`, `gearStandRepeatChance`, `ziplineCost`, `grappleCost`, `padsCost`, `ziplines`,
@@ -1264,8 +1274,8 @@ What the dead have no use for is cheap, what they miss is dear, and each shop ha
 | The Wake Table | bread, cookies, cake | steak, honey, milk | **Funeral Loaf** (12): for ten minutes, being hit does not stop you healing |
 | The Weeping Plot | bone meal, beetroot seeds, saplings | carrots, wheat seeds, water | **Corpse Meal** (2 for 12): everything planted within three blocks is ripe at once |
 | The Tombcutter's | deepslate and stone bricks, iron bars | glass, ladders, scaffolding | **Burial Wall** (2 for 12): use it on the ground and a brick wall comes up across your way, five wide and three high |
-| The Gibbet Stand | arrows, spectral arrows, a bow | a crossbow, leads, a spyglass | **Gibbet Chain** (2 for 10): hangs down up to 24 blocks from an edge, and can be climbed |
-| The Last Likeness | black and white dye, candles | red and yellow dye, paintings | **Death Mask** (10): for twenty seconds every monster within 48 blocks can be seen through walls |
+| The Gibbet Stand | arrows, Hangman's Arrows, a bow | a crossbow, leads, a spyglass | **Gibbet Chain** (2 for 10): hangs down up to 24 blocks from an edge, and can be climbed |
+| The Last Likeness | black and white dye, candles | red and yellow dye, paintings | **Death Mask** (10): for twenty seconds monsters take you for one of them, until you hit or shoot; guardians are not fooled |
 | The Coffin Forge | shovel, axe, shield, boots | helmet, chestplate | **Coffin Nails** (14): mends all the armour, shields and tools you carry; not guns |
 | The Embalmer's | healing splash, night vision, slow falling | regeneration, swiftness | **Embalming Fluid** (12): poison, wither, slowness and the like leave you and stay away for three minutes |
 | The Grave Robber's | bones, gold, a Totem of Undying | diamonds, golden apples | **Grave Robber's Spade** (25): there is always something under a grave, an urn or old bones broken with it; sixty blocks and it is done |
@@ -1304,8 +1314,8 @@ nowhere else.
 | The Slag Oven | baked potatoes, bread, dried kelp | mutton, apples, milk | **Lunch Tin** (24): a full meal once a day, for as long as you have it |
 | The Rust Garden | nether wart, crimson fungus, weeping vines | dirt, wheat seeds, oak saplings | **Slag Sapling** (14): plant it and up comes a tree with iron, copper, coal and a little gold in its crown |
 | The Mould Shop | blackstone bricks, iron bars, bricks, cut copper | oak planks, obsidian | **Girder** (2 for 12): use it at an edge and a steel deck runs out ahead of you, two wide and up to 16 blocks long |
-| The Rivet Stand | arrows, a crossbow, shears, chains | a bow, spectral arrows | **Homing Rivet** (14): use it once to mark where you stand, and again, from anywhere, to be pulled back |
-| The Scorched Wall | black and orange dye, concrete, torches | blue dye, paintings | **High-Visibility Paint** (6): for ten minutes every player can be seen through walls by all the others |
+| The Rivet Stand | arrows, a crossbow, shears, chains | a bow, Chain Arrows | **Homing Rivet** (14): use it once to mark where you stand, and again, from anywhere, to be pulled back |
+| The Scorched Wall | black and orange dye, concrete, torches | blue dye, paintings | **High-Visibility Paint** (6): throw it at a monster; it is blinded, and for ten seconds all the others go for it |
 | The Headstrong Smithy | iron, an iron pickaxe and sword, an anvil | an iron chestplate, diamond boots | **Pocket Crucible** (14): smelts all the ore and cooks all the food you carry, at once; eight times |
 | The Still | fire resistance, swiftness, water breathing, healing splash | regeneration | **Overtime Tonic** (10): the good potion effects you have now last five minutes longer, not strength or resistance |
 | The Pay Office | gold, redstone, a clock | diamonds, netherite scrap, a totem of undying | **Time Card** (16): punch it by day and the night comes two minutes later; once a day |
@@ -1974,7 +1984,7 @@ Nothing in the world moves meanwhile. `postRunScreen: false` goes back to starti
 
 ![Sentry Gun, Brute, Reaper King and Juggernaut](docs/bosses.png)
 
-All four have their own model, skin and entity (`nightblock:juggernaut`, `nightblock:reaper_king`, `nightblock:lamplighter`, `nightblock:choir`).
+All five have their own model, skin and entity (`nightblock:juggernaut`, `nightblock:reaper_king`, `nightblock:lamplighter`, `nightblock:choir`, `nightblock:stevedore`).
 
 | Boss | From night | What it does | What to do |
 |---|---|---|---|
@@ -1982,6 +1992,24 @@ All four have their own model, skin and entity (`nightblock:juggernaut`, `nightb
 | **Reaper King** (crowned skeleton in a black robe, with a scythe) | 10 | 140 health, its scythe withers you, and it keeps raising Risen | kill it and its Risen drop with it |
 | **Lamplighter** (twice a man's height, a street lamp for a head with a face behind the glass) | 10 | 100 health, but nothing hurts him in the dark. He walks to every light and puts it out, and his pole brings the dark down over your eyes | get him into light: see below |
 | **The Choir** (five singers sewn into one gown, sharing one hymn book) | 12 | 140 health. While it sings, monsters that die near it get back up; when they all draw breath, a shriek follows: up to 7 damage and slow feet within 9 blocks | shoot the singing heads until their mouths are sewn shut: see below |
+| **Stevedore** (a hulk on short legs, with four bodies hung from a beam over his shoulders) | 8 | 130 health. He throws other monsters at you, your Sentry Guns and what you built | shoot the body in his hand, or shoot his arms off: see below |
+
+**The Stevedore (0.177.0).**
+
+![The Stevedore with a zombie in his hand](docs/stevedore.png)
+
+He takes the nearest monster of the night, or one of the four bodies off his beam, holds it over his head for a second and a half
+and throws it in a high arc, over walls. An orange ring shows where it will come down. He picks between machines, what players
+built and the players themselves, never the same kind twice in a row while there is another. What he throws lands with half its
+health and goes on from there; a Night Hound lands unhurt, a Bomber blows up, a Rotgut leaves its cloud, a Broodmother bursts
+open and a Wailer screams at once. A landing breaks at most four built blocks, and they drop.
+
+* **Shoot the body in his hand** and he drops it. A Bomber goes off in his face for 12% of his health.
+* **Shoot an arm off** (a fifth of his health in hits on that arm) and he throws less far and less often; with both gone he cannot
+  throw at all, and comes at you.
+* **Close to him** he brings both fists down. He needs open sky, or a roof more than 7 blocks up, to throw: under a low one he walks in.
+
+He comes on boss nights and does not count towards the zone guardians. Settings: everything that begins with `stevedore` in `settings.json`.
 
 **The Lamplighter (0.161.0).**
 
@@ -2271,6 +2299,33 @@ Lamplighter while his lamp burns now light the blocks round them as they move, a
 zombie coming down a black passage lights the walls as it comes. Glowing eyes stay only eyes and light nothing. Only
 the 32 nearest within 48 blocks of a player shine at once.
 
+**What a bow is for (0.178.0).** Three fletchers each sell an arrow nobody else has. They hit no harder than any arrow, but
+do what no bullet can. They work in a bow or a crossbow (the ones in your other hand are shot first), are spent when they
+land, and never hold a guardian.
+
+| Arrow | Sold at | What it does |
+|---|---|---|
+| **Hangman's Arrow** (4 for 8) | The Gibbet Stand, the Cemetery | hoists what it hits by the neck; it hangs there for six seconds |
+| **Chain Arrow** (4 for 10) | The Rivet Stand, the Foundry | chains up to four monsters where it lands to the spot for eight seconds |
+| **Hook Arrow** (6 for 8) | The Archery Green, the Old Road | drags what it hits to you, over whatever lies between |
+
+**Reasons to go out (0.178.0).** The Ferryman and the supply balloon land at the end of a road and not at home, and are on
+the map and the compass. Gun boards follow distance as source blocks do: nothing over tier 1 nearer than 45 blocks, tier 2
+from 45, tier 3 from 90, tier 4 from 140 (`gunBoardFrom`; [] turns it off). Boards already up in a run stay as they are. An
+amplified tool keeps its level when it becomes an Eclipse tool, and shears can be amplified. Minecraft's own wandering trader
+and pillager patrols no longer come (`vanillaVisitors` true brings them back).
+F opens the Crypt's doors and the balloon's crate and works with anything in hand, not only a gun. Fifteen Eclipse guns that
+refused bigger magazines take them, the Eclipse Nexus fills the bigger magazine, and changing one no longer costs rounds. The
+Gunsmith and the cases no longer offer a part for a slot the gun does not have (`/nb debug parts` checks every gun).
+
+**Back from Eclipse (0.178.0).** Hold F for two seconds at the Eclipse Nexus with an Eclipse gun in hand and it is the gun it
+was made from again, with its level, its mods and its share of ammo. Nothing is paid back, and making it Eclipse again costs
+the full price. Setting: `wonderUndoTicks` (0 turns it off).
+
+**A boss who throws, and repairs for operators (0.177.0).** The Stevedore comes on boss nights from night 8 and throws other
+monsters over your walls (see Bosses). `/nb fix` shows an operator what is stuck in a run and mends it, with no restart and no debug
+mode (see the commands). A 0.176.0 game will not join a 0.177.0 server.
+
 **Music for every zone, a compass and plain words (0.176.0).** Each zone has its own music for its days, its ordinary
 nights and its boss or Blood Moon nights, and pack nights have a piece of their own; there is music on the title screen,
 when a run is lost, for each stage of the Coil's fight and in the moon trials, and an open shop plays its keeper's tune
@@ -2299,7 +2354,7 @@ behind a stone slab. Each keeper works until you come close, and each sells one 
 | The Root Cellar | roots wearing a skeleton | **Corpse Candle**: burns blue while a monster is within 16 blocks |
 | The Unfinished Wall | a mason who walled himself in | **Loose Brick**: players walk through it, monsters cannot, but they can claw it down. Stand on it, or sneak to drop through |
 | The Bone Bow | a rib cage strung as a bow | **Bone Whistle**: every monster within 32 blocks goes to where it was blown for eight seconds (not guardians); eight uses, half a minute apart |
-| The Gilded Saint | a gold statue with somebody inside | **Saint's Eye**: hang it on a wall; monsters it sees within 24 blocks show through walls |
+| The Gilded Saint | a gold statue with somebody inside | **Saint's Eye** (18): hang it on a wall; monsters it sees within 16 blocks can only crawl, and it weeps while it looks |
 | The Knight's Rest | a tomb's effigy that sits up to serve | **Effigy**: stone for five seconds; nothing hurts you or hunts you, and you can do nothing |
 | The Five Jars | burial jars, each holding a part of her | **Last Breath**: carry it; when you would go down at night you keep your feet ten seconds more, unhurt. Win the night in that time and you live |
 | The Chattering Wall | twelve skulls that finish each other's sentences | **Borrowed Skull**: pays for the next perk you buy, one a day |
@@ -2421,13 +2476,29 @@ good as new. Nothing already on it is made weaker, and the level shows in its to
 | | Level 1 | Level 2 | Level 3 |
 |---|---|---|---|
 | Pickaxe | Efficiency II | Efficiency IV, Fortune I | Efficiency V, Fortune III |
+| Shears (0.178.0) | Efficiency II | Efficiency IV, cuts the webs next to it too | Efficiency V, cuts every web within 2 blocks |
+| Bow (0.178.0) | draws a third faster | two thirds faster | twice as fast |
+| Crossbow (0.178.0) | Quick Charge I | Quick Charge II | Quick Charge III |
 | Axe, shovel | Efficiency II | Efficiency IV | Efficiency V |
 | Sword | Sharpness II | Sharpness IV, Knockback I | Sharpness V, Knockback I, Fire Aspect I |
 | Armour | Protection I | Protection III | Protection IV |
 | Boots | Protection I | Protection III, Feather Falling II | Protection IV, Feather Falling IV |
 
-Everything that wears out also gets Unbreaking I, II and III; Eclipse tools never wear out, so they do not. Setting:
+Everything that wears out also gets Unbreaking I, II and III; Eclipse tools never wear out, so they do not. A tool
+keeps its level when the Eclipse Nexus changes it (0.178.0; an Eclipse tool made before that gets its level back). Setting:
 `toolAmpCosts` (20, 40, 70).
+
+**The Eclipse bow and crossbow (0.178.0).** Hold a bow or crossbow at the Eclipse Nexus and press F: **100 emeralds**, no moon
+trial. Neither hits harder than a plain one; they get more out of each arrow (see "What a bow is for"). They never wear out
+and keep their enchantments, Amplifier level and loaded bolt. Holding F there turns them back; nothing is paid back.
+
+- **Sinew**, the bow: two long bones strung with a raw tendon. Fully drawn, it looses three of your arrow in a narrow fan
+  and uses up one: a Hangman's Arrow hangs three.
+- **Rib Cage**, the crossbow: a spine whose ribs close over the bolt as it is loaded. The bolt goes through up to six
+  monsters in a line, and a special arrow works on each: one Hook Arrow drags in the whole line.
+
+Full Ammo gives arrows to whoever carries a bow or crossbow of any kind (before, only a plain, unchanged one counted).
+Setting: `eclipseBowCost` (100). Their pictures: `tools/make_eclipse_bows.py`.
 
 **Eclipse tools (0.162.0).** The Eclipse Nexus now takes tools as well as guns: hold a pickaxe, axe, shovel or sword (of
 any kind) and press F or right-click it, and it becomes an Eclipse one at once (no moon trial). The better the tool you
@@ -2455,7 +2526,7 @@ Settings: `eclipseToolCostByMaterial` (the prices above), `eclipseToolCost` (40,
 
 **The Ferryman (0.157.0).** Beating the last guardian no longer wins the run by itself. Instead, once the team has beaten
 its **first** guardian, the Ferryman comes at nightfall on every **odd** night and waits until dawn: a long black boat let down
-on two ropes out of the haze beside the block, poled by a tall robed figure whose head is a lantern with a face in its flame.
+on two ropes out of the haze at a road's end, another one each time (0.178.0), poled by a tall robed figure whose head is a lantern with a face in its flame.
 When everyone who is up stands in his boat for 10 seconds, he takes the team home: the run ends as a win, "YOU GOT AWAY", and
 he pays what he said. Downed players go home with the rest.
 
@@ -2464,7 +2535,9 @@ he pays what he said. Downed players go home with the rest.
   he pays when he lands, and again to anyone who walks up or right-clicks him.
 - **Waiting is the gamble:** every night pays more, but every night is harder, and if the whole team goes down the run is
   lost with nothing from him.
-- **Where the boat lies:** on level ground near the block, or along the island's edge with part of it over the void; that
+- **Where the boat lies:** at the end of a road at least `deadEndMin` (40) blocks from home. The card says how far and which way,
+  and he is on the map and the compass bar. The Coil does not eat that piece of road while he is there. `deadEndArrivals`
+  false brings him and the balloon back beside the block. The boat lies on level ground, or along the island's edge with part of it over the void; that
   part's floor is held up by hidden barriers until he leaves. Nothing else is built or broken.
 - From five keys (four before the Crypt, 0.172.0), the **even** nights bring a way to fight the Coil instead (below).
 
@@ -2805,6 +2878,13 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb spawn <name or entity id>` | op | spawn one roster monster now |
 | `/nb powerup <type>` | op | trigger a pickup |
 | `/nb newrun` | op | end the run and start a fresh island |
+| `/nb fix` | op | what looks stuck in this run, and what to do about it (0.177.0; every `/nb fix` works from the server console too, and is written to the log) |
+| `/nb fix zone <zone>` | op | brings the next thing to an open zone now, as a night would: its structure when that is due, else an island or a road |
+| `/nb fix key [count]` | op | gives the team a key |
+| `/nb fix gate <zone>` | op | opens the gate to a locked zone, with no key used |
+| `/nb fix beaten <structure>` | op | a structure that is here counts as beaten: its key, its stars for whoever is online, and its place in the count of guardians |
+| `/nb fix fight` | op | calls off a guardian fight that hangs: the team wakes at the mist and the guardian is whole again |
+| `/nb fix player <name>` | op | brings a player home from wherever they are, back on their feet if they were down |
 | `/nb island` | op | bring in the next sky island now (a piece of road once every island is here) |
 | `/nb debug grid` | op | the map of this run: every cell, level by level |
 | `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`, or `long` for a piece of two or three cells) |

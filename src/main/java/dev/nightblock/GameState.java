@@ -23,6 +23,8 @@ public class GameState extends SavedData {
         public int selfRevives;
         /** The tool they wear (Gear.Kind.id), or "" (0.140.0). */
         public String gear = "";
+        /** Emeralds in their Miser's Purse (0.178.0, Purse). */
+        public int purse;
         /** What is in their Pack Frame (0.164.0, Worn), slot by slot. */
         final java.util.List<net.minecraft.world.item.ItemStack> pack = new java.util.ArrayList<>();
         /** The night (counted from 1) they last filled up at the Ammo Cache. */
@@ -75,6 +77,8 @@ public class GameState extends SavedData {
     public int firstKeyRound = -1;
     public String ending = "";
     public java.util.UUID ferryId;
+    /** Where he is to be found, and the supply balloon (0.178.0, Berth); null while they are not here. */
+    public BlockPos ferryAt, balloonAt;
     /** The zone this run started in (0.132.0; "" for the first in zones.json, as runs before it did). */
     public String startZone = "";
     /** The machines standing in this run, by block id (0.107.0): the map tells what is where from it. */
@@ -306,6 +310,8 @@ public class GameState extends SavedData {
         g.firstKeyRound = t.contains("firstKeyRound") ? t.getInt("firstKeyRound") : -1;
         g.ending = t.getString("ending");
         g.ferryId = t.hasUUID("ferryId") ? t.getUUID("ferryId") : null;
+        g.ferryAt = t.contains("ferryAt") ? BlockPos.of(t.getLong("ferryAt")) : null;
+        g.balloonAt = t.contains("balloonAt") ? BlockPos.of(t.getLong("balloonAt")) : null;
         g.startZone = t.getString("startZone");
         NbConfig.startAt(g.startZone);
         readBarricades(t, "barricades", g.oldBarricades);
@@ -405,6 +411,7 @@ public class GameState extends SavedData {
             for (int j = 0; j < perks.size(); j++) rp.perks.add(perks.getString(j));
             rp.selfRevives = pt.getInt("selfRevives");
             rp.gear = pt.getString("gear");
+            rp.purse = pt.getInt("purse");
             Worn.load(rp.pack, pt.getList("pack", Tag.TAG_COMPOUND));
             rp.cacheNight = pt.getInt("cacheNight");
             rp.sparedNight = pt.getInt("sparedNight");
@@ -515,6 +522,8 @@ public class GameState extends SavedData {
         t.putInt("firstKeyRound", firstKeyRound);
         t.putString("ending", ending == null ? "" : ending);
         if (ferryId != null) t.putUUID("ferryId", ferryId);
+        if (ferryAt != null) t.putLong("ferryAt", ferryAt.asLong());
+        if (balloonAt != null) t.putLong("balloonAt", balloonAt.asLong());
         t.putString("startZone", startZone == null ? "" : startZone);
         ListTag isl = new ListTag();
         for (Island x : islands) {
@@ -609,6 +618,7 @@ public class GameState extends SavedData {
             pt.put("perks", perks);
             pt.putInt("selfRevives", rp.selfRevives);
             pt.putString("gear", rp.gear);
+            if (rp.purse > 0) pt.putInt("purse", rp.purse);
             if (!rp.pack.isEmpty()) pt.put("pack", Worn.save(rp.pack));
             pt.putInt("cacheNight", rp.cacheNight);
             pt.putInt("sparedNight", rp.sparedNight);

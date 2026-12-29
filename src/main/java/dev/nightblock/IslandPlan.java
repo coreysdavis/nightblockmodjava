@@ -24,7 +24,7 @@ final class IslandPlan {
     private final Map<String, List<String>> guns = new HashMap<>(), machines = new HashMap<>();
     private final List<Integer> nights;
     /** Every gun the run's boards could hold, cheapest first: endless repeats are dealt from it. */
-    private final List<String> gunsByPrice = new ArrayList<>();
+    final List<String> gunsByPrice = new ArrayList<>();
     /** The pool of what may stand beside the home block on the first day (0.152.0); it is not part of the draw below. */
     static final String OPENING = "opening";
     private final long seed;

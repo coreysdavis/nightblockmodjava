@@ -63,7 +63,8 @@ final class Gear {
         FLARE("flare", "Flare Gun", "Sticks a flare in the ground or a monster. Tonight's next monsters come to it."),
         BOOTS("boots", "Heavy Boots", "No blow, slam, blast or crowd moves you. You stay where you stand.", true),
         FRAME("frame", "Pack Frame", "More room for supplies and blocks, not for guns or ammo. It fills when your pockets are full.", true),
-        BELL("bell", "Mourner's Bell", "It tolls when something comes up behind you, from the side it comes from.", true);
+        BELL("bell", "Mourner's Bell", "It tolls when something comes up behind you, from the side it comes from.", true),
+        PURSE("purse", "Miser's Purse", "Swallows every emerald you pick up, and shops take from it. Your pockets stay clear.", true);
 
         final String id, title, about;
         /** Only worn, never held: it works by itself (Worn). */
@@ -210,6 +211,7 @@ return switch (k) {
             case BOOTS -> s.bootsCost;
             case FRAME -> s.frameCost;
             case BELL -> s.bellCost;
+            case PURSE -> s.purseCost;
         };
     }
 
@@ -231,7 +233,7 @@ return switch (k) {
             GameState.RunPlayer rp = gs.players.get(p.getUUID());
             for (Kind k : order) {
                 boolean mine = rp != null && k.id.equals(rp.gear);
-                stock.add(new Vend.Row(new net.minecraft.world.item.ItemStack(ModContent.GEAR.get(k.ordinal()).get()), "", k.title, k.about, k == Kind.FRAME ? "Your gear key opens it" : k.passive ? "Works by itself" : "",
+                stock.add(new Vend.Row(new net.minecraft.world.item.ItemStack(ModContent.GEAR.get(k.ordinal()).get()), "", k.title, k.about, k == Kind.FRAME ? "Your gear key opens it" : k == Kind.PURSE ? "Your gear key takes " + Purse.HANDFUL + " out" : k.passive ? "Works by itself" : "",
                         cost(k), 0, mine ? "You wear it" : rp == null || shut(gs, rp) ? "Not at night" : ""), pl -> buy(pl, k), null);
             }
         });
@@ -252,8 +254,8 @@ return switch (k) {
         ServerLevel level = p.serverLevel();
         Sfx.at(level, p.getX(), p.getY() + 1, p.getZ(), "gear_buckle", 1F, 1F);
         level.sendParticles(ParticleTypes.WAX_ON, p.getX(), p.getY() + 1, p.getZ(), 12, 0.4, 0.5, 0.4, 0.3);
-        p.displayClientMessage((k.passive && k != Kind.FRAME ? Component.literal(k.title + ": you have it on, and it works by itself") : Component.literal(k.title + ": press ")
-                .append(Component.keybind("key.nightblock.gear")).append(k == Kind.FRAME ? " to open it" : " to hold it, click to use it")).withStyle(ChatFormatting.AQUA), true);
+        p.displayClientMessage((k.passive && k != Kind.FRAME && k != Kind.PURSE ? Component.literal(k.title + ": you have it on, and it works by itself") : Component.literal(k.title + ": press ")
+                .append(Component.keybind("key.nightblock.gear")).append(k == Kind.FRAME ? " to open it" : k == Kind.PURSE ? " to take some out" : " to hold it, click to use it")).withStyle(ChatFormatting.AQUA), true);
         return true;
     }
 
@@ -276,6 +278,10 @@ return switch (k) {
         if (!able(p, gs, rp) || Kind.of(rp.gear) == null) {
             if (drawn(p)) away(p);
             else p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(p.getInventory().selected));
+            return;
+        }
+        if (Kind.of(rp.gear) == Kind.PURSE) {
+            Purse.handful(p, gs, rp);
             return;
         }
         if (Kind.of(rp.gear) == Kind.FRAME) {
@@ -579,7 +585,14 @@ return switch (k) {
                 c.charges = Worn.used(rp);          // how full it is
                 c.changed = true;
             }
-            if (c.changed && k != null && k.passive) {
+            if (k == Kind.PURSE && rp.purse != c.total) {
+                c.total = rp.purse;
+                c.changed = true;
+            }
+            if (c.changed && k == Kind.PURSE) {
+                c.changed = false;
+                Net.gearTo(p, new Net.GearState((byte) (k.ordinal() + 1), (byte) -1, (byte) 0, 0, rp.purse));
+            } else if (c.changed && k != null && k.passive) {
                 c.changed = false;
                 Net.gearTo(p, new Net.GearState((byte) (k.ordinal() + 1), (byte) -1, (byte) (k == Kind.FRAME ? c.charges : 0), 0, k == Kind.FRAME ? Worn.size() : NbConfig.settings.bellRange));
             } else if (c.changed) {
@@ -625,11 +638,11 @@ return switch (k) {
         }
     }
 
-    /** 0 nothing, else the kind + 1, and 8 more with the tool in hand. */
+    /** 0 nothing, else the kind + 1, and 64 more with the tool in hand, 32 more under a Death Mask. */
     private static byte worn(String k) {
-        boolean hand = k.startsWith("+");
-        Kind kind = Kind.of(hand ? k.substring(1) : k);
-        return (byte) (kind == null ? 0 : kind.ordinal() + 1 + (hand ? 8 : 0));
+        boolean hand = k.contains("+"), mask = k.startsWith("!");
+        Kind kind = Kind.of(k.replace("+", "").replace("!", ""));
+        return (byte) (kind == null ? mask ? 32 : 0 : kind.ordinal() + 1 + (hand ? 64 : 0) + (mask ? 32 : 0));
     }
 
     /** Everyone knows every line, and who wears what. */
@@ -637,7 +650,8 @@ return switch (k) {
         Map<UUID, String> now = new HashMap<>();
         for (ServerPlayer p : all) {
             GameState.RunPlayer rp = gs.players.get(p.getUUID());
-            if (rp != null && !rp.gear.isEmpty()) now.put(p.getUUID(), (drawn(p) ? "+" : "") + rp.gear);
+            boolean mask = Wares.masked(p);
+            if (rp != null && !rp.gear.isEmpty() || mask) now.put(p.getUUID(), (mask ? "!" : "") + (drawn(p) ? "+" : "") + (rp == null ? "" : rp.gear));
         }
         if (!now.equals(worn)) {
             worn = now;

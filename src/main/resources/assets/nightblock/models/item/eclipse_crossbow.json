@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:item/crossbow",
+  "textures": {
+    "layer0": "nightblock:item/eclipse_crossbow"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "pulling": 1
+      },
+      "model": "nightblock:item/eclipse_crossbow_0"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.4
+      },
+      "model": "nightblock:item/eclipse_crossbow_1"
+    },
+    {
+      "predicate": {
+        "pulling": 1,
+        "pull": 0.8
+      },
+      "model": "nightblock:item/eclipse_crossbow_2"
+    },
+    {
+      "predicate": {
+        "charged": 1
+      },
+      "model": "nightblock:item/eclipse_crossbow_loaded"
+    }
+  ]
+}

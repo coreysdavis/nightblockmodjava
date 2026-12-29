@@ -355,6 +355,7 @@ final class Commands {
                 .then(literal("coil").requires(s -> s.hasPermission(2))
                         .executes(c -> say(c, COIL[Game.sighting(c.getSource().getServer(), -1, -1)]))
                         .then(coil("arches", 0)).then(coil("below", 1)).then(coil("head", 2)))
+                .then(Repair.command())
                 .then(literal("reload").requires(s -> s.hasPermission(2)).executes(c -> {
                     NbConfig.load();
                     for (net.minecraft.server.level.ServerPlayer p : c.getSource().getServer().getPlayerList().getPlayers()) ZoneBiomes.sendGround(p);
@@ -504,6 +505,13 @@ final class Commands {
                     if (w == null || Wonders.of(p.getMainHandItem()) != null) return say(c, "Hold a plain gun that has an Eclipse weapon.");
                     return Trials.start(p, w, 0, p.blockPosition(), k) ? 1 : say(c, "The moon is missing.");
                 })))
+                .then(literal("refit").then(argument("part", StringArgumentType.greedyString()).executes(c ->
+                        say(c, "REFIT " + Gunsmith.refit(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "part"))))))
+                .then(literal("undo").executes(c -> say(c, Wonders.checkUndo())))
+                .then(literal("parts").executes(c -> {
+                    for (String line : Gunsmith.check()) c.getSource().sendSuccess(() -> Component.literal("PARTS " + line), false);
+                    return 1;
+                }))
                 .then(literal("mix").then(argument("night", IntegerArgumentType.integer(1, 200)).executes(c -> {
                     String line = Game.mix(IntegerArgumentType.getInteger(c, "night"));
                     c.getSource().sendSuccess(() -> Component.literal(line), false);

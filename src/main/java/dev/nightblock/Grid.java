@@ -564,6 +564,24 @@ final class Grid {
         return any;
     }
 
+    /** For /nb fix gate: the gate to that zone opens, and no key is used up. False: no gate leads there yet. */
+    static boolean unlock(ServerLevel level, GameState gs, String zone) {
+        for (Tile t : gs.tiles) {
+            if (!locked(t) || !t.zone.equalsIgnoreCase(zone)) continue;
+            gs.keys++;
+            open(level, gs, t);
+            return true;
+        }
+        return false;
+    }
+
+    /** For /nb fix zone: a night's arrival in that open zone, now. An island and a road come by turns, so both are tried. As zoneNight. */
+    static int nudge(ServerLevel level, GameState gs, String zone) {
+        ZoneDef z = NbConfig.zone(zone);
+        int nights = gs.round - gs.zoneOpened.getOrDefault(z.name, gs.round), got = zoneNight(level, gs, z, nights);
+        return got == 2 ? zoneNight(level, gs, z, nights + 1) : got;
+    }
+
     /** For /nb debug gate: opens the first locked gate as a key would (and hands over a key if the team has none). */
     static boolean forceOpen(ServerLevel level, GameState gs) {
         for (Tile t : gs.tiles) {

@@ -97,6 +97,13 @@ public final class Ferryman {
             gs.firstKeyRound = gs.round;
             gs.setDirty();
         }
+        if (gs.ferryAt == null) {
+            if (!due(gs)) return;
+            gs.ferryAt = gs.ferryId != null ? gs.origin : Berth.pick(level, gs, null);   // here already, from before 0.178.0: beside the block
+            gs.setDirty();
+            Berth.hold(level, gs.ferryAt);
+        }
+        if (!Berth.ready(level, gs.ferryAt)) return;
         Boatman b = current(level, gs);
         if (b == null && due(gs) && level.getGameTime() >= nextLook) {
             nextLook = level.getGameTime() + 20;
@@ -107,10 +114,11 @@ public final class Ferryman {
         vote(level, gs, all, b);
     }
 
-    /** He comes down beside the block. Waits while the ground there is not loaded. */
+    /** He comes down at the end of a road (Berth). */
     private static void arrive(ServerLevel level, GameState gs, List<ServerPlayer> all) {
-        if (all.isEmpty() || !level.isLoaded(gs.origin)) return;
-        Spot spot = spot(level, gs.origin);
+        if (all.isEmpty()) return;
+        Spot spot = spot(level, gs.ferryAt);
+        String where = Berth.where(gs, gs.ferryAt);
         Boatman b = TYPE.get().create(level);
         if (b == null) return;
         b.target = spot.pos;
@@ -126,8 +134,8 @@ public final class Ferryman {
         for (ServerPlayer p : all) {
             Game.sound(p, "minecraft:block.bell.resonate", 0.7F, 0.5F);
             Notices.to(p, Notices.card(net.minecraft.world.item.Items.LANTERN, ChatFormatting.GOLD, "The Ferryman is coming",
-                    pay > 0 ? pay + " stars each to go home. Stand in his boat." : "He pays nothing yet. Stand in his boat to go home.",
-                    "The Ferryman is coming down beside the block, and stays until dawn. Everyone who is up stands in his boat, and he takes the team home: the run is won"
+                    Character.toUpperCase(where.charAt(0)) + where.substring(1) + ". " + (pay > 0 ? pay + " stars each." : "He pays nothing yet."),
+                    "The Ferryman is coming down " + where + ", and stays until dawn. He is on your map and your compass. Everyone who is up stands in his boat, and he takes the team home: the run is won"
                             + (pay > 0 ? ", and he pays " + pay + " stars each." : ", but he pays nothing yet.") + " Wait, and he pays more: every key and every night you hold out."));
         }
     }
@@ -136,6 +144,7 @@ public final class Ferryman {
     static void dawn(ServerLevel level, GameState gs) {
         Boatman b = current(level, gs);
         gs.ferryId = null;
+        gs.ferryAt = null;
         gs.setDirty();
         aboardTicks = 0;
         if (b == null) return;
@@ -145,6 +154,7 @@ public final class Ferryman {
     /** The run is over: he goes at once. */
     static void clear(ServerLevel level, GameState gs) {
         gs.ferryId = null;
+        gs.ferryAt = null;
         aboardTicks = 0;
         for (Boatman b : level.getEntities(TYPE.get(), x -> true)) b.discard();
     }

@@ -138,6 +138,12 @@ public final class ClientHooks {
         return "reviveNear=" + near + " reviveKeySent=" + sentHeld + " throughDigTicks=" + throughDigTicks + " throughUses=" + throughUses + " " + GearClient.debugState() + " " + LooksClient.debugState() + " " + ClientFx.debugState() + " " + Gloom.debugState() + " " + Colossus.debugState() + " " + Banner.debugState() + " " + NoticeHud.debugState() + " " + OwnAudio.debugState() + " " + GroundMist.debugState();
     }
 
+    /** What the interact key is called, short, for the ring (HoldRing). */
+    static String interactName(Minecraft mc) {
+        reviveKey(mc);
+        return interactKey == null || interactKey.isUnbound() ? "RMB" : interactKey.getTranslatedKeyMessage().getString().toUpperCase(java.util.Locale.ROOT);
+    }
+
     /** TaCZ's interact key (F), or the inventory key if TaCZ is not there. */
     private static KeyMapping reviveKey(Minecraft mc) {
         if (!interactLooked) {
@@ -286,6 +292,7 @@ public final class ClientHooks {
      */
     private static void holdInteract(Minecraft mc) {
         reviveKey(mc);
+        pressInteract(mc);
         // at a downed teammate F revives: never buy from a machine behind them
         if (interactKey == null || near || !interactKey.isDown() || mc.player == null || mc.screen != null || mc.gameMode == null
                 || !(mc.hitResult instanceof BlockHitResult b) || b.getType() != HitResult.Type.BLOCK
@@ -295,6 +302,29 @@ public final class ClientHooks {
         }
         // the first use is TaCZ's own, on the press
         if (++interactHeld % 4 == 0) mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, b);
+    }
+
+    private static boolean interactWas;
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> USABLE =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, new net.minecraft.resources.ResourceLocation("tacz", "interact_key/whitelist"));
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> USABLE_ENTITY =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, new net.minecraft.resources.ResourceLocation("tacz", "interact_key/whitelist"));
+
+    /** 0.178.0: TaCZ's F only works with a gun in hand. With anything else, or nothing, it does the same here: one use a press. */
+    private static void pressInteract(Minecraft mc) {
+        boolean down = interactKey != null && interactKey.isDown(), pressed = down && !interactWas;
+        interactWas = down;
+        if (!pressed || near || mc.player == null || mc.level == null || mc.screen != null || mc.gameMode == null || mc.player.isSpectator()
+                || Wonders.isTaczGun(mc.player.getMainHandItem())) return;
+        InteractionResult r = InteractionResult.PASS;
+        if (mc.hitResult instanceof BlockHitResult b && b.getType() == HitResult.Type.BLOCK) {
+            var st = mc.level.getBlockState(b.getBlockPos());
+            if (!st.is(USABLE) || Hold.buys(st)) return;                          // those are used while it is held (below)
+            r = mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, b);
+        } else if (mc.hitResult instanceof EntityHitResult eh && eh.getEntity().getType().is(USABLE_ENTITY)) {
+            r = mc.gameMode.interact(mc.player, eh.getEntity(), InteractionHand.MAIN_HAND);
+        }
+        if (r.shouldSwing()) mc.player.swing(InteractionHand.MAIN_HAND);
     }
 
     /** Right-click with a teammate in the crosshair goes to the block behind them: the chest, a shop board, a normal placement. */

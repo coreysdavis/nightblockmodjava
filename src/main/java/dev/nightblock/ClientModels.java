@@ -49,6 +49,19 @@ public final class ClientModels {
         return new ResourceLocation(Nightblock.MODID, "textures/entity/" + name + ".png");
     }
 
+    /** The Eclipse bow and crossbow are drawn, loaded and held as the game's own are (their models choose by these). */
+    private static void bows() {
+        net.minecraft.world.item.Item bow = EclipseBows.BOW.get(), cross = EclipseBows.CROSSBOW.get();
+        ResourceLocation pull = new ResourceLocation("pull"), pulling = new ResourceLocation("pulling");
+        net.minecraft.client.renderer.item.ItemProperties.register(bow, pull, (st, l, who, n) -> who == null || who.getUseItem() != st ? 0F : (st.getUseDuration() - who.getUseItemRemainingTicks()) / 20F);
+        net.minecraft.client.renderer.item.ItemProperties.register(bow, pulling, (st, l, who, n) -> who != null && who.isUsingItem() && who.getUseItem() == st ? 1F : 0F);
+        net.minecraft.client.renderer.item.ItemProperties.register(cross, pull, (st, l, who, n) -> who == null || net.minecraft.world.item.CrossbowItem.isCharged(st) ? 0F
+                : (st.getUseDuration() - who.getUseItemRemainingTicks()) / (float) net.minecraft.world.item.CrossbowItem.getChargeDuration(st));
+        net.minecraft.client.renderer.item.ItemProperties.register(cross, pulling, (st, l, who, n) -> who != null && who.isUsingItem() && who.getUseItem() == st
+                && !net.minecraft.world.item.CrossbowItem.isCharged(st) ? 1F : 0F);
+        net.minecraft.client.renderer.item.ItemProperties.register(cross, new ResourceLocation("charged"), (st, l, who, n) -> net.minecraft.world.item.CrossbowItem.isCharged(st) ? 1F : 0F);
+    }
+
     static void layers(EntityRenderersEvent.RegisterLayerDefinitions e) {
         for (String z : ZOMBIES) e.registerLayerDefinition(layer(z), () -> body(z));
         e.registerLayerDefinition(layer("sentry"), ClientModels::sentry);
@@ -61,6 +74,7 @@ public final class ClientModels {
         e.registerLayerDefinition(CarrierModel.LAYER, CarrierModel::create);
         e.registerLayerDefinition(LamplighterModel.LAYER, LamplighterModel::create);
         e.registerLayerDefinition(CrucifiedModel.LAYER, CrucifiedModel::create);
+        e.registerLayerDefinition(StevedoreModel.LAYER, StevedoreModel::create);
         e.registerLayerDefinition(ChoirModel.LAYER, ChoirModel::create);
         WardenModels.layers(e);
         GuardianModels.layers(e);
@@ -77,6 +91,7 @@ public final class ClientModels {
     }
 
     static void renderers(EntityRenderersEvent.RegisterRenderers e) {
+        bows();
         zombie(e, ModMobs.BOMBER, "bomber", 1.0F, 1.0F);
         zombie(e, ModMobs.ROTGUT, "rotgut", 1.1F, 1.0F);
         zombie(e, ModMobs.WAILER, "wailer", 0.92F, 1.12F);
@@ -103,6 +118,9 @@ public final class ClientModels {
         e.registerEntityRenderer(Grenades.DISCO_HEN.get(), DiscoHenModel.Renderer::new);
         e.registerEntityRenderer(ModMobs.SKY_BALLOON.get(), BalloonRenderer::new);
         e.registerEntityRenderer(Tarot.TYPE.get(), TarotClient.Renderer::new);
+        e.registerEntityRenderer(Wares.CAN.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        e.registerEntityRenderer(Shafts.SHAFT.get(), ShaftsClient.Arrows::new);
+        e.registerEntityRenderer(Shafts.BIND.get(), ShaftsClient.Ropes::new);
         e.registerEntityRenderer(ModMobs.NIGHT_HOUND.get(), ctx -> new HoundRenderer(ctx, "night_hound", false));
         e.registerEntityRenderer(ModMobs.TAMED_HOUND.get(), ctx -> new HoundRenderer(ctx, "night_hound_tame", true));
         e.registerEntityRenderer(ModMobs.LEAPER.get(), LeaperRenderer::new);
@@ -112,6 +130,7 @@ public final class ClientModels {
         e.registerEntityRenderer(Lamplighter.TYPE.get(), LamplighterModel.Renderer::new);
         e.registerEntityRenderer(Choir.TYPE.get(), ChoirModel.Renderer::new);
         e.registerEntityRenderer(Crucified.TYPE.get(), CrucifiedModel.Renderer::new);
+        e.registerEntityRenderer(Stevedore.TYPE.get(), StevedoreModel.Renderer::new);
         e.registerEntityRenderer(Midwife.TYPE.get(), MidwifeClient.Renderer::new);
         e.registerEntityRenderer(Midwife.SACK.get(), MidwifeClient.SackRenderer::new);
         e.registerEntityRenderer(Flares.TYPE.get(), LamplighterModel.FlareRenderer::new);

@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "49";
+    private static final String VERSION = "50";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -145,6 +145,8 @@ public final class Net {
     public record FlashLit(List<java.util.UUID> who) {}
     /** Server -> client: your own tool (0 none, else Gear.Kind + 1); charges -1 when it has none; ticks until ready or until the next charge. */
     public record GearState(byte kind, byte charges, byte most, int left, int total) {}
+    /** Server -> client (0.178.0): what holding F gets, and how far along it is (HoldRing). */
+    public record HoldState(byte state, short held, short need, net.minecraft.world.item.ItemStack icon) {}
     public record GearWorn(java.util.UUID who, byte kind) {}
     public record GearLine(org.joml.Vector3f a, org.joml.Vector3f b) {}
     /** Server -> client: who wears what, and every line there is. */
@@ -190,6 +192,15 @@ public final class Net {
             b.writeVector3f(m.dir());
         }, b -> new LimbsOff(b.readVarInt(), b.readByte(), b.readByte(), b.readVector3f()), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> LimbsClient.on(m.who(), m.mask(), m.fresh(), m.dir())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(64, HoldState.class, (m, b) -> {
+            b.writeByte(m.state());
+            b.writeShort(m.held());
+            b.writeShort(m.need());
+            b.writeItem(m.icon());
+        }, b -> new HoldState(b.readByte(), b.readShort(), b.readShort(), b.readItem()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> HoldRing.on(m)));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(62, FlashKey.class, (m, b) -> {}, b -> new FlashKey(), (m, ctx) -> {

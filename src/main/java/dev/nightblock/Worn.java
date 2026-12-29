@@ -207,6 +207,7 @@ final class Worn {
     /** It comes off: all that was in it goes back to them, and to their feet what does not fit. */
     static void empty(ServerPlayer p, GameState gs, GameState.RunPlayer rp) {
         if (p.containerMenu instanceof Menu) p.closeContainer();
+        Purse.empty(p, rp);
         List<ItemStack> out = new ArrayList<>(rp.pack);
         rp.pack.clear();
         gs.setDirty();
