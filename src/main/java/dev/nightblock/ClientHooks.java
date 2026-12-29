@@ -85,6 +85,15 @@ public final class ClientHooks {
             k.setKey(InputConstants.UNKNOWN);
             changed = true;
         }
+        // Vanilla's achievements screen (nothing in Nightblock uses it) gives way to any of Nightblock's own keys put on
+        // the same key, the flashlight above all (0.176.0: both were on L for someone).
+        java.util.Set<InputConstants.Key> ours = new java.util.HashSet<>();
+        for (net.minecraft.client.KeyMapping k : mc.options.keyMappings) if (!k.isUnbound() && k.getName().startsWith("key.nightblock.")) ours.add(k.getKey());
+        if (!mc.options.keyAdvancements.isUnbound() && ours.contains(mc.options.keyAdvancements.getKey())) {
+            Nightblock.LOG.info("Nightblock: unbound the achievements key ({}): a Nightblock key uses it", mc.options.keyAdvancements.getKey().getName());
+            mc.options.keyAdvancements.setKey(InputConstants.UNKNOWN);
+            changed = true;
+        }
         if (interactToF(mc)) changed = true;
         if (changed) {
             net.minecraft.client.KeyMapping.resetMapping();

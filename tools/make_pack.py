@@ -46,7 +46,9 @@ OPTIONS = ('resourcePacks:["vanilla","mod_resources","file/%s","file/%s"]\n' % (
            + "key_iris.keybind.reload:key.keyboard.unknown\n" + "key_iris.keybind.shaderPackSelection:key.keyboard.unknown\n"
            # TaCZ's interact (machines, the Mystery Box, chests with a gun in hand) on F, next to the movement keys;
            # vanilla's swap-to-off-hand moves from F to B, which nothing else uses.
-           + "key_key.tacz.interact.desc:key.keyboard.f\n" + "key_key.swapOffhand:key.keyboard.b\n")
+           + "key_key.tacz.interact.desc:key.keyboard.f\n" + "key_key.swapOffhand:key.keyboard.b\n"
+           # Achievements (L) are not used in Nightblock; their key is left free for the flashlight and the rest.
+           + "key_key.advancements:key.keyboard.unknown\n")
 OCULUS = "enableShaders=true\nshaderPack=%s\n" % NB_PSX
 
 PSX_NOTICE = """PSX Shader (PSX_Shader.zip) by serbernus, https://modrinth.com/shader/psx-shader
