@@ -1738,7 +1738,9 @@ foot of the same stair in a gatehouse, and out of the gatehouse runs a great bri
 wide, forty long) to a dark gatehouse at the far end. **The Tollkeeper** waits at the toll gate halfway along, a
 creature of his own now: tall and gaunt in a long coat and an iron hat, a tarnished coin for a face, a toll box on
 his chest, a striped toll pole and a chain with a padlock. Walking through the mist in the gatehouse's mouth starts
-the fight, by day only (not in the last minute before nightfall, and the night waits while a fight is on): his name,
+the fight, by day only (not in the last minute before nightfall, and the night waits while a fight is on; so does the Coil, if it is
+hunting that structure: its countdown stops at a minute until the fight is over, and no fight begins in its last ten
+seconds, 0.179.0): his name,
 his bar, a sting and his own music ("The Toll"). Anyone can come down later to help; nobody inside gets back out
 through the mist until it ends. He has three moves, each marked on the ground before it lands so it can be stepped
 out of: a **chain sweep** (an arc in front of him), a **pole slam** (a ring) and a **charge** down the bridge (a
@@ -2884,7 +2886,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb fix key [count]` | op | gives the team a key |
 | `/nb fix gate <zone>` | op | opens the gate to a locked zone, with no key used |
 | `/nb fix beaten <structure>` | op | a structure that is here counts as beaten: its key, its stars for whoever is online, and its place in the count of guardians |
-| `/nb fix fight` | op | calls off a guardian fight that hangs: the team wakes at the mist and the guardian is whole again |
+| `/nb fix fight` | op | calls off a guardian fight that hangs: the team wakes at the mist and the guardian is whole again; a fight whose structure is gone from the map is ended too |
 | `/nb fix player <name>` | op | brings a player home from wherever they are, back on their feet if they were down |
 | `/nb island` | op | bring in the next sky island now (a piece of road once every island is here) |
 | `/nb debug grid` | op | the map of this run: every cell, level by level |
