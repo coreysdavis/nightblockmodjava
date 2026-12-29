@@ -403,6 +403,8 @@ public final class NbConfig {
         public boolean clearInventoryOnNewRun = true;
         /** 0.98.0: everyone starts each run with this again (weapons.json id; empty: nothing), and its ammo is topped up every dawn. */
         public String starterWeapon = "glock";
+        /** The compass bar over the experience bar (0.176.0), with the team's pings and your own map marks on it. Each player's own settings. */
+        public boolean compassBar = true;
         /** Off since 0.98.0: melee is a swipe on V, whatever is in hand. On: everyone also starts with the Night Knife item. */
         public boolean starterKnife = false;
         /** The swipe on V (0.98.0): damage in half-hearts, ticks between swipes, how many monsters, blocks, degrees. */
