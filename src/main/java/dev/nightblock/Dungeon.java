@@ -115,8 +115,8 @@ final class Dungeon {
     /**
      * Free cells that a passage of this zone points at, nearest its heart first, those that close a loop before others.
      * It must never come to a stop, or the zone's structure and its key never come (a run was stuck so in 0.175.0):
-     * when everything it points at is taken it builds there all the same, and with breach, when nothing at all is
-     * pointed at, a wall of some piece beside a free cell is broken through.
+     * with breach, a wall of some piece beside an empty free cell is broken through; only when there is none does it
+     * build over what players made (where its passages point first, then behind a broken wall).
      */
     private static List<Spot> spots(ServerLevel level, GameState gs, String zone, Random rng, boolean breach) {
         Tile heart = null;
@@ -145,12 +145,20 @@ final class Dungeon {
         // Never where players have built something: its stone would take the place of it.
         List<Spot> out = new ArrayList<>(all);
         out.removeIf(s -> !clear(level, Grid.centre(gs, s.cx, s.cz, s.level)));
-        if (out.isEmpty() && !all.isEmpty()) {
-            Nightblock.LOG.warn("Nightblock: everywhere {} could grow is built over ({}); it grows there all the same", zone, all);
-            return all;
+        if (!out.isEmpty()) return out;
+        // Stuck: first a wall broken through into an empty cell, and only then over what players built (the passages'
+        // own cells before a broken wall's).
+        List<Spot> walls = breach && heart != null ? breaches(gs, zone, heart, rng) : List.of();
+        List<Spot> emptyWalls = new ArrayList<>(walls);
+        emptyWalls.removeIf(s -> !clear(level, Grid.centre(gs, s.cx, s.cz, s.level)));
+        if (!emptyWalls.isEmpty()) {
+            Nightblock.LOG.warn("Nightblock: no passage of {} leads anywhere free; a wall is broken through at {}", zone, emptyWalls.get(0));
+            return emptyWalls;
         }
-        if (out.isEmpty() && breach && heart != null) out = breaches(gs, zone, heart, rng);
-        return out;
+        List<Spot> last = new ArrayList<>(all);
+        last.addAll(walls);
+        if (!last.isEmpty()) Nightblock.LOG.warn("Nightblock: everywhere {} could grow is built over; it grows at {} all the same", zone, last.get(0));
+        return last;
     }
 
     /** Free cells beside the zone's pieces on a side with no passage yet; plain passages first, the stairs last. */
@@ -169,7 +177,6 @@ final class Dungeon {
             }
         }
         out.sort((a, b) -> Double.compare(score.get(a), score.get(b)));
-        if (!out.isEmpty()) Nightblock.LOG.warn("Nightblock: no passage of {} leads anywhere free; a wall is broken through at {}", zone, out.get(0));
         return out;
     }
 
