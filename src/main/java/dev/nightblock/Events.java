@@ -304,6 +304,7 @@ public class Events {
     /** Drops from the one block pop gently, so they settle on it or hang just off its edge, within reach. */
     @SubscribeEvent
     public void onEntityJoin(EntityJoinLevelEvent e) {
+        if (e.loadedFromDisk() && e.getLevel() instanceof ServerLevel sl) GunBoards.relabel(sl, e.getEntity());
         if (e.getEntity() instanceof net.minecraft.world.entity.Mob mob && e.getLevel() instanceof ServerLevel && mob.getPersistentData().getBoolean(Game.WAVE)) Wary.fit(mob);
         if (e.getLevel() instanceof ServerLevel sl && sl.dimension() == net.minecraft.world.level.Level.OVERWORLD && Workshop.leftOver(sl, e.getEntity(), e.loadedFromDisk())) {
             e.setCanceled(true);

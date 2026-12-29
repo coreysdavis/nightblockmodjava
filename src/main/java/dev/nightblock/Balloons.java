@@ -147,7 +147,7 @@ public final class Balloons {
                 ItemStack icon = Weapons.create(w);
                 if (icon.isEmpty()) continue;
                 int cost = emeralds(w);
-                stock.add(new Vend.Row(icon, "", w.name, (Weapons.describe(w) + " " + (cost > 0 ? "Pay in stars, the currency you keep, or in emeralds." : "Paid in stars, the currency you keep.")).trim(), "",
+                stock.add(new Vend.Row(icon, "", w.name, Weapons.describe(w), "",
                         cost, w.balloonShards, b.bought.contains(p.getUUID() + "|" + id) ? "Bought" : ""),
                         cost > 0 ? pl -> sell(pl, b, w, false) : null, pl -> sell(pl, b, w, true));
             }

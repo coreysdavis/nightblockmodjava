@@ -85,7 +85,7 @@ final class Devour extends SavedData {
     private List<AABB> boxes = List.of();
     @Nullable
     private BiteShape shape;
-    private boolean deepSent, warned30, warned10;
+    private boolean deepSent, warned30, warned10, waiting;
 
     static Devour get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(Devour::load, Devour::new, ID);
@@ -326,9 +326,44 @@ final class Devour extends SavedData {
             return;
         }
         if (d.boxes.isEmpty()) d.boxes = boxes(gs, tiles);
+        waitForFight(level, gs, d, tiles, now);
         long bite = d.biteAt;
         if (now < bite) warn(level, gs, d, tiles, now);
         else biting(level, gs, d, tiles, now - bite);
+    }
+
+    /** The least it still takes to come once the fight it waited for is over, in ticks. */
+    private static final int AFTER_FIGHT = 60 * 20;
+
+    /** 0.179.0: while the guardian of a structure it has marked is being fought, its countdown stops at a minute. */
+    private static void waitForFight(ServerLevel level, GameState gs, Devour d, List<Tile> tiles, long now) {
+        if (d.snapped) return;
+        boolean fight = false;
+        for (Tile t : tiles) if (t.kind.equals("structure")) {
+            GameState.Structure s = Structures.byName(gs, t.island);
+            fight |= s != null && Arena.fightIn(s) != null;
+        }
+        if (!fight) {
+            d.waiting = false;
+            return;
+        }
+        long more = now + AFTER_FIGHT - d.biteAt;
+        if (more <= 0) return;
+        d.biteAt += more;
+        d.markedAt += more;
+        d.warned30 = d.warned10 = false;
+        d.setDirty();
+        if (d.waiting) return;
+        d.waiting = true;
+        Notices.all(level, Notices.card(Items.ENDER_EYE, ChatFormatting.RED, "The Coil waits", "It takes " + names(gs, tiles) + " once the fight below is over.", ""));
+    }
+
+    /** 0.179.0: it is all but there for that structure (or biting it): no fight with its guardian may begin now. */
+    static boolean closeOn(ServerLevel level, GameState gs, String structure) {
+        Devour d = of(level, gs);
+        if (d.marked.isEmpty() || d.biteAt - level.getGameTime() > 200) return false;
+        for (Tile t : tiles(gs, d)) if (t.kind.equals("structure") && structure.equals(t.island)) return true;
+        return false;
     }
 
     private static void clear(Devour d) {
@@ -338,7 +373,7 @@ final class Devour extends SavedData {
         d.shape = null;
         d.snapped = false;
         d.deepSent = d.warned30 = d.warned10 = false;
-        d.offered = false;
+        d.offered = d.waiting = false;
         d.setDirty();
     }
 

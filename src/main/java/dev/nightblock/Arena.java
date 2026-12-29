@@ -176,6 +176,9 @@ final class Arena {
         boolean active, started, phaseTwo;
         @Nullable
         UUID boss;
+        /** The structure it was begun in, so it can be ended when that is gone from the map. */
+        @Nullable
+        Structure in;
         ServerBossEvent bar;
         /** Which side of the mist each player was on at the last look. */
         final Map<UUID, Boolean> inside = new HashMap<>();
@@ -480,6 +483,7 @@ final class Arena {
     static void tick(ServerLevel overworld, GameState gs) {
         ServerLevel realm = realm(overworld.getServer());
         if (realm == null) return;
+        endLost(realm, gs);
         for (Structure s : gs.structures) {
             Kind k = kind(s);
             if (k == null) continue;
@@ -608,7 +612,7 @@ final class Arena {
                 // Through the mist, into the arena.
                 if (f.active) join(p, f);
                 else {
-                    String no = refusal(level.getServer().overworld(), gs);
+                    String no = refusal(level.getServer().overworld(), gs, s);
                     if (no != null || boss == null) {
                         pushBack(s, p, false);
                         f.inside.put(p.getUUID(), false);
@@ -670,11 +674,12 @@ final class Arena {
 
     /** Why the mist will not part now, or null. */
     @Nullable
-    private static String refusal(ServerLevel level, GameState gs) {
+    private static String refusal(ServerLevel level, GameState gs, Structure s) {
         if (gs.roundActive) return "Not by night. The mist will part again by day.";
         long t = level.getDayTime() % 24000L;
         int start = NbConfig.settings.nightStartTime;
         if (t >= start || start - t < NbConfig.settings.arenaNightMargin * 20L) return "Night is too close. The mist will part tomorrow.";
+        if (Devour.closeOn(level, gs, s.name)) return "The Coil is right under this place. Get out!";
         return null;
     }
 
@@ -782,6 +787,7 @@ final class Arena {
         boss.getPersistentData().putBoolean(Game.WAVE, true);
         boss.getPersistentData().putInt(Game.EMERALDS, 0);
         f.active = true;
+        f.in = s;
         f.phaseTwo = false;
         f.emptyTicks = 0;
         f.helperIn = 20 * 6;
@@ -903,10 +909,36 @@ final class Arena {
         for (Entity e : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box(s).inflate(4))) e.discard();
     }
 
+    /**
+     * 0.179.0: fights whose structure is gone from the map (eaten by the Coil, or a new run) end, not won, or the night
+     * would wait for them for ever. Whoever was in one comes home. How many there were.
+     */
+    private static int endLost(ServerLevel realm, GameState gs) {
+        int n = 0;
+        for (Fight f : new ArrayList<>(FIGHTS.values())) {
+            Structure s = f.in;
+            if (!f.active || s == null || gs.structures.contains(s)) continue;
+            Kind k = kind(s);
+            List<ServerPlayer> here = here(realm, s);
+            Guardian boss = bossOf(realm, f);
+            if (k != null) end(realm, s, k, f, here);
+            f.active = false;
+            if (boss != null) boss.discard();
+            FIGHTS.values().remove(f);
+            for (ServerPlayer p : here) {
+                RunPlayer rp = gs.players.get(p.getUUID());
+                if (rp != null && rp.downed) Game.revive(p, gs, false);
+                else leave(p, realm.getServer().overworld(), null, gs);
+            }
+            n++;
+        }
+        return n;
+    }
+
     /** For /nb fix fight: every fight that is on ends, not won, and can be begun again. How many there were. */
     static int callOff(MinecraftServer server, GameState gs) {
         ServerLevel realm = realm(server);
-        int n = 0;
+        int n = realm == null ? 0 : endLost(realm, gs);
         if (realm != null) for (Structure s : new ArrayList<>(gs.structures)) {
             Fight f = fightIn(s);
             Kind k = kind(s);

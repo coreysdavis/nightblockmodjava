@@ -340,9 +340,6 @@ SOUNDS = {
     "coil_call": (coil_call, "Something vast calls, far away"),
 }
 
-# Made by tools/make_music.py: long, so they are streamed, and they have no subtitle.
-MUSIC = ["music_day", "music_night", "music_guardian_tollkeeper", "music_guardian_sexton", "music_guardian_gardener", "music_guardian_furnace", "music_guardian_bellringer", "music_guardian_warden"]
-
 
 def build():
     os.makedirs(os.path.join(OUT, "sounds"), exist_ok=True)
@@ -361,9 +358,6 @@ def build():
     # The guardian's stinger (tools/make_music.py): a short sound, so not streamed.
     if os.path.exists(os.path.join(OUT, "sounds", "guardian_stinger.ogg")):
         index["guardian_stinger"] = {"subtitle": "subtitles.nightblock.guardian_stinger", "sounds": ["nightblock:guardian_stinger"]}
-    for name in MUSIC:
-        if os.path.exists(os.path.join(OUT, "sounds", name + ".ogg")):
-            index[name] = {"sounds": [{"name": "nightblock:" + name, "stream": True}]}
     with open(os.path.join(OUT, "sounds.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(index, f, indent=1)
     with open(os.path.join("build", "sound_subtitles.json"), "w", encoding="utf-8") as f:
