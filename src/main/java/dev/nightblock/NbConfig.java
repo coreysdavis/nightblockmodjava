@@ -507,6 +507,8 @@ public final class NbConfig {
          * (wonderEngineInVaults) and arrive with the islands that list nightblock:wonder_engine.
          */
         public int wonderCost = 100;
+        /** 0.178.0: how many ticks F is held at the Nexus to turn an Eclipse weapon back into the gun it was. 0: it cannot be done. */
+        public int wonderUndoTicks = 40;
         /**
          * 0.162.0: Eclipse tools. The Eclipse Nexus turns a pickaxe, axe, shovel or sword into an Eclipse one for
          * eclipseToolCost emeralds (no moon trial). eclipsePickDoubleChance: how often a source block broken with the
@@ -611,7 +613,7 @@ public final class NbConfig {
          * Gear that is only worn (0.164.0, Worn). frameSlots: room in the Pack Frame, in rows of nine (9 to 54). bellRange: how
          * many blocks behind its wearer the Mourner's Bell notices a monster.
          */
-        public int bootsCost = 25, frameCost = 25, bellCost = 25, frameSlots = 18, bellRange = 10;
+        public int bootsCost = 25, frameCost = 25, bellCost = 25, purseCost = 15, frameSlots = 18, bellRange = 10;
         /**
          * The Flare Gun (0.161.0): flareCharges in a row, one back every flareRecharge. A flare burns flareBurn ticks on the ground,
          * flareStuckTicks at most in a monster; monsters within flareRadius of it are seen through walls. flareArrivals: the
@@ -706,6 +708,8 @@ public final class NbConfig {
         public int balloonFirstNight = 2;
         public int balloonEvery = 1;
         public int balloonOffers = 3;
+        /** 0.178.0: how often a balloon also carries full ammo for the gun in hand, and its price: so many times a wall board's. */
+        public double balloonAmmoChance = 0.35, balloonAmmoMult = 3;
         /**
          * 0.140.0: a supply balloon's guns can be bought with emeralds too, beneath the star price: a gun's own
          * balloonEmeralds, or (when that is 0) its balloonShards times this. 0 here and there: stars only.

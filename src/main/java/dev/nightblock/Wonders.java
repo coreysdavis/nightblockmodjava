@@ -80,7 +80,7 @@ final class Wonders {
         }
         WonderDef have = of(held);
         if (have != null) {
-            Machines.refuse(p, "Your " + have.name + " is already an Eclipse weapon.");
+            undo(p, held, def, have, at);
             return;
         }
         WonderDef w = forGun(def);
@@ -144,6 +144,68 @@ final class Wonders {
         Weapons.name(held);
     }
 
+    // ------------------------------------------------------------------ and back again (0.178.0)
+
+    static boolean undoable(ItemStack st) {
+        WeaponDef def = Weapons.of(st);
+        return NbConfig.settings.wonderUndoTicks > 0 && def != null && of(st) != null && isTaczGun(st) && isTaczGun(Weapons.create(def));
+    }
+
+    /** The gun an Eclipse weapon was made from, with its level and mods, and as full as that one was. */
+    static ItemStack plain(ItemStack st) {
+        ItemStack out = st.copy();
+        WeaponDef def = Weapons.of(st);
+        CompoundTag was = Weapons.create(def).getOrCreateTag(), t = out.getOrCreateTag();
+        int mag = Gunsmith.magazine(st), most = t.getInt(def.maxAmmoTag);
+        double in = mag <= 0 ? 1 : Math.min(1, t.getInt("GunCurrentAmmoCount") / (double) mag), spare = most <= 0 ? 1 : Math.min(1, t.getInt(def.ammoTag) / (double) most);
+        for (String k : new String[]{TAG, WonderActs.STILL, "NbFired", "NbLeft", "GunDisplayId", "display"}) t.remove(k);
+        for (String k : new String[]{"GunId", "GunFireMode", "HasBulletInBarrel", "GunDisplayId"}) if (was.contains(k)) t.put(k, was.get(k).copy());
+        Weapons.refill(out);
+        t.putInt(def.ammoTag, (int) (t.getInt(def.ammoTag) * spare));
+        t.putInt("GunCurrentAmmoCount", (int) (Math.max(was.getInt("GunCurrentAmmoCount"), Gunsmith.magazine(out)) * in));
+        if (in <= 0) t.putBoolean("HasBulletInBarrel", false);
+        Weapons.belt(out);
+        Weapons.name(out);
+        return out;
+    }
+
+    /** /nb debug undo: every Eclipse weapon made at level 2, half empty, and turned back; what differs from the gun it was. */
+    static String checkUndo() {
+        int n = 0;
+        StringBuilder bad = new StringBuilder();
+        for (WeaponDef def : NbConfig.weapons) {
+            WonderDef w = forGun(def);
+            ItemStack gun = Weapons.create(def);
+            if (w == null || !isTaczGun(gun)) continue;
+            gun.getOrCreateTag().putInt(Weapons.TAG_TIER, 2);
+            Weapons.refill(gun);
+            Weapons.name(gun);
+            ItemStack back = gun.copy();
+            become(back, w);
+            boolean can = undoable(back);
+            back = plain(back);
+            n++;
+            if (!can || !ItemStack.isSameItemSameTags(gun, back)) bad.append("\n").append(def.id).append(can ? "" : " (cannot)").append(": ").append(gun.getTag()).append("  ->  ").append(back.getTag());
+        }
+        return n + " turned back" + (bad.length() == 0 ? ", all as they were" : bad);
+    }
+
+    /** F held at the Nexus with an Eclipse weapon. Held longer than to buy: what was paid for it is gone. */
+    private static void undo(ServerPlayer p, ItemStack held, WeaponDef def, WonderDef have, BlockPos at) {
+        if (!undoable(held)) {
+            Machines.refuse(p, "Your " + have.name + " is already an Eclipse weapon.");
+            return;
+        }
+        ItemStack out = plain(held);
+        if (!Hold.ready(p, out, NbConfig.settings.wonderUndoTicks)) return;
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, out);
+        Gunsmith.dropUnfit(p, out);
+        Game.tell(p, "Your " + have.name + " is a " + def.name + " again.", ChatFormatting.LIGHT_PURPLE);
+        ServerLevel level = p.serverLevel();
+        Sfx.at(level, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, "wonder_engine", 0.9F, 0.6F);
+        level.sendParticles(ParticleTypes.REVERSE_PORTAL, at.getX() + 0.5, at.getY() + 1.6, at.getZ() + 0.5, 50, 0.3, 0.6, 0.3, 0.05);
+    }
+
     /** /nb wonders (testing): a ready Eclipse weapon, made from the first gun that becomes it. Empty if none can. */
     static ItemStack make(WonderDef w) {
         for (int pass = 0; pass < 2; pass++) for (WeaponDef def : NbConfig.weapons) {
@@ -167,7 +229,8 @@ final class Wonders {
         int cost = maybe == null ? NbConfig.settings.wonderCost : Trials.cost(p, maybe);
         if (def == null) return "Eclipse Nexus: hold a gun and press F (interact) to make it an Eclipse weapon, " + cost + " emeralds";
         WonderDef have = of(held);
-        if (have != null) return "Your " + have.name + " is already an Eclipse weapon";
+        if (have != null) return undoable(held) ? "Hold F: your " + have.name + " becomes a " + def.name + " again, nothing paid back"
+                : "Your " + have.name + " is already an Eclipse weapon";
         WonderDef w = forGun(def);
         if (w == null || !isTaczGun(held)) return "The Eclipse Nexus cannot change your " + def.name;
         if (Trials.on(p.server)) {

@@ -4,19 +4,18 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Hold to buy (0.153.0): players kept buying things by accident, so the vending machines (perks), the Amplifier, the
  * Hen House, the Mystery Box and the wall guns take F (or right-click) held for holdToBuyTicks before they charge.
- * A bar fills in the action bar with a tick at each step; let go early and nothing is bought. One hold buys once:
+ * A ring fills round a picture of it (HoldRing; until 0.178.0 a row of bars) with a tick at each step; let go early and nothing is bought. One hold buys once:
  * keep holding and nothing more happens until you let go and press again.
  *
  * How a hold is seen: a held right-click uses the block again every 4 ticks by itself; TaCZ's F (interact) key does
@@ -58,20 +57,33 @@ final class Hold {
         return !h.finished;
     }
 
-    /** Just before charging: true once held long enough; until then false, with the bar showing how far along. */
-    static boolean ready(ServerPlayer p, String what) {
-        int need = NbConfig.settings.holdToBuyTicks;
+    /** Just before charging: true once held long enough; until then false, with the ring (HoldRing) showing how far along. */
+    static boolean ready(ServerPlayer p, ItemStack icon) {
+        return ready(p, icon, NbConfig.settings.holdToBuyTicks);
+    }
+
+    static boolean ready(ServerPlayer p, ItemStack icon, int need) {
         H h = HOLDS.get(p.getUUID());
         if (need <= 0 || h == null) return true;
         long held = h.last - h.start;
-        if (held >= need) return true;
+        if (held >= need) {
+            show(p, icon, 2, need, need);
+            return true;
+        }
         h.waiting = true;
-        int steps = 10, done = (int) Math.min(steps, held * steps / need);
-        p.displayClientMessage(Component.literal("Hold to buy " + what + "  ").withStyle(ChatFormatting.YELLOW)
-                .append(Component.literal("|".repeat(done * 2)).withStyle(ChatFormatting.GREEN))
-                .append(Component.literal("|".repeat((steps - done) * 2)).withStyle(ChatFormatting.DARK_GRAY)), true);
+        show(p, icon, 1, (int) held, need);
         p.playNotifySound(SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.MASTER, 0.25F, 0.8F + 0.8F * held / need);
         return false;
+    }
+
+    /** They look at something that wants the key held: the ring stands empty round it. cost: whether they can pay. */
+    static void look(ServerPlayer p, ItemStack icon, int cost) {
+        if (NbConfig.settings.holdToBuyTicks > 0 && !icon.isEmpty())
+            show(p, icon, cost <= 0 || p.isCreative() || Game.emeralds(p) >= cost ? 0 : 3, 0, 1);
+    }
+
+    private static void show(ServerPlayer p, ItemStack icon, int state, int held, int need) {
+        Net.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), new Net.HoldState((byte) state, (short) held, (short) need, icon));
     }
 
     /** When the machine is done with this use: unless it is still waiting for the hold, this hold is spent. */

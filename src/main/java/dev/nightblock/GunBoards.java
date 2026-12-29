@@ -297,6 +297,16 @@ final class GunBoards {
         return second;
     }
 
+    /** What holding F at that board gets, for the ring. */
+    static void ring(GameState gs, ServerPlayer p, BlockPos pos) {
+        String id = gs.boards.get(pos);
+        WeaponDef def = id == null ? null : weapon(id);
+        if (def == null) return;
+        ItemStack carried = carried(p, def);
+        if (carried == null) Hold.look(p, Weapons.create(def), price(def));
+        else if (!full(carried, Weapons.of(carried))) Hold.look(p, new ItemStack(ModContent.AMMO_CACHE.get()), refillCost(Weapons.of(carried)));
+    }
+
     static int refillCost(WeaponDef def) {
         return NbConfig.settings.ammoRefillCost * Math.max(1, def.tier);
     }
@@ -328,7 +338,7 @@ final class GunBoards {
                 return;
             }
             int cost = refillCost(def);
-            if (Game.emeralds(p) >= cost && !Hold.ready(p, "ammo")) return;
+            if (Game.emeralds(p) >= cost && !Hold.ready(p, new ItemStack(ModContent.AMMO_CACHE.get()))) return;
             if (!Game.pay(p, cost)) {
                 Game.tell(p, "Ammo for the " + name + " costs " + cost + " emeralds.", ChatFormatting.RED);
                 return;
@@ -339,7 +349,7 @@ final class GunBoards {
             level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_IRON, SoundSource.BLOCKS, 0.8F, 1.0F);
             return;
         }
-        if (Game.emeralds(p) >= price(def) && !Hold.ready(p, "the " + def.name)) return;
+        if (Game.emeralds(p) >= price(def) && !Hold.ready(p, Weapons.create(def))) return;
         if (!Game.pay(p, price(def))) {
             Game.tell(p, "The " + def.name + " costs " + price(def) + " emeralds.", ChatFormatting.RED);
             return;

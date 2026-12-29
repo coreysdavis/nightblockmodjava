@@ -53,6 +53,7 @@ public class Nightblock {
             ClientFx.init();
             VitalsHud.init();
             CompassHud.init();
+            HoldRing.init();
             Gloom.init();
             Colossus.init();
             DevourFx.init();

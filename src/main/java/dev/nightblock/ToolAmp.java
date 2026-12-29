@@ -141,7 +141,7 @@ final class ToolAmp {
             Machines.refuse(p, "Amplifying your " + name + " costs " + cost + " emeralds. You have " + Game.emeralds(p) + ".");
             return true;
         }
-        if (!Hold.ready(p, "level " + (lvl + 1))) return true;
+        if (!Hold.ready(p, held.copy())) return true;
         if (!Game.pay(p, cost)) {
             Machines.refuse(p, "Amplifying your " + name + " costs " + cost + " emeralds. You have " + Game.emeralds(p) + ".");
             return true;

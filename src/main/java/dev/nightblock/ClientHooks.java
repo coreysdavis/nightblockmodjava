@@ -138,6 +138,12 @@ public final class ClientHooks {
         return "reviveNear=" + near + " reviveKeySent=" + sentHeld + " throughDigTicks=" + throughDigTicks + " throughUses=" + throughUses + " " + GearClient.debugState() + " " + LooksClient.debugState() + " " + ClientFx.debugState() + " " + Gloom.debugState() + " " + Colossus.debugState() + " " + Banner.debugState() + " " + NoticeHud.debugState() + " " + OwnAudio.debugState() + " " + GroundMist.debugState();
     }
 
+    /** What the interact key is called, short, for the ring (HoldRing). */
+    static String interactName(Minecraft mc) {
+        reviveKey(mc);
+        return interactKey == null || interactKey.isUnbound() ? "RMB" : interactKey.getTranslatedKeyMessage().getString().toUpperCase(java.util.Locale.ROOT);
+    }
+
     /** TaCZ's interact key (F), or the inventory key if TaCZ is not there. */
     private static KeyMapping reviveKey(Minecraft mc) {
         if (!interactLooked) {

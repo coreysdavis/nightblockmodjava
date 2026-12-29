@@ -507,6 +507,7 @@ final class Commands {
                 })))
                 .then(literal("refit").then(argument("part", StringArgumentType.greedyString()).executes(c ->
                         say(c, "REFIT " + Gunsmith.refit(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "part"))))))
+                .then(literal("undo").executes(c -> say(c, Wonders.checkUndo())))
                 .then(literal("parts").executes(c -> {
                     for (String line : Gunsmith.check()) c.getSource().sendSuccess(() -> Component.literal("PARTS " + line), false);
                     return 1;

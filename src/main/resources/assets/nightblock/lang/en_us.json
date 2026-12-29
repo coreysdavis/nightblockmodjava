@@ -741,5 +741,6 @@
   "entity.nightblock.crucified_walker": "The Crucified",
   "item.nightblock.crucified_walker_spawn_egg": "The Crucified Spawn Egg",
   "entity.nightblock.stevedore": "Stevedore",
-  "item.nightblock.stevedore_spawn_egg": "Stevedore Spawn Egg"
+  "item.nightblock.stevedore_spawn_egg": "Stevedore Spawn Egg",
+  "item.nightblock.gear_purse": "Miser's Purse"
 }

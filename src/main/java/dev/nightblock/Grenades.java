@@ -90,7 +90,7 @@ public final class Grenades {
     // ---------------------------------------------------------------- the Hen House
 
     /** What this Hen House asks of this player now: a tenth more after every purchase of theirs here (0.105.0). */
-    private static int henCost(GameState.RunPlayer rp, BlockPos house) {
+    static int henCost(GameState.RunPlayer rp, BlockPos house) {
         NbConfig.Settings s = NbConfig.settings;
         int n = rp == null ? 0 : rp.hens.getOrDefault(house.asLong(), 0);
         return (int) Math.min(99999, Math.round(s.henCost * Math.pow(Math.max(1, s.henCostGrowth), n)));
@@ -109,7 +109,7 @@ public final class Grenades {
             return;
         }
         int cost = henCost(rp, house);
-        if (Game.emeralds(p) >= cost && !Hold.ready(p, some())) return;
+        if (Game.emeralds(p) >= cost && !Hold.ready(p, new ItemStack(HEN.get()))) return;
         if (!Game.pay(p, cost)) {
             Machines.refuse(p, "It wants " + cost + " emeralds for " + some() + ". You have " + Game.emeralds(p) + ".");
             return;

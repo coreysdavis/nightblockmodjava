@@ -274,7 +274,7 @@ public final class GearClient {
         }
         while (KEY.consumeClick()) if (mc.screen == null && !p.isSpectator()) {
             if (Gear.drawn(p)) p.getInventory().selected = had;
-            else if (kind == Gear.Kind.FRAME.ordinal() + 1) Net.CHANNEL.sendToServer(new Net.GearKey((byte) 2));       // opens it
+            else if (kind == Gear.Kind.FRAME.ordinal() + 1 || kind == Gear.Kind.PURSE.ordinal() + 1) Net.CHANNEL.sendToServer(new Net.GearKey((byte) 2));       // opens it
             else if (passive()) p.displayClientMessage(net.minecraft.network.chat.Component.literal(Gear.Kind.values()[kind - 1].title + ": works by itself"), true);
             else if (kind != 0) draw(mc, p);
         }
@@ -592,11 +592,11 @@ public final class GearClient {
                 pose.mulPose(Axis.YP.rotationDegrees(180));
                 pose.translate(right ? 0.0625 : -0.0625, 0.1, -0.7);
                 pose.scale(0.75F, 0.75F, 0.75F);
-                Minecraft.getInstance().getItemRenderer().renderStatic(stack(k & 7), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buf, p.level(), 0);
+                Minecraft.getInstance().getItemRenderer().renderStatic(stack(k & 63), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buf, p.level(), 0);
                 pose.popPose();
                 return;
             }
-            Gear.Kind what = Gear.Kind.values()[Math.min((k & 7) - 1, Gear.Kind.values().length - 1)];
+            Gear.Kind what = Gear.Kind.values()[Math.min((k & 63) - 1, Gear.Kind.values().length - 1)];
             if (what.passive) {
                 worn(what, pose, buf, light, p);
                 pose.popPose();
@@ -607,7 +607,7 @@ public final class GearClient {
             pose.mulPose(Axis.ZP.rotationDegrees(180 + 14));
             pose.mulPose(Axis.YP.rotationDegrees(90));
             pose.scale(0.62F, 0.62F, 0.62F);
-            Minecraft.getInstance().getItemRenderer().renderStatic(stack(k & 7), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buf, p.level(), 0);
+            Minecraft.getInstance().getItemRenderer().renderStatic(stack(k & 63), ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buf, p.level(), 0);
             pose.popPose();
         }
 
@@ -711,7 +711,7 @@ public final class GearClient {
             g.fill(x + 2, y + 18, x + 20, y + 20, 0xFF30383C);
             g.fill(x + 2, y + 18, x + 2 + fill, y + 20, most >= total ? 0xFFFF6A4A : 0xFF7CFFB0);
         }
-        if (passive() && kind != Gear.Kind.FRAME.ordinal() + 1) {
+        if (passive() && kind != Gear.Kind.FRAME.ordinal() + 1 && kind != Gear.Kind.PURSE.ordinal() + 1) {
             g.pose().popPose();
             return;
         }
@@ -720,6 +720,11 @@ public final class GearClient {
         g.pose().scale(0.75F, 0.75F, 1);
         g.drawCenteredString(mc.font, key, 0, 0, ready ? 0xFFFFFF : 0x909498);
         g.pose().popPose();
+    }
+
+    /** Emeralds in the purse this player wears, for the count in the corner. */
+    static int purse() {
+        return kind == Gear.Kind.PURSE.ordinal() + 1 ? total : 0;
     }
 
     /** For the test driver. */

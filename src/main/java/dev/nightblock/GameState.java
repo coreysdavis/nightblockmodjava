@@ -23,6 +23,8 @@ public class GameState extends SavedData {
         public int selfRevives;
         /** The tool they wear (Gear.Kind.id), or "" (0.140.0). */
         public String gear = "";
+        /** Emeralds in their Miser's Purse (0.178.0, Purse). */
+        public int purse;
         /** What is in their Pack Frame (0.164.0, Worn), slot by slot. */
         final java.util.List<net.minecraft.world.item.ItemStack> pack = new java.util.ArrayList<>();
         /** The night (counted from 1) they last filled up at the Ammo Cache. */
@@ -409,6 +411,7 @@ public class GameState extends SavedData {
             for (int j = 0; j < perks.size(); j++) rp.perks.add(perks.getString(j));
             rp.selfRevives = pt.getInt("selfRevives");
             rp.gear = pt.getString("gear");
+            rp.purse = pt.getInt("purse");
             Worn.load(rp.pack, pt.getList("pack", Tag.TAG_COMPOUND));
             rp.cacheNight = pt.getInt("cacheNight");
             rp.sparedNight = pt.getInt("sparedNight");
@@ -615,6 +618,7 @@ public class GameState extends SavedData {
             pt.put("perks", perks);
             pt.putInt("selfRevives", rp.selfRevives);
             pt.putString("gear", rp.gear);
+            if (rp.purse > 0) pt.putInt("purse", rp.purse);
             if (!rp.pack.isEmpty()) pt.put("pack", Worn.save(rp.pack));
             pt.putInt("cacheNight", rp.cacheNight);
             pt.putInt("sparedNight", rp.sparedNight);

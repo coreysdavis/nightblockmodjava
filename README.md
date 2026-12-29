@@ -380,6 +380,9 @@ From night 2 on, after every night a striped balloon floats down with a crate, a
 sky (0.178.0; before that, beside the block). It is on the map and the compass bar while it is there. Right-click the crate to see what it brought: three special weapons, paid for in **shards**, the currency you
 keep between runs. What you buy lasts the run. Each player can buy each offer once. When night falls it floats away.
 
+About one balloon in three also carries **full ammo** (0.178.0) for the gun in your hand, magazine and all, once for each
+player, at three times what the gun's wall board asks. Settings: `balloonAmmoChance`, `balloonAmmoMult`.
+
 Every balloon carries at least one of Nightblock's own beam weapons (TaCZ has no energy weapons, so these are made for
 this mod, with their own look):
 
@@ -415,6 +418,10 @@ bought; keep holding after and nothing more is bought until you let go and press
 told at once, without the hold. Menus (the workshops, the Gunsmith, the Eclipse Nexus, star stands) open on a press as
 before. Setting: `holdToBuyTicks` (16 ticks; 0 buys on a press, as before). TaCZ's F does not repeat by itself while
 held, so the client sends the use again every 4 ticks while F is held on one of these (`Hold.java`, `ClientHooks`).
+
+**The ring (0.178.0).** Look at anything F has to be held on and a ring stands under the crosshair with a picture of what
+you would get and the key itself on it. It fills while you hold and turns green when the thing is yours; a red one means
+you cannot pay. It replaces the row of green bars.
 
 The machines: **Vigor** (+4 hearts), **Swift** (move faster), **Ironskin** (take less damage), **Second Wind** (get
 back up by yourself, hold up to two), **Deadeye** (more damage), **Scavenger** (more emeralds from kills), the
@@ -646,6 +653,9 @@ themselves, and everyone can see them on you.
   Coil eats you, it is gone with the rest.
 - **Mourner's Bell** - tolls when a monster comes up behind you within 10 blocks, from the side it comes from, and a mark low on the
   screen shows which side. Once for each monster, until you have seen it in front of you or 8 seconds have gone by.
+- **Miser's Purse** (0.178.0) - 15 emeralds. Swallows every emerald in your pockets, and everything that costs emeralds takes
+  from it first. X takes 10 out, to hand over or to feed a Sentry; emeralds in your hand stay there. Taking it off gives them
+  all back. Setting: `purseCost`.
 
 
 Settings: `gear` (off: no stands), `gearStands`, `gearStandRepeatChance`, `ziplineCost`, `grappleCost`, `padsCost`, `ziplines`,
@@ -2297,6 +2307,10 @@ and pillager patrols no longer come (`vanillaVisitors` true brings them back).
 F opens the Crypt's doors and the balloon's crate and works with anything in hand, not only a gun. Fifteen Eclipse guns that
 refused bigger magazines take them, the Eclipse Nexus fills the bigger magazine, and changing one no longer costs rounds. The
 Gunsmith and the cases no longer offer a part for a slot the gun does not have (`/nb debug parts` checks every gun).
+
+**Back from Eclipse (0.178.0).** Hold F for two seconds at the Eclipse Nexus with an Eclipse gun in hand and it is the gun it
+was made from again, with its level, its mods and its share of ammo. Nothing is paid back, and making it Eclipse again costs
+the full price. Setting: `wonderUndoTicks` (0 turns it off).
 
 **A boss who throws, and repairs for operators (0.177.0).** The Stevedore comes on boss nights from night 8 and throws other
 monsters over your walls (see Bosses). `/nb fix` shows an operator what is stuck in a run and mends it, with no restart and no debug

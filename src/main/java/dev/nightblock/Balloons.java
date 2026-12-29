@@ -92,6 +92,7 @@ public final class Balloons {
         b.moveTo(x, hover + 36, z, Game.RNG.nextFloat() * 360F, 0);
         b.setTargetY((float) hover);
         b.offers.addAll(offers);
+        b.ammo = Game.RNG.nextDouble() < NbConfig.settings.balloonAmmoChance;
         gs.balloonAt = o;
         gs.setDirty();
         Berth.hold(level, o);
@@ -133,6 +134,13 @@ public final class Balloons {
 
     static void open(ServerPlayer player, SkyBalloon b) {
         Vend.open(player, Vend.BALLOON, "Supply Balloon", "What you buy here is yours for this run.", (stock, p) -> {
+            if (b.ammo) {
+                WeaponDef w = Weapons.of(p.getMainHandItem());
+                boolean gun = w != null && w.reserveAmmo > 0 && !p.getMainHandItem().getTag().getBoolean(Weapons.TAG_FALLBACK);
+                stock.add(new Vend.Row(new ItemStack(ModContent.AMMO_CACHE.get()), "", "Full ammo", gun ? "Fills your " + Weapons.displayName(p.getMainHandItem()) + " to the top, magazine and all. Once each."
+                        : "Fills the gun in your hand to the top, magazine and all. Once each.", "", gun ? ammoCost(w) : 0, 0,
+                        b.bought.contains(p.getUUID() + "|ammo") ? "Bought" : !gun ? "Hold a gun" : brimming(p.getMainHandItem(), w) ? "Already full" : ""), pl -> fill(pl, b), null);
+            }
             for (String id : b.offers) {
                 WeaponDef w = Weapons.byId(id);
                 if (w == null) continue;
@@ -144,6 +152,30 @@ public final class Balloons {
                         cost > 0 ? pl -> sell(pl, b, w, false) : null, pl -> sell(pl, b, w, true));
             }
         });
+    }
+
+    static int ammoCost(WeaponDef w) {
+        return Math.max(1, (int) Math.round(GunBoards.refillCost(w) * NbConfig.settings.balloonAmmoMult));
+    }
+
+    private static boolean brimming(ItemStack st, WeaponDef w) {
+        net.minecraft.nbt.CompoundTag t = st.getOrCreateTag();
+        return t.contains(w.maxAmmoTag) && t.getInt(w.ammoTag) >= t.getInt(w.maxAmmoTag) && t.getInt("GunCurrentAmmoCount") >= Gunsmith.magazine(st);
+    }
+
+    private static boolean fill(ServerPlayer p, SkyBalloon b) {
+        ItemStack st = p.getMainHandItem();
+        WeaponDef w = Weapons.of(st);
+        String key = p.getUUID() + "|ammo";
+        boolean ok = w != null && w.reserveAmmo > 0 && b.isAlive() && !b.leaving() && !b.bought.contains(key) && !brimming(st, w) && Game.pay(p, ammoCost(w));
+        if (ok) {
+            b.bought.add(key);
+            Weapons.refill(st);
+            int mag = Gunsmith.magazine(st);
+            if (mag > st.getTag().getInt("GunCurrentAmmoCount") && Wonders.isTaczGun(st)) st.getTag().putInt("GunCurrentAmmoCount", mag);
+        }
+        Gui.click(p, ok);
+        return ok;
     }
 
     private static boolean sell(ServerPlayer pl, SkyBalloon b, WeaponDef w, boolean stars) {
@@ -174,6 +206,7 @@ public final class Balloons {
         private static final EntityDataAccessor<Boolean> LEAVING = SynchedEntityData.defineId(SkyBalloon.class, EntityDataSerializers.BOOLEAN);
 
         final List<String> offers = new ArrayList<>();
+        boolean ammo;
         final Set<String> bought = new LinkedHashSet<>();
 
         public SkyBalloon(EntityType<? extends SkyBalloon> type, Level level) {
@@ -263,6 +296,7 @@ public final class Balloons {
         protected void readAdditionalSaveData(CompoundTag t) {
             setTargetY(t.getFloat("TargetY"));
             if (t.getBoolean("Leaving")) setLeaving();
+            ammo = t.getBoolean("Ammo");
             offers.clear();
             ListTag o = t.getList("Offers", Tag.TAG_STRING);
             for (int i = 0; i < o.size(); i++) offers.add(o.getString(i));
@@ -278,6 +312,7 @@ public final class Balloons {
             ListTag o = new ListTag();
             for (String s : offers) o.add(StringTag.valueOf(s));
             t.put("Offers", o);
+            t.putBoolean("Ammo", ammo);
             ListTag b = new ListTag();
             for (String s : bought) b.add(StringTag.valueOf(s));
             t.put("Bought", b);

@@ -1902,7 +1902,7 @@ public final class Game {
 
     /** Emeralds in the pockets, an emerald block counting nine (0.37.0). */
     static int emeralds(ServerPlayer p) {
-        int n = 0;
+        int n = Purse.in(p);
         Inventory inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack st = inv.getItem(i);
@@ -1917,6 +1917,9 @@ public final class Game {
         if (cost <= 0 || p.isCreative()) return true;
         if (emeralds(p) < cost) return false;
         Ledger.spent(p, cost);
+        Tarot.paid(p, cost);
+        cost -= Purse.take(p, cost);
+        if (cost <= 0) return true;
         Inventory inv = p.getInventory();
         int loose = inv.clearOrCountMatchingItems(st -> st.is(Items.EMERALD), cost, p.inventoryMenu.getCraftSlots());
         int rest = cost - loose;
@@ -1926,7 +1929,6 @@ public final class Game {
             int change = blocks * 9 - rest;
             if (change > 0) ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.EMERALD, change));
         }
-        Tarot.paid(p, cost);
         return true;
     }
 

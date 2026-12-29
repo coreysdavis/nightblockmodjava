@@ -203,6 +203,22 @@ def bell(m):
             m.put(r, x, 1, (150, 156, 170))
 
 
+def purse(m):
+    """A skin purse, full, that shuts with a jaw: two rows of teeth for a clasp, and green light behind them."""
+    skin, tooth = (150, 104, 84), (232, 222, 192)
+    box(m, "belly", 2, 0, 3, 12, 7, 10, skin, 8)
+    box(m, "neck", 3, 7, 4, 10, 2, 8, mul(skin, 0.8), 8)
+    lit(m, m.part("glow", 4, 9, 5, 8, 3, 6), (70, 230, 110))
+    box(m, "gum", 2, 9, 3, 12, 1, 10, (128, 44, 44), 5)
+    for z in (3, 12):                                                    # the lower teeth stand, the upper hang from the lip
+        for i, x in enumerate((2, 5, 8, 11)):
+            box(m, "low%d_%d" % (z, i), x, 10, z, 2, 2, 1, tooth, 5)
+    box(m, "lip", 2, 14, 3, 12, 2, 10, (128, 44, 44), 5, ([8, 14, 13], "x", 22.5))
+    for i, x in enumerate((3, 6, 9)):
+        box(m, "up%d" % i, x, 12, 3, 2, 2, 1, tooth, 5, ([8, 14, 13], "x", 22.5))
+    box(m, "strap", 7, 16, 11, 2, 3, 2, GRIP, 4)
+
+
 def picture(name, title, make, seed, gui, angle=(18, 128, 0), move=(0, 0, 0)):
     m = Machine(name, title, seed)
     make(m)
@@ -347,7 +363,7 @@ def words():
     names = json.load(open(lang, encoding="utf-8"))
     names.update({"key.nightblock.gear": "Hold your gear", "block.nightblock.gear_stand": "Gear Stand", "block.nightblock.zip_post": "Zipline Post", "block.nightblock.gear_pad": "Launched Platform",
                   "item.nightblock.gear_zipline": "Zipline Launcher", "item.nightblock.gear_grapple": "Grapple", "item.nightblock.gear_pads": "Platform Launcher", "item.nightblock.gear_flare": "Flare Gun",
-                  "item.nightblock.gear_boots": "Heavy Boots", "item.nightblock.gear_boot": "Heavy Boot", "item.nightblock.gear_frame": "Pack Frame", "item.nightblock.gear_bell": "Mourner's Bell",
+                  "item.nightblock.gear_boots": "Heavy Boots", "item.nightblock.gear_boot": "Heavy Boot", "item.nightblock.gear_frame": "Pack Frame", "item.nightblock.gear_bell": "Mourner's Bell", "item.nightblock.gear_purse": "Miser's Purse",
                   "item.nightblock.gear_claw": "Grapple Claw", "item.nightblock.gear_trolley": "Zipline Wheel"})
     write(lang, names, 2)
     tag = os.path.join(OUT, "..", "..", "data", "tacz", "tags", "blocks", "interact_key", "whitelist.json")
@@ -378,6 +394,7 @@ if __name__ == "__main__":
     picture("gear_boot", "Heavy Boot", boot, 163, 0.9)
     picture("gear_frame", "Pack Frame", frame, 164, 0.55, (12, 205, 0), (0, -1.5, 0))
     picture("gear_bell", "Mourner's Bell", bell, 165, 0.85)
+    picture("gear_purse", "Miser's Purse", purse, 166, 0.8)
     picture("gear_claw", "Grapple Claw", claw, 144, 1.1)
     picture("gear_trolley", "Zipline Wheel", trolley, 145, 0.9)
     posts()
