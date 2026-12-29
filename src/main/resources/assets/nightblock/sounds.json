@@ -1365,5 +1365,88 @@
     "stream": true
    }
   ]
+ },
+ "music_nightblock": {
+  "sounds": [
+   {
+    "name": "nightblock:music/nightblock_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_lights_out": {
+  "sounds": [
+   {
+    "name": "nightblock:music/lights_out",
+    "stream": true
+   }
+  ]
+ },
+ "music_coil_1_stare": {
+  "sounds": [
+   {
+    "name": "nightblock:music/coil_1_stare_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_coil_2_bites": {
+  "sounds": [
+   {
+    "name": "nightblock:music/coil_2_bites_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_coil_3_mouth": {
+  "sounds": [
+   {
+    "name": "nightblock:music/coil_3_mouth_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_coil_4_slain": {
+  "sounds": [
+   {
+    "name": "nightblock:music/coil_4_slain",
+    "stream": true
+   }
+  ]
+ },
+ "music_red_ring": {
+  "sounds": [
+   {
+    "name": "nightblock:music/red_ring_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_everything_must_go": {
+  "sounds": [
+   {
+    "name": "nightblock:music/everything_must_go",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_last_customer": {
+  "sounds": [
+   {
+    "name": "nightblock:music/last_customer",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_fresh_today": {
+  "sounds": [
+   {
+    "name": "nightblock:music/fresh_today",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
  }
 }

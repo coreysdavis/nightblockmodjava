@@ -1063,7 +1063,7 @@ public final class Game {
             Profiles.save(p.getUUID());
             if (won) {
                 title(p, Fonts.title("The Coil is slain", ChatFormatting.GOLD), Fonts.body("The run is won  -  +" + stars + " stars", ChatFormatting.YELLOW));
-                sound(p, "minecraft:ui.toast.challenge_complete", 1.0F, 0.7F);
+                // No jingle: the piece of the Coil's end (endMusic, below) opens here.
             } else {
                 title(p, Fonts.title("The Coil has you", ChatFormatting.DARK_RED), Fonts.body(stars > 0 ? "+" + stars + " stars" : "Nothing to show for it", ChatFormatting.GRAY));
                 sound(p, NbConfig.settings.gameOverSound, 0.6F, 0.6F);
@@ -1075,7 +1075,9 @@ public final class Game {
                             + " You have " + pr.shards + " stars to spend in /nb menu, or on Star Isle once it has come."));
             if (!won) Hints.afterRun(p, pr.runs);
         }
-        if (PostRun.start(level, gs, all)) return;
+        boolean look = PostRun.start(level, gs, all);
+        endMusic(all, won ? "coil_slain" : "game_over");
+        if (look) return;
         nextRun(level, gs);
     }
 
@@ -1110,8 +1112,15 @@ public final class Game {
             Hints.afterRun(p, pr.runs);
         }
         // Everyone looks back over this run first (PostRun); it calls nextRun when they are ready.
-        if (PostRun.start(level, gs, all)) return;
+        boolean look = PostRun.start(level, gs, all);
+        endMusic(all, "game_over");
+        if (look) return;
         nextRun(level, gs);
+    }
+
+    /** The piece of a run's end, for everyone (Soundtrack). After PostRun.start: a player it brings over from another dimension loses every sound on the way. */
+    private static void endMusic(List<ServerPlayer> all, String pool) {
+        for (ServerPlayer p : all) Net.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), new Net.ArenaMusic(pool, 1.0F));
     }
 
     static void nextRun(ServerLevel level, GameState gs) {

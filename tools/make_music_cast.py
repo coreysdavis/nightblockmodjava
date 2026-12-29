@@ -2,7 +2,7 @@
 Nightblock's soundtrack: public domain (CC0) pieces from OpenGameArt, chosen by ear by the mod's author.
 
   python tools/make_music_cast.py <folder with the downloads>            all pieces, music_cast.json, the music keys of sounds.json
-  python tools/make_music_cast.py --zones <the ost folder>               only the pieces in two files (ZONES), put where their pool says
+  python tools/make_music_cast.py --zones <the ost folder>               only the pieces of ZONES, ONCE and SHOPS, put where their pool says
   python tools/make_music_cast.py --reel out.mp3                         a listening reel of the finished files, with a chapter for each
 
 For each piece: silence cut off both ends, one loudness for all music (the quiet sounds between pieces lower), peaks held
@@ -59,7 +59,7 @@ OWN = {"music_day": ("day", "Lantern Waltz"), "music_night": ("early", "They Are
 # (IntroLoopStream.java). Taken as they are, not made louder. id: (pool, title, folder)
 # The pool is where it plays: a zone's biome for its day ("foundry"), that and _night for its nights ("foundry_night"), that and
 # _boss for its nights with a boss or a blood moon ("foundry_boss"), "boss" for those of every zone without its own,
-# "hounds" for a pack night in any zone, or None: not decided, so it is left out of the
+# "hounds" for a pack night in any zone, "menu" for the title screen, "moon" for a moon trial, "coil_1" to "coil_3" for the stages of the Coil's fight, or None: not decided, so it is left out of the
 # game (and taken out of it, if it was in). Pieces from CAST in the same pool stay in the files but are not played (Soundtrack.java).
 ZONES = {
     "cold_furnace": ("foundry", "Cold Furnace", "foundry"),
@@ -75,7 +75,24 @@ ZONES = {
     "pulled_under": ("sunken_garden_night", "Pulled Under", "sunken_garden"),
     "off_the_leash": ("hounds", "Off the Leash", "rounds"),
     "colossus": ("boss", "Colossus", "rounds"),
+    "nightblock": ("menu", "Nightblock", "main_menu"),
+    "red_ring": ("moon", "Red Ring", "moon"),
+    "coil_1_stare": ("coil_1", "The Coil: The Stare", "the_coil"),
+    "coil_2_bites": ("coil_2", "The Coil: The Bites", "the_coil"),
+    "coil_3_mouth": ("coil_3", "The Coil: The Mouth", "the_coil"),
 }
+# Pieces of the same kind in one file, <ost folder>/<folder>/<id>.ogg, that play once and do not repeat.
+ONCE = {
+    "lights_out": ("game_over", "Lights Out", "game_over"),               # a run is lost
+    "coil_4_slain": ("coil_slain", "The Coil: Slain", "the_coil"),        # a run is won over the Coil
+}
+# The shops' tunes, one file each that goes round by itself, in one channel: they are heard from where the shop is (ShopMusic.java).
+SHOPS = {
+    "everything_must_go": "Everything Must Go",
+    "last_customer": "Last Customer",
+    "fresh_today": "Fresh Today",
+}
+CARRY = 16                             # blocks: how far a shop's tune is heard (ShopMusic.java)
 
 
 def read(path):
@@ -145,7 +162,7 @@ def write(cast, keys, gone=()):
     path = os.path.join(ASSETS, "sounds.json")
     text = open(path, encoding="utf-8").read()
     index = json.loads(text)
-    want = {key: {"sounds": [{"name": "nightblock:" + file, "stream": True}]} for key, file in keys.items()}
+    want = {key: {"sounds": [{"name": "nightblock:" + file, "stream": True, **({"attenuation_distance": CARRY} if key[6:] in SHOPS else {})}]} for key, file in keys.items()}
     for key in [*gone, *want]:                                             # only these lines change: the rest of the file is as other scripts and hands left it
         if key in index and index[key] != want.get(key):
             text, n = re.subn(r',\n "%s": \{\n.*?\n \}' % re.escape(key), "", text, flags=re.S)
@@ -172,7 +189,7 @@ def zones(folder):
     for name, (pool, title, sub) in ZONES.items():                         # everything is checked before anything is written
         if pool is None:
             continue
-        if pool not in ("boss", "hounds") and pool.removesuffix("_night").removesuffix("_boss") not in biomes:
+        if pool not in ("menu", "boss", "hounds", "moon", "coil_1", "coil_2", "coil_3") and pool.removesuffix("_night").removesuffix("_boss") not in biomes:
             raise SystemExit("%s: no zone for the pool %s" % (name, pool))
         parts = [os.path.join(folder, sub, name + p) for p in ("_intro.ogg", "_loop.ogg")]
         if shape(parts[0]) != shape(parts[1]) or not shape(parts[0]).startswith("vorbis"):
@@ -188,6 +205,16 @@ def zones(folder):
         keys["music_" + name] = "music/%s_intro" % name
         cast.append({"id": "music/" + name, "pool": pool, "title": title, "author": "Nightblock", "url": "", "seconds": round((len(a) + len(b)) / SR, 2),
                      "intro": "music/%s_intro" % name, "loop": "music/%s_loop" % name})
+    for name, (pool, title, sub) in {**ONCE, **{n: ("shop", t, "shops") for n, t in SHOPS.items()}}.items():
+        p = os.path.join(folder, sub, name + ".ogg")
+        if not shape(p).startswith("vorbis"):
+            raise SystemExit("%s: not Ogg Vorbis" % name)
+        if name in SHOPS and not shape(p).endswith(",1"):
+            raise SystemExit("%s: a shop's tune has to be mono, or it does not come from the shop" % name)
+        print("%-24s %-16s one file, %.2f s, %.1f LUFS" % (name, pool, length(p), measure(path=p)[0]))
+        copies.append((p, os.path.join(ASSETS, "sounds", "music", name + ".ogg")))
+        keys["music_" + name] = "music/" + name
+        cast.append({"id": "music/" + name, "pool": pool, "title": title, "author": "Nightblock", "url": "", "seconds": round(length(p), 2)})
     old = json.load(open(os.path.join(ASSETS, "music_cast.json"), encoding="utf-8"))
     out = [n for n in ZONES if "music_" + n not in keys]
     for n in out:
@@ -197,7 +224,7 @@ def zones(folder):
         print("%-24s left out: no pool yet" % n)
     for a, b in copies:
         shutil.copyfile(a, b)
-    write([c for c in old if "loop" not in c] + cast, keys, ["music_" + n for n in out])
+    write([c for c in old if "loop" not in c and c["id"][6:] not in ONCE and c["id"][6:] not in SHOPS] + cast, keys, ["music_" + n for n in out])
 
 
 def build(folder):
@@ -207,7 +234,7 @@ def build(folder):
     print("\n".join(d[0] for d in done))
     cast = [{"id": k, "pool": p, "title": title, "author": "Nightblock", "url": "", "seconds": round(length(os.path.join(ASSETS, "sounds", k + ".ogg")), 2)} for k, (p, title) in OWN.items()]
     cast += [d[1] for d in done]
-    cast += [c for c in json.load(open(os.path.join(ASSETS, "music_cast.json"), encoding="utf-8")) if "loop" in c]      # the zones' own: see zones()
+    cast += [c for c in json.load(open(os.path.join(ASSETS, "music_cast.json"), encoding="utf-8")) if "loop" in c or c["id"][6:] in ONCE or c["id"][6:] in SHOPS]      # the zones' own: see zones()
     write(cast, {"music_" + n: "music/" + n for n in CAST})                # keys start with music_: OwnAudio makes no sound folder for those
     size = sum(os.path.getsize(os.path.join(ASSETS, "sounds", "music", n + ".ogg")) for n in CAST)
     print("%d pieces, %.1f minutes, %.1f MB" % (len(CAST), sum(d[1]["seconds"] for d in done) / 60, size / 1e6))

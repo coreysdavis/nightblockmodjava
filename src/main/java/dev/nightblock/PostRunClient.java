@@ -39,6 +39,7 @@ public final class PostRunClient {
     static void receive(Net.PostRun m) {
         Minecraft mc = Minecraft.getInstance();
         if (!m.open()) {
+            Soundtrack.moveOn();
             stop(mc);
             return;
         }

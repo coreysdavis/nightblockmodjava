@@ -82,6 +82,7 @@ public final class Gloom {
             blood = bloodBefore = p >= 2 ? 1 : 0;
         }
         phase = p;
+        if (nightfall) Soundtrack.moveOn();
         if (nightfall && strength() > 0 && mc.player != null && mc.level != null) {
             SoundEvent bell = Sfx.event("night_bell");
             if (bell != null) mc.level.playLocalSound(mc.player.getX(), mc.player.getY() + 6, mc.player.getZ(), bell, SoundSource.AMBIENT, 0.9F, 1.0F, false);
@@ -120,6 +121,7 @@ public final class Gloom {
         LocalPlayer p = mc.player;
         ClientLevel level = mc.level;
         Soundtrack.tick(mc, phase, night);
+        ShopMusic.tick(mc);
         if (p == null || level == null || phase < 0 || mc.isPaused()) return;
         darkBefore = dark;
         bloodBefore = blood;

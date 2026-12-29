@@ -34,5 +34,15 @@
  {"id": "music/still_water", "pool": "sunken_garden", "title": "Still Water", "author": "Nightblock", "url": "", "seconds": 124.8, "intro": "music/still_water_intro", "loop": "music/still_water_loop"},
  {"id": "music/pulled_under", "pool": "sunken_garden_night", "title": "Pulled Under", "author": "Nightblock", "url": "", "seconds": 114.0, "intro": "music/pulled_under_intro", "loop": "music/pulled_under_loop"},
  {"id": "music/off_the_leash", "pool": "hounds", "title": "Off the Leash", "author": "Nightblock", "url": "", "seconds": 113.14, "intro": "music/off_the_leash_intro", "loop": "music/off_the_leash_loop"},
- {"id": "music/colossus", "pool": "boss", "title": "Colossus", "author": "Nightblock", "url": "", "seconds": 128.0, "intro": "music/colossus_intro", "loop": "music/colossus_loop"}
+ {"id": "music/colossus", "pool": "boss", "title": "Colossus", "author": "Nightblock", "url": "", "seconds": 128.0, "intro": "music/colossus_intro", "loop": "music/colossus_loop"},
+ {"id": "music/nightblock", "pool": "menu", "title": "Nightblock", "author": "Nightblock", "url": "", "seconds": 137.14, "intro": "music/nightblock_intro", "loop": "music/nightblock_loop"},
+ {"id": "music/red_ring", "pool": "moon", "title": "Red Ring", "author": "Nightblock", "url": "", "seconds": 45.71, "intro": "music/red_ring_intro", "loop": "music/red_ring_loop"},
+ {"id": "music/coil_1_stare", "pool": "coil_1", "title": "The Coil: The Stare", "author": "Nightblock", "url": "", "seconds": 93.71, "intro": "music/coil_1_stare_intro", "loop": "music/coil_1_stare_loop"},
+ {"id": "music/coil_2_bites", "pool": "coil_2", "title": "The Coil: The Bites", "author": "Nightblock", "url": "", "seconds": 93.71, "intro": "music/coil_2_bites_intro", "loop": "music/coil_2_bites_loop"},
+ {"id": "music/coil_3_mouth", "pool": "coil_3", "title": "The Coil: The Mouth", "author": "Nightblock", "url": "", "seconds": 93.71, "intro": "music/coil_3_mouth_intro", "loop": "music/coil_3_mouth_loop"},
+ {"id": "music/lights_out", "pool": "game_over", "title": "Lights Out", "author": "Nightblock", "url": "", "seconds": 19.51},
+ {"id": "music/coil_4_slain", "pool": "coil_slain", "title": "The Coil: Slain", "author": "Nightblock", "url": "", "seconds": 19.5},
+ {"id": "music/everything_must_go", "pool": "shop", "title": "Everything Must Go", "author": "Nightblock", "url": "", "seconds": 51.43},
+ {"id": "music/last_customer", "pool": "shop", "title": "Last Customer", "author": "Nightblock", "url": "", "seconds": 51.43},
+ {"id": "music/fresh_today", "pool": "shop", "title": "Fresh Today", "author": "Nightblock", "url": "", "seconds": 45.71}
 ]

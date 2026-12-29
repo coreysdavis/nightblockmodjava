@@ -957,6 +957,10 @@ public final class NbConfig {
         public double musicVolume = 0.7;
         /** The last night that has the first nights' music; after it come the heavier pieces. */
         public int musicEarlyNights = 8;
+        /** Music in a moon trial. false: the moon is silent. Read on each player's own computer, like the next one. */
+        public boolean moonMusic = true;
+        /** How loud the tune is that an open shop plays, 0 to 1, under the game's own Jukebox/Note Blocks slider. 0: no tunes. */
+        public double shopMusicVolume = 0.6;
         /** Stars and emeralds shown in the bottom left corner. Read on each player's own computer. */
         public boolean hudTracker = true;
         /** The brief flash of light on screen when a power-up goes off. Read on each player's own computer. */
@@ -1089,7 +1093,8 @@ public final class NbConfig {
          * coilWinStars each; losing gives half of what the Ferryman would have paid, and the run is lost.
          * coilStareDamage a half-second while it can see you, coilBiteSeconds to get off a marked island, coilBiteDamage
          * to anyone still on it, coilMouthSeconds for its teeth to close and coilCrushDamage to anyone near when they do,
-         * at most coilMonstersMax monsters off its spines at once, and coilMusic the music pool its fight plays.
+         * at most coilMonstersMax monsters off its spines at once, and coilMusic its fight's music: "coil" is its own,
+         * which changes with its three stages; any other pool of music_cast.json (guardian_furnace) plays all through.
          */
         public boolean coilFight = true;
         public int coilKeys = 5;   // 0.172.0: five, with the Crypt
@@ -1103,7 +1108,7 @@ public final class NbConfig {
         public int coilMouthSeconds = 30;
         public double coilCrushDamage = 14;
         public int coilMonstersMax = 4;
-        public String coilMusic = "guardian_furnace";
+        public String coilMusic = "coil";
         /**
          * Prestige (0.142.0, Looks): every so many stars earned, a player may choose a hat, a cape, a trail or a weapon
          * glow at the Relic Shrine, for good. The stars stay theirs. 0: off.
@@ -2759,6 +2764,9 @@ public final class NbConfig {
                     write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
                     startAt(startZone);
                 }
+            }
+            if (settings.configVersion < 73) {                                                                   // the Coil's fight has music of its own; what was the default until now makes way
+                if ("guardian_furnace".equals(settings.coilMusic)) settings.coilMusic = "coil";
             }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
