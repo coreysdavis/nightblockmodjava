@@ -1261,5 +1261,61 @@
   "sounds": [
    "nightblock:guardian_stinger"
   ]
+ },
+ "music_cold_furnace": {
+  "sounds": [
+   {
+    "name": "nightblock:music/cold_furnace_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_night_shift": {
+  "sounds": [
+   {
+    "name": "nightblock:music/night_shift_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_white_heat": {
+  "sounds": [
+   {
+    "name": "nightblock:music/white_heat_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_pale_ash": {
+  "sounds": [
+   {
+    "name": "nightblock:music/pale_ash_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_last_rites": {
+  "sounds": [
+   {
+    "name": "nightblock:music/last_rites_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_off_the_leash": {
+  "sounds": [
+   {
+    "name": "nightblock:music/off_the_leash_intro",
+    "stream": true
+   }
+  ]
+ },
+ "music_colossus": {
+  "sounds": [
+   {
+    "name": "nightblock:music/colossus_intro",
+    "stream": true
+   }
+  ]
  }
 }

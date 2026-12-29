@@ -1953,13 +1953,13 @@ public final class Game {
 
     private static final Map<UUID, Integer> moodShown = new HashMap<>();
 
-    /** The hour, for each player's sky and music: 0 day, 1 night, 2 a night with a boss or a pack out, 3 a blood moon. */
+    /** The hour, for each player's sky and music: 0 day, 1 night, 2 a night with a boss out, 3 a blood moon, 4 a pack night with neither. */
     private static int mood(ServerLevel level, GameState gs) {
         if (!gs.roundActive) return 0;
         if (gs.bloodMoon) return 3;
-        if (gs.bossToSpawn > 0 || isPackNight(gs.round + 1)) return 2;
+        if (gs.bossToSpawn > 0) return 2;
         for (Mob m : waveMobs(level)) if (m.getPersistentData().getBoolean(BOSS)) return 2;
-        return 1;
+        return isPackNight(gs.round + 1) ? 4 : 1;
     }
 
     /** The tracker's stars, and the team's keys (-1 where a run has no gates to open: the key line stays hidden). */
