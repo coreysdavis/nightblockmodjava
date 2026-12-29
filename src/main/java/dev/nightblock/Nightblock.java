@@ -51,6 +51,7 @@ public class Nightblock {
             NbConfig.readOwn();
             ClientHooks.init();
             TaczUnstick.init();
+            AutoReload.init();
             ClientFx.init();
             VitalsHud.init();
             CompassHud.init();

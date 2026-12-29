@@ -91,8 +91,11 @@ final class Commands {
                         .then(argument("player", EntityArgument.player())
                                 .executes(c -> {
                                     ServerPlayer t = EntityArgument.getPlayer(c, "player");
-                                    return say(c, t.getGameProfile().getName() + " assist level: " + Profiles.get(t).assist);
+                                    return say(c, t.getGameProfile().getName() + " assist level: " + Profiles.get(t).assist + ", auto reload " + (Profiles.get(t).autoReload ? "on" : "off"));
                                 })
+                                .then(literal("autoreload")
+                                        .then(literal("on").executes(c -> autoReload(c, true)))
+                                        .then(literal("off").executes(c -> autoReload(c, false))))
                                 .then(argument("level", IntegerArgumentType.integer(0, Game.MAX_ASSIST)).executes(c -> {
                                     ServerPlayer t = EntityArgument.getPlayer(c, "player");
                                     int lvl = IntegerArgumentType.getInteger(c, "level");
@@ -375,6 +378,13 @@ final class Commands {
             run.accept(c.getSource().getPlayerOrException(), null);
             return 1;
         });
+    }
+
+    /** /nb assist <player> autoreload on|off: only whoever runs it is told. */
+    private static int autoReload(CommandContext<CommandSourceStack> c, boolean on) throws CommandSyntaxException {
+        ServerPlayer t = EntityArgument.getPlayer(c, "player");
+        Menus.autoReload(t.server, t.getUUID(), on);
+        return say(c, t.getGameProfile().getName() + ": auto reload " + (on ? "on" : "off"));
     }
 
     /** /nb devour [seconds]: the Coil marks something now (or, already marked, bites sooner). */
