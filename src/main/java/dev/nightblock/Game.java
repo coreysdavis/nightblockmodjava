@@ -275,6 +275,7 @@ public final class Game {
         Gear.clear(level, gs);
         gs.lamps.clear();
         gs.met.clear();
+        gs.beaten.clear();
         gs.won = false;
         gs.firstKeyRound = -1;
         gs.ending = "";
@@ -960,7 +961,8 @@ public final class Game {
             if (z == null || z.structure == null || z.structure.name == null || z.structure.name.isEmpty()) continue;
             of++;
             GameState.Structure st = Structures.byName(gs, z.structure.name);
-            if (st != null && st.state == 2) beaten++;
+            // 0.179.0: beaten stays beaten while the Coil has the structure, and after it comes back.
+            if (gs.beaten.contains(z.structure.name) || st != null && st.state == 2) beaten++;
         }
         return new int[]{beaten, of};
     }

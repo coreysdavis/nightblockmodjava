@@ -183,6 +183,13 @@ final class Structures {
         if (arena) Arena.record(s, sd.arena, slot);
         gs.structures.add(s);
         if (arena) Arena.build(level, s);
+        // 0.179.0: one the Coil ate after its guardian was beaten comes back beaten, its way down open, with no second fight or key.
+        if (gs.beaten.contains(s.name)) {
+            s.state = 2;
+            s.opened = true;
+            if (kind.equals("crypt")) openBars(level, s);
+            else if (arena) openHatch(level, s);
+        }
         if (sd.sourceBlock && NbConfig.settings.sourceBlocks) source(level, gs, at(c, side, 4, -5, 1));
         label(level, at(c, side, -3, 0, kind.equals("keep") ? 14 : 11), sd.name, ChatFormatting.GOLD, true, LABEL_TAG);
         gs.setDirty();
@@ -985,6 +992,7 @@ final class Structures {
     static void cleared(ServerLevel level, GameState gs, Structure s) {
         StructureDef sd = def(s.name);
         s.state = 2;
+        gs.beaten.add(s.name);
         gs.setDirty();
         boolean key = sd == null || sd.key;
         // A key is only a key while there is a gate left for it.

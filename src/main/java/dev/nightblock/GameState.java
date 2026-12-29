@@ -70,6 +70,8 @@ public class GameState extends SavedData {
     final java.util.List<Gear.Line> lines = new java.util.ArrayList<>();
     public final java.util.Set<BlockPos> lamps = new java.util.HashSet<>();
     public final java.util.Set<String> met = new java.util.HashSet<>();
+    /** 0.179.0: the structures whose guardian was beaten, kept apart from the structures: the Coil can eat one, and it comes back. */
+    public final java.util.Set<String> beaten = new java.util.HashSet<>();
     /** Every guardian is beaten (winOnAllBosses): the run is won at the next dawn. */
     public boolean won;
     /** The endgame (0.157.0, Ferryman): the nights survived when the first guardian fell (-1: none yet), how the run
@@ -305,6 +307,7 @@ public class GameState extends SavedData {
         for (int i = 0; i < sn.size(); i++) g.snuffed.put(sn.getCompound(i).getLong("pos"),
                 net.minecraft.nbt.NbtUtils.readBlockState(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), sn.getCompound(i).getCompound("was")));
         for (Tag x : t.getList("met", Tag.TAG_STRING)) g.met.add(x.getAsString());
+        for (Tag x : t.getList("beaten", Tag.TAG_STRING)) g.beaten.add(x.getAsString());
         g.won = t.getBoolean("won");
         Tarot.load(g, t);
         g.firstKeyRound = t.contains("firstKeyRound") ? t.getInt("firstKeyRound") : -1;
@@ -517,6 +520,9 @@ public class GameState extends SavedData {
         ListTag metList = new ListTag();
         for (String m : met) metList.add(StringTag.valueOf(m));
         t.put("met", metList);
+        ListTag beatenList = new ListTag();
+        for (String m : beaten) beatenList.add(StringTag.valueOf(m));
+        t.put("beaten", beatenList);
         t.putBoolean("won", won);
         Tarot.save(this, t);
         t.putInt("firstKeyRound", firstKeyRound);
