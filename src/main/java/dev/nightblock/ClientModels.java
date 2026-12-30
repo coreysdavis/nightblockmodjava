@@ -114,6 +114,7 @@ public final class ClientModels {
         e.registerBlockEntityRenderer(ZoneGate.TILE.get(), ctx -> new ZoneGateRenderer());
         e.registerBlockEntityRenderer(CryptDoors.TILE.get(), ctx -> new CryptDoorsClient());
         e.registerBlockEntityRenderer(Grinder.TILE.get(), ctx -> new GrinderRenderer());
+        e.registerBlockEntityRenderer(Press.TILE.get(), ctx -> new PressRenderer());
         e.registerBlockEntityRenderer(Bakehouse.OVEN_TILE.get(), ctx -> new BakehouseRenderer<>("bakehouse_oven", true));
         e.registerBlockEntityRenderer(Bakehouse.DOOR_TILE.get(), ctx -> new BakehouseRenderer<>("bakehouse_door", false));
         e.registerBlockEntityRenderer(Vending.TILE.get(), ctx -> new VendingRenderer());

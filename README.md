@@ -2027,6 +2027,17 @@ through. Slabs, dirt, sand and gravel count half; what is left over toward the n
 spits back out, and it takes none of the mod's own machines or props. Settings: `grinder` (off: no Grinder),
 `grinderCoal`, `grinderBlocks`.
 
+**The Cartridge Press (0.183.0).** In one side room off the Crypt's passages stands a press of stone and terracotta: a ram
+on a great screw under an iron beam, a skull on the beam, a pot of molten copper behind, and an open coffin half full of
+rounds in front. Hold F at it and it turns **copper ingots into ammo**. With a gun in your hands it feeds that gun, with
+anything else in them the emptiest gun you carry; the copper can be anywhere in your pack. The screw winds up, the
+skull's eyes light, the ram slams down and rounds roll out into the coffin. Each stamp takes 4 ingots and gives a quarter
+of that gun's full reserve, so 16 fill an empty one; keep holding and it stamps again, until the gun is full or the
+copper runs out. It works by day and by night. Raw copper has to be smelted first. A card marks it on the map when its room
+opens, and if the Coil eats that room the Crypt's next passage has a new one. A Crypt that was already open gets one with its next passage too.
+It is one animated model (made in Blender, `tools/press`). Settings: `press` (off: none is built), `pressCopper`,
+`pressShare`.
+
 **Streams over the void stop (0.146.0).** Water or lava that runs over an island's edge no longer falls for ever into
 the void. A stream falls at most 8 blocks; if there is nothing to land on within 32 blocks below it there, it stops and
 its end breaks up into spray (mist and drips, or embers and smoke). With something in range below (a lower island, a
@@ -3060,6 +3071,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb fix fight` | op | calls off a guardian fight that hangs: the team wakes at the mist and the guardian is whole again; a fight whose structure is gone from the map is ended too |
 | `/nb fix player <name>` | op | brings a player home from wherever they are, back on their feet if they were down |
 | `/nb island` | op | bring in the next sky island now (a piece of road once every island is here) |
+| `/nb debug press` | op | puts up the Crypt's Cartridge Press five blocks in front of you, facing you |
 | `/nb debug grinder` | op | puts up the Foundry's Grinder five blocks in front of you, facing you |
 | `/nb debug grid` | op | the map of this run: every cell, level by level |
 | `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`, or `long` for a piece of two or three cells) |

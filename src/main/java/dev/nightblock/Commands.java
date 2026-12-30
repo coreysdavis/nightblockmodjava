@@ -709,6 +709,13 @@ final class Commands {
                     Grinder.build(p.serverLevel(), GameState.get(p.serverLevel()), p.blockPosition().relative(f, 5), f.getOpposite(), "Debug");
                     return say(c, "A Grinder stands in front of you.");
                 }))
+                .then(literal("press").executes(c -> {
+                    // 0.183.0: the Crypt's Cartridge Press, built in front of you, facing you.
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    net.minecraft.core.Direction f = p.getDirection();
+                    Press.build(p.serverLevel(), GameState.get(p.serverLevel()), p.blockPosition().relative(f, 5), f.getOpposite(), "Debug");
+                    return say(c, "A Cartridge Press stands in front of you.");
+                }))
                 .then(literal("coil").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);

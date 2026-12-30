@@ -630,6 +630,13 @@ public final class NbConfig {
         public boolean grinder = true;
         public int grinderCoal = 4, grinderBlocks = 8;
         /**
+         * The Cartridge Press (0.183.0) in the Crypt: each stamp takes pressCopper copper ingots and gives a gun pressShare
+         * of its full reserve (0.25: four stamps fill an empty one).
+         */
+        public boolean press = true;
+        public int pressCopper = 4;
+        public double pressShare = 0.25;
+        /**
          * Gear that is only worn (0.164.0, Worn). frameSlots: room in the Pack Frame, in rows of nine (9 to 54). bellRange: how
          * many blocks behind its wearer the Mourner's Bell notices a monster.
          */
