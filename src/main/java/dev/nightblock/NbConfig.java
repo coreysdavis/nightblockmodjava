@@ -693,6 +693,15 @@ public final class NbConfig {
         public int tarotDevilBack = 40;
         /** Blocks along each side of a launched platform (odd; 3 before 0.155.0). */
         public int padSize = 7;
+        /**
+         * The Foam Gun (0.181.1, the Platform Launcher's place; padRange, padCharges and padRecharge still count). Aimed down
+         * more than foamWallPitch degrees it lays a foamFloorSize-square floor where it lands (level with the ground it hits,
+         * so it reaches out over a drop); aimed higher, a wall foamWallWidth by foamWallHeight at the first thing in the way
+         * or foamWallRange off. Foam stays until clawed or dug away. Soft blocks carried (anything a shovel digs) feed it,
+         * foamSoftPerShot a shot with foamSoftCooldown ticks between; with none it uses its charges.
+         */
+        public int foamFloorSize = 5, foamWallWidth = 5, foamWallHeight = 3, foamWallRange = 12, foamSoftPerShot = 4, foamSoftCooldown = 12;
+        public double foamWallPitch = 25;
         public int boxHenCount = 3;
         public double henRadius = 24, henDamage = 28, henBlastRadius = 6, boxHenChance = 0.08;
         /** Food in chests (0.99.0). Off: only the chests of the block's first phase have any. */

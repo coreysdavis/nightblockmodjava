@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "grow=0": {
+   "model": "nightblock:block/foam_0"
+  },
+  "grow=1": {
+   "model": "nightblock:block/foam_1"
+  },
+  "grow=2": {
+   "model": "nightblock:block/foam_2"
+  },
+  "grow=3": {
+   "model": "nightblock:block/foam_3"
+  }
+ }
+}

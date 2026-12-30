@@ -647,9 +647,15 @@ is gone. None of them does any damage, and none grows stronger.
   pull at it until the line snaps (posts mend by day). Dig a post out to take a line down.
 - **Grapple** - pulls you to whatever it bites within 12 blocks (32 before 0.155.0) and up over the edge, also in the middle of a fall (X, then click). Jump or
   sneak lets go early. 5 seconds between shots (8 before 0.180.0).
-- **Platform Launcher** - throws a seven by seven platform (three by three before 0.155.0) of coffin boards against a wall, or into the empty air in front of
-  you. Landing on one never hurts, you can jump up through it from below, and it cracks and falls apart after 12 seconds. Three
-  in a row; one comes back every 14 seconds, so nobody can live on them.
+- **Foam Gun** (0.181.1; the Platform Launcher before) - sprays a pale foam that swells and sets into soft blocks. Aimed
+  low it lays a five by five floor where it lands, level with the ground it hits, so it reaches out over a drop (never
+  higher than the block under your feet, and never where somebody stands); aimed higher, it puts up a wall five wide and
+  three high at the first thing in the way, or 12 blocks off, standing on the ground under it if there is any. Foam has
+  no timer: it stays until monsters claw through it (it is as soft as moss) or someone digs it out, and digging gives
+  nothing back. Soft blocks you carry feed it, 4 to a shot (dirt, gravel, sand, clay, snow: anything a shovel digs), and
+  the gear icon shows how many shots they make; with none it has three in a row, one back every 14 seconds. Settings:
+  `foamFloorSize` (5), `foamWallWidth` (5), `foamWallHeight` (3), `foamWallRange` (12), `foamWallPitch` (25 degrees
+  down: more is a floor), `foamSoftPerShot` (4), `foamSoftCooldown` (12 ticks).
 - **Flare Gun** (0.161.0) - the flare sticks where it lands, in the ground or in a monster, and burns there for 15 seconds (8 in a
   monster); shot into the sky it comes down slowly. While it burns, the night's next monsters arrive around it instead of anywhere
   (never nearer to anyone than usual, and only if it lies within about 32 blocks of the player they are sent to), and monsters near it are seen through walls: put one in front of your

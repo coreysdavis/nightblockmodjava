@@ -698,7 +698,8 @@ public final class GearClient {
         GuiGraphics g = e.getGuiGraphics();
         // Left of the hotbar, clear of the off-hand's slot.
         int x = g.guiWidth() / 2 - 91 - 26 - (mc.player.getOffhandItem().isEmpty() ? 0 : 29), y = g.guiHeight() - 25;
-        boolean ready = charges < 0 ? left <= 0 : charges > 0;
+        int foam = kind == Gear.Kind.PADS.ordinal() + 1 ? Gear.softShots(mc.player) : 0;      // 0.181.1: shots of soft blocks carried
+        boolean ready = foam > 0 || (charges < 0 ? left <= 0 : charges > 0);
         g.fill(x, y, x + 22, y + 22, 0x90101418);
         int edge = flash > 0 ? 0xFFFFFFFF : ready ? 0xFF59E0D0 : 0xFF4A5056;
         g.renderOutline(x, y, 22, 22, edge);
@@ -715,7 +716,11 @@ public final class GearClient {
             g.fill(x + 1, y + 21 - h, x + 21, y + 21, ready ? 0x50000000 : 0xA0000000);
             if (!ready) g.drawCenteredString(mc.font, Integer.toString((int) Math.ceil(left / 20F)), x + 11, y + 7, 0xFFFFFF);
         }
-        if (charges >= 0) for (int i = 0; i < most; i++) g.fill(x + 3 + i * 6, y + 18, x + 7 + i * 6, y + 20, i < charges ? 0xFF7CFFB0 : 0xFF30383C);
+        if (foam > 0) {
+            // fed with soft blocks: how many shots they make, instead of the charges
+            String n = foam > 99 ? "99+" : Integer.toString(foam);
+            g.drawString(mc.font, n, x + 21 - mc.font.width(n), y + 13, 0xFFD8DC9C, true);
+        } else if (charges >= 0) for (int i = 0; i < most; i++) g.fill(x + 3 + i * 6, y + 18, x + 7 + i * 6, y + 20, i < charges ? 0xFF7CFFB0 : 0xFF30383C);
         if (kind == Gear.Kind.FRAME.ordinal() + 1) {                  // how full it is
             int fill = Mth.clamp(Math.round(18F * most / total), most > 0 ? 1 : 0, 18);
             g.fill(x + 2, y + 18, x + 20, y + 20, 0xFF30383C);

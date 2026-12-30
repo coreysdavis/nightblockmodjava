@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -59,7 +60,7 @@ final class Gear {
     enum Kind {
         ZIPLINE("zipline", "Zipline Launcher", "Strings a line both ways from where you stand. Anyone can ride it."),
         GRAPPLE("grapple", "Grapple", "Pulls you to whatever it bites. It can save you from a fall."),
-        PADS("pads", "Platform Launcher", "A wide platform of coffin boards, on a wall or in the air. It soon falls apart."),
+        PADS("pads", "Foam Gun", "Sprays foam that sets: aim low for a floor, higher for a wall. Soft blocks you carry feed it."),
         FLARE("flare", "Flare Gun", "Sticks a flare in the ground or a monster. Tonight's next monsters come to it."),
         BOOTS("boots", "Heavy Boots", "No blow, slam, blast or crowd moves you. You stay where you stand.", true),
         FRAME("frame", "Pack Frame", "More room for supplies and blocks, not for guns or ammo. It fills when your pockets are full.", true),
@@ -317,14 +318,15 @@ return switch (k) {
         ServerLevel level = p.serverLevel();
         long now = level.getGameTime();
         Clock c = clock(p, k);
-        if (most(k) > 0 ? c.charges <= 0 : now < c.readyAt) {
+        boolean soft = k == Kind.PADS && softShots(p) > 0;                    // 0.181.1: the Foam Gun fed with soft blocks
+        if (soft ? now < c.readyAt : most(k) > 0 ? c.charges <= 0 : now < c.readyAt) {
             Sfx.to(p, "gear_empty", 0.7F, 1F);
             return;
         }
         switch (k) {
             case ZIPLINE -> string(level, gs, p, c, now);
             case GRAPPLE -> hook(level, p, c, now);
-            case PADS -> pad(level, gs, p, c, now);
+            case PADS -> foam(level, gs, p, c, now, soft);
             case FLARE -> {
                 spend(c, k, now);
                 Flares.shoot(level, p);
@@ -505,7 +507,7 @@ return switch (k) {
         Net.gear(p, Net.GearRide.off(p.getId()));
     }
 
-    // ------------------------------------------------------------------ the platform launcher
+    // ------------------------------------------------------------------ the platform launcher (until 0.181.1; the Foam Gun replaced it)
 
     private static void pad(ServerLevel level, GameState gs, ServerPlayer p, Clock c, long now) {
         NbConfig.Settings s = NbConfig.settings;
@@ -538,6 +540,116 @@ return switch (k) {
         Net.gear(p, new Net.GearHook(p.getId(), at.toVector3f(), at.toVector3f(), -1F));
     }
 
+    // ------------------------------------------------------------------ the foam gun (0.181.1)
+
+    /** What feeds the Foam Gun: a block a shovel digs (dirt, gravel, sand, clay, snow...), carried as an item. */
+    static boolean soft(net.minecraft.world.item.ItemStack st) {
+        return st.getItem() instanceof net.minecraft.world.item.BlockItem b && b.getBlock() != ModContent.FOAM.get()
+                && b.getBlock().defaultBlockState().is(net.minecraft.tags.BlockTags.MINEABLE_WITH_SHOVEL);
+    }
+
+    /** How many shots the soft blocks this player carries make. Both sides (the HUD counts them too). */
+    static int softShots(Player p) {
+        int n = 0;
+        for (net.minecraft.world.item.ItemStack st : p.getInventory().items) if (soft(st)) n += st.getCount();
+        for (net.minecraft.world.item.ItemStack st : p.getInventory().offhand) if (soft(st)) n += st.getCount();
+        return n / Math.max(1, NbConfig.settings.foamSoftPerShot);
+    }
+
+    private static void takeSoft(ServerPlayer p, int n) {
+        var inv = p.getInventory();
+        for (var list : List.of(inv.items, inv.offhand)) for (net.minecraft.world.item.ItemStack st : list) {
+            if (n <= 0) return;
+            if (!soft(st)) continue;
+            int t = Math.min(n, st.getCount());
+            st.shrink(t);
+            n -= t;
+        }
+    }
+
+    private record Wet(ServerLevel level, BlockPos pos, long at) {}
+
+    private static final List<Wet> WET = new ArrayList<>();
+
+    /**
+     * A shot of foam: a floor if aimed low, a wall if aimed higher. The spray flies out as droplets, then each block of it
+     * starts to swell a moment after the last, from where it landed outwards (Foam grows each one to a whole block).
+     */
+    private static void foam(ServerLevel level, GameState gs, ServerPlayer p, Clock c, long now, boolean soft) {
+        NbConfig.Settings s = NbConfig.settings;
+        Vec3 eye = p.getEyePosition(), look = p.getViewVector(1F);
+        boolean floor = p.getXRot() > s.foamWallPitch;
+        List<BlockPos> laid = new ArrayList<>();
+        Vec3 at;
+        if (floor) {
+            HitResult hit = aim(p, s.padRange);
+            int y;
+            if (hit instanceof BlockHitResult b && hit.getType() == HitResult.Type.BLOCK) {
+                at = hit.getLocation();
+                // on top of ground: level with it, so the floor reaches out over the drop beside it; on a side: in front of it
+                y = b.getDirection() == Direction.UP ? b.getBlockPos().getY() : b.getBlockPos().relative(b.getDirection()).getY();
+                if (b.getDirection() != Direction.UP) at = Vec3.atCenterOf(b.getBlockPos().relative(b.getDirection()));
+            } else {
+                // nothing: where the spray comes down to the level of your feet (or as far as it reaches)
+                double drop = eye.y - p.getY(), d = look.y < -0.05 ? Math.min(s.padRange, drop / -look.y) : 5;
+                at = eye.add(look.scale(d));
+                y = Mth.floor(p.getY()) - 1;
+            }
+            y = Math.min(y, Mth.floor(p.getY()) - 1);                         // a floor to stand on: never up round your legs
+            int half = Math.max(0, Math.min(6, (s.foamFloorSize - 1) / 2)), cx = Mth.floor(at.x), cz = Mth.floor(at.z);
+            for (int x = -half; x <= half; x++) for (int z = -half; z <= half; z++) laid.add(new BlockPos(cx + x, y, cz + z));
+            at = new Vec3(cx + 0.5, y + 0.5, cz + 0.5);
+        } else {
+            HitResult hit = aim(p, s.foamWallRange);
+            BlockPos base;
+            if (hit instanceof BlockHitResult b && hit.getType() == HitResult.Type.BLOCK) base = b.getBlockPos().relative(b.getDirection());
+            else base = BlockPos.containing(eye.add(look.scale(s.foamWallRange)));
+            // stand it on the ground under the spot if there is ground within a few blocks, else hang it there
+            BlockPos foot = base;
+            for (int i = 0; i < 4 && level.getBlockState(foot.below()).isAir(); i++) foot = foot.below();
+            if (level.getBlockState(foot.below()).isAir()) foot = base.below();
+            Direction facing = Direction.fromYRot(p.getYRot()), across = facing.getClockWise();
+            int half = Math.max(0, Math.min(6, (s.foamWallWidth - 1) / 2)), h = Math.max(1, Math.min(8, s.foamWallHeight));
+            for (int r = 0; r < h; r++) for (int w = -half; w <= half; w++) laid.add(foot.relative(across, w).above(r));
+            at = Vec3.atCenterOf(foot.above(h / 2));
+        }
+        Vec3 mid = at;
+        laid.removeIf(q -> !level.getBlockState(q).isAir() || Areas.isProtected(level, q) || q.below().equals(gs.origin) || q.equals(gs.origin)
+                || !level.getEntitiesOfClass(Player.class, new AABB(q)).isEmpty());    // nobody is set in foam
+        if (laid.isEmpty()) {
+            refuse(p, "No room for foam there.");
+            return;
+        }
+        if (soft) {
+            takeSoft(p, s.foamSoftPerShot);
+            wait(c, now, Math.max(1, s.foamSoftCooldown));
+        } else spend(c, Kind.PADS, now);
+        // the spray: droplets along the way out, then each block swells a little after the one nearer the middle
+        double dist = Math.max(1, eye.distanceTo(mid));
+        int fly = (int) Math.min(14, 3 + dist / 2.5);
+        BlockState drip = ModContent.FOAM.get().defaultBlockState();
+        Vec3 from = eye.add(look.scale(1.0)).add(0, -0.25, 0);
+        for (int i = 0; i <= 16; i++) {
+            Vec3 q = from.lerp(mid, i / 16.0);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, drip), q.x, q.y, q.z, 2, 0.08, 0.08, 0.08, 0);
+        }
+        level.playSound(null, p.getX(), p.getEyeY(), p.getZ(), SoundEvents.BUCKET_EMPTY, SoundSource.PLAYERS, 0.8F, 1.6F);
+        level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.HONEY_BLOCK_PLACE, SoundSource.BLOCKS, 1.0F, 0.6F);
+        laid.sort(java.util.Comparator.comparingDouble(q -> Vec3.atCenterOf(q).distanceToSqr(mid)));
+        for (BlockPos q : laid) WET.add(new Wet(level, q.immutable(), now + fly + (long) (Math.sqrt(Vec3.atCenterOf(q).distanceToSqr(mid)) * 3)));
+        Net.gear(p, new Net.GearHook(p.getId(), mid.toVector3f(), mid.toVector3f(), -1F));
+    }
+
+    /** Foam due to land: it starts swelling where the spot is still empty. */
+    private static void wet(long now) {
+        if (WET.isEmpty()) return;
+        WET.removeIf(w -> {
+            if (w.at > now) return false;
+            if (w.level.isLoaded(w.pos) && w.level.getBlockState(w.pos).isAir() && w.level.getEntitiesOfClass(Player.class, new AABB(w.pos)).isEmpty()) w.level.setBlock(w.pos, ModContent.FOAM.get().defaultBlockState(), 3);
+            return true;
+        });
+    }
+
     // ------------------------------------------------------------------ every tick
 
     private static java.lang.reflect.Field floating;
@@ -558,6 +670,7 @@ return switch (k) {
 
     static void tick(ServerLevel level, GameState gs) {
         long now = level.getGameTime();
+        wet(now);
         List<ServerPlayer> all = level.getServer().getPlayerList().getPlayers();
         for (ServerPlayer p : all) {
             UUID id = p.getUUID();
@@ -712,6 +825,44 @@ return switch (k) {
         public InteractionResult use(BlockState st, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             if (player instanceof ServerPlayer sp) ride(sp, st.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos);
             return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+    }
+
+    /**
+     * The Foam Gun's foam (0.181.1): lands as a blob and swells, a stage every few ticks, into a whole soft block. No
+     * timer after that: it stays until clawed or dug out (it drops nothing, so it is never ammunition for itself).
+     */
+    public static class Foam extends Block {
+        static final net.minecraft.world.level.block.state.properties.IntegerProperty GROW = net.minecraft.world.level.block.state.properties.IntegerProperty.create("grow", 0, 3);
+        private static final VoxelShape[] SHAPES = {Block.box(5, 0, 5, 11, 6, 11), Block.box(3, 0, 3, 13, 10, 13), Block.box(1, 0, 1, 15, 14, 15), Block.box(0, 0, 0, 16, 16, 16)};
+
+        Foam(Properties props) {
+            super(props);
+            registerDefaultState(defaultBlockState().setValue(GROW, 0));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
+            b.add(GROW);
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public VoxelShape getShape(BlockState st, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+            return SHAPES[st.getValue(GROW)];
+        }
+
+        @Override
+        public void onPlace(BlockState st, Level level, BlockPos pos, BlockState old, boolean moving) {
+            if (!level.isClientSide && st.getValue(GROW) < 3) level.scheduleTick(pos, this, 5);   // whole in 15 ticks: seen to swell
+        }
+
+        @Override
+        public void tick(BlockState st, ServerLevel level, BlockPos pos, RandomSource rng) {
+            int g = st.getValue(GROW);
+            if (g >= 3) return;
+            level.setBlock(pos, st.setValue(GROW, g + 1), 3);
+            if (g == 2 && rng.nextInt(4) == 0) level.playSound(null, pos, SoundEvents.MOSS_PLACE, SoundSource.BLOCKS, 0.5F, 0.7F + rng.nextFloat() * 0.3F);
         }
     }
 

@@ -126,6 +126,9 @@ public final class ModContent {
                     .lightLevel(s -> 7).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Block> GEAR_PAD = BLOCKS.register("gear_pad", () -> new Gear.Pad(
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.4F, 0.5F).sound(SoundType.WOOD).noOcclusion().noLootTable().lightLevel(s -> 6)));
+    /** The Foam Gun's foam (0.181.1, Gear.Foam): it swells into a soft block; nothing drops from it. */
+    public static final RegistryObject<Block> FOAM = BLOCKS.register("foam", () -> new Gear.Foam(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).strength(0.3F, 0.3F).sound(SoundType.MOSS).noLootTable().noOcclusion()));
     /** Only pictures, in Gear.Kind order: the tools themselves are worn, never carried. And the claw, and the wheel riders hang from. */
     public static final java.util.List<RegistryObject<Item>> GEAR = java.util.List.of(picture("gear_zipline"), picture("gear_grapple"), picture("gear_pads"), picture("gear_flare"),
             picture("gear_boots"), picture("gear_frame"), picture("gear_bell"), picture("gear_purse"));

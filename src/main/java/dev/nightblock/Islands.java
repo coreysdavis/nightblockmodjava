@@ -473,7 +473,7 @@ final class Islands {
         }
         if (d.machines != null && d.machines.contains(Gear.STAND)) {
             said = "A Gear Stand is here: one tool or piece of gear to wear. " + said;
-            full += " A Gear Stand is here. Everyone can wear one tool for getting about: a zipline launcher, a grapple or a platform launcher.";
+            full += " A Gear Stand is here. Everyone can wear one tool for getting about: a zipline launcher, a grapple or a foam gun.";
         }
         Notices.Notice card = Notices.card(nest ? Items.ZOMBIE_HEAD : upgrades ? Items.ANVIL : Items.FILLED_MAP, ChatFormatting.AQUA, d.name, gs.grid ? said : way + " " + said, full);
         // 0.152.0: what stands beside the block on the first day is there to be found, and it is on the map: no card.
