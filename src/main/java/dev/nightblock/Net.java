@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "54";
+    private static final String VERSION = "55";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -366,6 +366,17 @@ public final class Net {
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
 
+        // A shopkeeper's menu (0.182.0).
+        CHANNEL.registerMessage(69, Talk.View.class, Talk.View::write, Talk.View::read, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> KeeperScreen.receive(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(70, Talk.Act.class, Talk.Act::write, Talk.Act::read, (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> Talk.act(p, m));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+
         // The tarot cards (0.171.0).
         CHANNEL.registerMessage(60, Tarot.View.class, Tarot.View::write, Tarot.View::read, (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> TarotClient.receive(m)));
@@ -697,6 +708,10 @@ public final class Net {
 
     static void sendMeal(ServerPlayer p, Meals.State m) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), m);
+    }
+
+    static void sendTalk(ServerPlayer p, Talk.View v) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), v);
     }
 
     static void sendVend(ServerPlayer p, Vend.View v) {

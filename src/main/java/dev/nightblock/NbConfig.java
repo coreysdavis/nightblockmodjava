@@ -909,6 +909,9 @@ public final class NbConfig {
         public boolean devourHome = true;
         public int devourHomeWarnSeconds = 420;
         public int stationSpareCost = 25;
+        /** What every shopkeeper has under the counter (0.182.0): emeralds for a wooden tool, for sixteen dirt, and how often there is dirt (0 to 1). */
+        public int keeperToolCost = 1, keeperDirtCost = 2;
+        public double keeperDirtChance = 0.4;
         /** The Coffinwright (0.47.0): boards each one carries, and how long a board lasts before it rots away (ticks). */
         public int coffinwrightBoards = 40;
         /** 0.155.0: it comes round the side or from behind, winds a stair up to a tower, and fetches monsters that are stuck. Off: straight at you. */

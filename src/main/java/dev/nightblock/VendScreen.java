@@ -50,6 +50,8 @@ public final class VendScreen extends Screen {
             {0xFF9ED2E8, 0xFF8A3A34, 0xF5181A22, 0xFF26323E, 0xFF090C11, 0xFF2A3F4C}};
 
     private Vend.View view;
+    /** The shopkeeper's menu it was opened from, to go back to (0.182.0), or null. */
+    private KeeperScreen menu;
     /** Which one, counted without end in either direction so the carousel always turns the short way; and where it has turned to. */
     private int target;
     private double at;
@@ -70,7 +72,11 @@ public final class VendScreen extends Screen {
     static void receive(Vend.View v) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof VendScreen s && s.view.serial() == v.serial()) s.update(v);
-        else if (v.open()) mc.setScreen(new VendScreen(v));
+        else if (v.open()) {
+            VendScreen s = new VendScreen(v);
+            s.menu = KeeperScreen.from();
+            mc.setScreen(s);
+        }
     }
 
     private void update(Vend.View v) {
@@ -106,6 +112,12 @@ public final class VendScreen extends Screen {
         if (minecraft.player == null) return;
         if (from == null) from = minecraft.player.position();
         else if (from.distanceToSqr(minecraft.player.position()) > 60) onClose();
+    }
+
+    @Override
+    public void onClose() {
+        if (menu != null && menu.stands()) minecraft.setScreen(menu);
+        else super.onClose();
     }
 
     @Override

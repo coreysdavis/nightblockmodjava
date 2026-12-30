@@ -19,6 +19,8 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 public class KeeperRenderer extends EntityRenderer<Keepers.Keeper> {
     private final Peddler.Renderer<Keepers.Keeper> peddler;
     private final Plain plain;
+    /** Only its face is wanted, for a picture: no shutter, no name. */
+    static boolean portrait;
     /** One for every look that has a body of its own. */
     private final java.util.Map<String, KeeperModel.Renderer> own = new java.util.HashMap<>();
 
@@ -45,7 +47,7 @@ public class KeeperRenderer extends EntityRenderer<Keepers.Keeper> {
         if (k.plain()) plain.render(k, yaw, partial, pose, buffers, light);
         else if (own.containsKey(k.look())) own.get(k.look()).render(k, yaw, partial, pose, buffers, light);
         else peddler.render(k, yaw, partial, pose, buffers, light);
-        if (!Bakehouse.ownShutter(k)) ShutterRenderer.render(k, partial, pose, buffers, light);   // 0.182.0: the bakehouse shuts its own door
+        if (!portrait && !Bakehouse.ownShutter(k)) ShutterRenderer.render(k, partial, pose, buffers, light);   // 0.182.0: the bakehouse shuts its own door
     }
 
     @Override

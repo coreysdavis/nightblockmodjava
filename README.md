@@ -1227,7 +1227,10 @@ name. An older `zones.json` gets the new zones and structures added once; what i
 Shop islands have a **shopkeeper** who sells things the bench does not, for emeralds, and a chest for whoever gets
 there first. The keeper stands behind the counter of a little timber booth roofed in the island's colour, with a
 lantern at each front corner, facing home so you see the counter as you come over the bridge. **Right-click the
-keeper** to see what they have. They turn to watch you, say a word when you walk up, and cannot be hurt, pushed or
+keeper** and a menu comes up with their face and name (0.182.0): **Browse Wares** is their shop; **Tools and Benches** is
+what every keeper has under the counter, which is the wooden tools, an Arsenal Bench, a Relic Shrine and, some days, sixteen dirt;
+**Talk** gets a line out of them; **Leave** leaves. The mouse, the arrow keys or W and S, and Enter all work, and shutting the
+shop brings you back to the menu. They turn to watch you, say a word when you walk up, and cannot be hurt, pushed or
 led away; monsters leave them alone. The booth is a [protected area](#protected-areas) for the rest of the run, so
 nothing breaks it, and the island's chest stands beside it.
 
@@ -3156,6 +3159,7 @@ All of this happens on each player's own computer, and each player sets it in th
 | `downTips` | `true` | tips on screen while you are down, and one on a card when a run is lost |
 | `boothModel` | `true` | a shopkeeper's booth is one modelled piece; `false`: built of blocks as in 0.31.0 |
 | `shopPlaces` | `true` | the Old Road's eight keepers and the Knight's Rest have a place of their own (0.182.0); `false`: booths for all |
+| `keeperToolCost` / `keeperDirtCost` / `keeperDirtChance` | `1` / `2` / `0.4` | every shopkeeper's wooden tools and sixteen dirt, in emeralds, and how often a keeper has dirt that day (0 to 1); the benches cost `stationSpareCost` |
 | `keeperLook` | `"peddler"` | what shopkeepers look like: `"peddler"` (Nightblock's own figure) or `"villager"` |
 | `soundtrack` | `true` | `false` gives the game's own music back |
 | `musicVolume` | `0.7` | how loud the mod's music is, under the game's Music slider |

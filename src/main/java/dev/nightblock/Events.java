@@ -264,6 +264,14 @@ public class Events {
         Grid.rattle(p, t);
     }
 
+    /** 0.182.0: a click on a shop's unseen counter barrier is for the keeper behind it. Before the area's protection turns it down. */
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
+    public void onUseCounter(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
+        if (e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || !(e.getEntity() instanceof ServerPlayer p) || !Talk.through(p, e.getPos())) return;
+        e.setCanceled(true);
+        e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+    }
+
     @SubscribeEvent
     public void onUseBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
         if (!e.getLevel().isClientSide) Arena.onRightClick(e);     // 0.140.0: a toll bell rung in a guardian's fight

@@ -817,6 +817,24 @@ public final class Keepers {
             entityData.set(HOURS, (byte) state);
         }
 
+        /** Somebody has its shop open: it does not shut in their face. */
+        void serving(ServerPlayer p) {
+            customers.add(p.getUUID());
+        }
+
+        private int spoke;
+
+        /** Talked to: another of its lines, never the same twice running. */
+        String speak(ServerPlayer p) {
+            List<String> all = LINES.get(voice());
+            int n = all.size() < 2 ? 0 : 1 + random.nextInt(all.size() - 1);
+            if (n == spoke && all.size() > 2) n = n % (all.size() - 1) + 1;
+            spoke = n;
+            greeted.put(p.getUUID(), level().getGameTime());
+            say("line_" + (n + 1), 0.8F);
+            return all.get(n);
+        }
+
         /** Whether somebody still has its shop open in front of them. throwOut: it has waited long enough. */
         boolean dealing(boolean throwOut) {
             boolean any = false;
@@ -1065,11 +1083,7 @@ public final class Keepers {
                 }
                 say("trade", 0.8F);
                 Hints.done(sp, "trade");
-                if (d != null) {
-                    Menus.islandShop(sp, d);
-                    customers.add(sp.getUUID());
-                }
-                else Game.tell(sp, "\"Nothing to sell today, I'm afraid.\"", ChatFormatting.GRAY);
+                Talk.open(sp, this);
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }

@@ -100,6 +100,9 @@ public final class Gullet {
 
     /** The middle of the ring, in the realm, far from every guardian's arena. */
     static final int CX = -8192, CZ = 0, DECK = Arena.DECK_Y, RING = 22, ISLANDS = 8, ISLE = 4;
+    /** How high its eyes hang over the deck while they can be shot, and how far its face is bowed towards the islands
+     * (0.182.0): any flatter, and from below its own snout is in front of its eyes. */
+    static final int UP = 13, BOW = -38;
     /** The Coil's size: its head is this many blocks long. */
     static final float SIZE = 30;
     /** In the head's own model space (CoilHead): between the eyes, and the soft roof of its mouth. */
@@ -152,7 +155,7 @@ public final class Gullet {
         if (!turned) return;
         // Where it is plainly seen: the ring's middle for its eyes, the island's inner side for its mouth.
         Vec3 at = holdIsle(f), in = new Vec3(CX + 0.5 - at.x, 0, CZ + 0.5 - at.z).normalize();
-        Vec3 look = which == 1 ? new Vec3(CX + 0.5, DECK + 16, CZ + 0.5) : mouthAt(at).add(0, 5, 0);
+        Vec3 look = which == 1 ? new Vec3(CX + 0.5, DECK + UP, CZ + 0.5) : mouthAt(at).add(0, 5, 0);
         Vec3 stand = at.add(in.scale(2.5)).add(0, 1, 0);
         Vec3 d = look.subtract(stand.add(0, 1.6, 0));
         p.teleportTo((ServerLevel) p.level(), stand.x, stand.y, stand.z, (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG), (float) (-Mth.atan2(d.y, Math.hypot(d.x, d.z)) * Mth.RAD_TO_DEG));
@@ -559,14 +562,14 @@ public final class Gullet {
         }
         f.bar.setProgress(Mth.clamp(c.getHealth() / c.getMaxHealth(), 0, 1));
         if (f.hold > 0 && f.dying < 0) {
-            Vec3 at = holdIsle(f), to = f.hold == 1 ? new Vec3(CX + 0.5, DECK + 16, CZ + 0.5) : mouthAt(at);
+            Vec3 at = holdIsle(f), to = f.hold == 1 ? new Vec3(CX + 0.5, DECK + UP, CZ + 0.5) : mouthAt(at);
             c.held(true);
             c.staring(false);
             c.invulnerable = false;
             c.anchor(f.hold == 2 ? 1 : 0);
             c.boxes(f.trying != null ? f.trying : boxes());
             c.setPos(to.x, to.y, to.z);
-            c.pose(face(c, f.hold == 1 ? at : new Vec3(CX + 0.5, 0, CZ + 0.5)), f.hold == 1 ? -15 : -4, f.holdJaw, 0);
+            c.pose(face(c, f.hold == 1 ? at : new Vec3(CX + 0.5, 0, CZ + 0.5)), f.hold == 1 ? BOW : -4, f.holdJaw, 0);
             return;
         }
         f.t++;
@@ -580,11 +583,11 @@ public final class Gullet {
         }
         if (f.intro > 0) {
             f.intro--;
-            Vec3 to = new Vec3(CX + 0.5, DECK + 16, CZ + 0.5);
+            Vec3 to = new Vec3(CX + 0.5, DECK + UP, CZ + 0.5);
             c.invulnerable = true;
             double k = 1 - f.intro / 100.0;
             c.setPos(to.x, Mth.lerp(1 - (1 - k) * (1 - k), DECK - 60, to.y), to.z);
-            c.pose(face(c, isle(0)), -15, 0, 0);
+            c.pose(face(c, isle(0)), BOW, 0, 0);
             if (f.intro == 60) realm.playSound(null, to.x, DECK, to.z, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6.0F, 0.35F);
             return;
         }
@@ -621,7 +624,7 @@ public final class Gullet {
     /** Phase 1: it looks for you, and stares; out of its sight behind a stone you are safe. */
     private static void stare(ServerLevel realm, Fight f, Coil c, List<ServerPlayer> up) {
         // a slow cycle: 6 s of looking about (eyes open to shots), 2 s turning to someone, 4 s staring
-        Vec3 home = new Vec3(CX + 0.5, DECK + 16 + Math.sin(f.t * 0.02) * 1.5, CZ + 0.5);
+        Vec3 home = new Vec3(CX + 0.5, DECK + UP + Math.sin(f.t * 0.02) * 1.5, CZ + 0.5);
         c.setPos(home.x, home.y, home.z);
         if (f.calm > 0) {
             // 0.179.0: it lost them, and looks about for them a while, its eyes open to shots.
@@ -629,7 +632,7 @@ public final class Gullet {
             f.t--;
             c.invulnerable = false;
             c.staring(false);
-            c.pose(turn(c.getYRot(), face(c, isle((f.calm / 40) % ISLANDS)), 1.2F), -15, 4 + 4 * Mth.sin(f.t * 0.05F), 0);
+            c.pose(turn(c.getYRot(), face(c, isle((f.calm / 40) % ISLANDS)), 1.2F), BOW, 4 + 4 * Mth.sin(f.t * 0.05F), 0);
             return;
         }
         int cycle = f.t % 240;
@@ -663,7 +666,7 @@ public final class Gullet {
         c.invulnerable = cycle >= 120;
         c.staring(staring);
         float yaw = target != null && cycle >= 120 ? face(c, f.seen != null ? f.seen : target.position()) : face(c, isle((f.t / 120) % ISLANDS));
-        c.pose(turn(c.getYRot(), yaw, cycle >= 120 ? 4F : 1.2F), -15, 4 + 4 * Mth.sin(f.t * 0.05F), 0);
+        c.pose(turn(c.getYRot(), yaw, cycle >= 120 ? 4F : 1.2F), BOW, 4 + 4 * Mth.sin(f.t * 0.05F), 0);
         if (cycle == 239) f.stareAt = null;
         if (staring && f.t % 10 == 0) {
             Vec3 eye = c.position().add(0, 0.5, 0);
@@ -730,7 +733,7 @@ public final class Gullet {
             case 3 -> {                                                          // it stays up: shoot its eyes
                 c.invulnerable = false;
                 ServerPlayer near = up.get(0);
-                c.pose(turn(c.getYRot(), face(c, near.position()), 2F), -12, 10, c.stunned > 0 ? 1 : 0);
+                c.pose(turn(c.getYRot(), face(c, near.position()), 2F), BOW, 10, c.stunned > 0 ? 1 : 0);
                 if (f.t % 200 == 100 && left.size() > 1) spawnFallen(realm, left);
                 int stay = 20 * (c.stunned > 0 ? 16 : 10);
                 if (c.stunned > 0) c.stunned--;
