@@ -105,6 +105,7 @@ public final class EclipseTools {
      */
     static boolean machine(BlockState state) {
         Block b = state.getBlock();
+        if (portable(b)) return false;
         net.minecraft.resources.ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(b);
         if (id == null || !id.getNamespace().equals(Nightblock.MODID)) return false;
         if (b instanceof Props.PropBlock || b instanceof Props.Part || b == ModContent.COFFIN_BOARD.get()) return false;
@@ -113,10 +114,20 @@ public final class EclipseTools {
         return !path.startsWith("coffinwood") && !path.startsWith("moon_") && !path.startsWith("snuffed_") && !path.startsWith("charred_") && !path.equals("gravecrete");
     }
 
+    /**
+     * The stations a player carries about and sets down where they like: the Arsenal Bench, the Relic Shrine, the Perk
+     * Shrine and the Mystery Box. They come up at the speed of a good pickaxe or axe, an Eclipse one included, but never in
+     * one swing, so one is not picked up by accident.
+     */
+    static boolean portable(Block b) {
+        return b == ModContent.ARSENAL_BENCH.get() || b == ModContent.RELIC_SHRINE.get() || b == ModContent.PERK_SHRINE.get()
+                || b == ModContent.MYSTERY_CRATE.get();
+    }
+
     /** What the Eclipse Axe takes in one swing: props, boards and wood. */
     static boolean cleaves(BlockState state) {
         Block b = state.getBlock();
-        if (machine(state)) return false;
+        if (machine(state) || portable(b)) return false;
         if (b instanceof Props.PropBlock || b instanceof Props.Part || b == ModContent.COFFIN_BOARD.get()) return true;
         for (RegistryObject<Block> board : ModContent.BOARDS) if (board.get() == b) return true;
         return state.is(BlockTags.MINEABLE_WITH_AXE);

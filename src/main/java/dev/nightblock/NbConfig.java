@@ -407,6 +407,18 @@ public final class NbConfig {
         public boolean compassBar = true;
         /** Off since 0.98.0: melee is a swipe on V, whatever is in hand. On: everyone also starts with the Night Knife item. */
         public boolean starterKnife = false;
+        /**
+         * 0.182.0: tools everyone starts each run with, beside the weapon (item ids; empty: none). Each is given only to
+         * somebody without one already, so a death or a rejoin never doubles them.
+         */
+        /**
+         * 0.182.0: the chance each island that drifts in (not a guardian's, not a saved build) has an Arsenal Bench or a
+         * Relic Shrine standing on it to mine and take home (0: never), and how many of those are the bench rather than
+         * the shrine.
+         */
+        public double islandBenchChance = 0.3;
+        public double islandBenchArsenalShare = 0.5;
+        public List<String> starterTools = new ArrayList<>(List.of("minecraft:iron_pickaxe", "minecraft:iron_axe", "minecraft:iron_shovel"));
         /** The swipe on V (0.98.0): damage in half-hearts, ticks between swipes, how many monsters, blocks, degrees. */
         public double meleeDamage = 8.0;
         public int meleeCooldown = 14;
