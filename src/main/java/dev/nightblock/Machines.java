@@ -392,6 +392,7 @@ final class Machines {
                 if (EclipseBows.undoable(held)) Hold.look(p, EclipseBows.turned(held), 0);
                 else if (Wonders.undoable(held)) Hold.look(p, Wonders.plain(held), 0);
             } else if (m.perk.equals("hens:")) Hold.look(p, new ItemStack(Grenades.HEN.get()), Grenades.henCost(rp, pos));
+            else if (m.perk.startsWith("relic:") || m.perk.startsWith("workshop:")) GunMods.ring(p, m.perk, held);
             else {
                 PerkDef perk = s.perks.get(m.perk);
                 if (perk != null && !(m.perk.equals("second_wind") ? rp.selfRevives >= 2 : rp.perks.contains(m.perk)))

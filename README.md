@@ -428,8 +428,9 @@ If something is missing (no gun in hand, not enough emeralds, already at the top
 the Mystery Box and the wall guns (buying and refilling) want F, or right-click, **held** for about a second: a bar
 fills over the hotbar, ticking as it goes, and the purchase happens when it is full. Let go early and nothing is
 bought; keep holding after and nothing more is bought until you let go and press again. Short of emeralds, you are
-told at once, without the hold. Menus (the workshops, the Gunsmith, the Eclipse Nexus, star stands) open on a press as
-before. Setting: `holdToBuyTicks` (16 ticks; 0 buys on a press, as before). TaCZ's F does not repeat by itself while
+told at once, without the hold. Menus (the Gunsmith, the Eclipse Nexus) open on a press as
+before. Since 0.181.1 Star Isle's **star stands** and the three **gun workshops** want the hold too, with the ring round
+what you would get as soon as you look at one (the stand's upgrade, the workshop's gun); until then one press bought. Setting: `holdToBuyTicks` (16 ticks; 0 buys on a press, as before). TaCZ's F does not repeat by itself while
 held, so the client sends the use again every 4 ticks while F is held on one of these (`Hold.java`, `ClientHooks`).
 
 **The ring (0.178.0).** Look at anything F has to be held on and a ring stands under the crosshair with a picture of what

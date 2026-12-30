@@ -82,6 +82,11 @@ final class Hold {
             show(p, icon, cost <= 0 || p.isCreative() || Game.emeralds(p) >= cost ? 0 : 3, 0, 1);
     }
 
+    /** The same, paid for in something other than emeralds (the star stands' stars): canPay says whether they can. */
+    static void look(ServerPlayer p, ItemStack icon, boolean canPay) {
+        if (NbConfig.settings.holdToBuyTicks > 0 && !icon.isEmpty()) show(p, icon, canPay || p.isCreative() ? 0 : 3, 0, 1);
+    }
+
     private static void show(ServerPlayer p, ItemStack icon, int state, int held, int need) {
         Net.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), new Net.HoldState((byte) state, (short) held, (short) need, icon));
     }
