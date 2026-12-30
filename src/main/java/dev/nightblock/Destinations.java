@@ -775,7 +775,7 @@ public final class Destinations {
                 Direction f = facing(k, m, r);
                 IslandDef sd = stallDef(d);
                 if (NbConfig.settings.shopkeepers) {
-                    Keepers.build(level, s, sd, f);
+                    Keepers.build(level, s, sd, f, false);
                     BlockPos[] b = Keepers.box(s, f);
                     Areas.addRun(level.getServer(), d.name + " shop", b[0], b[1]);
                 } else level.setBlock(s, ModContent.MARKET_STALL.get().defaultBlockState(), 3);

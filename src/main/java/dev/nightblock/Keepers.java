@@ -95,6 +95,24 @@ public final class Keepers {
         return at(s, front, -2, 0, 1);
     }
 
+    /** The protected area of that island's shop: its place (Shopfronts) if its keeper has one, else the booth. */
+    static BlockPos[] box(BlockPos s, Direction front, NbConfig.IslandDef d) {
+        String look = look(d.keeper, d.name);
+        return Shopfronts.has(look) ? Shopfronts.box(s, front, look) : box(s, front);
+    }
+
+    /** Where that island's chest goes. */
+    static BlockPos beside(BlockPos s, Direction front, NbConfig.IslandDef d) {
+        String look = look(d.keeper, d.name);
+        return Shopfronts.has(look) ? Shopfronts.chest(s, front, look) : beside(s, front);
+    }
+
+    /** How high over the shop the island's name hangs. */
+    static double labelY(NbConfig.IslandDef d) {
+        String look = look(d.keeper, d.name);
+        return Shopfronts.has(look) ? Shopfronts.labelY(look) : 3.3;
+    }
+
     /** The booth's two corners, floor to ridge, counter, awning and sign included: the protected area. */
     static BlockPos[] box(BlockPos s, Direction front) {
         return new BlockPos[]{at(s, front, -1, -1, -1), at(s, front, 1, NbConfig.settings.boothModel ? 4 : 3, 2)};
@@ -106,7 +124,17 @@ public final class Keepers {
      * island's awning colour, a lantern hanging at each front corner.
      */
     static void build(ServerLevel level, BlockPos s, NbConfig.IslandDef d, Direction front) {
-        if (NbConfig.settings.boothModel) model(level, s, d, front);
+        build(level, s, d, front, true);
+    }
+
+    /** place: false keeps the booth even for a keeper with a place of its own (a destination's shop, fitted to its spot). */
+    static void build(ServerLevel level, BlockPos s, NbConfig.IslandDef d, Direction front, boolean place) {
+        String shape = look(d.keeper, d.name);
+        int up = 0;
+        if (place && Shopfronts.has(shape)) {
+            Shopfronts.build(level, s, front, shape);
+            up = Shopfronts.keeperY(shape);
+        } else if (NbConfig.settings.boothModel) model(level, s, d, front);
         else blocks(level, s, d, front);
 
         Keeper k = ModMobs.KEEPER.get().create(level);
@@ -116,7 +144,7 @@ public final class Keepers {
         k.getEntityData().set(Keeper.LOOK, look(d.keeper, d.name));
         k.getEntityData().set(Keeper.PLAIN, "villager".equalsIgnoreCase(NbConfig.settings.keeperLook));
         float yaw = front.toYRot();
-        k.moveTo(s.getX() + 0.5, s.getY(), s.getZ() + 0.5, yaw, 0);
+        k.moveTo(s.getX() + 0.5, s.getY() + up, s.getZ() + 0.5, yaw, 0);
         k.setYHeadRot(yaw);
         k.setYBodyRot(yaw);
         k.addTag(TAG);

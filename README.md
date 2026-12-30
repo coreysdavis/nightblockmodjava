@@ -1263,6 +1263,32 @@ a run stay as they are: a new run gets the new ones.
 
 ![The booth on Smithy Crag](docs/booth.png)
 
+**Some keepers have a place of their own instead (0.182.0).** The Old Road's eight shops and the Crypt's Knight's
+Rest are no longer booths, but somewhere built round their keeper out of blocks and props, seven wide and six deep:
+
+- **Baker's Bluff:** a great brick oven grown over with turf, its chimney smoking. The baker serves from inside its
+  mouth with the fire behind him. Racks of barrels and sheaves line one side, and flour sacks and a cake left out
+  the other.
+- **Orchard Isle:** no stall. The scarecrow on his post in a ring of four dead trees, carved pumpkins and lanterns
+  hung from their branches, windfalls and dead bushes on the ground.
+- **Mason's Rock:** no stall. The tower he is bricking himself into, its top still ragged, one gap left at the
+  front to trade through. Scaffolding goes up its sides, with mortar tubs and heaps of stone round it.
+- **Fletcher's Roost:** a roofed deck a step up with a crow's-nest pole, a rope basket at its rail, archery butts
+  either side.
+- **Painter's Isle:** an open-air studio on drop cloths. The painter stands in an empty gilt frame, and four easels
+  each show a face.
+- **Smithy Crag:** a forge in a cave mouth, lava either side of the hearth lighting the smith from below. An anvil,
+  a quench tub and a grindstone stand round it.
+- **Brewer's Perch:** a giant cask on its side, made into a room, with brewing stands and candles inside.
+- **Gilded Isle:** a cabinet of curiosities, a small dark vault with curiosities in glass cases, shelved walls and
+  a glass counter.
+- **The Knight's Rest:** no stall. His tomb is all of it, on a dais with candles round it.
+
+On a sky island the place lays rock under any part that hangs past the island's edge, and the island's chest
+stands at its front left corner. A place is protected for the run, like a booth, and machines are never set down
+inside one. A destination's shops keep their booths. `shopPlaces: false` in settings.json gives every keeper a
+booth again. Shops already standing in a run stay as they are.
+
 **Every trade has a keeper of its own (0.144.0).** They work at the counter until somebody comes within five blocks. Then the
 work stops dead, and what is wrong with them shows.
 
@@ -3013,6 +3039,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb debug structure` | op | bring in the next structure now |
 | `/nb debug key` | op | give the team a key |
 | `/nb debug gotogate` | op | takes you to the front of a locked gate whose zone is known, facing its lock |
+| `/nb debug gotoshop` | op | takes you in front of the next island shop in turn, facing its keeper |
 | `/nb debug guardianmove <move>` | op | the nearest guardian does that move now, at you (the Tollkeeper: `sweep`, `slam`, `charge`, `due`, `leap`) |
 | `/nb debug guardianorder <beaten>` | op | guardian fights count that many guardians beaten before them, so the later, harder fights can be tried (-1: the real count) |
 | `/nb debug ferry <keys>` | op | the Ferryman counts that many keys (-1: the guardians really beaten) |
@@ -3118,6 +3145,7 @@ All of this happens on each player's own computer, and each player sets it in th
 | `newsInChat` | `false` | `true`: everything the game says goes in the chat box, as before 0.93.0 (the server decides) |
 | `downTips` | `true` | tips on screen while you are down, and one on a card when a run is lost |
 | `boothModel` | `true` | a shopkeeper's booth is one modelled piece; `false`: built of blocks as in 0.31.0 |
+| `shopPlaces` | `true` | the Old Road's eight keepers and the Knight's Rest have a place of their own (0.182.0); `false`: booths for all |
 | `keeperLook` | `"peddler"` | what shopkeepers look like: `"peddler"` (Nightblock's own figure) or `"villager"` |
 | `soundtrack` | `true` | `false` gives the game's own music back |
 | `musicVolume` | `0.7` | how loud the mod's music is, under the game's Music slider |

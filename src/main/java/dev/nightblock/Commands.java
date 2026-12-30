@@ -19,11 +19,13 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 final class Commands {
+    private static int nextShop;
     private Commands() {}
 
     private static boolean manager(CommandSourceStack src) {
@@ -728,6 +730,20 @@ final class Commands {
                     return 1;
                 }))
                 .then(literal("gotogate").executes(c -> say(c, Grid.goToGate(c.getSource().getPlayerOrException()) ? "At a locked gate." : "No locked gate.")))
+                .then(literal("gotoshop").executes(c -> {
+                    // 0.182.0: in front of the next island's shop in turn, facing its keeper.
+                    ServerPlayer t = c.getSource().getPlayerOrException();
+                    GameState gs = GameState.get(c.getSource().getServer());
+                    List<GameState.Island> shops = new ArrayList<>();
+                    for (GameState.Island i : gs.islands) if (i.stall != null && !t.serverLevel().getEntitiesOfClass(Keepers.Keeper.class, new net.minecraft.world.phys.AABB(i.stall).inflate(1, 2, 1)).isEmpty()) shops.add(i);
+                    if (shops.isEmpty()) return say(c, "No island shops.");
+                    GameState.Island i = shops.get(Math.floorMod(nextShop++, shops.size()));
+                    Keepers.Keeper k = t.serverLevel().getEntitiesOfClass(Keepers.Keeper.class, new net.minecraft.world.phys.AABB(i.stall).inflate(1, 2, 1)).get(0);
+                    net.minecraft.core.Direction f = net.minecraft.core.Direction.fromYRot(k.getYRot());
+                    net.minecraft.core.BlockPos at = i.stall.relative(f, 7);
+                    t.teleportTo(t.serverLevel(), at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, f.getOpposite().toYRot(), 10);
+                    return say(c, i.name);
+                }))
                 .then(literal("gate").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);

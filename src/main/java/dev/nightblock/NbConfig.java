@@ -985,6 +985,8 @@ public final class NbConfig {
          * the island's awning colour). false: it is built of planks, logs and wool, as in 0.31.0.
          */
         public boolean boothModel = true;
+        /** 0.182.0: keepers with a place of their own (Shopfronts: the Old Road's eight, the Knight's Rest) get it in place of the booth. */
+        public boolean shopPlaces = true;
         /**
          * 0.93.0: news on cards at the side of the screen, answers over the hotbar, and all of it in the list on the map.
          * true: in the chat box, as before. The server's value decides; a player's own decides only about the game's

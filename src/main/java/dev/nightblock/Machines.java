@@ -545,6 +545,7 @@ final class Machines {
 
     private static boolean free(ServerLevel level, BlockPos at, int height) {
         if (level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty()) return false;
+        if (Areas.isProtected(level, at)) return false;   // 0.182.0: not inside a shop's place
         for (int i = 0; i < height; i++) if (!level.getBlockState(at.above(i)).canBeReplaced()) return false;
         return true;
     }
