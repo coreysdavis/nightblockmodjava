@@ -249,7 +249,8 @@ Each player can turn it down or off on their own computer with `groundMist` in s
   Anything dropped over the void stops and hangs at the height of the one block, so nothing is lost off the edge:
   walk (or build) out to it.
 - **The pistol and the swipe (0.98.0)** - everybody starts every run with a Glock (`starterWeapon`) or the starting weapon
-  they unlocked with stars. Ammo for it is on the pistol's board at the first shop (see [Gun boards](#gun-boards)).
+  they unlocked with stars, and an iron pickaxe, axe and shovel (0.182.0, `starterTools`; each only to somebody without
+  one, so a death never doubles them). Ammo for it is on the pistol's board at the first shop (see [Gun boards](#gun-boards)).
   **V swipes with your knife**, whatever is in your hand, guns too: 8 damage, up to two monsters, about once in 0.7
   seconds (the `melee` lines in `settings.json`). The knife comes up in place of the gun for the swing, and the gun
   holds its fire until it is down. V is TaCZ's Melee key, so rebind it under TaCZ in Controls. A gun with a
@@ -284,7 +285,10 @@ Each player can turn it down or off on their own computer with `groundMist` in s
 - **Emeralds** - paid for kills (to everyone standing, by default). Spend them at:
   - **Arsenal Bench** - its own screen (0.98.0): the guns you carry, to look over or sell (3 emeralds per weapon tier,
     `weaponSellPerTier`), and helpers, traps, building blocks and supplies to buy. It sells no ammo. See
-    [the arsenal](#the-arsenal-0980).
+    [the arsenal](#the-arsenal-0980). It comes out of the block's first phase, and since 0.182.0 about one island in
+    three (`islandBenchChance`, `islandBenchArsenalShare`) has an Arsenal Bench or a Relic Shrine standing out in the
+    open, to use there or mine and carry home, so nobody has to mine source blocks for one. The island's arrival card
+    names it.
   - **Gun boards** on the sky islands: buy a gun off the wall, refill it there later. See [Gun boards](#gun-boards).
   - **Machines** on the sky islands: one vending machine per perk, the **Amplifier** for weapon upgrades, and the
     wandering **Mystery Box**. See [Machines](#machines).
@@ -1249,8 +1253,9 @@ each do one thing until dawn, and only the last one eaten counts:
 The Funeral Loaf keeps you healing through hits for ten minutes, the Lunch Tin holds a different one of the four meals each
 day, and the Shared Pie does what a cake does for everybody within 24 blocks at once. No shop sells pumpkin pie any more
 (0.160.0: it did much the same as cake); made at home, it is food like any other. Farm animals no longer come (`farmAnimals`); bees still do.
-Flowers drop nothing, and seeds and saplings are left lying unless you sneak (`leaveSeeds`). Props and the Arsenal Bench
-break faster with an axe (stone props with a pickaxe too), the Relic Shrine with a pickaxe.
+Flowers drop nothing, and seeds and saplings are left lying unless you sneak (`leaveSeeds`). Props break faster with an axe
+(stone props with a pickaxe too). The stations you carry about (Arsenal Bench, Relic Shrine, Perk Shrine, Mystery Box)
+come up quickly with either a pickaxe or an axe, Eclipse ones included (0.182.0), though never in one swing.
 
 **Food and animals (0.99.0).** Chests hold no food, golden apples included, except those of the block's first phase; the shops
 still sell it. An island that came with animals (Meadow Isle) gets a new one on every odd-numbered day while fewer than four live there.

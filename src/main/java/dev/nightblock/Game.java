@@ -358,6 +358,12 @@ public final class Game {
         WeaponDef w = Weapons.byId(pr.loadout);
         if (w == null || !pr.unlockedWeapons.contains(w.id) || !Weapons.available(w)) w = Weapons.byId(NbConfig.settings.starterWeapon);
         if (w != null) Weapons.give(p, w);
+        if (NbConfig.settings.starterTools != null) for (String id : NbConfig.settings.starterTools) {
+            ResourceLocation rl = id == null ? null : ResourceLocation.tryParse(id.trim());
+            Item tool = rl == null ? null : net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(rl);
+            if (tool == null || tool == Items.AIR || p.getInventory().contains(new ItemStack(tool))) continue;
+            ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(tool));
+        }
         int prov = pr.level("provisions");
         if (prov > 0) {
             ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(Items.BREAD, 4 * prov));

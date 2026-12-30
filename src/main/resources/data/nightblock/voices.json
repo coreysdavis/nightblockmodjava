@@ -1,0 +1,2089 @@
+// =====================================================================================================================
+//  NIGHTBLOCK - EVERYTHING THE SHOPKEEPERS SAY
+// =====================================================================================================================
+//  The game reads this file once, when it starts (Keepers.readVoices), on the client and the server alike. It ships inside
+//  the mod jar, so an edit shows up the next time the game is built and started. If the file is broken - bad JSON, a
+//  missing key, a keeper with fewer than two lines - the game will not start, and the log says what is wrong.
+//  Comments like these (// to the end of the line) are allowed anywhere. Do not leave a comma after the last item of a
+//  list: the reader takes that as an extra, empty line, and refuses the file.
+//
+//  "keepers": one section per keeper look (the island's keeper field names it, e.g. "nightblock:baker_foundry";
+//  with it left empty the island's name decides: Baker's Bluff -> "baker"). "peddler" speaks for any other shop.
+//    "lines"   - what the keeper says when a player walks up. Shown above the hotbar as "<Island name>: <line>".
+//                The FIRST line is the greeting: said the first time a player comes within 4.5 blocks of this keeper while
+//                its shop is open (the keeper only remembers while it is loaded, so after a restart - or once its island
+//                has been out of range and unloaded - it greets everybody again). After that, each time the player is
+//                within 4.5 blocks and at least 90 seconds have passed since the keeper last spoke to them, it says one of
+//                the OTHER lines, picked at random (the same one can come up twice running).
+//                Nothing is said while the shop is shut, or to spectators.
+//                Each line has a recording slot of its own, nightblock:keeper_<look>.line_<n>, counted from 1 in this
+//                order (line_1 is the greeting). Moving lines about moves them away from their recordings; add new lines
+//                at the end (a line with no recording plays the keeper's "greet" sound). Each keeper needs at least two.
+//    "closing" - said once as its shop starts to shut, to everybody within 16 blocks, with the shutter starting down.
+//                Day shops say it about 30 seconds before dark (settings shopWarnSeconds); the dead's shops say it at
+//                dawn. A keeper with no "closing" says "closing_default" instead.
+//    "evicted" - said to a player put out of a walk-in place as it shuts. Only the Bakehouse (the baker) does that
+//                today; the others are written ready for when their places become walk-ins. One with none says
+//                "evicted_default".
+//    "knocked" - (the moth only) its own answer when somebody tries its shut shop, in place of the shutter's answers.
+//  "knocked": what a shut shop answers when somebody right-clicks its keeper, one picked at random, by the kind of
+//    shutter that comes down. Only heard where the shut shop has no medicine to sell through the slot in the shutter
+//    (or when settings shopsNightMedicine is false): otherwise the slot opens instead and nothing is said.
+//
+//  Each section below says who the keeper is, where they stand, what they sell (price in emeralds) and what their
+//  special ware does - the defaults, as the game writes them into islands.json/zones.json. A changed config file may sell
+//  other things. Each line has a note: when it is said, and what it is after.
+// =====================================================================================================================
+{
+  "keepers": {
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE BAKER - Baker's Bluff, one of the eight home shops round the home block (four are dealt each run).
+    // Looks: a moustached baker in a tall white hat whose jaw opens much too far, onto a gullet; bone dust falls from his hands.
+    // Place: the walk-in Bakehouse - a brick house with a great bread oven at the back and a door that shuts at closing.
+    // Sells: Bread x6 (2), Cookies x12 (3), Cake (5), Steak x4 (5), Honey Bottles x2 (4), Milk (4), Sweet Berries x8 (2), Moon Amulet (6).
+    // Special: no 'only here' ware. The Moon Amulet makes night fall at once when used.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "baker": {
+      "lines": [
+        // line_1 - first meeting: invites them in out of the cold, and hints the oven is older than anyone should be.
+        "Come in and get warm. The oven has been lit since long before you were born.",
+        // line_2 - later walk-up: pushes them to buy food - in a way that sounds like fattening them up.
+        "You look half-starved, and I can't abide a thin customer.",
+        // line_3 - later walk-up: hints the door shuts at night, and that something is proving in the dark.
+        "The dough rises best in the dark, so I keep the door shut while it proves.",
+        // line_4 - later walk-up: warns, as a joke, not to linger inside at closing time.
+        "Everyone who stays for supper ends up staying the night, and then they just stay.",
+        // line_5 - later walk-up: a dark joke about his own jaw (the model's jaw really does drop too far).
+        "My jaw comes loose when I laugh, so please don't say anything funny.",
+        // line_6 - later walk-up: tells them to eat now - and lets slip that something prefers its people fed.
+        "Eat while it's warm. They prefer you with a little something inside you."
+      ],
+      // closing - tells everyone near to step out of the bakehouse before the iron door shuts for the night.
+      "closing": "The iron door shuts at dark. Step outside now, or spend the night in the oven with me.",
+      // evicted - said to each player still inside when the door shuts at dark, as they are put out on the step.
+      "evicted": "Nobody sleeps in my oven. The door doesn't care who's still standing in it."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE GARDENER - Orchard Isle, one of the eight home shops round the home block.
+    // Looks: a scarecrow still on its post; the head turns right over in the shade of the hat. (His lines say a crow does the picking.)
+    // Place: no stall - the scarecrow on his post in a ring of dead fruit trees hung with carved-pumpkin lanterns.
+    // Sells: Oak Saplings x2 (3), Wheat Seeds x8 (2), Bone Meal x8 (3), Water Bucket (6), Sugar Cane x4 (4), Carrots x4 (3), Baked Potatoes x6 (3), Moon Amulet (6).
+    // Special: no 'only here' ware. The Moon Amulet makes night fall at once when used.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (wood).
+    // ------------------------------------------------------------------------------------------------------------
+    "gardener": {
+      "lines": [
+        // line_1 - first meeting: welcomes them to the orchard and warns them about the roots; he can't leave his post.
+        "Welcome to the orchard. Mind the roots; I can't step off this post to help you up.",
+        // line_2 - later walk-up: points them at the ripe stock - the crow does the picking now.
+        "The crow does the picking now. I only stand here and point at what's ripe.",
+        // line_3 - later walk-up: hints the produce grows out of people who stopped to rest. Don't sit down here.
+        "Everything in these beds grew out of somebody who sat down for a rest.",
+        // line_4 - later walk-up: tells them not to watch his head turn over - keep their eyes on the hat.
+        "When my head turns over under the hat, don't turn with it. Keep your eyes on the brim.",
+        // line_5 - later walk-up: hints the pumpkin lanterns were made by (or of) the last people who asked the way.
+        "The lanterns in the trees were carved by the last people who asked me the way.",
+        // line_6 - later walk-up: nudges them to farm and water their beds, with a sinister twist.
+        "Water the beds after dark, and if they ask you for more, give them more."
+      ],
+      // closing - warns that things climb out of the beds at night: get off the orchard before dark.
+      "closing": "Things come up out of these beds at night, and I'd rather you weren't standing on them.",
+      // evicted - ready for a walk-in orchard; not spoken yet (only the bakehouse puts people out today).
+      "evicted": "Off the beds with you. Nothing that stays here overnight is still itself by morning."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE MASON - Mason's Rock, one of the eight home shops round the home block.
+    // Looks: a man who has walled himself in; one brick is loose, and there is somebody in there.
+    // Place: no stall - the tower he is bricking himself into, one gap left at the front, scaffolding and mortar round it.
+    // Sells: Stone Bricks x32 (4), Glass x16 (4), Lanterns x4 (4), Ladders x16 (3), Scaffolding x16 (5), Oak Stairs x16 (3), White Wool x16 (4).
+    // Special: no 'only here' ware.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (wood).
+    // ------------------------------------------------------------------------------------------------------------
+    "mason": {
+      "lines": [
+        // line_1 - first meeting: asks them to come right up to the gap in the wall so he can see them.
+        "Speak into the gap, would you? I bricked myself in, and I can't see much past it.",
+        // line_2 - later walk-up: a dark joke - he walled himself in without noticing.
+        "I laid the last course from the inside, and I only noticed when the mortar dried.",
+        // line_3 - later walk-up: sells the idea of stone walls for defence, with the warning that walls trap too.
+        "Good stone keeps things out. It is every bit as good at keeping things in.",
+        // line_4 - later walk-up: hints there is something else inside the walls, lower down.
+        "If you knock twice and something knocks back from lower down, it wasn't me.",
+        // line_5 - later walk-up: invites them in beside him - which they should not accept.
+        "There's room in here for one more, if you don't mind standing very still.",
+        // line_6 - later walk-up: unsettles them: he never sleeps, and neither do the walls.
+        "Walls never sleep, so I've had to learn to stay awake with them."
+      ],
+      // closing - tells them he is bricking up for the night and they should find walls of their own: build a shelter.
+      "closing": "I'm bricking up the gap for the night. You should find a wall of your own.",
+      // evicted - ready for a walk-in tower; not spoken yet.
+      "evicted": "I'm sealing the gap now, and I won't be walling anybody in with me again."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE FLETCHER - Fletcher's Roost, one of the eight home shops round the home block.
+    // Looks: somebody shot him long ago; he keeps the arrow in, aims with his other eye, and has a great deal of neck.
+    // Place: a roofed deck a step up, a rope basket at its rail, archery butts and a fletching table below.
+    // Sells: Bow (8), Arrows x16 (4), Crossbow (12), Spectral Arrows x8 (6), Spyglass (6), Fishing Rod (5), Leads x2 (4).
+    // Special: no 'only here' ware. Spectral Arrows make what they hit glow through walls.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (wood).
+    // ------------------------------------------------------------------------------------------------------------
+    "fletcher": {
+      "lines": [
+        // line_1 - first meeting: invites them up onto the deck to pick a bow or arrows, made by hand with one good eye.
+        "Climb up and take your pick. I fletch every shaft by hand, with my one good eye.",
+        // line_2 - later walk-up: a dark joke about the arrow in his head.
+        "Leave the arrow where it is. I think it's the only thing holding my head together.",
+        // line_3 - later walk-up: hints whoever shot him is still out on the road - so keep watch.
+        "I never saw who loosed it, so I've been up here watching the road ever since.",
+        // line_4 - later walk-up: asks them to lean in while his neck stretches - creepy closeness.
+        "Lean in a little. My neck stretches when I need a closer look, and I usually do.",
+        // line_5 - later walk-up: sells his aim; the other eye only replays the day he was shot.
+        "One eye is plenty to aim with. The other one only ever sees that afternoon.",
+        // line_6 - later walk-up: a compliment that turns into a threat.
+        "You have a lovely long neck yourself. It would take an arrow very cleanly."
+      ],
+      // closing - tells them to take what they need and run home while they can still see the road.
+      "closing": "It'll be dark soon, so take what you need and run while you can still see the road.",
+      // evicted - ready for a walk-in roost; not spoken yet.
+      "evicted": "Down the ladder with you. I can't watch the road and you at the same time."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE PAINTER - Painter's Isle, one of the eight home shops round the home block.
+    // Looks: a portrait in a gilt frame where his head should be - a good likeness, until it sees you.
+    // Place: an open-air studio; the easels' canvases show the players; he stands in an empty gilt frame.
+    // Sells: Red, Yellow, Blue, Pink and White Dye x8 (2 each), White Terracotta x16 (3), Paintings x4 (3), Flower Pots x4 (2), Candles x4 (3), Moon Amulet (6).
+    // Special: no 'only here' ware. The Moon Amulet makes night fall at once when used.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (wood).
+    // ------------------------------------------------------------------------------------------------------------
+    "painter": {
+      "lines": [
+        // line_1 - first meeting: asks them to sit by the easel - he wants their face.
+        "Sit down by the easel. I only need your face for an hour or two.",
+        // line_2 - later walk-up: hints he has no face of his own, and takes other people's.
+        "I had a face of my own once, but it would never keep still for me.",
+        // line_3 - later walk-up: tells them to keep still, because the portrait changes when they move.
+        "Try not to move. The portrait notices when you move, and it starts to change.",
+        // line_4 - later walk-up: hints his red paint is blood.
+        "Red is the only colour I never seem to run out of. I wonder where it comes from.",
+        // line_5 - later walk-up: a dark joke - every sitter leaves screaming.
+        "Every one of my sitters comes out screaming, and I've never understood why.",
+        // line_6 - later walk-up: tells them one of the blank canvases is already theirs (the canvases really show the players).
+        "Those blank canvases are spoken for. One of them already has your shape on it."
+      ],
+      // closing - tells them the light is going and he won't work by what comes out after dark: go home.
+      "closing": "The light is going, and I won't paint by what comes out after dark.",
+      // evicted - ready for a walk-in studio; not spoken yet.
+      "evicted": "Leave the studio, please. The portraits get restless when somebody watches them at night."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE SMITH - Smithy Crag, one of the eight home shops round the home block.
+    // Looks: an anvil for a head, and nowhere else to do the hammering; small flames flicker over it while he works.
+    // Place: an open forge in a cave mouth, the hearth lighting him from below.
+    // Sells: Iron Helmet (12), Iron Chestplate (20), Iron Leggings (16), Iron Boots (10), Shield (8), Iron Pickaxe (10), Iron Axe (8).
+    // Special: the Gunsmith machine is always dealt onto Smithy Crag - it sells attachments for your guns.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (wood).
+    // ------------------------------------------------------------------------------------------------------------
+    "smith": {
+      "lines": [
+        // line_1 - first meeting: asks them to speak up - every word lands on his anvil head like a hammer.
+        "Speak up, please. Every word lands on my head like a hammer, and I'm still ringing.",
+        // line_2 - later walk-up: warns them back from the forge and its sparks.
+        "Keep back from the forge. The sparks go for my face, and my face is all iron.",
+        // line_3 - later walk-up: draws pity: every blade he makes is hammered on his own head.
+        "I feel every blade I make, because there's nowhere to do the hammering but here.",
+        // line_4 - later walk-up: the hammering must never stop - so keep him busy, buy something.
+        "It only hurts when the hammer stops, so I try never to let it stop.",
+        // line_5 - later walk-up: iron remembers every blow, and so does he.
+        "Iron remembers every blow it ever took. So do I, and I took them all on the head.",
+        // line_6 - later walk-up: asks for help holding the tongs, then admits nobody ever will.
+        "Hold the tongs while I strike. No? Nobody ever will, once they see where I strike."
+      ],
+      // closing - tells them the forge is banked for the night and nothing will be mended until morning - buy now.
+      "closing": "I'm banking the forge for the night. Mind yourself; nothing gets mended until morning.",
+      // evicted - ready for a walk-in forge; not spoken yet.
+      "evicted": "Away from the forge. I don't strike anything at night that I'd want to see by day."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE BREWER - Brewer's Perch, one of the eight home shops round the home block.
+    // Looks: an empty hood that holds nothing but sleep; what is awake lives in the glass bottle.
+    // Place: a giant cask on its side made into a room, open end towards you, bottles and candles inside.
+    // Sells: Healing Splash (10), Regeneration 8 min (12), Strength 8 min (14), Swiftness 8 min (8), Fire Resistance 8 min (8), Moon Amulet (6).
+    // Special: no 'only here' ware. The Moon Amulet makes night fall at once when used.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "brewer": {
+      "lines": [
+        // line_1 - first meeting: hushes them - the man is asleep, and they'll be dealing with the thing in the bottle.
+        "Keep your voice down. He's asleep in the hood, so you'll be dealing with me, in the glass.",
+        // line_2 - later walk-up: careful with the bottle, the two of them live in there.
+        "Mind the bottle when you lift it. We both live in there now.",
+        // line_3 - later walk-up: sells potions as company - drink, and never be alone again (possession).
+        "It isn't a potion so much as company. Drink it, and you'll never be alone again.",
+        // line_4 - later walk-up: the man has not woken since he let it in, and doesn't want to.
+        "He hasn't woken since the night he let me in, and I don't believe he wants to.",
+        // line_5 - later walk-up: pushes them to drink; the potion has been watching them.
+        "Drink up. It has been looking at you since you came through the door.",
+        // line_6 - later walk-up: draws them close to the glass to see them from inside.
+        "Come a little closer to the glass. I want to see what you look like from inside."
+      ],
+      // closing - last orders before dark - and the last order might be them.
+      "closing": "Last orders before dark, and the last order might well be yours.",
+      // evicted - ready for a walk-in cask; not spoken yet.
+      "evicted": "Out of the cask with you, quickly. He gets thirsty in his sleep."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE COLLECTOR - Gilded Isle, one of the eight home shops round the home block (the dearest of them).
+    // Looks: a curator with six hands, so as not to lose count.
+    // Place: a cabinet of curiosities - a small dark vault of glass cases and gold behind a glass counter.
+    // Sells: Golden Apples x2 (20), Enchanted Golden Apple (60), Totem of Undying (80), Diamonds x3 (30), Bottles o' Enchanting x16 (15).
+    // Special: the Eclipse Nexus machine is always dealt onto Gilded Isle - it turns the gun in your hand into an Eclipse weapon.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "collector": {
+      "lines": [
+        // line_1 - first meeting: welcomes them to the collection - and says they've already been counted.
+        "Welcome to my collection. Don't worry, I've already counted you.",
+        // line_2 - later walk-up: he began with two hands; four more 'turned up'.
+        "I had two hands when I began collecting. Four more turned up along the way.",
+        // line_3 - later walk-up: everything has a price, and theirs is in his ledger.
+        "Everything here has a price, and I've written yours down in the ledger.",
+        // line_4 - later walk-up: don't touch the glass cases.
+        "Please don't touch the cases. I'd feel it in every one of my hands at once.",
+        // line_5 - later walk-up: they're worth more today - something is growing in them.
+        "You're worth a little more today than yesterday. Something must be growing in you.",
+        // line_6 - later walk-up: he always needs another hand, and somebody always has one to spare.
+        "I keep finding I need another hand, and somebody always has one to spare."
+      ],
+      // closing - he is closing the vault; outside tonight everything is free for the taking, them included.
+      "closing": "I'm closing the vault. Everything out there tonight is free for the taking, you included.",
+      // evicted - ready for a walk-in vault; not spoken yet.
+      "evicted": "The vault is closing, and I'm not adding you to the collection tonight."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE WAKE BAKER - The Wake Table, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
+    // Looks: the baker's body, dead - bone skin, blue eyes, a candle on the hat, blue soul fire burning in the chest.
+    // Place: a booth; a little range with blue fire in it on the counter.
+    // Sells: Stale Bread x12 (2), Cookies x16 (2), Cake (3), Steak x4 (9), Honey Bottles x2 (8), Milk (8), Funeral Loaf (12).
+    // Special: Funeral Loaf - for ten minutes, being hit does not stop you healing.
+    // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "baker_cemetery": {
+      "lines": [
+        // line_1 - first meeting: invites them to sit and eat at the wake; there's bread for everybody.
+        "Sit and eat with us. Bread at a wake is a kindness, and I've baked enough for all of you.",
+        // line_2 - later walk-up: the flour is ground from bone meal - and there's no shortage of bone.
+        "I grind the flour from bone meal myself. There's never any shortage of bone.",
+        // line_3 - later walk-up: offers the blue fire inside him to warm their hands.
+        "Warm your hands at me if you like. The blue fire inside me never goes out.",
+        // line_4 - later walk-up: the baker baked for their funerals, and now bakes for the dead themselves.
+        "I baked for their funerals for forty years, and now I bake for them instead.",
+        // line_5 - later walk-up: the dead only want somebody to sit down with them - stay a while.
+        "The dead don't mind their bread stale. They mind it when nobody sits down to eat.",
+        // line_6 - later walk-up: the dead come up for breakfast, and there's a place laid for them too.
+        "They still climb up for breakfast every morning, and I always set a place for you."
+      ],
+      // closing - said at dawn: the sun is coming up, so back into the dark oven.
+      "closing": "The sun is coming up, so I'm going back into the oven where it's dark."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE WEEPING GARDENER - The Weeping Plot, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
+    // Looks: buried to the chest in the bed she keeps; lilies have come up through the only two holes there were (her eyes).
+    // Place: a booth.
+    // Sells: Bone Meal x16 (2), Beetroot Seeds x8 (1), Dark Oak Saplings x4 (3), Carrots x4 (6), Wheat Seeds x8 (5), Water Bucket (12), Corpse Meal x2 (12).
+    // Special: Corpse Meal - one handful, and everything planted within three blocks is ripe at once.
+    // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (gate).
+    // ------------------------------------------------------------------------------------------------------------
+    "gardener_cemetery": {
+      "lines": [
+        // line_1 - first meeting: warns them where they kneel - she's buried in the bed, and not alone.
+        "Mind where you kneel. I'm buried to the chest in this bed, and I'm not the only one.",
+        // line_2 - later walk-up: the lilies do her looking now; a gentle 'you seem tired'.
+        "The lilies came up through my eyes, so they do the looking now. They say you seem tired.",
+        // line_3 - later walk-up: she was planted to keep the plot tidy and took root.
+        "They planted me here to keep the plot tidy, and I took root before they'd finished.",
+        // line_4 - later walk-up: dare them to dig - a hand will reach up for theirs.
+        "Dig down a little way, and somebody will reach up and take your hand.",
+        // line_5 - later walk-up: she waters the flowers from below.
+        "I water the flowers from underneath. It's the only direction I can manage.",
+        // line_6 - later walk-up: there's a bed dug ready for them, three rows down.
+        "There's a bed turned over and ready for you, three rows down from mine."
+      ],
+      // closing - said at dawn: she has to lie back down before anybody sees her sitting up.
+      "closing": "It's morning, so I'd better lie back down before anybody sees me sitting up."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE TOMBCUTTER - The Tombcutter's, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
+    // Looks: his head is a headstone, and he does the lettering himself; he leaves the name until he has seen whose it is.
+    // Place: a booth; stone dust drifts from his chisel while he works.
+    // Sells: Deepslate Bricks x48 (5), Stone Bricks x48 (4), Iron Bars x16 (5), Ladders x16 (7), Glass x16 (9), Scaffolding x16 (11), Burial Wall x2 (12).
+    // Special: Burial Wall - use it on the ground and a deepslate-brick wall five wide and three high comes up across your way.
+    // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (gate).
+    // ------------------------------------------------------------------------------------------------------------
+    "mason_cemetery": {
+      "lines": [
+        // line_1 - first meeting: draws them close so he can see whose stone he is cutting.
+        "Let me look at you properly. I can't finish a stone until I've seen whose it is.",
+        // line_2 - later walk-up: granite outlasts whoever reads it - a quiet memento mori.
+        "Granite lasts longer than anybody who reads it. You'll find that out in time.",
+        // line_3 - later walk-up: their stone is already cut; only the date is missing.
+        "Your stone is already cut. We're only waiting on the date.",
+        // line_4 - later walk-up: asks them to stand still while he measures them for the lettering.
+        "Stand still for a moment, please. I need to measure you for the lettering.",
+        // line_5 - later walk-up: a dark joke - no customer ever came back to complain.
+        "I carve every name correctly, and nobody has ever come back to complain.",
+        // line_6 - later walk-up: their stone came out beautifully; a pity they'll never read it.
+        "Yours came out beautifully. It's a pity you'll never get to read it."
+      ],
+      // closing - said at dawn: daylight blurs the letters on his face; he'll carve again after dark.
+      "closing": "Daylight blurs the letters on my face. I'll carve again once it's dark."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE GIBBETED FLETCHER - The Gibbet Stand, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
+    // Looks: hanged in a cage at the crossroads; he has had a long time to work his arms out through the bars.
+    // Place: a booth beside the gibbet.
+    // Sells: Arrows x32 (4), Hangman's Arrows x4 (8), Bow (5), Crossbow (18), Leads x2 (8), Spyglass (12), Gibbet Chain x2 (10).
+    // Special: Gibbet Chain - use it at an edge: it hangs down up to 24 blocks and can be climbed. (Hangman's Arrows hoist what they hit by the neck for six seconds.)
+    // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (gate).
+    // ------------------------------------------------------------------------------------------------------------
+    "fletcher_cemetery": {
+      "lines": [
+        // line_1 - first meeting: don't mind the cage, it's what holds him up.
+        "Don't mind the cage. It's the only thing that has held me up these forty years.",
+        // line_2 - later walk-up: lures them closer to the bars - his arms reach through.
+        "Come closer to the bars. I worked my arms through them long ago, and they reach.",
+        // line_3 - later walk-up: how he came to be hanged, and that nobody cut him down.
+        "They hung me at the crossroads for the crows, and nobody ever came to cut me down.",
+        // line_4 - later walk-up: even the crows have given up on him.
+        "The crows left once there was nothing on me worth the picking.",
+        // line_5 - later walk-up: lonely - asks them to stand under him and keep him company.
+        "Stand under me a while. It's been a long time since anybody kept me company.",
+        // line_6 - later walk-up: whoever kept the key had their face - an accusation.
+        "Somebody kept the key to this cage. I could swear he had your face."
+      ],
+      // closing - said at dawn: asks them to lower the gate, because his arms can't reach the latch.
+      "closing": "Lower the gate for me, would you? My arms won't reach the latch."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE MASK PAINTER - The Last Likeness, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
+    // Looks: she paints the dead as they were, from death masks; behind her own mask are only the eyes of all the others.
+    // Place: a booth.
+    // Sells: Black Dye x16 (2), White Dye x16 (2), Candles x8 (2), Red Dye x8 (5), Yellow Dye x8 (5), Paintings x4 (7), Death Mask (10).
+    // Special: Death Mask - for twenty seconds monsters take you for one of them, until you hit or shoot. Guardians are not fooled.
+    // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (gate).
+    // ------------------------------------------------------------------------------------------------------------
+    "painter_cemetery": {
+      "lines": [
+        // line_1 - first meeting: asks them to close their eyes and relax - she's taking a death mask.
+        "Close your eyes for me. I paint the dead from their masks, and I need yours relaxed.",
+        // line_2 - later walk-up: the face she wears isn't hers; she's keeping it for its owner.
+        "This isn't my face. I'm only wearing it until its owner comes back for it.",
+        // line_3 - later walk-up: hold still while the plaster sets.
+        "Hold very still. The plaster has to set before I can lift it away.",
+        // line_4 - later walk-up: all the painted eyes are watching - be kind to them.
+        "Every eye on these walls is watching you, so say something kind to them.",
+        // line_5 - later walk-up: there's already a nail in the wall for their mask.
+        "I've already put a nail in the wall for your mask, just there, at eye level.",
+        // line_6 - later walk-up: she has worn so many faces she has lost her own.
+        "I've worn so many faces that I can't remember which one was mine."
+      ],
+      // closing - said at dawn: begs them not to look at the dead in daylight.
+      "closing": "Please don't look at us in this light. None of us was painted for the sun."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE COFFIN SMITH - The Coffin Forge, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
+    // Looks: he makes the nails and the box they go in; he stands in an upright coffin he was asked to finish from the inside, lid hinged at his side.
+    // Place: a booth; soul fire shows inside the coffin when he looks up at somebody.
+    // Sells: Iron Shovel (3), Iron Axe (5), Shield (5), Iron Boots (7), Iron Helmet (18), Iron Chestplate (30), Coffin Nails (14).
+    // Special: Coffin Nails - mends all the armour, shields and tools you carry, as good as new. Not guns.
+    // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (gate).
+    // ------------------------------------------------------------------------------------------------------------
+    "smith_cemetery": {
+      "lines": [
+        // line_1 - first meeting: invites them into the coffin and to shut the lid - they're letting the cold out.
+        "Come in and pull the lid shut behind you. You're letting all the cold out.",
+        // line_2 - later walk-up: he makes the nails and the box, and closed the last one from inside.
+        "I make the nails and the box they go into. The last one I closed from the inside.",
+        // line_3 - later walk-up: every coffin fits its owner exactly.
+        "Every coffin I build fits its owner exactly. I take great care over that.",
+        // line_4 - later walk-up: guesses their height 'just in case' - measuring them for a coffin.
+        "What are you, about five foot? I'll make a note of it, just in case.",
+        // line_5 - later walk-up: the knocking from the coffin stack comes free.
+        "The knocking you hear from the stack isn't extra. It comes free with every coffin.",
+        // line_6 - later walk-up: invites them to climb in and try it for size.
+        "It's roomier inside than it looks. Climb in and see for yourself."
+      ],
+      // closing - said at dawn: he's pulling the lid down for the day.
+      "closing": "I'm pulling the lid down for the day. Good morning to you, and good rest."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE EMBALMER - The Embalmer's, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
+    // Looks: a beaked figure that everybody takes for a plague doctor in a mask. It is not a mask.
+    // Place: a booth, with somebody laid out on the table.
+    // Sells: Healing Splash (7), Night Vision 8 min (5), Slow Falling 4 min (6), Regeneration 8 min (18), Swiftness 8 min (14), Embalming Fluid (12).
+    // Special: Embalming Fluid - drink it: poison, wither, slowness and the like leave you, and stay away for three minutes.
+    // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "brewer_cemetery": {
+      "lines": [
+        // line_1 - first meeting: welcomes them in and asks them not to ask about the beak.
+        "Everybody takes the beak for a mask. Come in, and please don't ask me to take it off.",
+        // line_2 - later walk-up: tells them to lie back on the table - the embalmer wants them as a client.
+        "Lie back on the table. You won't need any of that where you're going.",
+        // line_3 - later walk-up: the best part of everyone is in the jars on the wall.
+        "I keep the best part of everyone in the jars along the wall.",
+        // line_4 - later walk-up: the man on the table is a regular customer, still.
+        "The fellow on the table was a customer once, and he still comes in every day.",
+        // line_5 - later walk-up: admires how well they'd keep.
+        "You would keep beautifully. I can tell from the colour of your skin.",
+        // line_6 - later walk-up: breathe out... and don't breathe back in.
+        "Breathe out for me, slowly. Good. Now try not to breathe back in."
+      ],
+      // closing - said at dawn: they'll both start to turn in the heat - go.
+      "closing": "You'll start to turn in this heat, and so will I. Off you go."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE GRAVE ROBBER - The Grave Robber's, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
+    // Looks: a silent grave robber with a sack over both shoulders, bigger than he is; the thing he dug up does the selling.
+    // Place: a booth, a spade leaning on it and somebody's crown on the counter.
+    // Sells: Bones x16 (1), Gold Ingots x8 (6), Bottles o' Enchanting x16 (12), Diamonds x3 (38), Golden Apples x2 (26), Totem of Undying (50), Grave Robber's Spade (25).
+    // Special: Grave Robber's Spade - break graves, urns and old bones with it: there is always something under them. Sixty blocks and it is done.
+    // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "collector_cemetery": {
+      "lines": [
+        // line_1 - first meeting: tells them not to talk to the man - the dug-up thing does the selling.
+        "Don't talk to him. He hasn't said a word since he dug me up, so I do the selling.",
+        // line_2 - later walk-up: every ring for sale came off a dead finger.
+        "Every ring in this shop came off a finger, and every finger came out of the ground.",
+        // line_3 - later walk-up: the robber has gone quiet since he opened its coffin - he regrets it.
+        "He's been so quiet since the night he opened my coffin. I think he regrets it.",
+        // line_4 - later walk-up: invites them into the sack.
+        "There's room in the sack for one more, if you'd care to come along.",
+        // line_5 - later walk-up: eyes the player's ring - is it loose?
+        "Is that ring of yours loose? He'll want to know.",
+        // line_6 - later walk-up: warns against asking where the goods came from.
+        "The last man who asked where we found all this is in the sack with the rest."
+      ],
+      // closing - said at dawn: the robber sleeps by day, so it lies in the sack and waits.
+      "closing": "He sleeps through the day now, so I just lie in the sack and wait."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE MUSHROOM BAKER - The Proving Mound, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
+    // Looks: a drowned baker; what grew in his skull got so big it split the head open, and it does the baking now. Spores drift off it.
+    // Place: a booth.
+    // Sells: Mushroom Stew (1), Bread x8 (3), Cake (4), Baked Potatoes x8 (7), Cooked Chicken x4 (9), Golden Carrots x6 (14), Rising Bun x2 (10).
+    // Special: Rising Bun - eat it, and for ninety seconds you jump three blocks high and come down slowly.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (roots).
+    // ------------------------------------------------------------------------------------------------------------
+    "baker_garden": {
+      "lines": [
+        // line_1 - first meeting: 'we' are minding the bakery while he's out - come closer.
+        "He isn't in at the moment, so we're minding the bakery. Do come closer.",
+        // line_2 - later walk-up: the fungus was tiny when he breathed it in, and look at it now.
+        "We were so small when he breathed us in, and look at how we've grown.",
+        // line_3 - later walk-up: take a loaf - and a deep breath of the spores.
+        "Take a loaf, and take a deep breath while you're here. Breathe right in.",
+        // line_4 - later walk-up: being split open doesn't hurt, it's a relief - a lure.
+        "It doesn't hurt once the skull opens up. Mostly it's a relief.",
+        // line_5 - later walk-up: the toad has his teeth; don't ask.
+        "The toad found his teeth in the mud. Please don't ask for them back.",
+        // line_6 - later walk-up: there's room for the fungus in the player's head too.
+        "There's room for us in your head too, and it's so warm in there."
+      ],
+      // closing - they close at dark, and close over whatever is still inside - leave now.
+      "closing": "We close at dark, and when we close, we close over everything inside."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE POTTED GARDENER - The Hungry Bed, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
+    // Looks: the plant keeps the shop. It has potted the gardener.
+    // Place: a booth.
+    // Sells: Glow Berries x12 (2), Jungle Saplings x4 (2), Melon Seeds x6 (3), Cocoa Beans x6 (3), Potatoes x4 (6), Sweet Berries x6 (5), Snare Seed x2 (10).
+    // Special: Snare Seed - plant it: roots come up five blocks across and hold whatever walks in for 45 seconds.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (roots).
+    // ------------------------------------------------------------------------------------------------------------
+    "gardener_garden": {
+      "lines": [
+        // line_1 - first meeting: a cheerful good morning - and the flower wants them to lean in close.
+        "Good morning. The flower says good morning too, and it says to lean in close.",
+        // line_2 - later walk-up: the plant waters him now, through roots in his feet.
+        "I used to water the plant. These days the plant waters me, through the roots in my feet.",
+        // line_3 - later walk-up: warns them not to admire the flower too long - that's how he got potted.
+        "Don't admire the flower for too long. That's how I ended up in the pot.",
+        // line_4 - later walk-up: it likes visitors in gloves; they take longer to finish.
+        "It likes visitors who wear gloves, because they take longer to finish.",
+        // line_5 - later walk-up: it caught somebody last week.
+        "The fellow it caught last week was a good grower. Slow, but very good.",
+        // line_6 - later walk-up: dares them to smell the bloom; everybody does in the end.
+        "Smell the bloom, go on. Everybody does, sooner or later."
+      ],
+      // closing - the flower is folding up for the night - mind their fingers.
+      "closing": "The flower is folding up for the night. Mind your fingers in the petals."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE WELL MASON - The Wellhead, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
+    // Looks: a bricklayer who went down to mend the well; her long arms do the work up top, the rest of her stays down there.
+    // Place: a booth over the well; water drips from her.
+    // Sells: Mossy Stone Bricks x48 (4), Mud Bricks x48 (3), Prismarine Bricks x32 (5), Sea Lanterns x4 (6), Glass x16 (8), Iron Bars x16 (10), Bottomless Bucket (16).
+    // Special: Bottomless Bucket - pour out as much water as you like. It stays full.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (roots).
+    // ------------------------------------------------------------------------------------------------------------
+    "mason_garden": {
+      "lines": [
+        // line_1 - first meeting: calls up from the well - come to the edge so she can see them.
+        "Who's up there? Come to the edge of the well, so I can see you.",
+        // line_2 - later walk-up: she laid the last bricks from the bottom.
+        "I laid every brick of this well, and I laid the last ones from the bottom.",
+        // line_3 - later walk-up: drop a coin and she'll send something up - a hint at trade.
+        "Drop a coin down to me, and I'll send something back up on the rope.",
+        // line_4 - later walk-up: they thought stopping the pump would stop her.
+        "When they stopped the pump, they thought they had stopped me as well.",
+        // line_5 - later walk-up: begs them to lower the rope and come down.
+        "Please lower the rope. It has been so long since anybody asked to come down.",
+        // line_6 - later walk-up: their shadow nearly reaches her - she's waiting.
+        "Your shadow is lovely and long. It reaches nearly all the way down to me."
+      ],
+      // closing - she's going back down for the night; leave the rope.
+      "closing": "I'm going back down for the night. Please leave the rope where it is."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE REED FLETCHER - The Reed Blind, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
+    // Looks: a very patient thing among bulrushes that only wants to see the arrow in your hand - folded wings, arms folded as if praying, a bit of a person's coat for a quiver strap.
+    // Place: a booth.
+    // Sells: Bamboo x16 (1), Arrows x32 (6), Poison Arrows x8 (6), Fishing Rod (3), Bow (10), Shears (7), Patient Reed (12).
+    // Special: Patient Reed - for a minute nothing sees you while you stand still. Guardians are not fooled.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (roots).
+    // ------------------------------------------------------------------------------------------------------------
+    "fletcher_garden": {
+      "lines": [
+        // line_1 - first meeting: tells them to stand still like her - the trick of the Patient Reed she sells.
+        "Stand perfectly still, as I do. I can stand like this for days.",
+        // line_2 - later walk-up: she had a husband once - hinting she ate him.
+        "I had a husband once. He had a straight back and very good feathers.",
+        // line_3 - later walk-up: lures them closer - her eyes are for things near enough to catch.
+        "Come closer. My eyes are made for things that are near enough to catch.",
+        // line_4 - later walk-up: they twitched, so she knows they're fresh.
+        "You twitched just then, and that's how I knew you were fresh.",
+        // line_5 - later walk-up: her arms aren't praying, they're waiting.
+        "My arms are folded like this because I am waiting, not because I'm praying.",
+        // line_6 - later walk-up: asks to see the arrow - higher, and tip the chin back (bare the throat).
+        "Hold the arrow up higher so I can see it. Higher, and tip your chin back."
+      ],
+      // closing - she hunts at night - go now, and quickly.
+      "closing": "I hunt at night, so you had better go now, and go quickly."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE MOTH - The Moth Room, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
+    // Looks: a small shy person in a big soft cloak; it is not a cloak, and the eyes on it are not painted. A moth.
+    // Place: a booth with lanterns it cannot leave alone.
+    // Sells: Green Dye x16 (2), Pink Dye x16 (2), Lanterns x6 (3), Glowstone x8 (6), White Wool x16 (3), Purple Dye x8 (6), Eyespot Fan (16).
+    // Special: Eyespot Fan - snap it open, and monsters in front of you run from what looks back. Sixteen times.
+    // Hours: the moth keeps the dead's hours - open from 2 minutes before dark until about 30 seconds after dawn.
+    // Shut: no medicine, and instead of the roots answers the moth always gives its own knock answer (below).
+    // ------------------------------------------------------------------------------------------------------------
+    "painter_garden": {
+      "lines": [
+        // line_1 - first meeting: shy - please don't look at it, look at the paintings.
+        "Oh, please don't look at me. Look at the paintings instead.",
+        // line_2 - later walk-up: the eyes appeared on the canvases while it slept.
+        "I didn't paint any of these. The eyes came up on the canvas while I slept.",
+        // line_3 - later walk-up: the eyes on its wings like them, and won't blink.
+        "The eyes on my wings like you. They've stopped blinking so they won't miss anything.",
+        // line_4 - later walk-up: it apologises - it eats the canvases.
+        "I'm sorry about the canvases. I eat them, all of them, and I can't help it.",
+        // line_5 - later walk-up: please leave the lamp burning - it needs the light.
+        "Please leave the lamp burning when you go. I need to be near it.",
+        // line_6 - later walk-up: its wings were so small before the cocoon.
+        "My wings were so small when I went to sleep in the cocoon."
+      ],
+      // closing - said at dawn: it's too bright out, it must go back into the cocoon.
+      "closing": "It's so bright out here. I have to go back inside the cocoon.",
+      // knocked - the moth's own answer when somebody tries its shut shop by day: come back after dark.
+      "knocked": "It's far too bright out there. Please come back after dark, when I can bear it."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE HERMIT SMITH - The Tidewrack Forge, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
+    // Looks: a good suit of armour; somebody new has moved in and is proud of the place (by its lines, something that lives in shells).
+    // Place: a booth.
+    // Sells: Chainmail Chestplate (8), Chainmail Leggings (6), Iron Leggings (13), Turtle Shell (12), Iron Sword (6), Iron Pickaxe (12), Barnacle Soles (8).
+    // Special: Barnacle Soles - for five minutes no blow can push you, not even off an edge.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (roots).
+    // ------------------------------------------------------------------------------------------------------------
+    "smith_garden": {
+      "lines": [
+        // line_1 - first meeting: shows off the armour - one careful owner, and a little of him left in the boots.
+        "Have a look at the armour. One careful owner, and only a little of him left in the boots.",
+        // line_2 - later walk-up: the suit pinched until it pinched back.
+        "The suit pinched when I first moved in, so I pinched it back until it fitted.",
+        // line_3 - later walk-up: urges them to try the helmet on - there's still somebody in it.
+        "Try the helmet on. There's still somebody in it, but don't let that stop you.",
+        // line_4 - later walk-up: the last owner drowned in it at the bottom of the pool.
+        "The last owner never used it. He just lay at the bottom of the pool in it.",
+        // line_5 - later walk-up: it is outgrowing this shell - and eyes the player's size.
+        "I'm getting too big for this shell. What size are you, about a medium?",
+        // line_6 - later walk-up: knock on the breastplate; it's nearly empty now.
+        "Knock on the breastplate and listen. It's very nearly empty now."
+      ],
+      // closing - the tide is coming in, so the lid goes down over its shell.
+      "closing": "The tide is coming in, and I'm pulling the lid down over my shell."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE HIVE - The Quiet Hive, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
+    // Looks: a beekeeper's suit with a comb for a head; nobody has kept these bees for years - they keep the suit going, for the look of the thing.
+    // Place: a booth; honey drips from the veil.
+    // Sells: Honey Bottles x4 (4), Honey Blocks x4 (4), Regeneration (8), Healing Splash (9), Leaping 8 min (9), Fire Resistance 8 min (14), Royal Jelly (14).
+    // Special: Royal Jelly - eat it, and you and everybody within twelve blocks are healed completely.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "brewer_garden": {
+      "lines": [
+        // line_1 - first meeting: welcome to the hive - the bees speak as 'we'.
+        "Welcome to the hive. We made all of this from flowers, mostly.",
+        // line_2 - later walk-up: he let them live in his hat, and they stayed.
+        "He told us we could live in his hat, and we've stayed on ever since.",
+        // line_3 - later walk-up: speak slowly, they take turns to listen.
+        "Please speak slowly. We're taking it in turns to listen.",
+        // line_4 - later walk-up: no smoke, or they doze and nobody holds his arms up.
+        "Don't bring smoke in here. It makes us sleepy, and then nobody holds his arms up.",
+        // line_5 - later walk-up: he's still sweet in the middle; they're saving that bit.
+        "He is still quite sweet in the middle. We're saving that part for last.",
+        // line_6 - later walk-up: they've noticed the player's warm, dry head - a new hive.
+        "You have a warm, dry head. We couldn't help noticing."
+      ],
+      // closing - the bees all go home at dusk, and home is the suit.
+      "closing": "We all go home at dusk, every one of us, and home is in here."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE ANGLER - The Lantern Pool, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
+    // Looks: such a friendly little man who never seems to touch the ground - a puppet on the lure of something huge in the pool, whose jaw is under the counter.
+    // Place: a booth at the water's edge; water drips from him when he looks at you.
+    // Sells: Prismarine Crystals x8 (2), Name Tag (3), Ender Pearls x4 (9), Lapis Lazuli x16 (5), Diamonds x3 (28), Enchanted Golden Apple (72), Dredge Net (20).
+    // Special: Dredge Net - everything lying about within 48 blocks comes to you. Twenty-four hauls.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "collector_garden": {
+      "lines": [
+        // line_1 - first meeting: an over-eager hello - come a little closer (to the jaws).
+        "Hello! Hello, friend! Come and see what I've got, just a little closer!",
+        // line_2 - later walk-up: 'mind the teeth' - he means the steps, he says.
+        "Step right up, and mind the teeth! The steps, I mean! Mind the steps!",
+        // line_3 - later walk-up: everything must go - everything goes down, in the end.
+        "Everything must go today! Everything goes down, in the end!",
+        // line_4 - later walk-up: begs them not to look behind him.
+        "Please don't look behind me, friend! There's nothing behind me at all!",
+        // line_5 - later walk-up: insists he is small and harmless.
+        "I'm only a very small man, and I'm quite harmless, I promise you!",
+        // line_6 - later walk-up: compliments their shoes - it would hate to waste them.
+        "What lovely shoes you have! It would hate to waste a good pair of shoes!"
+      ],
+      // closing - good night, friend - 'it' will keep the light on for you (the lure).
+      "closing": "Good night, friend! It will keep the light on for you! It always does!"
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE SLAG BAKER - The Slag Oven, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
+    // Looks: the baker's body in grey work clothes and a welder's visor, a fan on a bent pipe off a pack on its back; smoke comes off it.
+    // Place: a booth; a slab of hot iron with buns on it.
+    // Sells: Baked Potatoes x16 (4), Bread x16 (4), Dried Kelp x32 (3), Cooked Mutton x6 (7), Apples x6 (10), Milk (14), Lunch Tin (24).
+    // Special: Lunch Tin - a meal once a day, a different one each day.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "baker_foundry": {
+      "lines": [
+        // line_1 - first meeting: hot bread from the slag oven - and the heat comes off the baker.
+        "Hot bread, fresh from the slag oven. Mind the heat; it comes off me as much as the oven.",
+        // line_2 - later walk-up: don't lift the visor, there's little holding the face on.
+        "Please don't lift my visor. There isn't much left behind it holding my face on.",
+        // line_3 - later walk-up: share the fan, but don't stand too close.
+        "Come and stand by the fan with me. I'll share it, as long as you don't stand too close.",
+        // line_4 - later walk-up: he climbed into the oven for one loaf.
+        "I only climbed into the oven to fetch one loaf that had rolled to the back.",
+        // line_5 - later walk-up: the smell is mostly him.
+        "You'll get used to the smell of the place before long. It's mostly me.",
+        // line_6 - later walk-up: it's cooler inside the ovens - a bad invitation.
+        "It's cooler inside the ovens than it is out here, if you can believe it."
+      ],
+      // closing - the ovens are banked for the night; keep away from the door.
+      "closing": "The ovens are banked for the night. Don't stand anywhere near the door."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE IRON GARDENER - The Rust Garden, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
+    // Looks: something came up between the plates of a riveted iron body; it is all cutting edge.
+    // Place: a booth.
+    // Sells: Weeping Vines x8 (2), Nether Wart x6 (3), Crimson Fungus x4 (3), Wheat Seeds x6 (8), Dirt x16 (8), Oak Saplings x2 (8), Slag Sapling (14).
+    // Special: Slag Sapling - plant it: up comes a tree with iron, copper, coal and a little gold in its crown.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (steel).
+    // ------------------------------------------------------------------------------------------------------------
+    "gardener_foundry": {
+      "lines": [
+        // line_1 - first meeting: don't pick anything - every leaf has an edge.
+        "Don't pick anything in here. Every leaf in this garden has an edge on it.",
+        // line_2 - later walk-up: the plant wanted iron, so he gave it his.
+        "It wanted iron to grow, so I gave it all the iron I had in me.",
+        // line_3 - later walk-up: the plant prunes him now.
+        "I used to prune it. Now it prunes me, a little more every night.",
+        // line_4 - later walk-up: it opens for blood or oil - has the player any oil?
+        "It only opens its petals for blood or oil. You wouldn't have any oil on you?",
+        // line_5 - later walk-up: mind your sleeves, and the arm in them.
+        "Mind your sleeves around the plants, and mind whatever arm is inside them.",
+        // line_6 - later walk-up: anything grows here, if you feed it enough men.
+        "Anything will grow in this soil, as long as you feed it enough men."
+      ],
+      // closing - it folds itself up at dark - keep clear of the edges.
+      "closing": "It folds itself up when it gets dark, so keep well clear of the edges."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE CAST MASON - The Mould Shop, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
+    // Looks: everything here is cast, and so is she - and she is not set yet. Lava drips from her when stared at; smoke otherwise.
+    // Place: a booth.
+    // Sells: Blackstone Bricks x48 (4), Iron Bars x32 (4), Bricks x32 (4), Cut Copper x32 (5), Oak Planks x32 (8), Obsidian x4 (10), Girder x2 (12).
+    // Special: Girder - use it at an edge: a steel deck runs out ahead of you, two wide and up to 16 blocks long.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (steel).
+    // ------------------------------------------------------------------------------------------------------------
+    "mason_foundry": {
+      "lines": [
+        // line_1 - first meeting: don't open the mould - she hasn't set, and she'll run.
+        "Don't open the mould yet. I haven't finished setting, and I'll run if you rush me.",
+        // line_2 - later walk-up: she volunteered for the pour when they were a body short.
+        "They were one body short for the pour, so I volunteered before anyone asked.",
+        // line_3 - later walk-up: one crack in the casting, and she screamed through it for a week.
+        "I came out a perfect casting except for one crack, and I screamed through it for a week.",
+        // line_4 - later walk-up: she has no eyelids against the light.
+        "Is it very bright out there? I have no eyelids to close against it.",
+        // line_5 - later walk-up: touch the iron and you'd be in every brick she makes - don't.
+        "Put your hand on the iron. After that, you'd be in every brick I make.",
+        // line_6 - later walk-up: she runs when stared at - please look away (the model drips when watched).
+        "I start to run a little when people stare at me, so please look somewhere else."
+      ],
+      // closing - she has to set overnight - don't jog the mould on the way past.
+      "closing": "I have to set overnight. Please don't jog the mould on your way past."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE RIVETER - The Rivet Stand, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
+    // Looks: a smooth iron head with a great many small holes in it, each with a rivet waiting in it until it is wanted.
+    // Place: a booth.
+    // Sells: Arrows x48 (6), Crossbow (8), Shears (3), Chains x8 (3), Chain Arrows x4 (10), Bow (14), Homing Rivet (14).
+    // Special: Homing Rivet - use it once to mark where you stand, and again, from anywhere, to be pulled back. (Chain Arrows chain up to four monsters to the spot for eight seconds.)
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (steel).
+    // ------------------------------------------------------------------------------------------------------------
+    "fletcher_foundry": {
+      "lines": [
+        // line_1 - first meeting: his quota was a thousand rivets a day, and he kept the extras (in his head).
+        "My quota was a thousand rivets a day, and I found somewhere to keep the extras.",
+        // line_2 - later walk-up: it only hurts when somebody startles him - then they all come out.
+        "It doesn't hurt at all until somebody startles me, and then it all comes out at once.",
+        // line_3 - later walk-up: please don't startle him.
+        "Please don't startle me. I can't promise where the rivets will go.",
+        // line_4 - later walk-up: come round the side - no, don't.
+        "Come round the side so I can see you. No, on second thoughts, don't do that either.",
+        // line_5 - later walk-up: every rivet is stamped with his name.
+        "Every rivet I make has a name stamped on it, and the name is always mine.",
+        // line_6 - later walk-up: he'd tip his hat, but it is riveted on.
+        "I'd take my hat off to you, but somebody riveted it on years ago."
+      ],
+      // closing - he gets prickly at night and can't help where it goes - leave.
+      "closing": "I'm closing the doors. I get prickly at night, and I can't help where it goes."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE SHADOW - The Scorched Wall, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
+    // Looks: there was a flash; this is the mark it left on the wall, and it is still working. Ash drifts off the wall.
+    // Place: a booth backed by the scorched wall.
+    // Sells: Black Dye x16 (1), Orange Dye x16 (2), Gray Concrete x32 (3), Torches x32 (3), Blue Dye x8 (6), Paintings x4 (9), High-Visibility Paint (6).
+    // Special: High-Visibility Paint - throw it at a monster: for ten seconds all the others go for that one.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (steel).
+    // ------------------------------------------------------------------------------------------------------------
+    "painter_foundry": {
+      "lines": [
+        // line_1 - first meeting: he was standing right there when the flash came - and still is.
+        "I was standing right here when the flash came, and I'm standing here still.",
+        // line_2 - later walk-up: they painted over him twice and he came back.
+        "They painted over me twice, and both times I came back through the whitewash.",
+        // line_3 - later walk-up: don't lean on the wall, he's spread thin across it.
+        "Please don't lean on this wall. I'm spread very thin across it.",
+        // line_4 - later walk-up: points out their own shadow - keep it close.
+        "You've got a shadow of your own, look, just behind you. Keep it close.",
+        // line_5 - later walk-up: he never saw the flash himself.
+        "The flash was so bright, I'm told. I never got to see it myself.",
+        // line_6 - later walk-up: bring the lamp nearer - he grows with the light.
+        "Bring the lamp a little nearer. I grow larger when the light comes close."
+      ],
+      // closing - when the light goes, so does he - hurry along.
+      "closing": "When the light goes, so do I. Hurry along before I fade."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE HEADSTRONG SMITH - The Headstrong Smithy, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
+    // Looks: the anvil was always free, and always the right height - his flattened head is it. Sparks and smoke rise off it.
+    // Place: a booth.
+    // Sells: Iron Ingots x8 (7), Iron Pickaxe (5), Iron Sword (5), Anvil (12), Iron Chestplate (17), Diamond Boots (34), Pocket Crucible (14).
+    // Special: Pocket Crucible - smelts all the ore and cooks all the food you carry, at once. Eight times.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (steel).
+    // ------------------------------------------------------------------------------------------------------------
+    "smith_foundry": {
+      "lines": [
+        // line_1 - first meeting: asks them to hold the work and hit as hard as they can - on his head.
+        "Hold this steady, no, here, and hit it as hard as you can. Don't mind my head.",
+        // line_2 - later walk-up: he can't hear them over the ringing.
+        "I can't hear a word you're saying. All I can hear is the ringing.",
+        // line_3 - later walk-up: don't worry about hurting him - there's nothing soft left.
+        "Don't worry about hurting me. There's nothing soft left in my skull to hurt.",
+        // line_4 - later walk-up: he had an idea once, and it was hammered flat.
+        "I had an idea once, but somebody hammered it flat before I could say it.",
+        // line_5 - later walk-up: urges them to hit harder.
+        "Hit harder than that. The last fellow wasn't nearly so ashamed of his work.",
+        // line_6 - later walk-up: their head is the wrong shape for the job - but he can fix that.
+        "Your head is the wrong shape for this line of work, but I can help with that."
+      ],
+      // closing - the end-of-shift whistle; his head rings like a bell.
+      "closing": "That's the whistle for the end of the shift. My head is ringing like a bell."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE DISTILLED BREWER - The Still, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
+    // Looks: it takes a good while to distil anybody; she is in the still, and nearly clear. Steam comes off the top.
+    // Place: a booth.
+    // Sells: Fire Resistance 8 min (5), Swiftness 8 min (8), Water Breathing 8 min (7), Healing Splash (10), Regeneration 8 min (14), Overtime Tonic (10).
+    // Special: Overtime Tonic - the good potion effects you have now last five minutes longer. Not strength or resistance.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "brewer_foundry": {
+      "lines": [
+        // line_1 - first meeting: she's nearly clear - one more boil.
+        "I'm nearly clear now. One more boil should see me through.",
+        // line_2 - later walk-up: she leaned in to read the dial and the lid came down.
+        "I only leaned in to read the pressure dial, and the lid came down.",
+        // line_3 - later walk-up: what runs from the tap is pure, and nearly all her - the potions are her.
+        "What runs out of the tap is very pure, and nearly all of it is me.",
+        // line_4 - later walk-up: wipe the glass, she wants to see their face before she's gone.
+        "Wipe the glass, would you? I'd like to see your face before I'm gone.",
+        // line_5 - later walk-up: don't tap on the glass.
+        "Please don't tap on the glass. Everything is very loud from in here.",
+        // line_6 - later walk-up: drink up, there's plenty more of her.
+        "Drink up, and don't worry. There's plenty more of me where that came from."
+      ],
+      // closing - the pressure is rising, so the valve shuts until morning.
+      "closing": "The pressure is rising, so I'm shutting the valve until morning."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE PAY OFFICE - The Pay Office, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
+    // Looks: the pay office itself, with a glaring face where the numbers were. It opens when you are due, and you are overdue.
+    // Place: a booth.
+    // Sells: Gold Ingots x8 (7), Redstone x32 (4), Clock (2), Diamonds x3 (24), Netherite Scrap (48), Totem of Undying (60), Time Card (16).
+    // Special: Time Card - punch it by day, and the night comes two minutes later. Once a day.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (steel).
+    // ------------------------------------------------------------------------------------------------------------
+    "collector_foundry": {
+      "lines": [
+        // line_1 - first meeting: they're late - their shift began before they were born.
+        "You're late. Your shift started a long time before you were born.",
+        // line_2 - later walk-up: their card says they died here on a Tuesday.
+        "According to your card, you died at this foundry on a Tuesday.",
+        // line_3 - later walk-up: nobody is paid until the whole shift comes back, and none has.
+        "Nobody gets paid until the whole shift is back, and nobody has come back.",
+        // line_4 - later walk-up: sign here, and a finger in the wax.
+        "Sign here, and here, and then press a finger into the wax. Any finger will do.",
+        // line_5 - later walk-up: screaming on the floor is docked a day's wages.
+        "We dock a day's wages for screaming on the floor, so please keep it down.",
+        // line_6 - later walk-up: the clock ticked - another hour of theirs gone (time pressure).
+        "Did you hear the clock tick just then? That was another hour of yours gone."
+      ],
+      // closing - the office is clocking off; the player, it says, is not.
+      "closing": "The office is clocking off for the night. You, I'm afraid, are not."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE COACHMAN - The Waystation, a destination on the Old Road (a place drawn in Tiled, reached along the road). Comes after night 3.
+    // Looks: the last coach came in with nobody holding the reins; the horse has been wearing the coachman since - his cape and hat, what is left of him looking out, a whip. Its breath steams.
+    // Place: the ruined coaching inn's broken hall.
+    // Sells: Bread x6 (3), Lanterns x4 (4), Oak Planks x64 (5), Cobblestone Walls x16 (5), Healing Potion (12), Golden Apples x2 (20).
+    // Special: no 'only here' ware. Also there: Vigor, Swift and Scavenger perk machines; M1911 and Uzi wall guns.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "coachman": {
+      "lines": [
+        // line_1 - first meeting: climb in, there's room - the driver was going their way too, once.
+        "Climb in, there's room. He was going your way too, before he stopped going anywhere.",
+        // line_2 - later walk-up: the driver still says 'whoa' but never pulls the reins.
+        "Whoa there, whoa. He still says it every time we move, though he never pulls the reins.",
+        // line_3 - later walk-up: how the horse came to be holding the coachman.
+        "The last coach came in with nobody holding the reins, and I've been holding him since.",
+        // line_4 - later walk-up: the driver only talks when the horse yawns.
+        "Don't mind the driver. He only talks when the horse yawns.",
+        // line_5 - later walk-up: sixteen hands high together, four of them his.
+        "We stand sixteen hands high together, and four of those hands are his.",
+        // line_6 - later walk-up: feed the horse first, then talk about change - buy something.
+        "Feed the horse first, and then we can talk about your change."
+      ],
+      // closing - no more coaches tonight; the driver has gone quiet.
+      "closing": "There are no more coaches tonight. He's gone very quiet in the saddle."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE DROVER - The Drovers' Camp, a destination on the Old Road (a place drawn in Tiled, reached along the road). Comes after night 5.
+    // Looks: they hung a bell on him so that he would not stray - a great bell on an ox's yoke over his head, the clapper inside.
+    // Place: a stall between two wagons under a crag.
+    // Sells: Cooked Mutton x5 (3), Leather Tunic (5), Arrows x32 (6), Hay Bales x8 (4), Campfire (4), Healing Potion (12).
+    // Special: no 'only here' ware. Also there: Swift, Scavenger and Second Wind perk machines; M1911, SKS and Uzi wall guns.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "drover": {
+      "lines": [
+        // line_1 - first meeting: the bell is his hello.
+        "Did you hear that bell? Good. That was me saying hello.",
+        // line_2 - later walk-up: the herd came back without the other drovers.
+        "The herd went on without me, and later the herd came back without them.",
+        // line_3 - later walk-up: if the bell rings while he isn't moving, run - a warning.
+        "If you hear the bell ringing and I'm not moving, then run, and don't look back.",
+        // line_4 - later walk-up: asks them to count the cattle; the bell only lets him see the ground.
+        "Count the cattle for me, would you? The bell only lets me see the ground.",
+        // line_5 - later walk-up: the bell keeps him from straying, and keeps ringing.
+        "They hung a bell on me so I'd never stray, and now I can't stop ringing.",
+        // line_6 - later walk-up: don't pull the rope - it's fastened to his head.
+        "Everybody wants to pull on the rope. Please don't; it's fastened to my head."
+      ],
+      // closing - that was the evening bell - get into the pen with the others (go and shelter).
+      "closing": "That was the evening bell. Get into the pen with the others, quickly."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE LANDLORD - The Crooked Lantern, a destination on the Old Road (a place drawn in Tiled, reached along the road). Comes after night 7.
+    // Looks: drink up, he said, and they did, and it was his turn - a barrel on its side, end to you, the staves biting somebody who had one too many; a tap, a cloth and a mug.
+    // Place: the tavern's bar.
+    // Sells: Stew x3 (4), Cake (5), Barrels x4 (5), Oak Doors x2 (4), Healing Potion (12), Strength Potion (14), Golden Apples x2 (20).
+    // Special: no 'only here' ware (the Strength Potion is billed as his own brew). Also there: Vigor, Ironskin and Deadeye perk machines; M870, MP5 and SKS wall guns.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "landlord": {
+      "lines": [
+        // line_1 - first meeting: pull up a stool - he'd come round, but he's in the cask.
+        "Pull up a stool. I'd come round the bar, but I've been in this cask since closing time.",
+        // line_2 - later walk-up: one of everything behind the bar, some still in somebody.
+        "We've one of everything behind the bar, though some of it is still in somebody.",
+        // line_3 - later walk-up: somebody at the bottom of the cask owes him.
+        "There's a fellow at the bottom of the cask who owes me for three pints.",
+        // line_4 - later walk-up: mind the lid when reaching in - it doesn't come up again.
+        "Mind the lid when you reach in. It comes down hard, and it doesn't come up again.",
+        // line_5 - later walk-up: how he came to be drunk himself.
+        "Drink up, I told them, and they did. Then it was my turn to be drunk.",
+        // line_6 - later walk-up: 'on the house' or 'in the house' - a sales push with a pun.
+        "The next one's on the house. Or in the house. It's all the same to me now."
+      ],
+      // closing - a landlord's last call: time, the cork goes back in.
+      "closing": "Time, ladies and gentlemen, time. I'm putting the cork back in for the night."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE INNKEEPER - The Last Inn, one of the Old Road's own islands (when the run starts elsewhere, it comes once the Old Road's gate is opened).
+    // Looks: 'there is always a room; it is quite a small room' - everybody's keys on him, a door beside him that is being looked through, a candle and a bell to ring for service.
+    // Place: a booth.
+    // Sells: Torches x16 (2), Bread x6 (3), Cobblestone x64 (5), Iron Bars x16 (8), Healing Potion (12), Golden Apples x2 (20).
+    // Special: no 'only here' ware.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "innkeeper": {
+      "lines": [
+        // line_1 - first meeting: there's always a room - small, but theirs (a coffin joke).
+        "There's always a room at the Last Inn. It's quite a small room, but it's yours.",
+        // line_2 - later walk-up: breakfast at seven, and so is 'he'.
+        "Breakfast is served at seven, and so is he. Please be prompt.",
+        // line_3 - later walk-up: the last guest never checked out.
+        "Our last guest never checked out. He's been very quiet ever since.",
+        // line_4 - later walk-up: the room is dark, warm and fits them exactly.
+        "You'd like the room. It's dark, it's warm, and it fits you exactly.",
+        // line_5 - later walk-up: don't look through the keyhole - he's looking back.
+        "Please don't look through the keyhole. It's rude, and I'm looking back.",
+        // line_6 - later walk-up: sign the guest book, first name only - for the headstone.
+        "Sign the guest book, just your first name. That's all they'll need for the stone."
+      ],
+      // closing - he is locking the front door, and the player's room as well.
+      "closing": "I'm locking the front door now, and the door to your room as well."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE SEXTON - The Sexton's Lodge, a destination in the Cemetery. Comes after night 1.
+    // Looks: he rings the bell himself, morning and evening; there was only the one rope - a great deal of neck, his tongue out, a very small coffin by him.
+    // Place: the back of the gravedigger's lodge, facing the door.
+    // Sells: Lanterns x4 (4), Dark Oak Planks x64 (5), Deepslate Walls x16 (5), Iron Shovel (6), Healing Potion (12), Golden Apples x2 (20).
+    // Special: no 'only here' ware. Also there: Vigor, Ironskin and Scavenger perk machines; M1911 and M870 wall guns.
+    // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "sexton_cemetery": {
+      "lines": [
+        // line_1 - first meeting: he'd come down to greet them, but there was only one rope.
+        "I'd come down to greet you, but there was only the one rope in the tower.",
+        // line_2 - later walk-up: he rings for everyone buried here; nobody rang for him.
+        "I ring the bell for everybody who's buried here. Nobody rang it for me.",
+        // line_3 - later walk-up: he tells the time by his own twitching.
+        "I keep time by the twitching now. It must be getting on for midnight.",
+        // line_4 - later walk-up: he can tell their size from up there.
+        "That's your size; I can tell from up here. I've had years of practice.",
+        // line_5 - later walk-up: the view is lovely once you get used to the neck.
+        "The view from the belfry is lovely, once you get used to the neck.",
+        // line_6 - later walk-up: asks their age so he can toll for it.
+        "I toll once for every year of a life. Tell me how old you are, and I'll begin."
+      ],
+      // closing - said at dawn: the morning bell; he'll hang about up there until dark.
+      "closing": "That's the morning bell. I'll just hang about up here until dark."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE GRAVEDIGGER - The Gravedigger's Cottage, a destination in the Cemetery. Comes after night 4; about a third of the time it arrives burnt out.
+    // Looks: he has not needed the spade for years, nor the eyes; he sees with his hands. Dirt flies while he digs.
+    // Place: inside the timber cottage, among the coffin boards.
+    // Sells: Torches x16 (3), Spruce Logs x32 (5), Iron Bars x16 (8), Iron Shovel (6), Regeneration Potion (12), Golden Apples x2 (20).
+    // Special: no 'only here' ware. Also there: Swift, Deadeye and Scavenger perk machines; Uzi and M870 wall guns.
+    // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "digger_cemetery": {
+      "lines": [
+        // line_1 - first meeting: come closer - he sees with his hands.
+        "Come closer and let me see you. I see with my hands now, so closer than that.",
+        // line_2 - later walk-up: they're still warm; that won't do in his graveyard.
+        "You're still warm. That won't do at all, not out here among my graves.",
+        // line_3 - later walk-up: he gave one a nicer grave and ate the old one.
+        "I dug this one a nicer grave, and then I ate the one he'd been lying in.",
+        // line_4 - later walk-up: asks for their hand so he can feel the bones.
+        "Hold your hand out for me, just the one. I want to feel the bones.",
+        // line_5 - later walk-up: the dead sound different once they're awake.
+        "They sound so different under the ground once they're awake.",
+        // line_6 - later walk-up: he heard their heart from under the hill - it's racing.
+        "I heard your heart all the way from under the hill. It's beating very fast."
+      ],
+      // closing - said at dawn: he smells the sun coming, so down into the earth.
+      "closing": "I can smell the sun coming, so down into the earth I go."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE CHAPLAIN - The Chapel of Rest, a destination in the Cemetery. Comes after night 3.
+    // Looks: one candle is lit from the next, and he was the first - a man of candle wax, run down over his shoulders, one hand lit too.
+    // Place: the altar end of the roofless chapel.
+    // Sells: Candles x8 (3), Soul Lanterns x4 (4), Holy Water (10), Regeneration Potion (12), Golden Apples x2 (20), Bookshelves x4 (10).
+    // Special: no 'only here' ware. Holy Water is a splash potion that heals the living and that the risen hate. Also there: Vigor, Deadeye and Swift perk machines; MP5 and SKS wall guns.
+    // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "chaplain_cemetery": {
+      "lines": [
+        // line_1 - first meeting: come in out of the dark, but not too close - warmth softens him.
+        "Come in out of the dark, but don't stand too close. I go soft when people are warm.",
+        // line_2 - later walk-up: he had a better face this morning.
+        "I had a much better face this morning, before the evening service.",
+        // line_3 - later walk-up: take a candle - or a finger, they burn as well.
+        "Take a candle with you. If it won't light, take a finger instead; they burn just as well.",
+        // line_4 - later walk-up: every candle was lit from the one before, and he was the first.
+        "Every candle here was lit from the one before it, and I was the first.",
+        // line_5 - later walk-up: burning doesn't hurt, he only gets shorter.
+        "Burning doesn't hurt in the least. I only get a little shorter every night.",
+        // line_6 - later walk-up: blow out any candle and somebody in the village stops breathing - don't.
+        "Blow out any candle you like, and somebody in the village stops breathing."
+      ],
+      // closing - said at dawn: it's getting warm, he must set before he runs.
+      "closing": "It's getting warm in here, and I'd better set before I run."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE VIGIL KEEPER - The Vigil Chapel, a destination in the Cemetery. Comes after night 6; about a third of the time it arrives burnt out.
+    // Looks: somebody has to stay awake with the dead; it takes four hands, two of them holding the eyelids that keep trying to shut.
+    // Place: by the altar of the wooden chapel; coffee on the counter.
+    // Sells: Candles x8 (3), Lanterns x4 (4), Holy Water (10), Night Vision (8), Golden Apples x2 (20), Totem of Undying (60).
+    // Special: no 'only here' ware. Also there: Vigor, Ironskin and Swift perk machines; M4A1 and Vector wall guns.
+    // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "vigil_cemetery": {
+      "lines": [
+        // line_1 - first meeting: he hasn't closed his eyes since Tuesday, and won't.
+        "I haven't closed my eyes since Tuesday, and I don't intend to start now.",
+        // line_2 - later walk-up: don't blink while you're with him.
+        "Don't blink while you're with me. I'll notice, because I never do.",
+        // line_3 - later walk-up: whenever he nods off, one of the dead sits up - why he stays awake.
+        "Every time I nod off for a moment, one of them sits up in its coffin.",
+        // line_4 - later walk-up: two of the hands aren't his.
+        "Two of these hands aren't mine, but they're a great help with the coffee.",
+        // line_5 - later walk-up: sit with him - it'll be their turn to keep watch soon.
+        "Sit with me for a while. It'll be your turn to keep watch before long.",
+        // line_6 - later walk-up: he saw them coming; he sees everything coming.
+        "I saw you coming from a long way off. I see everything coming, and I can't stop."
+      ],
+      // closing - said at dawn: it's light, so he can rest his hands, never his eyes.
+      "closing": "It's light now, so I can rest my hands, though never my eyes."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE FAMILY - The Tomb Walk, a destination in the Cemetery. Comes after night 5.
+    // Looks: the vault was built for one: Father, Mother and the little one, three heads stacked on one body.
+    // Place: inside the one family vault whose gate was left open.
+    // Sells: Soul Lanterns x4 (4), Deepslate Bricks x32 (6), Iron Bars x16 (8), Holy Water (10), Golden Apples x2 (20), Totem of Undying (60).
+    // Special: no 'only here' ware. Also there: Ironskin, Deadeye and Scavenger perk machines; Vector and AK-47 wall guns.
+    // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "family_cemetery": {
+      "lines": [
+        // line_1 - first meeting: all three heads say good evening, one after another.
+        "Good evening! Good evening. Evening! We all say it, because we all mean it.",
+        // line_2 - later walk-up: always room for one more in a vault built for one.
+        "There's always room for one more in the vault, though it was only ever built for one.",
+        // line_3 - later walk-up: Mother and Father both comment on the player.
+        "Mother says you're looking thin, and Father says you're looking very nice.",
+        // line_4 - later walk-up: the little one wants to hold their hand.
+        "The little one would like to hold your hand, if you'll let her.",
+        // line_5 - later walk-up: they share everything - coat and liver.
+        "We share everything in this family. We share the coat, and we share the liver.",
+        // line_6 - later walk-up: whoever they ask, all of them answer.
+        "Which of us were you asking? Never mind. All of us will answer."
+      ],
+      // closing - said at dawn: bedtime - Father, shut the lid!
+      "closing": "It's bedtime for all of us. Shut the lid, Father. Yes, shut it now!"
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE MOURNER - Mourner's Rest, the Cemetery's first stall (a candle-lit stall among the headstones).
+    // Looks: she has cried her eyes out, all but one; a veil drawn over her, a wet handkerchief, and a wrist and hand on her that are not hers (her lines: his).
+    // Place: a booth.
+    // Sells: Soul Lanterns x4 (4), Candles x8 (3), Deepslate Bricks x32 (6), Iron Bars x16 (8), Healing Potion (12), Golden Apples x2 (20), Bookshelves x4 (10), Totem of Undying (60), Moon Amulet (6).
+    // Special: no 'only here' ware. The Moon Amulet makes night fall at once when used.
+    // Hours: day hours (her island's hours: "day") - she is not dead, and her Moon Amulets are wanted by day. Her shutter is still the Cemetery's gate.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "mourner_cemetery": {
+      "lines": [
+        // line_1 - first meeting: she hasn't been herself since the funeral.
+        "Forgive me, I haven't been myself. I haven't been anyone since the funeral.",
+        // line_2 - later walk-up: the player has his eyes; she kept one.
+        "Did you know him? You have his eyes. I kept one of them myself.",
+        // line_3 - later walk-up: may she borrow their shoulder - something heavy to put down.
+        "May I borrow your shoulder? I have something heavy that needs putting down.",
+        // line_4 - later walk-up: she cried until her eyes came out, all but one.
+        "I cried until my eyes came out, all but one, and that one won't stop seeing.",
+        // line_5 - later walk-up: her husband still holds her - that arm is his.
+        "He used to hold me every night. Well, this is him, holding me now.",
+        // line_6 - later walk-up: buy something for the pain - with a warning that it takes something back.
+        "Buy something for the pain. I tried it myself, but it takes something back."
+      ],
+      // closing - said ~30 s before dark: she can't be out after dark - he'll want his hand back.
+      "closing": "I can't be out after dark. He'll want his hand back."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE GROWER - The Kitchen Garden, a destination in the Sunken Garden. Comes after night 1.
+    // Looks: he keeps the cabbages; it is hard to say from which end - two rows of leaves wrapped round what is in there.
+    // Place: the potting shed against the walled garden's north wall.
+    // Sells: Baked Potatoes x8 (3), Cake (5), Bone Meal x16 (4), Hay Bales x8 (5), Garden Fences x16 (5), Golden Carrots x6 (12), Healing Potion (12).
+    // Special: no 'only here' ware. Also there: Vigor, Scavenger and Second Wind perk machines; M1911 and short double-barrel wall guns.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "grower_garden": {
+      "lines": [
+        // line_1 - first meeting: pick any head but that one - it's his mother.
+        "Pick any head you like, but not that one. That one is my mother.",
+        // line_2 - later walk-up: the cabbages came up in rows, and so did 'we'.
+        "The cabbages come up in neat rows, and so did all of us.",
+        // line_3 - later walk-up: don't pull his leaves, he's still growing.
+        "Please don't pull at my leaves. I haven't finished growing yet.",
+        // line_4 - later walk-up: the greens would like to eat theirs too.
+        "You're meant to eat your greens, I know. The greens would like to eat theirs, too.",
+        // line_5 - later walk-up: he was planted on Tuesday.
+        "I was planted on Tuesday, and I'm coming along very nicely, thank you.",
+        // line_6 - later walk-up: asks to be watered on the way out.
+        "Water me on your way out, would you? The roots get so dry at night."
+      ],
+      // closing - he folds his leaves up for the night - good night, Mother.
+      "closing": "I'm folding my leaves up for the night. Good night, and good night, Mother."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE FERRYMAN - The Willow Mere, a destination in the Sunken Garden. Comes after night 3.
+    // Looks: he was under the boat for a week; something moved in - its eyes out of his, feelers in the mouth, the boat keel up over them.
+    // Place: the boathouse on the north shore of the mere; water drips from him.
+    // Sells: Cooked Cod x6 (3), Oak Boat (4), Lily Pads x12 (3), Fishing Rod (5), Lanterns x4 (4), Water Breathing (8), Golden Apples x2 (20).
+    // Special: no 'only here' ware. Also there: Swift, Deadeye and Vigor perk machines; M870 and SKS wall guns.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "ferryman_garden": {
+      "lines": [
+        // line_1 - first meeting: mind your head on the hull - he lives under it now.
+        "Mind your head on the hull. This boat used to float, before I moved in under it.",
+        // line_2 - later walk-up: the man isn't using his body any more.
+        "He isn't using any of this any more. I asked him, and he didn't say no.",
+        // line_3 - later walk-up: offers to shake hands; everyone refuses once they see what's holding it.
+        "Shake my hand? No? Everyone says no, once they see what's holding it.",
+        // line_4 - later walk-up: it outgrew its last body.
+        "I lived in a smaller body before this one, but I outgrew it.",
+        // line_5 - later walk-up: roomy inside, once the old owner is cleared out.
+        "It's very roomy inside, once you've cleared out whatever was there before.",
+        // line_6 - later walk-up: the fish is fresh - fresher than him (buy).
+        "Everything I sell came up fresh today. It's fresher than he is, anyway."
+      ],
+      // closing - the tide is in, so the boat comes down over him.
+      "closing": "The tide is in, so I'm pulling the boat down over me."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE TOPIARY - The Drowned Parterre, a destination in the Sunken Garden. Comes after night 6.
+    // Looks: she was cut to look at, and she looks back - a hedge clipped into a bird-like woman with a mask, a beak behind it; she does her own ends.
+    // Place: the orangery on the garden's terrace.
+    // Sells: Glow Berries x12 (4), Honey Bottles x4 (6), Regeneration Potion (12), Healing Potion (12), Strength Potion (16), Golden Apples x2 (20), Enchanted Golden Apple (80).
+    // Special: no 'only here' ware. Also there: Ironskin, Second Wind and Deadeye perk machines; MP5 and M16A1 wall guns.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "topiary_garden": {
+      "lines": [
+        // line_1 - first meeting: asks them to walk round her and say if she's even.
+        "Do I look even to you? Walk all the way round me, slowly, and tell me.",
+        // line_2 - later walk-up: she counts nine of them - no, nine of her.
+        "I count nine of you standing there. No, I'm sorry, there are nine of me.",
+        // line_3 - later walk-up: she was clipped every spring, now she clips back.
+        "They clipped me into shape every spring, so now I've started clipping back.",
+        // line_4 - later walk-up: don't touch the leaf-feathers, they blink.
+        "Please don't touch my feathers. They're only leaves, but they'll blink at you.",
+        // line_5 - later walk-up: she has seen them everywhere, even asleep in bed.
+        "I saw you on the lawn earlier, and then on the stairs, and then asleep in your bed.",
+        // line_6 - later walk-up: hold still, she wants to trim them.
+        "Hold still for me. You have a bit sticking out that ought to be trimmed."
+      ],
+      // closing - night: she closes some of her eyes, never all.
+      "closing": "It's night now. I close some of my eyes at night, but never all of them."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE PUMPER - The Pump House, a destination in the Sunken Garden. Comes after night 2; always a shop.
+    // Looks: the well had to go somewhere - him, plumbed in at the back. Water drips off him.
+    // Place: the door of the brick pump house over the old well (the cheapest water anywhere).
+    // Sells: Water Bucket (4), Cauldron (6), Sponge (10), Packed Ice x8 (8), Kelp x16 (3), Water Breathing (8), Healing Potion (12).
+    // Special: no 'only here' ware.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "pumper_garden": {
+      "lines": [
+        // line_1 - first meeting: please don't make him laugh, he's very full.
+        "Please don't make me laugh. I'm very full, and it all has to go somewhere.",
+        // line_2 - later walk-up: every drop from the well comes through him.
+        "Every drop from the well comes through me now. It had to go somewhere.",
+        // line_3 - later walk-up: forty years at the handle, stopped once.
+        "I've worked this handle for forty years, and I only stopped the once.",
+        // line_4 - later walk-up: careful with anything sharp - or both get wet.
+        "Be careful with anything sharp around me, or we'll both get very wet.",
+        // line_5 - later walk-up: he can hear it moving inside him at night.
+        "When I lie down at night, I can hear it moving about inside me.",
+        // line_6 - later walk-up: begs them to take a drink - buy the water.
+        "Have a drink, please. I'm begging you; somebody take a drink."
+      ],
+      // closing - he has to let some of the water out and would rather be alone.
+      "closing": "I've got to let some of this water out now, and I'd rather be alone for it."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE FLORIST - The Lily Stall, the Sunken Garden's first stall (a stall under a striped awning, knee-deep in flowers).
+    // Looks: she does a lovely arrangement, and she is in it, with a ribbon round her neck.
+    // Place: a booth.
+    // Sells: Moss Blocks x32 (4), Scaffolding x16 (6), Glow Berries x12 (4), Bone Meal x16 (4), Oak Saplings x4 (5), Water Bucket (8), Regeneration Potion (12), Enchanted Golden Apple (80).
+    // Special: no 'only here' ware.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "florist_garden": {
+      "lines": [
+        // line_1 - first meeting: smell the flowers - closer than that.
+        "Smell the flowers, go on. You'll need to come closer than that.",
+        // line_2 - later walk-up: cut flowers last if you don't cut all the way through.
+        "Cut flowers last much longer if you don't cut them all the way through.",
+        // line_3 - later walk-up: wedding or funeral? they don't know yet.
+        "Is it for a wedding or a funeral? You don't know yet, do you? How sweet.",
+        // line_4 - later walk-up: she's the one in the middle with the ribbon round her neck.
+        "I'm the one in the middle of the arrangement, with the ribbon round my neck.",
+        // line_5 - later walk-up: he loves me, he loves me not.
+        "He loves me, he loves me not. He ran out of petals before he ran out of me.",
+        // line_6 - later walk-up: she'd lend a hand, but they're all in the display.
+        "I'd lend you a hand, but I've already used every one of them in the display."
+      ],
+      // closing - the petals come down at dusk - tuck in your fingers.
+      "closing": "We close at dusk, so tuck your fingers in as the petals come down."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE COOK - The Shift Canteen, a destination in the Foundry. Comes after night 1.
+    // Looks: the soup is off, and has been for years; his head, hat on, comes up out of the pot to see if it is done. Steam rises off it.
+    // Place: the canteen's serving hatch.
+    // Sells: Stew x4 (4), Baked Potatoes x12 (4), Cooked Beef x8 (6), Golden Carrots x8 (10), Cake (6), Healing Potion (12), Golden Apples x2 (20).
+    // Special: no 'only here' ware. Also there: Vigor, Swift and Second Wind perk machines; MP5 and Uzi wall guns.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "cook_foundry": {
+      "lines": [
+        // line_1 - first meeting: soup's on, and so is the cook, nearly done.
+        "The soup's on the stove, and I'm very nearly done myself.",
+        // line_2 - later walk-up: don't lift the lid - oh dear.
+        "Don't lift the lid, please. Oh dear, now you've let all the heat out.",
+        // line_3 - later walk-up: it needs salt; would they cry into it?
+        "It needs salt. If you'd cry a little into the pot, that would help.",
+        // line_4 - later walk-up: seconds? there's plenty of him.
+        "Would you like seconds? There's plenty of me left to go round.",
+        // line_5 - later walk-up: it was a slow day, and a slow boil.
+        "It was a slow day in the canteen, and it was a very slow boil.",
+        // line_6 - later walk-up: everything tastes a little of him.
+        "Everything I cook tastes a little of the job, and a little of me."
+      ],
+      // closing - the lid goes on the pot, and he stays inside for the night.
+      "closing": "The lid is going on the pot, and I'm stopping inside it for the night."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE CRIBMAN - The Casting Hall, a destination in the Foundry. Comes after night 3.
+    // Looks: everything in its place; he keeps parts of his own face in the tool-crib drawers (his tongue is in one).
+    // Place: the tool crib's window, an iron cage in the shed's corner.
+    // Sells: Iron Pickaxe (12), Iron Axe (12), Iron Bars x16 (8), Chains x8 (4), Anvil (18), Iron Ingots x8 (10), Shield (12), Healing Potion (12).
+    // Special: no 'only here' ware. Also there: Ironskin, Second Wind and Scavenger perk machines; M870 and SKS wall guns.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "cribman_foundry": {
+      "lines": [
+        // line_1 - first meeting: everything has a drawer - including one for the player.
+        "Everything here has its own drawer. If you look long enough, you'll find yours.",
+        // line_2 - later walk-up: sign for what you borrow, or he keeps something of yours.
+        "Sign for anything you borrow. If you lose it, I keep something of yours instead.",
+        // line_3 - later walk-up: not that drawer, that one is watching.
+        "It's in the top left drawer. No, not that one; that one is watching you.",
+        // line_4 - later walk-up: he finds his tongue in with the spanners.
+        "I can't seem to find my tongue. Ah, there it is, in with the spanners.",
+        // line_5 - later walk-up: nothing leaves without a signature, not even him.
+        "Nothing leaves the crib without a signature, and I certainly never have.",
+        // line_6 - later walk-up: he has a drawer just right for their hands.
+        "You have lovely hands. I've a drawer that's exactly the right size for them."
+      ],
+      // closing - everything goes back in its drawer at night - everything.
+      "closing": "Everything goes back into its drawer at night, and I do mean everything."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE FOREMAN - The Goods Yard, a destination in the Foundry. Comes after night 5.
+    // Looks: the six-fifteen did not stop, and neither did he - a clean hat, his lamp, a yard of rail for a desk (his lines say not all of him was found).
+    // Place: his office window up on the loading platform.
+    // Sells: Rails x32 (6), Minecart (6), Scaffolding x32 (8), Ladders x16 (4), Crossbow (15), Arrows x32 (8), Healing Potion (12), Golden Apples x2 (20).
+    // Special: no 'only here' ware. Also there: Deadeye, Ironskin and Swift perk machines; AK-47 and M4A1 wall guns.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "foreman_foundry": {
+      "lines": [
+        // line_1 - first meeting: they're late for the six-fifteen, as he was.
+        "You're late for the six-fifteen. So was I, and it didn't wait for me either.",
+        // line_2 - later walk-up: mind the gap - he fills it now.
+        "Mind the gap between the platform and the train. I'm what fills it now.",
+        // line_3 - later walk-up: he only looked away for a second.
+        "I only looked away from the track for a second.",
+        // line_4 - later walk-up: he's all here, give him a moment to find the rest.
+        "I'm all here. Give me a moment, and I'll find where the rest of me went.",
+        // line_5 - later walk-up: stand clear of the edge, do as he says - a real safety warning.
+        "Stand clear of the edge, and do exactly as I tell you. I know this line.",
+        // line_6 - later walk-up: they sent his hat home first.
+        "They sent my hat home to the wife first. The rest of me took weeks."
+      ],
+      // closing - the last train of the night - don't wave at it.
+      "closing": "That's the last train of the night. Whatever you do, don't wave at it."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE TAPPER - The Tapping Floor, a destination in the Foundry. Comes after night 4; always a shop.
+    // Looks: somebody has to taste it - the furnace-man who drank the iron; lava spits from him when somebody is close, smoke otherwise.
+    // Place: the barred window of the hut beside the last furnace still tapped.
+    // Sells: Lava Bucket (10), Fire Resistance (10), Obsidian x4 (12), Flint and Steel (4), Campfires x2 (5), Polished Blackstone x32 (5), Healing Potion (12).
+    // Special: no 'only here' ware.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "tapper_foundry": {
+      "lines": [
+        // line_1 - first meeting: it's always hot on the tapping floor, but today feels personal.
+        "It's hot today. It's always hot on the tapping floor, but today feels personal.",
+        // line_2 - later walk-up: hold the bucket steady - this stings (he fills it from himself).
+        "Hold the bucket steady for me. This part stings a little.",
+        // line_3 - later walk-up: he drank the iron once, to test it.
+        "I only drank the iron the once, to test it, and it never came back up.",
+        // line_4 - later walk-up: don't stand close, you'll smell yourself cooking.
+        "Don't stand so close to me. You'll start to smell yourself cooking.",
+        // line_5 - later walk-up: there's always more iron rising in his throat.
+        "There's always more iron coming. I can feel it rising in my throat.",
+        // line_6 - later walk-up: tell him when you've had enough.
+        "Just tell me when you've had enough, and I'll stop pouring."
+      ],
+      // closing - he's banking the furnace down; it'll rise again by morning.
+      "closing": "I'm banking the furnace down. It'll be rising again by morning."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE TINKER - The Tinker's Stall, the Foundry's first stall (iron, tools and things that keep monsters out).
+    // Looks: 'go on, turn the handle' - a jack-in-the-box tinker (his spring runs up through his neck), a wound-up tin somebody on the counter.
+    // Place: a booth.
+    // Sells: Blackstone Bricks x32 (6), Iron Ingots x8 (10), Iron Door (6), Buttons x4 (2), Shield (12), Crossbow (15), Arrows x32 (8), Diamond Pickaxe (35).
+    // Special: no 'only here' ware.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (steel).
+    // ------------------------------------------------------------------------------------------------------------
+    "tinker_foundry": {
+      "lines": [
+        // line_1 - first meeting: round and round the handle goes - jack-in-the-box tension.
+        "Round and round the handle goes, and nobody knows when I'll come out.",
+        // line_2 - later walk-up: Pop! - a jump scare in words.
+        "Pop! Did that startle you? It startles me every single time.",
+        // line_3 - later walk-up: his tin friend made itself at home inside him.
+        "I built myself a friend out of tin, and he made himself at home inside me.",
+        // line_4 - later walk-up: don't touch the handle without asking politely.
+        "Please don't touch the handle. He likes to be asked politely first.",
+        // line_5 - later walk-up: his spring goes up through his neck.
+        "Every spring has to go somewhere, and mine goes right up through the neck.",
+        // line_6 - later walk-up: delighted they jumped - turn the handle again!
+        "You jumped! You did, I saw you jump! Turn the handle again!"
+      ],
+      // closing - back into the box; nobody turn the handle while they sleep.
+      "closing": "Back into the box we go. Nobody turn the handle while we're sleeping."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE SHROUD - The Funeral Oven, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
+    // Looks: a shroud, still at its kneading. There is nobody under it.
+    // Place: a booth.
+    // Sells: Bread x8 (4), Mushroom Stew x2 (4), Baked Potatoes x8 (5), Cookies x16 (4), Honey x2 (8), Grave Bread (8).
+    // Special: Grave Bread - eat it, and the next thing that hits you does nothing.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "baker_crypt": {
+      "lines": [
+        // line_1 - first meeting: take a loaf while it's warm - it can't tell any more.
+        "Take a loaf while it's warm. I can't tell any more whether it is.",
+        // line_2 - later walk-up: lift the shroud if you must - there's nobody there.
+        "Please don't lift the shroud. Or lift it, if you must, and see that nobody's here.",
+        // line_3 - later walk-up: there was somebody under it when it started kneading.
+        "There was somebody under this cloth when I started kneading.",
+        // line_4 - later walk-up: the kneading is all that's left of it.
+        "I knead the dough all night, because the kneading is all that's left of me.",
+        // line_5 - later walk-up: one loaf for them, one for the lid.
+        "I bake one loaf for you and one for the lid, so the dead don't go hungry.",
+        // line_6 - later walk-up: are they hungry? it half remembers hunger.
+        "Are you hungry? I remember what hungry felt like, a little."
+      ],
+      // closing - it folds itself up for the night.
+      "closing": "I'm folding myself up for the night. Good night to you."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE ROOTS - The Root Cellar, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
+    // Looks: the roots came down through the roof and found somebody to wear - a skeleton walking in roots.
+    // Place: a booth.
+    // Sells: Bone Meal x24 (6), Brown Mushrooms x8 (3), Glow Berries x12 (4), Moss Blocks x16 (3), Rooted Dirt x32 (3), Corpse Candles x4 (7).
+    // Special: Corpse Candles - they burn blue while a monster is within 16 blocks.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (slab).
+    // ------------------------------------------------------------------------------------------------------------
+    "gardener_crypt": {
+      "lines": [
+        // line_1 - first meeting: the roots walk better with a skeleton inside, so they borrowed one.
+        "The roots walk much better with a skeleton inside, so we borrowed one.",
+        // line_2 - later walk-up: he didn't mind, he was only lying there.
+        "He didn't mind us moving in. He was only lying there.",
+        // line_3 - later walk-up: everything runs down into the crypt.
+        "Water always runs down into the crypt, and so does everything else.",
+        // line_4 - later walk-up: lean over the soil - they like warm bodies.
+        "Lean over the soil for us. We like a warm body close to the roots.",
+        // line_5 - later walk-up: flowers bloom where somebody was laid to rest.
+        "Flowers bloom down here wherever somebody has been laid to rest.",
+        // line_6 - later walk-up: mind your step - most of the floor is them.
+        "Mind where you step. Most of that floor is me."
+      ],
+      // closing - they go back down into the soil to grow at night.
+      "closing": "We're going back down into the soil. We do our growing at night."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE WALLED MASON - The Unfinished Wall, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
+    // Looks: he was walling somebody up, and was on the wrong side of it when he had finished - bricked in to the chin, one hand got out.
+    // Place: a booth.
+    // Sells: Stone Bricks x64 (6), Bricks x32 (5), Polished Andesite x48 (4), Stone Brick Walls x16 (3), Iron Bars x16 (7), Loose Bricks x8 (12).
+    // Special: Loose Bricks - you can walk through them, and nothing else can. Monsters still claw them down.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (slab).
+    // ------------------------------------------------------------------------------------------------------------
+    "mason_crypt": {
+      "lines": [
+        // line_1 - first meeting: asks them to pass a brick - the one beside his eye.
+        "Could you pass me that brick? No, not that one; the one beside my eye.",
+        // line_2 - later walk-up: he measured twice and still ended up inside.
+        "I measured the wall twice before I started, and I still ended up inside it.",
+        // line_3 - later walk-up: someone else is breathing on his side of the wall.
+        "I can hear someone else on this side of the wall with me, breathing.",
+        // line_4 - later walk-up: a fine wall with no door in it.
+        "It's a fine square wall with no door in it. I forgot to leave a door.",
+        // line_5 - later walk-up: he's been looking at it for centuries.
+        "It's a very good wall. I ought to know; I've been looking at it for centuries.",
+        // line_6 - later walk-up: give him your hand - he got only one of his out.
+        "Give me your hand. I've only managed to get the one of mine out."
+      ],
+      // closing - the last brick goes in for the night - mind your fingers.
+      "closing": "I'm putting the last brick in for the night. Mind your fingers."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE BONE BOWYER - The Bone Bow, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
+    // Looks: a skeleton whose ribs made the best bow; it draws itself.
+    // Place: a booth.
+    // Sells: Arrows x32 (6), Bones x16 (2), Bow (6), Crossbow (12), Spectral Arrows x8 (8), Bone Whistle (16).
+    // Special: Bone Whistle - blow it and get away: they all go to where it was blown. Eight times.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (slab).
+    // ------------------------------------------------------------------------------------------------------------
+    "fletcher_crypt": {
+      "lines": [
+        // line_1 - first meeting: hold still, the bow draws itself.
+        "Hold still. The bow draws itself, and I can't always stop it.",
+        // line_2 - later walk-up: he strung his spare ribs into the bow.
+        "I took out the ribs I wasn't using and strung them into a bow.",
+        // line_3 - later walk-up: the creak is him trying to breathe.
+        "Hear that creak? That's me trying to breathe in.",
+        // line_4 - later walk-up: the bow likes them - it's pointing at them.
+        "The bow likes you. You can tell, because it's pointing at you.",
+        // line_5 - later walk-up: good straight grain in every rib.
+        "Every rib has a good straight grain. I made sure of that while I was alive.",
+        // line_6 - later walk-up: has he let go of the arrow yet?
+        "I can't remember whether I've let go of the arrow yet. Have I?"
+      ],
+      // closing - stand to one side - the bow is letting go.
+      "closing": "I'd stand well to one side. The bow is letting go."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE GILDED SAINT - The Gilded Saint, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
+    // Looks: a saint in her gold, a face in two leaves (a shrine); somebody has been living in there, and talks for her.
+    // Place: a booth like a shrine, with doors.
+    // Sells: Paintings x6 (3), Candles x12 (4), Glow Item Frames x4 (4), Yellow Dye x16 (2), Golden Apples x2 (20), Saint's Eye (18).
+    // Special: Saint's Eye - hang it on a wall: whatever it stares at can only crawl. It weeps while it looks.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "painter_crypt": {
+      "lines": [
+        // line_1 - first meeting: a blessing - come where she can see you.
+        "Bless you, child. Come where she can see you, in the candlelight.",
+        // line_2 - later walk-up: lovely in her gold, with 'us' living inside.
+        "Isn't she lovely in her gold? You'd hardly know we were living inside her.",
+        // line_3 - later walk-up: people pray to her, and something hears.
+        "People come and pray to her, and something always hears them.",
+        // line_4 - later walk-up: don't put your ear to the cracks.
+        "Don't mind the cracks in the gilt, and please don't put your ear to them.",
+        // line_5 - later walk-up: two coats of gold, and something still gets out.
+        "We gave her two coats of gold leaf, and still something gets out.",
+        // line_6 - later walk-up: smile for her - she has to.
+        "Smile for her. She smiles all the time, because she has to."
+      ],
+      // closing - the shrine doors are closing - fingers clear.
+      "closing": "The doors of her shrine are closing. Keep your fingers clear."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE KNIGHT - The Knight's Rest, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
+    // Looks: the stone knight on the tomb lid; he gets up for customers.
+    // Place: no stall - his own tomb is all of it, candles round it, a dais and a runner up to him.
+    // Sells: Shield (9), Chainmail Coat (12), Iron Helmet (10), Iron Sword (6), Iron Ingots x6 (7), Effigy (9).
+    // Special: Effigy - turn to stone for five seconds: nothing hurts you, nothing hunts you, and you can do nothing.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (slab).
+    // ------------------------------------------------------------------------------------------------------------
+    "smith_crypt": {
+      "lines": [
+        // line_1 - first meeting: is it the last day? no? then why wake him.
+        "Is it the last day already? No? Then tell me why you've woken me.",
+        // line_2 - later walk-up: he was comfortable until they knocked.
+        "I was very comfortable on my tomb until you came knocking.",
+        // line_3 - later walk-up: the masons carved him smiling, so he had it fixed.
+        "The masons carved me smiling, so I had them put it right.",
+        // line_4 - later walk-up: six hundred years on his back, and it still aches.
+        "Six hundred years of lying on my back, and still it aches.",
+        // line_5 - later walk-up: take the sword, if they have the emeralds - a sales line.
+        "Take the sword, if you have the emeralds. I only sleep on it now.",
+        // line_6 - later walk-up: leave a flower on the lid, and two emeralds.
+        "Leave a flower on the lid when you go, and two emeralds beside it."
+      ],
+      // closing - he lies back down on his tomb; wake him only for the last day.
+      "closing": "I'm lying down on my tomb again. Wake me only if it's the last day.",
+      // evicted - ready for when his tomb is a walk-in place; not spoken yet.
+      "evicted": "Leave my tomb now. I sleep with the sword drawn."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE FIVE JARS - The Five Jars, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
+    // Looks: they put her away as the custom was, each part in a jar of its own, and all of them came along: a calm face on one lid, a mouth in one, eyes in another, a helping hand.
+    // Place: a booth.
+    // Sells: Healing Potion (12), Regeneration Potion (12), Night Vision 8 min (4), Slow Falling (6), Milk (5), Last Breath (14).
+    // Special: Last Breath - carry it: go down at night, and you have ten seconds more on your feet first.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "brewer_crypt": {
+      "lines": [
+        // line_1 - first meeting: pick any jar - but not the one with her temper.
+        "Pick any jar you like. That one holds my temper, so I'd leave it shut.",
+        // line_2 - later walk-up: her heart is on the counter, and not for sale.
+        "My heart is the one on the counter, and I'm afraid it isn't for sale.",
+        // line_3 - later walk-up: she sees them from the top jar.
+        "I can see you from the top jar. That's where they put my eyes.",
+        // line_4 - later walk-up: don't shake her.
+        "Please don't shake me. I'll never get all of it back in.",
+        // line_5 - later walk-up: hold her hand - it's in the jar on the left.
+        "Would you hold my hand for a moment? It's in the jar on the left.",
+        // line_6 - later walk-up: she was told she'd need all this later; it's later now.
+        "They told me I'd need all of this later. It's later now, isn't it?"
+      ],
+      // closing - the lids go on - count them, there should be five.
+      "closing": "The lids are going on for the night. Count us, would you? There should be five."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE CHATTERING WALL - The Chattering Wall, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
+    // Looks: a wall of skulls on long bones, every one of them with something to add - they all want to tell you the price.
+    // Place: a booth.
+    // Sells: Gold Ingots x6 (8), Ender Pearls x2 (12), Spyglass (3), Diamonds x2 (20), Totem of Undying (60), Borrowed Skull (28).
+    // Special: Borrowed Skull - carry it: it pays for the next perk you buy, whatever it costs. One perk a day.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (slab).
+    // ------------------------------------------------------------------------------------------------------------
+    "collector_crypt": {
+      "lines": [
+        // line_1 - first meeting: many voices at once - has he got money? he has!
+        "Good evening. Evening! Has he got money? He has. He's got money!",
+        // line_2 - later walk-up: the skulls bid each other up.
+        "Two emeralds! No, three! Don't listen to him, it's four at the very least!",
+        // line_3 - later walk-up: there's a gap in the bottom row just their size.
+        "There's a gap in the bottom row of the wall, and it's just your size.",
+        // line_4 - later walk-up: two voices argue over who said it.
+        "She never stops talking, and neither do I. Which of us said that?",
+        // line_5 - later walk-up: come and be counted, as they all were.
+        "Come over to the wall and be counted. We all were, in the end.",
+        // line_6 - later walk-up: every skull was a customer once.
+        "Every skull on this wall was a customer once, just like you."
+      ],
+      // closing - the wall shushes itself - they're sealing it up for the night.
+      "closing": "Hush, all of you, hush. They're sealing up the wall for the night."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE PIE BAKER - The Blackbird Pie, one of the Old Road's eight trade shops (three are dealt each run).
+    // Looks: four and twenty of them, and nobody asked what else was in it - a pie full of blackbirds (one has found an eye, one got out feet up).
+    // Place: a booth.
+    // Sells: Bread x12 (4), Cooked Chicken x8 (6), Apples x8 (5), Eggs x8 (2), Honey x2 (8), Shared Pie (10).
+    // Special: Shared Pie - one pie, and everybody within 24 blocks heals faster until dawn.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "baker_road": {
+      "lines": [
+        // line_1 - first meeting: fresh pie - mind the beaks.
+        "Fresh pie, straight from the oven. Mind the beaks when you cut into it.",
+        // line_2 - later walk-up: four and twenty went in, more came out.
+        "Four and twenty went into the pie, and a good many more came out.",
+        // line_3 - later walk-up: don't tap the crust, they tap back.
+        "Please don't tap on the crust. They tap back, and they don't stop.",
+        // line_4 - later walk-up: when the pie sings, it's done.
+        "When the pie starts singing, that's how I know it's done.",
+        // line_5 - later walk-up: the birds took his face.
+        "I had a face once, for this line of work. The birds were very hungry.",
+        // line_6 - later walk-up: a slice will cost them something more.
+        "Would you like a slice? They'll want something from you in return."
+      ],
+      // closing - the lid goes on the pie; the birds sleep while it's dark.
+      "closing": "The lid is going on the pie. The birds stay asleep as long as it's dark."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE WICKER MAN - The Harvest Row, one of the Old Road's eight trade shops (three are dealt each run).
+    // Looks: they wove it in a day, for the harvest; it is nearly always full.
+    // Place: a booth.
+    // Sells: Hay Bales x8 (4), Wheat Seeds x16 (2), Carrots x12 (4), Oak Saplings x4 (2), Dirt x32 (3), Bone Meal x16 (6), Seed Bed (12).
+    // Special: Seed Bed - lay it on flat ground: a five by five vegetable plot, watered and half grown.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (boards).
+    // ------------------------------------------------------------------------------------------------------------
+    "gardener_road": {
+      "lines": [
+        // line_1 - first meeting: a good harvest - they put somebody in the wicker man for it.
+        "It's been a good harvest. We put somebody in the wicker man for it.",
+        // line_2 - later walk-up: the shouting inside is only the wicker creaking.
+        "Don't mind the shouting from inside. It's only the wicker creaking.",
+        // line_3 - later walk-up: always room for one more.
+        "There's always room for one more in the wicker. We weave it big on purpose.",
+        // line_4 - later walk-up: invites them to the burning on the last night.
+        "We set it alight on the last night of the harvest. You'll come, won't you?",
+        // line_5 - later walk-up: the last man inside was a stranger too.
+        "The last man inside was a stranger too. He only stopped to ask the way.",
+        // line_6 - later walk-up: pick your goods, and 'we' will pick something too.
+        "Pick out whatever you like, and then we'll pick out something too."
+      ],
+      // closing - bar your door: the wicker man walks after dark.
+      "closing": "Bar your door tonight. The wicker man walks about after dark."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE FLAT MASON - The Flat Mason, one of the Old Road's eight trade shops (three are dealt each run).
+    // Looks: he was mending the road when the roller came; it is a very good road, and he is part of it.
+    // Place: a booth.
+    // Sells: Cobblestone x64 (3), Stone Bricks x48 (5), Mossy Stone Bricks x32 (4), Gravel x32 (2), Stone Brick Walls x16 (3), Obsidian x4 (14), Rolled-Up Road (9).
+    // Special: Rolled-Up Road - for a minute the road lays itself under your feet wherever you walk, up to 60 stones.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (boards).
+    // ------------------------------------------------------------------------------------------------------------
+    "mason_road": {
+      "lines": [
+        // line_1 - first meeting: mind how you go on the road - he didn't.
+        "Mind how you go along the road. I didn't, and now I'm part of it.",
+        // line_2 - later walk-up: he heard the roller for a long time.
+        "I heard the roller coming for a long time. It's a very slow machine.",
+        // line_3 - later walk-up: walk on him, everyone does.
+        "Walk on me, if you like. Everybody else does.",
+        // line_4 - later walk-up: the smoothest mile, every inch of it him.
+        "This is the smoothest mile of road in the kingdom, and every inch of it is me.",
+        // line_5 - later walk-up: the foreman told him to lie down for a minute.
+        "The foreman told me to lie down for a minute, so I did.",
+        // line_6 - later walk-up: he's thin enough to slip under any door - including theirs.
+        "I'm thin enough now to slip under any door, including yours."
+      ],
+      // closing - he slides under the boards for the night - run.
+      "closing": "I'll slide under the boards for the night. You had better run."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE TARGET - The Archery Green, one of the Old Road's eight trade shops (three are dealt each run).
+    // Looks: they always practised here; it got so that it could see them coming - a target that watches, arrows stuck all round it (near misses, all of them).
+    // Place: a booth.
+    // Sells: Arrows x32 (5), Bow (6), Targets x2 (3), Feathers x8 (2), Crossbow (12), Hook Arrows x6 (8), Goose Feather (18).
+    // Special: Goose Feather - carry it: fall into the void, and it sets you back where you last stood. Once. (Hook Arrows drag what they hit to you.)
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (boards).
+    // ------------------------------------------------------------------------------------------------------------
+    "fletcher_road": {
+      "lines": [
+        // line_1 - first meeting: step up and draw - he likes to watch them aim.
+        "Step up to the line and draw. No, closer than that. I like to watch you aim.",
+        // line_2 - later walk-up: they never missed him; he blinked.
+        "They never once missed me on the range. I only blinked at the wrong moment.",
+        // line_3 - later walk-up: he watched every arrow come in.
+        "I've watched every arrow come in. Ask me who shot any one of them.",
+        // line_4 - later walk-up: take aim - he'll aim back.
+        "Go on and take your aim. I'll be aiming back.",
+        // line_5 - later walk-up: one in the eye is what they pay for.
+        "One in the eye is what they pay for, and I give them what they pay for.",
+        // line_6 - later walk-up: he counts everybody's ribs.
+        "Keep perfectly still while I count your ribs. I count everybody's."
+      ],
+      // closing - no more shooting tonight; he must shut his eye.
+      "closing": "There's no more shooting tonight. I have to shut my eye."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE POSTER - The Wall of Faces, one of the Old Road's eight trade shops (three are dealt each run).
+    // Looks: 'Have you seen this man? Have you seen this one?' - faces pasted on a board, and the paste brush.
+    // Place: a booth.
+    // Sells: Paintings x6 (3), Oak Signs x8 (2), Item Frames x4 (3), White Dye x16 (2), Red Dye x16 (2), Lanterns x6 (5), Wanted Poster (12).
+    // Special: Wanted Poster - the next 20 monsters you kill pay an emerald more each. Go down, and it is torn up.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (boards).
+    // ------------------------------------------------------------------------------------------------------------
+    "painter_road": {
+      "lines": [
+        // line_1 - first meeting: have you seen this man? he stood where they stand.
+        "Have you seen this man? He stood where you're standing, not long ago.",
+        // line_2 - later walk-up: a new face every week, never short.
+        "I put a new face up on the board every week, and I never run short.",
+        // line_3 - later walk-up: hold still, he's nearly got their likeness.
+        "Hold still. I've very nearly got your likeness.",
+        // line_4 - later walk-up: this one was still smiling.
+        "This fellow was still smiling when I found him, so I painted that in.",
+        // line_5 - later walk-up: the faces peel off if you wet the edges.
+        "The faces peel off easily, if you wet the edges first.",
+        // line_6 - later walk-up: a blank poster already has their name.
+        "There's a blank poster on the board with your name already written on it."
+      ],
+      // closing - he takes the faces in for the night; the damp ruins them.
+      "closing": "I'm taking the faces in for the night. The damp ruins them."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE MANTRAP - The Mantrap Forge, one of the Old Road's eight trade shops (three are dealt each run).
+    // Looks: it was set for something else, and it works just as well on him - a smith in his own mantrap, its spring round his neck, teeth from the sides and above.
+    // Place: a booth with a plate in front of the counter.
+    // Sells: Iron Ingots x6 (7), Iron Axe (6), Iron Pickaxe (6), Shield (10), Iron Leggings (15), Rails x16 (3), Hobnails (7).
+    // Special: Hobnails - for ten minutes your boots walk up whole blocks without a jump.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (boards).
+    // ------------------------------------------------------------------------------------------------------------
+    "smith_road": {
+      "lines": [
+        // line_1 - first meeting: don't step on the plate.
+        "Don't step on the plate in front of the counter. That's how I came to work here.",
+        // line_2 - later walk-up: the trap only shuts when hungry - nearly always.
+        "The trap only shuts when it's hungry, and it's nearly always hungry.",
+        // line_3 - later walk-up: he set it for a wolf; his own.
+        "I set the jaws for a wolf. It turned out to be my wolf.",
+        // line_4 - later walk-up: listen for the click.
+        "Listen for the click. That's the only warning you'll get.",
+        // line_5 - later walk-up: come in under the teeth, it's safe, he promises.
+        "Come in under the teeth; it's perfectly safe. It's safe, I promise you.",
+        // line_6 - later walk-up: the ones who tried to prise it off are round the back.
+        "They tried to prise the trap off me once. They're round the back now."
+      ],
+      // closing - he sets the trap for the night - hands away.
+      "closing": "I'm setting the trap for the night. Don't put your hand anywhere near it."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE LEECH DOCTOR - The Leech Wagon, one of the Old Road's eight trade shops (three are dealt each run).
+    // Looks: a leech doctor - 'the first cure is free; they have been very good to him' - with his stock in coloured bottles.
+    // Place: a booth.
+    // Sells: Healing Potion (11), Swiftness 8 min (7), Night Vision 8 min (4), Leaping 8 min (5), Milk (5), Cure-All (4).
+    // Special: Cure-All - it does something good for five minutes. Nobody can say what.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: still sells its medicine through the slot in the shutter, so the knock answers below are not heard here.
+    // ------------------------------------------------------------------------------------------------------------
+    "brewer_road": {
+      "lines": [
+        // line_1 - first meeting: step up, they won't bite, they latch.
+        "Step up, step up! They won't bite you; they only latch on.",
+        // line_2 - later walk-up: he had a fever once, and blood.
+        "I had a fever once. I had blood once as well, before the cure.",
+        // line_3 - later walk-up: one leech for a cough, all of them for anything serious.
+        "One leech for a cough, and all of them for anything serious.",
+        // line_4 - later walk-up: the leeches have turned to look at them.
+        "The leeches like you. Look, they've all turned round to see you.",
+        // line_5 - later walk-up: bad blood first, then the rest.
+        "They draw out the bad blood first, and then they draw out the rest.",
+        // line_6 - later walk-up: hold out an arm - any spare.
+        "Hold out an arm for them, please. Any arm you're not using."
+      ],
+      // closing - feeding time - go before the leeches notice.
+      "closing": "It's feeding time for the leeches, so off you go before they notice you."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE HIGHWAYMAN - Stand and Deliver, one of the Old Road's eight trade shops (three are dealt each run).
+    // Looks: they took his head for highway robbery; he went and took it back, and carries it under his arm.
+    // Place: a booth.
+    // Sells: Gold Ingots x6 (8), Spyglass (3), Ender Pearls x2 (12), Saddle (6), Diamonds x2 (20), Totem of Undying (60), Lost Parcel (13).
+    // Special: Lost Parcel - never delivered; in it is one of the things only a shop in another zone sells.
+    // Hours: shuts at nightfall, opens again once the night is won.
+    // Shut: has no medicine to sell through the slot, so a player who tries it hears a knock answer (boards).
+    // ------------------------------------------------------------------------------------------------------------
+    "collector_road": {
+      "lines": [
+        // line_1 - first meeting: stand and deliver - he'll do the standing.
+        "Stand and deliver, if you please. I'll do the standing; I've no use for sitting.",
+        // line_2 - later walk-up: hand over your money; he knows what a life is worth.
+        "Hand over your money. I already know exactly what a life is worth.",
+        // line_3 - later walk-up: how he lost his head, and went back for it.
+        "They took my head at the crossroads for highway robbery, and I went back for it.",
+        // line_4 - later walk-up: his face is under his arm.
+        "Down here, if you're looking for my face. I keep it under my arm.",
+        // line_5 - later walk-up: his head is in the business.
+        "I keep my head firmly in the business. It's safer there than on my neck.",
+        // line_6 - later walk-up: a compliment on their neck - a threat.
+        "That's a lovely neck you have. I'd hate to see you lose it."
+      ],
+      // closing - dark soon, and that's when he rides - off his road.
+      "closing": "It'll be dark soon, and that's when I ride. Get off my road."
+    },
+
+    // ------------------------------------------------------------------------------------------------------------
+    // THE PEDDLER - Nightblock's own shopkeeper, who minds every shop that has no keeper of its own.
+    // Looks: a short hooded traveller bent under a pack as big as they are, a lantern on a crooked staff; nobody has seen the face, only two warm eyes.
+    // Where: any shop island whose keeper is not one of the looks above - an islands.json shop with an empty keeper field (or a vanilla profession) whose
+    //   name names no trade, or a keeper look with no voice here. In the default islands every shop has its own keeper, so you mostly meet the
+    //   Peddler on islands you add yourself. (settings keeperLook "villager" draws keepers as villagers, but they still speak these lines.)
+    // Sells: whatever that island's shop lists. Special: not found (none of its own).
+    // Hours: shuts at nightfall unless its island's hours say otherwise. Its shutter is the cloth one.
+    // Note: the Peddler has seven lines, not six.
+    // ------------------------------------------------------------------------------------------------------------
+    "peddler": {
+      "lines": [
+        // line_1 - first meeting: tells them how to trade - right-click the keeper.
+        "Have a look at my wares. Right-click me to see what I'm carrying tonight.",
+        // line_2 - later walk-up: draws them into the lantern light.
+        "Come in out of the cold, and stand where my lantern can reach you.",
+        // line_3 - later walk-up: reassures them the wares are honest and fair.
+        "Everything in the pack is honest work, and every price is a fair one.",
+        // line_4 - later walk-up: real advice: stay near the lamps tonight.
+        "Stay near the lamps tonight. Whatever is out there doesn't like the light.",
+        // line_5 - later walk-up: glad they came back - not everyone does.
+        "Back again? I'm glad. Not everyone who visits me comes back.",
+        // line_6 - later walk-up: real advice: mind the island edge, the void is bottomless.
+        "Mind the edge as you go. It's a long way down, and nobody ever reaches the bottom.",
+        // line_7 - later walk-up: emeralds spend the same here.
+        "An emerald spends the same here as it does anywhere else in the dark."
+      ],
+      // closing - the Peddler is packing up; the player should run for shelter.
+      "closing": "I'm packing up for the night, and you should be running for shelter."
+    }
+  },
+
+  // ================================================================================================================
+  // KNOCKED - a shut shop's answers, by shutter. All seven must be here. Each is a random pick per knock, and the keeper
+  // peeks out through the slot as it answers. Aim: send the player away from a shut shop - and home before the dark.
+  // ================================================================================================================
+  "knocked": {
+    // wood - the plain wooden shutter: the eight home trades, and the coachman, drover, landlord and innkeeper.
+    "wood": [
+      // a plain refusal: shut until morning.
+      "We're shut for the night, and the door stays shut until morning.",
+      // a refusal with a jab - not for them.
+      "Not tonight, not for anybody, and least of all for you.",
+      // real advice: go home quietly, the monsters follow noise.
+      "Go home, and go quietly. They follow noise.",
+      // a scare: it can hear them breathing through the boards.
+      "I can hear you breathing on the other side of the boards."
+    ],
+    // cloth - the Peddler's cloth.
+    "cloth": [
+      // shut; real advice - keep moving and keep the lantern low.
+      "I'm closed for the night. Keep moving, and keep your lantern low.",
+      // don't lift the cloth - something is sitting behind it.
+      "Please don't lift the cloth. You won't like what's sitting behind it.",
+      // the Peddler is frightened too: don't lead what hunts them here.
+      "It isn't me they're hunting tonight, so please don't make it me."
+    ],
+    // gate - the Cemetery's iron gate (every _cemetery keeper). The dead keep night hours, so these are said by day.
+    "gate": [
+      // too early - the sun is still on them (the living).
+      "It's too early. The sun is still on your skin.",
+      // tells them the hours: come back once it is properly dark.
+      "Come back when it's properly dark, and we'll open for you.",
+      // the dead don't get up for the living.
+      "We don't get up for the living. We hardly get up at all.",
+      // wait for the dark - a reminder of how long the dead have waited.
+      "Wait for the dark. We waited much longer than you will."
+    ],
+    // roots - the Sunken Garden's roots (every _garden keeper but the moth, which has its own answer).
+    "roots": [
+      // it's grown over for the night; leave it alone.
+      "It's all grown over. It does that at night, and it doesn't like to be disturbed.",
+      // hush - the roots are feeding.
+      "Hush. The roots are feeding, and they don't share.",
+      // a warning not to pull at the roots.
+      "Don't pull at the roots. They pull back, and they're stronger than you."
+    ],
+    // boards - the Old Road's nailed boards (every _road keeper).
+    "boards": [
+      // nailed shut from the inside - something is in there.
+      "It's nailed shut, and the nails were driven in from the inside.",
+      // real advice: keep to the road and don't stop for voices.
+      "Keep to the road and keep walking. Don't stop for anything that calls you.",
+      // no shelter anywhere on the road tonight - get home.
+      "There's no room at any inn tonight, not anywhere on this road.",
+      // a scare: is something standing behind them?
+      "Was that you knocking, or was it something standing behind you?"
+    ],
+    // slab - the Crypt's stone slab (every _crypt keeper).
+    "slab": [
+      // sealed - tells them it opens again at sunrise.
+      "The tomb is sealed. Come back in a thousand years, or at sunrise.",
+      // don't knock, or the others wake.
+      "Please don't knock. You'll wake the others, and they're less patient than I am.",
+      // everyone in here is lying down, as the dead should.
+      "We're all lying down in here, the way we're meant to.",
+      // the slab is heavy from inside - they're shut in.
+      "The slab is much heavier from this side than it looks from yours."
+    ],
+    // steel - the Foundry's steel roller (every _foundry keeper).
+    "steel": [
+      // tells them the hours: down until the morning whistle.
+      "The shift is over, and the roller stays down until the morning whistle.",
+      // locked for everybody's safety.
+      "The door is locked for your safety, and for ours.",
+      // nobody goes on the floor after the whistle.
+      "Nobody comes onto the floor once the whistle has gone.",
+      // hands off - the shutter is still hot.
+      "Keep your hands off the shutter. It's still hot from the day."
+    ]
+  },
+
+  // ================================================================================================================
+  // ODDS AND ENDS
+  // ================================================================================================================
+  // closing_default - the closing line of a keeper with no "closing" of its own (every keeper above has one, so unused today).
+  "closing_default": "We're shut for the night, and I'd get indoors if I were you.",
+  // evicted_default - said to a player put out of a walk-in place whose keeper has no "evicted" line.
+  "evicted_default": "We're closing now, so you'll have to wait outside until morning.",
+  // medicine_slot - shown as the shop's description when a shut shop sells its medicine through the slot in the shutter
+  // (and at the old keeperless market stall). Tells the player why the counter is so bare, and that it opens again.
+  "medicine_slot": "Only medicine is sold through the slot until the shop opens again.",
+  // nothing_to_sell - in chat, in grey quotes, when a keeper is right-clicked while its shop is open but its island has
+  // nothing on sale for that player.
+  "nothing_to_sell": "Nothing to sell today, I'm afraid."
+}

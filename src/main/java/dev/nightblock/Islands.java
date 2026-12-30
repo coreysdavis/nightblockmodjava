@@ -433,6 +433,11 @@ final class Islands {
         List<String> guns = GunBoards.build(level, gs, isl, d);
         // Decoration goes on last, into whatever room the stall, the machines and the boards left.
         if (Workshop.template(level, d) == null) IslandDecor.decorate(level, c, sh, d, rng, isl.arena, a.room());
+        // 0.182.0: now and then a bench to take home, for anybody who would rather not mine a source block for one.
+        if (Workshop.template(level, d) == null && !nest) {
+            String bench = IslandDecor.bench(level, c, sh, isl.arena);
+            if (bench != null) machines.add(bench + " (yours to take)");
+        }
         isl.arena = null;
         // Star Isle and the like never bring the first one while the starting shop can.
         boolean source = Sources.island(level, gs, c, r + 2, a.stall(), IslandPlan.drawn(d) || !IslandPlan.opening(d) && (gs.round > 0 || !s.startShop), rng);

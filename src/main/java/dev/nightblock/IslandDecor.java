@@ -636,6 +636,29 @@ final class IslandDecor {
         return st;
     }
 
+    /**
+     * 0.182.0: by NbConfig islandBenchChance, an Arsenal Bench or a Relic Shrine left standing out in the open (never in a
+     * shop's place or the lane to it), to use there or to mine and carry home. Its name, or null when there is none.
+     * Uses the level's own dice, not the island's, so a seeded island still grows the same.
+     */
+    static String bench(ServerLevel level, BlockPos c, IslandShape sh, Direction arena) {
+        NbConfig.Settings s = NbConfig.settings;
+        if (s.islandBenchChance <= 0 || level.random.nextDouble() >= s.islandBenchChance) return null;
+        double arsenal = s.islandBenchArsenalShare;
+        Block b = (level.random.nextDouble() < arsenal ? ModContent.ARSENAL_BENCH : ModContent.RELIC_SHRINE).get();
+        Random rng = new Random(level.random.nextLong());
+        for (BlockPos at : standable(level, c, sh, rng)) {
+            int dx = at.getX() - c.getX(), dz = at.getZ() - c.getZ();
+            if (arena != null && Machines.inLane(arena, dx, dz)) continue;
+            if (Areas.isProtected(level, at) || Areas.isProtected(level, at.above())) continue;
+            level.setBlock(at, b.defaultBlockState(), 3);
+            Nightblock.LOG.info("{} left standing at {} on the island at {}", b.getName().getString(), at.toShortString(), c.toShortString());
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, at.getX() + 0.5, at.getY() + 1.2, at.getZ() + 0.5, 10, 0.3, 0.3, 0.3, 0.01);
+            return b.getName().getString();
+        }
+        return null;
+    }
+
     private static BlockPos take(List<BlockPos> spots) {
         return spots.isEmpty() ? null : spots.remove(0);
     }
