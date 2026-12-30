@@ -63,7 +63,7 @@ final class Shutters {
     static NbConfig.IslandDef medicine(NbConfig.IslandDef d) {
         NbConfig.IslandDef m = NbConfig.copy(d);
         m.shop.removeIf(e -> !heals(e));
-        m.desc = "Only medicine is sold through the slot until the shop opens again.";
+        m.desc = MEDICINE_SLOT;
         return m;
     }
 
@@ -76,115 +76,45 @@ final class Shutters {
 
     // ---------------------------------------------------------------- what they say
 
+    // All of it is in data/nightblock/voices.json (Keepers.VOICES, checked when Keepers loads): each keeper's closing,
+    // evicted and own knocked line, the shutters' knock answers, and the fallbacks.
+
     private static final Map<String, String> CLOSING = new HashMap<>();
-    private static final Map<String, List<String>> KNOCKED = Map.of(
-            "wood", List.of("We're shut for the night, and the door stays shut until morning.", "Not tonight, not for anybody, and least of all for you.", "Go home, and go quietly. They follow noise.", "I can hear you breathing on the other side of the boards."),
-            "cloth", List.of("I'm closed for the night. Keep moving, and keep your lantern low.", "Please don't lift the cloth. You won't like what's sitting behind it.", "It isn't me they're hunting tonight, so please don't make it me."),
-            "gate", List.of("It's too early. The sun is still on your skin.", "Come back when it's properly dark, and we'll open for you.", "We don't get up for the living. We hardly get up at all.", "Wait for the dark. We waited much longer than you will."),
-            "roots", List.of("It's all grown over. It does that at night, and it doesn't like to be disturbed.", "Hush. The roots are feeding, and they don't share.", "Don't pull at the roots. They pull back, and they're stronger than you."),
-            "boards", List.of("It's nailed shut, and the nails were driven in from the inside.", "Keep to the road and keep walking. Don't stop for anything that calls you.", "There's no room at any inn tonight, not anywhere on this road.", "Was that you knocking, or was it something standing behind you?"),
-            "slab", List.of("The tomb is sealed. Come back in a thousand years, or at sunrise.", "Please don't knock. You'll wake the others, and they're less patient than I am.", "We're all lying down in here, the way we're meant to.", "The slab is much heavier from this side than it looks from yours."),
-            "steel", List.of("The shift is over, and the roller stays down until the morning whistle.", "The door is locked for your safety, and for ours.", "Nobody comes onto the floor once the whistle has gone.", "Keep your hands off the shutter. It's still hot from the day."));
+    private static final Map<String, String> EVICTED = new HashMap<>();
+    private static final Map<String, List<String>> KNOCKED = new HashMap<>();
+    /** A keeper's own answer to a knock, in place of its shutter's (the moth's). */
+    private static final Map<String, String> KNOCKED_OWN = new HashMap<>();
+    /** voices.json evicted_default; if it is not there, this. */
+    private static final String EVICTED_DEFAULT = Keepers.VOICES.has("evicted_default") ? Keepers.voiceText(Keepers.VOICES, "evicted_default", "")
+            : "We're closing now, so you'll have to wait outside until morning.";
+    private static final String CLOSING_DEFAULT = Keepers.voiceText(Keepers.VOICES, "closing_default", "");
+    /** What a shut shop's slot says it sells. */
+    private static final String MEDICINE_SLOT = Keepers.voiceText(Keepers.VOICES, "medicine_slot", "");
 
     static {
-        String[][] l = {
-                {"baker", "The iron door shuts at dark. Step outside now, or spend the night in the oven with me."},
-                {"gardener", "Things come up out of these beds at night, and I'd rather you weren't standing on them."},
-                {"mason", "I'm bricking up the gap for the night. You should find a wall of your own."},
-                {"fletcher", "It'll be dark soon, so take what you need and run while you can still see the road."},
-                {"painter", "The light is going, and I won't paint by what comes out after dark."},
-                {"smith", "I'm banking the forge for the night. Mind yourself; nothing gets mended until morning."},
-                {"brewer", "Last orders before dark, and the last order might well be yours."},
-                {"collector", "I'm closing the vault. Everything out there tonight is free for the taking, you included."},
-                {"baker_cemetery", "The sun is coming up, so I'm going back into the oven where it's dark."},
-                {"gardener_cemetery", "It's morning, so I'd better lie back down before anybody sees me sitting up."},
-                {"mason_cemetery", "Daylight blurs the letters on my face. I'll carve again once it's dark."},
-                {"fletcher_cemetery", "Lower the gate for me, would you? My arms won't reach the latch."},
-                {"painter_cemetery", "Please don't look at us in this light. None of us was painted for the sun."},
-                {"smith_cemetery", "I'm pulling the lid down for the day. Good morning to you, and good rest."},
-                {"brewer_cemetery", "You'll start to turn in this heat, and so will I. Off you go."},
-                {"collector_cemetery", "He sleeps through the day now, so I just lie in the sack and wait."},
-                {"baker_garden", "We close at dark, and when we close, we close over everything inside."},
-                {"gardener_garden", "The flower is folding up for the night. Mind your fingers in the petals."},
-                {"mason_garden", "I'm going back down for the night. Please leave the rope where it is."},
-                {"fletcher_garden", "I hunt at night, so you had better go now, and go quickly."},
-                {"painter_garden", "It's so bright out here. I have to go back inside the cocoon."},
-                {"smith_garden", "The tide is coming in, and I'm pulling the lid down over my shell."},
-                {"brewer_garden", "We all go home at dusk, every one of us, and home is in here."},
-                {"collector_garden", "Good night, friend! It will keep the light on for you! It always does!"},
-                {"baker_foundry", "The ovens are banked for the night. Don't stand anywhere near the door."},
-                {"gardener_foundry", "It folds itself up when it gets dark, so keep well clear of the edges."},
-                {"mason_foundry", "I have to set overnight. Please don't jog the mould on your way past."},
-                {"fletcher_foundry", "I'm closing the doors. I get prickly at night, and I can't help where it goes."},
-                {"painter_foundry", "When the light goes, so do I. Hurry along before I fade."},
-                {"smith_foundry", "That's the whistle for the end of the shift. My head is ringing like a bell."},
-                {"brewer_foundry", "The pressure is rising, so I'm shutting the valve until morning."},
-                {"collector_foundry", "The office is clocking off for the night. You, I'm afraid, are not."},
-                {"coachman", "There are no more coaches tonight. He's gone very quiet in the saddle."},
-                {"drover", "That was the evening bell. Get into the pen with the others, quickly."},
-                {"landlord", "Time, ladies and gentlemen, time. I'm putting the cork back in for the night."},
-                {"innkeeper", "I'm locking the front door now, and the door to your room as well."},
-                {"sexton_cemetery", "That's the morning bell. I'll just hang about up here until dark."},
-                {"digger_cemetery", "I can smell the sun coming, so down into the earth I go."},
-                {"chaplain_cemetery", "It's getting warm in here, and I'd better set before I run."},
-                {"vigil_cemetery", "It's light now, so I can rest my hands, though never my eyes."},
-                {"family_cemetery", "It's bedtime for all of us. Shut the lid, Father. Yes, shut it now!"},
-                {"mourner_cemetery", "I can't be out after dark. He'll want his hand back."},
-                {"grower_garden", "I'm folding my leaves up for the night. Good night, and good night, Mother."},
-                {"ferryman_garden", "The tide is in, so I'm pulling the boat down over me."},
-                {"topiary_garden", "It's night now. I close some of my eyes at night, but never all of them."},
-                {"pumper_garden", "I've got to let some of this water out now, and I'd rather be alone for it."},
-                {"florist_garden", "We close at dusk, so tuck your fingers in as the petals come down."},
-                {"cook_foundry", "The lid is going on the pot, and I'm stopping inside it for the night."},
-                {"cribman_foundry", "Everything goes back into its drawer at night, and I do mean everything."},
-                {"foreman_foundry", "That's the last train of the night. Whatever you do, don't wave at it."},
-                {"tapper_foundry", "I'm banking the furnace down. It'll be rising again by morning."},
-                {"tinker_foundry", "Back into the box we go. Nobody turn the handle while we're sleeping."},
-                {"baker_road", "The lid is going on the pie. The birds stay asleep as long as it's dark."},
-                {"gardener_road", "Bar your door tonight. The wicker man walks about after dark."},
-                {"mason_road", "I'll slide under the boards for the night. You had better run."},
-                {"fletcher_road", "There's no more shooting tonight. I have to shut my eye."},
-                {"painter_road", "I'm taking the faces in for the night. The damp ruins them."},
-                {"smith_road", "I'm setting the trap for the night. Don't put your hand anywhere near it."},
-                {"brewer_road", "It's feeding time for the leeches, so off you go before they notice you."},
-                {"collector_road", "It'll be dark soon, and that's when I ride. Get off my road."},
-                {"baker_crypt", "I'm folding myself up for the night. Good night to you."},
-                {"gardener_crypt", "We're going back down into the soil. We do our growing at night."},
-                {"mason_crypt", "I'm putting the last brick in for the night. Mind your fingers."},
-                {"fletcher_crypt", "I'd stand well to one side. The bow is letting go."},
-                {"painter_crypt", "The doors of her shrine are closing. Keep your fingers clear."},
-                {"smith_crypt", "I'm lying down on my tomb again. Wake me only if it's the last day."},
-                {"brewer_crypt", "The lids are going on for the night. Count us, would you? There should be five."},
-                {"collector_crypt", "Hush, all of you, hush. They're sealing up the wall for the night."},
-                {"peddler", "I'm packing up for the night, and you should be running for shelter."}};
-        for (String[] x : l) CLOSING.put(x[0], x[1]);
+        com.google.gson.JsonObject all = Keepers.voiceSection(Keepers.VOICES, "keepers", "");
+        for (String look : all.keySet()) {
+            com.google.gson.JsonObject k = all.getAsJsonObject(look);
+            String where = "keepers." + look + ".";
+            if (k.has("closing")) CLOSING.put(look, Keepers.voiceText(k, "closing", where));
+            if (k.has("evicted")) EVICTED.put(look, Keepers.voiceText(k, "evicted", where));
+            if (k.has("knocked")) KNOCKED_OWN.put(look, Keepers.voiceText(k, "knocked", where));
+        }
+        com.google.gson.JsonObject knocked = Keepers.voiceSection(Keepers.VOICES, "knocked", "");
+        for (String style : knocked.keySet()) KNOCKED.put(style, List.copyOf(Keepers.voiceTexts(knocked, style, "knocked.")));
     }
 
     private static void line(ServerPlayer p, Keepers.Keeper k, String line) {
         p.displayClientMessage(Component.literal(k.island + ": ").withStyle(ChatFormatting.GOLD).append(Component.literal(line).withStyle(ChatFormatting.WHITE)), true);
     }
 
-    private static final Map<String, String> EVICTED = new HashMap<>();
-
-    static {
-        EVICTED.put("baker", "Nobody sleeps in my oven. The door doesn't care who's still standing in it.");
-        EVICTED.put("gardener", "Off the beds with you. Nothing that stays here overnight is still itself by morning.");
-        EVICTED.put("mason", "I'm sealing the gap now, and I won't be walling anybody in with me again.");
-        EVICTED.put("fletcher", "Down the ladder with you. I can't watch the road and you at the same time.");
-        EVICTED.put("painter", "Leave the studio, please. The portraits get restless when somebody watches them at night.");
-        EVICTED.put("smith", "Away from the forge. I don't strike anything at night that I'd want to see by day.");
-        EVICTED.put("brewer", "Out of the cask with you, quickly. He gets thirsty in his sleep.");
-        EVICTED.put("collector", "The vault is closing, and I'm not adding you to the collection tonight.");
-        EVICTED.put("smith_crypt", "Leave my tomb now. I sleep with the sword drawn.");
-    }
-
     /** What a keeper says to somebody it puts out of its place at closing time (0.182.0: the walk-in bakehouse). */
     public static String evicted(String look) {
-        return EVICTED.getOrDefault(look, "We're closing now, so you'll have to wait outside until morning.");
+        return EVICTED.getOrDefault(look, EVICTED_DEFAULT);
     }
 
     static String closing(String voice) {
-        return CLOSING.getOrDefault(voice, "We're shut for the night, and I'd get indoors if I were you.");
+        return CLOSING.getOrDefault(voice, CLOSING_DEFAULT);
     }
 
     // ---------------------------------------------------------------- the keeper's side of it
@@ -252,7 +182,8 @@ final class Shutters {
         k.say("shut", 0.8F);
         sound(k, "knock");
         List<String> l = KNOCKED.get(style(k.look()));
-        line(p, k, k.look().equals("painter_garden") ? "It's far too bright out there. Please come back after dark, when I can bear it." : l.get(k.getRandom().nextInt(l.size())));
+        String own = KNOCKED_OWN.get(k.look());
+        line(p, k, own != null ? own : l.get(k.getRandom().nextInt(l.size())));
     }
 
     /** The old market stall, which has nobody and no shutter: it only says so. True when it is shut. */
