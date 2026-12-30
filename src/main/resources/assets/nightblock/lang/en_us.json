@@ -753,5 +753,8 @@
   "item.nightblock.gear_purse": "Miser's Purse",
   "block.nightblock.gravecrete": "Gravecrete",
   "block.nightblock.grinder": "Grinder",
-  "block.nightblock.grinder_part": "Grinder"
+  "block.nightblock.grinder_part": "Grinder",
+  "block.nightblock.bakehouse_oven": "Bread Oven",
+  "block.nightblock.bakehouse_door": "Bakehouse Door",
+  "block.nightblock.bakehouse_part": "Bread Oven"
 }

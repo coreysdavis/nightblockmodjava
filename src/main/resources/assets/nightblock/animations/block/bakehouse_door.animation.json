@@ -1,0 +1,50 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.bakehouse_door.open": {
+   "animation_length": 1.2,
+   "bones": {
+    "door": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "1.20": [
+       0,
+       100,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.bakehouse_door.shut": {
+   "animation_length": 0.45,
+   "bones": {
+    "door": {
+     "rotation": {
+      "0.00": [
+       0,
+       100,
+       0
+      ],
+      "0.35": [
+       0,
+       -2,
+       0
+      ],
+      "0.45": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

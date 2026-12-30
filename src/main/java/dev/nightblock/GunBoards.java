@@ -159,7 +159,7 @@ final class GunBoards {
                 if (isl.arena != null && Machines.inLane(isl.arena, slots.get(slot - 1)[0], slots.get(slot - 1)[1])) continue;
                 BlockPos face = at.above();
                 Direction dir = towards(at, isl.center);
-                if (!level.getBlockState(face).canBeReplaced()) continue;
+                if (!level.getBlockState(face).canBeReplaced() || Areas.isProtected(level, face)) continue;   // 0.182.0: not inside a shop's place
                 BlockState wall = level.getBlockState(face.relative(dir.getOpposite()));
                 if (wall.isFaceSturdy(level, face.relative(dir.getOpposite()), dir) && !(wall.getBlock() instanceof BoardBlock)) {
                     // A wall behind it at eye height: hung flat on that.

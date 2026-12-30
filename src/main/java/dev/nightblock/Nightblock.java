@@ -19,6 +19,7 @@ public class Nightblock {
         ZoneGate.init();
         CryptDoors.init();
         Grinder.init();
+        Bakehouse.init();
         ModContent.BLOCKS.register(bus);
         ZoneGate.TILES.register(bus);
         ModContent.ITEMS.register(bus);

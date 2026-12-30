@@ -34,8 +34,9 @@ import java.util.Random;
  * and down in the Crypt a knight's tomb with nothing round it but candles. Built of plain blocks and the game's props.
  * <p>
  * Every place is drawn round the keeper's spot s: x across (right of the keeper, as he faces the way in, is +), y up,
- * f forward (towards whoever comes). On a sky island it fills x -3..3, f -3..2, and lays its own rock under any of
- * that which hangs past the island's edge. The island's chest goes at x -3, f 2. settings.json "shopPlaces": false
+ * f forward (towards whoever comes). On a sky island it fills x -3..3, f -3..2 (the walk-in bakehouse f -4..5), and lays
+ * its own rock under any of that which hangs past the island's edge. The island's chest goes at x -3, f 2 (the
+ * bakehouse's beside its door, on the step). settings.json "shopPlaces": false
  * keeps the booth for everyone.
  */
 final class Shopfronts {
@@ -63,7 +64,7 @@ final class Shopfronts {
     /** How high above s the island's name hangs. */
     static double labelY(String look) {
         return switch (look) {
-            case "baker" -> 8.3;
+            case "baker" -> 11.2;
             case "mason", "fletcher" -> 7.3;
             case "smith" -> 7.3;
             case "smith_crypt" -> 3.3;
@@ -71,15 +72,22 @@ final class Shopfronts {
         };
     }
 
+    /** The ground a place covers: x from, x to, f from, f to; and how high it reaches. */
+    private static int[] span(String look) {
+        return "baker".equals(look) ? new int[]{-3, 3, -4, Bakehouse.STEP_F, 10} : new int[]{-3, 3, -3, 2, 7};
+    }
+
     /** The two corners of the protected area. */
     static BlockPos[] box(BlockPos s, Direction front, String look) {
         if (below(look)) return new BlockPos[]{at(s, front, -2, -1, -1), at(s, front, 2, 3, 2)};
-        return new BlockPos[]{at(s, front, -3, -4, -3), at(s, front, 3, 7, 2)};
+        int[] g = span(look);
+        return new BlockPos[]{at(s, front, g[0], -4, g[2]), at(s, front, g[1], g[4], g[3])};
     }
 
     /** Where the island's chest goes. */
     static BlockPos chest(BlockPos s, Direction front, String look) {
-        return below(look) ? at(s, front, -2, 0, 1) : at(s, front, -3, 0, 2);
+        if (below(look)) return at(s, front, -2, 0, 1);
+        return "baker".equals(look) ? at(s, front, -2, 0, Bakehouse.STEP_F) : at(s, front, -3, 0, 2);
     }
 
     static BlockPos at(BlockPos s, Direction front, int x, int y, int f) {
@@ -90,8 +98,10 @@ final class Shopfronts {
     /** Builds the place for that keeper round s. */
     static void build(ServerLevel level, BlockPos s, Direction front, String look) {
         P p = new P(level, s, front);
+        int[] g = span(look);
+        p.span = g;
         if (!below(look)) {
-            p.fill(-3, 0, -3, 3, 7, 2, Blocks.AIR.defaultBlockState());
+            p.fill(g[0], 0, g[2], g[1], g[4], g[3], Blocks.AIR.defaultBlockState());
         }
         switch (look) {
             case "baker" -> baker(p);
@@ -110,46 +120,98 @@ final class Shopfronts {
         int ky = keeperY(look);
         for (int x = -1; x <= 1; x++)
             for (int y = ky; y <= ky + 1; y++) if (p.get(x, y, 1).isAir()) p.set(x, y, 1, Blocks.BARRIER.defaultBlockState());
-        if (!below(look)) p.set(-3, 0, 2, Blocks.AIR.defaultBlockState());   // the chest's spot
+        if (!below(look)) level.setBlock(chest(s, front, look), Blocks.AIR.defaultBlockState(), 3);   // the chest's spot
     }
 
     // ------------------------------------------------------------------ the places
 
-    /** Baker's Bluff: a great brick oven with the baker inside its mouth, turf grown over it, racks of sheaves and barrels. */
+    /**
+     * Baker's Bluff (0.182.0, see Bakehouse): a brick bakehouse you walk into. A stone footing and dark oak corner posts,
+     * a timbered band and a steep roof with a porch over the step; the great bread oven against the back wall, its flue
+     * up into a chimney with a fire on top; the baker behind a counter; flour, crates and barrels round the room; lanterns
+     * hung from the tie beams. One door at the front, which shuts at closing.
+     */
     private static void baker(P p) {
-        p.floor(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.PACKED_MUD);
-        for (int f = -3; f <= 2; f++) p.set(0, -1, f, Blocks.MUD_BRICKS.defaultBlockState());
-        BlockState brick = Blocks.BRICKS.defaultBlockState();
-        // The oven: a brick shell round the keeper, its mouth three wide at the front.
-        for (int x = -2; x <= 2; x++)
-            for (int f = -3; f <= 1; f++)
-                for (int y = 0; y <= 3; y++) {
-                    if (Math.abs(x) == 2 || f == -3 || y == 3) p.set(x, y, f, brick);
+        final int D = Bakehouse.DOOR_F, S = Bakehouse.STEP_F, O = Bakehouse.OVEN_F;
+        BlockState brick = Blocks.BRICKS.defaultBlockState(), plinth = Blocks.STONE_BRICKS.defaultBlockState();
+        BlockState post = p.log(Blocks.DARK_OAK_LOG, Direction.UP), planks = Blocks.DARK_OAK_PLANKS.defaultBlockState();
+        // The floor: worn stone inside, a stone path out of the door, cobbles under the porch.
+        for (int x = -3; x <= 3; x++)
+            for (int f = -4; f <= S; f++) {
+                boolean wall = Math.abs(x) == 3 || f == -4 || f == D;
+                int r = p.rng.nextInt(10);
+                p.set(x, -1, f, wall ? plinth : f == S ? (x == 0 ? plinth : r < 6 ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.MOSSY_COBBLESTONE.defaultBlockState())
+                        : (r < 5 ? Blocks.POLISHED_ANDESITE : r < 8 ? Blocks.STONE_BRICKS : Blocks.CRACKED_STONE_BRICKS).defaultBlockState());
+            }
+        // The walls: a stone course at the foot, brick above, oak posts at the corners, a timber band at the top.
+        for (int x = -3; x <= 3; x++)
+            for (int f = -4; f <= D; f++) {
+                if (Math.abs(x) != 3 && f != -4 && f != D) continue;
+                boolean corner = Math.abs(x) == 3 && (f == -4 || f == D);
+                for (int y = 0; y <= 4; y++) {
+                    BlockState st = corner ? post : y == 0 ? plinth : y == 4 ? p.log(Blocks.STRIPPED_DARK_OAK_LOG, Math.abs(x) == 3 ? p.F : p.R) : brick;
+                    if (!corner && y > 0 && y < 4 && p.rng.nextInt(9) == 0) st = Blocks.MUD_BRICKS.defaultBlockState();   // patched
+                    p.set(x, y, f, st);
                 }
-        // Its fire, behind the baker, on a bed of embers.
-        for (int x = -1; x <= 1; x++) p.set(x, -1, -2, Blocks.MAGMA_BLOCK.defaultBlockState());
-        p.set(-1, 0, -2, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.FACING, p.F));
-        p.set(1, 0, -2, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.FACING, p.F));
-        // Turf over the top, and the chimney through it.
-        for (int x = -2; x <= 2; x++)
-            for (int f = -3; f <= 1; f++) p.set(x, 4, f, Math.abs(x) == 2 || f == -3 || f == 1 ? Blocks.MOSS_CARPET.defaultBlockState() : Blocks.MOSS_BLOCK.defaultBlockState());
-        for (int y = 4; y <= 6; y++) p.set(0, y, -2, brick);
-        p.set(0, 7, -2, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true));
-        // The bread racks down the left: barrels, sheaves, a shelf.
-        for (int f = -3; f <= 1; f++) {
-            p.set(-3, 0, f, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
-            p.set(-3, 1, f, f % 2 == 0 ? Blocks.HAY_BLOCK.defaultBlockState() : Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, p.R));
-            p.set(-3, 2, f, Blocks.SPRUCE_SLAB.defaultBlockState());
+            }
+        // Windows: two down each side, one each side of the door.
+        BlockState pane = Blocks.BROWN_STAINED_GLASS_PANE.defaultBlockState();
+        for (int x : new int[]{-3, 3}) for (int f : new int[]{-1, 2}) for (int y = 1; y <= 2; y++) p.set(x, y, f, pane);
+        for (int x : new int[]{-2, 2}) for (int y = 1; y <= 2; y++) p.set(x, y, D, pane);
+        // The doorway, and the door in it.
+        Block door = ModContent.BAKEHOUSE_DOOR.get();
+        p.set(0, 0, D, door.defaultBlockState().setValue(Bakehouse.FACING, p.F));
+        p.set(0, 1, D, door.defaultBlockState().setValue(Bakehouse.FACING, p.F).setValue(Bakehouse.UPPER, true));
+        // The roof, from the porch over the step to the back wall: oak stairs up to a ridge, the gables timbered.
+        for (int f = -4; f <= S; f++) {
+            for (int x = 1; x <= 3; x++) {
+                p.set(x, 8 - x, f, p.stair(Blocks.DARK_OAK_STAIRS, p.L, false));
+                p.set(-x, 8 - x, f, p.stair(Blocks.DARK_OAK_STAIRS, p.R, false));
+            }
+            p.set(0, 7, f, planks);
+            p.set(0, 8, f, Blocks.DARK_OAK_SLAB.defaultBlockState());
         }
-        // Flour and crates down the right, a cake left out, a lantern each side of the mouth.
-        p.prop("grain_sacks", 3, 0, -3, p.L);
-        p.prop("grain_sacks", 3, 0, -2, p.L);
-        p.prop("crates", 3, 0, -1, p.L);
-        p.set(3, 0, 0, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
-        p.set(3, 1, 0, Blocks.CAKE.defaultBlockState());
-        p.set(3, 0, 1, Blocks.COMPOSTER.defaultBlockState());
-        p.set(-2, 4, 1, Blocks.LANTERN.defaultBlockState());
-        p.set(2, 4, 1, Blocks.LANTERN.defaultBlockState());
+        for (int f : new int[]{-4, D}) {
+            for (int x = -2; x <= 2; x++) p.set(x, 5, f, planks);
+            for (int x = -1; x <= 1; x++) p.set(x, 6, f, x == 0 && f == D ? Blocks.BROWN_STAINED_GLASS.defaultBlockState() : planks);
+        }
+        // The porch: posts at its front corners, a lantern on a chain over the step.
+        for (int x : new int[]{-3, 3}) for (int y = 0; y <= 4; y++) p.set(x, y, S, Blocks.DARK_OAK_FENCE.defaultBlockState());
+        p.set(0, 6, S, Blocks.CHAIN.defaultBlockState());
+        p.set(0, 5, S, Blocks.CHAIN.defaultBlockState());
+        p.set(0, 4, S, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        p.prop("grain_sacks", 2, 0, S, p.F);
+        // The oven against the back wall, its bulk solid, its flue up into a chimney with a fire on top.
+        Block part = ModContent.BAKEHOUSE_PART.get();
+        for (int x = -1; x <= 1; x++)
+            for (int f = O - 1; f <= O + 1; f++)
+                for (int y = 0; y <= 2; y++) p.set(x, y, f, part.defaultBlockState());
+        p.set(0, 0, O, ModContent.BAKEHOUSE_OVEN.get().defaultBlockState().setValue(Bakehouse.FACING, p.F));
+        for (int y = 4; y <= 9; y++) p.set(0, y, O, brick);
+        p.set(0, 10, O, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true));
+        // Behind the counter: flour and barrels either side of the oven.
+        p.prop("grain_sacks", -2, 0, -3, p.F);
+        p.prop("grain_sacks", -2, 1, -3, p.R);
+        p.set(-2, 0, -2, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
+        p.set(2, 0, -3, Blocks.HAY_BLOCK.defaultBlockState());
+        p.set(2, 1, -3, Blocks.HAY_BLOCK.defaultBlockState());
+        p.prop("crates", 2, 0, -2, p.L);
+        // The counter: a barrel at each end, a run of oak stairs between, nobody climbing over.
+        p.set(-2, 0, 1, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, p.F));
+        p.set(2, 0, 1, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, p.F));
+        for (int x = -1; x <= 1; x++) p.set(x, 0, 1, p.stair(Blocks.SPRUCE_STAIRS, p.B, true));
+        for (int x = -2; x <= 2; x++) p.set(x, 1, 1, Blocks.BARRIER.defaultBlockState());
+        // The customers' side: sacks and crates against the walls, a bench under the left window.
+        p.prop("board_bench", -2, 0, 2, p.R);
+        p.prop("crates", 2, 0, 3, p.L);
+        p.prop("grain_sacks", 2, 0, 2, p.L);
+        p.set(-2, 0, 3, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
+        // Tie beams under the roof, lanterns hung from them.
+        for (int f : new int[]{-1, 2}) for (int x = -2; x <= 2; x++) p.set(x, 4, f, p.log(Blocks.STRIPPED_DARK_OAK_LOG, p.R));
+        p.set(0, 3, -1, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        p.set(0, 3, 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        p.set(-2, 3, 2, Blocks.CHAIN.defaultBlockState());
+        p.set(-2, 2, 2, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
     }
 
     /** Orchard Isle: no stall. The scarecrow on his post in a ring of dead fruit trees, lanterns of carved pumpkin hung from them. */
@@ -410,6 +472,8 @@ final class Shopfronts {
         final BlockPos s;
         final Direction F, B, L, R;
         final Random rng;
+        /** The ground it covers (Shopfronts.span). */
+        int[] span = {-3, 3, -3, 2, 7};
 
         P(ServerLevel level, BlockPos s, Direction front) {
             this.level = level;
@@ -439,8 +503,8 @@ final class Shopfronts {
 
         /** The ground of the whole place, mostly the first block. */
         void floor(Block a, Block b, Block c) {
-            for (int x = -3; x <= 3; x++)
-                for (int f = -3; f <= 2; f++) {
+            for (int x = span[0]; x <= span[1]; x++)
+                for (int f = span[2]; f <= span[3]; f++) {
                     int r = rng.nextInt(10);
                     set(x, -1, f, (r < 6 ? a : r < 8 ? b : c).defaultBlockState());
                 }
@@ -449,9 +513,9 @@ final class Shopfronts {
         /** Rock under any of the floor that hangs past the island's edge, deeper towards the middle. */
         void footing() {
             Block[] rock = {Blocks.COBBLESTONE, Blocks.STONE, Blocks.DIRT, Blocks.ANDESITE};
-            for (int x = -3; x <= 3; x++)
-                for (int f = -3; f <= 2; f++) {
-                    int in = Math.min(Math.min(x + 3, 3 - x), Math.min(f + 3, 2 - f));
+            for (int x = span[0]; x <= span[1]; x++)
+                for (int f = span[2]; f <= span[3]; f++) {
+                    int in = Math.min(Math.min(x - span[0], span[1] - x), Math.min(f - span[2], span[3] - f));
                     for (int d = 2; d <= 2 + in; d++) {
                         BlockPos q = at(x, -d, f);
                         if (!level.getBlockState(q).canBeReplaced()) break;

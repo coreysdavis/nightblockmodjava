@@ -462,6 +462,11 @@ final class Commands {
                     Profiles.save(t.getUUID());
                     return 1;
                 }))))
+                .then(literal("hours").then(argument("state", IntegerArgumentType.integer(-1, 2)).executes(c -> {
+                    // Every shop open (0), about to shut (1) or shut (2) whatever the hour; -1 hands it back to the clock.
+                    Shutters.forced = IntegerArgumentType.getInteger(c, "state");
+                    return say(c, "Shop hours forced to " + Shutters.forced);
+                })))
                 .then(literal("keeper").then(argument("look", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {
                     // A booth with that keeper in it, facing whoever asks from five blocks off.
                     ServerPlayer t = c.getSource().getPlayerOrException();

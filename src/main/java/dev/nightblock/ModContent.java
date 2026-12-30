@@ -116,6 +116,16 @@ public final class ModContent {
     public static final RegistryObject<Block> GRINDER_PART = BLOCKS.register("grinder_part", () -> new Grinder.Part(BlockBehaviour.Properties.of()
             .mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.NETHERITE_BLOCK)
             .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false)));
+    /** The Old Road baker's walk-in bakehouse (0.182.0, see Bakehouse): the oven, its invisible bulk, and the front door. */
+    public static final RegistryObject<Block> BAKEHOUSE_OVEN = BLOCKS.register("bakehouse_oven", () -> new Bakehouse.Oven(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_RED).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.STONE)
+            .lightLevel(s -> s.getValue(Bakehouse.OPEN) ? 13 : 7)));
+    public static final RegistryObject<Block> BAKEHOUSE_PART = BLOCKS.register("bakehouse_part", () -> new Bakehouse.Part(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_RED).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.STONE)
+            .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false)));
+    public static final RegistryObject<Block> BAKEHOUSE_DOOR = BLOCKS.register("bakehouse_door", () -> new Bakehouse.Door(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.WOOD)
+            .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false)));
     public static final RegistryObject<Block> GRAVECRETE = BLOCKS.register("gravecrete", () -> new Block(BlockBehaviour.Properties.of()
             .mapColor(MapColor.DEEPSLATE).strength(3.0F, 12.0F).requiresCorrectToolForDrops().sound(net.minecraft.world.level.block.SoundType.DEEPSLATE_BRICKS)));
     public static final RegistryObject<Item> GRAVECRETE_ITEM = ITEMS.register("gravecrete", () -> new BlockItem(GRAVECRETE.get(), new Item.Properties()));

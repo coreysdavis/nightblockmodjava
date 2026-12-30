@@ -1,0 +1,16 @@
+package dev.nightblock;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.model.DefaultedBlockGeoModel;
+import software.bernie.geckolib.renderer.GeoBlockRenderer;
+import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
+
+/** Draws the Bakehouse's oven and door (0.182.0) with GeckoLib, turned with their blocks; the oven's fire glows. */
+public class BakehouseRenderer<T extends BlockEntity & GeoBlockEntity> extends GeoBlockRenderer<T> {
+    public BakehouseRenderer(String model, boolean glows) {
+        super(new DefaultedBlockGeoModel<>(new ResourceLocation(Nightblock.MODID, model)));
+        if (glows) addRenderLayer(new AutoGlowingGeoLayer<>(this));
+    }
+}

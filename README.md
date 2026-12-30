@@ -1266,9 +1266,13 @@ a run stay as they are: a new run gets the new ones.
 **Some keepers have a place of their own instead (0.182.0).** The Old Road's eight shops and the Crypt's Knight's
 Rest are no longer booths, but somewhere built round their keeper out of blocks and props, seven wide and six deep:
 
-- **Baker's Bluff:** a great brick oven grown over with turf, its chimney smoking. The baker serves from inside its
-  mouth with the fire behind him. Racks of barrels and sheaves line one side, and flour sacks and a cake left out
-  the other.
+- **Baker's Bluff:** a brick bakehouse you walk into, the first of the walk-in shops. A heavy oak door under iron
+  bands, a stone arch and a porch over the step; inside, the baker behind his counter and, against the back wall, a
+  great bread oven made in Blender (tools/bakehouse): a stepped brick dome, the fire in its arched mouth, an iron oven
+  door down on the hearth ledge while he is open, loaves cooling, a peel leaning on it, its flue up into a smoking
+  chimney. When the shop shuts the oven door comes up, the front door swings to, and anybody still inside is put out
+  on the step with a word from the baker, so nobody waits out a night in there. Knock on the shut door and he answers
+  through the grille, with medicine if there is any. The island's chest is on the step beside the door.
 - **Orchard Isle:** no stall. The scarecrow on his post in a ring of four dead trees, carved pumpkins and lanterns
   hung from their branches, windfalls and dead bushes on the ground.
 - **Mason's Rock:** no stall. The tower he is bricking himself into, its top still ragged, one gap left at the
@@ -1283,6 +1287,10 @@ Rest are no longer booths, but somewhere built round their keeper out of blocks 
 - **Gilded Isle:** a cabinet of curiosities, a small dark vault with curiosities in glass cases, shelved walls and
   a glass counter.
 - **The Knight's Rest:** no stall. His tomb is all of it, on a dais with candles round it.
+
+Inside a shop's place only the island's chest and the keeper answer a right-click: its barrels, cauldrons, campfires
+and anvils are part of the building, so nobody can eat the furniture, scoop out the forge's lava or fill the barrels
+with rubbish. Whatever is in your hand (food, guns) still works.
 
 On a sky island the place lays rock under any part that hangs past the island's edge, and the island's chest
 stands at its front left corner. A place is protected for the run, like a booth, and machines are never set down
@@ -3040,6 +3048,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb debug key` | op | give the team a key |
 | `/nb debug gotogate` | op | takes you to the front of a locked gate whose zone is known, facing its lock |
 | `/nb debug gotoshop` | op | takes you in front of the next island shop in turn, facing its keeper |
+| `/nb debug hours <-1..2>` | op | holds every shop open (0), about to shut (1) or shut (2) whatever the hour, for testing shutters and doors; -1 gives it back to the clock |
 | `/nb debug guardianmove <move>` | op | the nearest guardian does that move now, at you (the Tollkeeper: `sweep`, `slam`, `charge`, `due`, `leap`) |
 | `/nb debug guardianorder <beaten>` | op | guardian fights count that many guardians beaten before them, so the later, harder fights can be tried (-1: the real count) |
 | `/nb debug ferry <keys>` | op | the Ferryman counts that many keys (-1: the guardians really beaten) |

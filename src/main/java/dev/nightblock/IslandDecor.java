@@ -641,6 +641,7 @@ final class IslandDecor {
     }
 
     private static void put(ServerLevel level, BlockPos at, BlockState st) {
+        if (Areas.isProtected(level, at)) return;            // 0.182.0: nothing strewn inside a shop's place
         level.setBlock(at, st, 2);
     }
 
