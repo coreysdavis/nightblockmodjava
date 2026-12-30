@@ -394,7 +394,7 @@ in settings.json switch the two off.
 the pack in order: guns, their ammo and attachments, grenades, other weapons, tools, emeralds, keys and keepsakes,
 food and medicine, odds and ends, then blocks. The hotbar, armour and off hand are left as they are.
 
-**Which version (0.183.0).** The main menu and the pause menu show the Nightblock version in the top left corner. When you join a server, your game tells the server its version: if the two differ, you get a red line in chat telling you to get the server's version, and the server log notes it. (The game only refuses to join outright when the network changed, so two releases with the same network could otherwise play together without anyone noticing.)
+**Which version (0.183.0).** The main menu and the pause menu show the Nightblock version in the top left corner. When you join a server, your game tells the server its version: if the two differ, a red card names both versions (the News list on the map says to get the server's), and the server log notes it. (The game only refuses to join outright when the network changed, so two releases with the same network could otherwise play together without anyone noticing.)
 
 ## Supply balloons
 

@@ -4,7 +4,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.ScreenEvent;
@@ -15,7 +14,7 @@ import net.minecraftforge.fml.ModList;
 /**
  * 0.183.0: which Nightblock a game runs, so friends can check they match. The title screen and the pause menu show it
  * in the top left corner, and on joining a server the game tells the server its version: a player whose version is
- * not the server's is told so in chat (the server log notes it too). The network version only refuses a join when the
+ * not the server's gets a red card saying so (the server log notes it too). The network version only refuses a join when the
  * packets changed, so two releases with the same packets could otherwise play together without anyone knowing.
  */
 final class VersionTag {
@@ -51,7 +50,8 @@ final class VersionTag {
         String ours = version();
         if (ours.equals(theirs)) return;
         com.mojang.logging.LogUtils.getLogger().warn("Nightblock: {} joined with Nightblock {}; this server runs {}", p.getGameProfile().getName(), theirs, ours);
-        p.sendSystemMessage(Component.literal("Your Nightblock is " + theirs + ", but this server runs " + ours
-                + ". Get the same version as the server, or things will go wrong.").withStyle(ChatFormatting.RED));
+        Notices.to(p, Notices.card(net.minecraft.world.item.Items.BARRIER, ChatFormatting.RED, "You have " + theirs + ", the server has " + ours,
+                "Get the server's version of Nightblock.", "Your Nightblock is " + theirs + ", but this server runs " + ours
+                + ". Get the same version as the server, or things will go wrong.").danger());
     }
 }
