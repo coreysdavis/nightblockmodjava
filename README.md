@@ -1299,7 +1299,7 @@ Rest are no longer booths, but somewhere built round their keeper out of blocks 
 - **Fletcher's Roost:** a roofed deck a step up with a crow's-nest pole, a rope basket at its rail, archery butts
   either side.
 - **Painter's Isle:** an open-air studio on drop cloths. The painter stands in an empty gilt frame, and four easels
-  each show a face.
+  show the faces of whoever is playing (0.184.0): alone, all four are yours; with more than four players they take turns by day.
 - **Smithy Crag:** a forge in a cave mouth, lava either side of the hearth lighting the smith from below. An anvil,
   a quench tub and a grindstone stand round it.
 - **Brewer's Perch:** a giant cask on its side, made into a room you walk into (0.184.0), with brewing stands and candles

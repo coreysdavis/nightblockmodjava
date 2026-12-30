@@ -347,6 +347,30 @@ final class Shopfronts {
         p.set(-3, 1, -1, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, p.R));
     }
 
+    /** Where the painter's easels stand: x and f. The face hangs one in front, two up. */
+    private static final int[][] EASELS = {{-3, 0}, {3, 0}, {-3, -2}, {3, -2}};
+
+    /**
+     * 0.184.0: the faces on the painter's easels are those of everybody playing, the front two first. Alone, all four are
+     * yours; with more than four players, others get their turn each day. Asked every few seconds, so whoever joins is painted.
+     */
+    static void faces(Keepers.Keeper k, ServerLevel level) {
+        java.util.List<net.minecraft.server.level.ServerPlayer> l = new java.util.ArrayList<>(level.getServer().getPlayerList().getPlayers());
+        if (l.isEmpty()) return;
+        l.sort(java.util.Comparator.comparing(net.minecraft.server.level.ServerPlayer::getUUID));
+        int turn = l.size() > EASELS.length ? (int) Math.floorMod(level.getDayTime() / 24000L * EASELS.length, (long) l.size()) : 0;
+        BlockPos s = k.blockPosition().below(keeperY(k.look()));
+        for (int i = 0; i < EASELS.length; i++) {
+            BlockPos q = at(s, k.front(), EASELS[i][0], 2, EASELS[i][1] + 1);
+            if (!level.isLoaded(q) || !(level.getBlockEntity(q) instanceof net.minecraft.world.level.block.entity.SkullBlockEntity head)
+                    || !level.getBlockState(q).is(Blocks.PLAYER_WALL_HEAD)) continue;
+            com.mojang.authlib.GameProfile who = l.get((turn + i) % l.size()).getGameProfile(), now = head.getOwnerProfile();
+            if (now != null && who.getId().equals(now.getId())) continue;
+            head.setOwner(who);
+            level.sendBlockUpdated(q, level.getBlockState(q), level.getBlockState(q), 2);
+        }
+    }
+
     /** Painter's Isle: an open-air studio, easels whose canvases show the players, and the painter standing in an empty gilt frame. */
     private static void painter(P p) {
         p.floor(Blocks.BIRCH_PLANKS, Blocks.BIRCH_PLANKS, Blocks.STRIPPED_BIRCH_WOOD);
@@ -362,7 +386,7 @@ final class Shopfronts {
         }
         for (int x = -1; x <= 1; x++) p.set(x, 4, 0, gilt);
         // Four easels, a face on each.
-        for (int[] e : new int[][]{{-3, -2}, {3, -2}, {-3, 0}, {3, 0}}) {
+        for (int[] e : EASELS) {
             p.set(e[0], 0, e[1], Blocks.SPRUCE_FENCE.defaultBlockState());
             p.set(e[0], 1, e[1], Blocks.WHITE_WOOL.defaultBlockState());
             p.set(e[0], 2, e[1], Blocks.WHITE_WOOL.defaultBlockState());
