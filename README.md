@@ -419,7 +419,9 @@ Settings: `balloonFirstNight` (0 = no balloons), `balloonEvery`, `balloonOffers`
 ![The machines: Vigor, Ironskin, Deadeye, Swift, Scavenger, Second Wind, the Amplifier and the Mystery Box, shut and open](docs/machines.png)
 
 Perks and weapon upgrades are bought at machines that arrive with the sky islands, so they are something to build
-towards. Machines cannot be mined. Models and textures are original, made by `tools/make_machines.py`.
+towards. **Vigor's machine moves (0.182.0)**, the first of them: a heart beats on its sign, something red drips from its hatch, and
+when you buy, the cabinet shudders, a bottle drops behind the glass into the hatch and is back on its shelf a moment
+later. Its model is `tools/vending` (made in Blender, drawn with GeckoLib); the others follow if it is liked. Machines cannot be mined. Models and textures are original, made by `tools/make_machines.py`.
 
 **How to use them:** look at a machine and the bar above your hotbar says what it does and what it costs, before you
 pay anything. A gun's Amplifier level shows in its name ("Glock 17 Lv 2": green, then purple, then gold). Empty-handed, right-click it. **Holding a TaCZ gun, press F** (TaCZ's "interact" key): with a gun in
@@ -744,7 +746,10 @@ already, it does not use up your turn.
 
 ![A Disco Hen dancing with zombies round her](docs/disco_hen.png)
 
-Throw them with a right-click. They never hurt players, pets or blocks, and the gun in your pocket adds nothing to them.
+Throw them with a right-click, or with **B** (0.182.0; Options > Controls > Nightblock to change it) from anywhere in the
+hotbar or pack, with a gun still in your hand. Hold B to aim: a dashed line shows where it will fly and bounce, and a ring
+where it will go off and how far it reaches (orange for a frag, pink for a hen, pale gold for an Eclipse grenade); let go
+to throw. B throws what is in your hand if that is a grenade, otherwise the first one in your pack. They never hurt players, pets or blocks, and the gun in your pocket adds nothing to them.
 
 - **Frag Grenade** - two for 8 emeralds at the Arsenal Bench. It bounces, and goes off two seconds after the throw: 18
   damage and 1.5 more for each night survived, half that at the edge of its 5 blocks, and half again behind a wall.
@@ -940,6 +945,11 @@ anything: every piece is on it from the moment it drifts in. North is at the top
   Page Up and Page Down) change which one is bright.
 
 - **News** (0.93.0) lists everything the cards have said since you joined, newest first and in full. The wheel scrolls it.
+  Since 0.182.0 the cards at the top right are only a picture of what sort of news it is and a title (a pin for a new
+  place, a skull for danger, a bell for a guardian, two figures for the team, a chest for loot, a star for a reward, a book
+  for a tip...); the full words are here. News about somewhere (a place drifting in, a balloon, the Mystery Box moving, a
+  player down) says "Click to mark it on the map": click it and the map goes there and puts your mark on it; click again
+  to take the mark off. Its card's **[M]** corner is yellow.
 
 ![The map with a place's panel open](docs/map_panel.png)
 

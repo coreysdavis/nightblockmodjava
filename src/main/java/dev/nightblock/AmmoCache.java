@@ -116,7 +116,7 @@ final class AmmoCache {
         Machines.put(level, to.pos(), ModContent.AMMO_CACHE.get(), Machines.facingTowards(to.pos(), to.home() ? to.pos().north() : gs.origin));
         gs.cache = to.pos();
         open(level, gs, true);
-        Notices.all(level, Notices.card(ModContent.AMMO_CACHE.get(), ChatFormatting.GREEN, "Ammo Cache", (to.home() ? "At home" : "On " + to.where()) + ", until dawn. Free, once each.", "").map());
+        Notices.all(level, Notices.card(ModContent.AMMO_CACHE.get(), ChatFormatting.GREEN, "Ammo Cache", (to.home() ? "At home" : "On " + to.where()) + ", until dawn. Free, once each.", "").map().at(to.pos()));
     }
 
     private static String where(GameState gs, BlockPos p) {

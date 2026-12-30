@@ -480,7 +480,7 @@ final class Islands {
             said = "A Gear Stand is here: one tool or piece of gear to wear. " + said;
             full += " A Gear Stand is here. Everyone can wear one tool for getting about: a zipline launcher, a grapple or a foam gun.";
         }
-        Notices.Notice card = Notices.card(nest ? Items.ZOMBIE_HEAD : upgrades ? Items.ANVIL : Items.FILLED_MAP, ChatFormatting.AQUA, d.name, gs.grid ? said : way + " " + said, full);
+        Notices.Notice card = Notices.card(nest ? Items.ZOMBIE_HEAD : upgrades ? Items.ANVIL : Items.FILLED_MAP, ChatFormatting.AQUA, d.name, gs.grid ? said : way + " " + said, full).at(c);
         // 0.152.0: what stands beside the block on the first day is there to be found, and it is on the map: no card.
         if (!IslandPlan.opening(d)) Notices.all(level, gs.grid ? card.map() : card);
         Machines.placeBoxIfNone(level, gs);
@@ -774,7 +774,7 @@ final class Islands {
             cleared(level, gs, i);
             return;
         }
-        Notices.all(level, Notices.card(Items.ZOMBIE_HEAD, ChatFormatting.RED, i.name + " wakes up!", "Clear out its " + n + " monsters for the treasure.", "").danger());
+        Notices.all(level, Notices.card(Items.ZOMBIE_HEAD, ChatFormatting.RED, i.name + " wakes up!", "Clear out its " + n + " monsters for the treasure.", "").danger().at(i.center));
         level.playSound(null, i.center, SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 2.5F, 0.6F);
     }
 
@@ -788,7 +788,7 @@ final class Islands {
             if (!spots.isEmpty()) at = spots.get(0);
         }
         if (d != null) chest(level, at, d);
-        Notices.all(level, Notices.card(Items.CHEST, ChatFormatting.GREEN, i.name + " is quiet", "Its treasure chest is waiting there.", ""));
+        Notices.all(level, Notices.card(Items.CHEST, ChatFormatting.GREEN, i.name + " is quiet", "Its treasure chest is waiting there.", "").at(at));
         level.playSound(null, i.center, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 2.0F, 1.0F);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, 40, 1.5, 1.0, 1.5, 0.02);
     }

@@ -462,6 +462,16 @@ final class Commands {
                     Profiles.save(t.getUUID());
                     return 1;
                 }))))
+                .then(literal("vend").executes(c -> {
+                    // The animated machine looked at plays its vend, as if somebody had bought from it.
+                    ServerPlayer t = c.getSource().getPlayerOrException();
+                    net.minecraft.world.phys.HitResult hit = t.pick(6, 0, false);
+                    if (!(hit instanceof net.minecraft.world.phys.BlockHitResult b)) return say(c, "Look at a machine.");
+                    net.minecraft.core.BlockPos at = b.getBlockPos();
+                    if (t.serverLevel().getBlockState(at).is(ModContent.MACHINE_TOP.get())) at = at.below();
+                    Vending.vended(t.serverLevel(), at);
+                    return say(c, "Vend at " + at.toShortString());
+                }))
                 .then(literal("hours").then(argument("state", IntegerArgumentType.integer(-1, 2)).executes(c -> {
                     // Every shop open (0), about to shut (1) or shut (2) whatever the hour; -1 hands it back to the clock.
                     Shutters.forced = IntegerArgumentType.getInteger(c, "state");

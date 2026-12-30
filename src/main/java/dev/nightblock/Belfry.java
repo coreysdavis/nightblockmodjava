@@ -294,9 +294,9 @@ final class Belfry extends Arena.Kind {
                 "Wrap the four corner bells: the silence hurts him!",
                 name + " wakes in the Belfry. The four bells in the corners answer him: right-click each to wrap it in cloth. "
                         + "When all four are wrapped at once the silence makes him stagger (hits count for more). "
-                        + "If everyone inside goes down, the team falls back and he waits under his bell, whole again.").logOnly());
+                        + "If everyone inside goes down, the team falls back and he waits under his bell, whole again.").logOnly().type(Notices.GUARDIAN));
         for (ServerPlayer p : here) if (!p.isSpectator()) Notices.to(p, Notices.card(Items.WHITE_WOOL, ChatFormatting.GOLD, "Wrap the four bells",
-                "Right-click the bells in the corners!", ""));
+                "Right-click the bells in the corners!", "").type(Notices.GUARDIAN));
     }
 
     @Override

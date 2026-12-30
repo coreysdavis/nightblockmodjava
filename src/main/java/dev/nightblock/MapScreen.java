@@ -45,6 +45,8 @@ public final class MapScreen extends Screen {
     /** The list of news at the side, and how far down it is scrolled (lines). */
     private static boolean news;
     private int scroll, newsRows;
+    /** 0.182.0: where each piece of news in the list was drawn, to know which was clicked: top, bottom, the news. */
+    private final List<Object[]> newsAt = new ArrayList<>();
     /** Where the mouse was when the map opened; it points at nothing until it has moved. */
     private int mouseX = -1, mouseY = -1;
     private boolean moved;
@@ -213,7 +215,10 @@ public final class MapScreen extends Screen {
             panelClick(x, y);
             return true;
         }
-        if (overNews(x, y)) return true;
+        if (overNews(x, y)) {
+            newsClick(y);
+            return true;
+        }
         if (x < LEGEND && y < legendEnd) {
             legendClick(y);
             return true;
@@ -787,6 +792,31 @@ public final class MapScreen extends Screen {
         return news && x >= newsLeft() && y >= 46 && y < height - 70;
     }
 
+    /** A piece of news about a place, clicked in the list: a mark of your own there (or off again), and the map goes to it. */
+    private void newsClick(double y) {
+        for (Object[] r : newsAt) {
+            if (y < (int) r[0] || y >= (int) r[1] || !(r[2] instanceof Notices.Notice n) || !n.placed()) continue;
+            net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.of(n.where());
+            double gx = gridX(at.getX() + 0.5), gz = gridZ(at.getZ() + 0.5);
+            int level = storeyOf(at.getY());
+            MapClient.toggleMark(gx, gz, level, 0.05);
+            midX = gx;
+            midZ = gz;
+            storey = Mth.clamp(level, lowest, highest);
+            news = false;
+            click(1.6F);
+            return;
+        }
+    }
+
+    private boolean marked(Notices.Notice n) {
+        net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.of(n.where());
+        double gx = gridX(at.getX() + 0.5), gz = gridZ(at.getZ() + 0.5);
+        int level = storeyOf(at.getY());
+        for (MapClient.Mark m : MapClient.marks) if (m.level() == level && Math.abs(m.gx() - gx) < 0.05 && Math.abs(m.gz() - gz) < 0.05) return true;
+        return false;
+    }
+
     /** What has happened, newest first (NoticeHud keeps it). */
     private void news(GuiGraphics g) {
         int x = newsLeft(), top = 46, bottom = height - 70, y = top + 5, row = 0;
@@ -796,12 +826,16 @@ public final class MapScreen extends Screen {
         g.fill(x, top, width - 6, bottom, 0xF0101118);
         if (NoticeHud.log.isEmpty()) g.drawString(font, "Nothing yet.", x + 8, y, 0xFF8A8890);
         g.enableScissor(x, top + 2, width - 6, bottom - 2);
+        newsAt.clear();
         for (Notices.Notice n : NoticeHud.log) {
-            List<FormattedCharSequence> l = font.split(n.whole(), (int) ((width - 6 - x - 30) / k));
-            int from = row;
+            Component text = n.whole();
+            // 0.182.0: news about a place offers to mark it.
+            if (n.placed()) text = text.copy().append(Component.literal(marked(n) ? "  [Marked: click to clear]" : "  [Click to mark it on the map]").withStyle(ChatFormatting.YELLOW));
+            List<FormattedCharSequence> l = font.split(text, (int) ((width - 6 - x - 30) / k));
+            int from = row, y0 = y;
             row += l.size() + 1;
             if (row <= scroll || y >= bottom) continue;
-            if (from >= scroll) NoticeHud.icon(g, n.icon(), x + 5, y - 2);
+            if (from >= scroll) NoticeHud.symbol(g, n.type(), x + 5, y - 2);
             for (int i = Math.max(0, scroll - from); i < l.size(); i++) {
                 g.pose().pushPose();
                 g.pose().translate(x + 26, y, 0);
@@ -811,6 +845,7 @@ public final class MapScreen extends Screen {
                 y += Math.round(10 * k);
             }
             y += l.size() == 1 ? 12 : 6;
+            newsAt.add(new Object[]{y0 - 3, y - 3, n});
         }
         g.disableScissor();
         newsRows = row;

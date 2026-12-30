@@ -316,9 +316,9 @@ final class TollBridge extends Arena.Kind {
                 name + " wakes on the Toll Bridge. Right-click a toll bell (one at each end) and he stamps off towards it: while he goes, hits on his back count for more. "
                         + (guards ? "When he guards, ring both bells, one soon after the other, to break his guard. When he is winded after a charge, shoot the open toll box on his chest. "
                         + "Shoot the counterweight by the gate to drop the striped pole on him. Stop the Coin-Bearers before they reach him: they heal him. " : "")
-                        + "If everyone inside goes down, the team falls back and he waits at his gate, whole again.").logOnly());
+                        + "If everyone inside goes down, the team falls back and he waits at his gate, whole again.").logOnly().type(Notices.GUARDIAN));
         for (ServerPlayer p : here) if (!p.isSpectator()) Notices.to(p, Notices.card(Items.BELL, ChatFormatting.GOLD, "Ring the toll bells",
-                guards ? "Guarded? Ring both bells, quickly!" : "He turns to a ringing bell: hit his back!", ""));
+                guards ? "Guarded? Ring both bells, quickly!" : "He turns to a ringing bell: hit his back!", "").type(Notices.GUARDIAN));
     }
 
     @Override

@@ -90,7 +90,8 @@ public final class ModContent {
 
     /** Machines (see Machines): unbreakable, like the stall. Light levels follow the models' glowing parts. */
     public static final RegistryObject<Block> MACHINE_TOP = BLOCKS.register("machine_top", () -> new Machines.TopBlock(machineProps(MapColor.METAL, 0).dynamicShape()));
-    public static final RegistryObject<Block> PERK_VIGOR = machine("perk_vigor", "vigor", MapColor.COLOR_RED, 7);
+    /** 0.182.0: the first animated machine (Vending): drawn from its GeckoLib model, it works as every other perk machine does. */
+    public static final RegistryObject<Block> PERK_VIGOR = cabinet("perk_vigor", "vigor", MapColor.COLOR_RED, 7);
     public static final RegistryObject<Block> PERK_IRONSKIN = machine("perk_ironskin", "ironskin", MapColor.METAL, 7);
     public static final RegistryObject<Block> PERK_DEADEYE = machine("perk_deadeye", "deadeye", MapColor.COLOR_BLUE, 7);
     public static final RegistryObject<Block> PERK_SWIFT = machine("perk_swift", "swift", MapColor.COLOR_YELLOW, 7);
@@ -199,6 +200,12 @@ public final class ModContent {
     private static BlockBehaviour.Properties machineProps(MapColor color, int light) {
         return BlockBehaviour.Properties.of().mapColor(color).strength(-1.0F, 3600000.0F).sound(SoundType.METAL).noLootTable().noOcclusion()
                 .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).lightLevel(s -> light);
+    }
+
+    private static RegistryObject<Block> cabinet(String name, String perk, MapColor color, int light) {
+        RegistryObject<Block> block = BLOCKS.register(name, () -> new Vending.Cabinet(perk, name, machineProps(color, light)));
+        ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        return block;
     }
 
     private static RegistryObject<Block> machine(String name, String perk, MapColor color, int light) {
