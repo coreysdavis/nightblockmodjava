@@ -52,7 +52,8 @@ final class Shopfronts {
         return switch (look) {
             case "baker", "gardener", "mason", "fletcher", "painter", "smith", "brewer", "collector", "smith_crypt",
                     "baker_road", "gardener_road", "mason_road", "fletcher_road", "painter_road", "smith_road", "brewer_road", "collector_road", "innkeeper",
-                    "baker_garden", "gardener_garden", "mason_garden", "fletcher_garden", "painter_garden", "smith_garden", "brewer_garden", "collector_garden", "florist_garden" -> true;
+                    "baker_garden", "gardener_garden", "mason_garden", "fletcher_garden", "painter_garden", "smith_garden", "brewer_garden", "collector_garden", "florist_garden",
+                    "baker_foundry", "gardener_foundry", "mason_foundry", "fletcher_foundry", "painter_foundry", "smith_foundry", "brewer_foundry", "collector_foundry", "tinker_foundry" -> true;
             default -> false;
         };
     }
@@ -60,7 +61,8 @@ final class Shopfronts {
     /** Those you go into, through a door that shuts (Bakehouse.Door at DOOR_F). */
     static boolean walkIn(String look) {
         return "baker".equals(look) || "brewer".equals(look) || "collector".equals(look) || "baker_road".equals(look) || "innkeeper".equals(look)
-                || "baker_garden".equals(look) || "brewer_garden".equals(look) || "florist_garden".equals(look);
+                || "baker_garden".equals(look) || "brewer_garden".equals(look) || "florist_garden".equals(look)
+                || "fletcher_foundry".equals(look) || "collector_foundry".equals(look);
     }
 
     /** A spot for a gun board inside: the floor under it, and the way it faces. */
@@ -98,6 +100,10 @@ final class Shopfronts {
             case "florist_garden" -> 8.8;
             case "mason_garden", "gardener_garden", "smith_garden" -> 6.6;
             case "painter_garden" -> 7.8;
+            case "baker_foundry", "mason_foundry", "collector_foundry" -> 7.6;
+            case "fletcher_foundry" -> 9.2;
+            case "smith_foundry" -> 9.0;
+            case "painter_foundry", "gardener_foundry", "brewer_foundry", "tinker_foundry" -> 6.6;
             case "collector_road" -> 6.2;
             case "gardener_road", "brewer_road", "painter_road", "smith_road" -> 6.4;
             case "mason", "fletcher" -> 7.3;
@@ -117,6 +123,15 @@ final class Shopfronts {
             case "painter_garden": return new int[]{-3, 3, -3, 4, 6};
             case "smith_garden": return new int[]{-4, 4, -4, 3, 5};
             case "collector_garden": return new int[]{-4, 4, -4, 5, 5};
+            case "baker_foundry": return new int[]{-3, 3, -3, 4, 7};
+            case "gardener_foundry": return new int[]{-3, 3, -3, 4, 5};
+            case "mason_foundry": return new int[]{-3, 3, -3, 3, 6};
+            case "fletcher_foundry": return new int[]{-4, 4, -4, Bakehouse.STEP_F, 8};
+            case "painter_foundry": return new int[]{-3, 3, -2, 3, 5};
+            case "smith_foundry": return new int[]{-3, 3, -3, 3, 8};
+            case "brewer_foundry": return new int[]{-3, 3, -3, 3, 5};
+            case "collector_foundry": return new int[]{-4, 4, -3, Bakehouse.STEP_F, 6};
+            case "tinker_foundry": return new int[]{-3, 3, -3, 3, 5};
             case "gardener_road": return new int[]{-3, 3, -3, 4, 5};
             case "fletcher_road": return new int[]{-2, 2, -3, 5, 5};
             case "mason_road", "collector_road": return new int[]{-3, 3, -3, 3, 6};
@@ -143,6 +158,8 @@ final class Shopfronts {
             case "gardener_road" -> at(s, front, -2, 0, 4);
             case "fletcher_road" -> at(s, front, 2, 0, 5);
             case "gardener_garden", "painter_garden" -> at(s, front, -3, 0, 4);
+            case "baker_foundry", "gardener_foundry" -> at(s, front, -3, 0, 4);
+            case "tinker_foundry", "brewer_foundry" -> at(s, front, -3, 0, 3);
             case "fletcher_garden" -> at(s, front, 3, 0, 4);
             case "smith_garden" -> at(s, front, -4, 0, 3);
             case "collector_garden" -> at(s, front, 3, 0, 5);
@@ -193,6 +210,15 @@ final class Shopfronts {
             case "brewer_garden" -> hive(p);
             case "collector_garden" -> pool(p);
             case "florist_garden" -> glasshouse(p);
+            case "baker_foundry" -> slagOven(p);
+            case "gardener_foundry" -> rustGarden(p);
+            case "mason_foundry" -> mouldShop(p);
+            case "fletcher_foundry" -> boiler(p);
+            case "painter_foundry" -> scorchedWall(p);
+            case "smith_foundry" -> steamHammer(p);
+            case "brewer_foundry" -> still(p);
+            case "collector_foundry" -> payOffice(p);
+            case "tinker_foundry" -> toyBox(p);
             default -> {}
         }
         if (!below(look)) p.footing();
@@ -1061,6 +1087,240 @@ final class Shopfronts {
         p.set(0, 4, 2, hung());
         for (int x : new int[]{-3, 3}) p.set(x, 0, S, b(lily[p.rng.nextInt(4)]));
         p.set(-2, 0, S, b(Blocks.POTTED_LILY_OF_THE_VALLEY));
+    }
+
+    // ---- the Foundry's (0.184.0)
+
+    private static BlockState facing(BlockState st, Direction d) {
+        return st.setValue(Bakehouse.FACING, d);
+    }
+
+    /** A length of pipe. */
+    private static BlockState pipe(Direction along) {
+        return Blocks.LIGHTNING_ROD.defaultBlockState().setValue(BlockStateProperties.FACING, along);
+    }
+
+    private static void works(P p) {
+        p.floor(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.SMOOTH_BASALT);
+    }
+
+    /** The Slag Oven: an iron oven as big as a shed, with him in its mouth, and rails run out of it for the trucks of buns. */
+    private static void slagOven(P p) {
+        works(p);
+        for (int x = -3; x <= 3; x++) for (int f = -3; f <= 1; f++) for (int y = 0; y <= 4; y++) {
+            boolean shell = Math.abs(x) >= 2 || f == -3 || y >= 3;
+            if (!shell || y == 4 && (Math.abs(x) == 3 || f == -3)) continue;
+            boolean rim = f == 1 && Math.abs(x) <= 2 && (y == 3 || Math.abs(x) == 2);
+            int r = p.rng.nextInt(12);
+            p.set(x, y, f, b(rim ? Blocks.CHISELED_POLISHED_BLACKSTONE : y == 1 && r < 5 && (Math.abs(x) == 3) ? Blocks.MAGMA_BLOCK
+                    : r == 0 ? Blocks.WAXED_WEATHERED_CUT_COPPER : r < 4 ? Blocks.CRACKED_DEEPSLATE_TILES : Blocks.DEEPSLATE_TILES));
+        }
+        // The fire at the back of it, and the chimney.
+        for (int x = -1; x <= 1; x++) {
+            p.set(x, -1, -1, b(Blocks.MAGMA_BLOCK));
+            p.set(x, 0, -2, x == 0 ? b(Blocks.LAVA_CAULDRON) : Blocks.BLAST_FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, p.F).setValue(AbstractFurnaceBlock.LIT, true));
+            p.set(x, 1, -2, b(x == 0 ? Blocks.AIR : Blocks.DEEPSLATE_TILE_WALL));
+            p.set(x, 0, 1, b(Blocks.POLISHED_BLACKSTONE));
+        }
+        for (int y = 5; y <= 6; y++) p.set(0, y, -1, b(Blocks.DEEPSLATE_BRICKS));
+        p.set(0, 7, -1, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, false));
+        p.set(0, 0, 2, facing(ModContent.SLAG_DOOR.get().defaultBlockState(), p.F));
+        // The sidings the trucks stand on, and slag.
+        for (int x : new int[]{-2, 2}) for (int f = 2; f <= 4; f++)
+            p.set(x, 0, f, Blocks.RAIL.defaultBlockState().setValue(BlockStateProperties.RAIL_SHAPE, p.F.getAxis() == Direction.Axis.Z
+                    ? net.minecraft.world.level.block.state.properties.RailShape.NORTH_SOUTH : net.minecraft.world.level.block.state.properties.RailShape.EAST_WEST));
+        p.prop("stokers_heap", 3, 0, 2, p.F);
+        for (int x : new int[]{-3, 3}) p.set(x, 2, 2, Blocks.CHAIN.defaultBlockState());
+        for (int x : new int[]{-3, 3}) p.set(x, 3, 2, p.log(Blocks.POLISHED_BASALT, p.F));
+        for (int x : new int[]{-3, 3}) p.set(x, 1, 2, hung());
+    }
+
+    /** The Rust Garden: a formal garden, all of it scrap: pipes trained along the wall like fruit trees, cogs for flowers, beds of slag. */
+    private static void rustGarden(P p) {
+        p.floor(Blocks.GRAVEL, Blocks.TUFF, Blocks.GRAVEL);
+        Block[] hedge = {Blocks.WAXED_WEATHERED_CUT_COPPER, Blocks.WAXED_EXPOSED_CUT_COPPER, Blocks.WAXED_OXIDIZED_CUT_COPPER};
+        for (int x = -3; x <= 3; x++) for (int f = -3; f <= 3; f++) {
+            if (Math.abs(x) == 2 && f <= 2 && f != -3) p.set(x, -1, f, b(p.rng.nextInt(5) == 0 ? Blocks.MAGMA_BLOCK : p.rng.nextBoolean() ? Blocks.BLACKSTONE : Blocks.SMOOTH_BASALT));
+            if (Math.abs(x) == 3) p.set(x, 0, f, b(hedge[p.rng.nextInt(3)]));
+            else if (f == 3 && Math.abs(x) == 2) for (int y = 0; y <= 1; y++) p.set(x, y, f, b(Blocks.IRON_BARS));
+        }
+        // The wall at the back, and what is trained along it.
+        for (int x = -3; x <= 3; x++) for (int y = 0; y <= 3; y++) p.set(x, y, -3, b(y == 3 && Math.abs(x) % 2 == 1 ? Blocks.AIR : p.rng.nextInt(4) == 0 ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS : Blocks.POLISHED_BLACKSTONE_BRICKS));
+        for (int t : new int[]{-2, 2}) {
+            for (int y = 0; y <= 3; y++) p.set(t, y, -2, pipe(Direction.UP));
+            for (int y = 1; y <= 3; y += 2) {
+                p.set(t + (t < 0 ? 1 : -1), y, -2, pipe(t < 0 ? p.R : p.L));
+                p.set(t + (t < 0 ? -1 : 1), y, -2, pipe(t < 0 ? p.L : p.R));
+            }
+            p.set(t, 4, -2, b(Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB));
+        }
+        p.set(0, 0, 3, facing(ModContent.SCRAP_GATE.get().defaultBlockState(), p.F));
+        for (int x : new int[]{-3, 3}) {
+            p.set(x, 0, 3, b(Blocks.POLISHED_BLACKSTONE_BRICKS));
+            p.set(x, 1, 3, b(Blocks.POLISHED_BLACKSTONE_BRICK_WALL));
+            p.set(x, 2, 3, b(Blocks.LANTERN));
+        }
+        p.set(3, 0, 4, b(Blocks.CAULDRON));
+    }
+
+    /** The Mould Shop: a mould for a person, as tall as a house, standing open like a book, and her in front of the space in it. */
+    private static void mouldShop(P p) {
+        p.floor(Blocks.SMOOTH_BASALT, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.SOUL_SAND);
+        for (int x = -1; x <= 1; x++) for (int f = -1; f <= 1; f++) p.set(x, -1, f, b(x == 0 && f == 0 ? Blocks.MAGMA_BLOCK : Blocks.POLISHED_BASALT));
+        p.set(0, 0, -2, facing(ModContent.PERSON_MOULD.get().defaultBlockState(), p.F));
+        // Nobody stands where the halves come round.
+        for (int x : new int[]{-1, 1}) for (int f = -1; f <= 0; f++) for (int y = 0; y <= 2; y++) p.set(x, y, f, b(Blocks.BARRIER));
+        for (int x = -1; x <= 1; x++) p.set(x, 0, 1, b(Blocks.POLISHED_BLACKSTONE_SLAB));
+        for (int x : new int[]{-3, 3}) {
+            p.set(x, 0, -1, b(Blocks.LAVA_CAULDRON));
+            p.set(x, 0, 3, b(Blocks.POLISHED_BLACKSTONE_WALL));
+            p.set(x, 1, 3, b(Blocks.LANTERN));
+        }
+        p.prop("mould_tray", 3, 0, 1, p.L);
+        p.prop("spilled_crucible", 3, 0, 2, p.F);
+        p.prop("mould_tray", -3, 0, 1, p.R);
+    }
+
+    /** The Rivet Stand: the inside of a great boiler lying on its side, one of its plates still to go on. */
+    private static void boiler(P p) {
+        works(p);
+        final int D = Bakehouse.DOOR_F, S = Bakehouse.STEP_F;
+        for (int f = -4; f <= D; f++) for (int x = -4; x <= 4; x++) for (int y = -1; y <= 6; y++) {
+            double d = Math.hypot(x, y - 2.3);
+            if (d >= 4.25) continue;
+            boolean shell = d >= 3.3, head = f == -4 || f == D;
+            if (!shell && !head) {
+                if (y == -1) p.set(x, y, f, b(Blocks.POLISHED_DEEPSLATE));
+                continue;
+            }
+            boolean band = shell && (head || f == 0);
+            int r = p.rng.nextInt(12);
+            p.set(x, y, f, b(band ? Blocks.POLISHED_DEEPSLATE : r == 0 && !head ? Blocks.WAXED_EXPOSED_CUT_COPPER : Blocks.IRON_BLOCK));
+        }
+        for (int x = -2; x <= 2; x++) for (int f = -3; f <= 3; f++) p.set(x, -1, f, b((x + f) % 2 == 0 ? Blocks.POLISHED_DEEPSLATE : Blocks.DEEPSLATE_TILES));
+        // The missing plate, up in its shoulder.
+        for (int f = 1; f <= 2; f++) for (int x = 2; x <= 3; x++) for (int y = 4; y <= 6; y++) if (Math.hypot(x, y - 2.3) < 4.25) p.set(x, y, f, b(Blocks.AIR));
+        p.door(ModContent.BOILER_HATCH.get());
+        for (int x = -2; x <= 2; x++) p.set(x, 0, 1, Math.abs(x) == 2 ? b(Blocks.IRON_BLOCK) : b(Blocks.SMITHING_TABLE));
+        for (int x : new int[]{-3, 3}) p.set(x, 1, 1, b(Blocks.IRON_BLOCK));
+        for (int x : new int[]{-2, 2}) {
+            p.set(x, 0, -2, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
+            p.set(x, 5, -1, b(Blocks.AIR));
+            p.set(x, 4, -1, hung());
+            p.set(x, 5, -1, b(Blocks.POLISHED_DEEPSLATE));
+        }
+        p.set(0, 0, -3, Blocks.BLAST_FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, p.F).setValue(AbstractFurnaceBlock.LIT, true));
+        for (int y = 1; y <= 5; y++) p.set(0, y, -3, pipe(Direction.UP));
+        p.set(0, 5, 2, hung());
+        // Its funnel, and the plate that ought to be on it.
+        p.set(0, 7, -2, b(Blocks.POLISHED_DEEPSLATE));
+        p.set(0, 8, -2, b(Blocks.POLISHED_DEEPSLATE_WALL));
+        p.set(4, 0, S, b(Blocks.IRON_BLOCK));
+        p.set(3, 0, S, b(Blocks.IRON_TRAPDOOR));
+        p.set(-4, 0, S, b(Blocks.LANTERN));
+    }
+
+    /** The Scorched Wall: a bare yard, one white wall and one floodlight. What stands against the wall is only shadows, and so is he. */
+    private static void scorchedWall(P p) {
+        p.floor(Blocks.GRAVEL, Blocks.TUFF, Blocks.LIGHT_GRAY_CONCRETE_POWDER);
+        int[] top = {3, 4, 5, 5, 5, 5, 4};
+        for (int x = -3; x <= 3; x++) for (int y = 0; y <= top[x + 3]; y++) {
+            boolean edge = y == top[x + 3] && Math.abs(x) > 1;
+            p.set(x, y, -2, b(edge && p.rng.nextBoolean() ? Blocks.BRICKS : p.rng.nextInt(14) == 0 ? Blocks.CALCITE : Blocks.SMOOTH_QUARTZ));
+        }
+        p.set(0, 0, -1, facing(ModContent.WALL_SHADOWS.get().defaultBlockState(), p.F));
+        // The floodlight's own light, on the wall and the ground before it.
+        for (int[] c : new int[][]{{-2, 2, -1}, {2, 2, -1}, {0, 3, 1}, {2, 3, 1}}) p.set(c[0], c[1], c[2], b(Blocks.LIGHT));
+        for (int x = -1; x <= 1; x++) p.set(x, 0, 1, b(x == 0 ? Blocks.SMOOTH_STONE_SLAB : Blocks.ANDESITE_SLAB));
+    }
+
+    /** The Headstrong Smithy: a steam hammer two storeys tall, and his head under it. */
+    private static void steamHammer(P p) {
+        works(p);
+        for (int x = -1; x <= 1; x++) for (int f = -1; f <= 0; f++) p.set(x, -1, f, b(Blocks.IRON_BLOCK));
+        p.set(0, 0, -2, facing(ModContent.STEAM_HAMMER.get().defaultBlockState(), p.F));
+        for (int x = -1; x <= 1; x++) p.set(x, 0, 1, b(Blocks.POLISHED_BLACKSTONE_SLAB));
+        // The boiler that drives it, the fire under that, and the last fellow's work.
+        for (int x = 2; x <= 3; x++) p.set(x, 0, -3, Blocks.BLAST_FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, p.F).setValue(AbstractFurnaceBlock.LIT, true));
+        for (int x = 2; x <= 3; x++) for (int y = 1; y <= 2; y++) p.set(x, y, -3, b(Blocks.WAXED_EXPOSED_CUT_COPPER));
+        p.set(3, 3, -3, b(Blocks.POLISHED_BLACKSTONE_BRICK_WALL));
+        p.set(-3, 0, -3, b(Blocks.LAVA_CAULDRON));
+        p.prop("stokers_heap", 1, 0, -3, p.F);
+        p.prop("struck_anvil", -3, 0, 1, p.R);
+        p.set(3, 0, 1, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+        for (int x : new int[]{-3, 3}) {
+            p.set(x, 0, 3, b(Blocks.POLISHED_BLACKSTONE_WALL));
+            p.set(x, 1, 3, b(Blocks.LANTERN));
+        }
+    }
+
+    /** The Still: pipe wound round and round the glass she is in, all of it coming down to one bottle. The coils are the model's. */
+    private static void still(P p) {
+        p.floor(Blocks.WAXED_CUT_COPPER, Blocks.WAXED_EXPOSED_CUT_COPPER, Blocks.WAXED_WEATHERED_CUT_COPPER);
+        p.set(0, 0, -2, facing(ModContent.STILL_COILS.get().defaultBlockState(), p.F));
+        for (int x = -1; x <= 1; x++) p.set(x, 0, 1, b(Blocks.WAXED_CUT_COPPER_SLAB));
+        // Two vats at the back, piped together over the top of her.
+        for (int s : new int[]{-1, 1}) {
+            for (int y = 0; y <= 2; y++) p.set(3 * s, y, -2, b(y == 1 ? Blocks.WAXED_OXIDIZED_COPPER : Blocks.WAXED_COPPER_BLOCK));
+            for (int y = 3; y <= 4; y++) p.set(3 * s, y, -2, pipe(Direction.UP));
+            for (int f = -3; f <= -1; f += 2) for (int y = 0; y <= 1; y++) p.set(3 * s, y, f, b(y == 0 ? Blocks.WAXED_WEATHERED_COPPER : Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB));
+            p.set(3 * s, 0, 1, Blocks.BREWING_STAND.defaultBlockState());
+            p.set(2 * s, 0, -3, Blocks.BLAST_FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, p.F).setValue(AbstractFurnaceBlock.LIT, true));
+            p.set(3 * s, 0, 2, b(Blocks.WAXED_EXPOSED_COPPER));
+            p.set(3 * s, 1, 2, b(Blocks.LANTERN));
+        }
+        for (int x = -3; x <= 3; x++) p.set(x, 5, -2, Math.abs(x) == 3 ? b(Blocks.WAXED_COPPER_BLOCK) : pipe(p.R));
+    }
+
+    /** The Pay Office: rails to queue between, a bench, lockers, and one window at the end of it all. */
+    private static void payOffice(P p) {
+        final int D = Bakehouse.DOOR_F, S = Bakehouse.STEP_F;
+        for (int x = -4; x <= 4; x++) for (int f = -3; f <= S; f++) {
+            boolean wall = f <= D && (Math.abs(x) == 4 || f == -3 || f == D);
+            p.set(x, -1, f, b(wall || f == S ? Blocks.POLISHED_BLACKSTONE_BRICKS : (x + f) % 2 == 0 ? Blocks.POLISHED_DEEPSLATE : Blocks.SMOOTH_STONE));
+            if (wall) for (int y = 0; y <= 4; y++) p.set(x, y, f, b(y <= 1 ? Blocks.GREEN_TERRACOTTA : y == 4 ? Blocks.POLISHED_BLACKSTONE_BRICKS : Blocks.BRICKS));
+            if (f <= D) p.set(x, 5, f, b(wall ? Blocks.POLISHED_BLACKSTONE_BRICK_SLAB : Blocks.POLISHED_BLACKSTONE));
+        }
+        for (int x : new int[]{-3, -2, 2, 3}) p.set(x, 2, D, b(Blocks.IRON_BARS));
+        for (int x : new int[]{-4, 4}) for (int f : new int[]{-1, 2, 3}) p.set(x, 2, f, b(Blocks.IRON_BARS));
+        p.door(ModContent.OFFICE_DOOR.get());
+        // The partition, and the one window in it.
+        for (int x = -3; x <= 3; x++) for (int y = 0; y <= 4; y++) {
+            boolean window = Math.abs(x) <= 1 && (y == 1 || y == 2);
+            p.set(x, y, 1, b(window ? Blocks.AIR : y == 0 || y == 3 || Math.abs(x) == 2 ? Blocks.DARK_OAK_PLANKS : Blocks.GREEN_TERRACOTTA));
+        }
+        // The queue.
+        for (int x : new int[]{-1, 1}) for (int f = 2; f <= 3; f++) p.set(x, 0, f, b(Blocks.IRON_BARS));
+        p.prop("board_bench", -3, 0, 3, p.R);
+        p.prop("shift_clock", -3, 1, 2, p.R);
+        p.prop("empty_pegs", 3, 1, 3, p.L);
+        for (int y = 0; y <= 1; y++) p.set(3, y, 2, b(y == 0 ? Blocks.IRON_BLOCK : Blocks.LIGHT_GRAY_CONCRETE));
+        // Behind the window: the safe, and everybody's papers.
+        p.set(-3, 0, -2, b(Blocks.IRON_BLOCK));
+        p.set(-3, 1, -2, b(Blocks.IRON_BLOCK));
+        for (int x = 1; x <= 3; x++) for (int y = 0; y <= 1; y++) p.set(x, y, -2, b((x + y) % 2 == 0 ? Blocks.BOOKSHELF : Blocks.CHISELED_BOOKSHELF));
+        p.set(0, 4, 2, hung());
+        for (int x : new int[]{-2, 2}) p.set(x, 4, -1, hung());
+        // More queue, outside.
+        for (int x : new int[]{-2, 4, -4}) p.set(x, 0, S, b(Blocks.POLISHED_BLACKSTONE_WALL));
+        for (int x : new int[]{-3, 3}) p.set(x, 0, S, b(Blocks.IRON_BARS));
+        p.set(-4, 1, S, b(Blocks.LANTERN));
+    }
+
+    /** The Tinker's Stall: a toy box as big as a shed with its lid up, and him on his spring in the middle of it. */
+    private static void toyBox(P p) {
+        works(p);
+        Block[] paint = {Blocks.RED_CONCRETE, Blocks.YELLOW_CONCRETE, Blocks.GREEN_CONCRETE, Blocks.YELLOW_CONCRETE};
+        for (int x = -2; x <= 2; x++) for (int f = -2; f <= 1; f++) {
+            boolean wall = Math.abs(x) == 2 || f == -2 || f == 1;
+            p.set(x, -1, f, b(wall ? Blocks.OAK_PLANKS : Blocks.BLUE_WOOL));
+            if (wall) p.set(x, 0, f, b(Math.abs(x) == 2 && (f == -2 || f == 1) ? Blocks.BLUE_CONCRETE : paint[Math.floorMod(x + f, 4)]));
+        }
+        p.set(0, 0, -3, facing(ModContent.TOYBOX_LID.get().defaultBlockState(), p.F));
+        for (int x : new int[]{-3, 3}) p.set(x, 0, 2, b(Blocks.POLISHED_BLACKSTONE_WALL));
+        for (int x : new int[]{-3, 3}) p.set(x, 1, 2, b(Blocks.LANTERN));
+        p.set(3, 0, -3, b(Blocks.RED_GLAZED_TERRACOTTA));
+        p.set(-3, 0, -3, b(Blocks.TARGET));
     }
 
     // ------------------------------------------------------------------ building

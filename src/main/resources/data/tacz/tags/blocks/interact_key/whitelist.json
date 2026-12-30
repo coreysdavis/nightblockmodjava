@@ -72,6 +72,15 @@
     "nightblock:bed_leaves",
     "nightblock:well_lid",
     "nightblock:shell_door",
-    "nightblock:pool_jaws"
+    "nightblock:pool_jaws",
+    "nightblock:slag_door",
+    "nightblock:scrap_gate",
+    "nightblock:person_mould",
+    "nightblock:boiler_hatch",
+    "nightblock:wall_shadows",
+    "nightblock:steam_hammer",
+    "nightblock:still_coils",
+    "nightblock:office_door",
+    "nightblock:toybox_lid"
   ]
 }

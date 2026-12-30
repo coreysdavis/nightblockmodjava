@@ -482,6 +482,213 @@ for _i, (_z, _h) in enumerate(((-66, 38), (-54, 46), (-42, 42), (-30, 50))):
     JAW_BOXES += fang("left", "tl%d" % _i, -27, _z, _h, 7, (3, 0)) + fang("right", "tr%d" % _i, 27, _z, _h, 7, (-3, 0))
 
 
+# ------------------------------------------------------------------ the Foundry's shops (0.184.0)
+PAINTS.update({
+    "slag": (44, 40, 42), "slag_light": (78, 72, 72), "copper": (178, 98, 66), "copper_green": (84, 142, 118), "shadow": (24, 20, 20), "lamp": (255, 244, 206),
+    "steam": (232, 232, 236), "frost": (178, 196, 190), "toy_red": (186, 44, 40), "toy_yellow": (236, 188, 52), "toy_blue": (52, 98, 176), "toy_green": (76, 146, 72),
+    "toy_white": (236, 230, 214), "drab": (74, 88, 70), "cast": (142, 134, 124), "cast_dark": (104, 98, 94),
+})
+GLOW = {"lamp"}
+
+
+def gear(bone, name, r, cx, cy, z, d, paint, teeth=8, hole="dark"):
+    """A cogwheel facing the front."""
+    out = wheel(bone, name, r, cx, cy, z, d, paint)
+    for i in range(teeth):
+        out.append((bone, "%s_t%d" % (name, i), (cx - 1.25, cy + r - 1, z), (2.5, 3.5, d), paint, (0, 0, i * 360.0 / teeth), (cx, cy, z)))
+    return out + [(bone, name + "_hub", (cx - 1.5, cy - 1.5, z - 0.4), (3, 3, d + 0.8), hole)]
+
+
+# The Slag Oven: its iron door, let down across the ground with the rails run out over it; and the trucks of buns, cooling.
+SLAG_BONES = {"body": (None, (0, 0, 0)), "door": ("body", (0, 1, 6))}
+SLAG_BOXES = [
+    ("door", "plate", (-25, 1, 4), (50, 49, 3.5), "iron"), ("door", "rail_a", (-9, 1, 7.5), (2, 48, 1.2), "steel"), ("door", "rail_b", (7, 1, 7.5), (2, 48, 1.2), "steel"),
+    ("door", "band_low", (-25, 8, 3), (50, 3, 1), "steel"), ("door", "band_high", (-25, 38, 3), (50, 3, 1), "steel"),
+    ("door", "slit", (-10, 27, 3.6), (20, 2.5, 0.5), "ember"), ("door", "slit_b", (-7, 22, 3.6), (14, 1.5, 0.5), "ember"),
+    ("door", "handle", (-9, 32, 1.5), (18, 2, 2), "brass"), ("door", "post_a", (-9, 32, 2.5), (2, 2, 2), "brass"), ("door", "post_b", (7, 32, 2.5), (2, 2, 2), "brass"),
+    ("body", "hinge_a", (-22, 0, 4), (8, 3, 4), "steel"), ("body", "hinge_b", (14, 0, 4), (8, 3, 4), "steel"),
+] + [("door", "rivet%d" % i, (x, y, 3.2), (2, 2, 1), "steel") for i, (x, y) in enumerate((x, y) for x in (-23, -12, 10, 21) for y in (3, 14, 44))] + [
+    ("door", "sleeper%d" % i, (-12, 5 + i * 10, 7.3), (24, 3, 0.7), "wood") for i in range(5)]
+for _s, _x, _z in (("l", -32, -22), ("r", 32, -10)):
+    SLAG_BOXES += [("body", "truck_" + _s, (_x - 9, 5, _z - 11), (18, 8, 22), "rust"), ("body", "rim_" + _s, (_x - 10, 12, _z - 12), (20, 1.5, 24), "iron"),
+                   ("body", "coals_" + _s, (_x - 8, 13, _z - 10), (16, 0.8, 20), "ember")]
+    SLAG_BOXES += [("body", "truck_%s_wheel%d" % (_s, i), (_x + a, 1.5, _z + c), (2, 5, 5), "steel") for i, (a, c) in enumerate(((-9.5, -9), (7.5, -9), (-9.5, 4), (7.5, 4)))]
+    SLAG_BOXES += [("body", "bun_%s%d" % (_s, i), (_x - 7 + (i % 2) * 7.5, 13.5, _z - 9 + (i // 2) * 6.5), (6.5, 4, 5.5), "bread") for i in range(6)]
+
+# The Rust Garden: a pair of steel garden gates, the arch over them, and what grows in the beds either side.
+SCRAP_BONES = {"body": (None, (0, 0, 0)), "left": ("body", (-23, 0, 0)), "right": ("body", (23, 0, 0))}
+SCRAP_BOXES = [("body", "post_l", (-26, 0, -2), (4, 52, 4), "iron"), ("body", "post_r", (22, 0, -2), (4, 52, 4), "iron"), ("body", "arch", (-26, 50, -1.5), (52, 3, 3), "iron"),
+               ("body", "arch_b", (-18, 53, -1.5), (36, 2, 3), "rust")] + gear("body", "crown", 9, 0, 58, -1.5, 3, "rust")
+for _b, _g in (("left", -1), ("right", 1)):
+    _x0 = -22 if _g < 0 else 0.5
+    SCRAP_BOXES += [(_b, _b + "_low", (_x0, 3, -1), (21.5, 2.5, 2), "steel"), (_b, _b + "_mid", (_x0, 20, -1), (21.5, 2, 2), "steel"), (_b, _b + "_top", (_x0, 38, -1), (21.5, 2.5, 2), "steel")]
+    SCRAP_BOXES += [(_b, "%s_bar%d" % (_b, i), (_x0 + i * 4.8, 1, -0.7), (1.8, 42 + (i if _g < 0 else 4 - i) * 1.6, 1.4), "iron") for i in range(5)]
+    SCRAP_BOXES += gear(_b, _b + "_gear", 6, _x0 + 10.7, 29, -1.8, 2, "rust")
+for _i, (_x, _z, _h, _r, _c) in enumerate(((-34, 18, 22, 5, "copper"), (-30, 36, 28, 6, "rust"), (-36, 52, 18, 4, "brass"), (34, 14, 26, 6, "rust"), (30, 32, 18, 4, "brass"), (36, 48, 24, 5, "copper"))):
+    SCRAP_BOXES += [("body", "stem%d" % _i, (_x - 0.75, 0, _z + 1), (1.5, _h, 1.5), "copper_green"), ("body", "leaf%d" % _i, (_x, _h * 0.4, _z + 1), (5, 1, 3), "steel", (0, 0, 28), (_x, _h * 0.4, _z)),
+                    ("body", "leaf_b%d" % _i, (_x - 5, _h * 0.55, _z + 1), (5, 1, 3), "steel", (0, 0, -28), (_x, _h * 0.55, _z))] + gear("body", "bloom%d" % _i, _r, _x, _h, _z, 1.6, _c, 8, "toy_yellow")
+
+# The Mould Shop: a mould for a person as tall as a house. It opens like a book behind her; shut, she is in it.
+MOULD_BONES = {"body": (None, (0, 0, 0)), "left": ("body", (-1, 0, -6)), "right": ("body", (1, 0, -6))}
+MOULD_BOXES = [("body", "spine", (-7, 0, -5), (14, 80, 2), "soot"), ("body", "foot", (-10, 0, -6), (20, 3, 10), "iron")]
+
+
+def person(y):
+    """Half the width of the person cast in it, at that height."""
+    return 0 if y < 5 else 13 if y < 30 else 20 if y < 34 else 24 if y < 54 else 21 if y < 58 else 6 if y < 62 else 11 if y < 76 else 7 if y < 79 else 0
+
+
+for _b, _g in (("left", -1), ("right", 1)):
+    def _x(a, w, g=_g):
+        return a if g > 0 else -a - w
+    for _i, (_y, _h, _t) in enumerate(((0, 30, 20), (30, 28, 26), (58, 26, 18))):
+        MOULD_BOXES.append((_b, "%s_shell%d" % (_b, _i), (_x(6, _t - 6), _y, -58), (_t - 6, _h, 52), "cast_dark"))
+        MOULD_BOXES.append((_b, "%s_band%d" % (_b, _i), (_x(_t, 1.5), _y + _h - 5, -58.6), (1.5, 3, 53), "rust"))
+        MOULD_BOXES.append((_b, "%s_heat%d" % (_b, _i), (_x(5.6, 0.5), _y, -44), (0.5, _h, 38), "soot"))
+    for _y in range(0, 84, 4):
+        _w = person(_y + 2)
+        MOULD_BOXES.append((_b, "%s_cast%d" % (_b, _y), (_x(0, 6), _y, -58), (6, 4, 52 - _w), "cast"))
+        if _w:
+            MOULD_BOXES.append((_b, "%s_glow%d" % (_b, _y), (_x(5.2, 0.5), _y, -6 - _w), (0.5, 4, 1.5), "ember"))
+    for _i, _y in enumerate((10, 40, 68)):
+        MOULD_BOXES += [(_b, "%s_lug%d" % (_b, _i), (_x(0, 6), _y, -62), (6, 5, 4), "steel"), (_b, "%s_seam%d" % (_b, _i), (_x(0, 0.6), _y - 7, -58.3), (0.6, 6, 0.6), "ember")]
+
+# The Rivet Stand: the hatch of a boiler, round, and riveted like the rest of it.
+HATCH_BOXES = disc("door", "rim", 19, -11.4, 2.6, "rust") + disc("door", "plate", 16, -12.4, 4, "steel") + [
+    ("door", "slot", (-5, 23, -12.8), (10, 2.5, 0.5), "dark"),
+    ("wheel", "hub", (-1.5, 12.5, -15.6), (3, 3, 2.4), "iron"), ("wheel", "spoke_across", (-7, 13.4, -15.2), (14, 1.2, 1), "toy_red"), ("wheel", "spoke_up", (-0.6, 7, -15.2), (1.2, 14, 1), "toy_red"),
+    ("wheel", "grip_right", (6.2, 11, -15.6), (1.6, 6, 1.6), "toy_red"), ("wheel", "grip_left", (-7.8, 11, -15.6), (1.6, 6, 1.6), "toy_red"),
+    ("wheel", "grip_top", (-3, 20.2, -15.6), (6, 1.6, 1.6), "toy_red"), ("wheel", "grip_foot", (-3, 6.2, -15.6), (6, 1.6, 1.6), "toy_red"),
+    ("body", "hinge_low", (-20.5, 5, -11), (3, 6, 3), "iron"), ("body", "hinge_high", (-20.5, 22, -11), (3, 6, 3), "iron"),
+    ("body", "gauge", (13, 34, -10), (9, 9, 2), "brass"), ("body", "dial", (14.5, 35.5, -10.4), (6, 6, 0.6), "toy_white"), ("body", "needle", (17, 38, -10.8), (1, 3.5, 0.5), "toy_red", (0, 0, -40), (17.5, 38, -10.5)),
+] + [("door", "rivet%d" % i, (math.cos(math.radians(a)) * 13.5 - 1, 16 + math.sin(math.radians(a)) * 13.5 - 1, -13.2), (2, 2, 1), "iron") for i, a in enumerate(range(0, 360, 30))]
+
+# The Scorched Wall: what the flash left on it, and the floodlight that shows it. With the light out there is nothing there.
+SCORCH_BONES = {"body": (None, (0, 0, 0)), "shadows": ("body", (0, 0, 7.8)), "lamp": ("body", (44, 58, -46))}
+
+
+def ring(bone, name, r, cx, cy, z, paint, n=14, t=1.6, d=0.4):
+    out = []
+    for i in range(n):
+        a = math.radians(i * 360.0 / n)
+        x, y, l = cx + math.cos(a) * r, cy + math.sin(a) * r, 2 * math.pi * r / n + 0.8
+        out.append((bone, "%s%d" % (name, i), (x - t / 2, y - l / 2, z), (t, l, d), paint, (0, 0, i * 360.0 / n), (x, y, z)))
+    return out
+
+
+def line(bone, name, x0, y0, x1, y1, z, t, d, paint):
+    n = math.hypot(x1 - x0, y1 - y0)
+    return (bone, name, (x0 - t / 2, y0, z), (t, n, d), paint, (0, 0, -math.degrees(math.atan2(x1 - x0, y1 - y0))), (x0, y0, z))
+
+
+SCORCH_BOXES = ring("shadows", "tyre_a", 9, -46, 11, 7.3, "shadow") + ring("shadows", "tyre_b", 9, -23, 11, 7.3, "shadow") + [
+    line("shadows", "bike%d" % i, a, b, c, d, 7.35 + i * 0.03, 1.6, 0.3, "shadow") for i, (a, b, c, d) in enumerate((
+        (-46, 11, -40, 22), (-40, 22, -28, 23), (-40, 22, -35, 11), (-35, 11, -28, 23), (-46, 11, -35, 11), (-23, 11, -29, 28), (-40, 22, -41.5, 27)))] + [
+    ("shadows", "saddle", (-45, 27, 7.3), (7, 2, 0.4), "shadow"), ("shadows", "bars", (-32, 28, 7.3), (6, 1.6, 0.4), "shadow"),
+    # a chair
+    ("shadows", "seat", (20, 13, 7.3), (13, 2.5, 0.4), "shadow"), ("shadows", "chair_back", (31, 13, 7.32), (2.2, 19, 0.4), "shadow"), ("shadows", "chair_leg_a", (20.5, 0, 7.32), (2, 14, 0.4), "shadow"),
+    ("shadows", "chair_leg_b", (31, 0, 7.34), (2, 14, 0.4), "shadow"), ("shadows", "chair_slat", (28.5, 27, 7.3), (3, 4, 0.4), "shadow"),
+    # a ladder
+    line("shadows", "ladder_a", 39, 0, 42, 70, 7.3, 2, 0.4, "shadow"), line("shadows", "ladder_b", 49, 0, 52, 70, 7.3, 2, 0.4, "shadow"),
+] + [("shadows", "rung%d" % i, (39.5 + i * 0.35, 6 + i * 8, 7.36), (10, 1.6, 0.35), "shadow") for i in range(8)] + [
+    # the floodlight
+    ("body", "pole", (42.5, 0, -49), (3, 60, 3), "iron"), ("body", "foot_a", (36, 0, -49), (16, 2, 3), "iron"), ("body", "foot_b", (42.5, 0, -55), (3, 2, 15), "iron"),
+    ("body", "case", (34, 54, -50), (20, 14, 9), "drab", (14, 0, 0), (44, 61, -46)), ("body", "glass", (36, 56, -41.4), (16, 10, 0.6), "dark", (14, 0, 0), (44, 61, -46)),
+    ("body", "visor", (34, 67, -44), (20, 1.5, 9), "drab", (14, 0, 0), (44, 61, -46)), ("lamp", "light", (36, 56, -41), (16, 10, 0.8), "lamp", (14, 0, 0), (44, 61, -46)),
+]
+
+# The Headstrong Smithy: a steam hammer two storeys tall, and him under it. Drawn with the hammer down on his head.
+HAMMER_BONES = {"body": (None, (0, 0, 0)), "ram": ("body", (0, 38, -32))}
+HAMMER_BOXES = [("ram", "tup", (-10, 38, -42), (20, 15, 20), "steel"), ("ram", "die", (-8, 37.5, -40), (16, 2, 16), "iron"), ("ram", "tup_band", (-10.5, 47, -42.5), (21, 3, 21), "iron"),
+                ("ram", "rod", (-3, 53, -35), (6, 41, 6), "steel")]
+for _g in (-1, 1):
+    _n = "l" if _g < 0 else "r"
+    HAMMER_BOXES += [("body", "leg_" + _n, (_g * 33 - 5, 0, -39), (10, 90, 14), "iron", (0, 0, _g * 7), (_g * 33, 0, -32)), ("body", "leg_rib_" + _n, (_g * 33 - 1.5, 0, -41), (3, 90, 18), "slag_light", (0, 0, _g * 7), (_g * 33, 0, -32)),
+                     ("body", "shoe_" + _n, (_g * 33 - 9, 0, -44), (18, 5, 24), "iron"), ("body", "guide_" + _n, (_g * 13 - 2, 52, -36), (4, 38, 8), "steel"),
+                     ("body", "tie_" + _n, (13 if _g > 0 else -27, 74, -35), (14, 4, 6), "iron")]
+HAMMER_BOXES += [("body", "beam", (-28, 86, -42), (56, 8, 20), "iron"), ("body", "beam_band", (-28.5, 89, -42.5), (57, 2, 21), "rust"),
+                 ("body", "cylinder", (-11, 94, -43), (22, 26, 22), "slag_light"), ("body", "cyl_side", (-13, 95, -40), (26, 24, 16), "slag_light"), ("body", "cyl_cap", (-13, 118, -45), (26, 3, 26), "iron"),
+                 ("body", "cyl_foot", (-13, 94, -45), (26, 3, 26), "iron"), ("body", "steam_pipe", (13, 104, -34), (17, 5, 5), "copper"), ("body", "steam_down", (26, 60, -22), (5, 49, 5), "copper"),
+                 ("body", "steam_turn", (26, 104, -34), (5, 5, 17), "copper"), ("body", "lever", (-30, 58, -46), (2, 22, 2), "toy_red", (18, 0, 0), (-29, 58, -45)), ("body", "gauge", (-4, 103, -44), (8, 8, 1.2), "brass"),
+                 ("body", "dial", (-2.75, 104.25, -44.5), (5.5, 5.5, 0.6), "toy_white")]
+HAMMER_MOVES = {
+    "open": {"loop": True, "length": 9.0, "sounds": {0.05: "thump"}, "bones": {"ram": {"position": {0.0: [0, 0, 0], 0.35: [0, 0, 0], 2.2: [0, 26, 0], 8.8: [0, 26, 0], 9.0: [0, 0, 0]}}}},
+    "shut": {"loop": False, "hold": True, "length": 0.5, "bones": {"ram": {"position": {0.0: [0, 26, 0], 0.2: [0, 0, 0], 0.32: [0, 2, 0], 0.45: [0, 0, 0]}}}},
+}
+
+# The Still: copper pipe wound round the glass she is in, all of it coming down to one bottle; and the steam off it.
+COIL_BONES = {"body": (None, (0, 0, 0)), "puff_a": ("body", (-14, 66, -26)), "puff_b": ("body", (12, 66, -38)), "puff_c": ("body", (0, 66, -20)), "drip": ("body", (30, 22, -62))}
+COIL_BOXES = []
+for _k, _y in enumerate((6, 14, 22, 30, 38, 50, 57)):
+    _r, _n = (27, 20) if _y < 50 else (24 if _y == 50 else 19, 18)
+    for _i in range(_n):
+        _d = _i * 360.0 / _n                       # 0 is the right; 270 the front
+        if _y < 50 and 215 < _d < 325:
+            continue
+        _a = math.radians(_d)
+        _cx, _cz, _l = math.cos(_a) * _r, -32 + math.sin(_a) * _r, 2 * math.pi * _r / _n + 1.4
+        COIL_BOXES.append(("body", "coil%d_%d" % (_k, _i), (_cx - 2, _y - 2, _cz - _l / 2), (4, 4, _l), "copper_green" if (_i * 7 + _k * 3) % 5 == 0 else "copper", (0, -_d, 0), (_cx, _y, _cz)))
+for _g in (-1, 1):
+    _x = _g * 22.5
+    COIL_BOXES += [("body", "riser%d" % _g, (_x - 2.5, 0, -51), (5, 54, 5), "copper"), ("body", "collar%d" % _g, (_x - 3.5, 42, -52), (7, 3, 7), "brass"), ("body", "collar_low%d" % _g, (_x - 3.5, 2, -52), (7, 3, 7), "brass")]
+COIL_BOXES += [("body", "spout", (20, 40, -64), (4, 4, 14), "copper"), ("body", "spout_out", (22, 40, -64), (10, 4, 4), "copper"), ("body", "spout_down", (28, 26, -64), (4, 16, 4), "copper"), ("body", "nozzle", (28.5, 23, -63.5), (3, 3, 3), "brass"),
+               ("body", "stand", (24, 0, -68), (12, 6, 12), "slag"), ("body", "bottle", (26, 6, -66), (8, 9, 8), "frost"), ("body", "bottle_neck", (28, 15, -64), (4, 4, 4), "frost"), ("body", "in_it", (26.4, 6.4, -66.3), (7.2, 4, 8.6), "toy_yellow"),
+               ("body", "valve_stem", (-24.5, 46, -54), (4, 2, 4), "iron"), ("body", "valve_a", (-29, 46, -56), (13, 2, 2), "toy_red"), ("body", "valve_b", (-23.5, 40.5, -56), (2, 13, 2), "toy_red"),
+               ("drip", "drop", (29.2, 20, -62.8), (1.6, 2.4, 1.6), "toy_yellow")]
+for _b, _x, _z in (("puff_a", -14, -26), ("puff_b", 12, -38), ("puff_c", 0, -20)):
+    COIL_BOXES += [(_b, _b + "_1", (_x - 4, 62, _z - 4), (8, 8, 8), "steam"), (_b, _b + "_2", (_x - 7, 64, _z - 2), (6, 5, 5), "steam"), (_b, _b + "_3", (_x + 1, 66, _z - 5), (6, 6, 6), "steam")]
+
+
+def _puff(at):
+    """Up out of the coils, growing, and gone; each in its turn."""
+    t = {0.0: (0, 0.02), 4.0: (0, 0.02)}
+    t[at], t[at + 0.5], t[at + 1.6] = (0, 0.02), (7, 0.9), (22, 0.02)
+    return {"position": {k: [0, v[0], 0] for k, v in sorted(t.items())}, "scale": {k: [v[1]] * 3 for k, v in sorted(t.items())}}
+
+
+COIL_MOVES = {
+    "open": {"loop": True, "length": 4.0, "bones": {"puff_a": _puff(0.1), "puff_b": _puff(1.3), "puff_c": _puff(2.3), "drip": {
+        "position": {0.0: [0, 0, 0], 1.2: [0, 0, 0], 1.5: [0, -7, 0], 1.55: [0, 0, 0], 4.0: [0, 0, 0]}, "scale": {0.0: [0.05] * 3, 1.0: [1] * 3, 1.5: [1] * 3, 1.55: [0.05] * 3, 4.0: [0.05] * 3}}}},
+    "shut": {"loop": False, "hold": True, "length": 0.3, "bones": {b: {"scale": {0.0: [0.02] * 3, 0.3: [0.02] * 3}} for b in ("puff_a", "puff_b", "puff_c", "drip")}},
+}
+
+# The Pay Office: its door, all frosted glass and rules, and the works clock over it.
+OFFICE_BONES = {"body": (None, (0, 0, 0)), "door": ("body", (-9, 0, -9))}
+OFFICE_BOXES = [
+    ("body", "jamb_left", (-11, 0, -10), (2, 34, 3), "drab"), ("body", "jamb_right", (9, 0, -10), (2, 34, 3), "drab"), ("body", "head", (-12, 34, -10.5), (24, 3, 4), "drab"),
+    ("body", "board", (-22, 38, -10), (44, 13, 2), "lacquer"), ("body", "board_rim", (-23, 37, -9.6), (46, 15, 1.6), "brass"),
+    ("door", "low", (-9, 0, -10), (18, 14, 2), "drab"), ("door", "stile_left", (-9, 14, -10), (3, 19, 2), "drab"), ("door", "stile_right", (6, 14, -10), (3, 19, 2), "drab"), ("door", "rail", (-6, 30, -10), (12, 3, 2), "drab"),
+    ("door", "glass", (-6, 14, -9.4), (12, 16, 0.8), "frost"), ("door", "notice", (-4.5, 18, -9.8), (9, 8, 0.4), "paper"), ("door", "notice_a", (-3, 23.5, -10), (6, 1, 0.3), "red"), ("door", "notice_b", (-3, 21.5, -10), (6, 0.7, 0.3), "ink"),
+    ("door", "notice_c", (-3, 20, -10), (4, 0.7, 0.3), "ink"), ("door", "handle", (5.8, 11, -11.6), (1.8, 5, 1.8), "brass"), ("door", "kick", (-8, 1, -10.3), (16, 3, 0.4), "brass"),
+]
+for _n, (_x, _rows) in enumerate(((-17, ("111", "101", "111", "100", "100")), (-6, ("111", "101", "111", "101", "101")), (5, ("101", "101", "111", "010", "010")))):
+    for _r, _row in enumerate(_rows):
+        for _c, _v in enumerate(_row):
+            if _v == "1":
+                OFFICE_BOXES.append(("body", "letter%d_%d%d" % (_n, _r, _c), (-_x - _c * 3 - 3, 47 - _r * 2, -10.6), (3, 2, 0.8), "yellow"))
+OFFICE_BOXES += wheel("body", "clock_rim", 13, 0, 66, -10, 3, "brass") + wheel("body", "clock_face", 11, 0, 66, -10.8, 1, "toy_white") + [
+    ("body", "tick%d" % i, (-0.6, 74, -11.2), (1.2, 2.4, 0.5), "ink", (0, 0, i * 30), (0, 66, -11)) for i in range(12)] + [
+    ("body", "hand_long", (-0.7, 66, -11.6), (1.4, 8.5, 0.5), "ink"), ("body", "hand_short", (-0.8, 66, -11.9), (1.6, 5.5, 0.5), "red", (0, 0, -38), (0, 66, -11.6))]
+
+# The Tinker's Stall: the lid of a toy box, stood up behind him until closing, a big key-handle on the box's side, and what fell out.
+TOY_BONES = {"body": (None, (0, 0, 0)), "lid": ("body", (0, 16, -8)), "crank": ("body", (44, 10, -40))}
+TOY_BOXES = [("lid", "panel", (-41, 23, -73), (82, 5, 66), "toy_blue"), ("lid", "crest", (-34, 28, -67), (68, 3, 54), "toy_blue"),
+             ("lid", "skirt_front", (-41, 16, -73), (82, 8, 3), "toy_yellow"), ("lid", "skirt_back", (-41, 16, -11), (82, 8, 3), "toy_yellow"),
+             ("lid", "skirt_left", (-41, 16, -70), (3, 8, 59), "toy_yellow"), ("lid", "skirt_right", (38, 16, -70), (3, 8, 59), "toy_yellow"), ("lid", "hasp", (-4, 13, -75), (8, 10, 2), "brass"),
+             # the face painted inside it
+             ("lid", "face", (-15, 22.2, -58), (30, 1, 32), "toy_white"), ("lid", "cheek_a", (-13, 21.8, -40), (7, 0.6, 6), "toy_red"), ("lid", "cheek_b", (6, 21.8, -40), (7, 0.6, 6), "toy_red"),
+             ("lid", "eye_a", (-9, 21.8, -50), (5, 0.6, 6), "ink"), ("lid", "eye_b", (4, 21.8, -50), (5, 0.6, 6), "ink"), ("lid", "nose", (-3, 20.5, -44), (6, 2, 6), "toy_red"),
+             ("lid", "grin", (-9, 21.8, -33), (18, 0.6, 3), "ink"), ("lid", "grin_a", (-11, 21.8, -36), (3, 0.6, 4), "ink"), ("lid", "grin_b", (8, 21.8, -36), (3, 0.6, 4), "ink"),
+             ("lid", "hair_a", (-19, 21.6, -56), (5, 1.4, 14), "toy_red"), ("lid", "hair_b", (14, 21.6, -56), (5, 1.4, 14), "toy_red"),
+             ("crank", "axle", (40, 8.5, -41.5), (7, 3, 3), "brass"), ("crank", "arm", (45, 8.5, -41.5), (3, 16, 3), "brass"), ("crank", "knob", (45, 21, -42), (9, 4, 4), "toy_red")]
+for _i, (_x, _z) in enumerate(((-31, -35), (-31, -60), (28, -30), (26, -58))):
+    TOY_BOXES += [("lid", "star%d" % _i, (_x - 3, 21.8, _z - 3), (6, 0.9, 6), "toy_yellow"), ("lid", "star_b%d" % _i, (_x - 3, 21.9, _z - 3), (6, 0.8, 6), "toy_yellow", (0, 45, 0), (_x, 22, _z))]
+for _i, (_x, _y, _z, _t, _c) in enumerate(((-36, 0, -90, 12, "toy_red"), (-23, 0, -84, -20, "toy_green"), (-31, 11, -88, 30, "toy_yellow"), (32, 0, -88, 25, "toy_blue"))):
+    _p = (_x + 5.5, _y, _z + 5.5)
+    TOY_BOXES += [("body", "cube%d" % _i, (_x, _y, _z), (11, 11, 11), "toy_white", (0, _t, 0), _p), ("body", "cube_f%d" % _i, (_x + 1.5, _y + 1.5, _z - 0.4), (8, 8, 11.8), _c, (0, _t, 0), _p),
+                  ("body", "cube_s%d" % _i, (_x - 0.4, _y + 1.5, _z + 1.5), (11.8, 8, 8), _c, (0, _t, 0), _p), ("body", "cube_u%d" % _i, (_x + 1.5, _y + 1, _z + 1.5), (8, 10.4, 8), _c, (0, _t, 0), _p)]
+
+
 MODELS = {
     "bakehouse_oven": {"bones": OVEN_BONES, "boxes": OVEN_BOXES, "animations": OVEN_ANIMATIONS, "bounds": (4, 5, 2)},
     "bakehouse_door": {"bones": DOOR_BONES, "boxes": DOOR_BOXES, "animations": DOOR_ANIMATIONS, "bounds": (2, 3, 1)},
@@ -504,4 +711,13 @@ MODELS = {
     "shell_door": {"bones": SHELL_BONES, "boxes": SHELL_BOXES, "bounds": (12, 6, 1), "animations": moves(1.0, door=("rotation", [0, 0, 0], [0, 112, 0]))},
     "pool_jaws": {"bones": JAW_BONES, "boxes": JAW_BOXES, "bounds": (14, 6, 1), "animations": moves(0.4, front=("rotation", [0, 0, 0], [-90, 0, 0]), back=("rotation", [0, 0, 0], [90, 0, 0]),
                                                                                                      left=("rotation", [0, 0, 0], [0, 0, 90]), right=("rotation", [0, 0, 0], [0, 0, -90]))},
+    "slag_door": {"bones": SLAG_BONES, "boxes": SLAG_BOXES, "bounds": (10, 5, 1), "animations": moves(1.0, door=("rotation", [0, 0, 0], [-90, 0, 0]))},
+    "scrap_gate": {"bones": SCRAP_BONES, "boxes": SCRAP_BOXES, "bounds": (12, 6, 2), "animations": moves(1.0, left=("rotation", [0, 0, 0], [0, 100, 0]), right=("rotation", [0, 0, 0], [0, -100, 0]))},
+    "person_mould": {"bones": MOULD_BONES, "boxes": MOULD_BOXES, "bounds": (12, 7, 2), "animations": moves(1.8, left=("rotation", [0, 0, 0], [0, 88, 0]), right=("rotation", [0, 0, 0], [0, -88, 0]))},
+    "boiler_hatch": {"bones": VAULT_BONES, "boxes": HATCH_BOXES, "bounds": (8, 4, 1), "animations": VAULT_ANIMATIONS},
+    "wall_shadows": {"bones": SCORCH_BONES, "boxes": SCORCH_BOXES, "bounds": (12, 6, 2), "animations": moves(0.15, shadows=("scale", [0.001, 0.001, 0.001], [1, 1, 1]), lamp=("scale", [0.001, 0.001, 0.001], [1, 1, 1]))},
+    "steam_hammer": {"bones": HAMMER_BONES, "boxes": HAMMER_BOXES, "bounds": (10, 9, 4), "animations": HAMMER_MOVES},
+    "still_coils": {"bones": COIL_BONES, "boxes": COIL_BOXES, "bounds": (10, 7, 3), "animations": COIL_MOVES},
+    "office_door": {"bones": OFFICE_BONES, "boxes": OFFICE_BOXES, "bounds": (5, 6, 2), "animations": moves(0.7, door=("rotation", [0, 0, 0], [0, 108, 0]))},
+    "toybox_lid": {"bones": TOY_BONES, "boxes": TOY_BOXES, "bounds": (14, 7, 2), "animations": moves(0.9, lid=("rotation", [0, 0, 0], [98, 0, 0]), crank=("rotation", [0, 0, 0], [720, 0, 0]))},
 }

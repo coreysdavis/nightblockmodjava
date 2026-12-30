@@ -154,6 +154,17 @@ public final class ModContent {
     public static final RegistryObject<Block> SHELL_DOOR = shopPiece("shell_door", MapColor.SAND, SoundType.BONE_BLOCK, false);
     public static final RegistryObject<Block> POOL_JAWS = shopPiece("pool_jaws", MapColor.SAND, SoundType.BONE_BLOCK, false);
 
+    /** The same, in the Foundry's shops. */
+    public static final RegistryObject<Block> SLAG_DOOR = shopPiece("slag_door", MapColor.METAL, SoundType.METAL, false);
+    public static final RegistryObject<Block> SCRAP_GATE = shopPiece("scrap_gate", MapColor.METAL, SoundType.METAL, false);
+    public static final RegistryObject<Block> PERSON_MOULD = shopPiece("person_mould", MapColor.METAL, SoundType.METAL, false);
+    public static final RegistryObject<Block> BOILER_HATCH = shopPiece("boiler_hatch", MapColor.METAL, SoundType.METAL, false);
+    public static final RegistryObject<Block> WALL_SHADOWS = shopPiece("wall_shadows", MapColor.COLOR_BLACK, SoundType.STONE, false);
+    public static final RegistryObject<Block> STEAM_HAMMER = shopPiece("steam_hammer", MapColor.METAL, SoundType.METAL, false);
+    public static final RegistryObject<Block> STILL_COILS = shopPiece("still_coils", MapColor.COLOR_ORANGE, SoundType.COPPER, false);
+    public static final RegistryObject<Block> OFFICE_DOOR = shopPiece("office_door", MapColor.COLOR_GREEN, SoundType.METAL, false);
+    public static final RegistryObject<Block> TOYBOX_LID = shopPiece("toybox_lid", MapColor.COLOR_BLUE, SoundType.WOOD, false);
+
     private static RegistryObject<Block> shopPiece(String name, MapColor colour, SoundType sound, boolean still) {
         return BLOCKS.register(name, () -> {
             BlockBehaviour.Properties p = BlockBehaviour.Properties.of().mapColor(colour).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(sound)

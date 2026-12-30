@@ -96,7 +96,7 @@ def paint(px, glow, x0, y0, w, h, kind, f, rng):
                 put(x, y, [v + n for v in c])
             elif kind in spec.PAINTS:
                 edge = w > 3 and h > 3 and (x in (0, w - 1) or y == h - 1)
-                put(x, y, [v * k * (0.86 if edge else 1.0) + n for v in spec.PAINTS[kind]])
+                put(x, y, [v * k * (0.86 if edge else 1.0) + n for v in spec.PAINTS[kind]], kind in spec.GLOW)
             else:
                 put(x, y, (255, 0, 255))
 
@@ -174,6 +174,8 @@ def build(name, model, seed):
             entry["loop"] = True
         elif a.get("hold"):
             entry["loop"] = "hold_on_last_frame"
+        if a.get("sounds"):
+            entry["sound_effects"] = {"%.2f" % t: {"effect": s} for t, s in a["sounds"].items()}
         anims["animation.%s.%s" % (name, an)] = entry
     write(os.path.join(A, "animations", "block", name + ".animation.json"), {"format_version": "1.8.0", "animations": anims})
     write(os.path.join(A, "models", "block", name + ".json"), {"textures": {"particle": "nightblock:block/" + name}})
@@ -183,7 +185,9 @@ def build(name, model, seed):
 DOORS = {"cask_door": "Cask Lid", "vault_door": "Vault Door", "pie_door": "Slice of Pie", "stone_roller": "Stone Roller", "road_barrier": "Road Barrier",
          "archery_butt": "Archery Butt", "wall_posters": "Posters", "blank_sheet": "Blank Sheet", "mantrap_jaws": "Mantrap", "wagon_side": "Wagon Side",
          "coach_door": "Coach Door", "mushroom_door": "Flap of Cap", "wax_door": "Wax Seal", "glasshouse_door": "Glasshouse Door", "bed_leaves": "Hungry Leaves",
-         "well_lid": "Well Lid", "shell_door": "Shell Door", "pool_jaws": "Something in the Pool"}
+         "well_lid": "Well Lid", "shell_door": "Shell Door", "pool_jaws": "Something in the Pool", "slag_door": "Slag Oven Door", "scrap_gate": "Scrap Gate",
+         "person_mould": "Mould for a Person", "boiler_hatch": "Boiler Hatch", "wall_shadows": "Shadows on the Wall", "steam_hammer": "Steam Hammer",
+         "still_coils": "Still", "office_door": "Pay Office Door", "toybox_lid": "Toy Box Lid"}
 
 
 def files():

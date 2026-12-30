@@ -1,0 +1,73 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.wall_shadows.open": {
+   "animation_length": 0.15,
+   "bones": {
+    "shadows": {
+     "scale": {
+      "0.00": [
+       0.001,
+       0.001,
+       0.001
+      ],
+      "0.15": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    "lamp": {
+     "scale": {
+      "0.00": [
+       0.001,
+       0.001,
+       0.001
+      ],
+      "0.15": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.wall_shadows.shut": {
+   "animation_length": 0.15,
+   "bones": {
+    "shadows": {
+     "scale": {
+      "0.00": [
+       1,
+       1,
+       1
+      ],
+      "0.15": [
+       0.001,
+       0.001,
+       0.001
+      ]
+     }
+    },
+    "lamp": {
+     "scale": {
+      "0.00": [
+       1,
+       1,
+       1
+      ],
+      "0.15": [
+       0.001,
+       0.001,
+       0.001
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

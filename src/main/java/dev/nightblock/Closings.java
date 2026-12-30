@@ -70,6 +70,10 @@ final class Closings {
                 set(p, k, 0, 0, Bakehouse.OVEN_F, p.get(0, 0, Bakehouse.OVEN_F).setValue(Bakehouse.OPEN, false));
             }
             case "brewer", "collector", "baker_road", "baker_garden", "brewer_garden" -> door(p, k);
+            case "fletcher_foundry" -> {
+                dark(p, k);
+                door(p, k);
+            }
             // The front door, and a light in one of the rooms upstairs.
             case "innkeeper" -> {
                 door(p, k);
@@ -142,6 +146,35 @@ final class Closings {
                 dark(p, k);
                 pieces(p, k);
                 fence(p, k, 0, 2, 2);
+            }
+            // The oven's door comes up; the garden's gate shuts.
+            case "baker_foundry" -> {
+                dark(p, k);
+                pieces(p, k);
+                fence(p, k, 0, 2, 2);
+            }
+            case "gardener_foundry" -> {
+                dark(p, k);
+                pieces(p, k);
+                fence(p, k, 0, 2, 3);
+            }
+            // The mould shuts on her; the hammer comes down and stays down; the still goes cold; the floodlight goes out, and the shadows with it.
+            case "mason_foundry", "smith_foundry", "brewer_foundry", "painter_foundry" -> {
+                dark(p, k);
+                pieces(p, k);
+            }
+            // The window's grille, and the front door.
+            case "collector_foundry" -> {
+                dark(p, k);
+                for (int x = -1; x <= 1; x++) for (int y = 1; y <= 2; y++) set(p, k, x, y, 1, Blocks.IRON_BARS.defaultBlockState());
+                for (int x = -1; x <= 1; x++) for (int y = 1; y <= 2; y++) p.join(x, y, 1);
+                door(p, k);
+            }
+            // The lid comes down on him.
+            case "tinker_foundry" -> {
+                dark(p, k);
+                pieces(p, k);
+                for (int x = -2; x <= 2; x++) for (int f = -2; f <= 1; f++) if (p.get(x, 1, f).isAir()) set(p, k, x, 1, f, Blocks.BARRIER.defaultBlockState());
             }
             // The gap is bricked up, but for a slot to look out of.
             case "mason" -> {
@@ -231,6 +264,7 @@ final class Closings {
             Block b = st.getBlock();
             if (b == Blocks.LANTERN) out = Lamplighter.LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, st.getValue(LanternBlock.HANGING));
             else if (b == Blocks.JACK_O_LANTERN) out = Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(CarvedPumpkinBlock.FACING, st.getValue(CarvedPumpkinBlock.FACING));
+            else if (b == Blocks.LIGHT) out = Blocks.AIR.defaultBlockState();
             else if (b == Blocks.LAVA_CAULDRON) out = Blocks.CAULDRON.defaultBlockState();
             else if ((b instanceof CandleBlock || b instanceof AbstractFurnaceBlock || b instanceof CampfireBlock) && st.getValue(BlockStateProperties.LIT)) out = st.setValue(BlockStateProperties.LIT, false);
             if (out != null) set(p, k, x, y, f, out);
@@ -253,6 +287,16 @@ final class Closings {
         else if ("collector_garden".equals(k.look())) {
             level.playSound(null, x, y, z, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.6F, 0.7F);
             if (shut) level.playSound(null, x, y, z, SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.BLOCKS, 0.9F, 0.6F);
+        } else if ("smith_foundry".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.ANVIL_LAND : SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.5F);
+        } else if ("brewer_foundry".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.FIRE_EXTINGUISH : SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 0.6F);
+        } else if ("painter_foundry".equals(k.look())) {
+            level.playSound(null, x, y, z, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 1.2F, shut ? 0.5F : 0.8F);
+        } else if ("tinker_foundry".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.CHEST_CLOSE : SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 1.3F, 0.6F);
+        } else if ("baker_foundry".equals(k.look()) || "gardener_foundry".equals(k.look()) || "mason_foundry".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.3F, "gardener_foundry".equals(k.look()) ? 0.8F : 0.5F);
         } else if (Shopfronts.walkIn(k.look())) {
             level.playSound(null, x, y, z, shut ? SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR : SoundEvents.WOODEN_DOOR_OPEN, SoundSource.BLOCKS, 0.8F, 0.6F);
             if (shut) level.playSound(null, x, y, z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.55F);
@@ -280,6 +324,11 @@ final class Closings {
             case "mason_road" -> new int[]{-2, 2, 0, 1, 2, 2, 3};
             case "baker_garden", "brewer_garden" -> new int[]{-3, 3, 0, 7, Shopfronts.span(look)[2] + 1, Bakehouse.DOOR_F - 1, Bakehouse.STEP_F};
             case "florist_garden" -> new int[]{-2, 2, 0, 7, Shopfronts.span(look)[2] + 1, Bakehouse.DOOR_F - 1, Bakehouse.STEP_F};
+            case "fletcher_foundry", "collector_foundry" -> new int[]{-3, 3, 0, 7, Shopfronts.span(look)[2] + 1, Bakehouse.DOOR_F - 1, Bakehouse.STEP_F};
+            case "baker_foundry" -> new int[]{-2, 2, 0, 2, 1, 2, 3};
+            case "gardener_foundry" -> new int[]{-2, 2, 0, 3, -2, 3, 4};
+            case "mason_foundry" -> new int[]{-1, 1, 0, 4, -1, 1, 3};
+            case "tinker_foundry" -> new int[]{-2, 2, 0, 3, -2, 1, 3};
             case "gardener_garden" -> new int[]{-2, 2, 0, 2, 1, 3, 4};
             case "collector_garden" -> new int[]{-2, 2, -1, 2, 1, 2, 3};
             case "painter_road" -> new int[]{-2, 2, 0, 3, 1, 1, 2};

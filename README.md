@@ -1338,6 +1338,21 @@ Rest are no longer booths, but somewhere built round their keeper out of blocks 
 - **The Lantern Pool:** a railed jetty over dark water, him at the end. Shut: his light goes out and very large teeth come up.
 - **The Lily Stall:** a small glasshouse full of lilies, to walk into. Shut: the glass door shuts and the lamps go out.
 
+![The Foundry's own shops and its Tinker's Stall](docs/shops_foundry.png)
+
+**And the Foundry's (0.184.0):**
+
+- **The Slag Oven:** an iron oven as big as a shed with him in its mouth, trucks of buns cooling on the rails. Shut: the oven door comes up.
+- **The Rust Garden:** a formal garden of scrap: pipes trained like fruit trees, cogs for flowers, beds of slag. Shut: the steel gates close.
+- **The Mould Shop:** a mould for a person, tall as a house, open like a book behind her. Shut: the halves close on her.
+- **The Rivet Stand:** the inside of a great boiler on its side, one plate missing, to walk into. Shut: a round hatch swings to.
+- **The Scorched Wall:** one white wall and one floodlight; a ladder, a chair and a bicycle are only shadows on it, and so is he.
+  Shut: the light goes out and they are all gone.
+- **The Headstrong Smithy:** a steam hammer two storeys tall that thumps down over his head now and then. Shut: it comes down and rests there.
+- **The Still:** copper pipe wound round the glass she is in, all of it dripping into one bottle. Shut: the steam stops and the lamps go out.
+- **The Pay Office:** rails to queue between, a bench, a clock and one window, to walk into. Shut: the window's grille and the front door.
+- **The Tinker's Stall:** a toy box as big as a shed with its lid up. Shut: he goes down and the lid comes down.
+
 The moving pieces are made in Blender (tools/bakehouse). A tree that would stand where one of the larger places does is left out.
 
 **The first nine each shut in their own way too (0.184.0)**, in place of the booth's shutter. The three you walk into shut their doors.

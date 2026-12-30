@@ -739,7 +739,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE SLAG BAKER - The Slag Oven, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: the baker's body in grey work clothes and a welder's visor, a fan on a bent pipe off a pack on its back; smoke comes off it.
-    // Place: a booth; a slab of hot iron with buns on it.
+    // Place: an iron oven as big as a shed, him in its mouth; rails run out of it, with trucks of buns cooling. Shut: the oven door comes up.
     // Sells: Baked Potatoes x16 (4), Bread x16 (4), Dried Kelp x32 (3), Cooked Mutton x6 (7), Apples x6 (10), Milk (14), Lunch Tin (24).
     // Special: Lunch Tin - a meal once a day, a different one each day.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -761,13 +761,15 @@
         "It's cooler inside the ovens than it is out here, if you can believe it."
       ],
       // closing - the ovens are banked for the night; keep away from the door.
-      "closing": "The ovens are banked for the night. Don't stand anywhere near the door."
+      "closing": "The ovens are banked for the night. Don't stand anywhere near the door.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Mind your toes, the oven door's coming up. You don't want to be on this side of it."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE IRON GARDENER - The Rust Garden, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: something came up between the plates of a riveted iron body; it is all cutting edge.
-    // Place: a booth.
+    // Place: a formal garden of scrap: pipes trained like fruit trees, cogs for flowers, beds of slag. Shut: the steel gates close.
     // Sells: Weeping Vines x8 (2), Nether Wart x6 (3), Crimson Fungus x4 (3), Wheat Seeds x6 (8), Dirt x16 (8), Oak Saplings x2 (8), Slag Sapling (14).
     // Special: Slag Sapling - plant it: up comes a tree with iron, copper, coal and a little gold in its crown.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -789,13 +791,15 @@
         "Anything will grow in this soil, as long as you feed it enough men."
       ],
       // closing - it folds itself up at dark - keep clear of the edges.
-      "closing": "It folds itself up when it gets dark, so keep well clear of the edges."
+      "closing": "It folds itself up when it gets dark, so keep well clear of the edges.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out through the gate, and don't brush against anything. I'm shutting it now."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE CAST MASON - The Mould Shop, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: everything here is cast, and so is she - and she is not set yet. Lava drips from her when stared at; smoke otherwise.
-    // Place: a booth.
+    // Place: a person-shaped mould as tall as a house, standing open like a book behind her. Shut: the halves close on her.
     // Sells: Blackstone Bricks x48 (4), Iron Bars x32 (4), Bricks x32 (4), Cut Copper x32 (5), Oak Planks x32 (8), Obsidian x4 (10), Girder x2 (12).
     // Special: Girder - use it at an edge: a steel deck runs out ahead of you, two wide and up to 16 blocks long.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -817,13 +821,15 @@
         "I start to run a little when people stare at me, so please look somewhere else."
       ],
       // closing - she has to set overnight - don't jog the mould on the way past.
-      "closing": "I have to set overnight. Please don't jog the mould on your way past."
+      "closing": "I have to set overnight. Please don't jog the mould on your way past.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Step away from the mould, please. There's only room in it for one of us."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE RIVETER - The Rivet Stand, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: a smooth iron head with a great many small holes in it, each with a rivet waiting in it until it is wanted.
-    // Place: a booth.
+    // Place: a walk-in: the inside of a great boiler on its side, one plate still missing. Shut: a round hatch swings to.
     // Sells: Arrows x48 (6), Crossbow (8), Shears (3), Chains x8 (3), Chain Arrows x4 (10), Bow (14), Homing Rivet (14).
     // Special: Homing Rivet - use it once to mark where you stand, and again, from anywhere, to be pulled back. (Chain Arrows chain up to four monsters to the spot for eight seconds.)
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -845,13 +851,15 @@
         "I'd take my hat off to you, but somebody riveted it on years ago."
       ],
       // closing - he gets prickly at night and can't help where it goes - leave.
-      "closing": "I'm closing the doors. I get prickly at night, and I can't help where it goes."
+      "closing": "I'm closing the doors. I get prickly at night, and I can't help where it goes.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out of the boiler, quickly and quietly. I can feel them starting to come out."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE SHADOW - The Scorched Wall, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: there was a flash; this is the mark it left on the wall, and it is still working. Ash drifts off the wall.
-    // Place: a booth backed by the scorched wall.
+    // Place: a bare yard, one white wall and one floodlight; a bicycle, a chair and a ladder are only shadows on it, and so is he. Shut: the light goes out and they are gone.
     // Sells: Black Dye x16 (1), Orange Dye x16 (2), Gray Concrete x32 (3), Torches x32 (3), Blue Dye x8 (6), Paintings x4 (9), High-Visibility Paint (6).
     // Special: High-Visibility Paint - throw it at a monster: for ten seconds all the others go for that one.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -879,7 +887,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE HEADSTRONG SMITH - The Headstrong Smithy, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: the anvil was always free, and always the right height - his flattened head is it. Sparks and smoke rise off it.
-    // Place: a booth.
+    // Place: a steam hammer two storeys tall, his head under it; it thumps now and then. Shut: the hammer comes down and stays there.
     // Sells: Iron Ingots x8 (7), Iron Pickaxe (5), Iron Sword (5), Anvil (12), Iron Chestplate (17), Diamond Boots (34), Pocket Crucible (14).
     // Special: Pocket Crucible - smelts all the ore and cooks all the food you carry, at once. Eight times.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -907,7 +915,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE DISTILLED BREWER - The Still, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: it takes a good while to distil anybody; she is in the still, and nearly clear. Steam comes off the top.
-    // Place: a booth.
+    // Place: copper pipe wound round the glass she is in, all dripping into one bottle. Shut: the steam stops and the lamps go out.
     // Sells: Fire Resistance 8 min (5), Swiftness 8 min (8), Water Breathing 8 min (7), Healing Splash (10), Regeneration 8 min (14), Overtime Tonic (10).
     // Special: Overtime Tonic - the good potion effects you have now last five minutes longer. Not strength or resistance.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -935,7 +943,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE PAY OFFICE - The Pay Office, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: the pay office itself, with a glaring face where the numbers were. It opens when you are due, and you are overdue.
-    // Place: a booth.
+    // Place: a walk-in: an office with rails to queue between, a bench, a clock, and one window. Shut: the window's grille and the front door.
     // Sells: Gold Ingots x8 (7), Redstone x32 (4), Clock (2), Diamonds x3 (24), Netherite Scrap (48), Totem of Undying (60), Time Card (16).
     // Special: Time Card - punch it by day, and the night comes two minutes later. Once a day.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -957,7 +965,9 @@
         "Did you hear the clock tick just then? That was another hour of yours gone."
       ],
       // closing - the office is clocking off; the player, it says, is not.
-      "closing": "The office is clocking off for the night. You, I'm afraid, are not."
+      "closing": "The office is clocking off for the night. You, I'm afraid, are not.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "The office is closed. You will have to queue again from the beginning tomorrow."
     },
 
     // ------------------------------------------------------------------------------------------------------------
@@ -1499,7 +1509,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE TINKER - The Tinker's Stall, the Foundry's first stall (iron, tools and things that keep monsters out).
     // Looks: 'go on, turn the handle' - a jack-in-the-box tinker (his spring runs up through his neck), a wound-up tin somebody on the counter.
-    // Place: a booth.
+    // Place: a toy box as big as a shed with its lid up, him in the middle of it. Shut: he goes down and the lid comes down.
     // Sells: Blackstone Bricks x32 (6), Iron Ingots x8 (10), Iron Door (6), Buttons x4 (2), Shield (12), Crossbow (15), Arrows x32 (8), Diamond Pickaxe (35).
     // Special: no 'only here' ware.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1521,7 +1531,9 @@
         "You jumped! You did, I saw you jump! Turn the handle again!"
       ],
       // closing - back into the box; nobody turn the handle while they sleep.
-      "closing": "Back into the box we go. Nobody turn the handle while we're sleeping."
+      "closing": "Back into the box we go. Nobody turn the handle while we're sleeping.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out of my box! Out, out! It's only big enough for me and him."
     },
 
     // ------------------------------------------------------------------------------------------------------------

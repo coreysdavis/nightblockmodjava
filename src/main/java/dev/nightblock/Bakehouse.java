@@ -190,7 +190,9 @@ final class Bakehouse {
                     ModContent.ROAD_BARRIER.get(), ModContent.BLANK_SHEET.get(), ModContent.MANTRAP_JAWS.get(), ModContent.WAGON_SIDE.get(), ModContent.COACH_DOOR.get(),
                     ModContent.STONE_ROLLER.get(), ModContent.ARCHERY_BUTT.get(), ModContent.WALL_POSTERS.get(),
                     ModContent.MUSHROOM_DOOR.get(), ModContent.WAX_DOOR.get(), ModContent.GLASSHOUSE_DOOR.get(), ModContent.BED_LEAVES.get(), ModContent.WELL_LID.get(),
-                    ModContent.SHELL_DOOR.get(), ModContent.POOL_JAWS.get()).build(null));
+                    ModContent.SHELL_DOOR.get(), ModContent.POOL_JAWS.get(),
+                    ModContent.SLAG_DOOR.get(), ModContent.SCRAP_GATE.get(), ModContent.PERSON_MOULD.get(), ModContent.BOILER_HATCH.get(), ModContent.WALL_SHADOWS.get(),
+                    ModContent.STEAM_HAMMER.get(), ModContent.STILL_COILS.get(), ModContent.OFFICE_DOOR.get(), ModContent.TOYBOX_LID.get()).build(null));
 
     private static final RawAnimation OVEN_OPEN = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.open");
     private static final RawAnimation OVEN_SHUT = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.shut");
@@ -227,18 +229,27 @@ final class Bakehouse {
         DoorTile(BlockPos pos, BlockState st) {
             super(DOOR_TILE.get(), pos, st);
             model = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(st.getBlock()).getPath();
-            open = RawAnimation.begin().thenPlayAndHold("animation." + model + ".open");
+            // The steam hammer thumps and the still steams for as long as the shop is open.
+            boolean works = model.equals("steam_hammer") || model.equals("still_coils");
+            open = works ? RawAnimation.begin().thenLoop("animation." + model + ".open") : RawAnimation.begin().thenPlayAndHold("animation." + model + ".open");
             shut = RawAnimation.begin().thenPlayAndHold("animation." + model + ".shut");
         }
 
         @Override
         public void registerControllers(AnimatableManager.ControllerRegistrar c) {
-            c.add(new AnimationController<>(this, "door", 0, s -> s.setAndContinue(getBlockState().getValue(OPEN) ? open : shut)));
+            c.add(new AnimationController<>(this, "door", 0, s -> s.setAndContinue(getBlockState().getValue(OPEN) ? open : shut))
+                    .setSoundKeyframeHandler(e -> thump()));
         }
 
         @Override
         public AnimatableInstanceCache getAnimatableInstanceCache() {
             return cache;
+        }
+
+        /** The hammer comes down on him. */
+        private void thump() {
+            if (level != null && level.isClientSide)
+                level.playLocalSound(worldPosition.getX() + 0.5, worldPosition.getY() + 2, worldPosition.getZ() + 0.5, net.minecraft.sounds.SoundEvents.ANVIL_LAND, net.minecraft.sounds.SoundSource.BLOCKS, 0.3F, 0.5F, false);
         }
 
         @Override

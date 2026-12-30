@@ -775,5 +775,14 @@
   "block.nightblock.bed_leaves": "Hungry Leaves",
   "block.nightblock.well_lid": "Well Lid",
   "block.nightblock.shell_door": "Shell Door",
-  "block.nightblock.pool_jaws": "Something in the Pool"
+  "block.nightblock.pool_jaws": "Something in the Pool",
+  "block.nightblock.slag_door": "Slag Oven Door",
+  "block.nightblock.scrap_gate": "Scrap Gate",
+  "block.nightblock.person_mould": "Mould for a Person",
+  "block.nightblock.boiler_hatch": "Boiler Hatch",
+  "block.nightblock.wall_shadows": "Shadows on the Wall",
+  "block.nightblock.steam_hammer": "Steam Hammer",
+  "block.nightblock.still_coils": "Still",
+  "block.nightblock.office_door": "Pay Office Door",
+  "block.nightblock.toybox_lid": "Toy Box Lid"
 }
