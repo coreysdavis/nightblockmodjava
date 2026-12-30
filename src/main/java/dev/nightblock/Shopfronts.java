@@ -382,19 +382,22 @@ final class Shopfronts {
 
     /** Where the painter's easels stand: x and f. The face hangs one in front, two up. */
     private static final int[][] EASELS = {{-3, 0}, {3, 0}, {-3, -2}, {3, -2}};
+    /** Where players' faces hang, x, y and f: on the easels, and on the four newest posters of the Wall of Faces. */
+    private static final int[][] ON_EASELS = {{-3, 2, 1}, {3, 2, 1}, {-3, 2, -1}, {3, 2, -1}}, ON_POSTERS = {{-2, 2, -1}, {2, 2, -1}, {-2, 1, -1}, {2, 1, -1}};
 
     /**
-     * 0.184.0: the faces on the painter's easels are those of everybody playing, the front two first. Alone, all four are
+     * 0.184.0: the faces on the painter's easels, and on the newest of the Wall of Faces' posters, are those of everybody playing, the front (or upper) two first. Alone, all four are
      * yours; with more than four players, others get their turn each day. Asked every few seconds, so whoever joins is painted.
      */
     static void faces(Keepers.Keeper k, ServerLevel level) {
         java.util.List<net.minecraft.server.level.ServerPlayer> l = new java.util.ArrayList<>(level.getServer().getPlayerList().getPlayers());
         if (l.isEmpty()) return;
         l.sort(java.util.Comparator.comparing(net.minecraft.server.level.ServerPlayer::getUUID));
-        int turn = l.size() > EASELS.length ? (int) Math.floorMod(level.getDayTime() / 24000L * EASELS.length, (long) l.size()) : 0;
+        int[][] on = "painter_road".equals(k.look()) ? ON_POSTERS : ON_EASELS;
+        int turn = l.size() > on.length ? (int) Math.floorMod(level.getDayTime() / 24000L * on.length, (long) l.size()) : 0;
         BlockPos s = k.blockPosition().below(keeperY(k.look()));
-        for (int i = 0; i < EASELS.length; i++) {
-            BlockPos q = at(s, k.front(), EASELS[i][0], 2, EASELS[i][1] + 1);
+        for (int i = 0; i < on.length; i++) {
+            BlockPos q = at(s, k.front(), on[i][0], on[i][1], on[i][2]);
             if (!level.isLoaded(q) || !(level.getBlockEntity(q) instanceof net.minecraft.world.level.block.entity.SkullBlockEntity head)
                     || !level.getBlockState(q).is(Blocks.PLAYER_WALL_HEAD)) continue;
             com.mojang.authlib.GameProfile who = l.get((turn + i) % l.size()).getGameProfile(), now = head.getOwnerProfile();
@@ -656,6 +659,7 @@ final class Shopfronts {
         for (int x = -3; x <= 3; x++) for (int y = 0; y <= 4; y++) p.set(x, y, Math.abs(x) <= 1 ? -3 : -2, b(p.rng.nextInt(5) == 0 ? Blocks.OAK_PLANKS : Blocks.SPRUCE_PLANKS));
         for (int x = -3; x <= 3; x++) p.set(x, 5, Math.abs(x) <= 1 ? -3 : -2, b(Blocks.DARK_OAK_SLAB));
         p.set(0, 0, -2, ModContent.WALL_POSTERS.get().defaultBlockState().setValue(Bakehouse.FACING, p.F));
+        for (int[] e : ON_POSTERS) p.set(e[0], e[1], e[2], Blocks.PLAYER_WALL_HEAD.defaultBlockState().setValue(WallSkullBlock.FACING, p.F));
         // The frame the sheet hangs from.
         for (int x : new int[]{-2, 2}) for (int y = 0; y <= 3; y++) p.set(x, y, 1, b(Blocks.SPRUCE_FENCE));
         for (int x = -2; x <= 2; x++) p.set(x, 4, 1, p.log(Blocks.STRIPPED_SPRUCE_LOG, p.R));

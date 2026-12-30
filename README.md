@@ -1316,7 +1316,7 @@ Rest are no longer booths, but somewhere built round their keeper out of blocks 
 - **The Harvest Row:** a lane between sheaves, the wicker man on an unlit bonfire at its end. Shut: it is lit, and fenced off.
 - **The Flat Mason:** a stretch of perfect road with the great roller parked on it. Shut: the lamps go out, a barrier comes down.
 - **The Archery Green:** a shooting lane of butts stuck with arrows, he the last target. Shut: the lanterns go out, nearest first.
-- **The Wall of Faces:** a tall hoarding papered with faces. Shut: a blank sheet comes down over him.
+- **The Wall of Faces:** a tall hoarding papered with faces, the four newest those of everybody playing. Shut: a blank sheet comes down over him.
 - **The Mantrap Forge:** a forge behind the jaws of a mantrap as big as a cart. Shut: the fire dies and the jaws meet.
 - **The Leech Wagon:** a covered wagon, its side let down for a counter, coloured jars lit from behind. Shut: the side folds up.
 - **Stand and Deliver:** a coach on its side; he trades out of the door. Shut: the door slams.

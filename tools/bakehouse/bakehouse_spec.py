@@ -292,7 +292,14 @@ def poster(i, cx, cy, z):
 
 POSTER_BOXES = []
 for _i, (_c, _r) in enumerate((c, r) for c in range(-3, 4) for r in range(4)):
-    POSTER_BOXES += poster(_i, _c * 16, 10 + _r * 17.5, 7.2 if abs(_c) <= 1 else -8.8)
+    if abs(_c) == 2 and _r in (1, 2):
+        # The newest: fresh paper with no face drawn on it. The game hangs a player's own there (Shopfronts.faces).
+        _y = 8 + _r * 16
+        POSTER_BOXES += [("body", "new%d" % _i, (_c * 16 - 7, _y - 7.8, -8.8), (14, 15.6, 0.5), "white"),
+                         ("body", "new_top%d" % _i, (_c * 16 - 5, _y + 5.4, -9.1), (10, 1.4, 0.4), "red"),
+                         ("body", "new_foot%d" % _i, (_c * 16 - 4, _y - 6.6, -9.1), (8, 1, 0.4), "ink")]
+        continue
+    POSTER_BOXES += poster(_i, _c * 16, (7.5 if _r == 0 else 57) if abs(_c) == 2 else 10 + _r * 17.5, 7.2 if abs(_c) <= 1 else -8.8)
 SHEET_BONES = {"body": (None, (0, 0, 0)), "sheet": ("body", (0, 63, 0))}
 SHEET_BOXES = [
     ("body", "roll", (-23.5, 60, -8.5), (47, 4, 4), "paper_old"),

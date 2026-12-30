@@ -800,7 +800,7 @@ public final class Keepers {
             if (tickCount == 10) adopt();
             Shutters.tick(this, sl);
             if (ownShutter()) Closings.tick(this, sl);
-            if (placed() && tickCount % 60 == 20 && "painter".equals(look())) Shopfronts.faces(this, sl);
+            if (placed() && tickCount % 60 == 20 && ("painter".equals(look()) || "painter_road".equals(look()))) Shopfronts.faces(this, sl);
             // The look follows the setting, also for keepers from before it was changed.
             boolean villager = "villager".equalsIgnoreCase(NbConfig.settings.keeperLook);
             if (entityData.get(PLAIN) != villager) entityData.set(PLAIN, villager);
