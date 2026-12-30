@@ -307,6 +307,10 @@ public class Events {
     /** Drops from the one block pop gently, so they settle on it or hang just off its edge, within reach. */
     @SubscribeEvent
     public void onEntityJoin(EntityJoinLevelEvent e) {
+        if (e.loadedFromDisk() && Grid.leftoverKey(e.getEntity())) {
+            e.setCanceled(true);
+            return;
+        }
         if (e.loadedFromDisk() && e.getLevel() instanceof ServerLevel sl) {
             GunBoards.relabel(sl, e.getEntity());
             Sources.relabel(sl, e.getEntity());

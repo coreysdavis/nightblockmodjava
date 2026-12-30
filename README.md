@@ -1047,8 +1047,9 @@ in a structure is protected: you can mine it, and monsters claw through its wall
 base than one you build. Guards do not burn in daylight.
 
 **A key opens one gate, and only one.** Keys belong to the team, not to a player, and cannot be dropped or lost. While
-the team holds one, the gates say *Sneak and right-click to use your key*: a plain right-click only tells you what the
-key would open, so nobody spends it by accident. There is a gate to every zone that is still locked (three locked
+the team holds one, the gates say *Hold F to use your key*: hold F (or right-click) on the gate and the ring fills, twice as
+slowly as buying, while an old brass key slides into the padlock on your side and turns a quarter; let go early and the
+key comes out again, unspent (0.181.1; before, it was sneak and right-click). There is a gate to every zone that is still locked (three locked
 gates at a time at most), so **the team chooses where to go next**. When a gate opens:
 
 - its bars vanish, and the first piece of the zone behind it drifts in at once, across the usual gap;
@@ -3005,6 +3006,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`, or `long` for a piece of two or three cells) |
 | `/nb debug structure` | op | bring in the next structure now |
 | `/nb debug key` | op | give the team a key |
+| `/nb debug gotogate` | op | takes you to the front of a locked gate whose zone is known, facing its lock |
 | `/nb debug guardianmove <move>` | op | the nearest guardian does that move now, at you (the Tollkeeper: `sweep`, `slam`, `charge`, `due`, `leap`) |
 | `/nb debug guardianorder <beaten>` | op | guardian fights count that many guardians beaten before them, so the later, harder fights can be tried (-1: the real count) |
 | `/nb debug ferry <keys>` | op | the Ferryman counts that many keys (-1: the guardians really beaten) |

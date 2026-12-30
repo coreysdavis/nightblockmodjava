@@ -462,6 +462,7 @@
   "nightblock.gun.harvester.desc": "An Eclipse weapon: a kill gives the round back and makes the next shot stronger, until one does not kill.",
   "block.nightblock.ammo_cache": "Ammo Cache",
   "item.nightblock.old_key": "Old Key",
+  "item.nightblock.gate_key_turn": "Old Key",
   "subtitles.nightblock.wonder_plug": "A call box is plugged in",
   "subtitles.nightblock.wonder_call": "A call is put through",
   "subtitles.nightblock.wonder_spool": "Something runs up",

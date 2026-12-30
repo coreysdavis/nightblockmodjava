@@ -55,6 +55,8 @@ public final class ModContent {
     public static final RegistryObject<Item> PSYCOKE = ITEMS.register("psycoke", () -> new Item(new Item.Properties()));
     /** 0.113.0: only a picture - the team's keys are a count, not an item - for the map, the corner and the notices. */
     public static final RegistryObject<Item> OLD_KEY = ITEMS.register("old_key", () -> new Item(new Item.Properties().stacksTo(1)));
+    /** 0.181.1: only for showing: the key going into a gate's lock and turning (Grid.keyTurn), a 3D model with a wide bow. */
+    public static final RegistryObject<Item> GATE_KEY_TURN = ITEMS.register("gate_key_turn", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Block> COLDFIRE_TORCH = BLOCKS.register("coldfire_torch", () -> new Coldfire.Torch(
             BlockBehaviour.Properties.of().noCollission().instabreak().lightLevel(s -> 12).sound(SoundType.WOOD)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));

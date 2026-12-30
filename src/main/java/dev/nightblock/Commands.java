@@ -727,6 +727,7 @@ final class Commands {
                     Structures.giveKey(level, GameState.get(level));
                     return 1;
                 }))
+                .then(literal("gotogate").executes(c -> say(c, Grid.goToGate(c.getSource().getPlayerOrException()) ? "At a locked gate." : "No locked gate.")))
                 .then(literal("gate").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);

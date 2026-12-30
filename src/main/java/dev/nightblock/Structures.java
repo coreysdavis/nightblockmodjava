@@ -1030,8 +1030,8 @@ final class Structures {
         gs.keys++;
         gs.setDirty();
         for (GameState.Tile t : gs.tiles) t.label = -1;
-        Notices.all(level, Notices.card(ModContent.OLD_KEY.get(), ChatFormatting.GOLD, "You have a KEY", "It opens one locked gate: sneak and right-click it.",
-                "An old iron KEY is yours. It opens one locked gate, and only one: choose the gate, sneak, and right-click it.").map());
+        Notices.all(level, Notices.card(ModContent.OLD_KEY.get(), ChatFormatting.GOLD, "You have a KEY", "It opens one locked gate: hold F on it.",
+                "An old iron KEY is yours. It opens one locked gate, and only one: choose the gate and hold F on its lock.").map());
         for (ServerPlayer p : level.players()) {
             level.playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.7F, 1.0F);
         }
