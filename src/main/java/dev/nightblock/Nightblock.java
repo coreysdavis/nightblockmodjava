@@ -71,6 +71,7 @@ public class Nightblock {
             GearClient.init();
             FlashClient.init();
             GrenadeClient.init();
+            InvSortClient.init();
             bus.addListener(FlashClient::keys);
             bus.addListener(GrenadeClient::keys);
             bus.addListener(GearClient::keys);

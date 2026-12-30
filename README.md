@@ -389,6 +389,10 @@ The words are in `config/nightblock/hints.json` (`/nb reload` after editing): `h
 the mod, by its `id`: `ready`, `night`, `trade`, `gunboard`, `stars`, `props`. `hints: false` and `downTips: false`
 in settings.json switch the two off.
 
+**Sort (0.183.0).** The inventory screen (E) has a **Sort** button under the crafting arrow. It joins stacks and puts
+the pack in order: guns, their ammo and attachments, grenades, other weapons, tools, emeralds, keys and keepsakes,
+food and medicine, odds and ends, then blocks. The hotbar, armour and off hand are left as they are.
+
 ## Supply balloons
 
 ![A supply balloon hanging beside the block](docs/balloon.png)
