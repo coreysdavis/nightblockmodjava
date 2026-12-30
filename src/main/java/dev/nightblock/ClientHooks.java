@@ -95,6 +95,22 @@ public final class ClientHooks {
             changed = true;
         }
         if (interactToF(mc)) changed = true;
+        // 0.183.0: B throws a grenade; swap to off-hand (on B since 0.36) moves to Y, once, if it is still on B and the
+        // grenade key is too, so somebody who chose their own keys keeps them.
+        java.nio.file.Path bMarker = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve("nightblock-keys-b.done");
+        if (!java.nio.file.Files.exists(bMarker)) {
+            InputConstants.Key b = InputConstants.getKey("key.keyboard.b");
+            if (mc.options.keySwapOffhand.getKey().equals(b) && GrenadeClient.KEY.getKey().equals(b)) {
+                mc.options.keySwapOffhand.setKey(InputConstants.getKey("key.keyboard.y"));
+                Nightblock.LOG.info("Nightblock: swap to off-hand moved from B to Y; B throws a grenade");
+                changed = true;
+            }
+            try {
+                java.nio.file.Files.writeString(bMarker, "Swap to off-hand moved off B once for the grenade key; delete this file to let Nightblock do it again.\n");
+            } catch (java.io.IOException e) {
+                Nightblock.LOG.warn("Nightblock: could not write {}", bMarker, e);
+            }
+        }
         if (changed) {
             net.minecraft.client.KeyMapping.resetMapping();
             mc.options.save();

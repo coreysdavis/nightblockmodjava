@@ -52,9 +52,10 @@ two formats, same contents:
 - **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.181.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
-- TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
+- TaCZ, GeckoLib, PlayerAnimator, Ashen, the two mods that run shaders on Forge (Oculus and Embeddium) and Controlling
+  with Searchables (0.183.0: a search box on Options > Controls > Key Binds) are not
   inside the files: the launcher fetches them from CurseForge or Modrinth, pinned to the tested versions (the same files
-  on both sites). Players' games need Oculus and Embeddium, the server does not. The server needs GeckoLib and
+  on both sites). Players' games need Oculus, Embeddium, Controlling and Searchables, the server does not. The server needs GeckoLib and
   PlayerAnimator too.
 - Nightblock Look and Nightblock PSX are ours and ride inside both files. The original PSX Shader comes along too, for
   anyone who wants it instead (the CurseForge zip carries it, as it is not on CurseForge; MIT licensed, notice next to it).
@@ -362,12 +363,12 @@ Guns use TaCZ's reserve-ammo counter instead of ammo items, so there is no ammo 
 Full Ammo drops and pack nights. The first shop always has the board for the gun you started with.
 
 **Opening things with a gun in your hand:** in TaCZ, right-click with a gun aims, it does not use blocks.
-Look at a station or chest and press TaCZ's interact key (**F** in the Nightblock pack; the game shows `[F] to interact`. Swap to off-hand moves to **B**),
+Look at a station or chest and press TaCZ's interact key (**F** in the Nightblock pack; the game shows `[F] to interact`. Swap to off-hand moves to **Y**; it was on B until 0.183.0, when B became the grenade key),
 or switch to a non-gun slot and right-click as usual. `/nb menu` always works.
 
 **F is Use, gun or no gun** (0.51.0). Without a gun in your main hand, F does whatever right-click does: open a chest
 or a station, place a block, eat, draw a bow; hold F to keep using. So whoever gets used to F with a gun is not thrown
-off when they put it away. Right-click still works as before. (F is free in the pack: swap to off-hand is on B.)
+off when they put it away. Right-click still works as before. (F is free in the pack: swap to off-hand is on Y.)
 
 ## Hints and tips
 

@@ -28,6 +28,9 @@ PINNED = [
     ("UTbfe5d1", 908741, 5681725, "mods", "Embeddium 0.3.31 (needed by Oculus)", False),
     ("VE50eCZT", 864112, 9240777, "resourcepacks", "Ashen 1.17.2 (dark medieval-fantasy textures)", False),
     ("z6WyqZok", None, None, "shaderpacks", "PSX Shader 0.0.6 by serbernus (MIT)", False),
+    # 0.183.0: a search box on the Controls screen; only on each player's own game, so not needed on the server.
+    ("LH6Bi6Am", 250398, 4646682, "mods", "Controlling 12.0.2 (search the key binds, MIT)", False),
+    ("PM9yAW1G", 858542, 5284015, "mods", "Searchables 1.0.3 (needed by Controlling, MIT)", False),
 ]
 
 ASHEN = "Ashen_16x.zip"
@@ -49,8 +52,8 @@ OPTIONS = ('resourcePacks:["vanilla","mod_resources","file/%s","file/%s"]\n' % (
            # to reload a gun reloaded the shaders over and over. The mod also frees them in game, for older installs.
            + "key_iris.keybind.reload:key.keyboard.unknown\n" + "key_iris.keybind.shaderPackSelection:key.keyboard.unknown\n"
            # TaCZ's interact (machines, the Mystery Box, chests with a gun in hand) on F, next to the movement keys;
-           # vanilla's swap-to-off-hand moves from F to B, which nothing else uses.
-           + "key_key.tacz.interact.desc:key.keyboard.f\n" + "key_key.swapOffhand:key.keyboard.b\n"
+           # vanilla's swap-to-off-hand moves from F to Y (B until 0.183.0, when B became the grenade key).
+           + "key_key.tacz.interact.desc:key.keyboard.f\n" + "key_key.swapOffhand:key.keyboard.y\n"
            # Achievements (L) are not used in Nightblock; their key is left free for the flashlight and the rest.
            + "key_key.advancements:key.keyboard.unknown\n")
 OCULUS = "enableShaders=true\nshaderPack=%s\n" % NB_LITE
