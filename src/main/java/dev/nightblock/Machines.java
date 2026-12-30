@@ -201,6 +201,26 @@ final class Machines {
             return TALL_PART;
         }
 
+        // Its shape depends on the machine below, so the game never keeps the answers to these three and works them out from
+        // the shape, on the lighting thread too. Reading the world there can leave that thread and the server waiting for
+        // each other for good. It lets all light through whatever its shape, so they are answered without looking.
+        @Override
+        @SuppressWarnings("deprecation")
+        public VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
+            return net.minecraft.world.phys.shapes.Shapes.empty();
+        }
+
+        @Override
+        public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+            return true;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+            return 0;
+        }
+
         @Override
         @SuppressWarnings("deprecation")
         public BlockState updateShape(BlockState state, Direction dir, BlockState other, LevelAccessor level, BlockPos pos, BlockPos otherPos) {
