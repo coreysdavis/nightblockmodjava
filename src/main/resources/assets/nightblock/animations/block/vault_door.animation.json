@@ -1,0 +1,83 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.vault_door.open": {
+   "animation_length": 2.0,
+   "bones": {
+    "wheel": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "0.60": [
+       0,
+       0,
+       270
+      ]
+     }
+    },
+    "door": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "0.60": [
+       0,
+       0,
+       0
+      ],
+      "2.00": [
+       0,
+       -172,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.vault_door.shut": {
+   "animation_length": 1.8,
+   "bones": {
+    "door": {
+     "rotation": {
+      "0.00": [
+       0,
+       -172,
+       0
+      ],
+      "1.10": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "wheel": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       270
+      ],
+      "1.20": [
+       0,
+       0,
+       270
+      ],
+      "1.80": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

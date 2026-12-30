@@ -757,5 +757,7 @@
   "block.nightblock.grinder_part": "Grinder",
   "block.nightblock.bakehouse_oven": "Bread Oven",
   "block.nightblock.bakehouse_door": "Bakehouse Door",
-  "block.nightblock.bakehouse_part": "Bread Oven"
+  "block.nightblock.bakehouse_part": "Bread Oven",
+  "block.nightblock.cask_door": "Cask Lid",
+  "block.nightblock.vault_door": "Vault Door"
 }

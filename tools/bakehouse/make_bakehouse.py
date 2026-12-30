@@ -181,17 +181,21 @@ def files():
     write(os.path.join(A, "blockstates", "bakehouse_oven.json"), {"variants": {"": {"model": "nightblock:block/bakehouse_oven"}}})
     write(os.path.join(A, "blockstates", "bakehouse_door.json"), {"variants": {"": {"model": "nightblock:block/bakehouse_door"}}})
     write(os.path.join(A, "blockstates", "bakehouse_part.json"), {"variants": {"": {"model": "nightblock:block/bakehouse_oven"}}})
+    for door in ("cask_door", "vault_door"):
+        write(os.path.join(A, "blockstates", door + ".json"), {"variants": {"": {"model": "nightblock:block/" + door}}})
     lang = os.path.join(A, "lang", "en_us.json")
     names = json.load(open(lang, encoding="utf-8"))
     names["block.nightblock.bakehouse_oven"] = "Bread Oven"
     names["block.nightblock.bakehouse_door"] = "Bakehouse Door"
     names["block.nightblock.bakehouse_part"] = "Bread Oven"
+    names["block.nightblock.cask_door"] = "Cask Lid"
+    names["block.nightblock.vault_door"] = "Vault Door"
     write(lang, names, 2)
-    # Knocking on the shut door with a gun in hand: TaCZ lets these blocks be used past its aiming.
+    # Knocking on a shut door, or trading over a counter (its barrier), with a gun in hand: TaCZ lets these be used past its aiming.
     tag = os.path.join(REPO, "src", "main", "resources", "data", "tacz", "tags", "blocks", "interact_key", "whitelist.json")
     text = open(tag, encoding="utf-8").read()
     t = json.loads(text)
-    vals = t["values"] + [v for v in ("nightblock:bakehouse_door",) if v not in t["values"]]
+    vals = t["values"] + [v for v in ("nightblock:bakehouse_door", "nightblock:cask_door", "nightblock:vault_door", "minecraft:barrier") if v not in t["values"]]
     if vals != t["values"]:
         t["values"] = vals
         with open(tag, "w", encoding="utf-8", newline="\n") as f:

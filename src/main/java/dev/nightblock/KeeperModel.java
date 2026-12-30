@@ -69,7 +69,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
     public void setupAnim(Keepers.Keeper k, float swing, float amount, float age, float headYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
         float t = (k.shutter(1) > 0.95F ? 0 : age) + k.getId() * 37 % 200;             // dead still behind a shut gate, until it sees you
-        float stare = k.stare(age - k.tickCount), work = 1 - stare;
+        float stare = k.ownShutter() && trade.equals("smith_crypt") ? k.stare(age - k.tickCount) * (1 - k.shutter(1)) : k.stare(age - k.tickCount), work = 1 - stare;
         float yaw = Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD * stare, pitch = Mth.clamp(headPitch, -30, 35) * Mth.DEG_TO_RAD * stare;
         float side = (k.getId() & 1) == 0 ? 1 : -1;
         ModelPart body = p("body"), head = p("head");

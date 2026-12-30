@@ -13,4 +13,26 @@ public class BakehouseRenderer<T extends BlockEntity & GeoBlockEntity> extends G
         super(new DefaultedBlockGeoModel<>(new ResourceLocation(Nightblock.MODID, model)));
         if (glows) addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
+
+    /** The walk-ins' doors: each block its own model (0.184.0). */
+    static final class Doors extends GeoBlockRenderer<Bakehouse.DoorTile> {
+        Doors() {
+            super(new software.bernie.geckolib.model.GeoModel<>() {
+                @Override
+                public ResourceLocation getModelResource(Bakehouse.DoorTile t) {
+                    return new ResourceLocation(Nightblock.MODID, "geo/block/" + t.model + ".geo.json");
+                }
+
+                @Override
+                public ResourceLocation getTextureResource(Bakehouse.DoorTile t) {
+                    return new ResourceLocation(Nightblock.MODID, "textures/block/" + t.model + ".png");
+                }
+
+                @Override
+                public ResourceLocation getAnimationResource(Bakehouse.DoorTile t) {
+                    return new ResourceLocation(Nightblock.MODID, "animations/block/" + t.model + ".animation.json");
+                }
+            });
+        }
+    }
 }

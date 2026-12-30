@@ -1,0 +1,55 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.cask_door.open": {
+   "animation_length": 1.4,
+   "bones": {
+    "door": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "1.25": [
+       0,
+       -176,
+       0
+      ],
+      "1.40": [
+       0,
+       -172,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.cask_door.shut": {
+   "animation_length": 0.8,
+   "bones": {
+    "door": {
+     "rotation": {
+      "0.00": [
+       0,
+       -172,
+       0
+      ],
+      "0.70": [
+       0,
+       1,
+       0
+      ],
+      "0.80": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

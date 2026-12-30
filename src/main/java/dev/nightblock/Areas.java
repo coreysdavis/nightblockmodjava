@@ -307,6 +307,11 @@ public final class Areas extends SavedData {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onUse(PlayerInteractEvent.RightClickBlock e) {
         Level level = e.getLevel();
+        if (e.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND && Keepers.over(e.getEntity(), e.getPos())) {
+            e.setCanceled(true);                                    // 0.184.0: over the counter, or a knock: the keeper's
+            e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            return;
+        }
         Area a = at(level, e.getPos());
         if (a == null || !a.run || !a.name.endsWith(" shop") || a == REALM) return;
         Player p = e.getEntity();

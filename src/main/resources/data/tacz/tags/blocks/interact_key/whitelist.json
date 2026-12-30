@@ -53,6 +53,9 @@
     "nightblock:snuffed_block",
     "nightblock:grinder",
     "nightblock:grinder_part",
-    "nightblock:bakehouse_door"
+    "nightblock:bakehouse_door",
+    "nightblock:cask_door",
+    "nightblock:vault_door",
+    "minecraft:barrier"
   ]
 }

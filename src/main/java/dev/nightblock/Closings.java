@@ -1,0 +1,206 @@
+package dev.nightblock;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.CarvedPumpkinBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.phys.AABB;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * How a shop place (Shopfronts) shuts (0.184.0). In place of the booth's shutter each does one thing of its own: a door
+ * swings to, the gap is bricked up, a dust sheet falls, the lights go out. The keeper runs it (Keepers.Keeper.tick):
+ * when its hours change, the place is shut or opened here. Whatever is changed is kept with the keeper as it was
+ * (Keeper.kept), and opening puts exactly that back, so a closing needs no opening written for it.
+ * <p>
+ * Anybody in the way, or in a room whose door shuts, is put out on the step first.
+ */
+final class Closings {
+    private Closings() {}
+
+    /** A block as it was before the place shut. */
+    record Kept(BlockPos pos, BlockState was) {}
+
+    /** Twice a second, on the server, for a keeper whose place shuts by itself. */
+    static void tick(Keepers.Keeper k, ServerLevel level) {
+        Direction front = k.front();
+        BlockPos s = k.blockPosition().below(Shopfronts.keeperY(k.look()));
+        boolean shut = k.shut() == Shutters.SHUT;
+        if (shut) putOut(level, s, front, k);
+        if (shut == k.closed) return;
+        k.closed = shut;
+        Shopfronts.P p = new Shopfronts.P(level, s, front, Shopfronts.span(k.look()));
+        if (shut) close(p, k);
+        else open(level, k);
+        if (k.tickCount > 20) sound(level, p, k, shut);
+    }
+
+    private static void open(ServerLevel level, Keepers.Keeper k) {
+        for (int i = k.kept.size() - 1; i >= 0; i--) level.setBlock(k.kept.get(i).pos, k.kept.get(i).was, 2 | 16);
+        k.kept.clear();
+    }
+
+    private static void close(Shopfronts.P p, Keepers.Keeper k) {
+        switch (k.look()) {
+            // Walk-ins: the door, and what goes with it.
+            case "baker" -> {
+                door(p, k);
+                set(p, k, 0, 0, Bakehouse.OVEN_F, p.get(0, 0, Bakehouse.OVEN_F).setValue(Bakehouse.OPEN, false));
+            }
+            case "brewer", "collector" -> door(p, k);
+            // The lanterns in the trees go out.
+            case "gardener" -> dark(p, k);
+            // The gap is bricked up, but for a slot to look out of.
+            case "mason" -> {
+                dark(p, k);
+                for (int x = -1; x <= 1; x++) for (int y = 0; y <= 2; y++)
+                    set(p, k, x, y, 2, (x == 0 && y == 1 ? Blocks.STONE_BRICK_SLAB : Blocks.STONE_BRICKS).defaultBlockState());
+                set(p, k, 0, 3, 2, Blocks.STONE_BRICKS.defaultBlockState());
+            }
+            // The basket is drawn in, and shutters stand along the rail.
+            case "fletcher" -> {
+                dark(p, k);
+                BlockState board = Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING, p.B).setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.HALF, Half.BOTTOM);
+                for (int x = -2; x <= 2; x++) for (int y = 1; y <= 4; y++)
+                    if (!(Math.abs(x) == 2 && y == 1) && !(x == 1 && y == 4)) set(p, k, x, y, 1, board);
+            }
+            // A dust sheet falls inside the gilt frame.
+            case "painter" -> {
+                dark(p, k);
+                for (int x = -1; x <= 1; x++) for (int y = 0; y <= 3; y++) set(p, k, x, y, 1, Blocks.WHITE_WOOL.defaultBlockState());
+            }
+            // The hearth is banked and a gate shuts the cave.
+            case "smith" -> {
+                dark(p, k);
+                for (int x = -2; x <= 2; x++) for (int y = 0; y <= 3; y++) if (!(x == 2 && y == 0)) set(p, k, x, y, 1, Blocks.IRON_BARS.defaultBlockState());
+                for (int x = -2; x <= 2; x++) for (int y = 0; y <= 3; y++) p.join(x, y, 1);
+            }
+            // He lies down again (KeeperModel), and the candles are burned down to the skulls they stood on.
+            case "smith_crypt" -> {
+                for (int[] c : new int[][]{{2, 1}, {-2, -1}, {2, -1}})
+                    set(p, k, c[0], 0, c[1], Blocks.SKELETON_SKULL.defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.SkullBlock.ROTATION, net.minecraft.world.level.block.state.properties.RotationSegment.convertToSegment(p.B)));
+            }
+            default -> {}
+        }
+    }
+
+    private static void set(Shopfronts.P p, Keepers.Keeper k, int x, int y, int f, BlockState st) {
+        BlockPos q = p.at(x, y, f);
+        BlockState was = p.level.getBlockState(q);
+        if (was == st) return;
+        k.kept.add(new Kept(q, was));
+        p.level.setBlock(q, st, 2 | 16);
+    }
+
+    private static void door(Shopfronts.P p, Keepers.Keeper k) {
+        for (int y = 0; y <= 1; y++) {
+            BlockState st = p.get(0, y, Bakehouse.DOOR_F);
+            if (st.getBlock() instanceof Bakehouse.Door) set(p, k, 0, y, Bakehouse.DOOR_F, st.setValue(Bakehouse.OPEN, false));
+        }
+    }
+
+    /** Every light in the place goes out. */
+    private static void dark(Shopfronts.P p, Keepers.Keeper k) {
+        int[] g = p.span;
+        for (int x = g[0]; x <= g[1]; x++) for (int f = g[2]; f <= g[3]; f++) for (int y = 0; y <= g[4]; y++) {
+            BlockState st = p.get(x, y, f), out = null;
+            Block b = st.getBlock();
+            if (b == Blocks.LANTERN) out = Lamplighter.LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, st.getValue(LanternBlock.HANGING));
+            else if (b == Blocks.JACK_O_LANTERN) out = Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(CarvedPumpkinBlock.FACING, st.getValue(CarvedPumpkinBlock.FACING));
+            else if (b == Blocks.LAVA_CAULDRON) out = Blocks.CAULDRON.defaultBlockState();
+            else if ((b instanceof CandleBlock || b instanceof AbstractFurnaceBlock || b instanceof CampfireBlock) && st.getValue(BlockStateProperties.LIT)) out = st.setValue(BlockStateProperties.LIT, false);
+            if (out != null) set(p, k, x, y, f, out);
+        }
+    }
+
+    private static void sound(ServerLevel level, Shopfronts.P p, Keepers.Keeper k, boolean shut) {
+        BlockPos q = p.at(0, 1, Shopfronts.walkIn(k.look()) ? Bakehouse.DOOR_F : 1);
+        double x = q.getX() + 0.5, y = q.getY(), z = q.getZ() + 0.5;
+        if ("collector".equals(k.look())) level.playSound(null, x, y, z, shut ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.2F, 0.5F);
+        else if (Shopfronts.walkIn(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR : SoundEvents.WOODEN_DOOR_OPEN, SoundSource.BLOCKS, 0.8F, 0.6F);
+            if (shut) level.playSound(null, x, y, z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.55F);
+        } else if ("gardener".equals(k.look()) || "smith_crypt".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.CANDLE_EXTINGUISH : SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, 0.7F);
+        }
+    }
+
+    // ------------------------------------------------------------------ putting people out
+
+    /** What has to be empty while the place is shut, in the keeper's frame: x from, to, y from, to, f from, to; and the step's f. Null: nothing. */
+    private static int[] room(String look) {
+        return switch (look) {
+            case "baker", "brewer", "collector" -> new int[]{-2, 2, 0, 7, Shopfronts.span(look)[2] + 1, Bakehouse.DOOR_F - 1, Bakehouse.STEP_F};
+            case "mason" -> new int[]{-1, 1, 0, 3, 1, 2, 3};
+            case "fletcher" -> new int[]{-2, 2, 1, 4, -1, 1, 3};
+            case "painter" -> new int[]{-1, 1, 0, 3, 0, 1, 3};
+            case "smith" -> new int[]{-2, 2, 0, 3, -2, 1, 3};
+            default -> null;
+        };
+    }
+
+    /** Anybody still in there is put out on the step, facing away, with a word from the keeper. */
+    private static void putOut(ServerLevel level, BlockPos s, Direction front, Keepers.Keeper k) {
+        int[] r = room(k.look());
+        if (r == null) return;
+        AABB inside = new AABB(Shopfronts.at(s, front, r[0], r[2], r[4])).minmax(new AABB(Shopfronts.at(s, front, r[1], r[3], r[5])));
+        BlockPos step = Shopfronts.at(s, front, 0, 0, r[6]), beyond = Shopfronts.at(s, front, 0, -1, r[6] + 1);
+        // A nudge on down the path, but only if there is ground past the step to land on.
+        double push = level.getBlockState(beyond).getCollisionShape(level, beyond).isEmpty() ? 0 : 0.45;
+        for (ServerPlayer p : List.copyOf(level.players())) {
+            if (p.isSpectator() || p.isCreative() || !inside.contains(p.position().add(0, 0.05, 0))) continue;
+            p.stopRiding();
+            p.teleportTo(level, step.getX() + 0.5, step.getY(), step.getZ() + 0.5, front.toYRot(), p.getXRot());
+            p.setDeltaMovement(front.getStepX() * push, push > 0 ? 0.25 : 0, front.getStepZ() * push);
+            p.resetFallDistance();
+            p.hurtMarked = true;
+            p.displayClientMessage(Component.literal(k.island + ": ").withStyle(ChatFormatting.GOLD)
+                    .append(Component.literal(Shutters.evicted(k.look())).withStyle(ChatFormatting.WHITE)), true);
+            level.playSound(null, step, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundSource.BLOCKS, 0.5F, 0.8F);
+        }
+    }
+
+    // ------------------------------------------------------------------ keeping it
+
+    static ListTag save(List<Kept> l) {
+        ListTag t = new ListTag();
+        for (Kept e : l) {
+            CompoundTag c = new CompoundTag();
+            c.putLong("P", e.pos.asLong());
+            c.put("S", NbtUtils.writeBlockState(e.was));
+            t.add(c);
+        }
+        return t;
+    }
+
+    static List<Kept> load(ListTag t) {
+        List<Kept> l = new ArrayList<>();
+        for (int i = 0; i < t.size(); i++) {
+            CompoundTag c = t.getCompound(i);
+            l.add(new Kept(BlockPos.of(c.getLong("P")), NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), c.getCompound("S"))));
+        }
+        return l;
+    }
+}

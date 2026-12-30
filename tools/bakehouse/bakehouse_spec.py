@@ -122,7 +122,69 @@ DOOR_ANIMATIONS = {
     }},
 }
 
+# ------------------------------------------------------------------ the round doors (0.184.0)
+# They hang outside, over a doorway one block by two: the Brewer's cask lid and the Collector's vault door. Each is hinged
+# at its left edge and swings right round, to lie flat against the front of its place while the shop is open.
+
+
+def disc(bone, name, r, z, d, paint, cy=16, step=2):
+    """A round plate made of strips, centred on the doorway; nothing of it goes below the floor."""
+    out = []
+    for i, y in enumerate(range(-r, r, step)):
+        half = round((r * r - min(abs(y), abs(y + step)) ** 2) ** 0.5 * 2) / 2 if y < 0 < y + step else round((r * r - (min(abs(y), abs(y + step)) + step / 2) ** 2) ** 0.5 * 2) / 2
+        lo, hi = max(0, cy + y), cy + y + step
+        if hi > lo and half > 0:
+            out.append((bone, "%s%d" % (name, i), (-half, lo, z), (half * 2, hi - lo, d), paint))
+    return out
+
+
+ROUND_BONES = {"body": (None, (0, 0, 0)), "door": ("body", (-18.5, 0, -8.6))}
+
+CASK_BOXES = disc("door", "hoop", 19, -11, 2.2, "iron") + disc("door", "staves", 17, -11.6, 3.4, "oak") + [
+    ("door", "batten_low", (-15, 7, -12.4), (30, 3, 0.8), "wood"),
+    ("door", "batten_high", (-15, 26, -12.4), (30, 3, 0.8), "wood"),
+    ("door", "hatch", (-4, 18.5, -11.9), (8, 5, 0.3), "dark"),
+] + [("door", "bar%d" % i, (-3 + i * 2.5, 18.5, -12.4), (1, 5, 0.6), "iron") for i in range(3)] + [
+    ("door", "bung", (-1.5, 12, -13), (3, 3, 1.4), "brass"),
+    ("door", "handle", (12, 13, -13.4), (1.5, 6, 1.8), "iron"),
+    ("body", "hinge_low", (-20, 7, -10), (2.5, 4, 2), "iron"),
+    ("body", "hinge_high", (-20, 24, -10), (2.5, 4, 2), "iron"),
+]
+
+VAULT_BONES = dict(ROUND_BONES, wheel=("door", (0, 14, -14)))
+
+VAULT_BOXES = disc("door", "rim", 19, -11.4, 2.6, "brass") + disc("door", "plate", 17, -12.6, 4.2, "steel") + disc("door", "boss", 9, -13.4, 0.8, "iron") + [
+    ("door", "slot", (-4, 25.4, -12.9), (8, 2.2, 0.3), "dark"),
+    ("wheel", "hub", (-1.5, 12.5, -15.6), (3, 3, 2.2), "brass"),
+    ("wheel", "spoke_across", (-7, 13.4, -15.2), (14, 1.2, 1), "brass"),
+    ("wheel", "spoke_up", (-0.6, 7, -15.2), (1.2, 14, 1), "brass"),
+    ("wheel", "grip_right", (6.2, 12.6, -16), (1.6, 2.8, 2), "steel"),
+    ("wheel", "grip_left", (-7.8, 12.6, -16), (1.6, 2.8, 2), "steel"),
+    ("wheel", "grip_top", (-1.4, 20.2, -16), (2.8, 1.6, 2), "steel"),
+    ("wheel", "grip_foot", (-1.4, 6.2, -16), (2.8, 1.6, 2), "steel"),
+    ("body", "hinge_low", (-20.5, 5, -11), (3, 6, 3), "steel"),
+    ("body", "hinge_high", (-20.5, 22, -11), (3, 6, 3), "steel"),
+    ("body", "frame_left", (-10, 0, -8.8), (2, 33, 0.8), "brass"),
+    ("body", "frame_right", (8, 0, -8.8), (2, 33, 0.8), "brass"),
+    ("body", "frame_top", (-10, 32, -8.8), (20, 2, 0.8), "brass"),
+] + [("door", "bolt%d" % i, (x - 1, y - 1, -13), (2, 2, 0.5), "brass") for i, (x, y) in enumerate(((-13, 16), (13, 16), (-9, 26), (9, 26), (-9, 6), (9, 6)))]
+
+CASK_ANIMATIONS = {
+    "open": {"loop": False, "hold": True, "length": 1.4, "bones": {"door": {"rotation": {0.0: [0, 0, 0], 1.25: [0, 176, 0], 1.4: [0, 172, 0]}}}},
+    "shut": {"loop": False, "hold": True, "length": 0.8, "bones": {"door": {"rotation": {0.0: [0, 172, 0], 0.7: [0, -1, 0], 0.8: [0, 0, 0]}}}},
+}
+VAULT_ANIMATIONS = {
+    "open": {"loop": False, "hold": True, "length": 2.0, "bones": {
+        "wheel": {"rotation": {0.0: [0, 0, 0], 0.6: [0, 0, 270]}},
+        "door": {"rotation": {0.0: [0, 0, 0], 0.6: [0, 0, 0], 2.0: [0, 172, 0]}}}},
+    "shut": {"loop": False, "hold": True, "length": 1.8, "bones": {
+        "door": {"rotation": {0.0: [0, 172, 0], 1.1: [0, 0, 0]}},
+        "wheel": {"rotation": {0.0: [0, 0, 270], 1.2: [0, 0, 270], 1.8: [0, 0, 0]}}}},
+}
+
 MODELS = {
     "bakehouse_oven": {"bones": OVEN_BONES, "boxes": OVEN_BOXES, "animations": OVEN_ANIMATIONS, "bounds": (4, 5, 2)},
     "bakehouse_door": {"bones": DOOR_BONES, "boxes": DOOR_BOXES, "animations": DOOR_ANIMATIONS, "bounds": (2, 3, 1)},
+    "cask_door": {"bones": ROUND_BONES, "boxes": CASK_BOXES, "animations": CASK_ANIMATIONS, "bounds": (8, 4, 1)},
+    "vault_door": {"bones": VAULT_BONES, "boxes": VAULT_BOXES, "animations": VAULT_ANIMATIONS, "bounds": (8, 4, 1)},
 }

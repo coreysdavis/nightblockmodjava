@@ -149,9 +149,20 @@ final class GunBoards {
         List<int[]> slots = new ArrayList<>(java.util.Arrays.asList(SLOTS));
         java.util.Collections.shuffle(slots, new java.util.Random(level.getSeed() * 31 + gs.run * 0x9E3779B97F4A7C15L + isl.center.asLong()));
         int slot = 0;
+        // 0.184.0: in a shop you walk into, the first of them hang on the walls inside.
+        List<Shopfronts.Wall> inside = Shopfronts.walls(level, isl.stall);
         for (String id : d.guns) {
             WeaponDef def = fit(level, gs, weapon(id), isl.center);
             if (def == null || !Weapons.available(def)) continue;
+            boolean hung = false;
+            while (!hung && !inside.isEmpty()) {
+                Shopfronts.Wall w = inside.remove(0);
+                hung = hang(level, gs, w.at(), w.dir(), def);
+            }
+            if (hung) {
+                names.add(def.name);
+                continue;
+            }
             Block b = board(def);
             while (slot < slots.size()) {
                 BlockPos at = isl.center.offset(new BlockPos(slots.get(slot)[0], 1, slots.get(slot)[1]).rotate(isl.turn));

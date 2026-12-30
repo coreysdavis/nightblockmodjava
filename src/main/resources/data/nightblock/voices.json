@@ -22,8 +22,9 @@
 //    "closing" - said once as its shop starts to shut, to everybody within 16 blocks, with the shutter starting down.
 //                Day shops say it about 30 seconds before dark (settings shopWarnSeconds); the dead's shops say it at
 //                dawn. A keeper with no "closing" says "closing_default" instead.
-//    "evicted" - said to a player put out of a walk-in place as it shuts. Only the Bakehouse (the baker) does that
-//                today; the others are written ready for when their places become walk-ins. One with none says
+//    "evicted" - said to a player put out of a walk-in place as it shuts. The baker, the
+//                brewer and the collector have rooms with doors; the mason, fletcher, painter and smith say it to
+//                anybody standing where the bricks, boards, sheet or gate go. The others are ready for later. One with none says
 //                "evicted_default".
 //    "knocked" - (the moth only) its own answer when somebody tries its shut shop, in place of the shutter's answers.
 //  "knocked": what a shut shop answers when somebody right-clicks its keeper, one picked at random, by the kind of
@@ -70,7 +71,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE GARDENER - Orchard Isle, one of the eight home shops round the home block.
     // Looks: a scarecrow still on its post; the head turns right over in the shade of the hat. (His lines say a crow does the picking.)
-    // Place: no stall - the scarecrow on his post in a ring of dead fruit trees hung with carved-pumpkin lanterns.
+    // Place: no stall - the scarecrow on his post in a ring of dead fruit trees hung with carved-pumpkin lanterns, which go out when he shuts.
     // Sells: Oak Saplings x2 (3), Wheat Seeds x8 (2), Bone Meal x8 (3), Water Bucket (6), Sugar Cane x4 (4), Carrots x4 (3), Baked Potatoes x6 (3), Moon Amulet (6).
     // Special: no 'only here' ware. The Moon Amulet makes night fall at once when used.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -100,7 +101,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE MASON - Mason's Rock, one of the eight home shops round the home block.
     // Looks: a man who has walled himself in; one brick is loose, and there is somebody in there.
-    // Place: no stall - the tower he is bricking himself into, one gap left at the front, scaffolding and mortar round it.
+    // Place: no stall - the tower he is bricking himself into, one gap left at the front, scaffolding and mortar round it. Shut: the gap is bricked up but for a slot.
     // Sells: Stone Bricks x32 (4), Glass x16 (4), Lanterns x4 (4), Ladders x16 (3), Scaffolding x16 (5), Oak Stairs x16 (3), White Wool x16 (4).
     // Special: no 'only here' ware.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -130,7 +131,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE FLETCHER - Fletcher's Roost, one of the eight home shops round the home block.
     // Looks: somebody shot him long ago; he keeps the arrow in, aims with his other eye, and has a great deal of neck.
-    // Place: a roofed deck a step up, a rope basket at its rail, archery butts and a fletching table below.
+    // Place: a roofed deck a step up, a rope basket at its rail, archery butts and a fletching table below. Shut: the basket is drawn in and boards stand along the rail.
     // Sells: Bow (8), Arrows x16 (4), Crossbow (12), Spectral Arrows x8 (6), Spyglass (6), Fishing Rod (5), Leads x2 (4).
     // Special: no 'only here' ware. Spectral Arrows make what they hit glow through walls.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -160,7 +161,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE PAINTER - Painter's Isle, one of the eight home shops round the home block.
     // Looks: a portrait in a gilt frame where his head should be - a good likeness, until it sees you.
-    // Place: an open-air studio; the easels' canvases show the players; he stands in an empty gilt frame.
+    // Place: an open-air studio; the easels' canvases show the players; he stands in an empty gilt frame. Shut: a dust sheet hangs in the frame.
     // Sells: Red, Yellow, Blue, Pink and White Dye x8 (2 each), White Terracotta x16 (3), Paintings x4 (3), Flower Pots x4 (2), Candles x4 (3), Moon Amulet (6).
     // Special: no 'only here' ware. The Moon Amulet makes night fall at once when used.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -190,7 +191,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE SMITH - Smithy Crag, one of the eight home shops round the home block.
     // Looks: an anvil for a head, and nowhere else to do the hammering; small flames flicker over it while he works.
-    // Place: an open forge in a cave mouth, the hearth lighting him from below.
+    // Place: an open forge in a cave mouth, the hearth lighting him from below. Shut: the fire is out and an iron gate is across.
     // Sells: Iron Helmet (12), Iron Chestplate (20), Iron Leggings (16), Iron Boots (10), Shield (8), Iron Pickaxe (10), Iron Axe (8).
     // Special: the Gunsmith machine is always dealt onto Smithy Crag - it sells attachments for your guns.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -220,7 +221,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE BREWER - Brewer's Perch, one of the eight home shops round the home block.
     // Looks: an empty hood that holds nothing but sleep; what is awake lives in the glass bottle.
-    // Place: a giant cask on its side made into a room, open end towards you, bottles and candles inside.
+    // Place: a walk-in: a giant cask on its side made into a room, bottles and candles inside, its round lid the door.
     // Sells: Healing Splash (10), Regeneration 8 min (12), Strength 8 min (14), Swiftness 8 min (8), Fire Resistance 8 min (8), Moon Amulet (6).
     // Special: no 'only here' ware. The Moon Amulet makes night fall at once when used.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -250,7 +251,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE COLLECTOR - Gilded Isle, one of the eight home shops round the home block (the dearest of them).
     // Looks: a curator with six hands, so as not to lose count.
-    // Place: a cabinet of curiosities - a small dark vault of glass cases and gold behind a glass counter.
+    // Place: a cabinet of curiosities - a walk-in: a small dark vault of glass cases and gold behind a glass counter, with a round vault door.
     // Sells: Golden Apples x2 (20), Enchanted Golden Apple (60), Totem of Undying (80), Diamonds x3 (30), Bottles o' Enchanting x16 (15).
     // Special: the Eclipse Nexus machine is always dealt onto Gilded Isle - it turns the gun in your hand into an Eclipse weapon.
     // Hours: shuts at nightfall, opens again once the night is won.

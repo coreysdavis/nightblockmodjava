@@ -101,6 +101,30 @@ public final class Keepers {
         return Shopfronts.has(look) ? Shopfronts.box(s, front, look) : box(s, front);
     }
 
+    /**
+     * 0.184.0: the counter of a shop place is an unseen barrier as high as the keeper, and a click on it is meant for the
+     * keeper: it opens the shop. So does a click on any part of the place while it is shut: that is a knock. Both sides ask
+     * this; only the server answers it. True when the click was the keeper's.
+     */
+    static boolean over(Player p, BlockPos pos) {
+        Keeper k = null;
+        for (Keeper e : p.level().getEntitiesOfClass(Keeper.class, new net.minecraft.world.phys.AABB(pos).inflate(8, 8, 8)))
+            if (e.placed() && (k == null || e.distanceToSqr(pos.getCenter()) < k.distanceToSqr(pos.getCenter()))) k = e;
+        if (k == null) return false;
+        Direction front = k.front(), right = front.getClockWise();
+        BlockPos d = pos.subtract(k.blockPosition());
+        int x = d.getX() * right.getStepX() + d.getZ() * right.getStepZ(), f = d.getX() * front.getStepX() + d.getZ() * front.getStepZ();
+        BlockState st = p.level().getBlockState(pos);
+        boolean counter = f == 1 && Math.abs(x) <= 2 && d.getY() >= 0 && d.getY() <= 3;
+        if (k.shut() == Shutters.SHUT && k.ownShutter()) {
+            int[] g = Shopfronts.span(k.look());
+            if (x < g[0] || x > g[1] || f < g[2] || f > g[3] || d.getY() < -1 || d.getY() > g[4]) return false;
+            if (st.getBlock() instanceof Bakehouse.Door || st.getBlock() instanceof GunBoards.BoardBlock || st.getBlock() instanceof net.minecraft.world.level.block.ChestBlock) return false;
+        } else if (!counter || !st.is(Blocks.BARRIER) && p.level().getBlockEntity(pos) == null && !st.isCollisionShapeFullBlock(p.level(), pos) && !(st.getBlock() instanceof net.minecraft.world.level.block.StairBlock)) return false;
+        if (p instanceof ServerPlayer) k.mobInteract(p, InteractionHand.MAIN_HAND);
+        return true;
+    }
+
     /** Where that island's chest goes. */
     static BlockPos beside(BlockPos s, Direction front, NbConfig.IslandDef d) {
         String look = look(d.keeper, d.name);
@@ -131,7 +155,8 @@ public final class Keepers {
     static void build(ServerLevel level, BlockPos s, NbConfig.IslandDef d, Direction front, boolean place) {
         String shape = look(d.keeper, d.name);
         int up = 0;
-        if (place && Shopfronts.has(shape)) {
+        boolean own = place && Shopfronts.has(shape);
+        if (own) {
             Shopfronts.build(level, s, front, shape);
             up = Shopfronts.keeperY(shape);
         } else if (NbConfig.settings.boothModel) model(level, s, d, front);
@@ -147,6 +172,7 @@ public final class Keepers {
         k.moveTo(s.getX() + 0.5, s.getY() + up, s.getZ() + 0.5, yaw, 0);
         k.setYHeadRot(yaw);
         k.setYBodyRot(yaw);
+        if (own) k.getEntityData().set(Keeper.PLACE, (byte) 2);
         k.addTag(TAG);
         level.addFreshEntity(k);
     }
@@ -437,6 +463,44 @@ public final class Keepers {
             return entityData.get(LOOK);
         }
 
+        /** 0: a booth. 1: a place of its own (Shopfronts) from before it could shut by itself. 2: one that does (Closings). */
+        static final EntityDataAccessor<Byte> PLACE = SynchedEntityData.defineId(Keeper.class, EntityDataSerializers.BYTE);
+        /** Server: whether its place is shut, and what the closing changed. */
+        boolean closed;
+        List<Closings.Kept> kept = new java.util.ArrayList<>();
+
+        boolean placed() {
+            return entityData.get(PLACE) > 0;
+        }
+
+        /** Its place does its own shutting: no shutter is drawn. */
+        boolean ownShutter() {
+            return entityData.get(PLACE) > 1;
+        }
+
+        /** The way it faces, over its counter. */
+        Direction front() {
+            return Direction.fromYRot(getYRot());
+        }
+
+        /** One from 0.182.0, before this was kept: known by the barrier over its counter, which a booth does not have. */
+        private void adopt() {
+            if (placed() || !Shopfronts.places(look())) return;
+            int y = Shopfronts.keeperY(look());
+            BlockPos s = blockPosition().below(y);
+            if (!level().getBlockState(Shopfronts.at(s, front(), 0, y + 1, 1)).is(Blocks.BARRIER)) return;
+            // The Brewer's and the Collector's were not rooms with doors then: they keep the shutter.
+            boolean whole = !Shopfronts.walkIn(look()) || level().getBlockState(Shopfronts.at(s, front(), 0, 0, Bakehouse.DOOR_F)).getBlock() instanceof Bakehouse.Door;
+            entityData.set(PLACE, (byte) (whole ? 2 : 1));
+            if (whole && "baker".equals(look())) closed = !level().getBlockState(Shopfronts.at(s, front(), 0, 0, Bakehouse.DOOR_F)).getValue(Bakehouse.OPEN);
+            if (closed) {                                                    // its door was shut by the door itself: this is what it opens to
+                for (BlockPos q : new BlockPos[]{Shopfronts.at(s, front(), 0, 0, Bakehouse.DOOR_F), Shopfronts.at(s, front(), 0, 1, Bakehouse.DOOR_F), Shopfronts.at(s, front(), 0, 0, Bakehouse.OVEN_F)}) {
+                    BlockState st = level().getBlockState(q);
+                    if (st.hasProperty(Bakehouse.OPEN)) kept.add(new Closings.Kept(q, st.setValue(Bakehouse.OPEN, true)));
+                }
+            }
+        }
+
         /** Its voice: what its sounds go by (Voices.KEEPERS). */
         String voice() {
             return LINES.containsKey(look()) ? look() : "peddler";
@@ -672,6 +736,7 @@ public final class Keepers {
             entityData.define(PLAIN, false);
             entityData.define(LOOK, "");
             entityData.define(HOURS, (byte) 0);
+            entityData.define(PLACE, (byte) 0);
         }
 
         @Override
@@ -732,7 +797,9 @@ public final class Keepers {
                 NbConfig.IslandDef d = Islands.def(island);
                 if (d != null && !Keepers.look(d.keeper, d.name).isEmpty()) entityData.set(LOOK, Keepers.look(d.keeper, d.name));
             }
+            if (tickCount == 10) adopt();
             Shutters.tick(this, sl);
+            if (ownShutter()) Closings.tick(this, sl);
             // The look follows the setting, also for keepers from before it was changed.
             boolean villager = "villager".equalsIgnoreCase(NbConfig.settings.keeperLook);
             if (entityData.get(PLAIN) != villager) entityData.set(PLAIN, villager);
@@ -807,6 +874,9 @@ public final class Keepers {
             t.putString("NbIsland", island);
             t.putString("NbBody", look());
             t.putByte("NbHours", (byte) shut());
+            t.putByte("NbPlace", entityData.get(PLACE));
+            t.putBoolean("NbClosed", closed);
+            if (!kept.isEmpty()) t.put("NbKept", Closings.save(kept));
             ResourceLocation prof = BuiltInRegistries.VILLAGER_PROFESSION.getKey(getVillagerData().getProfession());
             if (prof != null) t.putString("NbLook", prof.toString());
         }
@@ -816,6 +886,9 @@ public final class Keepers {
             super.readAdditionalSaveData(t);
             island = t.getString("NbIsland");
             shut(t.getByte("NbHours"));
+            entityData.set(PLACE, t.getByte("NbPlace"));
+            closed = t.getBoolean("NbClosed");
+            kept = Closings.load(t.getList("NbKept", net.minecraft.nbt.Tag.TAG_COMPOUND));
             // One from before 0.144.0 takes the body that goes with its shop.
             entityData.set(LOOK, t.contains("NbBody") ? t.getString("NbBody") : Keepers.look("", island));
             ResourceLocation rl = ResourceLocation.tryParse(t.getString("NbLook"));

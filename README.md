@@ -1302,17 +1302,24 @@ Rest are no longer booths, but somewhere built round their keeper out of blocks 
   each show a face.
 - **Smithy Crag:** a forge in a cave mouth, lava either side of the hearth lighting the smith from below. An anvil,
   a quench tub and a grindstone stand round it.
-- **Brewer's Perch:** a giant cask on its side, made into a room, with brewing stands and candles inside.
-- **Gilded Isle:** a cabinet of curiosities, a small dark vault with curiosities in glass cases, shelved walls and
-  a glass counter.
+- **Brewer's Perch:** a giant cask on its side, made into a room you walk into (0.184.0), with brewing stands and candles
+  inside. Its round lid is the door.
+- **Gilded Isle:** a cabinet of curiosities, a small dark vault you walk into (0.184.0) through a round vault door, with
+  curiosities in glass cases, shelved walls and a glass counter.
 - **The Knight's Rest:** no stall. His tomb is all of it, on a dais with candles round it.
+
+**Each place shuts in its own way (0.184.0)**, in place of the booth's shutter. The three you walk into shut their doors.
+The orchard's lanterns go out, the mason's gap is bricked up but for a slot, boards go up along the fletcher's rail, a dust
+sheet hangs in the painter's frame, the smith's fire dies behind an iron gate, and the knight lies down among burned-out
+candles. Anybody in the way is put out in front first. Click any part of a shut place to knock. In the cask and the vault
+the island's guns hang on the walls inside. Click anywhere over the counter to trade.
 
 Inside a shop's place only the island's chest and the keeper answer a right-click: its barrels, cauldrons, campfires
 and anvils are part of the building, so nobody can eat the furniture, scoop out the forge's lava or fill the barrels
 with rubbish. Whatever is in your hand (food, guns) still works.
 
 On a sky island the place lays rock under any part that hangs past the island's edge, and the island's chest
-stands at its front left corner. A place is protected for the run, like a booth, and machines are never set down
+stands at its front left corner, or by the door of one you walk into. A place is protected for the run, like a booth, and machines are never set down
 inside one. A destination's shops keep their booths. `shopPlaces: false` in settings.json gives every keeper a
 booth again. Shops already standing in a run stay as they are.
 
