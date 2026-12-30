@@ -287,7 +287,8 @@ final class Machines {
             return;
         }
         if (p.level() instanceof ServerLevel sl) {
-            sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY() + 1, p.getZ(), 15, 0.4, 0.5, 0.4, 0.1);
+            // Not at an animated machine: the sparkles would hide its vend.
+            if (!(sl.getBlockEntity(pos) instanceof Vending.Tile)) sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY() + 1, p.getZ(), 15, 0.4, 0.5, 0.4, 0.1);
             Vending.vended(sl, pos);                                   // 0.183.0: an animated machine plays its vend
         }
     }
