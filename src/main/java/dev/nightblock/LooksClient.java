@@ -130,7 +130,7 @@ public final class LooksClient {
             pose.pushPose();
             getParentModel().head.translateAndRotate(pose);
             // The top of the head, or of the helmet, where the model has y = 8.
-            boolean helmet = !p.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
+            boolean helmet = OutfitsClient.seen(p, EquipmentSlot.HEAD);
             pose.translate(0, helmet ? -0.565 : -0.505, 0);
             pose.mulPose(Axis.ZP.rotationDegrees(180));
             if (helmet && l != Look.MOON) pose.scale(1.14F, 1.14F, 1.14F);

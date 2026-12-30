@@ -737,9 +737,9 @@ false on a player's own computer draws none of them there. The models are ours (
 **Outfits (0.183.0)** go over the player's own skin, and wherever there is no cloth the skin shows: the face always, the hands
 or the hair or the shirt with most. The Little Werewolf swaps the legs for a wolf's, in the player's own trousers. Wide and
 slim (3-pixel) arms each get sleeves that fit, by themselves: there is one jar for both. You see your own sleeves too, on an
-empty hand, the knife and a gun. Coat tails follow the legs, the lantern swings and the tail wags. Real armor is drawn over
-an outfit and the bulky parts under it are left out; a hat takes the place of the pumpkin helm or the wolf's ears, and a
-cape that of the tail. Made by `tools/make_outfits.py`: a new outfit is a list of boxes and paint there and a line in `Looks`.
+empty hand, the knife and a gun. Coat tails follow the legs, the lantern swings and the tail wags. Armor under an
+outfit protects as ever but is not drawn; take the outfit off to show it. A hat takes the place of the pumpkin helm or the
+wolf's ears, and a cape that of the tail. Made by `tools/make_outfits.py`: a new outfit is a list of boxes and paint there and a line in `Looks`.
 
 ### The Ammo Cache (0.107.0)
 

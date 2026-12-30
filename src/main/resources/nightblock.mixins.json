@@ -10,7 +10,8 @@
   "client": [
     "client.LimbsMixin",
     "client.LimbsLayerMixin",
-    "client.DarkMixin"
+    "client.DarkMixin",
+    "client.ArmorLookMixin"
   ],
   "injectors": {
     "defaultRequire": 0

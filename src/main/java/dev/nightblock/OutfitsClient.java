@@ -27,6 +27,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.client.event.RenderArmEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
@@ -124,12 +127,25 @@ public final class OutfitsClient {
         return true;
     }
 
+    /** An outfit is seen instead of the armor under it, which protects as ever. On somebody invisible there is no outfit, and the armor shows. */
+    public static boolean hidesArmor(LivingEntity e) {
+        if (!(e instanceof AbstractClientPlayer p) || p.isInvisible()) return false;
+        Look l = LooksClient.worn(p, Slot.OUTFIT);
+        return l != null && ALL.containsKey(l);
+    }
+
+    /** Something there that is drawn: armor that is not hidden, or a thing that is no armor (a skull on the head). */
+    static boolean seen(AbstractClientPlayer p, EquipmentSlot slot) {
+        ItemStack s = p.getItemBySlot(slot);
+        return !s.isEmpty() && !(s.getItem() instanceof ArmorItem && hidesArmor(p));
+    }
+
     private static boolean has(AbstractClientPlayer p, String what) {
         return switch (what) {
-            case "head" -> !p.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
-            case "chest" -> !p.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !p.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA);
-            case "legs" -> !p.getItemBySlot(EquipmentSlot.LEGS).isEmpty();
-            case "feet" -> !p.getItemBySlot(EquipmentSlot.FEET).isEmpty();
+            case "head" -> seen(p, EquipmentSlot.HEAD);
+            case "chest" -> seen(p, EquipmentSlot.CHEST) && !p.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA);
+            case "legs" -> seen(p, EquipmentSlot.LEGS);
+            case "feet" -> seen(p, EquipmentSlot.FEET);
             case "hat" -> LooksClient.worn(p, Slot.HAT) != null;
             // A hat that sits on the head; the moon floats.
             case "cap" -> LooksClient.worn(p, Slot.HAT) != null && LooksClient.worn(p, Slot.HAT) != Look.MOON;
