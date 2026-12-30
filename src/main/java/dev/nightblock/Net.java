@@ -144,6 +144,8 @@ public final class Net {
 
     /** The inventory screen's Sort button (0.183.0, InvSort). */
     public record SortInventory() {}
+    /** Client -> server on joining (0.183.0): the player's Nightblock version, so a mismatch can be told (VersionTag). */
+    public record Hello(String version) {}
     /** Client -> server (0.173.0): the flashlight key. */
     public record FlashKey() {}
     /** Server -> client: the players whose gun flashlight is lit now (GunLight, FlashClient). */
@@ -246,6 +248,11 @@ public final class Net {
         CHANNEL.registerMessage(72, SortInventory.class, (m, b) -> {}, b -> new SortInventory(), (m, ctx) -> {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) ctx.get().enqueueWork(() -> InvSort.sort(p));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(73, Hello.class, (m, b) -> b.writeUtf(m.version(), 64), b -> new Hello(b.readUtf(64)), (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> VersionTag.hello(p, m.version()));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(50, GearKey.class, (m, b) -> b.writeByte(m.what()), b -> new GearKey(b.readByte()), (m, ctx) -> {
