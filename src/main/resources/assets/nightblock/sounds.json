@@ -1264,5 +1264,545 @@
     "attenuation_distance": 16
    }
   ]
+ },
+ "music_clocking_off": {
+  "sounds": [
+   {
+    "name": "nightblock:music/clocking_off",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_half_price_plots": {
+  "sounds": [
+   {
+    "name": "nightblock:music/half_price_plots",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_bring_your_own_bucket": {
+  "sounds": [
+   {
+    "name": "nightblock:music/bring_your_own_bucket",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_last_coach_left": {
+  "sounds": [
+   {
+    "name": "nightblock:music/last_coach_left",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_mind_the_step": {
+  "sounds": [
+   {
+    "name": "nightblock:music/mind_the_step",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_round_and_round": {
+  "sounds": [
+   {
+    "name": "nightblock:music/round_and_round",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_do_i_hear_four": {
+  "sounds": [
+   {
+    "name": "nightblock:music/do_i_hear_four",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_baker_foundry": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_baker_foundry",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_gardener_foundry": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_gardener_foundry",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_mason_foundry": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_mason_foundry",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_fletcher_foundry": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_fletcher_foundry",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_painter_foundry": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_painter_foundry",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_smith_foundry": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_smith_foundry",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_brewer_foundry": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_brewer_foundry",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_cook_foundry": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_cook_foundry",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_cribman_foundry": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_cribman_foundry",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_foreman_foundry": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_foreman_foundry",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_tapper_foundry": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_tapper_foundry",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_baker_cemetery": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_baker_cemetery",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_gardener_cemetery": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_gardener_cemetery",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_fletcher_cemetery": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_fletcher_cemetery",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_painter_cemetery": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_painter_cemetery",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_smith_cemetery": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_smith_cemetery",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_brewer_cemetery": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_brewer_cemetery",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_collector_cemetery": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_collector_cemetery",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_sexton_cemetery": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_sexton_cemetery",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_digger_cemetery": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_digger_cemetery",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_chaplain_cemetery": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_chaplain_cemetery",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_vigil_cemetery": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_vigil_cemetery",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_family_cemetery": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_family_cemetery",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_mourner_cemetery": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_mourner_cemetery",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_baker_garden": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_baker_garden",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_gardener_garden": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_gardener_garden",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_fletcher_garden": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_fletcher_garden",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_painter_garden": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_painter_garden",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_smith_garden": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_smith_garden",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_brewer_garden": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_brewer_garden",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_collector_garden": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_collector_garden",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_grower_garden": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_grower_garden",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_ferryman_garden": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_ferryman_garden",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_topiary_garden": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_topiary_garden",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_pumper_garden": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_pumper_garden",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_florist_garden": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_florist_garden",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_drover": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_drover",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_landlord": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_landlord",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_innkeeper": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_innkeeper",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_baker_road": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_baker_road",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_gardener_road": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_gardener_road",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_mason_road": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_mason_road",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_fletcher_road": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_fletcher_road",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_painter_road": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_painter_road",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_smith_road": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_smith_road",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_brewer_road": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_brewer_road",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_collector_road": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_collector_road",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_baker_crypt": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_baker_crypt",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_gardener_crypt": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_gardener_crypt",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_fletcher_crypt": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_fletcher_crypt",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_painter_crypt": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_painter_crypt",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_smith_crypt": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_smith_crypt",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
+ },
+ "music_shop_brewer_crypt": {
+  "sounds": [
+   {
+    "name": "nightblock:music/shop_brewer_crypt",
+    "stream": true,
+    "attenuation_distance": 16
+   }
+  ]
  }
 }

@@ -54,11 +54,29 @@ ONCE = {
     "coil_4_slain": ("coil_slain", "The Coil: Slain", "the_coil"),        # a run is won over the Coil
 }
 # The shops' tunes, one file each that goes round by itself, in one channel: they are heard from where the shop is (ShopMusic.java).
+# id: (pool, title). The pool is "shop_" and a keeper's look for a tune of their own, "shop_" and a zone's biome for its other shops, "shop" for the rest.
 SHOPS = {
-    "everything_must_go": "Everything Must Go",
-    "last_customer": "Last Customer",
-    "fresh_today": "Fresh Today",
+    "everything_must_go": ("shop", "Everything Must Go"),
+    "last_customer": ("shop", "Last Customer"),
+    "fresh_today": ("shop", "Fresh Today"),
+    "clocking_off": ("shop_foundry", "Clocking Off"),
+    "half_price_plots": ("shop_cemetery", "Half Price Plots"),
+    "bring_your_own_bucket": ("shop_sunken_garden", "Bring Your Own Bucket"),
+    "last_coach_left": ("shop_old_road", "Last Coach Left"),
+    "mind_the_step": ("shop_crypt", "Mind the Step"),
+    "round_and_round": ("shop_tinker_foundry", "Round and Round"),
+    "do_i_hear_four": ("shop_collector_crypt", "Do I Hear Four"),
 }
+# Keepers' own versions of one of those tunes, <ost folder>/shops/<tune>/<keeper's look>.ogg: exactly as long as it is, so that the
+# game can go from one to another in step (ShopStream.java). A keeper of the zone who is not here plays the tune itself.
+VERSIONS = {
+    "clocking_off": ["baker_foundry", "gardener_foundry", "mason_foundry", "fletcher_foundry", "painter_foundry", "smith_foundry", "brewer_foundry", "cook_foundry", "cribman_foundry", "foreman_foundry", "tapper_foundry"],
+    "half_price_plots": ["baker_cemetery", "gardener_cemetery", "fletcher_cemetery", "painter_cemetery", "smith_cemetery", "brewer_cemetery", "collector_cemetery", "sexton_cemetery", "digger_cemetery", "chaplain_cemetery", "vigil_cemetery", "family_cemetery", "mourner_cemetery"],
+    "bring_your_own_bucket": ["baker_garden", "gardener_garden", "fletcher_garden", "painter_garden", "smith_garden", "brewer_garden", "collector_garden", "grower_garden", "ferryman_garden", "topiary_garden", "pumper_garden", "florist_garden"],
+    "last_coach_left": ["drover", "landlord", "innkeeper", "baker_road", "gardener_road", "mason_road", "fletcher_road", "painter_road", "smith_road", "brewer_road", "collector_road"],
+    "mind_the_step": ["baker_crypt", "gardener_crypt", "fletcher_crypt", "painter_crypt", "smith_crypt", "brewer_crypt"],
+}
+SHOPS.update({"shop_" + k: ("shop_" + k, SHOPS[tune][1], tune) for tune, looks in VERSIONS.items() for k in looks})
 CARRY = 16                             # blocks: how far a shop's tune is heard (ShopMusic.java)
 
 
@@ -132,16 +150,23 @@ def zones(folder):
         keys["music_" + name] = "music/%s_intro" % name
         cast += [{"id": "music/" + name, "pool": p, "title": title, "author": "Nightblock", "url": "", "seconds": round((len(a) + len(b)) / SR, 2),
                   "intro": "music/%s_intro" % name, "loop": "music/%s_loop" % name} for p in pools]
-    for name, (pool, title, sub) in {**ONCE, **{n: ("shop", t, "shops") for n, t in SHOPS.items()}}.items():
-        p = os.path.join(folder, sub, name + ".ogg")
+    keepers = set(re.findall(r'LINES\.put\("(\w+)"', open(os.path.join(HERE, "..", "src", "main", "java", "dev", "nightblock", "Keepers.java"), encoding="utf-8").read()))
+    for name, (pool, *_) in SHOPS.items():
+        if pool != "shop" and pool[5:] not in biomes | keepers:
+            raise SystemExit("%s: no zone and no keeper for the pool %s" % (name, pool))
+    for name, (pool, title, sub) in {**ONCE, **{n: (s[0], s[1], "shops") for n, s in SHOPS.items()}}.items():
+        tune = SHOPS[name][2] if name in SHOPS and len(SHOPS[name]) > 2 else None
+        p = os.path.join(folder, sub, *([tune, name[5:]] if tune else [name])) + ".ogg"
         if not shape(p).startswith("vorbis"):
             raise SystemExit("%s: not Ogg Vorbis" % name)
         if name in SHOPS and not shape(p).endswith(",1"):
             raise SystemExit("%s: a shop's tune has to be mono, or it does not come from the shop" % name)
         print("%-24s %-16s one file, %.2f s, %.1f LUFS" % (name, pool, length(p), measure(path=p)[0]))
+        if tune and abs(length(p) - length(os.path.join(folder, sub, tune + ".ogg"))) > 0.0005:
+            raise SystemExit("%s: not as long as %s, so they would run apart" % (name, tune))
         copies.append((p, os.path.join(ASSETS, "sounds", "music", name + ".ogg")))
         keys["music_" + name] = "music/" + name
-        cast.append({"id": "music/" + name, "pool": pool, "title": title, "author": "Nightblock", "url": "", "seconds": round(length(p), 2)})
+        cast.append({"id": "music/" + name, "pool": pool, "title": title, "author": "Nightblock", "url": "", "seconds": round(length(p), 2), **({"tune": "music/" + tune} if tune else {})})
     for a, b in copies:
         shutil.copyfile(a, b)
     keep, music = {os.path.basename(b) for _, b in copies}, os.path.join(ASSETS, "sounds", "music")

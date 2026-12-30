@@ -342,10 +342,10 @@ Each player can turn it down or off on their own computer with `groundMist` in s
 
   ![Late afternoon](docs/gloom_dusk.png)
   ![Eyes in the dark](docs/gloom_eyes.png)
-- **Its own music** - 23 pieces, all written for it: for the title screen and the day at home, the nights, a night with a
+- **Its own music** - 30 pieces, all written for it: for the title screen and the day at home, the nights, a night with a
   boss and the pack nights, two each for the Old Road, the Cemetery, the Sunken Garden and the Crypt (their days and their
   nights) and three for the Foundry (its days, its nights and its worst nights), one for each stage of the Coil's fight,
-  one for the moon trials, one for a lost run and one for the Coil's end, and three tunes that open shops play. All of it is
+  one for the moon trials, one for a lost run and one for the Coil's end, and ten tunes that open shops play, five of them in a version for each keeper. All of it is
   yours to replace. See [The soundtrack](#the-soundtrack-01310).
 - **Stars and emeralds on screen** - the bottom left corner shows the emeralds you carry and your stars
   (`"hudTracker": false` in your own `settings.json` hides it).
@@ -3404,6 +3404,13 @@ shader in the mod pack, draws it.
 | At an open shop | Everything Must Go | `music_everything_must_go` |
 | At an open shop | Last Customer | `music_last_customer` |
 | At an open shop | Fresh Today | `music_fresh_today` |
+| At an open shop in the Foundry | Clocking Off | `music_clocking_off` |
+| At an open shop in the Cemetery | Half Price Plots | `music_half_price_plots` |
+| At an open shop in the Sunken Garden | Bring Your Own Bucket | `music_bring_your_own_bucket` |
+| At an open shop on the Old Road | Last Coach Left | `music_last_coach_left` |
+| At an open shop in the Crypt | Mind the Step | `music_mind_the_step` |
+| At the Tinker's in the Foundry | Round and Round | `music_round_and_round` |
+| At the Collector's in the Crypt | Do I Hear Four | `music_do_i_hear_four` |
 
 All of it was written for Nightblock and is synthesised, nothing sampled or borrowed (0.179.0; the public domain pieces and
 the first tunes that filled the gaps until then are gone). The one tune from elsewhere is the Disco Hen's.
@@ -3424,7 +3431,10 @@ The Coil's fight changes its music with its stages. `coilMusic` in `settings.jso
 any other pool of `music_cast.json` (such as `guardian_furnace`) plays through the whole fight.
 A moon trial has Red Ring from arriving in the crater until the trial is over; `moonMusic: false` leaves the moon silent.
 
-An open shop plays a tune, always the same one for the same keeper, heard from up to 16 blocks away and only from the
+An open shop plays a tune: its keeper's own if there is one, else its zone's, else one of three, always the same. The
+keepers of a zone each have their own version of its tune (`music_shop_` and the keeper: `music_shop_smith_foundry`): the
+same melody and tempo, with other instruments, another beat and a twist or two. Walk from one to the next and it changes
+over in step, without starting again. It is heard from up to 16 blocks away and only from the
 nearest shop. It stops when the shutter comes down, and the zone's music goes down while you are near. It has the game's
 Jukebox/Note Blocks slider, and `shopMusicVolume` (0.6; 0 turns it off). Like `moonMusic`, it is each player's own setting.
 
@@ -3437,6 +3447,8 @@ leaves it out. A zone without one of these plays what everywhere plays then. A p
 intro plays once, then the loop repeats without a gap until the music changes. The loop follows itself as well as the
 intro, so the intro has to end with the same music as the loop does. A piece that plays once, in one file, goes in the
 table `ONCE` below it: its pool is `game_over` or `coil_slain`. The shops' tunes are in `SHOPS`: one mono file each, a loop by itself.
+Their pool is `shop_` and a keeper's look (`shop_tinker_foundry`), `shop_` and a zone's biome (`shop_foundry`), or `shop`.
+Keepers' versions of a zone's tune are in `VERSIONS`, in `shops/<tune>/<keeper>.ogg`, each exactly as long as the tune.
 
 The easy way to use your own music is the [drop-in folders](#your-own-music-and-sound-effects-0430). In `settings.json`
 you can also point a name at any other sound: `"sounds": { "music_night": "minecraft:music_disc.pigstep" }` gives every
