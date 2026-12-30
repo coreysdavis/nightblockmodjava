@@ -1,5 +1,5 @@
 """
-The animated vending machines in Blender (0.182.0), the Bakehouse's way (tools/bakehouse/bakehouse_blend.py).
+The animated vending machines in Blender (0.183.0), the Bakehouse's way (tools/bakehouse/bakehouse_blend.py).
 
 For each model in vending_spec.MODELS, builds tools/vending/<model>.blend from the spec (one Empty per bone at its
 pivot, one box object per box with its "paint"), or, once it exists, leaves it alone so it can be hand-finished. Either

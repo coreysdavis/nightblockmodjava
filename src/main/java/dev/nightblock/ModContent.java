@@ -90,7 +90,7 @@ public final class ModContent {
 
     /** Machines (see Machines): unbreakable, like the stall. Light levels follow the models' glowing parts. */
     public static final RegistryObject<Block> MACHINE_TOP = BLOCKS.register("machine_top", () -> new Machines.TopBlock(machineProps(MapColor.METAL, 0).dynamicShape()));
-    /** 0.182.0: the first animated machine (Vending): drawn from its GeckoLib model, it works as every other perk machine does. */
+    /** 0.183.0: the first animated machine (Vending): drawn from its GeckoLib model, it works as every other perk machine does. */
     public static final RegistryObject<Block> PERK_VIGOR = cabinet("perk_vigor", "vigor", MapColor.COLOR_RED, 7);
     public static final RegistryObject<Block> PERK_IRONSKIN = machine("perk_ironskin", "ironskin", MapColor.METAL, 7);
     public static final RegistryObject<Block> PERK_DEADEYE = machine("perk_deadeye", "deadeye", MapColor.COLOR_BLUE, 7);

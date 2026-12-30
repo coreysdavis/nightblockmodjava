@@ -45,7 +45,7 @@ public final class MapScreen extends Screen {
     /** The list of news at the side, and how far down it is scrolled (lines). */
     private static boolean news;
     private int scroll, newsRows;
-    /** 0.182.0: where each piece of news in the list was drawn, to know which was clicked: top, bottom, the news. */
+    /** 0.183.0: where each piece of news in the list was drawn, to know which was clicked: top, bottom, the news. */
     private final List<Object[]> newsAt = new ArrayList<>();
     /** Where the mouse was when the map opened; it points at nothing until it has moved. */
     private int mouseX = -1, mouseY = -1;
@@ -829,7 +829,7 @@ public final class MapScreen extends Screen {
         newsAt.clear();
         for (Notices.Notice n : NoticeHud.log) {
             Component text = n.whole();
-            // 0.182.0: news about a place offers to mark it.
+            // 0.183.0: news about a place offers to mark it.
             if (n.placed()) text = text.copy().append(Component.literal(marked(n) ? "  [Marked: click to clear]" : "  [Click to mark it on the map]").withStyle(ChatFormatting.YELLOW));
             List<FormattedCharSequence> l = font.split(text, (int) ((width - 6 - x - 30) / k));
             int from = row, y0 = y;

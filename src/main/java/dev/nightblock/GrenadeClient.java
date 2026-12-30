@@ -30,7 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Client: the grenade key (0.182.0, B by default). Held, it shows where the grenade would go: the arc, every bounce, and a
+ * Client: the grenade key (0.183.0, B by default). Held, it shows where the grenade would go: the arc, every bounce, and a
  * ring where it will lie when it goes off (the Disco Hen's where she lands and dances). Let go, and it is thrown, without
  * putting the gun away: the one in hand if it is a grenade, else the first one carried. Every hand grenade is thrown and
  * falls alike (Grenades.Thrown), so one sum serves them all; only the end differs.

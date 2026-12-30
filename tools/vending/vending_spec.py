@@ -1,4 +1,4 @@
-"""The animated vending machines (0.182.0). The pilot: Vigor's cabinet.
+"""The animated vending machines (0.183.0). The pilot: Vigor's cabinet.
 
 Model units are pixels, 16 to a block. x across, y up, z front (-) to back (+); the front faces north, which in the game
 is the way the machine faces. The machine's block is at x, z 0 (-8..8); it is two blocks tall (y 0..32), the same

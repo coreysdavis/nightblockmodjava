@@ -139,7 +139,7 @@ public final class Net {
     // ---- gear (0.140.0, see Gear)
     /** Client -> server: 0 let go of the line or the rope, 1 use the tool, 2 take it in hand. Putting it away is choosing a hotbar slot. */
     public record GearKey(byte what) {}
-    /** 0.182.0: the grenade key let go: throw the grenade in that inventory slot (GrenadeClient, Grenades.lob). */
+    /** 0.183.0: the grenade key let go: throw the grenade in that inventory slot (GrenadeClient, Grenades.lob). */
     public record GrenadeThrow(int slot) {}
     /** Client -> server (0.173.0): the flashlight key. */
     public record FlashKey() {}

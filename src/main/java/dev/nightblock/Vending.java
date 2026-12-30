@@ -30,7 +30,7 @@ import javax.annotation.Nullable;
 import java.util.Map;
 
 /**
- * Animated vending machines (0.182.0; the models in tools/vending). The pilot is Vigor's cabinet: idle, its heart beats on
+ * Animated vending machines (0.183.0; the models in tools/vending). The pilot is Vigor's cabinet: idle, its heart beats on
  * the sign and something red drips from its hatch; when somebody buys, the cabinet shudders and a bottle drops behind the
  * glass into the hatch, is taken, and is back on its shelf. The machine does what it always did (Machines.MachineBlock):
  * only how it looks and sounds is new.

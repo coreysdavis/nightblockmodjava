@@ -213,7 +213,7 @@ public final class Grenades {
     }
 
     /**
-     * 0.182.0: the grenade key (GrenadeClient): the grenade in that slot thrown just as its item's own use throws it, without
+     * 0.183.0: the grenade key (GrenadeClient): the grenade in that slot thrown just as its item's own use throws it, without
      * it being in hand. Nothing happens if the slot holds no grenade or it is still cooling down.
      */
     static void lob(net.minecraft.server.level.ServerPlayer p, int slot) {

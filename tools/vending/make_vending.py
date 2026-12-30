@@ -1,4 +1,4 @@
-"""The animated vending machines' game files (0.182.0), from the boxes vending_blend.py read out of the .blend files.
+"""The animated vending machines' game files (0.183.0), from the boxes vending_blend.py read out of the .blend files.
 
 Run from the repo root, after vending_blend.py:  python tools/vending/make_vending.py
 Writes, for each machine: geo/block/<model>.geo.json, animations/block/<model>.animation.json, textures/block/<model>.png

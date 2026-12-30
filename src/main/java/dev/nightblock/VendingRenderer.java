@@ -6,7 +6,7 @@ import software.bernie.geckolib.renderer.GeoBlockRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /**
- * Draws an animated vending machine (0.182.0, Vending) with GeckoLib, turned with its block. Its texture is
+ * Draws an animated vending machine (0.183.0, Vending) with GeckoLib, turned with its block. Its texture is
  * textures/block/<model>_anim.png, so the flat model's own texture can stay as the item's picture; the tonic, the heart
  * and the lamp glow.
  */

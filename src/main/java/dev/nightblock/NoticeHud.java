@@ -47,7 +47,7 @@ public final class NoticeHud {
             this.n = n;
         }
 
-        /** 0.182.0: only the title is read off a card now, so it need not stay up as long. */
+        /** 0.183.0: only the title is read off a card now, so it need not stay up as long. */
         int life() {
             int l = 70 + (int) (n.title().getString().length() * 1.5F);
             return Math.min(l, 130);
@@ -172,7 +172,7 @@ public final class NoticeHud {
         for (int i = 0; i < SYMBOLS.length; i++) SYMBOLS[i] = new net.minecraft.resources.ResourceLocation(Nightblock.MODID, "textures/gui/news/" + Notices.TYPES[i] + ".png");
     }
 
-    /** 0.182.0: the symbol of a kind of news, 16 by 16. */
+    /** 0.183.0: the symbol of a kind of news, 16 by 16. */
     static void symbol(GuiGraphics g, byte type, int x, int y) {
         int t = type >= 0 && type < SYMBOLS.length ? type : 0;
         g.blit(SYMBOLS[t], x, y, 0, 0, 16, 16, 16, 16);
@@ -217,7 +217,7 @@ public final class NoticeHud {
         float k = small();
         // Under the potion icons, over the ammunition count.
         int y = Mth.clamp((int) (g.guiHeight() * 0.22F), 52, 80);
-        // 0.182.0: a card is the news's symbol and its title; what it says in full is in the list on the map, which a small
+        // 0.183.0: a card is the news's symbol and its title; what it says in full is in the list on the map, which a small
         // key at the corner points to.
         Component key = Component.literal("[").append(MapClient.KEY.getTranslatedKeyMessage()).append("]");
         for (Card c : up) {

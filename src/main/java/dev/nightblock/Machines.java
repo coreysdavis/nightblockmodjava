@@ -288,7 +288,7 @@ final class Machines {
         }
         if (p.level() instanceof ServerLevel sl) {
             sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY() + 1, p.getZ(), 15, 0.4, 0.5, 0.4, 0.1);
-            Vending.vended(sl, pos);                                   // 0.182.0: an animated machine plays its vend
+            Vending.vended(sl, pos);                                   // 0.183.0: an animated machine plays its vend
         }
     }
 

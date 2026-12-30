@@ -1,4 +1,4 @@
-"""The news symbols (0.182.0): one 16x16 picture per kind of news, for the cards at the right of the screen and the
+"""The news symbols (0.183.0): one 16x16 picture per kind of news, for the cards at the right of the screen and the
 list of news on the map (Notices.TYPES, NoticeHud). Drawn as pixel art from the grids below: each letter is a colour
 from the kind's own palette, '.' is clear. A dark rim is added round every shape so it reads on any background.
 

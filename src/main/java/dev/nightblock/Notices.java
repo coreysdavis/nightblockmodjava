@@ -26,7 +26,7 @@ final class Notices {
     static final byte LINE = 0, CARD = 1, DANGER = 2, LOG = 3;
 
     /**
-     * 0.182.0: the kind of news, which picks the symbol a card shows (textures/gui/news/<name>.png, tools/make_news_icons.py).
+     * 0.183.0: the kind of news, which picks the symbol a card shows (textures/gui/news/<name>.png, tools/make_news_icons.py).
      * A card shows only its symbol and title; the words are in the list of news on the map.
      */
     static final byte NEWS = 0, PLACE = 1, THREAT = 2, GUARDIAN = 3, TEAM = 4, LOOT = 5, GEAR = 6, COIL = 7, BLOCK = 8, REWARD = 9, TIP = 10, CURSE = 11;
