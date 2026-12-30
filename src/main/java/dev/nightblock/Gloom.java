@@ -114,6 +114,12 @@ public final class Gloom {
 
     // ---------------------------------------------------------------- every tick
 
+    /** Every frame: a pause has to be timed to the frame, or the shops' tunes come out of step. */
+    @SubscribeEvent
+    public static void onFrame(TickEvent.RenderTickEvent e) {
+        if (e.phase == TickEvent.Phase.START) ShopStream.clock(Minecraft.getInstance().isPaused());
+    }
+
     @SubscribeEvent
     public static void onTick(TickEvent.ClientTickEvent e) {
         if (e.phase != TickEvent.Phase.END) return;

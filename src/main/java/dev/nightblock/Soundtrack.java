@@ -57,7 +57,10 @@ final class Soundtrack {
      * One piece of the cast: its name in sounds.json, and how long it is in ticks. A piece in two files (IntroLoopStream)
      * has both of them here, and repeats until the music changes; for the others they are null.
      */
-    private record Piece(String key, int ticks, ResourceLocation intro, ResourceLocation loop) {}
+    private record Piece(String key, int ticks, ResourceLocation intro, ResourceLocation loop, String tune) {}
+
+    /** What a shop plays, and the tune it is a version of. */
+    record ShopTune(SoundEvent event, String tune) {}
 
     private static final Map<String, List<Piece>> CAST = new HashMap<>();
     /** What is still to be played of each pool before any of it comes round again. */
@@ -116,7 +119,7 @@ final class Soundtrack {
             for (JsonElement e : all) {
                 JsonObject o = e.getAsJsonObject();
                 CAST.computeIfAbsent(o.get("pool").getAsString(), k -> new ArrayList<>())
-                        .add(new Piece(o.get("id").getAsString().replace('/', '_'), (int) (o.get("seconds").getAsDouble() * 20), file(o, "intro"), file(o, "loop")));
+                        .add(new Piece(o.get("id").getAsString().replace('/', '_'), (int) (o.get("seconds").getAsDouble() * 20), file(o, "intro"), file(o, "loop"), o.has("tune") ? o.get("tune").getAsString() : o.get("id").getAsString()));
             }
             // A piece that repeats has its pool to itself: it never makes way, so another would only be heard now and then.
             for (List<Piece> pool : CAST.values()) if (pool.stream().anyMatch(p -> p.loop != null)) pool.removeIf(p -> p.loop == null);
@@ -245,10 +248,15 @@ final class Soundtrack {
         return ending != null;
     }
 
-    /** The tune of the shop with this number, or null if there are none. */
-    static SoundEvent shopTune(int shop) {
-        List<Piece> all = CAST.get("shop");
-        return all == null || all.isEmpty() ? null : Sfx.event(all.get(Math.floorMod(shop, all.size())).key);
+    /** The tune of a shop, or null if there is none: its keeper's own (pool shop_ and their look), else its zone's (shop_ and the biome), else one of the pool shop. */
+    static ShopTune shopTune(String look, String zone, int shop) {
+        for (String pool : new String[]{"shop_" + look, "shop_" + zone, "shop"}) {
+            List<Piece> all = CAST.get(pool);
+            if (all == null || all.isEmpty()) continue;
+            Piece p = all.get(Math.floorMod(shop, all.size()));
+            return new ShopTune(Sfx.event(p.key), p.tune);
+        }
+        return null;
     }
 
     /** The next run has begun, or its night has: what is left of the Game Over piece fades out. */
