@@ -76,10 +76,21 @@ final class Hold {
         return false;
     }
 
+    /** How far along this player's hold is, 0 to 1, against need ticks (1: no hold going, or none needed). */
+    static float progress(ServerPlayer p, int need) {
+        H h = HOLDS.get(p.getUUID());
+        return h == null || need <= 0 ? 1F : Math.min(1F, (h.last - h.start) / (float) need);
+    }
+
     /** They look at something that wants the key held: the ring stands empty round it. cost: whether they can pay. */
     static void look(ServerPlayer p, ItemStack icon, int cost) {
         if (NbConfig.settings.holdToBuyTicks > 0 && !icon.isEmpty())
             show(p, icon, cost <= 0 || p.isCreative() || Game.emeralds(p) >= cost ? 0 : 3, 0, 1);
+    }
+
+    /** The same, paid for in something other than emeralds (the star stands' stars): canPay says whether they can. */
+    static void look(ServerPlayer p, ItemStack icon, boolean canPay) {
+        if (NbConfig.settings.holdToBuyTicks > 0 && !icon.isEmpty()) show(p, icon, canPay || p.isCreative() ? 0 : 3, 0, 1);
     }
 
     private static void show(ServerPlayer p, ItemStack icon, int state, int held, int need) {
@@ -106,6 +117,6 @@ final class Hold {
     static boolean buys(BlockState st) {
         Block b = st.getBlock();
         return b instanceof Machines.MachineBlock || b instanceof Machines.TopBlock || b instanceof GunBoards.BoardBlock
-                || b instanceof GunBoards.PostBlock || (b instanceof Machines.BoxBlock && !(b instanceof AmmoCache.CacheBlock));
+                || b instanceof GunBoards.PostBlock || b instanceof ZoneGate.GateBlock || (b instanceof Machines.BoxBlock && !(b instanceof AmmoCache.CacheBlock));
     }
 }

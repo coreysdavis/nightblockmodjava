@@ -55,6 +55,8 @@ public final class ModContent {
     public static final RegistryObject<Item> PSYCOKE = ITEMS.register("psycoke", () -> new Item(new Item.Properties()));
     /** 0.113.0: only a picture - the team's keys are a count, not an item - for the map, the corner and the notices. */
     public static final RegistryObject<Item> OLD_KEY = ITEMS.register("old_key", () -> new Item(new Item.Properties().stacksTo(1)));
+    /** 0.181.1: only for showing: the key going into a gate's lock and turning (Grid.keyTurn), a 3D model with a wide bow. */
+    public static final RegistryObject<Item> GATE_KEY_TURN = ITEMS.register("gate_key_turn", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Block> COLDFIRE_TORCH = BLOCKS.register("coldfire_torch", () -> new Coldfire.Torch(
             BlockBehaviour.Properties.of().noCollission().instabreak().lightLevel(s -> 12).sound(SoundType.WOOD)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
@@ -114,6 +116,16 @@ public final class ModContent {
     public static final RegistryObject<Block> GRINDER_PART = BLOCKS.register("grinder_part", () -> new Grinder.Part(BlockBehaviour.Properties.of()
             .mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.NETHERITE_BLOCK)
             .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false)));
+    /** The Old Road baker's walk-in bakehouse (0.182.0, see Bakehouse): the oven, its invisible bulk, and the front door. */
+    public static final RegistryObject<Block> BAKEHOUSE_OVEN = BLOCKS.register("bakehouse_oven", () -> new Bakehouse.Oven(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_RED).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.STONE)
+            .lightLevel(s -> s.getValue(Bakehouse.OPEN) ? 13 : 7)));
+    public static final RegistryObject<Block> BAKEHOUSE_PART = BLOCKS.register("bakehouse_part", () -> new Bakehouse.Part(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_RED).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.STONE)
+            .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false)));
+    public static final RegistryObject<Block> BAKEHOUSE_DOOR = BLOCKS.register("bakehouse_door", () -> new Bakehouse.Door(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.WOOD)
+            .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false)));
     public static final RegistryObject<Block> GRAVECRETE = BLOCKS.register("gravecrete", () -> new Block(BlockBehaviour.Properties.of()
             .mapColor(MapColor.DEEPSLATE).strength(3.0F, 12.0F).requiresCorrectToolForDrops().sound(net.minecraft.world.level.block.SoundType.DEEPSLATE_BRICKS)));
     public static final RegistryObject<Item> GRAVECRETE_ITEM = ITEMS.register("gravecrete", () -> new BlockItem(GRAVECRETE.get(), new Item.Properties()));
@@ -124,6 +136,9 @@ public final class ModContent {
                     .lightLevel(s -> 7).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
     public static final RegistryObject<Block> GEAR_PAD = BLOCKS.register("gear_pad", () -> new Gear.Pad(
             BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.4F, 0.5F).sound(SoundType.WOOD).noOcclusion().noLootTable().lightLevel(s -> 6)));
+    /** The Foam Gun's foam (0.181.1, Gear.Foam): it swells into a soft block; nothing drops from it. */
+    public static final RegistryObject<Block> FOAM = BLOCKS.register("foam", () -> new Gear.Foam(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).strength(0.3F, 0.3F).sound(SoundType.MOSS).noLootTable().noOcclusion()));
     /** Only pictures, in Gear.Kind order: the tools themselves are worn, never carried. And the claw, and the wheel riders hang from. */
     public static final java.util.List<RegistryObject<Item>> GEAR = java.util.List.of(picture("gear_zipline"), picture("gear_grapple"), picture("gear_pads"), picture("gear_flare"),
             picture("gear_boots"), picture("gear_frame"), picture("gear_bell"), picture("gear_purse"));

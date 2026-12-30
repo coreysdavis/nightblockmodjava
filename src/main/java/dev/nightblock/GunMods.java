@@ -88,6 +88,11 @@ final class GunMods {
             Machines.refuse(p, "Your " + def.name + " already has " + name(mod) + ".");
             return;
         }
+        if (Game.emeralds(p) < cost(mod) && !p.isCreative()) {
+            Machines.refuse(p, name(mod) + " costs " + cost(mod) + " emeralds. You have " + Game.emeralds(p) + ".");
+            return;
+        }
+        if (!Hold.ready(p, held.copy())) return;                              // 0.181.1: held F, as the other machines
         if (!Game.pay(p, cost(mod))) {
             Machines.refuse(p, name(mod) + " costs " + cost(mod) + " emeralds. You have " + Game.emeralds(p) + ".");
             return;
@@ -121,6 +126,11 @@ final class GunMods {
             return;
         }
         int cost = def.cost(lvl);
+        if (pr.shards < cost && !p.isCreative()) {
+            Machines.refuse(p, def.name + " level " + (lvl + 1) + " costs " + cost + " stars. You have " + pr.shards + ".");
+            return;
+        }
+        if (!Hold.ready(p, Gui.icon(def.icon, def.name))) return;            // 0.181.1: held F, with its ring, as the other machines
         if (!Menus.buyMeta(p, id)) {
             Machines.refuse(p, def.name + " level " + (lvl + 1) + " costs " + cost + " stars. You have " + pr.shards + ".");
             return;
@@ -129,6 +139,20 @@ final class GunMods {
                 ChatFormatting.LIGHT_PURPLE);
         if (p.level() instanceof ServerLevel sl) {
             sl.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 20, 0.4, 0.5, 0.4, 0.05);
+        }
+    }
+
+    /** 0.181.1: looking at a star stand or a workshop, the ring of what holding F gets (Machines.ring). */
+    static void ring(ServerPlayer p, String kind, ItemStack held) {
+        if (kind.startsWith("relic:")) {
+            UpgradeDef def = NbConfig.settings.metaUpgrades.get(kind.substring(6));
+            if (def == null) return;
+            Profiles.Profile pr = Profiles.get(p);
+            int lvl = pr.level(kind.substring(6));
+            if (lvl < def.maxLevel) Hold.look(p, Gui.icon(def.icon, def.name), pr.shards >= def.cost(lvl));
+        } else if (kind.startsWith("workshop:")) {
+            String mod = kind.substring(9);
+            if (Weapons.of(held) != null && !has(held, mod)) Hold.look(p, held.copy(), cost(mod));
         }
     }
 

@@ -428,8 +428,9 @@ If something is missing (no gun in hand, not enough emeralds, already at the top
 the Mystery Box and the wall guns (buying and refilling) want F, or right-click, **held** for about a second: a bar
 fills over the hotbar, ticking as it goes, and the purchase happens when it is full. Let go early and nothing is
 bought; keep holding after and nothing more is bought until you let go and press again. Short of emeralds, you are
-told at once, without the hold. Menus (the workshops, the Gunsmith, the Eclipse Nexus, star stands) open on a press as
-before. Setting: `holdToBuyTicks` (16 ticks; 0 buys on a press, as before). TaCZ's F does not repeat by itself while
+told at once, without the hold. Menus (the Gunsmith, the Eclipse Nexus) open on a press as
+before. Since 0.181.1 Star Isle's **star stands** and the three **gun workshops** want the hold too, with the ring round
+what you would get as soon as you look at one (the stand's upgrade, the workshop's gun); until then one press bought. Setting: `holdToBuyTicks` (16 ticks; 0 buys on a press, as before). TaCZ's F does not repeat by itself while
 held, so the client sends the use again every 4 ticks while F is held on one of these (`Hold.java`, `ClientHooks`).
 
 **The ring (0.178.0).** Look at anything F has to be held on and a ring stands under the crosshair with a picture of what
@@ -646,9 +647,15 @@ is gone. None of them does any damage, and none grows stronger.
   pull at it until the line snaps (posts mend by day). Dig a post out to take a line down.
 - **Grapple** - pulls you to whatever it bites within 12 blocks (32 before 0.155.0) and up over the edge, also in the middle of a fall (X, then click). Jump or
   sneak lets go early. 5 seconds between shots (8 before 0.180.0).
-- **Platform Launcher** - throws a seven by seven platform (three by three before 0.155.0) of coffin boards against a wall, or into the empty air in front of
-  you. Landing on one never hurts, you can jump up through it from below, and it cracks and falls apart after 12 seconds. Three
-  in a row; one comes back every 14 seconds, so nobody can live on them.
+- **Foam Gun** (0.181.1; the Platform Launcher before) - sprays a pale foam that swells and sets into soft blocks. Aimed
+  low it lays a five by five floor where it lands, level with the ground it hits, so it reaches out over a drop (never
+  higher than the block under your feet, and never where somebody stands); aimed higher, it puts up a wall five wide and
+  three high at the first thing in the way, or 12 blocks off, standing on the ground under it if there is any. Foam has
+  no timer: it stays until monsters claw through it (it is as soft as moss) or someone digs it out, and digging gives
+  nothing back. Soft blocks you carry feed it, 4 to a shot (dirt, gravel, sand, clay, snow: anything a shovel digs), and
+  the gear icon shows how many shots they make; with none it has three in a row, one back every 14 seconds. Settings:
+  `foamFloorSize` (5), `foamWallWidth` (5), `foamWallHeight` (3), `foamWallRange` (12), `foamWallPitch` (25 degrees
+  down: more is a floor), `foamSoftPerShot` (4), `foamSoftCooldown` (12 ticks).
 - **Flare Gun** (0.161.0) - the flare sticks where it lands, in the ground or in a monster, and burns there for 15 seconds (8 in a
   monster); shot into the sky it comes down slowly. While it burns, the night's next monsters arrive around it instead of anywhere
   (never nearer to anyone than usual, and only if it lies within about 32 blocks of the player they are sent to), and monsters near it are seen through walls: put one in front of your
@@ -1046,8 +1053,9 @@ in a structure is protected: you can mine it, and monsters claw through its wall
 base than one you build. Guards do not burn in daylight.
 
 **A key opens one gate, and only one.** Keys belong to the team, not to a player, and cannot be dropped or lost. While
-the team holds one, the gates say *Sneak and right-click to use your key*: a plain right-click only tells you what the
-key would open, so nobody spends it by accident. There is a gate to every zone that is still locked (three locked
+the team holds one, the gates say *Hold F to use your key*: hold F (or right-click) on the gate and the ring fills, twice as
+slowly as buying, while an old brass key slides into the padlock on your side and turns a quarter; let go early and the
+key comes out again, unspent (0.181.1; before, it was sneak and right-click). There is a gate to every zone that is still locked (three locked
 gates at a time at most), so **the team chooses where to go next**. When a gate opens:
 
 - its bars vanish, and the first piece of the zone behind it drifts in at once, across the usual gap;
@@ -1164,8 +1172,9 @@ next to anything: a longer bridge that time, and the game says so.
 
 #### Source blocks (0.37.0; tiers and bedrock since 0.137.0)
 
-A **source block** grows back the moment it is mined, like the block at home, with its name and **how much it has left**
-over it ("Iron  120 left"). What it gives depends on how far it is from home, in blocks along the ground:
+A **source block** grows back the moment it is mined, like the block at home, with **how much it has left**
+over it, only the number, in its tier's colour (since 0.181.1; before, "Iron  120 left"). A tier that never runs out shows
+its name instead, and one used up (bedrock now) shows nothing. What it gives depends on how far it is from home, in blocks along the ground:
 
 | Tier | From | Mostly |
 |---|---|---|
@@ -1253,6 +1262,40 @@ it of planks, logs and wool again, as in 0.31.0. It is described in `tools/make_
 a run stay as they are: a new run gets the new ones.
 
 ![The booth on Smithy Crag](docs/booth.png)
+
+**Some keepers have a place of their own instead (0.182.0).** The Old Road's eight shops and the Crypt's Knight's
+Rest are no longer booths, but somewhere built round their keeper out of blocks and props, seven wide and six deep:
+
+- **Baker's Bluff:** a brick bakehouse you walk into, the first of the walk-in shops. A heavy oak door under iron
+  bands, a stone arch and a porch over the step; inside, the baker behind his counter and, against the back wall, a
+  great bread oven made in Blender (tools/bakehouse): a stepped brick dome, the fire in its arched mouth, an iron oven
+  door down on the hearth ledge while he is open, loaves cooling, a peel leaning on it, its flue up into a smoking
+  chimney. When the shop shuts the oven door comes up, the front door swings to, and anybody still inside is put out
+  on the step with a word from the baker, so nobody waits out a night in there. Knock on the shut door and he answers
+  through the grille, with medicine if there is any. The island's chest is on the step beside the door.
+- **Orchard Isle:** no stall. The scarecrow on his post in a ring of four dead trees, carved pumpkins and lanterns
+  hung from their branches, windfalls and dead bushes on the ground.
+- **Mason's Rock:** no stall. The tower he is bricking himself into, its top still ragged, one gap left at the
+  front to trade through. Scaffolding goes up its sides, with mortar tubs and heaps of stone round it.
+- **Fletcher's Roost:** a roofed deck a step up with a crow's-nest pole, a rope basket at its rail, archery butts
+  either side.
+- **Painter's Isle:** an open-air studio on drop cloths. The painter stands in an empty gilt frame, and four easels
+  each show a face.
+- **Smithy Crag:** a forge in a cave mouth, lava either side of the hearth lighting the smith from below. An anvil,
+  a quench tub and a grindstone stand round it.
+- **Brewer's Perch:** a giant cask on its side, made into a room, with brewing stands and candles inside.
+- **Gilded Isle:** a cabinet of curiosities, a small dark vault with curiosities in glass cases, shelved walls and
+  a glass counter.
+- **The Knight's Rest:** no stall. His tomb is all of it, on a dais with candles round it.
+
+Inside a shop's place only the island's chest and the keeper answer a right-click: its barrels, cauldrons, campfires
+and anvils are part of the building, so nobody can eat the furniture, scoop out the forge's lava or fill the barrels
+with rubbish. Whatever is in your hand (food, guns) still works.
+
+On a sky island the place lays rock under any part that hangs past the island's edge, and the island's chest
+stands at its front left corner. A place is protected for the run, like a booth, and machines are never set down
+inside one. A destination's shops keep their booths. `shopPlaces: false` in settings.json gives every keeper a
+booth again. Shops already standing in a run stay as they are.
 
 **Every trade has a keeper of its own (0.144.0).** They work at the counter until somebody comes within five blocks. Then the
 work stops dead, and what is wrong with them shows.
@@ -3003,6 +3046,9 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`, or `long` for a piece of two or three cells) |
 | `/nb debug structure` | op | bring in the next structure now |
 | `/nb debug key` | op | give the team a key |
+| `/nb debug gotogate` | op | takes you to the front of a locked gate whose zone is known, facing its lock |
+| `/nb debug gotoshop` | op | takes you in front of the next island shop in turn, facing its keeper |
+| `/nb debug hours <-1..2>` | op | holds every shop open (0), about to shut (1) or shut (2) whatever the hour, for testing shutters and doors; -1 gives it back to the clock |
 | `/nb debug guardianmove <move>` | op | the nearest guardian does that move now, at you (the Tollkeeper: `sweep`, `slam`, `charge`, `due`, `leap`) |
 | `/nb debug guardianorder <beaten>` | op | guardian fights count that many guardians beaten before them, so the later, harder fights can be tried (-1: the real count) |
 | `/nb debug ferry <keys>` | op | the Ferryman counts that many keys (-1: the guardians really beaten) |
@@ -3109,6 +3155,7 @@ All of this happens on each player's own computer, and each player sets it in th
 | `newsInChat` | `false` | `true`: everything the game says goes in the chat box, as before 0.93.0 (the server decides) |
 | `downTips` | `true` | tips on screen while you are down, and one on a card when a run is lost |
 | `boothModel` | `true` | a shopkeeper's booth is one modelled piece; `false`: built of blocks as in 0.31.0 |
+| `shopPlaces` | `true` | the Old Road's eight keepers and the Knight's Rest have a place of their own (0.182.0); `false`: booths for all |
 | `keeperLook` | `"peddler"` | what shopkeepers look like: `"peddler"` (Nightblock's own figure) or `"villager"` |
 | `soundtrack` | `true` | `false` gives the game's own music back |
 | `musicVolume` | `0.7` | how loud the mod's music is, under the game's Music slider |

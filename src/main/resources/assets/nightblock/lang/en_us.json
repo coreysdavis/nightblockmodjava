@@ -462,6 +462,7 @@
   "nightblock.gun.harvester.desc": "An Eclipse weapon: a kill gives the round back and makes the next shot stronger, until one does not kill.",
   "block.nightblock.ammo_cache": "Ammo Cache",
   "item.nightblock.old_key": "Old Key",
+  "item.nightblock.gate_key_turn": "Old Key",
   "subtitles.nightblock.wonder_plug": "A call box is plugged in",
   "subtitles.nightblock.wonder_call": "A call is put through",
   "subtitles.nightblock.wonder_spool": "Something runs up",
@@ -601,9 +602,10 @@
   "block.nightblock.gear_stand": "Gear Stand",
   "block.nightblock.zip_post": "Zipline Post",
   "block.nightblock.gear_pad": "Launched Platform",
+  "block.nightblock.foam": "Foam",
   "item.nightblock.gear_zipline": "Zipline Launcher",
   "item.nightblock.gear_grapple": "Grapple",
-  "item.nightblock.gear_pads": "Platform Launcher",
+  "item.nightblock.gear_pads": "Foam Gun",
   "item.nightblock.gear_claw": "Grapple Claw",
   "item.nightblock.gear_trolley": "Zipline Wheel",
   "subtitles.nightblock.gear_buckle": "Gear buckled on",
@@ -751,5 +753,8 @@
   "item.nightblock.gear_purse": "Miser's Purse",
   "block.nightblock.gravecrete": "Gravecrete",
   "block.nightblock.grinder": "Grinder",
-  "block.nightblock.grinder_part": "Grinder"
+  "block.nightblock.grinder_part": "Grinder",
+  "block.nightblock.bakehouse_oven": "Bread Oven",
+  "block.nightblock.bakehouse_door": "Bakehouse Door",
+  "block.nightblock.bakehouse_part": "Bread Oven"
 }

@@ -377,10 +377,10 @@ final class Islands {
         boolean nest = d.guards != null && !d.guards.isEmpty();
         if (d.stall && NbConfig.settings.shopkeepers) {
             Keepers.build(level, stall, d, front);
-            BlockPos[] b = Keepers.box(stall, front);
+            BlockPos[] b = Keepers.box(stall, front, d);
             Areas.addRun(level.getServer(), d.name + " shop", b[0], b[1]);
         } else if (d.stall) buildStall(level, stall, d);
-        if (!nest) chest(level, d.stall ? Keepers.beside(stall, front) : stall, d);
+        if (!nest) chest(level, d.stall ? Keepers.beside(stall, front, d) : stall, d);
         GameState.Island isl = new GameState.Island();
         isl.name = d.name;
         isl.center = c;
@@ -420,7 +420,7 @@ final class Islands {
         gs.islands.add(isl);
         // A shop booth is kept whole for the rest of the run.
         if (d.stall && NbConfig.settings.shopkeepers && Workshop.template(level, d) == null) {
-            BlockPos[] b = Keepers.box(a.stall(), a.front());
+            BlockPos[] b = Keepers.box(a.stall(), a.front(), d);
             Areas.addRun(level.getServer(), d.name + " shop", b[0], b[1]);
         }
         gs.setDirty();
@@ -473,7 +473,7 @@ final class Islands {
         }
         if (d.machines != null && d.machines.contains(Gear.STAND)) {
             said = "A Gear Stand is here: one tool or piece of gear to wear. " + said;
-            full += " A Gear Stand is here. Everyone can wear one tool for getting about: a zipline launcher, a grapple or a platform launcher.";
+            full += " A Gear Stand is here. Everyone can wear one tool for getting about: a zipline launcher, a grapple or a foam gun.";
         }
         Notices.Notice card = Notices.card(nest ? Items.ZOMBIE_HEAD : upgrades ? Items.ANVIL : Items.FILLED_MAP, ChatFormatting.AQUA, d.name, gs.grid ? said : way + " " + said, full);
         // 0.152.0: what stands beside the block on the first day is there to be found, and it is on the map: no card.
@@ -567,7 +567,7 @@ final class Islands {
         else level.setBlock(c, Blocks.GLOWSTONE.defaultBlockState(), 2); // a light at the centre instead
 
         // Beside a booth rather than in front of its counter.
-        if (chest) chest(level, booth ? Keepers.beside(s, front) : moved ? s.relative(front.getCounterClockWise(), 2)
+        if (chest) chest(level, booth ? Keepers.beside(s, front, d) : moved ? s.relative(front.getCounterClockWise(), 2)
                 : saved != null ? c.above().relative(front, 2) : c.offset(0, 1, 2), d);
         if (saved == null && d.tree != null && !d.tree.isEmpty()) {
             ResourceLocation id = ResourceLocation.tryParse(d.tree);
@@ -586,7 +586,7 @@ final class Islands {
         // A name over the stall, readable from home.
         ArmorStand label = EntityType.ARMOR_STAND.create(level);
         if (label != null) {
-            label.moveTo(s.getX() + 0.5, s.getY() + (booth ? 3.3 : 2.2), s.getZ() + 0.5);
+            label.moveTo(s.getX() + 0.5, s.getY() + (booth ? Keepers.labelY(d) : 2.2), s.getZ() + 0.5);
             label.setInvisible(true);
             label.setNoGravity(true);
             label.setInvulnerable(true);

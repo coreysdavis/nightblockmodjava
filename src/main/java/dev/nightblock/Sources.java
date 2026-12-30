@@ -144,12 +144,31 @@ final class Sources {
         int i = tierIndex(distance(gs, p)), left = left(gs, p);
         if (left == 0) return Component.literal("Bedrock: nothing left").withStyle(ChatFormatting.WHITE);
         ChatFormatting[] c = {ChatFormatting.GREEN, ChatFormatting.WHITE, ChatFormatting.GOLD, ChatFormatting.AQUA};
-        return Component.literal(NbConfig.settings.sourceTierList.get(i).name + (left < 0 ? "" : "  " + left + " left")).withStyle(c[Math.min(i, c.length - 1)]);
+        // 0.181.1: only the count, in the tier's colour (mining one and watching it go down says the rest); a tier with no end keeps its name.
+        return Component.literal(left < 0 ? NbConfig.settings.sourceTierList.get(i).name : String.valueOf(left)).withStyle(c[Math.min(i, c.length - 1)]);
+    }
+
+    /** 0.181.1: a source's label loaded from disk says it as labels say it now (a world from before keeps no old wording). */
+    static void relabel(ServerLevel level, net.minecraft.world.entity.Entity e) {
+        if (!(e instanceof ArmorStand) || !e.getTags().contains(Structures.LABEL_TAG)) return;
+        GameState gs = GameState.get(level.getServer());
+        if (!gs.tieredSources) return;
+        for (BlockPos p : new BlockPos[]{e.blockPosition().below(), e.blockPosition()}) {
+            double up = e.getY() - p.getY();                                  // where label() looks: 0.7 to 1.3 over the block
+            if (up >= 0.7 && up <= 1.3 && gs.sources.contains(p.asLong())) {
+                if (left(gs, p) == 0) e.discard();                            // spent: no label at all
+                else e.setCustomName(name(gs, p));
+                return;
+            }
+        }
     }
 
     static void label(ServerLevel level, GameState gs, BlockPos p) {
         AABB at = new AABB(p.getX() + 0.3, p.getY() + 0.7, p.getZ() + 0.3, p.getX() + 0.7, p.getY() + 1.3, p.getZ() + 0.7);
-        for (ArmorStand a : level.getEntitiesOfClass(ArmorStand.class, at, a -> a.getTags().contains(Structures.LABEL_TAG))) a.setCustomName(name(gs, p));
+        for (ArmorStand a : level.getEntitiesOfClass(ArmorStand.class, at, a -> a.getTags().contains(Structures.LABEL_TAG))) {
+            if (left(gs, p) == 0) a.discard();                                // 0.181.1: spent, it is bedrock with no label
+            else a.setCustomName(name(gs, p));
+        }
     }
 
     // ---------------------------------------------------------------- where they stand

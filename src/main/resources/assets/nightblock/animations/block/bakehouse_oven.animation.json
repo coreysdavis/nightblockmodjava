@@ -1,0 +1,55 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.bakehouse_oven.open": {
+   "animation_length": 0.6,
+   "bones": {
+    "oven_door": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "0.45": [
+       96,
+       0,
+       0
+      ],
+      "0.60": [
+       92,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.bakehouse_oven.shut": {
+   "animation_length": 0.5,
+   "bones": {
+    "oven_door": {
+     "rotation": {
+      "0.00": [
+       92,
+       0,
+       0
+      ],
+      "0.40": [
+       -3,
+       0,
+       0
+      ],
+      "0.50": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

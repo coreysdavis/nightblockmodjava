@@ -1436,6 +1436,7 @@ final class Grid {
 
     /** Once a second: the labels over the gates say what is true now (locked, a key in hand, open). */
     static void tick(ServerLevel level, GameState gs) {
+        keysLetGo(level);
         if (!gs.grid || level.getGameTime() % 20 != 0) return;
         for (Tile t : gs.tiles) {
             if (t.gate < 0) continue;
@@ -1447,32 +1448,161 @@ final class Grid {
             for (ArmorStand a : level.getEntitiesOfClass(ArmorStand.class, new AABB(at).inflate(2.5), x -> x.getTags().contains(GATE_TAG))) a.discard();
             if (want <= 2) Structures.label(level, at.above(), cap(t.zone), want == 2 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.DARK_PURPLE, true, GATE_TAG);
             if (want == 0) Structures.label(level, at, "Locked - it needs a key", ChatFormatting.GRAY, false, GATE_TAG);
-            if (want == 1) Structures.label(level, at, "Sneak and right-click to use your key", ChatFormatting.YELLOW, false, GATE_TAG);
+            if (want == 1) Structures.label(level, at, "Hold F to use your key", ChatFormatting.YELLOW, false, GATE_TAG);
             t.label = want;
         }
     }
 
     // ---------------------------------------------------------------- keys and gates
 
-    /** A player right-clicked a gate. */
+    /**
+     * A player used a gate (F or right-click). 0.181.1: a key is turned by holding, like buying (Hold, the ring), for
+     * twice as long; while it is held the key goes into the lock and turns (keyTurn). Until then it was sneak + right-click.
+     */
     static void use(ServerPlayer p, Tile t) {
         ServerLevel level = p.serverLevel();
         GameState gs = GameState.get(p.server);
         if (!locked(t)) return;
+        BlockPos foot = gateFoot(gs, t);
+        if (!Hold.press(p, foot)) return;                                     // one hold, one go: no rattling over and over
         if (!known(t.zone)) {
             p.displayClientMessage(Component.literal("This lock is rusted shut. The way to " + t.zone + " is not open yet.").withStyle(ChatFormatting.LIGHT_PURPLE), true);
-            return;
-        }
-        if (gs.keys <= 0) {
+        } else if (gs.keys <= 0) {
             rattle(p, t);
-            return;
+        } else {
+            int need = 2 * NbConfig.settings.holdToBuyTicks;
+            if (!Hold.ready(p, new net.minecraft.world.item.ItemStack(ModContent.OLD_KEY.get()), need)) {
+                keyTurn(level, p, foot, into(t), Hold.progress(p, need));
+                Hold.after(p);
+                return;
+            }
+            KeyTurn k = TURNS.remove(p.getUUID());
+            if (k != null) k.key.discard();
+            open(level, gs, t);
         }
-        if (!p.isShiftKeyDown()) {
-            p.displayClientMessage(Component.literal("You have a key, and it opens one gate only. Sneak and right-click to open the way to " + t.zone + ".")
-                    .withStyle(ChatFormatting.YELLOW), true);
-            return;
+        Hold.after(p);
+    }
+
+    // ---------------------------------------------------------------- the key in the lock (0.181.1)
+
+    private static final String KEY_TAG = "nb_key_turn";
+
+    private static final class KeyTurn {
+        final net.minecraft.world.entity.Display.ItemDisplay key;
+        final BlockPos foot;
+        long last;
+        boolean in, turned;
+
+        KeyTurn(net.minecraft.world.entity.Display.ItemDisplay key, BlockPos foot) {
+            this.key = key;
+            this.foot = foot;
         }
-        open(level, gs, t);
+    }
+
+    private static final Map<java.util.UUID, KeyTurn> TURNS = new java.util.HashMap<>();
+
+    /**
+     * The key at the padlock on the player's side of the gate, as far along as the hold: the first half it slides into
+     * the keyhole, then it turns a quarter. A plain item display, moved smoothly by the game (interpolation).
+     */
+    private static void keyTurn(ServerLevel level, ServerPlayer p, BlockPos foot, Direction into, float f) {
+        // the keyhole: the middle of the gate, a little over a block up, on the face towards the player
+        double side = (p.getX() - (foot.getX() + 0.5)) * into.getStepX() + (p.getZ() - (foot.getZ() + 0.5)) * into.getStepZ() < 0 ? -1 : 1;
+        double nx = into.getStepX() * side, nz = into.getStepZ() * side;    // out of the lock, towards the player
+        // where each style's lock has its keyhole (models/block/gate/*_lock.json): the Road's padlock hangs higher, the Foundry's is a plate
+        BlockState gate = level.getBlockState(foot);
+        ZoneGate.Style style = gate.is(ZoneGate.BLOCK.get()) ? gate.getValue(ZoneGate.STYLE) : ZoneGate.Style.PLAIN;
+        double up = style == ZoneGate.Style.ROAD ? 1.51 : style == ZoneGate.Style.FOUNDRY ? 1.53 : 1.13, face = style == ZoneGate.Style.FOUNDRY ? 0.44 : 0.36;
+        double hx = foot.getX() + 0.5 + nx * face, hy = foot.getY() + up, hz = foot.getZ() + 0.5 + nz * face;
+        KeyTurn k = TURNS.get(p.getUUID());
+        if (k != null && (!k.key.isAlive() || !k.foot.equals(foot))) {
+            k.key.discard();
+            k = null;
+        }
+        float scale = 0.62F;
+        if (k == null) {
+            var e = EntityType.ITEM_DISPLAY.create(level);
+            if (e == null) return;
+            e.moveTo(hx, hy, hz, 0, 0);
+            e.addTag(KEY_TAG);
+            net.minecraft.nbt.CompoundTag tag = e.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+            tag.put("item", new net.minecraft.world.item.ItemStack(ModContent.GATE_KEY_TURN.get()).save(new net.minecraft.nbt.CompoundTag()));
+            tag.putString("item_display", "none");
+            net.minecraft.nbt.CompoundTag light = new net.minecraft.nbt.CompoundTag();
+            light.putInt("sky", 9);
+            light.putInt("block", 9);
+            tag.put("brightness", light);
+            tag.put("transformation", keyPose(nx, nz, scale, 0.5 * scale + 0.35, 0));
+            e.load(tag);
+            level.addFreshEntity(e);
+            k = new KeyTurn(e, foot.immutable());
+            TURNS.put(p.getUUID(), k);
+        }
+        k.last = level.getGameTime();
+        float slide = Math.min(1F, f / 0.5F), turn = Mth.clamp((f - 0.5F) / 0.4F, 0F, 1F);
+        double out = 0.5 * scale + 0.35 - 0.45 * slide;                     // the tip goes 0.1 into the lock
+        net.minecraft.nbt.CompoundTag tag = k.key.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+        tag.put("transformation", keyPose(nx, nz, scale, out, turn * 90F));
+        tag.putInt("interpolation_duration", 4);
+        tag.putInt("start_interpolation", 0);
+        k.key.load(tag);
+        if (slide >= 1F && !k.in) {
+            k.in = true;
+            level.playSound(null, hx, hy, hz, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.0F, 1.4F);
+        }
+        if (turn >= 1F && !k.turned) {
+            k.turned = true;
+            level.playSound(null, hx, hy, hz, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.6F);
+        }
+    }
+
+    /** The key, lying along n's opposite (tip into the lock), its middle out from the keyhole along n, turned by roll degrees. */
+    private static net.minecraft.nbt.CompoundTag keyPose(double nx, double nz, float scale, double out, float roll) {
+        // the flat key points along its own +x: yaw it so +x goes into the lock, then roll it about that shaft
+        double yaw = Math.atan2(nz, -nx), r = Math.toRadians(roll);
+        net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+        t.put("left_rotation", floats(0, (float) Math.sin(yaw / 2), 0, (float) Math.cos(yaw / 2)));
+        t.put("right_rotation", floats((float) Math.sin(r / 2), 0, 0, (float) Math.cos(r / 2)));
+        t.put("translation", floats((float) (nx * out), 0, (float) (nz * out)));
+        t.put("scale", floats(scale, scale, scale));
+        return t;
+    }
+
+    private static net.minecraft.nbt.ListTag floats(float... v) {
+        net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
+        for (float f : v) l.add(net.minecraft.nbt.FloatTag.valueOf(f));
+        return l;
+    }
+
+    /** Every tick: a key whose hold has stopped comes out of the lock and is gone. */
+    private static void keysLetGo(ServerLevel level) {
+        if (TURNS.isEmpty()) return;
+        long now = level.getGameTime();
+        TURNS.values().removeIf(k -> {
+            if (k.key.level() != level) return false;
+            if (now - k.last <= 10 && k.key.isAlive()) return false;
+            k.key.discard();
+            return true;
+        });
+    }
+
+    /** /nb debug gotogate: in front of a locked gate whose zone is known, facing its lock. False: none. */
+    static boolean goToGate(ServerPlayer p) {
+        GameState gs = GameState.get(p.server);
+        for (Tile t : gs.tiles) {
+            if (t.gate < 0 || !locked(t) || !known(t.zone)) continue;
+            BlockPos foot = gateFoot(gs, t);
+            Direction in = into(t);
+            double x = foot.getX() + 0.5 - in.getStepX() * 2.5, z = foot.getZ() + 0.5 - in.getStepZ() * 2.5;
+            p.teleportTo(p.server.overworld(), x, foot.getY(), z, in.toYRot(), 12F);
+            return true;
+        }
+        return false;
+    }
+
+    /** A key left in a lock when the world was saved mid-turn: gone on loading. */
+    static boolean leftoverKey(net.minecraft.world.entity.Entity e) {
+        return e instanceof net.minecraft.world.entity.Display.ItemDisplay && e.getTags().contains(KEY_TAG);
     }
 
     /**

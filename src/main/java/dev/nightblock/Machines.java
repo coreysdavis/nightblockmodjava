@@ -392,6 +392,7 @@ final class Machines {
                 if (EclipseBows.undoable(held)) Hold.look(p, EclipseBows.turned(held), 0);
                 else if (Wonders.undoable(held)) Hold.look(p, Wonders.plain(held), 0);
             } else if (m.perk.equals("hens:")) Hold.look(p, new ItemStack(Grenades.HEN.get()), Grenades.henCost(rp, pos));
+            else if (m.perk.startsWith("relic:") || m.perk.startsWith("workshop:")) GunMods.ring(p, m.perk, held);
             else {
                 PerkDef perk = s.perks.get(m.perk);
                 if (perk != null && !(m.perk.equals("second_wind") ? rp.selfRevives >= 2 : rp.perks.contains(m.perk)))
@@ -544,6 +545,7 @@ final class Machines {
 
     private static boolean free(ServerLevel level, BlockPos at, int height) {
         if (level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty()) return false;
+        if (Areas.isProtected(level, at)) return false;   // 0.182.0: not inside a shop's place
         for (int i = 0; i < height; i++) if (!level.getBlockState(at.above(i)).canBeReplaced()) return false;
         return true;
     }

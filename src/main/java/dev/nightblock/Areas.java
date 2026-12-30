@@ -298,6 +298,27 @@ public final class Areas extends SavedData {
         }
     }
 
+    /**
+     * 0.182.0: a shop's own place is for looking at. Its cake, anvil, cauldrons, campfires and barrels are part of the
+     * building, so inside a shop's area only the island's chest and our own blocks answer a right-click. Whatever is in
+     * the hand still works (eating, drinking, guns); it just does nothing to the block. Areas an op marks are not shops,
+     * and their doors and buttons work as before.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void onUse(PlayerInteractEvent.RightClickBlock e) {
+        Level level = e.getLevel();
+        Area a = at(level, e.getPos());
+        if (a == null || !a.run || !a.name.endsWith(" shop") || a == REALM) return;
+        Player p = e.getEntity();
+        if (p.isCreative() && p.hasPermissions(2) && NbConfig.settings.opsBuildInAreas) return;
+        net.minecraft.world.level.block.state.BlockState st = level.getBlockState(e.getPos());
+        if (st.getBlock() instanceof net.minecraft.world.level.block.ChestBlock) return;
+        net.minecraft.resources.ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(st.getBlock());
+        if (id != null && id.getNamespace().equals(Nightblock.MODID)) return;
+        e.setUseBlock(net.minecraftforge.eventbus.api.Event.Result.DENY);
+        e.setUseItem(net.minecraftforge.eventbus.api.Event.Result.DENY);
+    }
+
     @SubscribeEvent
     public static void onLeftClick(PlayerInteractEvent.LeftClickBlock e) {
         if (!e.getItemStack().is(ModContent.SURVEYORS_ROD.get())) return;
