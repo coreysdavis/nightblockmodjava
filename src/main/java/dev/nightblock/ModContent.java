@@ -145,6 +145,15 @@ public final class ModContent {
     public static final RegistryObject<Block> ARCHERY_BUTT = shopPiece("archery_butt", MapColor.COLOR_YELLOW, SoundType.GRASS, true);
     public static final RegistryObject<Block> WALL_POSTERS = shopPiece("wall_posters", MapColor.SAND, SoundType.WOOL, true);
 
+    /** The same, in the Sunken Garden's shops. */
+    public static final RegistryObject<Block> MUSHROOM_DOOR = shopPiece("mushroom_door", MapColor.COLOR_RED, SoundType.FUNGUS, false);
+    public static final RegistryObject<Block> WAX_DOOR = shopPiece("wax_door", MapColor.COLOR_ORANGE, SoundType.CORAL_BLOCK, false);
+    public static final RegistryObject<Block> GLASSHOUSE_DOOR = shopPiece("glasshouse_door", MapColor.COLOR_GREEN, SoundType.GLASS, false);
+    public static final RegistryObject<Block> BED_LEAVES = shopPiece("bed_leaves", MapColor.PLANT, SoundType.AZALEA_LEAVES, false);
+    public static final RegistryObject<Block> WELL_LID = shopPiece("well_lid", MapColor.WOOD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> SHELL_DOOR = shopPiece("shell_door", MapColor.SAND, SoundType.BONE_BLOCK, false);
+    public static final RegistryObject<Block> POOL_JAWS = shopPiece("pool_jaws", MapColor.SAND, SoundType.BONE_BLOCK, false);
+
     private static RegistryObject<Block> shopPiece(String name, MapColor colour, SoundType sound, boolean still) {
         return BLOCKS.register(name, () -> {
             BlockBehaviour.Properties p = BlockBehaviour.Properties.of().mapColor(colour).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(sound)

@@ -505,7 +505,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE MUSHROOM BAKER - The Proving Mound, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: a drowned baker; what grew in his skull got so big it split the head open, and it does the baking now. Spores drift off it.
-    // Place: a booth.
+    // Place: a walk-in: the inside of a giant mushroom, pale stem walls under a red cap. Shut: a flap of the cap comes down over the door.
     // Sells: Mushroom Stew (1), Bread x8 (3), Cake (4), Baked Potatoes x8 (7), Cooked Chicken x4 (9), Golden Carrots x6 (14), Rising Bun x2 (10).
     // Special: Rising Bun - eat it, and for ninety seconds you jump three blocks high and come down slowly.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -527,13 +527,15 @@
         "There's room for us in your head too, and it's so warm in there."
       ],
       // closing - they close at dark, and close over whatever is still inside - leave now.
-      "closing": "We close at dark, and when we close, we close over everything inside."
+      "closing": "We close at dark, and when we close, we close over everything inside.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out you come, before the cap folds down. Anything left inside starts to rise."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE POTTED GARDENER - The Hungry Bed, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: the plant keeps the shop. It has potted the gardener.
-    // Place: a booth.
+    // Place: a flowerpot as big as a room with a piece out of its front, the last gardener's boots beside it. Shut: the leaves fold in over the rim.
     // Sells: Glow Berries x12 (2), Jungle Saplings x4 (2), Melon Seeds x6 (3), Cocoa Beans x6 (3), Potatoes x4 (6), Sweet Berries x6 (5), Snare Seed x2 (10).
     // Special: Snare Seed - plant it: roots come up five blocks across and hold whatever walks in for 45 seconds.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -555,13 +557,15 @@
         "Smell the bloom, go on. Everybody does, sooner or later."
       ],
       // closing - the flower is folding up for the night - mind their fingers.
-      "closing": "The flower is folding up for the night. Mind your fingers in the petals."
+      "closing": "The flower is folding up for the night. Mind your fingers in the petals.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Hop out of the pot, quickly. It's closing, and it isn't fussy."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE WELL MASON - The Wellhead, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: a bricklayer who went down to mend the well; her long arms do the work up top, the rest of her stays down there.
-    // Place: a booth over the well; water drips from her.
+    // Place: a stone well you can walk round, under a little roof, a bucket of wares beside it; water drips from her. Shut: she goes down and the lid goes on.
     // Sells: Mossy Stone Bricks x48 (4), Mud Bricks x48 (3), Prismarine Bricks x32 (5), Sea Lanterns x4 (6), Glass x16 (8), Iron Bars x16 (10), Bottomless Bucket (16).
     // Special: Bottomless Bucket - pour out as much water as you like. It stays full.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -589,7 +593,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE REED FLETCHER - The Reed Blind, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: a very patient thing among bulrushes that only wants to see the arrow in your hand - folded wings, arms folded as if praying, a bit of a person's coat for a quiver strap.
-    // Place: a booth.
+    // Place: boards through shallow water and tall reeds, turning before they get to her. Shut: the one lamp goes out and she keeps still.
     // Sells: Bamboo x16 (1), Arrows x32 (6), Poison Arrows x8 (6), Fishing Rod (3), Bow (10), Shears (7), Patient Reed (12).
     // Special: Patient Reed - for a minute nothing sees you while you stand still. Guardians are not fooled.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -617,7 +621,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE MOTH - The Moth Room, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: a small shy person in a big soft cloak; it is not a cloak, and the eyes on it are not painted. A moth.
-    // Place: a booth with lanterns it cannot leave alone.
+    // Place: a round pavilion hung with strips of gauze, open in front and at both sides, one lantern in a cage. Shut: the lantern goes out.
     // Sells: Green Dye x16 (2), Pink Dye x16 (2), Lanterns x6 (3), Glowstone x8 (6), White Wool x16 (3), Purple Dye x8 (6), Eyespot Fan (16).
     // Special: Eyespot Fan - snap it open, and monsters in front of you run from what looks back. Sixteen times.
     // Hours: the moth keeps the dead's hours - open from 2 minutes before dark until about 30 seconds after dawn.
@@ -647,7 +651,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE HERMIT SMITH - The Tidewrack Forge, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: a good suit of armour; somebody new has moved in and is proud of the place (by its lines, something that lives in shells).
-    // Place: a booth.
+    // Place: a giant spiral shell on its side in a rock pool, a forge in its mouth. Shut: the shell's own round door closes.
     // Sells: Chainmail Chestplate (8), Chainmail Leggings (6), Iron Leggings (13), Turtle Shell (12), Iron Sword (6), Iron Pickaxe (12), Barnacle Soles (8).
     // Special: Barnacle Soles - for five minutes no blow can push you, not even off an edge.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -675,7 +679,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE HIVE - The Quiet Hive, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: a beekeeper's suit with a comb for a head; nobody has kept these bees for years - they keep the suit going, for the look of the thing.
-    // Place: a booth; honey drips from the veil.
+    // Place: a walk-in: a six-sided room of honeycomb under a straw skep; honey drips from the veil. Shut: wax runs down over the doorway.
     // Sells: Honey Bottles x4 (4), Honey Blocks x4 (4), Regeneration (8), Healing Splash (9), Leaping 8 min (9), Fire Resistance 8 min (14), Royal Jelly (14).
     // Special: Royal Jelly - eat it, and you and everybody within twelve blocks are healed completely.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -697,13 +701,15 @@
         "You have a warm, dry head. We couldn't help noticing."
       ],
       // closing - the bees all go home at dusk, and home is the suit.
-      "closing": "We all go home at dusk, every one of us, and home is in here."
+      "closing": "We all go home at dusk, every one of us, and home is in here.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "We're sealing up now. Please buzz off home, as nicely as you can."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE ANGLER - The Lantern Pool, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: such a friendly little man who never seems to touch the ground - a puppet on the lure of something huge in the pool, whose jaw is under the counter.
-    // Place: a booth at the water's edge; water drips from him when he looks at you.
+    // Place: a railed jetty over a pool, him at the end of it; water drips from him when he looks at you. Shut: his light goes out and great teeth stand up round him.
     // Sells: Prismarine Crystals x8 (2), Name Tag (3), Ender Pearls x4 (9), Lapis Lazuli x16 (5), Diamonds x3 (28), Enchanted Golden Apple (72), Dredge Net (20).
     // Special: Dredge Net - everything lying about within 48 blocks comes to you. Twenty-four hauls.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -725,7 +731,9 @@
         "What lovely shoes you have! It would hate to waste a good pair of shoes!"
       ],
       // closing - good night, friend - 'it' will keep the light on for you (the lure).
-      "closing": "Good night, friend! It will keep the light on for you! It always does!"
+      "closing": "Good night, friend! It will keep the light on for you! It always does!",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Step back, friend! Off the end, off the end! It's closing its mouth!"
     },
 
     // ------------------------------------------------------------------------------------------------------------
@@ -1349,7 +1357,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE FLORIST - The Lily Stall, the Sunken Garden's first stall (a stall under a striped awning, knee-deep in flowers).
     // Looks: she does a lovely arrangement, and she is in it, with a ribbon round her neck.
-    // Place: a booth.
+    // Place: a walk-in: a small glasshouse full of lilies, half its panes gone green. Shut: the glass door shuts and the lamps go out.
     // Sells: Moss Blocks x32 (4), Scaffolding x16 (6), Glow Berries x12 (4), Bone Meal x16 (4), Oak Saplings x4 (5), Water Bucket (8), Regeneration Potion (12), Enchanted Golden Apple (80).
     // Special: no 'only here' ware.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1371,7 +1379,9 @@
         "I'd lend you a hand, but I've already used every one of them in the display."
       ],
       // closing - the petals come down at dusk - tuck in your fingers.
-      "closing": "We close at dusk, so tuck your fingers in as the petals come down."
+      "closing": "We close at dusk, so tuck your fingers in as the petals come down.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out you go, dear, and mind the lilies. I'm shutting the glass."
     },
 
     // ------------------------------------------------------------------------------------------------------------

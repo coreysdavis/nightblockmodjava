@@ -51,14 +51,16 @@ final class Shopfronts {
         if (look == null) return false;
         return switch (look) {
             case "baker", "gardener", "mason", "fletcher", "painter", "smith", "brewer", "collector", "smith_crypt",
-                    "baker_road", "gardener_road", "mason_road", "fletcher_road", "painter_road", "smith_road", "brewer_road", "collector_road", "innkeeper" -> true;
+                    "baker_road", "gardener_road", "mason_road", "fletcher_road", "painter_road", "smith_road", "brewer_road", "collector_road", "innkeeper",
+                    "baker_garden", "gardener_garden", "mason_garden", "fletcher_garden", "painter_garden", "smith_garden", "brewer_garden", "collector_garden", "florist_garden" -> true;
             default -> false;
         };
     }
 
     /** Those you go into, through a door that shuts (Bakehouse.Door at DOOR_F). */
     static boolean walkIn(String look) {
-        return "baker".equals(look) || "brewer".equals(look) || "collector".equals(look) || "baker_road".equals(look) || "innkeeper".equals(look);
+        return "baker".equals(look) || "brewer".equals(look) || "collector".equals(look) || "baker_road".equals(look) || "innkeeper".equals(look)
+                || "baker_garden".equals(look) || "brewer_garden".equals(look) || "florist_garden".equals(look);
     }
 
     /** A spot for a gun board inside: the floor under it, and the way it faces. */
@@ -70,7 +72,7 @@ final class Shopfronts {
         Keepers.Keeper k = stall == null ? null : Bakehouse.keeper(level, stall);
         if (k == null || !k.ownShutter() || !walkIn(k.look())) return l;
         Direction front = k.front(), right = front.getClockWise();
-        int x = "innkeeper".equals(k.look()) ? 3 : 2, f = "baker_road".equals(k.look()) ? 2 : 3;
+        int x = "innkeeper".equals(k.look()) ? 3 : 2, f = "baker_road".equals(k.look()) || "baker_garden".equals(k.look()) ? 2 : 3;
         l.add(new Wall(at(stall, front, -x, 0, f), right));
         l.add(new Wall(at(stall, front, x, 0, f), right.getOpposite()));
         return l;
@@ -92,6 +94,10 @@ final class Shopfronts {
             case "baker" -> 11.2;
             case "innkeeper" -> 15.6;
             case "baker_road" -> 8.4;
+            case "baker_garden", "brewer_garden" -> 9.6;
+            case "florist_garden" -> 8.8;
+            case "mason_garden", "gardener_garden", "smith_garden" -> 6.6;
+            case "painter_garden" -> 7.8;
             case "collector_road" -> 6.2;
             case "gardener_road", "brewer_road", "painter_road", "smith_road" -> 6.4;
             case "mason", "fletcher" -> 7.3;
@@ -106,6 +112,11 @@ final class Shopfronts {
         switch (look) {
             case "baker_road": return new int[]{-4, 4, -4, Bakehouse.STEP_F, 7};
             case "innkeeper": return new int[]{-4, 4, -4, Bakehouse.STEP_F, 14};
+            case "baker_garden": case "brewer_garden": return new int[]{-4, 4, -4, Bakehouse.STEP_F, 8};
+            case "gardener_garden": case "fletcher_garden": return new int[]{-3, 3, -3, 4, 5};
+            case "painter_garden": return new int[]{-3, 3, -3, 4, 6};
+            case "smith_garden": return new int[]{-4, 4, -4, 3, 5};
+            case "collector_garden": return new int[]{-4, 4, -4, 5, 5};
             case "gardener_road": return new int[]{-3, 3, -3, 4, 5};
             case "fletcher_road": return new int[]{-2, 2, -3, 5, 5};
             case "mason_road", "collector_road": return new int[]{-3, 3, -3, 3, 6};
@@ -131,6 +142,10 @@ final class Shopfronts {
         return switch (look) {
             case "gardener_road" -> at(s, front, -2, 0, 4);
             case "fletcher_road" -> at(s, front, 2, 0, 5);
+            case "gardener_garden", "painter_garden" -> at(s, front, -3, 0, 4);
+            case "fletcher_garden" -> at(s, front, 3, 0, 4);
+            case "smith_garden" -> at(s, front, -4, 0, 3);
+            case "collector_garden" -> at(s, front, 3, 0, 5);
             case "mason_road" -> at(s, front, -3, 0, 0);
             case "smith_road" -> at(s, front, -3, 0, 1);
             case "collector_road" -> at(s, front, 3, 0, 2);
@@ -169,6 +184,15 @@ final class Shopfronts {
             case "brewer_road" -> wagon(p);
             case "collector_road" -> coach(p);
             case "innkeeper" -> inn(p);
+            case "baker_garden" -> mushroom(p);
+            case "gardener_garden" -> bed(p);
+            case "mason_garden" -> well(p);
+            case "fletcher_garden" -> reeds(p);
+            case "painter_garden" -> moth(p);
+            case "smith_garden" -> shell(p);
+            case "brewer_garden" -> hive(p);
+            case "collector_garden" -> pool(p);
+            case "florist_garden" -> glasshouse(p);
             default -> {}
         }
         if (!below(look)) p.footing();
@@ -782,6 +806,261 @@ final class Shopfronts {
         for (int x : new int[]{-2, 2}) p.set(x, 3, -1, hung());
         p.set(0, 3, 2, hung());
         p.prop("board_bench", -3, 0, 2, p.R);
+    }
+
+    // ------------------------------------------------------------------ the Sunken Garden's own shops and its stall (0.184.0)
+
+    /** The Proving Mound: the inside of a mushroom as big as a house, pale stem all round and a red cap on top. */
+    private static void mushroom(P p) {
+        for (int x = -4; x <= 4; x++) for (int f = -4; f <= Bakehouse.STEP_F; f++) {
+            double d = Math.hypot(x, f);
+            p.set(x, -1, f, b(d < 3.5 ? (p.rng.nextInt(4) == 0 ? Blocks.PODZOL : Blocks.MYCELIUM) : d < 4.6 ? Blocks.MUSHROOM_STEM : p.rng.nextInt(3) == 0 ? Blocks.MOSS_BLOCK : Blocks.PODZOL));
+            if (d >= 3.5 && d < 4.6) for (int y = 0; y <= 3; y++) p.set(x, y, f, b(Blocks.MUSHROOM_STEM));
+            // The cap, its gills showing overhead.
+            if (d < 5.2) p.set(x, 4, f, d < 3.5 ? p.log((x + f) % 2 == 0 ? Blocks.STRIPPED_BIRCH_LOG : Blocks.STRIPPED_OAK_LOG, p.F) : cap(p));
+            if (d < 4.6) p.set(x, 5, f, cap(p));
+            if (d < 3.7) p.set(x, 6, f, cap(p));
+            if (d < 2.3) p.set(x, 7, f, cap(p));
+        }
+        p.door(ModContent.MUSHROOM_DOOR.get());
+        for (int x = -3; x <= 3; x++) p.set(x, 0, 1, Math.abs(x) >= 2 ? Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, p.F) : p.stair(Blocks.BIRCH_STAIRS, p.B, true));
+        // Shelves of buns, rising.
+        for (int x : new int[]{-2, 2}) for (int f = -2; f <= -1; f++) {
+            p.set(x, 0, f, b(Blocks.BIRCH_PLANKS));
+            p.set(x, 1, f, f == -1 ? b(Blocks.CAKE) : b(Blocks.BROWN_MUSHROOM_BLOCK));
+        }
+        for (int x = -1; x <= 1; x++) p.set(x, 0, -3, b(x == 0 ? Blocks.BROWN_MUSHROOM_BLOCK : Blocks.POTTED_RED_MUSHROOM));
+        for (int x : new int[]{-2, 2}) p.set(x, 3, -1, hung());
+        p.set(0, 3, 2, hung());
+        for (int x : new int[]{-3, 3}) p.set(x, 0, Bakehouse.STEP_F, b(x < 0 ? Blocks.POTTED_RED_MUSHROOM : Blocks.POTTED_BROWN_MUSHROOM));
+        // Mycelium dies under anything solid.
+        for (int x = -3; x <= 3; x++) for (int f = -3; f <= 3; f++) if (p.get(x, -1, f).is(Blocks.MYCELIUM) && p.get(x, 0, f).canOcclude()) p.set(x, -1, f, b(Blocks.PODZOL));
+    }
+
+    private static BlockState cap(P p) {
+        return b(p.rng.nextInt(7) == 0 ? Blocks.MUSHROOM_STEM : Blocks.RED_MUSHROOM_BLOCK);
+    }
+
+    /** The Hungry Bed: a flowerpot as big as a room, with a piece out of its front. The leaves round its rim are the model's. */
+    private static void bed(P p) {
+        p.floor(Blocks.GRASS_BLOCK, Blocks.COARSE_DIRT, Blocks.MOSS_BLOCK);
+        for (int x = -3; x <= 3; x++) for (int f = -3; f <= 3; f++) {
+            double d = Math.hypot(x, f);
+            if (d < 2.5) p.set(x, -1, f, b(p.rng.nextInt(3) == 0 ? Blocks.ROOTED_DIRT : Blocks.PODZOL));
+            if (d < 2.5 || d >= 3.7 || f == 3 && Math.abs(x) <= 1) continue;
+            p.set(x, -1, f, b(Blocks.TERRACOTTA));
+            for (int y = 0; y <= 1; y++) p.set(x, y, f, b(p.rng.nextInt(9) == 0 ? Blocks.BROWN_TERRACOTTA : Blocks.TERRACOTTA));
+            p.set(x, 2, f, b(Blocks.CUT_RED_SANDSTONE_SLAB));
+        }
+        p.set(0, 0, -2, ModContent.BED_LEAVES.get().defaultBlockState().setValue(Bakehouse.FACING, p.F));
+        // What broke out of it, and what is growing round his feet.
+        p.set(-1, -1, 4, b(Blocks.COARSE_DIRT));
+        p.set(-1, 0, 4, b(Blocks.CUT_RED_SANDSTONE_SLAB));
+        for (int x : new int[]{-1, 1}) p.set(x, 0, -2, b(Blocks.FERN));
+        for (int x : new int[]{-2, 2}) p.set(x, 0, -1, b(Blocks.FERN));
+        for (int x : new int[]{-2, 2}) {
+            p.set(x, 0, 1, b(Blocks.COMPOSTER));
+            p.set(x, 1, 1, b(Blocks.LANTERN));
+        }
+        for (int[] c : new int[][]{{-3, -3}, {3, -3}, {3, 3}}) p.set(c[0], 0, c[1], b(Blocks.AZALEA));
+    }
+
+    /** The Wellhead: a stone well you can walk round, a little roof over it, and her down it. */
+    private static void well(P p) {
+        p.floor(Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE, Blocks.MOSS_BLOCK);
+        Block[] stone = {Blocks.MOSSY_STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS};
+        for (int x = -1; x <= 1; x++) for (int f = -1; f <= 1; f++) p.set(x, x == 0 && f == 0 ? -1 : 0, f, b(x == 0 && f == 0 ? Blocks.BLACK_CONCRETE : stone[p.rng.nextInt(4)]));
+        p.set(0, 0, -2, ModContent.WELL_LID.get().defaultBlockState().setValue(Bakehouse.FACING, p.F));
+        for (int x : new int[]{-2, 2}) for (int y = 0; y <= 3; y++) p.set(x, y, 0, b(Blocks.SPRUCE_FENCE));
+        for (int x = -3; x <= 3; x++) {
+            p.set(x, 4, 1, p.stair(Blocks.DARK_OAK_STAIRS, p.B, false));
+            p.set(x, 4, -1, p.stair(Blocks.DARK_OAK_STAIRS, p.F, false));
+            p.set(x, 4, 0, p.log(Blocks.STRIPPED_SPRUCE_LOG, p.R));
+            p.set(x, 5, 0, b(Blocks.DARK_OAK_SLAB));
+        }
+        for (int x : new int[]{-3, 3}) p.set(x, 3, 0, hung());
+        p.prop("drowned_basket", 3, 0, -2, p.F);
+        p.set(-3, 0, -2, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+        p.set(3, 0, 2, b(Blocks.MOSSY_COBBLESTONE_WALL));
+        p.set(-2, 0, -3, b(Blocks.MOSS_CARPET));
+        p.set(3, 0, 0, b(Blocks.MOSS_CARPET));
+    }
+
+    /** The Reed Blind, from the front (f 4) back, x -3 to 3: R reeds, W water, P boards, K her, C her counter, M mud with the lamp on it. */
+    private static final String[] REEDS = {"RMRRPPM", "RWRWPPR", "RWPPPPR", "RWWCWRR", "RWRKRWR", "RWRWRWR", "RWWRWWR", "RRRRRRR"};
+
+    /** The Reed Blind: boards laid through shallow water and tall reeds, turning before they get to her. */
+    private static void reeds(P p) {
+        for (int pass = 0; pass <= 2; pass++) for (int i = 0; i < REEDS.length; i++) for (int x = -3; x <= 3; x++) {
+            int f = 4 - i;
+            char c = reed(x, f);
+            if (pass == 0) p.set(x, -1, f, b(c == 'P' || c == 'K' ? (p.rng.nextInt(4) == 0 ? Blocks.STRIPPED_OAK_WOOD : Blocks.SPRUCE_PLANKS) : Blocks.MUD));
+            else if (pass == 1 && c == 'W') {
+                p.set(x, -2, f, b(Blocks.MUD));
+                p.set(x, -1, f, b(Blocks.WATER));
+            } else if (pass == 2 && c == 'R') {
+                boolean wet = reed(x - 1, f) == 'W' || reed(x + 1, f) == 'W' || reed(x, f - 1) == 'W' || reed(x, f + 1) == 'W';
+                if (wet) for (int y = 0, h = x == 3 ? 2 : 2 + p.rng.nextInt(2); y < h; y++) p.set(x, y, f, b(Blocks.SUGAR_CANE));
+                else p.set(x, 0, f, b(Blocks.FERN));
+            }
+        }
+        for (int[] c : new int[][]{{-2, 1}, {-2, -1}, {2, -2}}) p.set(c[0], 0, c[1], b(Blocks.LILY_PAD));
+        p.set(0, 0, 1, p.log(Blocks.STRIPPED_SPRUCE_LOG, p.R));
+        // The one lamp.
+        for (int y = 0; y <= 1; y++) p.set(-2, y, 4, b(Blocks.SPRUCE_FENCE));
+        p.set(-2, 2, 4, b(Blocks.LANTERN));
+    }
+
+    private static char reed(int x, int f) {
+        return x < -3 || x > 3 || f > 4 || f < -3 ? ' ' : REEDS[4 - f].charAt(x + 3);
+    }
+
+    /** The Moth Room: a round pavilion hung with strips of gauze, open in front and at both sides, one lantern in a cage. */
+    private static void moth(P p) {
+        p.floor(Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_PLANKS, Blocks.MOSS_BLOCK);
+        BlockState[] wool = {b(Blocks.WHITE_WOOL), b(Blocks.PINK_WOOL), b(Blocks.MAGENTA_WOOL), b(Blocks.PURPLE_WOOL)};
+        BlockState[] gauze = {b(Blocks.WHITE_STAINED_GLASS_PANE), b(Blocks.PINK_STAINED_GLASS_PANE), b(Blocks.MAGENTA_STAINED_GLASS_PANE), b(Blocks.PURPLE_STAINED_GLASS_PANE)};
+        for (int x = -3; x <= 3; x++) for (int f = -3; f <= 4; f++) {
+            double d = Math.hypot(x, f - 0.5);
+            int gore = (int) Math.floorMod(Math.round(Math.atan2(x, f - 0.5) / Math.PI * 8), 4L);
+            if (d < 4.2) p.set(x, 4, f, wool[gore]);
+            if (d < 2.9) p.set(x, 5, f, wool[gore]);
+            if (d < 1.3) p.set(x, 6, f, wool[gore]);
+            if (d < 3.0 || d >= 4.2) continue;
+            boolean way = f == 4 && Math.abs(x) <= 1 || Math.abs(x) == 3 && (f == 0 || f == 1);
+            boolean post = Math.abs(x) == 2 && (f == 4 || f == -3) || Math.abs(x) == 3 && (f == 2 || f == -1);
+            for (int y = 0; y <= 3; y++) if (post) p.set(x, y, f, p.log(Blocks.STRIPPED_CHERRY_LOG, Direction.UP));
+            else if (!way || y == 3) p.set(x, y, f, gauze[Math.floorMod(x + 2 * f + 7, 4)]);
+        }
+        // The lantern, and the cage they put it in for her own good.
+        p.set(0, 3, 2, hung());
+        for (int[] c : new int[][]{{-1, 2}, {1, 2}, {0, 3}}) p.set(c[0], 3, c[1], b(Blocks.IRON_BARS));
+        // Dust sheets, dye, and the cocoon at the back.
+        for (int y = 1; y <= 3; y++) p.set(-1, y, -2, b(Blocks.BONE_BLOCK));
+        p.set(1, 0, -2, b(Blocks.LOOM));
+        for (int[] c : new int[][]{{-2, 0}, {2, 0}, {0, 2}, {0, 3}, {-1, 3}, {1, 3}, {2, 1}}) p.set(c[0], 0, c[1], b(p.rng.nextBoolean() ? Blocks.PINK_CARPET : Blocks.PURPLE_CARPET));
+    }
+
+    /** The Tidewrack Forge: a great spiral shell on its side in a rock pool, with a forge in its mouth. Its spire and lip are the model's. */
+    private static void shell(P p) {
+        p.floor(Blocks.SAND, Blocks.GRAVEL, Blocks.MOSSY_COBBLESTONE);
+        double[] r = {1.7, 2.3, 2.8, 2.8, 2.7, 2.3};
+        BlockState[] band = {b(Blocks.SMOOTH_SANDSTONE), b(Blocks.WHITE_TERRACOTTA), b(Blocks.TERRACOTTA)};
+        for (int x = -3; x <= 2; x++) for (int f = -4; f <= 1; f++) for (int y = 0; y <= 4; y++) {
+            if (!whorl(r, x, y, f)) continue;
+            boolean skin = !whorl(r, x - 1, y, f) || !whorl(r, x + 1, y, f) || !whorl(r, x, y + 1, f) || !whorl(r, x, y, f - 1) || !whorl(r, x, y, f + 1) || y == 0 && f < -2;
+            if (Math.abs(x) <= 1 && f >= -1 && y <= 2) skin = false;                      // his room in it, and its mouth
+            p.set(x, y, f, skin ? band[Math.floorMod(x + (int) Math.round(Math.atan2(y - 1.9, f + 1.5)), 3)] : b(Blocks.AIR));
+        }
+        // What is inside the spire, unseen.
+        for (int x = 3; x <= 4; x++) for (int f = -3; f <= -1; f++) for (int y = 0; y <= (x == 3 ? 3 : 2); y++) p.set(x, y, f, b(ModContent.BAKEHOUSE_PART.get()));
+        // The forge at the back of the mouth, and the ledge he works at.
+        for (int x = -1; x <= 1; x++) {
+            p.set(x, 0, -2, x == 0 ? b(Blocks.LAVA_CAULDRON) : Blocks.BLAST_FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, p.F).setValue(AbstractFurnaceBlock.LIT, true));
+            p.set(x, 0, 1, b(Blocks.SMOOTH_SANDSTONE));
+        }
+        p.set(0, 1, 2, ModContent.SHELL_DOOR.get().defaultBlockState().setValue(Bakehouse.FACING, p.F));
+        // The rock pool: puddles, weed, and what the tide left.
+        for (int[] c : new int[][]{{-3, 2}, {-2, 2}, {2, 2}, {3, 2}, {3, 1}}) {
+            p.set(c[0], -2, c[1], b(Blocks.STONE));
+            p.set(c[0], -1, c[1], b(Blocks.WATER));
+        }
+        p.set(2, -1, 2, Blocks.TUBE_CORAL_FAN.defaultBlockState());
+        p.set(-2, -1, 2, Blocks.SEA_PICKLE.defaultBlockState());
+        p.set(-4, 0, 1, b(Blocks.MOSSY_COBBLESTONE_WALL));
+        p.set(4, 0, 2, b(Blocks.MOSSY_COBBLESTONE));
+        p.set(4, 0, 3, b(Blocks.LANTERN));
+        p.prop("drowned_basket", -4, 0, 0, p.F);
+    }
+
+    private static boolean whorl(double[] r, int x, int y, int f) {
+        return x >= -3 && x <= 2 && y >= 0 && Math.hypot(y - 1.9, f + 1.5) <= r[x + 3];
+    }
+
+    /** How far that spot is from the middle of a six-sided room, its flat sides in front and behind. */
+    private static double hex(int x, int f) {
+        return Math.max(Math.abs(f), 0.87 * Math.abs(x) + 0.5 * Math.abs(f));
+    }
+
+    /** The Quiet Hive: a six-sided room of honeycomb under a straw skep, the light coming in through the honey. */
+    private static void hive(P p) {
+        final double E = 4.15;
+        for (int x = -4; x <= 4; x++) for (int f = -4; f <= Bakehouse.STEP_F; f++) {
+            double d = hex(x, f);
+            p.set(x, -1, f, b(d <= E ? (p.rng.nextInt(3) == 0 ? Blocks.STRIPPED_OAK_WOOD : Blocks.HONEYCOMB_BLOCK) : p.rng.nextInt(3) == 0 ? Blocks.DIRT_PATH : Blocks.GRASS_BLOCK));
+            if (d > E) continue;
+            boolean wall = hex(x - 1, f) > E || hex(x + 1, f) > E || hex(x, f - 1) > E || hex(x, f + 1) > E;
+            if (wall) for (int y = 0; y <= 3; y++)
+                p.set(x, y, f, b(y == 1 || y == 2 ? (Math.floorMod(x + f + y, 2) == 0 ? Blocks.ORANGE_STAINED_GLASS : Blocks.HONEYCOMB_BLOCK) : y == 0 ? Blocks.STRIPPED_OAK_WOOD : Blocks.HONEYCOMB_BLOCK));
+            // The skep: coils of straw, each smaller than the last.
+            for (int y = 4; y <= 7; y++) if (d <= E - (y - 4) * 1.05) p.set(x, y, f, p.log(Blocks.HAY_BLOCK, y % 2 == 0 ? p.R : p.F));
+        }
+        p.set(0, 8, 0, p.log(Blocks.HAY_BLOCK, Direction.UP));
+        p.door(ModContent.WAX_DOOR.get());
+        for (int x = -3; x <= 3; x++) p.set(x, 0, 1, Math.abs(x) == 3 ? b(Blocks.HONEYCOMB_BLOCK) : p.stair(Blocks.OAK_STAIRS, p.B, true));
+        // Other hives, full; and more honey than anybody could want.
+        for (int x : new int[]{-2, 2}) {
+            p.set(x, 0, -2, b(Blocks.STRIPPED_OAK_WOOD));
+            p.set(x, 1, -2, Blocks.BEE_NEST.defaultBlockState().setValue(net.minecraft.world.level.block.BeehiveBlock.FACING, p.F).setValue(net.minecraft.world.level.block.BeehiveBlock.HONEY_LEVEL, 5));
+            p.set(x, 3, -1, hung());
+        }
+        for (int x = -1; x <= 1; x++) p.set(x, 0, -3, b(Blocks.HONEY_BLOCK));
+        p.set(0, 1, -3, b(Blocks.HONEY_BLOCK));
+        p.set(0, 3, 2, hung());
+    }
+
+    /** The Lantern Pool: a railed jetty out over black water, and the little man at the end of it. The teeth in the water are the model's. */
+    private static void pool(P p) {
+        for (int x = -4; x <= 4; x++) for (int f = -4; f <= 5; f++) {
+            p.set(x, -1, f, b(p.rng.nextInt(3) == 0 ? Blocks.MOSS_BLOCK : p.rng.nextInt(2) == 0 ? Blocks.MUD : Blocks.COBBLED_DEEPSLATE));
+            p.set(x, -2, f, b(Blocks.BLACK_CONCRETE));
+        }
+        for (int x = -3; x <= 3; x++) for (int f = -2; f <= 4; f++) if (Math.abs(x) > 1 || f < 2) p.set(x, -1, f, b(Blocks.WATER));
+        // Something for him to seem to stand on.
+        p.set(0, -1, 0, Blocks.DARK_PRISMARINE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP).setValue(BlockStateProperties.WATERLOGGED, true));
+        for (int x = -1; x <= 1; x++) for (int f = 2; f <= 5; f++) {
+            p.set(x, -1, f, b(p.rng.nextInt(4) == 0 ? Blocks.STRIPPED_SPRUCE_WOOD : Blocks.SPRUCE_PLANKS));
+            if (x != 0 && f >= 3) p.set(x, 0, f, b(Blocks.SPRUCE_FENCE));
+        }
+        for (int x : new int[]{-1, 1}) p.set(x, 1, 3, b(Blocks.LANTERN));
+        p.set(0, 0, -3, ModContent.POOL_JAWS.get().defaultBlockState().setValue(Bakehouse.FACING, p.F));
+        for (int[] c : new int[][]{{-3, 3}, {3, 0}, {3, 4}, {-2, -2}}) p.set(c[0], 0, c[1], b(Blocks.LILY_PAD));
+        for (int[] c : new int[][]{{-4, -4}, {-4, 2}, {4, -3}, {4, 1}, {2, -4}}) {
+            p.set(c[0], -1, c[1], b(Blocks.MOSS_BLOCK));
+            p.set(c[0], 0, c[1], b(p.rng.nextBoolean() ? Blocks.FERN : Blocks.MOSS_CARPET));
+        }
+        p.prop("abandoned_tools", -3, 0, 5, p.F);
+    }
+
+    /** The Lily Stall: a small glasshouse, its panes gone green, so full of lilies that there is hardly room for you. */
+    private static void glasshouse(P p) {
+        final int D = Bakehouse.DOOR_F, S = Bakehouse.STEP_F;
+        BlockState iron = b(Blocks.WAXED_OXIDIZED_CUT_COPPER), foot = b(Blocks.MOSSY_STONE_BRICKS);
+        Block[] glass = {Blocks.GLASS, Blocks.GLASS, Blocks.GREEN_STAINED_GLASS, Blocks.LIME_STAINED_GLASS};
+        for (int x = -3; x <= 3; x++) for (int f = -3; f <= S; f++) {
+            boolean wall = f <= D && (Math.abs(x) == 3 || f == -3 || f == D), corner = Math.abs(x) == 3 && (f == -3 || f == D || f == 0);
+            p.set(x, -1, f, wall ? foot : b(x == 0 && f > 1 ? Blocks.MOSSY_COBBLESTONE : p.rng.nextInt(3) == 0 ? Blocks.ROOTED_DIRT : Blocks.MOSS_BLOCK));
+            if (wall) for (int y = 0; y <= 4; y++) p.set(x, y, f, corner || y == 4 ? iron : y == 0 ? foot : b(glass[p.rng.nextInt(4)]));
+        }
+        for (int f = -3; f <= D; f++) {
+            for (int x = -2; x <= 2; x++) p.set(x, 7 - Math.abs(x), f, x == 0 || f % 3 == 0 ? iron : b(glass[p.rng.nextInt(4)]));
+            if (f == -3 || f == D) for (int x = -1; x <= 1; x++) for (int y = 5; y < 7 - Math.abs(x); y++) p.set(x, y, f, b(glass[p.rng.nextInt(4)]));
+        }
+        p.door(ModContent.GLASSHOUSE_DOOR.get());
+        for (int x = -2; x <= 2; x++) p.set(x, 0, 1, Math.abs(x) == 2 ? b(Blocks.COMPOSTER) : p.stair(Blocks.MOSSY_COBBLESTONE_STAIRS, p.B, true));
+        // Lilies, wherever there is ground.
+        Block[] lily = {Blocks.LILY_OF_THE_VALLEY, Blocks.WHITE_TULIP, Blocks.LILY_OF_THE_VALLEY, Blocks.PINK_TULIP};
+        for (int x = -2; x <= 2; x++) for (int f = -2; f <= 2; f++)
+            if (f == -2 || Math.abs(x) == 2 && f != 1) p.set(x, 0, f, b(lily[p.rng.nextInt(4)]));
+        for (int x : new int[]{-2, 2}) {
+            p.set(x, 1, 1, b(Blocks.POTTED_WHITE_TULIP));
+            p.set(x, 4, -1, b(Blocks.CHAIN));
+            p.set(x, 3, -1, hung());
+        }
+        for (int y = 5; y <= 6; y++) p.set(0, y, 2, b(Blocks.CHAIN));
+        p.set(0, 4, 2, hung());
+        for (int x : new int[]{-3, 3}) p.set(x, 0, S, b(lily[p.rng.nextInt(4)]));
+        p.set(-2, 0, S, b(Blocks.POTTED_LILY_OF_THE_VALLEY));
     }
 
     // ------------------------------------------------------------------ building

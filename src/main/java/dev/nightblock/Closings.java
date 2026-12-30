@@ -69,7 +69,7 @@ final class Closings {
                 door(p, k);
                 set(p, k, 0, 0, Bakehouse.OVEN_F, p.get(0, 0, Bakehouse.OVEN_F).setValue(Bakehouse.OPEN, false));
             }
-            case "brewer", "collector", "baker_road" -> door(p, k);
+            case "brewer", "collector", "baker_road", "baker_garden", "brewer_garden" -> door(p, k);
             // The front door, and a light in one of the rooms upstairs.
             case "innkeeper" -> {
                 door(p, k);
@@ -119,8 +119,30 @@ final class Closings {
                 dark(p, k);
                 pieces(p, k);
             }
-            // The lanterns in the trees go out.
-            case "gardener" -> dark(p, k);
+            // The lanterns in the trees go out; the reeds' one lamp; the lantern the Moth can't leave alone.
+            case "gardener", "fletcher_garden", "painter_garden" -> dark(p, k);
+            // The glass door, and the lamps.
+            case "florist_garden" -> {
+                dark(p, k);
+                door(p, k);
+            }
+            // The leaves fold in over the rim.
+            case "gardener_garden" -> {
+                dark(p, k);
+                pieces(p, k);
+                fence(p, k, 0, 2, 3);
+            }
+            // The lid goes on; the shell's own door closes.
+            case "mason_garden", "smith_garden" -> {
+                dark(p, k);
+                pieces(p, k);
+            }
+            // His light goes out, and what is under him shuts its mouth.
+            case "collector_garden" -> {
+                dark(p, k);
+                pieces(p, k);
+                fence(p, k, 0, 2, 2);
+            }
             // The gap is bricked up, but for a slot to look out of.
             case "mason" -> {
                 dark(p, k);
@@ -219,19 +241,31 @@ final class Closings {
         BlockPos q = p.at(0, 1, Shopfronts.walkIn(k.look()) ? Bakehouse.DOOR_F : 1);
         double x = q.getX() + 0.5, y = q.getY(), z = q.getZ() + 0.5;
         if ("collector".equals(k.look())) level.playSound(null, x, y, z, shut ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.2F, 0.5F);
-        else if (Shopfronts.walkIn(k.look())) {
+        else if ("baker_garden".equals(k.look())) level.playSound(null, x, y, z, shut ? SoundEvents.FUNGUS_PLACE : SoundEvents.FUNGUS_BREAK, SoundSource.BLOCKS, 1.4F, 0.5F);
+        else if ("brewer_garden".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.HONEY_BLOCK_SLIDE : SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 1.4F, 0.6F);
+            level.playSound(null, x, y, z, SoundEvents.BEEHIVE_ENTER, SoundSource.BLOCKS, 0.8F, 0.8F);
+        } else if ("florist_garden".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.IRON_TRAPDOOR_CLOSE : SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.8F, 1.3F);
+            level.playSound(null, x, y, z, SoundEvents.GLASS_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
+        } else if ("gardener_garden".equals(k.look())) level.playSound(null, x, y, z, SoundEvents.AZALEA_LEAVES_PLACE, SoundSource.BLOCKS, 1.5F, shut ? 0.5F : 0.8F);
+        else if ("smith_garden".equals(k.look())) level.playSound(null, x, y, z, shut ? SoundEvents.SHULKER_CLOSE : SoundEvents.SHULKER_OPEN, SoundSource.BLOCKS, 1.0F, 0.6F);
+        else if ("collector_garden".equals(k.look())) {
+            level.playSound(null, x, y, z, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.6F, 0.7F);
+            if (shut) level.playSound(null, x, y, z, SoundEvents.EVOKER_FANGS_ATTACK, SoundSource.BLOCKS, 0.9F, 0.6F);
+        } else if (Shopfronts.walkIn(k.look())) {
             level.playSound(null, x, y, z, shut ? SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR : SoundEvents.WOODEN_DOOR_OPEN, SoundSource.BLOCKS, 0.8F, 0.6F);
             if (shut) level.playSound(null, x, y, z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.55F);
         } else if ("smith_road".equals(k.look())) {
             level.playSound(null, x, y, z, shut ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.3F, 0.6F);
             if (shut) level.playSound(null, x, y, z, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.35F, 0.7F);
-        } else if ("brewer_road".equals(k.look()) || "collector_road".equals(k.look()) || "mason_road".equals(k.look())) {
+        } else if ("brewer_road".equals(k.look()) || "collector_road".equals(k.look()) || "mason_road".equals(k.look()) || "mason_garden".equals(k.look())) {
             level.playSound(null, x, y, z, shut ? SoundEvents.WOODEN_TRAPDOOR_CLOSE : SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.6F);
         } else if ("painter_road".equals(k.look())) {
             level.playSound(null, x, y, z, SoundEvents.PAINTING_PLACE, SoundSource.BLOCKS, 1.2F, shut ? 0.6F : 0.9F);
         } else if ("gardener_road".equals(k.look())) {
             level.playSound(null, x, y, z, shut ? SoundEvents.FLINTANDSTEEL_USE : SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.8F);
-        } else if ("gardener".equals(k.look()) || "smith_crypt".equals(k.look())) {
+        } else if ("gardener".equals(k.look()) || "smith_crypt".equals(k.look()) || "fletcher_garden".equals(k.look()) || "painter_garden".equals(k.look())) {
             level.playSound(null, x, y, z, shut ? SoundEvents.CANDLE_EXTINGUISH : SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, 0.7F);
         }
     }
@@ -244,6 +278,10 @@ final class Closings {
             case "baker_road", "innkeeper" -> new int[]{-3, 3, 0, 7, Shopfronts.span(look)[2] + 1, Bakehouse.DOOR_F - 1, Bakehouse.STEP_F};
             case "gardener_road" -> new int[]{-1, 1, 0, 3, 1, 2, 4};
             case "mason_road" -> new int[]{-2, 2, 0, 1, 2, 2, 3};
+            case "baker_garden", "brewer_garden" -> new int[]{-3, 3, 0, 7, Shopfronts.span(look)[2] + 1, Bakehouse.DOOR_F - 1, Bakehouse.STEP_F};
+            case "florist_garden" -> new int[]{-2, 2, 0, 7, Shopfronts.span(look)[2] + 1, Bakehouse.DOOR_F - 1, Bakehouse.STEP_F};
+            case "gardener_garden" -> new int[]{-2, 2, 0, 2, 1, 3, 4};
+            case "collector_garden" -> new int[]{-2, 2, -1, 2, 1, 2, 3};
             case "painter_road" -> new int[]{-2, 2, 0, 3, 1, 1, 2};
             case "smith_road" -> new int[]{-2, 2, 0, 2, 2, 3, 4};
             case "baker", "brewer", "collector" -> new int[]{-2, 2, 0, 7, Shopfronts.span(look)[2] + 1, Bakehouse.DOOR_F - 1, Bakehouse.STEP_F};

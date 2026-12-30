@@ -188,7 +188,9 @@ final class Bakehouse {
     static final RegistryObject<BlockEntityType<DoorTile>> DOOR_TILE = ZoneGate.TILES.register("bakehouse_door",
             () -> BlockEntityType.Builder.of(DoorTile::new, ModContent.BAKEHOUSE_DOOR.get(), ModContent.CASK_DOOR.get(), ModContent.VAULT_DOOR.get(), ModContent.PIE_DOOR.get(),
                     ModContent.ROAD_BARRIER.get(), ModContent.BLANK_SHEET.get(), ModContent.MANTRAP_JAWS.get(), ModContent.WAGON_SIDE.get(), ModContent.COACH_DOOR.get(),
-                    ModContent.STONE_ROLLER.get(), ModContent.ARCHERY_BUTT.get(), ModContent.WALL_POSTERS.get()).build(null));
+                    ModContent.STONE_ROLLER.get(), ModContent.ARCHERY_BUTT.get(), ModContent.WALL_POSTERS.get(),
+                    ModContent.MUSHROOM_DOOR.get(), ModContent.WAX_DOOR.get(), ModContent.GLASSHOUSE_DOOR.get(), ModContent.BED_LEAVES.get(), ModContent.WELL_LID.get(),
+                    ModContent.SHELL_DOOR.get(), ModContent.POOL_JAWS.get()).build(null));
 
     private static final RawAnimation OVEN_OPEN = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.open");
     private static final RawAnimation OVEN_SHUT = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.shut");

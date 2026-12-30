@@ -831,6 +831,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 body.visible = stare > 0.02F;
                 head.yRot += yaw * 0.8F;
                 head.xRot += pitch + 0.25F * (1 - up);
+                p("well").visible = !k.ownShutter();                        // 0.184.0: she has a proper one round her
                 p("fringe").xRot = -0.05F;
                 p("fringe").xScale = 1 - 0.85F * Mth.clamp((stare - 0.6F) * 2.5F, 0, 1);
                 p("fringe").x += 3.4F * side * Mth.clamp((stare - 0.6F) * 2.5F, 0, 1);

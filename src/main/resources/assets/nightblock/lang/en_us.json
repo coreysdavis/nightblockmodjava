@@ -768,5 +768,12 @@
   "block.nightblock.blank_sheet": "Blank Sheet",
   "block.nightblock.mantrap_jaws": "Mantrap",
   "block.nightblock.wagon_side": "Wagon Side",
-  "block.nightblock.coach_door": "Coach Door"
+  "block.nightblock.coach_door": "Coach Door",
+  "block.nightblock.mushroom_door": "Flap of Cap",
+  "block.nightblock.wax_door": "Wax Seal",
+  "block.nightblock.glasshouse_door": "Glasshouse Door",
+  "block.nightblock.bed_leaves": "Hungry Leaves",
+  "block.nightblock.well_lid": "Well Lid",
+  "block.nightblock.shell_door": "Shell Door",
+  "block.nightblock.pool_jaws": "Something in the Pool"
 }

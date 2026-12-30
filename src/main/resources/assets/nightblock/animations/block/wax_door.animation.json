@@ -1,0 +1,45 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.wax_door.open": {
+   "animation_length": 1.6,
+   "bones": {
+    "wax": {
+     "scale": {
+      "0.00": [
+       1,
+       1,
+       1
+      ],
+      "1.60": [
+       1,
+       0.02,
+       1
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.wax_door.shut": {
+   "animation_length": 1.6,
+   "bones": {
+    "wax": {
+     "scale": {
+      "0.00": [
+       1,
+       0.02,
+       1
+      ],
+      "1.60": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

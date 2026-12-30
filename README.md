@@ -1323,6 +1323,21 @@ Rest are no longer booths, but somewhere built round their keeper out of blocks 
 - **The Last Inn:** three floors of front, with a hall to walk into: a desk, a wall of keys, and doors up the walls that are far
   too small. Shut: the front door, and one window lights upstairs.
 
+![The Sunken Garden's own shops and its Lily Stall](docs/shops_garden.png)
+
+**So have the Sunken Garden's (0.184.0):**
+
+- **The Proving Mound:** the inside of a giant mushroom, to walk into. Shut: a flap of the red cap folds down over the door.
+- **The Hungry Bed:** a flowerpot as big as a room, the last gardener's boots beside it. Shut: the leaves fold in across the front.
+- **The Wellhead:** a well under a little roof, a bucket of wares beside it. Shut: she goes down, and the lid goes on.
+- **The Reed Blind:** boards through shallow water and tall reeds. They turn a corner, so you find her late. Shut: the one lamp
+  goes out and she keeps still.
+- **The Moth Room:** a round pavilion hung with gauze, open on three sides, round a caged lantern. Shut: the lantern goes out.
+- **The Tidewrack Forge:** a giant shell in a rock pool, a forge in its mouth. Shut: the shell's own spiral door closes.
+- **The Quiet Hive:** a six-sided room of honeycomb under a straw roof, to walk into. Shut: wax seals the doorway.
+- **The Lantern Pool:** a railed jetty over dark water, him at the end. Shut: his light goes out and very large teeth come up.
+- **The Lily Stall:** a small glasshouse full of lilies, to walk into. Shut: the glass door shuts and the lamps go out.
+
 The moving pieces are made in Blender (tools/bakehouse). A tree that would stand where one of the larger places does is left out.
 
 **The first nine each shut in their own way too (0.184.0)**, in place of the booth's shutter. The three you walk into shut their doors.

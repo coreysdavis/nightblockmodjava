@@ -182,7 +182,8 @@ def build(name, model, seed):
 
 DOORS = {"cask_door": "Cask Lid", "vault_door": "Vault Door", "pie_door": "Slice of Pie", "stone_roller": "Stone Roller", "road_barrier": "Road Barrier",
          "archery_butt": "Archery Butt", "wall_posters": "Posters", "blank_sheet": "Blank Sheet", "mantrap_jaws": "Mantrap", "wagon_side": "Wagon Side",
-         "coach_door": "Coach Door"}
+         "coach_door": "Coach Door", "mushroom_door": "Flap of Cap", "wax_door": "Wax Seal", "glasshouse_door": "Glasshouse Door", "bed_leaves": "Hungry Leaves",
+         "well_lid": "Well Lid", "shell_door": "Shell Door", "pool_jaws": "Something in the Pool"}
 
 
 def files():

@@ -1,0 +1,45 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.shell_door.open": {
+   "animation_length": 1.0,
+   "bones": {
+    "door": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "1.00": [
+       0,
+       -112,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.shell_door.shut": {
+   "animation_length": 1.0,
+   "bones": {
+    "door": {
+     "rotation": {
+      "0.00": [
+       0,
+       -112,
+       0
+      ],
+      "1.00": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

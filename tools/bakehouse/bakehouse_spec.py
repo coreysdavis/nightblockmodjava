@@ -354,6 +354,134 @@ COACH_BOXES = [
     ("body", "lamp_left", (-41, 34, -12), (6, 9, 4), "brass"), ("body", "lamp_right", (35, 34, -12), (6, 9, 4), "brass"),
 ] + cartwheel("body", "wl", 14, -34, 32, 53, flat=True) + cartwheel("body", "wr", 14, 34, 32, 53, flat=True)
 
+# ------------------------------------------------------------------ the Sunken Garden's shops (0.184.0)
+PAINTS.update({
+    "cap_red": (166, 34, 30), "cap_spot": (228, 220, 202), "gill": (206, 188, 154), "wax": (208, 142, 34), "wax_light": (242, 190, 78),
+    "leaf": (52, 104, 42), "leaf_light": (108, 160, 68), "leaf_in": (172, 56, 82), "shell": (222, 196, 160), "shell_dark": (170, 116, 82),
+    "pearl": (236, 220, 212), "tooth": (222, 214, 182), "gum": (92, 34, 46), "frame": (74, 112, 96), "pane_green": (116, 148, 86), "boot": (62, 44, 34),
+})
+
+# The Proving Mound: a flap of the mushroom's own cap, propped up over the way in until closing.
+MOUND_BONES = {"body": (None, (0, 0, 0)), "flap": ("body", (0, 33, -8))}
+MOUND_BOXES = [
+    ("body", "brow", (-14, 32, -12), (28, 4, 5), "cap_red"),
+    ("flap", "skin", (-13, 1, -12), (26, 31, 3), "cap_red"), ("flap", "swell", (-10, 4, -14), (20, 25, 2), "cap_red"),
+    ("flap", "swell_top", (-6, 8, -15.5), (12, 17, 1.5), "cap_red"), ("flap", "hem", (-13, 0, -11.5), (26, 1.5, 3.5), "gill"),
+] + [("flap", "gill%d" % i, (-11.5 + i * 4, 2, -9), (1, 29, 1), "gill") for i in range(6)] + [
+    ("flap", "spot%d" % i, (x, y, z), (s, s, 1), "cap_spot") for i, (x, y, z, s) in enumerate(((-4, 12, -16.2, 6), (4, 24, -14.8, 4), (-9, 23, -14.8, 4), (6, 6, -14.8, 3), (-12, 9, -12.8, 3), (10, 15, -12.8, 3)))]
+
+# The Quiet Hive: the wax that runs down over the doorway from its lintel.
+WAX_BONES = {"body": (None, (0, 0, 0)), "wax": ("body", (0, 34, -9))}
+WAX_BOXES = [("body", "lintel", (-12, 32, -11), (24, 5, 4), "wax")] + [
+    ("body", "drip%d" % i, (x, 32 - h, -10.6), (2.5, h, 2), "wax_light") for i, (x, h) in enumerate(((-11, 9), (-7, 4), (5, 3), (8.5, 12)))] + [
+    ("wax", "seal", (-10, 0, -11), (20, 33, 3), "wax")]
+for _r in range(6):
+    for _c in range(3 if _r % 2 else 4):
+        _x, _y = -9.5 + _c * 5 + (2.5 if _r % 2 else 0), 1.5 + _r * 5.2
+        WAX_BOXES += [("wax", "cell%d_%d" % (_r, _c), (_x, _y + 1, -11.7), (4, 2.4, 0.8), "wax_light"), ("wax", "cell_in%d_%d" % (_r, _c), (_x + 0.9, _y, -11.6), (2.2, 4.4, 0.7), "wax_light")]
+
+# The Lily Stall: a glasshouse door, most of its panes gone and two of them green.
+GLASS_BONES = {"body": (None, (0, 0, 0)), "door": ("body", (-9, 0, -9))}
+GLASS_BOXES = [
+    ("body", "jamb_left", (-11, 0, -10), (2, 34, 3), "frame"), ("body", "jamb_right", (9, 0, -10), (2, 34, 3), "frame"), ("body", "head", (-12, 34, -10.5), (24, 3, 4), "frame"),
+    ("door", "stile_left", (-9, 0, -10), (2.5, 33, 2), "frame"), ("door", "stile_right", (6.5, 0, -10), (2.5, 33, 2), "frame"),
+    ("door", "rail_low", (-6.5, 0, -10), (13, 6, 2), "frame"), ("door", "rail_mid", (-6.5, 18, -10), (13, 2, 2), "frame"), ("door", "rail_high", (-6.5, 31, -10), (13, 2, 2), "frame"),
+    ("door", "bar", (-0.75, 6, -9.8), (1.5, 25, 1.6), "frame"), ("door", "pane_a", (-6.5, 6, -9.4), (5.75, 12, 0.6), "pane_green"),
+    ("door", "pane_b", (0.75, 20, -9.4), (5.75, 11, 0.6), "pane_green"), ("door", "shard", (0.75, 6, -9.4), (3, 5, 0.6), "pane_green"),
+    ("door", "handle", (5.8, 14, -11.4), (1.6, 5, 1.6), "brass"),
+]
+
+
+# The Hungry Bed: the leaves round the pot's rim, laid back in the sun until closing. Each is drawn upright from its foot.
+def leaf(bone, x, y, z, length, wide, face):
+    """face: the way across it, "x" for a leaf that folds forward or back, "z" for one that folds sideways."""
+    out, n = [], 5
+    for i in range(n):
+        w, h = wide * (0.45, 0.85, 1.0, 0.8, 0.4)[i], length / n
+        for part, k, d, c in (("blade", 1.0, 2, "leaf"), ("rib", 0.16, 3, "leaf_light")):
+            a = (w * k, h + 0.4, d) if face == "x" else (d, h + 0.4, w * k)
+            out.append((bone, "%s_%s%d" % (bone, part, i), (x - a[0] / 2, y + i * h, z - a[2] / 2), a, c))
+        if 0 < i < n - 1:
+            for s in (-1, 1):
+                a = (3, 1.5, 1) if face == "x" else (1, 1.5, 3)
+                c = (x + s * (w / 2 + 1), z) if face == "x" else (x, z + s * (w / 2 + 1))
+                out.append((bone, "%s_tooth%d_%d" % (bone, i, s), (c[0] - a[0] / 2, y + i * h + h / 2, c[1] - a[2] / 2), a, "tooth"))
+    return out
+
+
+BED_FEET = {"left_a": (-45, 34, -46, "z"), "left_b": (-45, 34, -18, "z"), "right_a": (45, 34, -45, "z"), "right_b": (45, 34, -17, "z"),
+            "back_a": (-15, 34, 14, "x"), "back_b": (15, 34, 15, "x"), "front_a": (-19, 0, -91, "x"), "front_b": (19, 0, -94, "x")}
+BED_BONES = dict({"body": (None, (0, 0, 0))}, **{k: ("body", v[:3]) for k, v in BED_FEET.items()})
+BED_BOXES = sum((leaf(k, v[0], v[1], v[2], 50 if k[0] != "f" else 47, 26 if k[0] != "f" else 32, v[3]) for k, v in BED_FEET.items()), []) + [
+    # the last gardener's boots, side by side where he left them
+    ("body", "boot_a", (46, 0, -104), (5, 9, 5), "boot"), ("body", "toe_a", (46, 0, -108), (5, 4, 4), "boot"),
+    ("body", "boot_b", (53, 0, -103), (5, 9, 5), "boot", (0, -20, 0), (55, 0, -100)), ("body", "toe_b", (53, 0, -107), (5, 4, 4), "boot", (0, -20, 0), (55, 0, -100)),
+]
+BED_MOVES = moves(1.4, left_a=("rotation", [0, 0, -68], [0, 0, 42]), left_b=("rotation", [0, 0, -60], [0, 0, 50]), right_a=("rotation", [0, 0, 62], [0, 0, -46]),
+                  right_b=("rotation", [0, 0, 70], [0, 0, -40]), back_a=("rotation", [-64, 0, 0], [38, 0, 0]), back_b=("rotation", [-56, 0, 0], [46, 0, 0]),
+                  front_a=("rotation", [0, 0, -14], [0, 0, 66]), front_b=("rotation", [0, 0, 14], [0, 0, -66]))
+
+# The Wellhead: the well's lid, stood up behind her until closing, and the bucket the wares go up and down in.
+LID_BONES = {"body": (None, (0, 0, 0)), "lid": ("body", (0, 16, -8))}
+LID_BOXES = wheel("lid", "boards", 24, 0, -32, 16, 3, "wood", step=4, flat=True) + [
+    ("lid", "batten_a", (-20, 19, -44), (40, 1.5, 4), "oak"), ("lid", "batten_b", (-20, 19, -24), (40, 1.5, 4), "oak"),
+    ("lid", "ring", (-3, 19, -34), (6, 2.5, 1.5), "iron"), ("lid", "ring_b", (-3, 19, -30.5), (6, 2.5, 1.5), "iron"),
+    ("body", "hinge", (-6, 14, -9), (12, 2.5, 3), "iron"),
+    ("body", "rope", (-34.5, 24, -49.5), (1, 42, 1), "straw"), ("body", "bucket", (-38, 12, -53), (8, 9, 8), "wood"), ("body", "hoop", (-38.4, 14, -53.4), (8.8, 1.5, 8.8), "iron"),
+    ("body", "bail_l", (-38, 21, -49.5), (1, 4, 1), "iron"), ("body", "bail_r", (-31, 21, -49.5), (1, 4, 1), "iron"), ("body", "bail", (-38, 25, -49.5), (8, 1, 1), "iron"),
+    ("body", "ware_a", (-36.5, 20, -51), (3, 3, 3), "red"), ("body", "ware_b", (-33.5, 20, -48.5), (3, 2, 3), "yellow"),
+]
+
+
+# The Tidewrack Forge: the shell's spire and the lip of its mouth, and the round door it shuts with. Its body is built of blocks.
+def across(name, r, cx, cy, cz, d, paint, step=3):
+    """A round plate standing on edge, its axis across the front."""
+    out = []
+    for i, y in enumerate(range(-r, r, step)):
+        half = round((r * r - (y + step / 2) ** 2) ** 0.5 * 2) / 2 if r > abs(y + step / 2) else 0
+        if half > 0:
+            out.append(("body", "%s%d" % (name, i), (cx, cy + y, cz - half), (d, step, half * 2), paint))
+    return out
+
+
+SHELL_BONES = {"body": (None, (0, 0, 0)), "door": ("body", (-25, 0, 5))}
+SHELL_BOXES = wheel("door", "plate", 24, 0, 20, -13, 3, "shell_dark", step=3)
+_a = 0.0
+for _i in range(74):
+    _d = 1.5 + _a * 1.15
+    _a += 3.0 / max(_d, 3)
+    SHELL_BOXES.append(("door", "whorl%d" % _i, (-1.8 + math.cos(_a) * _d, 18.2 + math.sin(_a) * _d, -14), (3.6, 3.6, 1.2), "pearl"))
+for _i in range(18):
+    _a = math.radians(_i * 20)
+    _x, _y = math.cos(_a) * 28, 20 + math.sin(_a) * 27
+    SHELL_BOXES.append(("body", "lip%d" % _i, (_x - 2.5, _y - 5.5, -12), (5, 11, 6), "pearl" if _i % 3 else "shell", (0, 0, _i * 20), (_x, _y, 0)))
+for _i, (_r, _x, _w) in enumerate(((33, 40, 7), (27, 47, 8), (21, 55, 8), (15, 63, 7), (9, 70, 7), (4, 77, 6))):
+    SHELL_BOXES += across("spire%d_" % _i, _r, _x, 14, 40, _w, "shell_dark" if _i % 2 else "shell")
+    if _r > 5:
+        SHELL_BOXES += across("rib%d_" % _i, _r + 2, _x, 14, 40, 1.5, "pearl", step=4)
+
+
+# Its block stands in front of the mouth, so that the counter behind it can be clicked.
+SHELL_BOXES = [b[:2] + ((b[2][0], b[2][1], b[2][2] + 16),) + b[3:] for b in SHELL_BOXES]
+
+# The Lantern Pool: what he is on the end of. Its teeth lie open round him under the water, and stand up at closing.
+def fang(bone, name, x, z, h, w, lean):
+    out, lx, lz = [], lean[0], lean[1]
+    for i, (a, b, k) in enumerate(((0, 0.42, 1.0), (0.42, 0.34, 0.68), (0.76, 0.24, 0.36))):
+        s = w * k
+        out.append((bone, "%s_%d" % (name, i), (x + lx * i - s / 2, -6 + h * a, z + lz * i - s / 2), (s, h * b + 0.5, s), "tooth"))
+    return out
+
+
+JAW_BONES = {"body": (None, (0, 0, 0)), "front": ("body", (0, -6, -74)), "back": ("body", (0, -6, -22)), "left": ("body", (-27, -6, -48)), "right": ("body", (27, -6, -48))}
+JAW_BOXES = [("front", "gum_f", (-24, -8, -77), (48, 4, 6), "gum"), ("back", "gum_b", (-24, -8, -25), (48, 4, 6), "gum"),
+             ("left", "gum_l", (-30, -8, -74), (6, 4, 52), "gum"), ("right", "gum_r", (24, -8, -74), (6, 4, 52), "gum")]
+for _i, (_x, _h) in enumerate(((-20, 40), (-10, 32), (0, 36), (10, 32), (20, 40))):
+    JAW_BOXES += fang("front", "tf%d" % _i, _x, -74, _h, 7, (0, 0.8)) + fang("back", "tb%d" % _i, _x, -22, _h + 14, 7, (0, -3))
+for _i, (_z, _h) in enumerate(((-66, 38), (-54, 46), (-42, 42), (-30, 50))):
+    JAW_BOXES += fang("left", "tl%d" % _i, -27, _z, _h, 7, (3, 0)) + fang("right", "tr%d" % _i, 27, _z, _h, 7, (-3, 0))
+
+
 MODELS = {
     "bakehouse_oven": {"bones": OVEN_BONES, "boxes": OVEN_BOXES, "animations": OVEN_ANIMATIONS, "bounds": (4, 5, 2)},
     "bakehouse_door": {"bones": DOOR_BONES, "boxes": DOOR_BOXES, "animations": DOOR_ANIMATIONS, "bounds": (2, 3, 1)},
@@ -368,4 +496,12 @@ MODELS = {
     "mantrap_jaws": {"bones": TRAP_BONES, "boxes": TRAP_BOXES, "bounds": (8, 6, 2), "animations": moves(0.35, left=("rotation", [0, 0, 0], [0, 0, 52]), right=("rotation", [0, 0, 0], [0, 0, -52]))},
     "wagon_side": {"bones": WAGON_BONES, "boxes": WAGON_BOXES, "bounds": (8, 6, 1), "animations": moves(0.9, lower=("rotation", [0, 0, 0], [-90, 0, 0]), upper=("rotation", [0, 0, 0], [78, 0, 0]))},
     "coach_door": {"bones": COACH_BONES, "boxes": COACH_BOXES, "bounds": (8, 7, 2), "animations": moves(0.5, door=("rotation", [0, 0, 0], [0, 112, 0]))},
+    "mushroom_door": {"bones": MOUND_BONES, "boxes": MOUND_BOXES, "bounds": (4, 5, 2), "animations": moves(0.9, flap=("rotation", [0, 0, 0], [80, 0, 0]))},
+    "wax_door": {"bones": WAX_BONES, "boxes": WAX_BOXES, "bounds": (3, 4, 1), "animations": moves(1.6, wax=("scale", [1, 1, 1], [1, 0.02, 1]))},
+    "glasshouse_door": {"bones": GLASS_BONES, "boxes": GLASS_BOXES, "bounds": (4, 4, 1), "animations": moves(0.7, door=("rotation", [0, 0, 0], [0, 108, 0]))},
+    "bed_leaves": {"bones": BED_BONES, "boxes": BED_BOXES, "bounds": (14, 8, 3), "animations": BED_MOVES},
+    "well_lid": {"bones": LID_BONES, "boxes": LID_BOXES, "bounds": (8, 6, 2), "animations": moves(0.8, lid=("rotation", [0, 0, 0], [100, 0, 0]))},
+    "shell_door": {"bones": SHELL_BONES, "boxes": SHELL_BOXES, "bounds": (12, 6, 1), "animations": moves(1.0, door=("rotation", [0, 0, 0], [0, 112, 0]))},
+    "pool_jaws": {"bones": JAW_BONES, "boxes": JAW_BOXES, "bounds": (14, 6, 1), "animations": moves(0.4, front=("rotation", [0, 0, 0], [-90, 0, 0]), back=("rotation", [0, 0, 0], [90, 0, 0]),
+                                                                                                     left=("rotation", [0, 0, 0], [0, 0, 90]), right=("rotation", [0, 0, 0], [0, 0, -90]))},
 }

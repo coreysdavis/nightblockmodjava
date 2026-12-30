@@ -45,7 +45,9 @@ public class KeeperRenderer extends EntityRenderer<Keepers.Keeper> {
         // 0.184.0: the leech doctor steps back from his counter, wares and all, as the wagon's side folds up in front of him.
         float back = k.ownShutter() && "brewer_road".equals(k.look()) ? k.shutter(partial) * 0.8F : 0;
         pose.pushPose();
-        pose.translate(-k.front().getStepX() * back, 0, -k.front().getStepZ() * back);
+        // The well mason goes back down, arms and all, before the lid goes on.
+        float sunk = k.ownShutter() && "mason_garden".equals(k.look()) ? k.shutter(partial) * 1.6F : 0;
+        pose.translate(-k.front().getStepX() * back, -sunk, -k.front().getStepZ() * back);
         if (k.plain()) plain.render(k, yaw, partial, pose, buffers, light);
         else if (own.containsKey(k.look())) own.get(k.look()).render(k, yaw, partial, pose, buffers, light);
         else peddler.render(k, yaw, partial, pose, buffers, light);

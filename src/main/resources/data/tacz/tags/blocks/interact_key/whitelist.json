@@ -65,6 +65,13 @@
     "nightblock:blank_sheet",
     "nightblock:mantrap_jaws",
     "nightblock:wagon_side",
-    "nightblock:coach_door"
+    "nightblock:coach_door",
+    "nightblock:mushroom_door",
+    "nightblock:wax_door",
+    "nightblock:glasshouse_door",
+    "nightblock:bed_leaves",
+    "nightblock:well_lid",
+    "nightblock:shell_door",
+    "nightblock:pool_jaws"
   ]
 }
