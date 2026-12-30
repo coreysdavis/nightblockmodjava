@@ -48,7 +48,7 @@ public class KeeperRenderer extends EntityRenderer<Keepers.Keeper> {
         // The well mason goes back down, arms and all, before the lid goes on.
         float sunk = k.ownShutter() && "mason_garden".equals(k.look()) ? k.shutter(partial) * 1.6F : 0;
         // The tinker goes back down in his box. The shadow is on his wall, which stands further back than a booth's, and goes out with the light.
-        if (k.ownShutter() && "tinker_foundry".equals(k.look())) sunk = k.shutter(partial) * 1.7F;
+        if (k.ownShutter() && ("tinker_foundry".equals(k.look()) || "collector_cemetery".equals(k.look()))) sunk = k.shutter(partial) * ("tinker_foundry".equals(k.look()) ? 1.7F : 2.0F);   // and the grave robber under his boards
         if (k.ownShutter() && "painter_foundry".equals(k.look())) {
             if (k.shutter(partial) > 0.9F) {
                 pose.popPose();

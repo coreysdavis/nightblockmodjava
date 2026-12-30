@@ -1,0 +1,45 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.tomb_slab.open": {
+   "animation_length": 1.6,
+   "bones": {
+    "slab": {
+     "position": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "1.60": [
+       -39,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.tomb_slab.shut": {
+   "animation_length": 1.6,
+   "bones": {
+    "slab": {
+     "position": {
+      "0.00": [
+       -39,
+       0,
+       0
+      ],
+      "1.60": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

@@ -1353,6 +1353,20 @@ Rest are no longer booths, but somewhere built round their keeper out of blocks 
 - **The Pay Office:** rails to queue between, a bench, a clock and one window, to walk into. Shut: the window's grille and the front door.
 - **The Tinker's Stall:** a toy box as big as a shed with its lid up. Shut: he goes down and the lid comes down.
 
+![The Cemetery's own shops and Mourner's Rest](docs/shops_cemetery.png)
+
+**And the Cemetery's (0.184.0)**, every one of them out in the open, since the dead keep shop at night:
+
+- **The Wake Table:** a long table laid for a funeral tea, a candle at every place and one chair pulled out. Shut: the candles go out.
+- **The Weeping Plot:** one railed bed as long as a person, her in it among the lilies. Shut: the lilies close and she lies back down.
+- **The Tombcutter's:** a stone yard, rows of blank headstones and a finished one on a rail. Shut: the finished one runs across in front of him.
+- **The Gibbet Stand:** a crossroads, his cage hung over it and his wares round him in smaller cages. Shut: the cage is winched up two blocks.
+- **The Last Likeness:** a gallery with no roof, death masks down both sides, all looking at the middle. Shut: black curtains fall at both ends.
+- **The Coffin Forge:** a half ring of coffins stood on end, him in the middle one. One is empty, and says YOU. Shut: the lids close, and his.
+- **The Embalmer's:** a pale pavilion on columns, somebody under a sheet and things in jars. Shut: sheets come down between the columns.
+- **The Grave Robber's:** an open dig, the finds laid out along its edge. Shut: he ducks, and boards go over his corner of it.
+- **Mourner's Rest:** an old lychgate with benches in it and a bank of candles. Shut (at dusk: she keeps day hours): the veil is drawn.
+
 The moving pieces are made in Blender (tools/bakehouse). A tree that would stand where one of the larger places does is left out.
 
 **The first nine each shut in their own way too (0.184.0)**, in place of the booth's shutter. The three you walk into shut their doors.

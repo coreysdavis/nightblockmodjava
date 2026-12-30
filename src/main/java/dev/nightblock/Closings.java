@@ -170,6 +170,50 @@ final class Closings {
                 for (int x = -1; x <= 1; x++) for (int y = 1; y <= 2; y++) p.join(x, y, 1);
                 door(p, k);
             }
+            // The candles go out; the lilies close and she lies back down; the slab runs across; his cage goes up.
+            case "baker_cemetery", "gardener_cemetery", "fletcher_cemetery" -> {
+                dark(p, k);
+                pieces(p, k);
+            }
+            case "mason_cemetery" -> {
+                dark(p, k);
+                pieces(p, k);
+                for (int x = 2; x <= 3; x++) for (int y = 0; y <= 1; y++) set(p, k, x, y, 2, Blocks.AIR.defaultBlockState());
+                for (int x = -1; x <= 1; x++) for (int y = 0; y <= 2; y++) set(p, k, x, y, 2, Blocks.BARRIER.defaultBlockState());
+            }
+            // Black curtains at both ends.
+            case "painter_cemetery" -> {
+                dark(p, k);
+                pieces(p, k);
+                fence(p, k, 0, 3, 4);
+                fence(p, k, 0, 3, -4);
+            }
+            // The lids close, his last.
+            case "smith_cemetery" -> {
+                dark(p, k);
+                pieces(p, k);
+            }
+            // Sheets on all four sides.
+            case "brewer_cemetery" -> {
+                dark(p, k);
+                pieces(p, k);
+                fence(p, k, 0, 3, 2);
+                fence(p, k, 0, 3, -3);
+                for (int x : new int[]{-3, 3}) for (int f = -2; f <= 1; f++) for (int y = 0; y <= 3; y++)
+                    if (p.get(x, y, f).isAir()) set(p, k, x, y, f, Blocks.BARRIER.defaultBlockState());
+            }
+            // Boards over his corner of the hole.
+            case "collector_cemetery" -> {
+                dark(p, k);
+                pieces(p, k);
+                for (int x = -1; x <= 1; x++) for (int f = -1; f <= 0; f++) if (p.get(x, 1, f).isAir()) set(p, k, x, 1, f, Blocks.BARRIER.defaultBlockState());
+            }
+            // The veil is drawn.
+            case "mourner_cemetery" -> {
+                dark(p, k);
+                pieces(p, k);
+                for (int x = -1; x <= 1; x++) for (int y = 0; y <= 2; y++) if (p.get(x, y, 1).isAir()) set(p, k, x, y, 1, Blocks.BARRIER.defaultBlockState());
+            }
             // The lid comes down on him.
             case "tinker_foundry" -> {
                 dark(p, k);
@@ -262,7 +306,7 @@ final class Closings {
         for (int x = g[0]; x <= g[1]; x++) for (int f = f0; f <= f1; f++) for (int y = 0; y <= g[4]; y++) {
             BlockState st = p.get(x, y, f), out = null;
             Block b = st.getBlock();
-            if (b == Blocks.LANTERN) out = Lamplighter.LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, st.getValue(LanternBlock.HANGING));
+            if (b == Blocks.LANTERN || b == Blocks.SOUL_LANTERN) out = Lamplighter.LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, st.getValue(LanternBlock.HANGING));
             else if (b == Blocks.JACK_O_LANTERN) out = Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(CarvedPumpkinBlock.FACING, st.getValue(CarvedPumpkinBlock.FACING));
             else if (b == Blocks.LIGHT) out = Blocks.AIR.defaultBlockState();
             else if (b == Blocks.LAVA_CAULDRON) out = Blocks.CAULDRON.defaultBlockState();
@@ -293,6 +337,19 @@ final class Closings {
             level.playSound(null, x, y, z, shut ? SoundEvents.FIRE_EXTINGUISH : SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 0.6F);
         } else if ("painter_foundry".equals(k.look())) {
             level.playSound(null, x, y, z, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 1.2F, shut ? 0.5F : 0.8F);
+        } else if ("baker_cemetery".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.CANDLE_EXTINGUISH : SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.2F, 0.7F);
+        } else if ("gardener_cemetery".equals(k.look())) {
+            level.playSound(null, x, y, z, SoundEvents.AZALEA_LEAVES_PLACE, SoundSource.BLOCKS, 1.3F, shut ? 0.5F : 0.8F);
+            level.playSound(null, x, y, z, SoundEvents.ROOTED_DIRT_PLACE, SoundSource.BLOCKS, 1.0F, 0.6F);
+        } else if ("mason_cemetery".equals(k.look())) {
+            level.playSound(null, x, y, z, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.8F, 0.5F);
+        } else if ("fletcher_cemetery".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.CHAIN_PLACE : SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1.4F, 0.6F);
+        } else if ("painter_cemetery".equals(k.look()) || "brewer_cemetery".equals(k.look()) || "mourner_cemetery".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.WOOL_PLACE : SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 1.6F, 0.6F);
+        } else if ("smith_cemetery".equals(k.look()) || "collector_cemetery".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.WOODEN_TRAPDOOR_CLOSE : SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 1.3F, 0.5F);
         } else if ("tinker_foundry".equals(k.look())) {
             level.playSound(null, x, y, z, shut ? SoundEvents.CHEST_CLOSE : SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 1.3F, 0.6F);
         } else if ("baker_foundry".equals(k.look()) || "gardener_foundry".equals(k.look()) || "mason_foundry".equals(k.look())) {
@@ -329,6 +386,11 @@ final class Closings {
             case "gardener_foundry" -> new int[]{-2, 2, 0, 3, -2, 3, 4};
             case "mason_foundry" -> new int[]{-1, 1, 0, 4, -1, 1, 3};
             case "tinker_foundry" -> new int[]{-2, 2, 0, 3, -2, 1, 3};
+            case "mason_cemetery" -> new int[]{-1, 1, 0, 2, 2, 2, 3};
+            case "painter_cemetery" -> new int[]{-2, 2, 0, 5, -4, 4, 5};
+            case "brewer_cemetery" -> new int[]{-3, 3, 0, 3, -3, 2, 3};
+            case "collector_cemetery" -> new int[]{-1, 1, 0, 2, -1, 0, 5};
+            case "mourner_cemetery" -> new int[]{-1, 1, 0, 2, -1, 1, 2};
             case "gardener_garden" -> new int[]{-2, 2, 0, 2, 1, 3, 4};
             case "collector_garden" -> new int[]{-2, 2, -1, 2, 1, 2, 3};
             case "painter_road" -> new int[]{-2, 2, 0, 3, 1, 1, 2};

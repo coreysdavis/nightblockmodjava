@@ -281,7 +281,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE WAKE BAKER - The Wake Table, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: the baker's body, dead - bone skin, blue eyes, a candle on the hat, blue soul fire burning in the chest.
-    // Place: a booth; a little range with blue fire in it on the counter.
+    // Place: a long table laid out of doors for a funeral tea, a candle at every place, the coffin behind him and one chair pulled out. Shut: the candles go out.
     // Sells: Stale Bread x12 (2), Cookies x16 (2), Cake (3), Steak x4 (9), Honey Bottles x2 (8), Milk (8), Funeral Loaf (12).
     // Special: Funeral Loaf - for ten minutes, being hit does not stop you healing.
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -309,7 +309,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE WEEPING GARDENER - The Weeping Plot, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: buried to the chest in the bed she keeps; lilies have come up through the only two holes there were (her eyes).
-    // Place: a booth.
+    // Place: one railed bed as long as a person, her in it among the lilies. Shut: the lilies close and she lies back down.
     // Sells: Bone Meal x16 (2), Beetroot Seeds x8 (1), Dark Oak Saplings x4 (3), Carrots x4 (6), Wheat Seeds x8 (5), Water Bucket (12), Corpse Meal x2 (12).
     // Special: Corpse Meal - one handful, and everything planted within three blocks is ripe at once.
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -337,7 +337,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE TOMBCUTTER - The Tombcutter's, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: his head is a headstone, and he does the lettering himself; he leaves the name until he has seen whose it is.
-    // Place: a booth; stone dust drifts from his chisel while he works.
+    // Place: a stone yard, rows of blank headstones and a finished one on a rail. Shut: the finished one is run across in front of him.
     // Sells: Deepslate Bricks x48 (5), Stone Bricks x48 (4), Iron Bars x16 (5), Ladders x16 (7), Glass x16 (9), Scaffolding x16 (11), Burial Wall x2 (12).
     // Special: Burial Wall - use it on the ground and a deepslate-brick wall five wide and three high comes up across your way.
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -359,13 +359,15 @@
         "Yours came out beautifully. It's a pity you'll never get to read it."
       ],
       // closing - said at dawn: daylight blurs the letters on his face; he'll carve again after dark.
-      "closing": "Daylight blurs the letters on my face. I'll carve again once it's dark."
+      "closing": "Daylight blurs the letters on my face. I'll carve again once it's dark.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Mind the slab. It's finished, and I'd hate to have to put your name on it."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE GIBBETED FLETCHER - The Gibbet Stand, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: hanged in a cage at the crossroads; he has had a long time to work his arms out through the bars.
-    // Place: a booth beside the gibbet.
+    // Place: a crossroads; his cage hangs over it, his wares round him in smaller cages. Shut: the cage is winched up two blocks.
     // Sells: Arrows x32 (4), Hangman's Arrows x4 (8), Bow (5), Crossbow (18), Leads x2 (8), Spyglass (12), Gibbet Chain x2 (10).
     // Special: Gibbet Chain - use it at an edge: it hangs down up to 24 blocks and can be climbed. (Hangman's Arrows hoist what they hit by the neck for six seconds.)
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -393,7 +395,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE MASK PAINTER - The Last Likeness, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: she paints the dead as they were, from death masks; behind her own mask are only the eyes of all the others.
-    // Place: a booth.
+    // Place: a gallery with no roof, open at both ends, death masks down both sides. Shut: black curtains fall at both ends.
     // Sells: Black Dye x16 (2), White Dye x16 (2), Candles x8 (2), Red Dye x8 (5), Yellow Dye x8 (5), Paintings x4 (7), Death Mask (10).
     // Special: Death Mask - for twenty seconds monsters take you for one of them, until you hit or shoot. Guardians are not fooled.
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -415,13 +417,15 @@
         "I've worn so many faces that I can't remember which one was mine."
       ],
       // closing - said at dawn: begs them not to look at the dead in daylight.
-      "closing": "Please don't look at us in this light. None of us was painted for the sun."
+      "closing": "Please don't look at us in this light. None of us was painted for the sun.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Everybody out before the curtains come down. The ones who stay end up on the wall."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE COFFIN SMITH - The Coffin Forge, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: he makes the nails and the box they go in; he stands in an upright coffin he was asked to finish from the inside, lid hinged at his side.
-    // Place: a booth; soul fire shows inside the coffin when he looks up at somebody.
+    // Place: a half ring of coffins stood on end, him in the middle one; one is empty, and has a plate on it that says YOU. Shut: the lids close, his last.
     // Sells: Iron Shovel (3), Iron Axe (5), Shield (5), Iron Boots (7), Iron Helmet (18), Iron Chestplate (30), Coffin Nails (14).
     // Special: Coffin Nails - mends all the armour, shields and tools you carry, as good as new. Not guns.
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -449,7 +453,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE EMBALMER - The Embalmer's, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: a beaked figure that everybody takes for a plague doctor in a mask. It is not a mask.
-    // Place: a booth, with somebody laid out on the table.
+    // Place: a pale pavilion on columns, open all round, somebody under a sheet and things in jars. Shut: sheets are drawn between the columns.
     // Sells: Healing Splash (7), Night Vision 8 min (5), Slow Falling 4 min (6), Regeneration 8 min (18), Swiftness 8 min (14), Embalming Fluid (12).
     // Special: Embalming Fluid - drink it: poison, wither, slowness and the like leave you, and stay away for three minutes.
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -471,13 +475,15 @@
         "Breathe out for me, slowly. Good. Now try not to breathe back in."
       ],
       // closing - said at dawn: they'll both start to turn in the heat - go.
-      "closing": "You'll start to turn in this heat, and so will I. Off you go."
+      "closing": "You'll start to turn in this heat, and so will I. Off you go.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out from under the sheets, please. I would have to start work on you."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE GRAVE ROBBER - The Grave Robber's, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: a silent grave robber with a sack over both shoulders, bigger than he is; the thing he dug up does the selling.
-    // Place: a booth, a spade leaning on it and somebody's crown on the counter.
+    // Place: an open dig, the finds laid out along its edge. Shut: he ducks, and boards go over his corner of it.
     // Sells: Bones x16 (1), Gold Ingots x8 (6), Bottles o' Enchanting x16 (12), Diamonds x3 (38), Golden Apples x2 (26), Totem of Undying (50), Grave Robber's Spade (25).
     // Special: Grave Robber's Spade - break graves, urns and old bones with it: there is always something under them. Sixty blocks and it is done.
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -499,7 +505,9 @@
         "The last man who asked where we found all this is in the sack with the rest."
       ],
       // closing - said at dawn: the robber sleeps by day, so it lies in the sack and waits.
-      "closing": "He sleeps through the day now, so I just lie in the sack and wait."
+      "closing": "He sleeps through the day now, so I just lie in the sack and wait.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out of the hole, please. He's putting the boards over, and he doesn't check first."
     },
 
     // ------------------------------------------------------------------------------------------------------------
@@ -1227,7 +1235,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE MOURNER - Mourner's Rest, the Cemetery's first stall (a candle-lit stall among the headstones).
     // Looks: she has cried her eyes out, all but one; a veil drawn over her, a wet handkerchief, and a wrist and hand on her that are not hers (her lines: his).
-    // Place: a booth.
+    // Place: an old lychgate with benches in it, a bank of candles, her veil hung across the back. Shut: the veil is drawn across the front.
     // Sells: Soul Lanterns x4 (4), Candles x8 (3), Deepslate Bricks x32 (6), Iron Bars x16 (8), Healing Potion (12), Golden Apples x2 (20), Bookshelves x4 (10), Totem of Undying (60), Moon Amulet (6).
     // Special: no 'only here' ware. The Moon Amulet makes night fall at once when used.
     // Hours: day hours (her island's hours: "day") - she is not dead, and her Moon Amulets are wanted by day. Her shutter is still the Cemetery's gate.
@@ -1249,7 +1257,9 @@
         "Buy something for the pain. I tried it myself, but it takes something back."
       ],
       // closing - said ~30 s before dark: she can't be out after dark - he'll want his hand back.
-      "closing": "I can't be out after dark. He'll want his hand back."
+      "closing": "I can't be out after dark. He'll want his hand back.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "I'm drawing the veil now. Please go home while you still can."
     },
 
     // ------------------------------------------------------------------------------------------------------------

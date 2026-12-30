@@ -1,0 +1,45 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.gallery_curtain.open": {
+   "animation_length": 0.9,
+   "bones": {
+    "cloth": {
+     "scale": {
+      "0.00": [
+       1,
+       1,
+       1
+      ],
+      "0.90": [
+       1,
+       0.13,
+       1
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.gallery_curtain.shut": {
+   "animation_length": 0.9,
+   "bones": {
+    "cloth": {
+     "scale": {
+      "0.00": [
+       1,
+       0.13,
+       1
+      ],
+      "0.90": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

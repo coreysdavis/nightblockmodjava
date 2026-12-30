@@ -69,7 +69,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
     public void setupAnim(Keepers.Keeper k, float swing, float amount, float age, float headYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
         float t = (k.shutter(1) > 0.95F ? 0 : age) + k.getId() * 37 % 200;             // dead still behind a shut gate, until it sees you
-        float stare = k.ownShutter() && trade.equals("smith_crypt") ? k.stare(age - k.tickCount) * (1 - k.shutter(1)) : k.stare(age - k.tickCount), work = 1 - stare;
+        float stare = k.ownShutter() && (trade.equals("smith_crypt") || trade.equals("smith_cemetery")) ? k.stare(age - k.tickCount) * (1 - k.shutter(1)) : k.stare(age - k.tickCount), work = 1 - stare;
         float yaw = Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD * stare, pitch = Mth.clamp(headPitch, -30, 35) * Mth.DEG_TO_RAD * stare;
         float side = (k.getId() & 1) == 0 ? 1 : -1;
         ModelPart body = p("body"), head = p("head");
@@ -717,6 +717,9 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 head.yRot += yaw;
                 head.xRot += 0.34F * work + pitch;
                 hands(t, work, 0.10F, 0.14F);
+                float under = k.ownShutter() ? k.shutter(1) : 0;            // 0.184.0: she lies back down in her bed
+                body.y += 24 * under;
+                body.visible = under < 0.95F;
                 boolean open = stare > 0.45F;
                 for (String s : new String[]{"r", "l"}) {
                     float out = s.equals("r") ? 1 : -1;
@@ -745,6 +748,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
             }
             case "fletcher_cemetery" -> {
                 ModelPart cage = p("cage");
+                if (k.ownShutter()) cage.y -= 32 * k.shutter(1);              // 0.184.0: winched up, two blocks
                 cage.zRot = Mth.sin(t * 0.045F) * 0.05F;
                 cage.yRot = Mth.sin(t * 0.021F) * 0.25F * work;
                 cage.xRot = 0.16F * stare + Mth.cos(t * 0.045F) * 0.02F;      // swings in to look at you
@@ -776,6 +780,9 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 p("right_arm").xRot -= up * 0.45F;
                 p("right_fore").xRot -= up * 0.75F;
                 float open = stare * stare * (3 - 2 * stare);
+                boolean in = k.ownShutter() && k.shutter(1) > 0.8F;           // 0.184.0: his arms go in before the lid does
+                p("right_arm").visible = !in;
+                p("left_arm").visible = !in;
                 p("lid").yRot = 1.95F * open + (stare < 0.05F ? Math.max(0, Mth.sin(t * 0.23F)) * 0.04F : 0);
                 p("inside").z -= 2.2F * open;
                 p("inside").visible = stare > 0.02F;

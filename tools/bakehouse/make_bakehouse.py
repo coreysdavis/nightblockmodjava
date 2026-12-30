@@ -187,7 +187,9 @@ DOORS = {"cask_door": "Cask Lid", "vault_door": "Vault Door", "pie_door": "Slice
          "coach_door": "Coach Door", "mushroom_door": "Flap of Cap", "wax_door": "Wax Seal", "glasshouse_door": "Glasshouse Door", "bed_leaves": "Hungry Leaves",
          "well_lid": "Well Lid", "shell_door": "Shell Door", "pool_jaws": "Something in the Pool", "slag_door": "Slag Oven Door", "scrap_gate": "Scrap Gate",
          "person_mould": "Mould for a Person", "boiler_hatch": "Boiler Hatch", "wall_shadows": "Shadows on the Wall", "steam_hammer": "Steam Hammer",
-         "still_coils": "Still", "office_door": "Pay Office Door", "toybox_lid": "Toy Box Lid"}
+         "still_coils": "Still", "office_door": "Pay Office Door", "toybox_lid": "Toy Box Lid",
+         "wake_table": "Wake Table", "plot_lilies": "Lilies", "tomb_slab": "Tomb Slab", "gibbet_arm": "Gibbet", "gallery_curtain": "Black Curtain",
+         "death_masks": "Death Masks", "coffin_ring": "Coffins", "embalm_sheets": "Sheets", "dig_boards": "Boards", "mourning_veil": "Mourning Veil"}
 
 
 def files():

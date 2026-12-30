@@ -1,0 +1,45 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.embalm_sheets.open": {
+   "animation_length": 1.0,
+   "bones": {
+    "cloth": {
+     "scale": {
+      "0.00": [
+       1,
+       1,
+       1
+      ],
+      "1.00": [
+       1,
+       0.12,
+       1
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.embalm_sheets.shut": {
+   "animation_length": 1.0,
+   "bones": {
+    "cloth": {
+     "scale": {
+      "0.00": [
+       1,
+       0.12,
+       1
+      ],
+      "1.00": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

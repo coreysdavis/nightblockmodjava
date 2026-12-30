@@ -165,11 +165,23 @@ public final class ModContent {
     public static final RegistryObject<Block> OFFICE_DOOR = shopPiece("office_door", MapColor.COLOR_GREEN, SoundType.METAL, false);
     public static final RegistryObject<Block> TOYBOX_LID = shopPiece("toybox_lid", MapColor.COLOR_BLUE, SoundType.WOOD, false);
 
+    /** The same, in the Cemetery's shops. */
+    public static final RegistryObject<Block> WAKE_TABLE = shopPiece("wake_table", MapColor.WOOL, SoundType.WOOD, false);
+    public static final RegistryObject<Block> PLOT_LILIES = shopPiece("plot_lilies", MapColor.PLANT, SoundType.GRASS, false);
+    public static final RegistryObject<Block> TOMB_SLAB = shopPiece("tomb_slab", MapColor.STONE, SoundType.STONE, false);
+    public static final RegistryObject<Block> GIBBET_ARM = shopPiece("gibbet_arm", MapColor.WOOD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> GALLERY_CURTAIN = shopPiece("gallery_curtain", MapColor.COLOR_BLACK, SoundType.WOOL, false);
+    public static final RegistryObject<Block> DEATH_MASKS = shopPiece("death_masks", MapColor.QUARTZ, SoundType.BONE_BLOCK, true);
+    public static final RegistryObject<Block> COFFIN_RING = shopPiece("coffin_ring", MapColor.WOOD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> EMBALM_SHEETS = shopPiece("embalm_sheets", MapColor.WOOL, SoundType.WOOL, false);
+    public static final RegistryObject<Block> DIG_BOARDS = shopPiece("dig_boards", MapColor.WOOD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> MOURNING_VEIL = shopPiece("mourning_veil", MapColor.COLOR_BLACK, SoundType.WOOL, false);
+
     private static RegistryObject<Block> shopPiece(String name, MapColor colour, SoundType sound, boolean still) {
         return BLOCKS.register(name, () -> {
             BlockBehaviour.Properties p = BlockBehaviour.Properties.of().mapColor(colour).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(sound)
                     .isViewBlocking((s, l, q) -> false).isSuffocating((s, l, q) -> false).isValidSpawn((s, l, q, e) -> false);
-            return still ? new Bakehouse.Still(p, !name.equals("wall_posters")) : new Bakehouse.Door(p);
+            return still ? new Bakehouse.Still(p, !name.equals("wall_posters") && !name.equals("death_masks")) : new Bakehouse.Door(p);
         });
     }
 

@@ -689,6 +689,192 @@ for _i, (_x, _y, _z, _t, _c) in enumerate(((-36, 0, -90, 12, "toy_red"), (-23, 0
                   ("body", "cube_s%d" % _i, (_x - 0.4, _y + 1.5, _z + 1.5), (11.8, 8, 8), _c, (0, _t, 0), _p), ("body", "cube_u%d" % _i, (_x + 1.5, _y + 1, _z + 1.5), (8, 10.4, 8), _c, (0, _t, 0), _p)]
 
 
+# ------------------------------------------------------------------ the Cemetery's shops (0.184.0)
+PAINTS.update({
+    "soul": (92, 214, 232), "soul_core": (216, 250, 255), "jar_glow": (150, 214, 164), "bone": (212, 204, 180), "bone_dark": (164, 154, 128),
+    "linen": (222, 220, 212), "linen_dark": (190, 188, 182), "crape": (32, 29, 38), "crape_light": (52, 47, 62), "slate": (94, 98, 106), "slate_dark": (56, 59, 66),
+    "box_wood": (84, 56, 42), "box_dark": (54, 36, 28), "satin": (134, 34, 46), "lily": (238, 236, 226), "lily_shade": (208, 210, 196), "pollen": (214, 164, 46), "stem": (56, 90, 50),
+})
+GLOW |= {"soul", "soul_core", "jar_glow"}
+GLYPHS = {"R": ("110", "101", "110", "101", "101"), "I": ("111", "010", "010", "010", "111"), "P": ("110", "101", "110", "100", "100"),
+          "Y": ("101", "101", "111", "010", "010"), "O": ("111", "101", "101", "101", "111"), "U": ("101", "101", "101", "101", "111")}
+
+
+def letters(bone, name, word, cx, top, z, cell, paint, rot=None, pivot=None):
+    """A word on something that faces the front, read from the front (where +x is on the left)."""
+    out, x0 = [], cx + (len(word) * 4 - 1) * cell / 2
+    for n, ch in enumerate(word):
+        for r, row in enumerate(GLYPHS[ch]):
+            for c, v in enumerate(row):
+                if v == "1":
+                    box = (bone, "%s%d_%d%d" % (name, n, r, c), (x0 - (n * 4 + c + 1) * cell, top - (r + 1) * cell, z), (cell, cell, 0.6), paint)
+                    out.append(box + (rot, pivot) if rot else box)
+    return out
+
+
+def candle(name, x, y, z, h, flames="flames"):
+    return [("body", name, (x - 1.2, y, z - 1.2), (2.4, h, 2.4), "bone"), (flames, name + "_flame", (x - 0.9, y + h + 0.6, z - 0.9), (1.8, 3, 1.8), "soul"),
+            (flames, name + "_core", (x - 0.5, y + h + 0.3, z - 1.1), (1, 1.8, 2.2), "soul_core")]
+
+
+def cloth(bone, name, x0, x1, y0, y1, z, light, dark, step=8, side=False):
+    """A hanging cloth in folds, across the front, or (side) along z at x = z."""
+    out = []
+    for i in range(int((x1 - x0) / step)):
+        a, deep = x0 + i * step, 0.9 if i % 2 else 0
+        at, size = ((z + deep, y0, a), (1.4, y1 - y0, step)) if side else ((a, y0, z + deep), (step, y1 - y0, 1.4))
+        out.append((bone, "%s%d" % (name, i), at, size, dark if i % 2 else light))
+    return out
+
+
+# The Wake Table (block at f -2): the table itself, laid, a candle at every place; the flames go out at closing.
+WAKE_BONES = {"body": (None, (0, 0, 0)), "flames": ("body", (0, 14, -48))}
+WAKE_BOXES = [("body", "top", (-62, 13, -56), (124, 2, 16), "linen"), ("body", "runner", (-62, 15, -50.5), (124, 0.4, 5), "crape"),
+              ("body", "teapot", (15, 15, -52), (6, 5, 6), "slate"), ("body", "spout", (21, 17, -50), (3, 1.4, 1.4), "slate"), ("body", "knob", (17, 20, -50), (2, 1.4, 2), "brass"),
+              ("body", "cake_dish", (-26, 15, -53), (10, 1, 10), "linen_dark"), ("body", "cake", (-25, 16, -52), (8, 5, 8), "crape_light"), ("body", "icing", (-25.3, 20, -52.3), (8.6, 1.4, 8.6), "linen")]
+for _i in range(8):                                     # the cloth hangs down in front, and at the ends
+    WAKE_BOXES.append(("body", "skirt%d" % _i, (-62 + _i * 15.5, 2 + _i % 2, -56.6 - 0.5 * (_i % 2)), (15.5, 12, 1), "linen_dark" if _i % 2 else "linen"))
+WAKE_BOXES += [("body", "end_l", (-62.6, 3, -56), (1, 11, 16), "linen_dark"), ("body", "end_r", (61.6, 3, -56), (1, 11, 16), "linen_dark")]
+for _i, _x in enumerate((-54, -38, 32, 50)):
+    WAKE_BOXES += [("body", "plate%d" % _i, (_x - 3.5, 15, -55), (7, 0.8, 7), "slate"), ("body", "bun%d" % _i, (_x - 1.8, 15.8, -53.4), (3.6, 2.2, 3.6), "bread"),
+                   ("body", "cup%d" % _i, (_x + 4.5, 15, -53), (2.6, 2.6, 2.6), "linen")] + candle("candle%d" % _i, _x - 6, 15, -45, 5 + _i % 3 * 2)
+WAKE_BOXES += candle("candle_a", 27, 15, -46, 9) + candle("candle_b", -15, 15, -44, 7) + candle("candle_c", 59, 15, -45, 4)
+WAKE_MOVES = moves(0.4, flames=("scale", [0.02, 0.02, 0.02], [1, 1, 1]))
+
+# The Weeping Plot (block at f -2): lilies all round her, every one on a bone of its own; they close up at closing.
+LILY_BONES, LILY_BOXES, _l = {"body": (None, (0, 0, 0))}, [], {}
+for _i, (_x, _z, _h) in enumerate(((-19, -20, 17), (19, -22, 15), (-22, -31, 12), (22, -33, 14), (-18, -42, 10), (19, -44, 11), (-12, -48, 8), (13, -50, 7), (-8, -18, 21), (10, -17, 23), (-21, -12, 20), (21, -11, 19))):
+    _b = "lily%d" % _i
+    LILY_BONES[_b] = ("body", (_x, _h, _z))
+    LILY_BOXES += [("body", "stem%d" % _i, (_x - 0.7, 0, _z - 0.7), (1.4, _h, 1.4), "stem"), ("body", "blade_a%d" % _i, (_x - 0.8, 0, _z - 0.4), (1.6, _h * 0.6, 0.8), "leaf", (0, 0, 24), (_x, 0, _z)),
+                   ("body", "blade_b%d" % _i, (_x - 0.8, 0, _z - 0.4), (1.6, _h * 0.5, 0.8), "leaf_light", (0, 0, -28), (_x, 0, _z)), (_b, "throat%d" % _i, (_x - 1.2, _h - 0.5, _z - 1.2), (2.4, 2.4, 2.4), "lily_shade"),
+                   (_b, "pollen%d" % _i, (_x - 0.5, _h + 1, _z - 0.5), (1, 5, 1), "pollen")]
+    for _n, (_rx, _rz) in enumerate(((-42, 0), (42, 0), (0, 42), (0, -42))):
+        LILY_BOXES.append((_b, "petal%d_%d" % (_i, _n), (_x - (1.8 if _rx else 0.5), _h, _z - (0.5 if _rx else 1.8)), (3.6 if _rx else 1, 6.5, 1 if _rx else 3.6), "lily" if _n % 2 else "lily_shade", (_rx, 0, _rz), (_x, _h, _z)))
+    _l[_b] = ("scale", [0.34, 1.25, 0.34], [1, 1, 1])
+LILY_MOVES = moves(1.4, **_l)
+
+# The Tombcutter's (block at f -2): a finished slab on a rail beside his bench, run across in front of him at closing.
+TOMB_BONES = {"body": (None, (0, 0, 0)), "slab": ("body", (0, 0, -64))}
+TOMB_BOXES = [("body", "rail_a", (-20, 0, -68), (78, 1.4, 2), "steel"), ("body", "rail_b", (-20, 0, -62), (78, 1.4, 2), "steel"), ("body", "stop_a", (-21, 0, -69), (2, 4, 10), "box_dark"), ("body", "stop_b", (57, 0, -69), (2, 4, 10), "box_dark"),
+              ("slab", "bogie", (-16, 1.4, -68), (32, 3, 8), "box_wood"), ("slab", "stone", (-17, 4, -67), (34, 32, 6), "slate"), ("slab", "shoulder", (-14, 36, -67), (28, 4, 6), "slate"), ("slab", "crown", (-9, 40, -67), (18, 3, 6), "slate"),
+              ("slab", "line_a", (-11, 14, -67.3), (22, 1.2, 0.6), "slate_dark"), ("slab", "line_b", (-8, 11, -67.3), (16, 1.2, 0.6), "slate_dark")] + letters("slab", "rip", "RIP", 0, 34, -67.4, 2.4, "slate_dark")
+TOMB_MOVES = moves(1.6, slab=("position", [0, 0, 0], [39, 0, 0]))
+
+# The Gibbet Stand (block at f -2): the post and arm his cage hangs from, his wares in little cages of their own, and a winch.
+GIB_BONES = {"body": (None, (0, 0, 0)), "chain": ("body", (0, 106, -32)), "winch": ("body", (0, 26, 1))}
+GIB_BOXES = [("body", "post", (-4, 0, -5), (8, 116, 8), "box_dark"), ("body", "foot_a", (-16, 0, -4), (32, 5, 6), "box_wood"), ("body", "foot_b", (-3, 0, -14), (6, 5, 26), "box_wood"), ("body", "arm", (-3, 108, -40), (6, 6, 40), "box_dark"),
+             ("body", "brace", (-2, 88, -4), (4, 30, 4), "box_wood", (-45, 0, 0), (0, 88, -2)), ("body", "cross", (-44, 98, -4), (88, 5, 5), "box_wood"), ("body", "cap", (-5, 116, -6), (10, 2, 10), "iron"),
+             ("body", "sheave", (-1.5, 104, -36), (3, 6, 8), "iron"), ("winch", "drum", (-7, 23, -1), (14, 6, 6), "iron"), ("winch", "crank", (7, 25, 1), (2, 9, 2), "rust"), ("winch", "handle", (8, 32, 1), (5, 2, 2), "wood"),
+             ("body", "crow", (-26, 103, -4), (5, 5, 8), "feather"), ("body", "crow_head", (-25.5, 107, -7), (4, 4, 4), "feather"), ("body", "crow_beak", (-24.2, 108, -9), (1.4, 1.4, 2), "bone_dark"), ("body", "crow_tail", (-25, 104, 4), (3, 1.4, 5), "feather")]
+for _i in range(19):
+    GIB_BOXES.append(("chain", "link%d" % _i, ((-1.5, 103 - _i * 3, -32.4) if _i % 2 else (-0.4, 103 - _i * 3, -33.5)), ((3, 3, 0.8) if _i % 2 else (0.8, 3, 3)), "iron"))
+for _i, (_x, _y) in enumerate(((-38, 52), (38, 46), (22, 66), (-20, 70))):
+    GIB_BOXES += [("body", "line%d" % _i, (_x - 0.6, _y + 14, -2.1), (1.2, 98 - _y - 14, 1.2), "iron"), ("body", "lid%d" % _i, (_x - 6, _y + 13, -7.5), (12, 1.4, 12), "rust"), ("body", "pan%d" % _i, (_x - 6, _y, -7.5), (12, 1.4, 12), "rust")]
+    for _n, (_a, _c) in enumerate(((-6, -7.5), (5, -7.5), (-6, 3.5), (5, 3.5), (-0.5, -7.5), (-0.5, 3.5), (-6, -2), (5, -2))):
+        GIB_BOXES.append(("body", "bar%d_%d" % (_i, _n), (_x + _a, _y + 1, _c), (1, 12, 1), "iron"))
+GIB_BOXES += [("body", "skull", (-41, 54, -4.5), (6, 6, 6), "bone"), ("body", "skull_eye_a", (-40, 56.5, -4.8), (1.6, 1.8, 0.5), "ink"), ("body", "skull_eye_b", (-37.6, 56.5, -4.8), (1.6, 1.8, 0.5), "ink"),
+              ("body", "lamp", (35.5, 47.6, -4), (5, 7, 5), "soul"), ("body", "lamp_top", (35, 54.6, -4.5), (6, 1.4, 6), "iron"), ("body", "rope_coil", (18, 67.4, -5), (8, 4, 7), "straw"), ("body", "rope_hole", (20.5, 71.2, -2.8), (3, 0.5, 2.6), "dark")]
+for _i in range(5):
+    GIB_BOXES += [("body", "arrow%d" % _i, (-23.6 + _i * 1.8, 71.4, -3 + _i % 2 * 2), (0.7, 15, 0.7), "wood"), ("body", "fletch%d" % _i, (-24.2 + _i * 1.8, 83, -3 + _i % 2 * 2), (1.8, 3.6, 0.5), "blue")]
+GIB_MOVES = moves(1.0, chain=("scale", [1, 0.44, 1], [1, 1, 1]), winch=("rotation", [720, 0, 0], [0, 0, 0]))
+
+# The Last Likeness: a black curtain over each end of the gallery, hung from its own block, looped up until closing; and the masks.
+CURTAIN_BONES = {"body": (None, (0, 0, 0)), "cloth": ("body", (0, 1, 0))}
+CURTAIN_BOXES = [("body", "rod", (-42, 1, -1), (84, 2, 2), "brass"), ("body", "tie_l", (-40, -40, -1.6), (5, 2, 4), "brass"), ("body", "tie_r", (35, -40, -1.6), (5, 2, 4), "brass"),
+                 ("body", "drape_l", (-40, -64, -1), (4, 65, 2.6), "crape"), ("body", "drape_r", (36, -64, -1), (4, 65, 2.6), "crape")] + cloth("cloth", "fold", -40, 40, -64, 1, -0.8, "crape", "crape_light")
+CURTAIN_MOVES = moves(0.9, cloth=("scale", [1, 1, 1], [1, 0.13, 1]))
+
+
+def mask(n, cx, cy, w, h, mouth, tilt, paint):
+    """A death mask on the wall behind."""
+    piv, r, z = (cx, cy, 6), (0, 0, tilt), 4.6
+    return [("body", "%s_%d" % (part, n), (cx + x, cy + y, z + dz), size, col, r, piv) for part, x, y, dz, size, col in (
+        ("face", -w / 2, -h / 2, 0, (w, h, 3.4), paint), ("chin", -w / 2 + 1.5, -h / 2 - 1.5, 0.4, (w - 3, 1.5, 3), paint), ("brow", -w / 2 + 0.6, h / 2 - 3.2, -0.7, (w - 1.2, 1.2, 0.8), paint),
+        ("nose", -0.8, -1.2, -1.2, (1.6, 3, 1.4), paint), ("eye_a", -w / 2 + 1.4, 0.2, -0.3, (1.9, 1.5, 0.6), "ink"), ("eye_b", w / 2 - 3.3, 0.2, -0.3, (1.9, 1.5, 0.6), "ink"),
+        ("mouth", -mouth[0] / 2, -h / 2 + 1, -0.3, (mouth[0], mouth[1], 0.6), "ink"))]
+
+
+MASK_BOXES = mask(0, -3.4, 9.6, 7.4, 9.4, (2, 2.4), 5, "linen") + mask(1, 4.4, 4.4, 6.6, 8.4, (3.6, 0.9), -7, "bone")
+
+# The Coffin Forge (block at f -2): four more coffins stood up in a half ring with his in the middle; their lids shut, and one is empty.
+RING_BONES, RING_BOXES, _l = {"body": (None, (0, 0, 0))}, [], {}
+
+
+def coffin(n, cx, cz, turn, hinge, empty):
+    a, bone = math.radians(turn), "lid%d" % n
+    piv, r = (cx, 0, cz), (0, turn, 0)
+
+    def at(x, z):
+        return (cx + x * math.cos(a) + z * math.sin(a), 0, cz - x * math.sin(a) + z * math.cos(a))
+    RING_BONES[bone] = ("body", at(9 * hinge, -5))
+
+    def box(b, name, x, y, z, size, col):
+        RING_BOXES.append((b, "%s_%d" % (name, n), (cx + x, y, cz + z), size, col, r, piv))
+    box("body", "back", -8, 1, 4, (16, 36, 1.4), "box_dark")
+    for sg in (-1, 1):
+        box("body", "side%d" % sg, 8 * sg - 0.7, 0, -5, (1.4, 30, 10), "box_wood")
+        box("body", "neck%d" % sg, 6.4 * sg - 0.7, 30, -5, (1.4, 8, 10), "box_wood")
+    box("body", "head", -7, 38, -5, (14, 1.4, 10), "box_wood")
+    box("body", "foot", -8, 0, -5, (16, 1.4, 10), "box_wood")
+    box("body", "lining", -7.2, 1.4, 3.2, (14.4, 34, 0.9), "satin" if empty else "crape_light")
+    if empty:
+        box("body", "pillow", -4.5, 27, 1.4, (9, 6, 2), "linen")
+        box("body", "plate", -6, 39.6, -4.6, (12, 6, 1), "brass")
+        for g in letters("body", "you%d_" % n, "YOU", cx, 45, cz - 5, 0.9, "ink", r, piv):
+            RING_BOXES.append(g)
+    else:
+        box("body", "skull", -3, 27, -2, (6, 6, 6), "bone")
+        box("body", "jaw", -2, 25.6, -1.8, (4, 1.4, 4), "bone_dark")
+        box("body", "eye_a", -2.2, 29, -2.3, (1.6, 1.8, 0.6), "ink")
+        box("body", "eye_b", 0.6, 29, -2.3, (1.6, 1.8, 0.6), "ink")
+        box("body", "spine", -0.8, 11, 0.4, (1.6, 15, 1.6), "bone_dark")
+        for i in range(4):
+            box("body", "rib%d" % i, -4 + i * 0.3, 22 - i * 2.4, -1.4, (8 - i * 0.6, 1.3, 3.4), "bone")
+        box("body", "hips", -3, 10, -0.6, (6, 2.4, 3), "bone")
+        for sg in (-1, 1):
+            box("body", "leg%d" % sg, 2 * sg - 0.8, 1.4, 0, (1.6, 9, 1.6), "bone")
+        box("body", "hands", -3.6, 17.4, -2.6, (7.2, 1.5, 1.5), "bone_dark")
+    box(bone, "lid_low", -9, 0.6, -6.4, (18, 30, 1.4), "box_wood")
+    box(bone, "lid_top", -7.4, 30.6, -6.4, (14.8, 9, 1.4), "box_wood")
+    box(bone, "cross_up", -0.9, 14, -7, (1.8, 16, 0.8), "brass")
+    box(bone, "cross_on", -3.6, 23.6, -7, (7.2, 1.8, 0.8), "brass")
+    _l[bone] = ("rotation", [0, 0, 0], [0, 112 * hinge, 0])
+
+
+for _n, _c in enumerate(((-26, -33, -24, -1, False), (26, -33, 24, 1, False), (-43, -50, -52, -1, False), (43, -50, 52, 1, True))):
+    coffin(_n, *_c)
+RING_MOVES = moves(0.7, **_l)
+
+# The Embalmer's (block at f -3): sheets on all four sides of the pavilion, looped up under its roof until closing, and jars on chains.
+SHEETS_BONES = {"body": (None, (0, 0, 0)), "cloth": ("body", (0, 64, 0))}
+SHEETS_BOXES = cloth("cloth", "front", -40, 40, 1, 64, -80, "linen", "linen_dark") + cloth("cloth", "rear", -40, 40, 1, 64, -1, "linen", "linen_dark") + \
+    cloth("cloth", "side_l", -72, -8, 1, 64, -48, "linen", "linen_dark", side=True) + cloth("cloth", "side_r", -72, -8, 1, 64, 46, "linen", "linen_dark", side=True)
+for _i, (_x, _y, _z, _in) in enumerate(((-34, 36, -62, "eye"), (-24, 44, -70, "hand"), (33, 38, -66, "eye"), (23, 46, -72, "heart"), (-36, 42, -30, "heart"), (36, 40, -34, "hand"))):
+    SHEETS_BOXES += [("body", "jar_line%d" % _i, (_x - 0.4, _y + 10, _z - 0.4), (0.8, 54 - _y, 0.8), "iron"), ("body", "jar%d" % _i, (_x - 3.5, _y, _z - 3.5), (7, 8, 7), "jar_glow"), ("body", "jar_lid%d" % _i, (_x - 3, _y + 8, _z - 3), (6, 1.8, 6), "brass"),
+                     ("body", "jar_foot%d" % _i, (_x - 3.8, _y - 0.8, _z - 3.8), (7.6, 1.2, 7.6), "brass")]
+    if _in == "eye":
+        SHEETS_BOXES += [("body", "ball%d" % _i, (_x - 2, _y + 2, _z - 3.9), (4, 4, 7.8), "lily"), ("body", "iris%d" % _i, (_x - 0.9, _y + 3, _z - 4.1), (1.8, 1.8, 8.2), "blue")]
+    elif _in == "heart":
+        SHEETS_BOXES += [("body", "heart%d" % _i, (_x - 2, _y + 2.6, _z - 3.9), (4, 2.8, 7.8), "satin"), ("body", "heart_low%d" % _i, (_x - 1, _y + 1.4, _z - 3.8), (2, 1.4, 7.6), "satin")]
+    else:
+        SHEETS_BOXES += [("body", "palm%d" % _i, (_x - 1.6, _y + 1, _z - 3.8), (3.2, 2.6, 7.6), "skin_c")] + [("body", "finger%d_%d" % (_i, _n), (_x - 1.6 + _n * 1.2, _y + 3.6, _z - 3.8), (0.8, 2 + _n % 2, 7.6), "skin_c") for _n in range(3)]
+SHEETS_MOVES = moves(1.0, cloth=("scale", [1, 1, 1], [1, 0.12, 1]))
+
+# The Grave Robber's (block on the back edge of the dig, f -2, y 1): the boards that go over his corner of it.
+DIG_BONES = {"body": (None, (0, 0, 0)), "boards": ("body", (0, 0, -24))}
+DIG_BOXES = [("boards", "board%d" % _i, (-27 + (_i * 7) % 5, 0.4 + 0.2 * (_i % 2), -41.5 + _i * 6.7), (52 + (_i * 3) % 4, 2, 6.3), "box_wood" if _i % 2 else "wood") for _i in range(5)] + [
+    ("boards", "batten_a", (-19, 2.4, -41), (4, 1.4, 32.5), "box_dark"), ("boards", "batten_b", (15, 2.4, -41), (4, 1.4, 32.5), "box_dark"),
+    ("body", "spade_shaft", (33, 4, 2), (1.6, 26, 1.6), "wood", (0, 0, -9), (34, 0, 3)), ("body", "spade_grip", (30.8, 29.4, 2), (6, 1.6, 1.6), "wood", (0, 0, -9), (34, 0, 3)), ("body", "spade_blade", (31, -2, 2.2), (6, 8, 1.2), "steel", (0, 0, -9), (34, 0, 3))]
+DIG_MOVES = moves(1.0, boards=("position", [0, 0, 0], [0, 0, 32]))
+
+# Mourner's Rest (block at f -3): her veil across the back of the lychgate, and the rest of it, drawn across the front at closing.
+VEIL_BONES = {"body": (None, (0, 0, 0)), "left": ("body", (-31, 0, -72)), "right": ("body", (31, 0, -72))}
+VEIL_BOXES = [("body", "rail", (-32, 46, -73), (64, 1.6, 1.6), "brass"), ("body", "rail_back", (-32, 46, -13), (64, 1.6, 1.6), "brass")] + cloth("body", "back", -31, 31, 5, 46, -13, "crape", "crape_light", 7.75) + \
+    cloth("left", "fold_l", -31, 0, 2, 46, -73, "crape", "crape_light", 7.75) + cloth("right", "fold_r", 0, 31, 2, 46, -73, "crape", "crape_light", 7.75)
+VEIL_MOVES = moves(1.2, left=("scale", [1, 1, 1], [0.14, 1, 1.6]), right=("scale", [1, 1, 1], [0.14, 1, 1.6]))
+
+
 MODELS = {
     "bakehouse_oven": {"bones": OVEN_BONES, "boxes": OVEN_BOXES, "animations": OVEN_ANIMATIONS, "bounds": (4, 5, 2)},
     "bakehouse_door": {"bones": DOOR_BONES, "boxes": DOOR_BOXES, "animations": DOOR_ANIMATIONS, "bounds": (2, 3, 1)},
@@ -720,4 +906,15 @@ MODELS = {
     "still_coils": {"bones": COIL_BONES, "boxes": COIL_BOXES, "bounds": (10, 7, 3), "animations": COIL_MOVES},
     "office_door": {"bones": OFFICE_BONES, "boxes": OFFICE_BOXES, "bounds": (5, 6, 2), "animations": moves(0.7, door=("rotation", [0, 0, 0], [0, 108, 0]))},
     "toybox_lid": {"bones": TOY_BONES, "boxes": TOY_BOXES, "bounds": (14, 7, 2), "animations": moves(0.9, lid=("rotation", [0, 0, 0], [98, 0, 0]), crank=("rotation", [0, 0, 0], [720, 0, 0]))},
+    # the Cemetery's
+    "wake_table": {"bones": WAKE_BONES, "boxes": WAKE_BOXES, "bounds": (12, 4, 1), "animations": WAKE_MOVES},
+    "plot_lilies": {"bones": LILY_BONES, "boxes": LILY_BOXES, "bounds": (8, 4, 1), "animations": LILY_MOVES},
+    "tomb_slab": {"bones": TOMB_BONES, "boxes": TOMB_BOXES, "bounds": (12, 5, 1), "animations": TOMB_MOVES},
+    "gibbet_arm": {"bones": GIB_BONES, "boxes": GIB_BOXES, "bounds": (10, 9, 4), "animations": GIB_MOVES},
+    "gallery_curtain": {"bones": CURTAIN_BONES, "boxes": CURTAIN_BOXES, "bounds": (8, 10, -2), "animations": CURTAIN_MOVES},
+    "death_masks": {"bones": ONE, "boxes": MASK_BOXES, "bounds": (3, 3, 1), "animations": STILL},
+    "coffin_ring": {"bones": RING_BONES, "boxes": RING_BOXES, "bounds": (12, 5, 1), "animations": RING_MOVES},
+    "embalm_sheets": {"bones": SHEETS_BONES, "boxes": SHEETS_BOXES, "bounds": (14, 6, 2), "animations": SHEETS_MOVES},
+    "dig_boards": {"bones": DIG_BONES, "boxes": DIG_BOXES, "bounds": (8, 5, 1), "animations": DIG_MOVES},
+    "mourning_veil": {"bones": VEIL_BONES, "boxes": VEIL_BOXES, "bounds": (12, 5, 1), "animations": VEIL_MOVES},
 }

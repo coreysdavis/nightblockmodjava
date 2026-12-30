@@ -53,7 +53,8 @@ final class Shopfronts {
             case "baker", "gardener", "mason", "fletcher", "painter", "smith", "brewer", "collector", "smith_crypt",
                     "baker_road", "gardener_road", "mason_road", "fletcher_road", "painter_road", "smith_road", "brewer_road", "collector_road", "innkeeper",
                     "baker_garden", "gardener_garden", "mason_garden", "fletcher_garden", "painter_garden", "smith_garden", "brewer_garden", "collector_garden", "florist_garden",
-                    "baker_foundry", "gardener_foundry", "mason_foundry", "fletcher_foundry", "painter_foundry", "smith_foundry", "brewer_foundry", "collector_foundry", "tinker_foundry" -> true;
+                    "baker_foundry", "gardener_foundry", "mason_foundry", "fletcher_foundry", "painter_foundry", "smith_foundry", "brewer_foundry", "collector_foundry", "tinker_foundry",
+                    "baker_cemetery", "gardener_cemetery", "mason_cemetery", "fletcher_cemetery", "painter_cemetery", "smith_cemetery", "brewer_cemetery", "collector_cemetery", "mourner_cemetery" -> true;
             default -> false;
         };
     }
@@ -103,6 +104,8 @@ final class Shopfronts {
             case "baker_foundry", "mason_foundry", "collector_foundry" -> 7.6;
             case "fletcher_foundry" -> 9.2;
             case "smith_foundry" -> 9.0;
+            case "fletcher_cemetery" -> 8.8;
+            case "brewer_cemetery", "mourner_cemetery", "painter_cemetery" -> 7.4;
             case "painter_foundry", "gardener_foundry", "brewer_foundry", "tinker_foundry" -> 6.6;
             case "collector_road" -> 6.2;
             case "gardener_road", "brewer_road", "painter_road", "smith_road" -> 6.4;
@@ -132,6 +135,14 @@ final class Shopfronts {
             case "brewer_foundry": return new int[]{-3, 3, -3, 3, 5};
             case "collector_foundry": return new int[]{-4, 4, -3, Bakehouse.STEP_F, 6};
             case "tinker_foundry": return new int[]{-3, 3, -3, 3, 5};
+            case "baker_cemetery": return new int[]{-4, 4, -3, 3, 5};
+            case "gardener_cemetery": return new int[]{-3, 3, -3, 3, 4};
+            case "mason_cemetery", "smith_cemetery": return new int[]{-3, 3, -3, 3, 5};
+            case "fletcher_cemetery": return new int[]{-3, 3, -3, 3, 8};
+            case "painter_cemetery": return new int[]{-3, 3, -4, 4, 5};
+            case "brewer_cemetery": return new int[]{-3, 3, -3, 3, 6};
+            case "collector_cemetery": return new int[]{-4, 4, -3, 4, 5};
+            case "mourner_cemetery": return new int[]{-3, 3, -3, 2, 6};
             case "gardener_road": return new int[]{-3, 3, -3, 4, 5};
             case "fletcher_road": return new int[]{-2, 2, -3, 5, 5};
             case "mason_road", "collector_road": return new int[]{-3, 3, -3, 3, 6};
@@ -160,6 +171,10 @@ final class Shopfronts {
             case "gardener_garden", "painter_garden" -> at(s, front, -3, 0, 4);
             case "baker_foundry", "gardener_foundry" -> at(s, front, -3, 0, 4);
             case "tinker_foundry", "brewer_foundry" -> at(s, front, -3, 0, 3);
+            case "baker_cemetery" -> at(s, front, -4, 0, 3);
+            case "gardener_cemetery", "mason_cemetery", "fletcher_cemetery", "smith_cemetery", "brewer_cemetery" -> at(s, front, -3, 0, 3);
+            case "painter_cemetery" -> at(s, front, -3, 0, 5);
+            case "collector_cemetery" -> at(s, front, -3, 0, 4);
             case "fletcher_garden" -> at(s, front, 3, 0, 4);
             case "smith_garden" -> at(s, front, -4, 0, 3);
             case "collector_garden" -> at(s, front, 3, 0, 5);
@@ -219,6 +234,15 @@ final class Shopfronts {
             case "brewer_foundry" -> still(p);
             case "collector_foundry" -> payOffice(p);
             case "tinker_foundry" -> toyBox(p);
+            case "baker_cemetery" -> wake(p);
+            case "gardener_cemetery" -> plot(p);
+            case "mason_cemetery" -> tombcutter(p);
+            case "fletcher_cemetery" -> gibbet(p);
+            case "painter_cemetery" -> gallery(p);
+            case "smith_cemetery" -> coffins(p);
+            case "brewer_cemetery" -> pavilion(p);
+            case "collector_cemetery" -> dig(p);
+            case "mourner_cemetery" -> lychgate(p);
             default -> {}
         }
         if (!below(look)) p.footing();
@@ -1321,6 +1345,224 @@ final class Shopfronts {
         for (int x : new int[]{-3, 3}) p.set(x, 1, 2, b(Blocks.LANTERN));
         p.set(3, 0, -3, b(Blocks.RED_GLAZED_TERRACOTTA));
         p.set(-3, 0, -3, b(Blocks.TARGET));
+    }
+
+    // ---- the Cemetery's (0.184.0): all of them out in the open, since the dead keep shop at night and the monsters are about then
+
+    private static void soul(P p, int x, int y, int f) {
+        p.set(x, y, f, b(Blocks.SOUL_LANTERN));
+    }
+
+    private static BlockState candles(int n) {
+        return Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, n).setValue(CandleBlock.LIT, true);
+    }
+
+    /** The Wake Table: a long table laid out of doors for a funeral tea, the guest of honour behind him, and one chair pulled out. */
+    private static void wake(P p) {
+        p.floor(Blocks.PODZOL, Blocks.COARSE_DIRT, Blocks.MOSS_BLOCK);
+        for (int x = -3; x <= 3; x++) for (int f = 0; f <= 2; f++) p.set(x, -1, f, b(p.rng.nextInt(4) == 0 ? Blocks.CRACKED_DEEPSLATE_TILES : Blocks.DEEPSLATE_TILES));
+        p.set(0, 0, -2, facing(ModContent.WAKE_TABLE.get().defaultBlockState(), p.F));
+        // The table is a table: nobody walks through it.
+        for (int x = -3; x <= 3; x++) if (Math.abs(x) > 1) p.set(x, 0, 1, b(Blocks.BARRIER));
+        for (int x : new int[]{-3, -2, 2, 3}) p.prop("dark_oak_chair", x, 0, 0, p.F);
+        for (int x : new int[]{-3, -2, 3}) p.prop("dark_oak_chair", x, 0, 2, p.B);
+        p.prop("dark_oak_chair", 1, 0, 3, p.L);
+        Props.placeBig(p.level, p.at(-1, 0, -3), "coffin", p.F);
+        for (int s : new int[]{-1, 1}) {
+            for (int y = 0; y <= 2; y++) p.set(4 * s, y, -3, b(Blocks.DARK_OAK_FENCE));
+            soul(p, 4 * s, 3, -3);
+            p.prop("urn", 3 * s, 0, -3, p.F);
+            p.set(4 * s, 0, 2, b(Blocks.COBBLED_DEEPSLATE_WALL));
+            soul(p, 4 * s, 1, 2);
+        }
+    }
+
+    /** The Weeping Plot: one railed bed, as long as a person, and her in it among the lilies. A path goes all the way round. */
+    private static void plot(P p) {
+        p.floor(Blocks.GRAVEL, Blocks.GRAVEL, Blocks.COARSE_DIRT);
+        for (int x = -1; x <= 1; x++) for (int f = -2; f <= 1; f++) p.set(x, -1, f, b(p.rng.nextInt(4) == 0 ? Blocks.ROOTED_DIRT : Blocks.PODZOL));
+        p.set(0, 0, -2, facing(ModContent.PLOT_LILIES.get().defaultBlockState(), p.F));
+        for (int s : new int[]{-1, 1}) {
+            Direction out = s > 0 ? p.R : p.L;
+            for (int f = -1; f <= 0; f++) p.prop("iron_railing", 2 * s, 0, f, out);
+            for (int f : new int[]{-2, 1}) p.set(2 * s, 0, f, b(Blocks.POLISHED_DEEPSLATE_WALL));
+            soul(p, 2 * s, 1, 1);
+            p.set(2 * s, 1, -2, candles(3));
+            p.prop("iron_railing", s, 0, -2, p.B);
+        }
+        p.prop("wilted_pot", 3, 0, 2, p.F);
+        p.prop("abandoned_tools", 3, 0, -3, p.L);
+    }
+
+    /** The Tombcutter's: a stone yard, rows of blank headstones waiting, and a finished one on a rail beside his bench. */
+    private static void tombcutter(P p) {
+        p.floor(Blocks.COBBLED_DEEPSLATE, Blocks.TUFF, Blocks.GRAVEL);
+        for (int x = -1; x <= 1; x++) p.set(x, 0, 1, b(Blocks.POLISHED_DEEPSLATE_SLAB));
+        p.set(0, 0, -2, facing(ModContent.TOMB_SLAB.get().defaultBlockState(), p.F));
+        for (int x = 2; x <= 3; x++) for (int y = 0; y <= 1; y++) p.set(x, y, 2, b(Blocks.BARRIER));
+        for (int x : new int[]{-3, -2, 2, 3}) p.prop("headstone_round", x, 0, -1, p.F);
+        for (int x : new int[]{-3, -1, 1, 3}) p.prop("headstone_round", x, 0, -3, p.F);
+        p.prop("headstone_cross", -2, 0, -3, p.F);
+        p.prop("headstone_cross", 2, 0, -3, p.F);
+        p.prop("headstone_broken", -3, 0, 1, p.R);
+        p.set(-2, 0, 1, Blocks.STONECUTTER.defaultBlockState().setValue(net.minecraft.world.level.block.StonecutterBlock.FACING, p.F));
+        p.set(3, 0, 1, b(Blocks.DEEPSLATE));
+        p.set(3, 1, 1, b(Blocks.DEEPSLATE_TILE_SLAB));
+        p.set(2, 0, 1, b(Blocks.POLISHED_DEEPSLATE_WALL));
+        soul(p, 2, 1, 1);
+        p.set(-3, 0, 0, b(Blocks.POLISHED_DEEPSLATE_WALL));
+        soul(p, -3, 1, 0);
+    }
+
+    /** The Gibbet Stand: a crossroads, a signpost, and him hung over the middle of it with his wares in little cages round him. */
+    private static void gibbet(P p) {
+        p.floor(Blocks.PODZOL, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT);
+        for (int x = -3; x <= 3; x++) for (int f = -3; f <= 3; f++) if (Math.abs(x) <= 0 || f >= 1 && f <= 2) p.set(x, -1, f, b(p.rng.nextInt(3) == 0 ? Blocks.PACKED_MUD : Blocks.GRAVEL));
+        p.set(0, 0, -2, facing(ModContent.GIBBET_ARM.get().defaultBlockState(), p.F));
+        Props.placeBig(p.level, p.at(2, 0, 3), "signpost", p.F);
+        p.prop("skull_pile", -2, 0, -1, p.F);
+        p.prop("ribcage", 2, 0, -2, p.L);
+        for (int s : new int[]{-1, 1}) {
+            p.set(3 * s, 0, 0, b(Blocks.COBBLED_DEEPSLATE_WALL));
+            soul(p, 3 * s, 1, 0);
+        }
+        p.prop("raven_post", -3, 0, -3, p.F);
+        p.prop("briar", 3, 0, -3, p.F);
+    }
+
+    /** The Last Likeness: a gallery with no roof, open at both ends. The masks down both sides all look at the middle. */
+    private static void gallery(P p) {
+        p.floor(Blocks.DEEPSLATE_TILES, Blocks.CRACKED_DEEPSLATE_TILES, Blocks.POLISHED_DEEPSLATE);
+        for (int f = -4; f <= 4; f++) for (int s : new int[]{-1, 1}) {
+            boolean post = f % 4 == 0;
+            for (int y = 0; y <= 3; y++) p.set(3 * s, y, f, b(post ? Blocks.POLISHED_DEEPSLATE : y == 0 ? Blocks.DEEPSLATE_BRICKS : y == 3 ? Blocks.CHISELED_DEEPSLATE : Blocks.BLACK_TERRACOTTA));
+            p.set(3 * s, 4, f, post ? b(Blocks.POLISHED_DEEPSLATE_SLAB) : b(Blocks.AIR));
+            if (post) soul(p, 3 * s, f == 0 ? 5 : 4, f);
+            if (f == 0) p.set(3 * s, 4, f, b(Blocks.POLISHED_DEEPSLATE));
+            if (!post) for (int y = 1; y <= 2; y++) if (y == 2 || Math.abs(f) == 2) p.set(2 * s, y, f, facing(ModContent.DEATH_MASKS.get().defaultBlockState(), s > 0 ? p.L : p.R));
+        }
+        for (int f = -4; f <= 4; f++) if (f < 0 || f > 1) p.set(0, -1, f, b(Blocks.BLACK_WOOL));
+        // The far end looks out over the island's edge: a railing, so that nobody walks on out of it.
+        for (int x = -2; x <= 2; x++) p.prop("iron_railing", x, 0, -4, p.B);
+        p.set(0, 4, 4, facing(ModContent.GALLERY_CURTAIN.get().defaultBlockState(), p.F));
+        p.set(0, 4, -4, facing(ModContent.GALLERY_CURTAIN.get().defaultBlockState(), p.B));
+        for (int f : new int[]{-1, 2}) for (int s : new int[]{-1, 1}) if (f < 0) p.set(s, 0, f, candles(3));
+    }
+
+    /** The Coffin Forge: a half ring of coffins stood on end, him in the middle one. One of the others is empty, and it is your size. */
+    private static void coffins(P p) {
+        p.floor(Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.COBBLED_DEEPSLATE);
+        p.set(0, 0, -2, facing(ModContent.COFFIN_RING.get().defaultBlockState(), p.F));
+        // The coffins are solid.
+        for (int s : new int[]{-1, 1}) for (int y = 0; y <= 1; y++) {
+            p.set(2 * s, y, 0, b(Blocks.BARRIER));
+            p.set(3 * s, y, 1, b(Blocks.BARRIER));
+        }
+        // The forge behind them, burning blue.
+        for (int x = -1; x <= 1; x++) p.set(x, 0, -3, b(Blocks.POLISHED_BLACKSTONE_BRICKS));
+        p.set(0, 1, -3, Blocks.SOUL_CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, false));
+        for (int x : new int[]{-1, 1}) p.set(x, 1, -3, b(Blocks.POLISHED_BLACKSTONE_BRICK_WALL));
+        for (int s : new int[]{-1, 1}) {
+            p.set(3 * s, 0, 2, b(Blocks.POLISHED_BLACKSTONE_WALL));
+            soul(p, 3 * s, 1, 2);
+        }
+        for (int y = 0; y <= 1; y++) p.set(3, y, -2, p.log(Blocks.STRIPPED_DARK_OAK_LOG, p.R));
+        p.set(2, 0, -2, p.log(Blocks.STRIPPED_DARK_OAK_LOG, p.R));
+        p.set(-2, 0, -2, Blocks.SMITHING_TABLE.defaultBlockState());
+        p.prop("coffin_board", -3, 0, -2, p.F);
+    }
+
+    /** The Embalmer's: a pale pavilion on columns, open all round, with somebody under a sheet and things in jars. */
+    private static void pavilion(P p) {
+        p.floor(Blocks.CALCITE, Blocks.POLISHED_DIORITE, Blocks.CALCITE);
+        for (int x = -3; x <= 3; x++) for (int f = -3; f <= 2; f++) {
+            boolean corner = Math.abs(x) == 3 && (f == -3 || f == 2), edge = Math.abs(x) == 3 || f == -3 || f == 2;
+            if (corner) for (int y = 0; y <= 3; y++) p.set(x, y, f, b(y == 0 || y == 3 ? Blocks.CHISELED_QUARTZ_BLOCK : Blocks.QUARTZ_PILLAR));
+            p.set(x, 4, f, b(edge ? Blocks.SMOOTH_QUARTZ : Blocks.CALCITE));
+            if (!edge) p.set(x, 5, f, b(Blocks.SMOOTH_QUARTZ_SLAB));
+        }
+        p.set(0, 0, -3, facing(ModContent.EMBALM_SHEETS.get().defaultBlockState(), p.F));
+        Props.placeBig(p.level, p.at(-1, 0, -2), "shrouded_dead", p.F);
+        for (int s : new int[]{-1, 1}) {
+            p.set(2 * s, 3, -2, hangingSoul());
+            p.set(2 * s, 0, 0, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, s > 0 ? 3 : 1));
+            p.set(2 * s, 0, 3, b(Blocks.DIORITE_WALL));
+            soul(p, 2 * s, 1, 3);
+        }
+    }
+
+    private static BlockState hangingSoul() {
+        return Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
+    }
+
+    /** The Grave Robber's: an open dig, railed at each end, and what he has found so far laid out along its edge. */
+    private static void dig(P p) {
+        p.floor(Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.SOUL_SOIL);
+        Block[] earth = {Blocks.PODZOL, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.PODZOL};
+        for (int x = -4; x <= 4; x++) for (int f = -3; f <= 3; f++) {
+            boolean rim = (f <= -2 || f >= 1) && Math.abs(x) <= 3;
+            if (rim) p.set(x, 0, f, b(earth[p.rng.nextInt(4)]));
+        }
+        // Its two ends, and the steps up to it.
+        for (int s : new int[]{-1, 1}) for (int f = -1; f <= 0; f++) {
+            p.set(4 * s, -1, f, b(Blocks.PACKED_MUD));
+            p.prop("iron_railing", 4 * s, 0, f, s > 0 ? p.R : p.L);         // the island's edge is just past them
+        }
+        for (int x = -1; x <= 1; x++) {
+            p.set(x, 0, 4, p.stair(Blocks.COBBLED_DEEPSLATE_STAIRS, p.B, false));
+            p.set(x, 0, 1, b(Blocks.PACKED_MUD));
+            p.set(x, 2, 1, b(Blocks.BARRIER));                          // whoever comes stands a block above him, and looks at him over the usual counter
+        }
+        for (int f = -1; f <= 0; f++) p.set(0, -1, f, b(Blocks.SOUL_SOIL));
+        // The finds.
+        p.prop("skull_pile", -2, 1, 1, p.F);
+        p.prop("urn", 2, 1, 1, p.F);
+        p.set(3, 1, 1, b(Blocks.GOLD_BLOCK));
+        p.set(-3, 1, 1, b(Blocks.LANTERN));
+        p.set(3, 1, 3, b(Blocks.LANTERN));
+        p.set(-3, 1, -2, b(Blocks.LANTERN));
+        p.prop("ribcage", -2, 1, 2, p.R);
+        p.prop("headstone_leaning", -1, 1, -3, p.F);
+        p.prop("headstone_broken", 2, 1, -3, p.F);
+        p.set(0, 1, -2, facing(ModContent.DIG_BOARDS.get().defaultBlockState(), p.F));
+        // The heap that came out of it.
+        for (int[] c : new int[][]{{3, 1, -3}, {3, 1, -2}, {3, 2, -3}, {-3, 1, -3}}) p.set(c[0], c[1], c[2], b(earth[p.rng.nextInt(4)]));
+        p.prop("abandoned_tools", 3, 1, 2, p.L);
+    }
+
+    /** Mourner's Rest: an old lychgate with benches in it, a bank of candles, and her veil hung across the back. */
+    private static void lychgate(P p) {
+        p.floor(Blocks.COBBLED_DEEPSLATE, Blocks.MOSS_BLOCK, Blocks.COBBLED_DEEPSLATE);
+        for (int s : new int[]{-1, 1}) {
+            for (int f : new int[]{-2, 1}) {
+                p.set(2 * s, 0, f, b(Blocks.DEEPSLATE_BRICKS));
+                for (int y = 1; y <= 3; y++) p.set(2 * s, y, f, b(Blocks.STRIPPED_DARK_OAK_LOG));
+            }
+            for (int f = -1; f <= 0; f++) p.prop("dark_oak_bench", 2 * s, 0, f, s > 0 ? p.L : p.R);
+            for (int f = -1; f <= 0; f++) p.set(2 * s, 3, f, p.log(Blocks.STRIPPED_DARK_OAK_LOG, p.F));
+            // The roof, steep and mossy.
+            for (int f = -3; f <= 2; f++) {
+                Direction in = s > 0 ? p.L : p.R;
+                p.set(3 * s, 3, f, p.stair(p.rng.nextInt(4) == 0 ? Blocks.MOSSY_COBBLESTONE_STAIRS : Blocks.DEEPSLATE_TILE_STAIRS, in, false));
+                p.set(2 * s, 4, f, p.stair(p.rng.nextInt(5) == 0 ? Blocks.MOSSY_COBBLESTONE_STAIRS : Blocks.DEEPSLATE_TILE_STAIRS, in, false));
+                p.set(s, 5, f, p.stair(Blocks.DEEPSLATE_TILE_STAIRS, in, false));
+                p.set(0, 6, f, b(Blocks.DEEPSLATE_TILE_SLAB));
+                if (f == 1 || f == -2) for (int x = 0; x <= 1; x++) for (int y = 4; y <= 5; y++) if (y == 4 || x == 0) p.set(x * s, y, f, b(Blocks.DARK_OAK_PLANKS));
+            }
+            p.set(s, 3, 1, p.stair(Blocks.DARK_OAK_STAIRS, s > 0 ? p.R : p.L, true));
+        }
+        p.set(0, 0, -3, facing(ModContent.MOURNING_VEIL.get().defaultBlockState(), p.F));
+        for (int x = -1; x <= 1; x++) {
+            p.set(x, 0, -2, b(Blocks.POLISHED_BLACKSTONE_SLAB));
+            p.set(x, 0, -1, candles(x == 0 ? 2 : 4));
+        }
+        p.set(0, 3, 0, hangingSoul());
+        p.set(0, 4, 0, b(Blocks.CHAIN));
+        for (int s : new int[]{-1, 1}) {
+            p.set(3 * s, 0, 1, b(Blocks.COBBLED_DEEPSLATE_WALL));
+            p.set(3 * s, 1, 1, candles(3));
+        }
+        p.prop("wilted_pot", 3, 0, 2, p.F);
     }
 
     // ------------------------------------------------------------------ building
