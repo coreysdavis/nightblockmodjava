@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.180.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.181.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.180.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.181.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.180.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.181.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.180.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.181.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
@@ -1893,8 +1893,8 @@ Settings: the structure's `arena` ("grave_pit"; existing settings files get it o
 
 **Guardians fight in thirds, with a guard to break (0.181.0).** A guardian's bar now comes in thirds (it has six
 notches, so the thirds are easy to see). At two thirds and again at one third he **guards**: the bar turns white and says
-what breaks it ("GUARDED: ring a toll bell"), and nothing gets through, guns and all (hits ring off him with sparks).
-Only the arena's job breaks the guard: a toll bell, the four candles, the three sprinklers, both valves, the four corner
+what breaks it ("GUARDED: ring both toll bells, quickly"), and nothing gets through, guns and all (hits ring off him with sparks).
+Only the arena's job breaks the guard: both toll bells, the four candles, the three sprinklers, both valves, the four corner
 bells, or the cage. Then he staggers, and for six seconds every hit counts double. The room's change that used to come
 at half health now comes once he is over the first stagger, with a roar; a second roar starts the last third. While he
 guards, his helpers keep coming, every six seconds. He has much more health (1000, and 60 more for every night, where it
@@ -2383,6 +2383,16 @@ OpenGameArt, CC0. Under a shader pack the spot may not be drawn; the light still
 Lamplighter while his lamp burns now light the blocks round them as they move, as a held torch does, so a burning
 zombie coming down a black passage lights the walls as it comes. Glowing eyes stay only eyes and light nothing. Only
 the 32 nearest within 48 blocks of a player shine at once.
+
+**Guardians fight in thirds, and the Tollkeeper is finished (0.181.0).** Every guardian now has more health (it grows
+with each night, and each guardian you have beaten makes the next one tougher and, from the third on, hit harder) and
+hits as hard as it should: its blows are no longer softened like an ordinary night mob's. Each fight goes in thirds: at
+two thirds and one third of its bar a guardian raises a **guard** that shots only clang off, and only its arena's job
+breaks it (the bar says which), then it staggers, taking double, and comes back faster and meaner. A self-revive in a
+guardian fight gets you up where you fell, not back at the mist. The **Tollkeeper** is the first guardian built all the
+way: both toll bells to break his guard, an open toll box to hit after his charge, a striped pole to shoot down on him,
+Coin-Bearers to stop before they pay him, a gold ring to share, and a bridge that breaks in two (see the Toll Bridge).
+The other five guardians get theirs next. A 0.180.0 game will not join a 0.181.0 server.
 
 **A shader without the old-console look, the Grinder, and auto reload (0.180.0).** The packs now switch on **Nightblock
 Lite**, Nightblock's own shader without the old-console look, for any computer; **Nightblock High** adds shadows, a glow
