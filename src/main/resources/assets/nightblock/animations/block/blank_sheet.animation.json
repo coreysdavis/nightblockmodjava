@@ -1,0 +1,45 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.blank_sheet.open": {
+   "animation_length": 0.8,
+   "bones": {
+    "sheet": {
+     "scale": {
+      "0.00": [
+       1,
+       1,
+       1
+      ],
+      "0.80": [
+       1,
+       0.02,
+       1
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.blank_sheet.shut": {
+   "animation_length": 0.8,
+   "bones": {
+    "sheet": {
+     "scale": {
+      "0.00": [
+       1,
+       0.02,
+       1
+      ],
+      "0.80": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

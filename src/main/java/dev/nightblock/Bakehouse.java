@@ -157,6 +157,28 @@ final class Bakehouse {
         }
     }
 
+    /** A piece of a shop's place that never moves (the stone roller, the archery butts, the posters), drawn the same way (0.184.0). */
+    public static class Still extends Door {
+        private final boolean solid;
+
+        Still(Properties p, boolean solid) {
+            super(p);
+            this.solid = solid;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public VoxelShape getShape(BlockState st, BlockGetter level, BlockPos pos, CollisionContext c) {
+            return solid ? Shapes.block() : Shapes.empty();
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public InteractionResult use(BlockState st, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+            return InteractionResult.PASS;
+        }
+    }
+
     // ------------------------------------------------------------------ the animated models
 
     static void init() {}
@@ -164,7 +186,9 @@ final class Bakehouse {
     static final RegistryObject<BlockEntityType<OvenTile>> OVEN_TILE = ZoneGate.TILES.register("bakehouse_oven",
             () -> BlockEntityType.Builder.of(OvenTile::new, ModContent.BAKEHOUSE_OVEN.get()).build(null));
     static final RegistryObject<BlockEntityType<DoorTile>> DOOR_TILE = ZoneGate.TILES.register("bakehouse_door",
-            () -> BlockEntityType.Builder.of(DoorTile::new, ModContent.BAKEHOUSE_DOOR.get(), ModContent.CASK_DOOR.get(), ModContent.VAULT_DOOR.get()).build(null));
+            () -> BlockEntityType.Builder.of(DoorTile::new, ModContent.BAKEHOUSE_DOOR.get(), ModContent.CASK_DOOR.get(), ModContent.VAULT_DOOR.get(), ModContent.PIE_DOOR.get(),
+                    ModContent.ROAD_BARRIER.get(), ModContent.BLANK_SHEET.get(), ModContent.MANTRAP_JAWS.get(), ModContent.WAGON_SIDE.get(), ModContent.COACH_DOOR.get(),
+                    ModContent.STONE_ROLLER.get(), ModContent.ARCHERY_BUTT.get(), ModContent.WALL_POSTERS.get()).build(null));
 
     private static final RawAnimation OVEN_OPEN = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.open");
     private static final RawAnimation OVEN_SHUT = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.shut");
@@ -217,7 +241,7 @@ final class Bakehouse {
 
         @Override
         public AABB getRenderBoundingBox() {
-            return new AABB(worldPosition).inflate(4, 0, 4).expandTowards(0, 2, 0);
+            return new AABB(worldPosition).inflate(5, 0, 5).expandTowards(0, 6, 0);
         }
     }
 

@@ -134,6 +134,25 @@ public final class ModContent {
     public static final RegistryObject<Block> VAULT_DOOR = BLOCKS.register("vault_door", () -> new Bakehouse.Door(BlockBehaviour.Properties.of()
             .mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.NETHERITE_BLOCK)
             .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false)));
+    /** What moves, or can't be built of blocks, in the Old Road's own shops (0.184.0, Shopfronts): doors that shut, and pieces that only stand there. */
+    public static final RegistryObject<Block> PIE_DOOR = shopPiece("pie_door", MapColor.COLOR_ORANGE, SoundType.WOOD, false);
+    public static final RegistryObject<Block> ROAD_BARRIER = shopPiece("road_barrier", MapColor.WOOD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> BLANK_SHEET = shopPiece("blank_sheet", MapColor.SAND, SoundType.WOOL, false);
+    public static final RegistryObject<Block> MANTRAP_JAWS = shopPiece("mantrap_jaws", MapColor.METAL, SoundType.METAL, false);
+    public static final RegistryObject<Block> WAGON_SIDE = shopPiece("wagon_side", MapColor.COLOR_PURPLE, SoundType.WOOD, false);
+    public static final RegistryObject<Block> COACH_DOOR = shopPiece("coach_door", MapColor.COLOR_RED, SoundType.WOOD, false);
+    public static final RegistryObject<Block> STONE_ROLLER = shopPiece("stone_roller", MapColor.STONE, SoundType.STONE, true);
+    public static final RegistryObject<Block> ARCHERY_BUTT = shopPiece("archery_butt", MapColor.COLOR_YELLOW, SoundType.GRASS, true);
+    public static final RegistryObject<Block> WALL_POSTERS = shopPiece("wall_posters", MapColor.SAND, SoundType.WOOL, true);
+
+    private static RegistryObject<Block> shopPiece(String name, MapColor colour, SoundType sound, boolean still) {
+        return BLOCKS.register(name, () -> {
+            BlockBehaviour.Properties p = BlockBehaviour.Properties.of().mapColor(colour).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(sound)
+                    .isViewBlocking((s, l, q) -> false).isSuffocating((s, l, q) -> false).isValidSpawn((s, l, q, e) -> false);
+            return still ? new Bakehouse.Still(p, !name.equals("wall_posters")) : new Bakehouse.Door(p);
+        });
+    }
+
     public static final RegistryObject<Block> GRAVECRETE = BLOCKS.register("gravecrete", () -> new Block(BlockBehaviour.Properties.of()
             .mapColor(MapColor.DEEPSLATE).strength(3.0F, 12.0F).requiresCorrectToolForDrops().sound(net.minecraft.world.level.block.SoundType.DEEPSLATE_BRICKS)));
     public static final RegistryObject<Item> GRAVECRETE_ITEM = ITEMS.register("gravecrete", () -> new BlockItem(GRAVECRETE.get(), new Item.Properties()));

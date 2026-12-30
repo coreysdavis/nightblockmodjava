@@ -42,9 +42,14 @@ public class KeeperRenderer extends EntityRenderer<Keepers.Keeper> {
 
     @Override
     public void render(Keepers.Keeper k, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        // 0.184.0: the leech doctor steps back from his counter, wares and all, as the wagon's side folds up in front of him.
+        float back = k.ownShutter() && "brewer_road".equals(k.look()) ? k.shutter(partial) * 0.8F : 0;
+        pose.pushPose();
+        pose.translate(-k.front().getStepX() * back, 0, -k.front().getStepZ() * back);
         if (k.plain()) plain.render(k, yaw, partial, pose, buffers, light);
         else if (own.containsKey(k.look())) own.get(k.look()).render(k, yaw, partial, pose, buffers, light);
         else peddler.render(k, yaw, partial, pose, buffers, light);
+        pose.popPose();
         if (!k.ownShutter()) ShutterRenderer.render(k, partial, pose, buffers, light);   // 0.184.0: a place of its own does its own shutting (Closings)
     }
 

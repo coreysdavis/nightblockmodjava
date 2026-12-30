@@ -759,5 +759,14 @@
   "block.nightblock.bakehouse_door": "Bakehouse Door",
   "block.nightblock.bakehouse_part": "Bread Oven",
   "block.nightblock.cask_door": "Cask Lid",
-  "block.nightblock.vault_door": "Vault Door"
+  "block.nightblock.vault_door": "Vault Door",
+  "block.nightblock.pie_door": "Slice of Pie",
+  "block.nightblock.stone_roller": "Stone Roller",
+  "block.nightblock.road_barrier": "Road Barrier",
+  "block.nightblock.archery_butt": "Archery Butt",
+  "block.nightblock.wall_posters": "Posters",
+  "block.nightblock.blank_sheet": "Blank Sheet",
+  "block.nightblock.mantrap_jaws": "Mantrap",
+  "block.nightblock.wagon_side": "Wagon Side",
+  "block.nightblock.coach_door": "Coach Door"
 }

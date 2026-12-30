@@ -1039,7 +1039,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE INNKEEPER - The Last Inn, one of the Old Road's own islands (when the run starts elsewhere, it comes once the Old Road's gate is opened).
     // Looks: 'there is always a room; it is quite a small room' - everybody's keys on him, a door beside him that is being looked through, a candle and a bell to ring for service.
-    // Place: a booth.
+    // Place: a walk-in: an inn front three floors high, a desk, a wall of keys, doors up the walls that are far too small. Shut: the front door, and one window lights upstairs.
     // Sells: Torches x16 (2), Bread x6 (3), Cobblestone x64 (5), Iron Bars x16 (8), Healing Potion (12), Golden Apples x2 (20).
     // Special: no 'only here' ware.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1061,7 +1061,9 @@
         "Sign the guest book, just your first name. That's all they'll need for the stone."
       ],
       // closing - he is locking the front door, and the player's room as well.
-      "closing": "I'm locking the front door now, and the door to your room as well."
+      "closing": "I'm locking the front door now, and the door to your room as well.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "We're full tonight, I'm afraid. Out you go, and mind the step."
     },
 
     // ------------------------------------------------------------------------------------------------------------
@@ -1741,7 +1743,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE PIE BAKER - The Blackbird Pie, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: four and twenty of them, and nobody asked what else was in it - a pie full of blackbirds (one has found an eye, one got out feet up).
-    // Place: a booth.
+    // Place: a walk-in: a pie the size of a house, one slice out of it for the way in. Shut: the slice slides back.
     // Sells: Bread x12 (4), Cooked Chicken x8 (6), Apples x8 (5), Eggs x8 (2), Honey x2 (8), Shared Pie (10).
     // Special: Shared Pie - one pie, and everybody within 24 blocks heals faster until dawn.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1763,13 +1765,15 @@
         "Would you like a slice? They'll want something from you in return."
       ],
       // closing - the lid goes on the pie; the birds sleep while it's dark.
-      "closing": "The lid is going on the pie. The birds stay asleep as long as it's dark."
+      "closing": "The lid is going on the pie. The birds stay asleep as long as it's dark.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out you come, before the slice goes back. You don't want to be baked in with them."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE WICKER MAN - The Harvest Row, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: they wove it in a day, for the harvest; it is nearly always full.
-    // Place: a booth.
+    // Place: a lane between sheaves of straw, and he stands on an unlit bonfire at the end of it. Shut: the bonfire is lit, fenced off.
     // Sells: Hay Bales x8 (4), Wheat Seeds x16 (2), Carrots x12 (4), Oak Saplings x4 (2), Dirt x32 (3), Bone Meal x16 (6), Seed Bed (12).
     // Special: Seed Bed - lay it on flat ground: a five by five vegetable plot, watered and half grown.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1791,13 +1795,15 @@
         "Pick out whatever you like, and then we'll pick out something too."
       ],
       // closing - bar your door: the wicker man walks after dark.
-      "closing": "Bar your door tonight. The wicker man walks about after dark."
+      "closing": "Bar your door tonight. The wicker man walks about after dark.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Stand well back from the straw, please. This is the part with the fire."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE FLAT MASON - The Flat Mason, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: he was mending the road when the roller came; it is a very good road, and he is part of it.
-    // Place: a booth.
+    // Place: a short stretch of perfect road with the great roller parked on it. Shut: the lamps go out and a barrier comes down.
     // Sells: Cobblestone x64 (3), Stone Bricks x48 (5), Mossy Stone Bricks x32 (4), Gravel x32 (2), Stone Brick Walls x16 (3), Obsidian x4 (14), Rolled-Up Road (9).
     // Special: Rolled-Up Road - for a minute the road lays itself under your feet wherever you walk, up to 60 stones.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1819,13 +1825,15 @@
         "I'm thin enough now to slip under any door, including yours."
       ],
       // closing - he slides under the boards for the night - run.
-      "closing": "I'll slide under the boards for the night. You had better run."
+      "closing": "I'll slide under the boards for the night. You had better run.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Off the road, if you please. The barrier is coming down, and it doesn't look first."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE TARGET - The Archery Green, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: they always practised here; it got so that it could see them coming - a target that watches, arrows stuck all round it (near misses, all of them).
-    // Place: a booth.
+    // Place: a shooting lane between butts stuck with arrows, he the last target. Shut: the lanterns go out, nearest first.
     // Sells: Arrows x32 (5), Bow (6), Targets x2 (3), Feathers x8 (2), Crossbow (12), Hook Arrows x6 (8), Goose Feather (18).
     // Special: Goose Feather - carry it: fall into the void, and it sets you back where you last stood. Once. (Hook Arrows drag what they hit to you.)
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1853,7 +1861,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE POSTER - The Wall of Faces, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: 'Have you seen this man? Have you seen this one?' - faces pasted on a board, and the paste brush.
-    // Place: a booth.
+    // Place: a tall hoarding papered with faces. Shut: a blank sheet comes down over him.
     // Sells: Paintings x6 (3), Oak Signs x8 (2), Item Frames x4 (3), White Dye x16 (2), Red Dye x16 (2), Lanterns x6 (5), Wanted Poster (12).
     // Special: Wanted Poster - the next 20 monsters you kill pay an emerald more each. Go down, and it is torn up.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1875,13 +1883,15 @@
         "There's a blank poster on the board with your name already written on it."
       ],
       // closing - he takes the faces in for the night; the damp ruins them.
-      "closing": "I'm taking the faces in for the night. The damp ruins them."
+      "closing": "I'm taking the faces in for the night. The damp ruins them.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Mind yourself, the sheet's coming down. I don't want you stuck behind it."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE MANTRAP - The Mantrap Forge, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: it was set for something else, and it works just as well on him - a smith in his own mantrap, its spring round his neck, teeth from the sides and above.
-    // Place: a booth with a plate in front of the counter.
+    // Place: a forge behind the jaws of a mantrap as big as a cart, with its plate in front of the counter. Shut: the jaws meet.
     // Sells: Iron Ingots x6 (7), Iron Axe (6), Iron Pickaxe (6), Shield (10), Iron Leggings (15), Rails x16 (3), Hobnails (7).
     // Special: Hobnails - for ten minutes your boots walk up whole blocks without a jump.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1903,13 +1913,15 @@
         "They tried to prise the trap off me once. They're round the back now."
       ],
       // closing - he sets the trap for the night - hands away.
-      "closing": "I'm setting the trap for the night. Don't put your hand anywhere near it."
+      "closing": "I'm setting the trap for the night. Don't put your hand anywhere near it.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Off the plate, quickly! I heard the click."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE LEECH DOCTOR - The Leech Wagon, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: a leech doctor - 'the first cure is free; they have been very good to him' - with his stock in coloured bottles.
-    // Place: a booth.
+    // Place: a covered wagon, its side let down for a counter, coloured jars lit from behind. Shut: the side folds up.
     // Sells: Healing Potion (11), Swiftness 8 min (7), Night Vision 8 min (4), Leaping 8 min (5), Milk (5), Cure-All (4).
     // Special: Cure-All - it does something good for five minutes. Nobody can say what.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1937,7 +1949,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE HIGHWAYMAN - Stand and Deliver, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: they took his head for highway robbery; he went and took it back, and carries it under his arm.
-    // Place: a booth.
+    // Place: a coach on its side across the road; he trades out of the door. Shut: the door slams.
     // Sells: Gold Ingots x6 (8), Spyglass (3), Ender Pearls x2 (12), Saddle (6), Diamonds x2 (20), Totem of Undying (60), Lost Parcel (13).
     // Special: Lost Parcel - never delivered; in it is one of the things only a shop in another zone sells.
     // Hours: shuts at nightfall, opens again once the night is won.

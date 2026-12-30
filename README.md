@@ -1308,7 +1308,24 @@ Rest are no longer booths, but somewhere built round their keeper out of blocks 
   curiosities in glass cases, shelved walls and a glass counter.
 - **The Knight's Rest:** no stall. His tomb is all of it, on a dais with candles round it.
 
-**Each place shuts in its own way (0.184.0)**, in place of the booth's shutter. The three you walk into shut their doors.
+![The Old Road's own shops and its inn](docs/shops_road.png)
+
+**The Old Road's own shops have places too (0.184.0)**, and each shuts in its own way:
+
+- **The Blackbird Pie:** a pie the size of a house, with one slice out of it for the way in. Shut: the slice slides back.
+- **The Harvest Row:** a lane between sheaves, the wicker man on an unlit bonfire at its end. Shut: it is lit, and fenced off.
+- **The Flat Mason:** a stretch of perfect road with the great roller parked on it. Shut: the lamps go out, a barrier comes down.
+- **The Archery Green:** a shooting lane of butts stuck with arrows, he the last target. Shut: the lanterns go out, nearest first.
+- **The Wall of Faces:** a tall hoarding papered with faces. Shut: a blank sheet comes down over him.
+- **The Mantrap Forge:** a forge behind the jaws of a mantrap as big as a cart. Shut: the fire dies and the jaws meet.
+- **The Leech Wagon:** a covered wagon, its side let down for a counter, coloured jars lit from behind. Shut: the side folds up.
+- **Stand and Deliver:** a coach on its side; he trades out of the door. Shut: the door slams.
+- **The Last Inn:** three floors of front, with a hall to walk into: a desk, a wall of keys, and doors up the walls that are far
+  too small. Shut: the front door, and one window lights upstairs.
+
+The moving pieces are made in Blender (tools/bakehouse). A tree that would stand where one of the larger places does is left out.
+
+**The first nine each shut in their own way too (0.184.0)**, in place of the booth's shutter. The three you walk into shut their doors.
 The orchard's lanterns go out, the mason's gap is bricked up but for a slot, boards go up along the fletcher's rail, a dust
 sheet hangs in the painter's frame, the smith's fire dies behind an iron gate, and the knight lies down among burned-out
 candles. Anybody in the way is put out in front first. Click any part of a shut place to knock. In the cask and the vault

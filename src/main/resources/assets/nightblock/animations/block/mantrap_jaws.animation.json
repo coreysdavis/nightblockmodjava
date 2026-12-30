@@ -1,0 +1,73 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.mantrap_jaws.open": {
+   "animation_length": 0.35,
+   "bones": {
+    "left": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "0.35": [
+       0,
+       0,
+       52
+      ]
+     }
+    },
+    "right": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "0.35": [
+       0,
+       0,
+       -52
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.mantrap_jaws.shut": {
+   "animation_length": 0.35,
+   "bones": {
+    "left": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       52
+      ],
+      "0.35": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "right": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       -52
+      ],
+      "0.35": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

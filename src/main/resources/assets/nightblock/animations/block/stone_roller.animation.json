@@ -1,0 +1,35 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.stone_roller.open": {
+   "animation_length": 0.1,
+   "bones": {
+    "body": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.stone_roller.shut": {
+   "animation_length": 0.1,
+   "bones": {
+    "body": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

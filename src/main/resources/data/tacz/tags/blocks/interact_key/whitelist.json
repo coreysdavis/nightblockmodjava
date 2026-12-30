@@ -56,6 +56,15 @@
     "nightblock:bakehouse_door",
     "nightblock:cask_door",
     "nightblock:vault_door",
-    "minecraft:barrier"
+    "minecraft:barrier",
+    "nightblock:pie_door",
+    "nightblock:stone_roller",
+    "nightblock:road_barrier",
+    "nightblock:archery_butt",
+    "nightblock:wall_posters",
+    "nightblock:blank_sheet",
+    "nightblock:mantrap_jaws",
+    "nightblock:wagon_side",
+    "nightblock:coach_door"
   ]
 }

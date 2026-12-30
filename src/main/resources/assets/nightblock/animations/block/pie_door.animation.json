@@ -1,0 +1,45 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.pie_door.open": {
+   "animation_length": 1.2,
+   "bones": {
+    "slice": {
+     "position": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "1.20": [
+       34,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.pie_door.shut": {
+   "animation_length": 1.2,
+   "bones": {
+    "slice": {
+     "position": {
+      "0.00": [
+       34,
+       0,
+       0
+      ],
+      "1.20": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

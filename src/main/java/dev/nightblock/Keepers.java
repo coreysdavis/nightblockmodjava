@@ -115,11 +115,11 @@ public final class Keepers {
         BlockPos d = pos.subtract(k.blockPosition());
         int x = d.getX() * right.getStepX() + d.getZ() * right.getStepZ(), f = d.getX() * front.getStepX() + d.getZ() * front.getStepZ();
         BlockState st = p.level().getBlockState(pos);
-        boolean counter = f == 1 && Math.abs(x) <= 2 && d.getY() >= 0 && d.getY() <= 3;
+        boolean counter = f == 1 && Math.abs(x) <= 3 && d.getY() >= -Shopfronts.keeperY(k.look()) && d.getY() <= 3;
         if (k.shut() == Shutters.SHUT && k.ownShutter()) {
             int[] g = Shopfronts.span(k.look());
-            if (x < g[0] || x > g[1] || f < g[2] || f > g[3] || d.getY() < -1 || d.getY() > g[4]) return false;
-            if (st.getBlock() instanceof Bakehouse.Door || st.getBlock() instanceof GunBoards.BoardBlock || st.getBlock() instanceof net.minecraft.world.level.block.ChestBlock) return false;
+            if (x < g[0] || x > g[1] || f < g[2] || f > g[3] || d.getY() < -1 - Shopfronts.keeperY(k.look()) || d.getY() > g[4]) return false;
+            if (Shopfronts.walkIn(k.look()) && st.getBlock() instanceof Bakehouse.Door || st.getBlock() instanceof GunBoards.BoardBlock || st.getBlock() instanceof net.minecraft.world.level.block.ChestBlock) return false;
         } else if (!counter || !st.is(Blocks.BARRIER) && p.level().getBlockEntity(pos) == null && !st.isCollisionShapeFullBlock(p.level(), pos) && !(st.getBlock() instanceof net.minecraft.world.level.block.StairBlock)) return false;
         if (p instanceof ServerPlayer) k.mobInteract(p, InteractionHand.MAIN_HAND);
         return true;

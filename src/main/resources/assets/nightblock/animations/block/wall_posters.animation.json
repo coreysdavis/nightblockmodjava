@@ -1,0 +1,35 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.wall_posters.open": {
+   "animation_length": 0.1,
+   "bones": {
+    "body": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.wall_posters.shut": {
+   "animation_length": 0.1,
+   "bones": {
+    "body": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

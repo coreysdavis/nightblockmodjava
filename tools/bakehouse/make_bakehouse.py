@@ -94,6 +94,9 @@ def paint(px, glow, x0, y0, w, h, kind, f, rng):
                 r = math.hypot(x - cx, y - cy)
                 c = (84, 60, 36) if f != "north" or r > 1.2 else (176, 140, 90)
                 put(x, y, [v + n for v in c])
+            elif kind in spec.PAINTS:
+                edge = w > 3 and h > 3 and (x in (0, w - 1) or y == h - 1)
+                put(x, y, [v * k * (0.86 if edge else 1.0) + n for v in spec.PAINTS[kind]])
             else:
                 put(x, y, (255, 0, 255))
 
@@ -177,25 +180,30 @@ def build(name, model, seed):
     print("%s: %d bones, %d boxes, texture %dx%d" % (name, len(bones), len(data["boxes"]), W, H))
 
 
+DOORS = {"cask_door": "Cask Lid", "vault_door": "Vault Door", "pie_door": "Slice of Pie", "stone_roller": "Stone Roller", "road_barrier": "Road Barrier",
+         "archery_butt": "Archery Butt", "wall_posters": "Posters", "blank_sheet": "Blank Sheet", "mantrap_jaws": "Mantrap", "wagon_side": "Wagon Side",
+         "coach_door": "Coach Door"}
+
+
 def files():
     write(os.path.join(A, "blockstates", "bakehouse_oven.json"), {"variants": {"": {"model": "nightblock:block/bakehouse_oven"}}})
     write(os.path.join(A, "blockstates", "bakehouse_door.json"), {"variants": {"": {"model": "nightblock:block/bakehouse_door"}}})
     write(os.path.join(A, "blockstates", "bakehouse_part.json"), {"variants": {"": {"model": "nightblock:block/bakehouse_oven"}}})
-    for door in ("cask_door", "vault_door"):
+    for door in DOORS:
         write(os.path.join(A, "blockstates", door + ".json"), {"variants": {"": {"model": "nightblock:block/" + door}}})
     lang = os.path.join(A, "lang", "en_us.json")
     names = json.load(open(lang, encoding="utf-8"))
     names["block.nightblock.bakehouse_oven"] = "Bread Oven"
     names["block.nightblock.bakehouse_door"] = "Bakehouse Door"
     names["block.nightblock.bakehouse_part"] = "Bread Oven"
-    names["block.nightblock.cask_door"] = "Cask Lid"
-    names["block.nightblock.vault_door"] = "Vault Door"
+    for door, called in DOORS.items():
+        names["block.nightblock." + door] = called
     write(lang, names, 2)
     # Knocking on a shut door, or trading over a counter (its barrier), with a gun in hand: TaCZ lets these be used past its aiming.
     tag = os.path.join(REPO, "src", "main", "resources", "data", "tacz", "tags", "blocks", "interact_key", "whitelist.json")
     text = open(tag, encoding="utf-8").read()
     t = json.loads(text)
-    vals = t["values"] + [v for v in ("nightblock:bakehouse_door", "nightblock:cask_door", "nightblock:vault_door", "minecraft:barrier") if v not in t["values"]]
+    vals = t["values"] + [v for v in ["nightblock:bakehouse_door", "minecraft:barrier"] + ["nightblock:" + d for d in DOORS] if v not in t["values"]]
     if vals != t["values"]:
         t["values"] = vals
         with open(tag, "w", encoding="utf-8", newline="\n") as f:

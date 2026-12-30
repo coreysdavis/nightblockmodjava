@@ -48,6 +48,7 @@ final class Closings {
         BlockPos s = k.blockPosition().below(Shopfronts.keeperY(k.look()));
         boolean shut = k.shut() == Shutters.SHUT;
         if (shut) putOut(level, s, front, k);
+        if (shut && k.closed && "fletcher_road".equals(k.look())) lane(new Shopfronts.P(level, s, front, Shopfronts.span(k.look())), k);
         if (shut == k.closed) return;
         k.closed = shut;
         Shopfronts.P p = new Shopfronts.P(level, s, front, Shopfronts.span(k.look()));
@@ -68,7 +69,56 @@ final class Closings {
                 door(p, k);
                 set(p, k, 0, 0, Bakehouse.OVEN_F, p.get(0, 0, Bakehouse.OVEN_F).setValue(Bakehouse.OPEN, false));
             }
-            case "brewer", "collector" -> door(p, k);
+            case "brewer", "collector", "baker_road" -> door(p, k);
+            // The front door, and a light in one of the rooms upstairs.
+            case "innkeeper" -> {
+                door(p, k);
+                set(p, k, 2, 8, Bakehouse.DOOR_F, Blocks.OCHRE_FROGLIGHT.defaultBlockState());
+            }
+            // The bonfire is lit under him, and fenced off.
+            case "gardener_road" -> {
+                for (int x = -1; x <= 1; x++) for (int f = -1; f <= 1; f++) {
+                    BlockState st = p.get(x, 0, f);
+                    if (st.getBlock() instanceof CampfireBlock) set(p, k, x, 0, f, st.setValue(BlockStateProperties.LIT, true));
+                }
+                for (int x = -1; x <= 1; x++) set(p, k, x, 0, 2, Blocks.IRON_BARS.defaultBlockState());
+                for (int x = -1; x <= 1; x++) p.join(x, 0, 2);
+                fence(p, k, 1, 3, 2);
+            }
+            // The lamps go out and the barrier comes down across the road.
+            case "mason_road" -> {
+                dark(p, k);
+                pieces(p, k);
+                fence(p, k, 0, 1, 2);
+            }
+            // The lane's lanterns go out one after another, nearest first (lane()).
+            case "fletcher_road" -> {
+                if (k.tickCount <= 20) dark(p, k);
+                else lane(p, k);
+            }
+            // A blank sheet comes down over him.
+            case "painter_road" -> {
+                dark(p, k);
+                pieces(p, k);
+                fence(p, k, 0, 3, 1);
+            }
+            // The fire dies and the jaws meet.
+            case "smith_road" -> {
+                dark(p, k);
+                pieces(p, k);
+                fence(p, k, 0, 2, 3);
+            }
+            // The wagon's side folds up, and the lights behind the jars go out.
+            case "brewer_road" -> {
+                dark(p, k);
+                for (int x = -2; x <= 2; x++) if (p.get(x, 2, -2).is(Blocks.SHROOMLIGHT)) set(p, k, x, 2, -2, Blocks.BROWN_WOOL.defaultBlockState());
+                pieces(p, k);
+            }
+            // The coach door slams.
+            case "collector_road" -> {
+                dark(p, k);
+                pieces(p, k);
+            }
             // The lanterns in the trees go out.
             case "gardener" -> dark(p, k);
             // The gap is bricked up, but for a slot to look out of.
@@ -121,10 +171,40 @@ final class Closings {
         }
     }
 
-    /** Every light in the place goes out. */
-    private static void dark(Shopfronts.P p, Keepers.Keeper k) {
+    /** Whatever moves in the place (Bakehouse.Door) goes to its shut position. */
+    private static void pieces(Shopfronts.P p, Keepers.Keeper k) {
         int[] g = p.span;
         for (int x = g[0]; x <= g[1]; x++) for (int f = g[2]; f <= g[3]; f++) for (int y = 0; y <= g[4]; y++) {
+            BlockState st = p.get(x, y, f);
+            if (st.getBlock() instanceof Bakehouse.Door && !(st.getBlock() instanceof Bakehouse.Still)) set(p, k, x, y, f, st.setValue(Bakehouse.OPEN, false));
+        }
+    }
+
+    /** Nobody gets past what has shut across the front at f: unseen, and a click on it is a knock. */
+    private static void fence(Shopfronts.P p, Keepers.Keeper k, int y0, int y1, int f) {
+        for (int x = -2; x <= 2; x++) for (int y = y0; y <= y1; y++) if (p.get(x, y, f).isAir()) set(p, k, x, y, f, Blocks.BARRIER.defaultBlockState());
+    }
+
+    /** The Archery Green: the front-most row of lanterns still lit goes out. */
+    private static void lane(Shopfronts.P p, Keepers.Keeper k) {
+        for (int f = p.span[3]; f >= p.span[2]; f--) {
+            int before = k.kept.size();
+            dark(p, k, f, f);
+            if (k.kept.size() == before) continue;
+            BlockPos q = p.at(0, 1, f);
+            p.level.playSound(null, q, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 0.7F);
+            return;
+        }
+    }
+
+    /** Every light in the place goes out. */
+    private static void dark(Shopfronts.P p, Keepers.Keeper k) {
+        dark(p, k, p.span[2], p.span[3]);
+    }
+
+    private static void dark(Shopfronts.P p, Keepers.Keeper k, int f0, int f1) {
+        int[] g = p.span;
+        for (int x = g[0]; x <= g[1]; x++) for (int f = f0; f <= f1; f++) for (int y = 0; y <= g[4]; y++) {
             BlockState st = p.get(x, y, f), out = null;
             Block b = st.getBlock();
             if (b == Blocks.LANTERN) out = Lamplighter.LANTERN.get().defaultBlockState().setValue(LanternBlock.HANGING, st.getValue(LanternBlock.HANGING));
@@ -142,6 +222,15 @@ final class Closings {
         else if (Shopfronts.walkIn(k.look())) {
             level.playSound(null, x, y, z, shut ? SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR : SoundEvents.WOODEN_DOOR_OPEN, SoundSource.BLOCKS, 0.8F, 0.6F);
             if (shut) level.playSound(null, x, y, z, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.55F);
+        } else if ("smith_road".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.3F, 0.6F);
+            if (shut) level.playSound(null, x, y, z, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.35F, 0.7F);
+        } else if ("brewer_road".equals(k.look()) || "collector_road".equals(k.look()) || "mason_road".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.WOODEN_TRAPDOOR_CLOSE : SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.6F);
+        } else if ("painter_road".equals(k.look())) {
+            level.playSound(null, x, y, z, SoundEvents.PAINTING_PLACE, SoundSource.BLOCKS, 1.2F, shut ? 0.6F : 0.9F);
+        } else if ("gardener_road".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.FLINTANDSTEEL_USE : SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.8F);
         } else if ("gardener".equals(k.look()) || "smith_crypt".equals(k.look())) {
             level.playSound(null, x, y, z, shut ? SoundEvents.CANDLE_EXTINGUISH : SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, 0.7F);
         }
@@ -152,6 +241,11 @@ final class Closings {
     /** What has to be empty while the place is shut, in the keeper's frame: x from, to, y from, to, f from, to; and the step's f. Null: nothing. */
     private static int[] room(String look) {
         return switch (look) {
+            case "baker_road", "innkeeper" -> new int[]{-3, 3, 0, 7, Shopfronts.span(look)[2] + 1, Bakehouse.DOOR_F - 1, Bakehouse.STEP_F};
+            case "gardener_road" -> new int[]{-1, 1, 0, 3, 1, 2, 4};
+            case "mason_road" -> new int[]{-2, 2, 0, 1, 2, 2, 3};
+            case "painter_road" -> new int[]{-2, 2, 0, 3, 1, 1, 2};
+            case "smith_road" -> new int[]{-2, 2, 0, 2, 2, 3, 4};
             case "baker", "brewer", "collector" -> new int[]{-2, 2, 0, 7, Shopfronts.span(look)[2] + 1, Bakehouse.DOOR_F - 1, Bakehouse.STEP_F};
             case "mason" -> new int[]{-1, 1, 0, 3, 1, 2, 3};
             case "fletcher" -> new int[]{-2, 2, 1, 4, -1, 1, 3};
