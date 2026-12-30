@@ -150,7 +150,8 @@ def zones(folder):
         keys["music_" + name] = "music/%s_intro" % name
         cast += [{"id": "music/" + name, "pool": p, "title": title, "author": "Nightblock", "url": "", "seconds": round((len(a) + len(b)) / SR, 2),
                   "intro": "music/%s_intro" % name, "loop": "music/%s_loop" % name} for p in pools]
-    keepers = set(re.findall(r'LINES\.put\("(\w+)"', open(os.path.join(HERE, "..", "src", "main", "java", "dev", "nightblock", "Keepers.java"), encoding="utf-8").read()))
+    voices = open(os.path.join(ASSETS, "..", "..", "data", "nightblock", "voices.json"), encoding="utf-8").read()
+    keepers = set(json.loads(re.sub(r"(?m)^\s*//.*$", "", voices))["keepers"])
     for name, (pool, *_) in SHOPS.items():
         if pool != "shop" and pool[5:] not in biomes | keepers:
             raise SystemExit("%s: no zone and no keeper for the pool %s" % (name, pool))
