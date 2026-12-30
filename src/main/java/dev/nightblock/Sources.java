@@ -156,7 +156,8 @@ final class Sources {
         for (BlockPos p : new BlockPos[]{e.blockPosition().below(), e.blockPosition()}) {
             double up = e.getY() - p.getY();                                  // where label() looks: 0.7 to 1.3 over the block
             if (up >= 0.7 && up <= 1.3 && gs.sources.contains(p.asLong())) {
-                e.setCustomName(name(gs, p));
+                if (left(gs, p) == 0) e.discard();                            // spent: no label at all
+                else e.setCustomName(name(gs, p));
                 return;
             }
         }
@@ -164,7 +165,10 @@ final class Sources {
 
     static void label(ServerLevel level, GameState gs, BlockPos p) {
         AABB at = new AABB(p.getX() + 0.3, p.getY() + 0.7, p.getZ() + 0.3, p.getX() + 0.7, p.getY() + 1.3, p.getZ() + 0.7);
-        for (ArmorStand a : level.getEntitiesOfClass(ArmorStand.class, at, a -> a.getTags().contains(Structures.LABEL_TAG))) a.setCustomName(name(gs, p));
+        for (ArmorStand a : level.getEntitiesOfClass(ArmorStand.class, at, a -> a.getTags().contains(Structures.LABEL_TAG))) {
+            if (left(gs, p) == 0) a.discard();                                // 0.181.1: spent, it is bedrock with no label
+            else a.setCustomName(name(gs, p));
+        }
     }
 
     // ---------------------------------------------------------------- where they stand
