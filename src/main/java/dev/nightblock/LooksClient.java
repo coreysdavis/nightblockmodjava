@@ -59,6 +59,7 @@ public final class LooksClient {
 
     static void init() {
         MinecraftForge.EVENT_BUS.register(LooksClient.class);
+        MinecraftForge.EVENT_BUS.register(OutfitsClient.class);
     }
 
     static void all(Net.LooksAll m) {
@@ -66,7 +67,7 @@ public final class LooksClient {
         for (Net.LooksOf l : m.all()) WORN.put(l.who(), l.worn());
     }
 
-    private static Look worn(Player p, Slot s) {
+    static Look worn(Player p, Slot s) {
         if (preview != null && p == Minecraft.getInstance().player && preview.slot == s) return preview;
         if (!NbConfig.settings.looks) return null;
         List<String> l = WORN.get(p.getUUID());
@@ -74,7 +75,8 @@ public final class LooksClient {
     }
 
     static void layers(EntityRenderersEvent.AddLayers e) {
-        for (String skin : e.getSkins()) if (e.getSkin(skin) instanceof PlayerRenderer r) r.addLayer(new Layer(r));
+        OutfitsClient.load();
+        for (String skin : e.getSkins()) if (e.getSkin(skin) instanceof PlayerRenderer r) r.addLayer(new Layer(r, skin.equals("slim")));
     }
 
     private static void item(PoseStack pose, MultiBufferSource buf, int light, Player p, ItemLike i) {
@@ -86,7 +88,7 @@ public final class LooksClient {
     }
 
     /** A soft round light at this place of the pose, seen from both sides (the shrine's picture is a mirror image). */
-    private static void halo(PoseStack pose, MultiBufferSource buf, float x, float y, float z, float size, int rgb, float strength) {
+    static void halo(PoseStack pose, MultiBufferSource buf, float x, float y, float z, float size, int rgb, float strength) {
         Matrix4f m = pose.last().pose();
         Vector3f c = m.transformPosition(new Vector3f(x, y, z));
         float r = size * m.transformDirection(new Vector3f(0, 1, 0)).length();
@@ -100,15 +102,19 @@ public final class LooksClient {
     }
 
     private static final class Layer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-        Layer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> r) {
+        private final boolean slim;
+
+        Layer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> r, boolean slim) {
             super(r);
+            this.slim = slim;
         }
 
         @Override
         public void render(PoseStack pose, MultiBufferSource buf, int light, AbstractClientPlayer p, float limb, float amount, float part, float age, float yaw, float pitch) {
             if (p.isInvisible() || p.isSpectator()) return;
-            Look hat = worn(p, Slot.HAT), cape = worn(p, Slot.CAPE), glow = worn(p, Slot.GLOW);
+            Look hat = worn(p, Slot.HAT), cape = worn(p, Slot.CAPE), glow = worn(p, Slot.GLOW), outfit = worn(p, Slot.OUTFIT);
             float t = p.tickCount + part;
+            if (outfit != null) OutfitsClient.draw(outfit, getParentModel(), slim, pose, buf, light, p, amount, t);
             if (hat != null) hat(hat, pose, buf, light, p, t);
             if (cape != null && !p.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) cape(cape, pose, buf, light, p, part, t);
             if (glow != null && (!p.getMainHandItem().isEmpty() || GearClient.inHand(p))) {
@@ -143,7 +149,7 @@ public final class LooksClient {
         private static final float[][] CANDLES = {{8, 3.5F, 4}, {3.5F, 6, 3}, {12.5F, 6, 3}, {4.5F, 12, 2}, {11.5F, 12, 2}};
 
         private void cape(Look l, PoseStack pose, MultiBufferSource buf, int light, AbstractClientPlayer p, float part, float t) {
-            boolean plate = !p.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
+            boolean plate = !p.getItemBySlot(EquipmentSlot.CHEST).isEmpty() || worn(p, Slot.OUTFIT) != null;
             pose.pushPose();
             getParentModel().body.translateAndRotate(pose);
             pose.translate(0, l == Look.MOTH ? 0.24 : 0.01, plate ? 0.2 : 0.145);
@@ -262,7 +268,8 @@ public final class LooksClient {
         if (p == null) return;
         float body = p.yBodyRot, bodyO = p.yBodyRotO, head = p.yHeadRot, headO = p.yHeadRotO, yaw = p.getYRot(), pitch = p.getXRot();
         preview = Look.of(id);
-        float swing = 38 * Mth.sin(net.minecraft.Util.getMillis() / 1100F), to = preview != null && preview.slot == Slot.CAPE ? swing : 180 + swing;
+        float swing = 38 * Mth.sin(net.minecraft.Util.getMillis() / 1100F), to = preview == null ? 180 : preview.slot == Slot.CAPE ? swing
+                : preview.slot == Slot.OUTFIT ? net.minecraft.Util.getMillis() / 22F % 360 : 180 + swing;   // an outfit is seen from all sides
         try {
             p.yBodyRot = p.yBodyRotO = p.yHeadRot = p.yHeadRotO = to;
             p.setYRot(to);

@@ -1178,8 +1178,8 @@ public final class NbConfig {
         /** 0.182.0: the Coil's hit boxes, once an op has moved them (/nb coil adjust); none: Gullet.BOXES. */
         public float[] coilHitBoxes;
         /**
-         * Prestige (0.142.0, Looks): every so many stars earned, a player may choose a hat, a cape, a trail or a weapon
-         * glow at the Relic Shrine, for good. The stars stay theirs. 0: off.
+         * Prestige (0.142.0, Looks): every so many stars earned, a player may choose a hat, a cape, a trail, a weapon
+         * glow or an outfit at the Relic Shrine, for good. The stars stay theirs. 0: off.
          */
         public int prestigeStars = 100;
         /** Draw what players wear from their prestiges. Read on each player's own computer. */

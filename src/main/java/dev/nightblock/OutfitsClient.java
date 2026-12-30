@@ -1,0 +1,259 @@
+package dev.nightblock;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.nightblock.Looks.Look;
+import dev.nightblock.Looks.Slot;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.Items;
+import net.minecraftforge.client.event.RenderArmEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+import java.io.Reader;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Client: the outfits of a prestige (0.183.0, Looks), hung on the player's own body piece by piece. The boxes and paint
+ * are assets/nightblock/outfits, made by tools/make_outfits.py; where nothing is painted the player's own skin shows.
+ * Arms are there twice, for wide and slim bodies, and the one that fits is drawn.
+ */
+public final class OutfitsClient {
+    private OutfitsClient() {}
+
+    private static final class Piece {
+        ModelPart part;
+        String on, build, move;
+        String[] when;
+        boolean skin;
+        float x, y, z, xRot, yRot, zRot;
+        /** A light in it: x, y, z in pixels, size in blocks; and its colour. */
+        float[] halo;
+        int rgb;
+    }
+
+    private static final Map<Look, List<Piece>> ALL = new EnumMap<>(Look.class);
+
+    /** With every (re)load of the game's resources. */
+    static void load() {
+        ALL.clear();
+        for (Look l : Look.values()) {
+            if (l.slot != Slot.OUTFIT) continue;
+            try (Reader r = Minecraft.getInstance().getResourceManager().openAsReader(new ResourceLocation(Nightblock.MODID, "outfits/" + l.id() + ".json"))) {
+                JsonObject o = JsonParser.parseReader(r).getAsJsonObject();
+                List<Piece> pieces = new ArrayList<>();
+                for (JsonElement e : o.getAsJsonArray("pieces")) pieces.add(piece(e.getAsJsonObject(), o.get("size").getAsInt()));
+                ALL.put(l, pieces);
+            } catch (Exception e) {
+                Nightblock.LOG.warn("Nightblock: no outfit {}", l.id(), e);
+            }
+        }
+    }
+
+    private static Piece piece(JsonObject o, int size) {
+        Piece p = new Piece();
+        p.on = o.get("on").getAsString();
+        p.build = o.get("build").getAsString();
+        p.move = o.get("move").getAsString();
+        p.skin = o.get("skin").getAsBoolean();
+        float[] at = floats(o.getAsJsonArray("pivot")), rot = floats(o.getAsJsonArray("rot"));
+        p.x = at[0];
+        p.y = at[1];
+        p.z = at[2];
+        p.xRot = rot[0];
+        p.yRot = rot[1];
+        p.zRot = rot[2];
+        JsonArray w = o.getAsJsonArray("when");
+        p.when = new String[w.size()];
+        for (int i = 0; i < p.when.length; i++) p.when[i] = w.get(i).getAsString();
+        if (o.has("halo")) {
+            p.halo = floats(o.getAsJsonArray("halo"));
+            p.rgb = o.getAsJsonArray("halo").get(4).getAsInt();
+        }
+        CubeListBuilder b = CubeListBuilder.create();
+        for (JsonElement e : o.getAsJsonArray("cubes")) {
+            float[] c = floats(e.getAsJsonArray());
+            b.mirror(c[11] > 0).texOffs((int) c[0], (int) c[1]).addBox(c[2], c[3], c[4], c[5], c[6], c[7], new CubeDeformation(c[8], c[9], c[10]));
+        }
+        MeshDefinition mesh = new MeshDefinition();
+        mesh.getRoot().addOrReplaceChild("piece", b, PartPose.ZERO);
+        p.part = LayerDefinition.create(mesh, p.skin ? 64 : size, p.skin ? 64 : size).bakeRoot().getChild("piece");
+        return p;
+    }
+
+    private static float[] floats(JsonArray a) {
+        float[] f = new float[a.size()];
+        for (int i = 0; i < f.length; i++) f[i] = a.get(i).getAsFloat();
+        return f;
+    }
+
+    // ------------------------------------------------------------------ what shows
+
+    private static boolean shown(Piece piece, AbstractClientPlayer p, boolean slim) {
+        if (!piece.build.isEmpty() && slim != piece.build.equals("slim")) return false;
+        for (String w : piece.when) {
+            boolean not = w.startsWith("!");
+            if (has(p, not ? w.substring(1) : w) == not) return false;
+        }
+        return true;
+    }
+
+    private static boolean has(AbstractClientPlayer p, String what) {
+        return switch (what) {
+            case "head" -> !p.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
+            case "chest" -> !p.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !p.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA);
+            case "legs" -> !p.getItemBySlot(EquipmentSlot.LEGS).isEmpty();
+            case "feet" -> !p.getItemBySlot(EquipmentSlot.FEET).isEmpty();
+            case "hat" -> LooksClient.worn(p, Slot.HAT) != null;
+            // A hat that sits on the head; the moon floats.
+            case "cap" -> LooksClient.worn(p, Slot.HAT) != null && LooksClient.worn(p, Slot.HAT) != Look.MOON;
+            case "cape" -> LooksClient.worn(p, Slot.CAPE) != null || p.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA);
+            default -> false;
+        };
+    }
+
+    /** Legs of its own shape: the player's own are not drawn. With armour on them they are. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onPlayer(RenderPlayerEvent.Pre e) {
+        if (!(e.getEntity() instanceof AbstractClientPlayer p) || p.isSpectator() || LooksClient.worn(p, Slot.OUTFIT) != Look.WEREWOLF || !ALL.containsKey(Look.WEREWOLF)) return;
+        if (has(p, "legs") || has(p, "feet")) return;
+        // The game makes every part visible again before each player it draws.
+        PlayerModel<AbstractClientPlayer> m = e.getRenderer().getModel();
+        m.rightLeg.visible = m.leftLeg.visible = m.rightPants.visible = m.leftPants.visible = false;
+    }
+
+    // ------------------------------------------------------------------ drawing
+
+    private static ModelPart part(PlayerModel<?> m, String on) {
+        return switch (on) {
+            case "head" -> m.head;
+            case "right_arm" -> m.rightArm;
+            case "left_arm" -> m.leftArm;
+            case "right_leg" -> m.rightLeg;
+            case "left_leg" -> m.leftLeg;
+            default -> m.body;
+        };
+    }
+
+    static void draw(Look l, PlayerModel<AbstractClientPlayer> m, boolean slim, PoseStack pose, MultiBufferSource buf, int light, AbstractClientPlayer p, float amount, float t) {
+        List<Piece> pieces = ALL.get(l);
+        if (pieces == null) return;
+        int overlay = LivingEntityRenderer.getOverlayCoords(p, 0);
+        for (int layer = 0; layer < 3; layer++) for (Piece piece : pieces) {
+            if (!shown(piece, p, slim) || layer == 2 && piece.halo == null) continue;
+            pose.pushPose();
+            part(m, piece.on).translateAndRotate(pose);
+            place(piece, m, amount, t);
+            if (layer < 2) paint(l, piece, layer == 1, pose, buf, light, overlay, p);
+            else {
+                piece.part.translateAndRotate(pose);
+                LooksClient.halo(pose, buf, piece.halo[0] / 16, piece.halo[1] / 16, piece.halo[2] / 16, piece.halo[3], piece.rgb, 0.5F + 0.08F * Mth.sin(t * 0.35F));
+            }
+            pose.popPose();
+        }
+    }
+
+    private static void paint(Look l, Piece piece, boolean glow, PoseStack pose, MultiBufferSource buf, int light, int overlay, AbstractClientPlayer p) {
+        if (piece.skin) {
+            if (!glow) piece.part.render(pose, buf.getBuffer(RenderType.entityTranslucent(p.getSkinTextureLocation())), light, overlay);
+            return;
+        }
+        ResourceLocation tex = new ResourceLocation(Nightblock.MODID, "textures/entity/outfit/" + l.id() + (glow ? "_glow.png" : ".png"));
+        piece.part.render(pose, buf.getBuffer(glow ? RenderType.eyes(tex) : RenderType.entityCutoutNoCull(tex)), glow ? LightTexture.FULL_BRIGHT : light, glow ? OverlayTexture.NO_OVERLAY : overlay);
+    }
+
+    /** Where a piece hangs: coat tails go with the legs, a tail wags, a lantern swings. */
+    private static void place(Piece piece, PlayerModel<?> m, float amount, float t) {
+        ModelPart q = piece.part;
+        q.setPos(piece.x, piece.y, piece.z);
+        q.setRotation(piece.xRot, piece.yRot, piece.zRot);
+        if (piece.move.isEmpty()) return;
+        float lean = m.body.xRot, r = m.rightLeg.xRot, l = m.leftLeg.xRot, stir = 0.02F * Mth.sin(t * 0.08F);
+        switch (piece.move) {
+            case "front", "front_r", "front_l" -> {
+                float leg = piece.move.equals("front") ? Math.min(r, l) : piece.move.endsWith("r") ? r : l;
+                q.xRot = Math.min(leg, 0) - lean - 0.05F - Math.abs(stir);
+                if (lean > 0.1F) q.z -= 1;                             // crouched, the knees are out in front of the coat
+            }
+            case "back", "back_r", "back_l" -> {
+                float leg = piece.move.equals("back") ? Math.max(r, l) : piece.move.endsWith("r") ? r : l;
+                q.xRot = Math.max(leg, 0) - lean + 0.05F + Math.abs(stir);
+            }
+            case "hang" -> {
+                q.xRot = Math.min(Math.min(r, l) * 0.8F, 0) - lean - 0.06F;
+                q.zRot += 0.05F * Mth.sin(t * 0.11F) + 0.12F * amount * Mth.sin(t * 0.6F);
+            }
+            case "tail" -> {
+                q.xRot += 0.35F * Math.min(amount, 1) - lean * 0.5F + 0.05F * Mth.sin(t * 0.07F);
+                q.yRot = 0.28F * Mth.sin(t * (amount > 0.1F ? 0.5F : 0.16F));
+                q.zRot = 0.3F * q.yRot;
+            }
+            case "ear" -> {
+                // A twitch now and then.
+                float k = t % 97;
+                if (k < 6) q.zRot += (piece.x < 0 ? -0.25F : 0.25F) * Mth.sin(k / 6 * Mth.PI);
+            }
+            default -> {}
+        }
+    }
+
+    // ------------------------------------------------------------------ my own arms
+
+    /** Before the game draws the bare arm: the empty hand, the knife's, and those on a TaCZ gun all come through here. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onArm(RenderArmEvent e) {
+        AbstractClientPlayer p = e.getPlayer();
+        Look l = LooksClient.worn(p, Slot.OUTFIT);
+        List<Piece> pieces = l == null ? null : ALL.get(l);
+        if (pieces == null || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(p) instanceof PlayerRenderer r)) return;
+        // The same pose the game is about to give the arm (PlayerRenderer.renderHand).
+        PlayerModel<AbstractClientPlayer> m = r.getModel();
+        m.attackTime = 0;
+        m.crouching = false;
+        m.swimAmount = 0;
+        m.rightArmPose = m.leftArmPose = HumanoidModel.ArmPose.EMPTY;
+        m.setupAnim(p, 0, 0, 0, 0, 0);
+        boolean right = e.getArm() == HumanoidArm.RIGHT, slim = slim(p);
+        ModelPart arm = right ? m.rightArm : m.leftArm;
+        arm.xRot = 0;
+        String on = right ? "right_arm" : "left_arm";
+        for (int layer = 0; layer < 2; layer++) for (Piece piece : pieces) {
+            if (!piece.on.equals(on) || !shown(piece, p, slim)) continue;
+            e.getPoseStack().pushPose();
+            arm.translateAndRotate(e.getPoseStack());
+            place(piece, m, 0, 0);
+            paint(l, piece, layer == 1, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), OverlayTexture.NO_OVERLAY, p);
+            e.getPoseStack().popPose();
+        }
+    }
+
+    static boolean slim(AbstractClientPlayer p) {
+        return "slim".equals(p.getModelName());
+    }
+}

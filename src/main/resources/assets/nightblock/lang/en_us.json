@@ -756,5 +756,9 @@
   "block.nightblock.grinder_part": "Grinder",
   "block.nightblock.bakehouse_oven": "Bread Oven",
   "block.nightblock.bakehouse_door": "Bakehouse Door",
-  "block.nightblock.bakehouse_part": "Bread Oven"
+  "block.nightblock.bakehouse_part": "Bread Oven",
+  "item.nightblock.look_gravekeeper": "Gravekeeper's Coat",
+  "item.nightblock.look_stargazer": "Stargazer Robe",
+  "item.nightblock.look_pumpkin": "Pumpkin Knight",
+  "item.nightblock.look_werewolf": "Little Werewolf"
 }

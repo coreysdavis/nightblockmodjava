@@ -25,7 +25,7 @@ final class Looks {
     private Looks() {}
 
     enum Slot {
-        HAT("Hat"), CAPE("Cape"), TRAIL("Footsteps"), GLOW("Weapon glow");
+        HAT("Hat"), CAPE("Cape"), TRAIL("Footsteps"), GLOW("Weapon glow"), OUTFIT("Outfit");
 
         final String title;
 
@@ -48,7 +48,11 @@ final class Looks {
         SPARKS(Slot.TRAIL, "Sparks", "Your heels strike sparks. They burn nothing."),
         GHOSTLIGHT(Slot.GLOW, "Ghostlight", "A green light around whatever you hold."),
         EMBERLIGHT(Slot.GLOW, "Emberlight", "A warm light around whatever you hold."),
-        STARLIGHT(Slot.GLOW, "Starlight", "A violet light around whatever you hold.");
+        STARLIGHT(Slot.GLOW, "Starlight", "A violet light around whatever you hold."),
+        GRAVEKEEPER(Slot.OUTFIT, "Gravekeeper's Coat", "A long coat, and a lantern that never goes out."),
+        STARGAZER(Slot.OUTFIT, "Stargazer Robe", "The stars on it are real, or so they say. Your own face and hair."),
+        PUMPKIN(Slot.OUTFIT, "Pumpkin Knight", "The biggest pumpkin of the patch, with you in it."),
+        WEREWOLF(Slot.OUTFIT, "Little Werewolf", "Paws, ears and a tail. The face is still yours.");
 
         final Slot slot;
         final String title, about;

@@ -164,10 +164,43 @@ def flask(c):
     return make
 
 
+def doll(coat, legs, sleeve, foot, hood=None, mark=None):
+    """An outfit for the list: on a little wooden doll."""
+    def make(m, o=(0, 0, 0)):
+        wood = (206, 172, 128)
+        box(m, "head", 5.5, 10, 5.5, 5, 5, 5, wood, 4)
+        b = box(m, "body", 5, 4, 6, 6, 6, 4, coat, 6)
+        for n, x in (("l", 3), ("r", 11)):
+            box(m, "arm_" + n, x, 6, 6.5, 2, 4, 3, sleeve, 6)
+            box(m, "hand_" + n, x, 5, 6.5, 2, 1, 3, wood, 4)
+        for n, x in (("l", 5), ("r", 8)):
+            box(m, "leg_" + n, x, 1, 6.5, 3, 3, 3, legs, 6)
+            box(m, "foot_" + n, x, 0, 6, 3, 1, 4, foot, 6)
+        if hood == "pumpkin":
+            box(m, "cap", 5, 14, 5, 6, 2, 6, coat, 8)
+            for n, (x, z, w, d) in enumerate(((5, 10, 6, 1), (4.8, 5, 1, 6), (10.2, 5, 1, 6))):
+                box(m, "helm%d" % n, x, 10, z, w, 4, d, coat, 8)
+            box(m, "stem", 7.5, 16, 7.5, 1, 2, 1, (74, 112, 48), 5)
+        if hood == "wolf":
+            for n, x in (("l", 5.5), ("r", 8.5)):
+                box(m, "ear_" + n, x, 15, 7.5, 2, 2, 1, sleeve, 8)
+            box(m, "tail", 7, 3, 10, 2, 2, 4, sleeve, 8, ([8, 4, 10], "x", 22.5))
+        for x, y, c in mark or ():
+            m.put(b.rect("north"), x, y, c)
+    return make
+
+
+STAR, FIRE, BRASS = (255, 246, 206), (255, 206, 90), (214, 166, 74)
+OUTFITS = [("gravekeeper", "Gravekeeper's Coat", doll((66, 76, 84), (66, 76, 84), (58, 66, 72), (92, 62, 40), None, [(x, 4, (110, 74, 46)) for x in range(6)] + [(2, 1, BRASS), (2, 3, BRASS), (4, 4, FIRE), (4, 5, FIRE)]), 1.0),
+           ("stargazer", "Stargazer Robe", doll((44, 38, 100), (92, 50, 134), (44, 38, 100), (222, 176, 78), None, [(x, 4, GOLD) for x in range(6)] + [(1, 1, STAR), (4, 0, STAR), (3, 2, STAR)]), 1.0),
+           ("pumpkin", "Pumpkin Knight", doll((232, 124, 34), (232, 124, 34), (232, 124, 34), (178, 78, 20), "pumpkin", [(1, 1, FIRE), (4, 1, FIRE)] + [(x, 3, FIRE) for x in range(1, 5)]), 1.0),
+           ("werewolf", "Little Werewolf", doll((78, 120, 168), (104, 82, 70), (104, 82, 70), (152, 126, 106), "wolf"), 1.0)]
+
+
 LOOKS = [("hen", "Broody Hen", hen, 0.95), ("candles", "Candle Crown", candles, 0.95), ("ears", "Bat Ears", ears, 0.95), ("moon", "Little Moon", moon, 0.9),
          ("sky", "Night Sky Cape", sky, 0.85), ("ember", "Ember Cape", ember, 0.85), ("moth", "Moth Wings", moth, 0.72),
          ("stardust", "Stardust", flask((250, 206, 92)), 1.05), ("petals", "Petals", flask((250, 160, 196)), 1.05), ("notes", "Little Tunes", flask((96, 200, 120)), 1.05), ("sparks", "Sparks", flask((250, 120, 50)), 1.05),
-         ("ghostlight", "Ghostlight", flask((124, 255, 176)), 1.05), ("emberlight", "Emberlight", flask((255, 138, 60)), 1.05), ("starlight", "Starlight", flask((180, 140, 255)), 1.05)]
+         ("ghostlight", "Ghostlight", flask((124, 255, 176)), 1.05), ("emberlight", "Emberlight", flask((255, 138, 60)), 1.05), ("starlight", "Starlight", flask((180, 140, 255)), 1.05)] + OUTFITS
 
 
 def finish(name, gui=None, flat=False):

@@ -275,6 +275,24 @@ public final class ClientDriver {
                 p.xRotO = p.getXRot();
                 p.setYHeadRot(p.getYRot());
             }
+            // My body for this session: "body slim" or "body default" (outfits come for both).
+            case "body" -> {
+                java.lang.reflect.Method g = net.minecraft.client.player.AbstractClientPlayer.class.getDeclaredMethod("getPlayerInfo");
+                g.setAccessible(true);
+                Object info = g.invoke(p);
+                java.lang.reflect.Field f = info.getClass().getDeclaredField("skinModel");
+                f.setAccessible(true);
+                f.set(info, arg);
+                java.lang.reflect.Field tl = info.getClass().getDeclaredField("textureLocations");
+                tl.setAccessible(true);
+                @SuppressWarnings("unchecked") Map<Object, Object> skins = (Map<Object, Object>) tl.get(info);
+                skins.put(com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN, new net.minecraft.resources.ResourceLocation(
+                        arg.equals("slim") ? "textures/entity/player/slim/alex.png" : "textures/entity/player/wide/steve.png"));
+                log("  body=" + p.getModelName());
+            }
+            case "reload" -> mc.reloadResourcePacks();
+            // Third person: 0 my own eyes, 1 from behind, 2 from the front.
+            case "camera" -> mc.options.setCameraType(net.minecraft.client.CameraType.values()[Integer.parseInt(arg)]);
             case "slot" -> p.getInventory().selected = Integer.parseInt(arg);
             case "key" -> {
                 String[] v = arg.split(" ");
