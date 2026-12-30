@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 6,
- "nextobjectid": 39,
+ "nextobjectid": 40,
  "properties": [
   {
    "name": "cell",
@@ -1983,44 +1983,6 @@
      ]
     },
     {
-     "id": 16,
-     "name": "prop",
-     "type": "prop",
-     "x": 168.0,
-     "y": 248.0,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true,
-     "properties": [
-      {
-       "name": "name",
-       "type": "string",
-       "value": "minecraft:fern"
-      }
-     ]
-    },
-    {
-     "id": 17,
-     "name": "prop",
-     "type": "prop",
-     "x": 216.0,
-     "y": 232.0,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true,
-     "properties": [
-      {
-       "name": "name",
-       "type": "string",
-       "value": "minecraft:fern"
-      }
-     ]
-    },
-    {
      "id": 18,
      "name": "prop",
      "type": "prop",
@@ -2101,25 +2063,6 @@
      "name": "prop",
      "type": "prop",
      "x": 72.0,
-     "y": 264.0,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "point": true,
-     "properties": [
-      {
-       "name": "name",
-       "type": "string",
-       "value": "minecraft:moss_carpet"
-      }
-     ]
-    },
-    {
-     "id": 23,
-     "name": "prop",
-     "type": "prop",
-     "x": 184.0,
      "y": 264.0,
      "width": 0,
      "height": 0,
@@ -2341,6 +2284,30 @@
      "rotation": 0,
      "visible": true,
      "point": true
+    },
+    {
+     "id": 39,
+     "name": "press",
+     "type": "press",
+     "x": 200.0,
+     "y": 248.0,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "w"
+      },
+      {
+       "name": "metal",
+       "type": "string",
+       "value": "diamond"
+      }
+     ]
     }
    ]
   }

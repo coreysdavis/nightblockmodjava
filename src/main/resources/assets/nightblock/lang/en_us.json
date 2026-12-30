@@ -599,6 +599,7 @@
   "block.nightblock.pike_row_0_1_0": "Row of Pikes",
   "block.nightblock.pike_row": "Row of Pikes",
   "key.nightblock.gear": "Hold your gear",
+  "key.nightblock.grenade": "Throw a grenade (hold to aim)",
   "block.nightblock.gear_stand": "Gear Stand",
   "block.nightblock.zip_post": "Zipline Post",
   "block.nightblock.gear_pad": "Launched Platform",
@@ -756,5 +757,7 @@
   "block.nightblock.grinder_part": "Grinder",
   "block.nightblock.bakehouse_oven": "Bread Oven",
   "block.nightblock.bakehouse_door": "Bakehouse Door",
-  "block.nightblock.bakehouse_part": "Bread Oven"
+  "block.nightblock.bakehouse_part": "Bread Oven",
+  "block.nightblock.press": "Cartridge Press",
+  "block.nightblock.press_part": "Cartridge Press"
 }

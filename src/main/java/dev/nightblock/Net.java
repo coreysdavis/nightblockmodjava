@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "55";
+    private static final String VERSION = "56";            // 0.183.0 (0.182.0 went out as 55)
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -139,6 +139,11 @@ public final class Net {
     // ---- gear (0.140.0, see Gear)
     /** Client -> server: 0 let go of the line or the rope, 1 use the tool, 2 take it in hand. Putting it away is choosing a hotbar slot. */
     public record GearKey(byte what) {}
+    /** 0.183.0: the grenade key let go: throw the grenade in that inventory slot (GrenadeClient, Grenades.lob). */
+    public record GrenadeThrow(int slot) {}
+
+    /** The inventory screen's Sort button (0.183.0, InvSort). */
+    public record SortInventory() {}
     /** Client -> server (0.173.0): the flashlight key. */
     public record FlashKey() {}
     /** Server -> client: the players whose gun flashlight is lit now (GunLight, FlashClient). */
@@ -268,6 +273,16 @@ public final class Net {
                     () -> () -> FlashClient.lit(m.who())));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(71, GrenadeThrow.class, (m, b) -> b.writeVarInt(m.slot()), b -> new GrenadeThrow(b.readVarInt()), (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> Grenades.lob(p, m.slot()));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(72, SortInventory.class, (m, b) -> {}, b -> new SortInventory(), (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> InvSort.sort(p));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(50, GearKey.class, (m, b) -> b.writeByte(m.what()), b -> new GearKey(b.readByte()), (m, ctx) -> {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) ctx.get().enqueueWork(() -> {

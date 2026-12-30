@@ -389,6 +389,10 @@ The words are in `config/nightblock/hints.json` (`/nb reload` after editing): `h
 the mod, by its `id`: `ready`, `night`, `trade`, `gunboard`, `stars`, `props`. `hints: false` and `downTips: false`
 in settings.json switch the two off.
 
+**Sort (0.183.0).** The inventory screen (E) has a **Sort** button under the crafting arrow. It joins stacks and puts
+the pack in order: guns, their ammo and attachments, grenades, other weapons, tools, emeralds, keys and keepsakes,
+food and medicine, odds and ends, then blocks. The hotbar, armour and off hand are left as they are.
+
 ## Supply balloons
 
 ![A supply balloon hanging beside the block](docs/balloon.png)
@@ -419,7 +423,9 @@ Settings: `balloonFirstNight` (0 = no balloons), `balloonEvery`, `balloonOffers`
 ![The machines: Vigor, Ironskin, Deadeye, Swift, Scavenger, Second Wind, the Amplifier and the Mystery Box, shut and open](docs/machines.png)
 
 Perks and weapon upgrades are bought at machines that arrive with the sky islands, so they are something to build
-towards. Machines cannot be mined. Models and textures are original, made by `tools/make_machines.py`.
+towards. **Vigor's machine moves (0.183.0)**, the first of them: a heart beats on its sign, something red drips from its hatch, and
+when you buy, the cabinet shudders, a bottle drops behind the glass into the hatch and is back on its shelf a moment
+later. Its model is `tools/vending` (made in Blender, drawn with GeckoLib); the others follow if it is liked. Machines cannot be mined. Models and textures are original, made by `tools/make_machines.py`.
 
 **How to use them:** look at a machine and the bar above your hotbar says what it does and what it costs, before you
 pay anything. A gun's Amplifier level shows in its name ("Glock 17 Lv 2": green, then purple, then gold). Empty-handed, right-click it. **Holding a TaCZ gun, press F** (TaCZ's "interact" key): with a gun in
@@ -744,7 +750,10 @@ already, it does not use up your turn.
 
 ![A Disco Hen dancing with zombies round her](docs/disco_hen.png)
 
-Throw them with a right-click. They never hurt players, pets or blocks, and the gun in your pocket adds nothing to them.
+Throw them with a right-click, or with **B** (0.183.0; Options > Controls > Nightblock to change it) from anywhere in the
+hotbar or pack, with a gun still in your hand. Hold B to aim: a dashed line shows where it will fly and bounce, and a ring
+where it will go off and how far it reaches (orange for a frag, pink for a hen, pale gold for an Eclipse grenade); let go
+to throw. B throws what is in your hand if that is a grenade, otherwise the first one in your pack. They never hurt players, pets or blocks, and the gun in your pocket adds nothing to them.
 
 - **Frag Grenade** - two for 8 emeralds at the Arsenal Bench. It bounces, and goes off two seconds after the throw: 18
   damage and 1.5 more for each night survived, half that at the edge of its 5 blocks, and half again behind a wall.
@@ -940,6 +949,11 @@ anything: every piece is on it from the moment it drifts in. North is at the top
   Page Up and Page Down) change which one is bright.
 
 - **News** (0.93.0) lists everything the cards have said since you joined, newest first and in full. The wheel scrolls it.
+  Since 0.183.0 the cards at the top right are only a picture of what sort of news it is and a title (a pin for a new
+  place, a skull for danger, a bell for a guardian, two figures for the team, a chest for loot, a star for a reward, a book
+  for a tip...); the full words are here. News about somewhere (a place drifting in, a balloon, the Mystery Box moving, a
+  player down) says "Click to mark it on the map": click it and the map goes there and puts your mark on it; click again
+  to take the mark off. Its card's **[M]** corner is yellow.
 
 ![The map with a place's panel open](docs/map_panel.png)
 
@@ -2016,6 +2030,30 @@ through. Slabs, dirt, sand and gravel count half; what is left over toward the n
 spits back out, and it takes none of the mod's own machines or props. Settings: `grinder` (off: no Grinder),
 `grinderCoal`, `grinderBlocks`.
 
+**The Cartridge Press (0.183.0).** In one side room off the Crypt's passages stands a press of stone and terracotta: a ram
+on a great screw under an iron beam, a skull on the beam, a pot of molten copper behind, and an open coffin half full of
+rounds in front. Hold F at it and it turns **copper ingots into ammo**. With a gun in your hands it feeds that gun, with
+anything else in them the emptiest gun you carry; the copper can be anywhere in your pack. The screw winds up, the
+skull's eyes light, the ram slams down and rounds roll out into the coffin. Each stamp takes 4 ingots and gives a quarter
+of that gun's full reserve, so 16 fill an empty one; keep holding and it stamps again, until the gun is full or the
+copper runs out. It works by day and by night. Raw copper has to be smelted first. A card marks it on the map when its room
+opens, and if the Coil eats that room the Crypt's next passage has a new one. A Crypt that was already open gets one with its next passage too.
+It is one animated model (made in Blender, `tools/press`).
+
+Three more stand in the other zones: the same machine in that zone's colours, for a dearer metal that gives more a stamp.
+
+| Metal | Where | A stamp takes | and gives | An empty gun |
+|---|---|---|---|---|
+| Copper | a side room of the Crypt | 4 ingots | a quarter of a full reserve | 16 |
+| Iron | the Foundry's Casting Hall | 4 ingots | a third | 12 |
+| Gold | the Cemetery's Chapel of Rest | 4 ingots | half | 8 |
+| Diamond | the Sunken Garden's Pump House | 1 diamond | all of it | 1 |
+
+They come with those places, so one that has already drifted in stays without. A press takes only its own metal, and raw
+iron and gold have to be smelted too. In a destination's map it is a `press` marker with a `metal` (copper, iron, gold,
+diamond) and a `facing`. Settings: `press` (off: none is built), `pressCopper` and `pressShare`, and the same for the others:
+`pressIron`, `pressIronShare`, `pressGold`, `pressGoldShare`, `pressDiamond`, `pressDiamondShare`.
+
 **Streams over the void stop (0.146.0).** Water or lava that runs over an island's edge no longer falls for ever into
 the void. A stream falls at most 8 blocks; if there is nothing to land on within 32 blocks below it there, it stops and
 its end breaks up into spray (mist and drips, or embers and smoke). With something in range below (a lower island, a
@@ -3057,6 +3095,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb fix fight` | op | calls off a guardian fight that hangs: the team wakes at the mist and the guardian is whole again; a fight whose structure is gone from the map is ended too |
 | `/nb fix player <name>` | op | brings a player home from wherever they are, back on their feet if they were down |
 | `/nb island` | op | bring in the next sky island now (a piece of road once every island is here) |
+| `/nb debug press [metal]` | op | puts up a Cartridge Press five blocks in front of you, facing you: copper, iron, gold or diamond |
 | `/nb debug grinder` | op | puts up the Foundry's Grinder five blocks in front of you, facing you |
 | `/nb debug grid` | op | the map of this run: every cell, level by level |
 | `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`, or `long` for a piece of two or three cells) |

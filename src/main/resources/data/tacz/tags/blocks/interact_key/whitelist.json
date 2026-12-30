@@ -53,6 +53,8 @@
     "nightblock:snuffed_block",
     "nightblock:grinder",
     "nightblock:grinder_part",
-    "nightblock:bakehouse_door"
+    "nightblock:bakehouse_door",
+    "nightblock:press",
+    "nightblock:press_part"
   ]
 }

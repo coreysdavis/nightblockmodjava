@@ -1074,7 +1074,7 @@ final class Arena {
         }
         Notices.all(level, Notices.card(net.minecraft.world.item.Items.SKELETON_SKULL, ChatFormatting.GRAY, "The team fell back",
                 name + " " + k.waits() + ", whole again.", "Everyone in " + k.title() + " went down, so the team fell back to the mist. "
-                        + name + " " + k.waits() + ", whole again: walk through the mist to try again.").logOnly());
+                        + name + " " + k.waits() + ", whole again: walk through the mist to try again.").logOnly().type(Notices.TEAM));
     }
 
     private static void win(ServerLevel level, GameState gs, Structure s, Kind k, Fight f) {

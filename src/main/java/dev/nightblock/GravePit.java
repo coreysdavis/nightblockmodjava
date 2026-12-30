@@ -308,9 +308,9 @@ final class GravePit extends Arena.Kind {
                 "When he stands in the dark ring, pull a lever: drop the cage on him!",
                 name + " wakes in the Grave Pit. When he walks into the dark ring under the hanging cage, pull a lever on the gantry: "
                         + "the cage drops, and while he is caught hits count for more. It takes a while to winch up and be ready again. "
-                        + "If everyone inside goes down, the team falls back and he waits among his graves, whole again.").logOnly());
+                        + "If everyone inside goes down, the team falls back and he waits among his graves, whole again.").logOnly().type(Notices.GUARDIAN));
         for (ServerPlayer p : here) if (!p.isSpectator()) Notices.to(p, Notices.card(Items.IRON_BARS, ChatFormatting.GOLD, "Drop the cage on him",
-                "Lure him into the ring, then pull a lever on the gantry!", ""));
+                "Lure him into the ring, then pull a lever on the gantry!", "").type(Notices.GUARDIAN));
     }
 
     @Override

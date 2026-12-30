@@ -174,7 +174,7 @@ final class Machines {
                 else if (perk.equals("wonder:")) Wonders.engine(sp, pos);
                 else if (perk.equals("hens:")) Grenades.henHouse(sp, pos);
                 else if (perk.equals("gear:")) Gear.stand(sp, pos, hit.getLocation());
-                else perkMachine(sp, perk);
+                else perkMachine(sp, perk, pos);
                 Hold.after(sp);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -260,7 +260,7 @@ final class Machines {
     // ------------------------------------------------------------------ menus
 
     /** A perk machine: use it and, if you can pay, you have the perk at once. No menu. */
-    private static void perkMachine(ServerPlayer p, String id) {
+    private static void perkMachine(ServerPlayer p, String id, BlockPos pos) {
         PerkDef def = NbConfig.settings.perks.get(id);
         if (def == null) {
             Game.tell(p, "This machine is switched off. (No perk \"" + id + "\" in settings.json.)", ChatFormatting.GRAY);
@@ -288,6 +288,7 @@ final class Machines {
         }
         if (p.level() instanceof ServerLevel sl) {
             sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY() + 1, p.getZ(), 15, 0.4, 0.5, 0.4, 0.1);
+            Vending.vended(sl, pos);                                   // 0.183.0: an animated machine plays its vend
         }
     }
 
@@ -368,6 +369,11 @@ final class Machines {
                 String g = Grinder.hint(gs, p);
                 Grinder.ring(gs, p);
                 if (g != null) p.displayClientMessage(net.minecraft.network.chat.Component.literal(g).withStyle(ChatFormatting.YELLOW), true);
+                continue;
+            }
+            if (Press.is(st)) {                                                                        // 0.183.0
+                Press.ring(p, pos);
+                p.displayClientMessage(net.minecraft.network.chat.Component.literal(Press.hint(p, pos)).withStyle(ChatFormatting.YELLOW), true);
                 continue;
             }
             String text = hint(level, gs, p, pos, st);
@@ -626,7 +632,7 @@ final class Machines {
         gs.box = p.pos;
         gs.boxUsed = false;
         gs.setDirty();
-        Notices.all(level, Notices.card(ModContent.MYSTERY_BOX.get(), ChatFormatting.LIGHT_PURPLE, "A Mystery Box!", (p.home ? "At home. " : "On " + p.where + ". ") + NbConfig.settings.mysteryCrateCost + " emeralds a go.", ""));
+        Notices.all(level, Notices.card(ModContent.MYSTERY_BOX.get(), ChatFormatting.LIGHT_PURPLE, "A Mystery Box!", (p.home ? "At home. " : "On " + p.where + ". ") + NbConfig.settings.mysteryCrateCost + " emeralds a go.", "").at(p.pos));
     }
 
     /** where: the island's name (unused for home). */
@@ -932,7 +938,7 @@ final class Machines {
         level.playSound(null, to.pos, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 0.8F, 0.9F);
         gs.box = to.pos;
         gs.setDirty();
-        Notices.all(level, Notices.card(ModContent.MYSTERY_BOX.get(), ChatFormatting.LIGHT_PURPLE, "The Mystery Box moved", to.home ? "Back home." : "To " + to.where + ".", ""));
+        Notices.all(level, Notices.card(ModContent.MYSTERY_BOX.get(), ChatFormatting.LIGHT_PURPLE, "The Mystery Box moved", to.home ? "Back home." : "To " + to.where + ".", "").at(to.pos));
     }
 
     /** A new run: the old run's box goes. */

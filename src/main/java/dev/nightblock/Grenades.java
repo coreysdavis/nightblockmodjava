@@ -212,6 +212,29 @@ public final class Grenades {
         }
     }
 
+    /**
+     * 0.183.0: the grenade key (GrenadeClient): the grenade in that slot thrown just as its item's own use throws it, without
+     * it being in hand. Nothing happens if the slot holds no grenade or it is still cooling down.
+     */
+    static void lob(net.minecraft.server.level.ServerPlayer p, int slot) {
+        if (p.isSpectator() || !p.isAlive() || slot < 0 || slot >= p.getInventory().items.size()) return;
+        ItemStack st = p.getInventory().items.get(slot);
+        Item i = st.getItem();
+        boolean hen = i instanceof GrenadeItem g && g.hen;
+        if (!(i instanceof GrenadeItem) && !(i instanceof EclipseGrenades.Nade) || p.getCooldowns().isOnCooldown(i)) return;
+        Level level = p.level();
+        level.playSound(null, p.getX(), p.getY(), p.getZ(), hen ? SoundEvents.CHICKEN_HURT : SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.7F,
+                hen ? 1.3F : i instanceof EclipseGrenades.Nade ? 0.5F : 0.6F);
+        p.getCooldowns().addCooldown(i, 15);
+        Thrown t = new Thrown(THROWN.get(), p, level);
+        t.setItem(st);
+        t.shootFromRotation(p, p.getXRot(), p.getYRot(), -10.0F, 0.95F, 0.5F);
+        level.addFreshEntity(t);
+        p.awardStat(Stats.ITEM_USED.get(i));
+        p.swing(InteractionHand.MAIN_HAND, true);
+        if (!p.getAbilities().instabuild) st.shrink(1);
+    }
+
     // ---------------------------------------------------------------- in the air
 
     public static class Thrown extends ThrowableItemProjectile {

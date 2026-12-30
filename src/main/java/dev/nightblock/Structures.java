@@ -984,7 +984,7 @@ final class Structures {
             case "crypt" -> "The last candle under " + s.name + " catches, and the bars before the dead sink into the floor. ";
             default -> "The vault of " + s.name + " was not empty. ";
         };
-        Notices.all(level, Notices.card(Items.SKELETON_SKULL, ChatFormatting.RED, s.name + " wakes!", "Clear the place and what it guards is yours.", how + who + " wakes! Clear the place and what it guards is yours.").danger());
+        Notices.all(level, Notices.card(Items.SKELETON_SKULL, ChatFormatting.RED, s.name + " wakes!", "Clear the place and what it guards is yours.", how + who + " wakes! Clear the place and what it guards is yours.").danger().at(s.center));
         level.playSound(null, s.center, SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 3.0F, 0.5F);
         level.playSound(null, at(s, 0, 0, -3), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.5F, 1.4F);
     }
@@ -1008,7 +1008,7 @@ final class Structures {
         Notices.all(level, Notices.card(stars > 0 ? Items.NETHER_STAR : Items.SKELETON_SKULL, ChatFormatting.GREEN, s.name + " is quiet",
                 earned + (engine ? "The Eclipse Nexus in its vault glows." : ""),
                 s.name + " is quiet. " + (key && !useful ? "There was a key here, but no gate is left for it to open: its worth comes to you in stars. " : "") + earned
-                        + (engine ? "The Eclipse Nexus in its vault glows: hold a gun and press F on it to make an Eclipse weapon (" + NbConfig.settings.wonderCost + " emeralds)." : "")));
+                        + (engine ? "The Eclipse Nexus in its vault glows: hold a gun and press F on it to make an Eclipse weapon (" + NbConfig.settings.wonderCost + " emeralds)." : "")).at(s.center));
         if (key && useful) giveKey(level, gs);
         level.playSound(null, s.center, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 2.0F, 1.0F);
         Game.guardianBeaten(level, gs, s.name);

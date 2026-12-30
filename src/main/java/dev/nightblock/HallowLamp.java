@@ -75,7 +75,7 @@ final class HallowLamp {
         level.addFreshEntity(it);
         level.playSound(null, x, y, z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.2F, 1.4F);
         Notices.all(level, Notices.card(ModContent.HALLOW_LAMP.get(), ChatFormatting.AQUA, "Hallow Lamp",
-                "The boss dropped it. No monster appears near one.", "No monster appears within " + (int) NbConfig.settings.lampRadius + " blocks of it once it is set down."));
+                "The boss dropped it. No monster appears near one.", "No monster appears within " + (int) NbConfig.settings.lampRadius + " blocks of it once it is set down.").at(BlockPos.containing(x, y, z)).type(Notices.LOOT));
     }
 
     /** A ring of light at the edge of what it keeps clear. */

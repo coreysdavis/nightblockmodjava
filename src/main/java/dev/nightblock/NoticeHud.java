@@ -47,9 +47,10 @@ public final class NoticeHud {
             this.n = n;
         }
 
+        /** 0.183.0: only the title is read off a card now, so it need not stay up as long. */
         int life() {
-            int l = 80 + (int) ((n.title().getString().length() + n.line().getString().length()) * 1.1F);
-            return Math.min(l, 170);
+            int l = 70 + (int) (n.title().getString().length() * 1.5F);
+            return Math.min(l, 130);
         }
     }
 
@@ -165,6 +166,18 @@ public final class NoticeHud {
         if (e.getScreen() instanceof AbstractContainerScreen) line(e.getGuiGraphics(), Minecraft.getInstance(), 14);
     }
 
+    private static final net.minecraft.resources.ResourceLocation[] SYMBOLS = new net.minecraft.resources.ResourceLocation[Notices.TYPES.length];
+
+    static {
+        for (int i = 0; i < SYMBOLS.length; i++) SYMBOLS[i] = new net.minecraft.resources.ResourceLocation(Nightblock.MODID, "textures/gui/news/" + Notices.TYPES[i] + ".png");
+    }
+
+    /** 0.183.0: the symbol of a kind of news, 16 by 16. */
+    static void symbol(GuiGraphics g, byte type, int x, int y) {
+        int t = type >= 0 && type < SYMBOLS.length ? type : 0;
+        g.blit(SYMBOLS[t], x, y, 0, 0, 16, 16, 16, 16);
+    }
+
     /** The picture of a piece of news: an item, or a player's face. */
     static void icon(GuiGraphics g, ItemStack st, int x, int y) {
         Minecraft mc = Minecraft.getInstance();
@@ -204,21 +217,27 @@ public final class NoticeHud {
         float k = small();
         // Under the potion icons, over the ammunition count.
         int y = Mth.clamp((int) (g.guiHeight() * 0.22F), 52, 80);
+        // 0.183.0: a card is the news's symbol and its title; what it says in full is in the list on the map, which a small
+        // key at the corner points to.
+        Component key = Component.literal("[").append(MapClient.KEY.getTranslatedKeyMessage()).append("]");
         for (Card c : up) {
             Notice n = c.n;
             Component title = c.times > 1 ? n.title().copy().append(" x" + c.times) : n.title();
-            Component text = n.line();
-            if (n.onMap()) text = text.copy().append(text.getString().isEmpty() ? "" : "  ").append(Component.literal("[").append(MapClient.KEY.getTranslatedKeyMessage()).append(": map]").withStyle(ChatFormatting.YELLOW));
             List<FormattedCharSequence> head = font.split(title, WIDTH - 32);
-            List<FormattedCharSequence> body = text.getString().isEmpty() ? List.of() : font.split(text, (int) ((WIDTH - 32) / k));
-            int h = Math.max(24, 9 + head.size() * 10 + (int) Math.ceil(body.size() * 10 * k));
+            List<FormattedCharSequence> body = List.of();
+            int h = Math.max(22, 6 + head.size() * 10 + 6);
             float in = Mth.clamp((c.age + partial) / SLIDE, 0, 1), out = Mth.clamp((c.life() - c.age - partial) / SLIDE, 0, 1), t = Math.min(in, out);
             t = t * t * (3 - 2 * t);
             int x = g.guiWidth() - (int) ((WIDTH + 4) * t);
             g.fill(x, y, x + WIDTH, y + h, 0xD0101118);
             g.fill(x, y, x + 2, y + h, 0xFF000000 | n.rgb());
-            icon(g, n.icon(), x + 7, y + (h - 16) / 2);
-            int ty = y + 5;
+            symbol(g, n.type(), x + 7, y + (h - 16) / 2);
+            g.pose().pushPose();
+            g.pose().translate(x + WIDTH - 3 - font.width(key) * k, y + h - 8 * k - 2, 0);
+            g.pose().scale(k, k, 1);
+            g.drawString(font, key, 0, 0, n.placed() ? 0xFFE8C860 : 0xFF6A6870, false);
+            g.pose().popPose();
+            int ty = y + 6;
             for (FormattedCharSequence s : head) {
                 g.drawString(font, s, x + 28, ty, 0xFF000000 | n.rgb(), true);
                 ty += 10;

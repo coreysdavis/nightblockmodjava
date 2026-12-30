@@ -380,9 +380,9 @@ final class SunkenNave extends Arena.Kind {
                 "Light all four candle stands: his dead crumble!",
                 name + " wakes in the Sunken Nave. Right-click the four candle stands along the walls: when all four burn, his risen dead crumble, "
                         + "he cowers from the light (hits count for more), and he cannot raise more until they gutter out. "
-                        + "If everyone inside goes down, the team falls back and he waits by his altar, whole again.").logOnly());
+                        + "If everyone inside goes down, the team falls back and he waits by his altar, whole again.").logOnly().type(Notices.GUARDIAN));
         for (ServerPlayer p : here) if (!p.isSpectator()) Notices.to(p, Notices.card(Items.CANDLE, ChatFormatting.GOLD, "Light the four candles",
-                "Right-click each candle stand by the walls!", ""));
+                "Right-click each candle stand by the walls!", "").type(Notices.GUARDIAN));
     }
 
     @Override

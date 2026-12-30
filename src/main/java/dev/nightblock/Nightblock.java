@@ -19,7 +19,9 @@ public class Nightblock {
         ZoneGate.init();
         CryptDoors.init();
         Grinder.init();
+        Press.init();
         Bakehouse.init();
+        Vending.init();
         ModContent.BLOCKS.register(bus);
         ZoneGate.TILES.register(bus);
         ModContent.ITEMS.register(bus);
@@ -69,7 +71,10 @@ public class Nightblock {
             bus.addListener(LimbsClient::layers);
             GearClient.init();
             FlashClient.init();
+            GrenadeClient.init();
+            InvSortClient.init();
             bus.addListener(FlashClient::keys);
+            bus.addListener(GrenadeClient::keys);
             bus.addListener(GearClient::keys);
             bus.addListener(GearClient::layers);
             bus.addListener(LooksClient::layers);
