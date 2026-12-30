@@ -1165,8 +1165,9 @@ next to anything: a longer bridge that time, and the game says so.
 
 #### Source blocks (0.37.0; tiers and bedrock since 0.137.0)
 
-A **source block** grows back the moment it is mined, like the block at home, with its name and **how much it has left**
-over it ("Iron  120 left"). What it gives depends on how far it is from home, in blocks along the ground:
+A **source block** grows back the moment it is mined, like the block at home, with **how much it has left**
+over it, only the number, in its tier's colour (since 0.181.1; before, "Iron  120 left"). A tier that never runs out shows
+its name instead. What it gives depends on how far it is from home, in blocks along the ground:
 
 | Tier | From | Mostly |
 |---|---|---|
