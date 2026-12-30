@@ -145,6 +145,11 @@ final class GravePit extends Arena.Kind {
     }
 
     @Override
+    String guardHint() {
+        return "drop the cage on him";
+    }
+
+    @Override
     String hint() {
         return "A stair winds down into cold earth. Far below, a chain creaks, and something heavy walks between the graves...";
     }

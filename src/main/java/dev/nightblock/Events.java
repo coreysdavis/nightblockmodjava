@@ -182,7 +182,9 @@ public class Events {
         if (target.level().isClientSide) return;
         float amount = e.getAmount();
         if (target instanceof ServerPlayer p) {
-            amount = Movement.capHit(e.getSource(), amount, GameState.get(p.server).round + 1);
+            // 0.181.0: a guardian's hits are his own (they were capped like a common night monster's).
+            if (e.getSource().getEntity() instanceof Guardians.Guardian g) amount *= Arena.hitMult(g);
+            else amount = Movement.capHit(e.getSource(), amount, GameState.get(p.server).round + 1);
             amount *= Game.damageTakenMult(p);
         }
         if (e.getSource().getEntity() instanceof ServerPlayer attacker && attacker != target) {

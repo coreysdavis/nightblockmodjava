@@ -132,6 +132,11 @@ final class SunkenNave extends Arena.Kind {
     }
 
     @Override
+    String guardHint() {
+        return "light all four candles";
+    }
+
+    @Override
     String hint() {
         return "A stair winds down into the dark. Far below, a great bell sways on its chains...";
     }

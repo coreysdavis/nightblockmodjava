@@ -192,8 +192,8 @@ public final class NbConfig {
          * arenaHealth (plus so much for every night survived) is the guardian's health there, for one player.
          */
         public String arena = "";
-        public double arenaHealth = 400;
-        public double arenaHealthPerNight = 25;
+        public double arenaHealth = 1000;
+        public double arenaHealthPerNight = 60;
         /** Clearing it gives the team a key - while a locked zone is left for it; after that, settings "keyStars" stars each instead. */
         public boolean key = true;
         /** Stars for every player when it is cleared. */
@@ -1453,6 +1453,28 @@ public final class NbConfig {
          */
         public boolean arenas = true;
         public double arenaHealthPerPlayer = 0.6;
+        /**
+         * 0.181.0: guard breaks. The guardian's bar comes in thirds; at two thirds and one third he guards (nothing hurts
+         * him) until the arena's job is done, which breaks the guard and staggers him for arenaStaggerSeconds, when hits
+         * count arenaStaggerMult. The room's half-health change comes at the first break, a last change at the second.
+         * false: the old fights (one change at half health, no guard).
+         */
+        public boolean arenaGuards = true;
+        public int arenaStaggerSeconds = 6;
+        public double arenaStaggerMult = 2.0;
+        /** While he guards, his helpers come this often. */
+        public int arenaGuardHelperSeconds = 6;
+        /** His hits on players count this much (they are no longer capped like a night monster's). */
+        public double arenaDamageMult = 1.5;
+        /**
+         * The order guardians are fought in: each one beaten before makes the next have arenaOrderHealthStep more health,
+         * for at most arenaOrderHealthSteps of them. From the third on his hits count arenaOrderDamageMult more too, and
+         * his helpers come in twos; from the second on his moves come in pairs from the middle third; from the fourth on
+         * his warnings are shorter from the middle third.
+         */
+        public double arenaOrderHealthStep = 0.2;
+        public int arenaOrderHealthSteps = 2;
+        public double arenaOrderDamageMult = 1.2;
         public int arenaNightMargin = 60;
         public float arenaRetreatHealth = 6;
         /** The guardian picks someone else to go after this often, so everyone gets a turn. */
@@ -2823,6 +2845,21 @@ public final class NbConfig {
                 }
             }
             if (settings.configVersion < 75 && settings.grappleCooldown == 160) settings.grappleCooldown = 100;   // 0.180.0: the grapple waits 5 s, not 8
+            if (settings.configVersion < 76) {                                                                   // 0.181.0: guardians in thirds, with a guard to break: more health
+                boolean changed = false;
+                for (ZoneDef u : zonesInFile) {
+                    if (u == null) continue;
+                    for (StructureDef sd : new StructureDef[]{u.structure, u.second}) {
+                        if (sd == null) continue;
+                        if (sd.arenaHealth == 400) { sd.arenaHealth = 1000; changed = true; }
+                        if (sd.arenaHealthPerNight == 25) { sd.arenaHealthPerNight = 60; changed = true; }
+                    }
+                }
+                if (changed) {
+                    write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+                    startAt(startZone);
+                }
+            }
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
         }

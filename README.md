@@ -1891,6 +1891,27 @@ Settings: the structure's `arena` ("grave_pit"; existing settings files get it o
 `wardenHookDamage`, `wardenBashDamage`, `wardenStoneDamage`, `wardenGraveDamage`, `wardenStoneSeconds`,
 `wardenCageSeconds`, `wardenCageRearmSeconds`, `wardenGraveSeconds`, `wardenGraveOpenSeconds`.
 
+**Guardians fight in thirds, with a guard to break (0.181.0).** A guardian's bar now comes in thirds (it has six
+notches, so the thirds are easy to see). At two thirds and again at one third he **guards**: the bar turns white and says
+what breaks it ("GUARDED: ring a toll bell"), and nothing gets through, guns and all (hits ring off him with sparks).
+Only the arena's job breaks the guard: a toll bell, the four candles, the three sprinklers, both valves, the four corner
+bells, or the cage. Then he staggers, and for six seconds every hit counts double. The room's change that used to come
+at half health now comes once he is over the first stagger, with a roar; a second roar starts the last third. While he
+guards, his helpers keep coming, every six seconds. He has much more health (1000, and 60 more for every night, where it
+was 400 and 25; still +60% for each player beyond the first), and his hits count half again as much and are no longer
+capped like a night monster's were (that cap kept every hit of his near 5, whatever the move). An Insta-Kill does not
+touch him. **The order matters:** each guardian beaten before makes the next one have 20% more health (for two of them);
+from the second on his moves come in pairs (one straight after the other) from the middle third, and in the last third
+for the first one; from the third on his hits count 20% more and his helpers come in twos; from the fourth on his
+warnings are a quarter shorter from the middle third (the last third for the others). A **self-revive** in a fight now
+gets you up where you went down (it was back at the mist), or at the mist if you fell. Each arena's own last-third change,
+a harder job the second time, weak points and the rest are still to come, one guardian at a time. Existing settings
+files get the new health (config version 76). Settings: `arenaGuards` (`false` brings back the old fights),
+`arenaStaggerSeconds` (6), `arenaStaggerMult` (2), `arenaGuardHelperSeconds` (6), `arenaDamageMult` (1.5),
+`arenaOrderHealthStep` (0.2), `arenaOrderHealthSteps` (2), `arenaOrderDamageMult` (1.2); the structure's `arenaHealth`
+and `arenaHealthPerNight`. `/nb debug guardianorder <beaten>` makes the fights count that many guardians beaten before
+them.
+
 **Lava from the Foundry, water from the Sunken Garden (0.146.0).** Each zone has a new destination with a merchant who
 is always there. **The Tapping Floor** (the Foundry, from night 4): the last furnace still tapped, a tall brick stack
 with its runner of lava behind iron bars and a step up (nobody walks into it by accident), lava cauldrons beside it, and
@@ -2945,6 +2966,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`, or `long` for a piece of two or three cells) |
 | `/nb debug structure` | op | bring in the next structure now |
 | `/nb debug key` | op | give the team a key |
+| `/nb debug guardianorder <beaten>` | op | guardian fights count that many guardians beaten before them, so the later, harder fights can be tried (-1: the real count) |
 | `/nb debug ferry <keys>` | op | the Ferryman counts that many keys (-1: the guardians really beaten) |
 | `/nb debug coil [percent]` | op | everyone down to the Coil's fight; with a percent, sets the Coil's health |
 | `/nb debug gate` | op | open the first locked gate, as a key would |

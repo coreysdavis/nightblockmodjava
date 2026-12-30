@@ -159,6 +159,11 @@ final class Crucible extends Arena.Kind {
     }
 
     @Override
+    String guardHint() {
+        return "shut both valves";
+    }
+
+    @Override
     String hint() {
         return "A stair winds down into the heat. Far below, iron rings on iron, slow as a heartbeat...";
     }

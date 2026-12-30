@@ -114,6 +114,11 @@ final class TollBridge extends Arena.Kind {
     }
 
     @Override
+    String guardHint() {
+        return "ring a toll bell";
+    }
+
+    @Override
     String hint() {
         return "A stair winds down into the dark. Far below, something waits on a bridge over nothing...";
     }

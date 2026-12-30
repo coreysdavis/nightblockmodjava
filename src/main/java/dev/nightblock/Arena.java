@@ -135,6 +135,14 @@ final class Arena {
         /** Half health: what changes in the room (Arena has already sent the guardian into its roar). */
         void phaseTwo(ServerLevel level, Structure s, Fight f, Guardian boss, List<ServerPlayer> here) {}
 
+        /** 0.181.0: his guard broken the second time: the last third's change in the room (after its roar). */
+        void phaseThree(ServerLevel level, Structure s, Fight f, Guardian boss, List<ServerPlayer> here) {}
+
+        /** 0.181.0: on the bar while he guards, what breaks it. */
+        String guardHint() {
+            return "do the arena's job to break it";
+        }
+
         /** Each tick of a fight. */
         void tick(ServerLevel level, GameState gs, Structure s, Fight f, Guardian boss, List<ServerPlayer> here) {}
 
@@ -173,7 +181,9 @@ final class Arena {
 
     /** One arena's fight, while the server runs. */
     static final class Fight {
-        boolean active, started, phaseTwo;
+        boolean active, started, phaseTwo, phaseThree;
+        /** What the bar last showed: guarded or not (so its name is only set when that changes). */
+        boolean barGuarded;
         @Nullable
         UUID boss;
         /** The structure it was begun in, so it can be ended when that is gone from the map. */
@@ -190,6 +200,22 @@ final class Arena {
     }
 
     private static final Map<String, Fight> FIGHTS = new HashMap<>();
+
+    /** /nb debug guardianorder: the fights count this many guardians beaten before them (-1: the real count). Not saved. */
+    static int debugOrder = -1;
+
+    /** 0.181.0: how many guardians the team beat before this fight (the order sets how hard it is). */
+    static int order(GameState gs) {
+        return debugOrder >= 0 ? debugOrder : gs.beaten.size();
+    }
+
+    /** How much his hits on a player count (Events): his own, never capped like a night monster's, and more for later guardians. */
+    static float hitMult(Guardian g) {
+        Settings set = NbConfig.settings;
+        double m = set.arenaDamageMult;
+        if (Guardian.guards() && g.tier >= 2) m *= set.arenaOrderDamageMult;
+        return (float) m;
+    }
 
     // ---------------------------------------------------------------- where things are
 
@@ -661,12 +687,43 @@ final class Arena {
             boss.teleportTo(g.x, g.y, g.z);
             boss.setDeltaMovement(Vec3.ZERO);
         }
-        if (!f.phaseTwo && boss.getHealth() <= boss.getMaxHealth() * 0.5F) {
+        // The bar says so while he guards, and what breaks it.
+        if (boss.guarded != f.barGuarded) {
+            f.barGuarded = boss.guarded;
+            String nm = name(boss, k);
+            f.bar.setName(boss.guarded
+                    ? Component.literal(nm).withStyle(ChatFormatting.GOLD).append(Component.literal("  GUARDED: " + k.guardHint()).withStyle(ChatFormatting.WHITE))
+                    : Component.literal(nm).withStyle(ChatFormatting.GOLD));
+            f.bar.setColor(boss.guarded ? BossEvent.BossBarColor.WHITE : BossEvent.BossBarColor.RED);
+            if (boss.guarded) {
+                f.helperIn = Math.min(f.helperIn, 40);
+                for (ServerPlayer p : here) {
+                    if (p.isSpectator()) continue;
+                    p.displayClientMessage(Component.literal(nm + " is guarded: " + k.guardHint() + "!").withStyle(ChatFormatting.WHITE), true);
+                    Sfx.to(p, "guardian_stinger", 0.6F, 1.3F);
+                }
+            } else {
+                for (ServerPlayer p : here) {
+                    if (p.isSpectator()) continue;
+                    Game.title(p, Component.literal("Guard broken!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+                            Component.literal("Hit him now!").withStyle(ChatFormatting.YELLOW));
+                }
+            }
+        }
+        // With guards, the room changes when his guard breaks (once he has got over the stagger); without, at half health.
+        boolean second = Guardian.guards() ? boss.guardBreaks >= 1 && boss.staggerTicks <= 0 : boss.getHealth() <= boss.getMaxHealth() * 0.5F;
+        if (!f.phaseTwo && second) {
             f.phaseTwo = true;
             boss.enterPhaseTwo();
             f.helperIn = 20 * 3;
             for (ServerPlayer p : here) music(p, k, f);
             k.phaseTwo(level, s, f, boss, here);
+        }
+        if (Guardian.guards() && f.phaseTwo && !f.phaseThree && boss.guardBreaks >= 2 && boss.staggerTicks <= 0) {
+            f.phaseThree = true;
+            boss.enterPhaseThree();
+            f.helperIn = 20 * 3;
+            k.phaseThree(level, s, f, boss, here);
         }
         helpers(level, s, k, f, boss, here);
         k.tick(level, gs, s, f, boss, here);
@@ -777,11 +834,16 @@ final class Arena {
         String name = name(boss, k);
         int n = 0;
         for (ServerPlayer p : here) if (!p.isSpectator()) n++;
-        double base = (sd == null ? 400 : sd.arenaHealth) + (sd == null ? 25 : sd.arenaHealthPerNight) * gs.round;
-        double health = Math.max(20, base * (1 + set.arenaHealthPerPlayer * Math.max(0, n - 1)));
+        double base = (sd == null ? 1000 : sd.arenaHealth) + (sd == null ? 60 : sd.arenaHealthPerNight) * gs.round;
+        int order = order(gs);
+        double later = Guardian.guards() ? 1 + set.arenaOrderHealthStep * Math.min(order, Math.max(0, set.arenaOrderHealthSteps)) : 1;
+        double health = Math.max(20, base * later * (1 + set.arenaHealthPerPlayer * Math.max(0, n - 1)));
+        boss.tier = order;
+        // The game caps health at 1024: past that, less health and every hit divided the same (Guardian.hpScale).
+        boss.hpScale = (float) Math.max(1.0, health / 1000.0);
         AttributeInstance hp = boss.getAttribute(Attributes.MAX_HEALTH);
-        if (hp != null) hp.setBaseValue(health);
-        boss.setHealth((float) health);
+        if (hp != null) hp.setBaseValue(health / boss.hpScale);
+        boss.setHealth((float) (health / boss.hpScale));
         boss.wake();
         // A night monster to the game's eyes, so Sentries shoot it and the handicap counts; it pays nothing itself.
         boss.getPersistentData().putBoolean(Game.WAVE, true);
@@ -789,12 +851,15 @@ final class Arena {
         f.active = true;
         f.in = s;
         f.phaseTwo = false;
+        f.phaseThree = false;
+        f.barGuarded = false;
         f.emptyTicks = 0;
         f.helperIn = 20 * 6;
         f.heard.clear();
         f.st = k.state();
         if (f.bar != null) f.bar.removeAllPlayers();
-        f.bar = new ServerBossEvent(Component.literal(name).withStyle(ChatFormatting.GOLD), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
+        f.bar = new ServerBossEvent(Component.literal(name).withStyle(ChatFormatting.GOLD), BossEvent.BossBarColor.RED,
+                Guardian.guards() ? BossEvent.BossBarOverlay.NOTCHED_6 : BossEvent.BossBarOverlay.NOTCHED_10);
         f.bar.setDarkenScreen(true);
         level.playSound(null, boss.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 3.0F, 0.5F);
         for (ServerPlayer p : here) {
@@ -823,10 +888,12 @@ final class Arena {
     private static void helpers(ServerLevel level, Structure s, Kind k, Fight f, Guardian boss, List<ServerPlayer> here) {
         Settings set = NbConfig.settings;
         if (--f.helperIn > 0) return;
-        f.helperIn = 20 * (f.phaseTwo ? set.arenaHelperSecondsPhaseTwo : set.arenaHelperSeconds);
-        int room = set.arenaHelperMax - helpersAlive(level, s);
+        // 0.181.0: while he guards they keep coming; from the third guardian on, in twos (and one more may be about).
+        boolean later = Guardian.guards() && boss.tier >= 2;
+        f.helperIn = 20 * (boss.guarded ? set.arenaGuardHelperSeconds : f.phaseTwo ? set.arenaHelperSecondsPhaseTwo : set.arenaHelperSeconds);
+        int room = set.arenaHelperMax + (later ? 1 : 0) - helpersAlive(level, s);
         if (room <= 0) return;
-        k.helpers(level, s, f, boss, here, Math.min(room, 1 + level.random.nextInt(2)));
+        k.helpers(level, s, f, boss, here, Math.min(room, later ? 2 : 1 + level.random.nextInt(2)));
     }
 
     static int helpersAlive(ServerLevel level, Structure s) {
@@ -896,6 +963,8 @@ final class Arena {
         k.end(level, s, f);
         f.active = false;
         f.phaseTwo = false;
+        f.phaseThree = false;
+        f.barGuarded = false;
         f.st = null;
         if (f.bar != null) f.bar.removeAllPlayers();
         for (ServerPlayer p : here) musicOff(p);
@@ -1093,13 +1162,20 @@ final class Arena {
         return p.getY() < s.deck - 1 || !inRegion(s, p.getX(), p.getY(), p.getZ()) ? BlockPos.containing(centre(s, MOUTH + 1, 0, s.deck + 1)) : p.blockPosition();
     }
 
-    /** For a self-revive in a fight: up again at the mist's inner side. */
-    static void toMist(ServerPlayer p) {
+    /**
+     * For a self-revive in a fight: up again where they went down (0.181.0; it was the mist's inner side), or at the
+     * mist if they fell. They stay in the fight either way.
+     */
+    static void upAt(ServerPlayer p, BlockPos at) {
         if (!(p.level() instanceof ServerLevel level) || level.dimension() != REALM) return;
         Structure s = arenaOf(level.getServer(), p.getX());
         if (s == null) return;
-        Vec3 m = centre(s, MOUTH + 1, 0, s.deck + 1);
-        p.teleportTo(level, m.x, m.y, m.z, yawAlong(s), 0);
+        if (p.blockPosition().equals(at)) {
+            p.resetFallDistance();
+            return;
+        }
+        p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, p.getYRot(), p.getXRot());
+        p.setDeltaMovement(Vec3.ZERO);
         p.resetFallDistance();
     }
 

@@ -152,6 +152,11 @@ final class RootHall extends Arena.Kind {
     }
 
     @Override
+    String guardHint() {
+        return "run all three sprinklers";
+    }
+
+    @Override
     String hint() {
         return "A stair winds down into the dark. Far below, something vast creaks, like an old tree in the wind...";
     }

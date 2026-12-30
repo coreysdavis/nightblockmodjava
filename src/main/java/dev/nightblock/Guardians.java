@@ -161,6 +161,19 @@ final class Guardians {
         /** Not yet woken: it stands still in its place and nothing hurts it (Arena). */
         boolean asleep = true;
         boolean phaseTwo;
+        // 0.181.0, guard breaks (Arena): the bar comes in thirds. At each break he guards (no hits get through) until the
+        // arena's job is done, which breaks the guard and staggers him. tier: how many guardians the team beat before
+        // this fight (the order they are fought in sets how hard each is). stage: 0, 1 or 2, the third of the bar.
+        int tier, stage, guardBreaks, staggerTicks;
+        boolean guarded;
+        private boolean guardPending, bypass, chained;
+        private float floorHp;
+        private int clangCd;
+        /**
+         * The game holds no creature above 1024 health, so a guardian with more is given its health divided by this, and
+         * every hit on it is divided the same: it takes as long to beat as if it had it all.
+         */
+        float hpScale = 1F;
         // The move under way (one of the entity events above, 0 for none), how far into it, and its aim.
         protected byte move;
         protected int moveTick, cooldown = 40, retarget;
@@ -197,9 +210,83 @@ final class Guardians {
 
         @Override
         public boolean hurt(DamageSource src, float amount) {
-            if (src.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(src, amount);
+            if (src.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                bypass = true;
+                try {
+                    return super.hurt(src, amount);
+                } finally {
+                    bypass = false;
+                }
+            }
             if (asleep || move == ROAR || src.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) return false;
-            return super.hurt(src, (float) (amount * damageMult()));
+            if (guarded) {
+                clang();
+                return false;
+            }
+            double m = damageMult();
+            if (staggerTicks > 0) m = Math.max(m, NbConfig.settings.arenaStaggerMult);
+            return super.hurt(src, (float) (amount * m / Math.max(1F, hpScale)));
+        }
+
+        /** Until his guard has been broken, his health stops at the next third of the bar, and there he guards. */
+        @Override
+        public void setHealth(float h) {
+            if (!bypass && !asleep && floorHp > 0 && h < floorHp && !level().isClientSide) {
+                h = floorHp;
+                guardPending = true;
+            }
+            super.setHealth(h);
+        }
+
+        /** A hit on his guard: it rings off. */
+        private void clang() {
+            if (clangCd > 0 || !(level() instanceof ServerLevel level)) return;
+            clangCd = 8;
+            playSound(SoundEvents.SHIELD_BLOCK, 1.6F, 0.6F + random.nextFloat() * 0.15F);
+            level.sendParticles(ParticleTypes.CRIT, getX(), getY() + getBbHeight() * 0.6, getZ(), 10, 0.5, 0.6, 0.5, 0.25);
+        }
+
+        /** Arena: guards break, so the bar is in thirds. Off: the old way (one change at half health). */
+        static boolean guards() {
+            return NbConfig.settings.arenaGuards;
+        }
+
+        private void raiseGuard(ServerLevel level) {
+            guardPending = false;
+            guarded = true;
+            stage++;
+            getNavigation().stop();
+            playSound(SoundEvents.ANVIL_LAND, 2.5F, 0.5F);
+            playSound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 2.5F, 0.6F);
+            level.sendParticles(ParticleTypes.ENCHANTED_HIT, getX(), getY() + getBbHeight() * 0.5, getZ(), 60, 0.8, 1.2, 0.8, 0.4);
+        }
+
+        /**
+         * The arena's job is done (a bell rang, the candles burn, the valves run...). If he is guarded, the guard breaks:
+         * he staggers, and hits count double for a while. Each kind's job calls this.
+         */
+        protected void jobDone() {
+            if (!guarded) return;
+            guarded = false;
+            guardBreaks++;
+            staggerTicks = NbConfig.settings.arenaStaggerSeconds * 20;
+            floorHp = guardBreaks == 1 ? getMaxHealth() / 3F : 0F;
+            playSound(SoundEvents.ANVIL_DESTROY, 2.5F, 0.5F);
+            playSound(SoundEvents.GLASS_BREAK, 2.5F, 0.4F);
+            if (level() instanceof ServerLevel level) {
+                level.sendParticles(ParticleTypes.EXPLOSION, getX(), getY() + getBbHeight() * 0.5, getZ(), 3, 0.6, 0.8, 0.6, 0);
+                level.sendParticles(ParticleTypes.ENCHANTED_HIT, getX(), getY() + getBbHeight() * 0.5, getZ(), 80, 1.0, 1.4, 1.0, 0.6);
+            }
+        }
+
+        /** His moves come in pairs: from the middle third if he is not the first guardian beaten, else in the last. */
+        private boolean chains() {
+            return guards() && (stage >= 2 || stage >= 1 && tier >= 1);
+        }
+
+        /** His warnings are a quarter shorter: in the last third, or from the middle third for the fourth guardian on. */
+        private boolean quick() {
+            return guards() && (stage >= 2 || stage >= 1 && tier >= 3);
         }
 
         /** How much more a hit counts just now (his back to you, cowering). */
@@ -211,6 +298,11 @@ final class Guardians {
         void wake() {
             asleep = false;
             phaseTwo = false;
+            stage = 0;
+            guardBreaks = 0;
+            staggerTicks = 0;
+            guarded = guardPending = chained = false;
+            floorHp = guards() ? getMaxHealth() * 2F / 3F : 0F;
         }
 
         /** Arena: half health. A roar, and from now on it is quicker. */
@@ -224,10 +316,26 @@ final class Guardians {
 
         protected void onPhaseTwo() {}
 
+        /** Arena: his guard broken the second time. A roar, and the last third begins. */
+        void enterPhaseThree() {
+            onPhaseThree();
+            startMove(ROAR);
+            getNavigation().stop();
+            playSound(SoundEvents.RAVAGER_ROAR, 3.0F, 0.45F);
+            playSound(SoundEvents.WITHER_SPAWN, 1.2F, 0.6F);
+        }
+
+        protected void onPhaseThree() {}
+
         /** Arena: put back to sleep in its place (the team fell back). */
         void sleep(Vec3 at, float yaw) {
             asleep = true;
             phaseTwo = false;
+            stage = 0;
+            guardBreaks = 0;
+            staggerTicks = 0;
+            guarded = guardPending = chained = false;
+            floorHp = 0F;
             move = 0;
             cooldown = 40;
             onSleep();
@@ -264,9 +372,15 @@ final class Guardians {
         }
 
         protected void endMove(int rest) {
+            byte was = move;
             move = 0;
             double k = phaseTwo ? 0.65 : 1.0;
             cooldown = (int) (rest * k);
+            // The second of a pair follows at once.
+            if (was != ROAR && !guarded && staggerTicks <= 0 && chains()) {
+                chained = !chained;
+                if (chained) cooldown = Math.min(cooldown, 6);
+            }
         }
 
         @Override
@@ -277,6 +391,16 @@ final class Guardians {
                 getNavigation().stop();
                 setDeltaMovement(0, getDeltaMovement().y, 0);
                 return;
+            }
+            if (clangCd > 0) clangCd--;
+            if (staggerTicks > 0) staggerTicks--;
+            if (guardPending && !guarded) raiseGuard(level);
+            if (guarded && tickCount % 5 == 0) {
+                double r = getBbWidth() * 0.9 + 0.4;
+                for (int i = 0; i < 6; i++) {
+                    double a = random.nextDouble() * Math.PI * 2;
+                    level.sendParticles(ParticleTypes.ENCHANTED_HIT, getX() + Math.cos(a) * r, getY() + random.nextDouble() * getBbHeight(), getZ() + Math.sin(a) * r, 1, 0, 0, 0, 0);
+                }
             }
             List<ServerPlayer> fighters = Arena.fighters(this);
             LivingEntity tgt = getTarget();
@@ -299,7 +423,9 @@ final class Guardians {
                 return;
             }
             if (move != 0) {
-                tickMove(level, tgt);
+                // Shorter warnings: every fourth tick of a wind-up counts twice.
+                if (quick() && tickCount % 4 == 0 && moveTick < hitTick(move) - 2) tickMove(level, tgt);
+                if (move != 0) tickMove(level, tgt);
                 return;
             }
             act(level, tgt);
@@ -416,12 +542,14 @@ final class Guardians {
         public void addAdditionalSaveData(CompoundTag tag) {
             super.addAdditionalSaveData(tag);
             tag.putBoolean("NbAsleep", asleep);
+            tag.putFloat("NbHpScale", hpScale);
         }
 
         @Override
         public void readAdditionalSaveData(CompoundTag tag) {
             super.readAdditionalSaveData(tag);
             asleep = !tag.contains("NbAsleep") || tag.getBoolean("NbAsleep");
+            hpScale = tag.contains("NbHpScale") ? Math.max(1F, tag.getFloat("NbHpScale")) : 1F;
         }
 
         @Override
@@ -453,6 +581,7 @@ final class Guardians {
             if (asleep || move == ROAR) return;
             lure = at;
             lureTicks = 100;
+            jobDone();
             if (move != 0 && moveTick < hitTick(move) - 4) endMove(10);
             level().broadcastEntityEvent(this, STAMP);
             playSound(SoundEvents.RAVAGER_STUNNED, 2.0F, 0.6F);
@@ -689,6 +818,7 @@ final class Guardians {
             graves.clear();
             raising.clear();
             cowerTicks = Math.max(20, ticks);
+            jobDone();
             getNavigation().stop();
             startMove(COWER);
             playSound(SoundEvents.WITHER_SKELETON_HURT, 2.0F, 0.5F);
@@ -990,6 +1120,7 @@ final class Guardians {
             if (move == SINK && moveTick >= SUNK) surface();
             marks.clear();
             soakTicks = Math.max(20, ticks);
+            jobDone();
             getNavigation().stop();
             startMove(SOAK);
             playSound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 2.0F, 0.6F);
@@ -1409,6 +1540,7 @@ final class Guardians {
             if (asleep || move == ROAR) return;
             gobs.clear();
             steamTicks = Math.max(20, ticks);
+            jobDone();
             getNavigation().stop();
             startMove(STEAM);
             playSound(SoundEvents.IRON_GOLEM_DAMAGE, 2.0F, 0.5F);
@@ -1676,6 +1808,7 @@ final class Guardians {
             if (asleep || move == ROAR) return;
             drops.clear();
             deafTicks = Math.max(20, ticks);
+            jobDone();
             getNavigation().stop();
             startMove(DEAF);
             playSound(SoundEvents.BELL_RESONATE, 1.0F, 0.4F);
@@ -1906,6 +2039,7 @@ final class Guardians {
             if (asleep) return;
             lanes.clear();
             cageTicks = Math.max(20, ticks);
+            jobDone();
             cageAt = at;
             getNavigation().stop();
             startMove(CAGED);

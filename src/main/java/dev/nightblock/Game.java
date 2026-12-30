@@ -690,7 +690,7 @@ public final class Game {
             p.setHealth((gs.roundActive || arena != null) && Tarot.cursed(gs, Tarot.Card.HANGED_MAN) ? 6.0F : p.getMaxHealth());
             server.tell(new TickTask(server.getTickCount() + 1, () -> {
                 if (arena != null && inGullet) Gullet.toStart(p);
-                else if (arena != null) Arena.toMist(p);
+                else if (arena != null) Arena.upAt(p, arena);
                 else toIsland(p, level, gs);
                 p.clearFire();
             }));
@@ -1900,7 +1900,7 @@ public final class Game {
         Settings s = NbConfig.settings;
         GameState gs = GameState.get(a.server);
         CompoundTag data = target.getPersistentData();
-        if (data.getBoolean(WAVE) && !data.getBoolean(BOSS) && a.server.overworld().getGameTime() < gs.instaUntil) return -1F;
+        if (data.getBoolean(WAVE) && !data.getBoolean(BOSS) && !(target instanceof Guardians.Guardian) && a.server.overworld().getGameTime() < gs.instaUntil) return -1F;
         float m = (float) (1.0 + s.assistDamageDealtPerLevel * assist(a));
         if (!Melee.swiping) m *= (float) (1.0 + s.tierDamageBonus * Weapons.tier(a.getMainHandItem()));
         RunPlayer rp = gs.players.get(a.getUUID());

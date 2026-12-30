@@ -137,6 +137,11 @@ final class Belfry extends Arena.Kind {
     }
 
     @Override
+    String guardHint() {
+        return "wrap all four corner bells";
+    }
+
+    @Override
     String hint() {
         return "A stair winds down, and down. Far below, wind moans through open arches, and a great bell hums...";
     }
