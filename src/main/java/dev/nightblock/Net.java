@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "53";
+    private static final String VERSION = "54";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -149,6 +149,21 @@ public final class Net {
     public record HoldState(byte state, short held, short need, net.minecraft.world.item.ItemStack icon) {}
     /** Server -> client (0.179.0): the Coil's fight is lost, so watch it from behind yourself (true), or have your own view back. */
     public record CoilCam(boolean on) {}
+    /** Server -> client (0.182.0): open the sliders for the Coil's hit boxes; which it shows (1 eyes, 2 mouth), its jaw, the boxes. */
+    public record CoilAdjust(byte which, float jaw, float[] boxes) {}
+    /** Client -> server: what they are now (what: 0 moved, 1 and save them, 2 finished). Only an op's counts. */
+    public record CoilAdjusted(byte what, byte which, float jaw, float[] boxes) {}
+
+    private static void floats(net.minecraft.network.FriendlyByteBuf b, float[] v) {
+        b.writeByte(v.length);
+        for (float x : v) b.writeFloat(x);
+    }
+
+    private static float[] floats(net.minecraft.network.FriendlyByteBuf b) {
+        float[] v = new float[Math.min(32, b.readUnsignedByte())];
+        for (int i = 0; i < v.length; i++) v[i] = b.readFloat();
+        return v;
+    }
     /** Server -> client (0.180.0): whether an empty gun reloads by itself for you (AutoReload; the assist's switch). */
     public record AutoReloadOn(boolean on) {}
     public record GearWorn(java.util.UUID who, byte kind) {}
@@ -202,6 +217,26 @@ public final class Net {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> AutoReload.on = m.on()));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(67, CoilAdjust.class, (m, b) -> {
+            b.writeByte(m.which());
+            b.writeFloat(m.jaw());
+            floats(b, m.boxes());
+        }, b -> new CoilAdjust(b.readByte(), b.readFloat(), floats(b)), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> dev.nightblock.CoilAdjust.open(m)));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(68, CoilAdjusted.class, (m, b) -> {
+            b.writeByte(m.what());
+            b.writeByte(m.which());
+            b.writeFloat(m.jaw());
+            floats(b, m.boxes());
+        }, b -> new CoilAdjusted(b.readByte(), b.readByte(), b.readFloat(), floats(b)), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> {
+                ServerPlayer p = ctx.get().getSender();
+                if (p != null) Gullet.adjusted(p, m.what(), m.which(), m.jaw(), m.boxes());
+            });
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(65, CoilCam.class, (m, b) -> b.writeBoolean(m.on()), b -> new CoilCam(b.readBoolean()), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> GulletClient.camera(m.on())));
             ctx.get().setPacketHandled(true);

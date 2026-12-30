@@ -204,8 +204,31 @@ public final class GulletClient {
         bb.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         CoilHead.draw(bb, e.getPoseStack().last().pose(), skull, jaw, neck, palette, LIGHT, 0.45F, NO_HAZE, 1, none, full, true);
         BufferUploader.drawWithShader(bb.end());
+        if (c.held()) boxes(e, c, cam);
         RenderSystem.depthMask(true);
         RenderSystem.disableBlend();
         RenderSystem.enableCull();
+    }
+
+    /** 0.182.0, /nb coil adjust: its hit boxes, seen through it: green on its eyes, gold in its mouth. */
+    private static void boxes(RenderLevelStageEvent e, Gullet.Coil c, Vec3 cam) {
+        Matrix4f pose = e.getPoseStack().last().pose();
+        float r = c.anchor() == 1 ? 1.0F : 0.2F, g = c.anchor() == 1 ? 0.75F : 1.0F, b = 0.2F;
+        BufferBuilder bb = Tesselator.getInstance().getBuilder();
+        RenderSystem.disableDepthTest();
+        for (int lines = 0; lines < 2; lines++) {
+            bb.begin(lines == 1 ? VertexFormat.Mode.DEBUG_LINES : VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            for (var part : c.getParts()) {
+                if (!part.isPickable()) continue;
+                var x = part.getBoundingBox().move(-cam.x, -cam.y, -cam.z);
+                float[][] p = new float[8][];
+                for (int i = 0; i < 8; i++) p[i] = new float[]{(float) ((i & 1) == 0 ? x.minX : x.maxX), (float) ((i & 2) == 0 ? x.minY : x.maxY), (float) ((i & 4) == 0 ? x.minZ : x.maxZ)};
+                int[] at = lines == 1 ? new int[]{0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7}
+                        : new int[]{0, 1, 3, 2, 4, 5, 7, 6, 0, 1, 5, 4, 2, 3, 7, 6, 0, 2, 6, 4, 1, 3, 7, 5};
+                for (int i : at) bb.vertex(pose, p[i][0], p[i][1], p[i][2]).color(r, g, b, lines == 1 ? 1.0F : 0.13F).endVertex();
+            }
+            BufferUploader.drawWithShader(bb.end());
+        }
+        RenderSystem.enableDepthTest();
     }
 }

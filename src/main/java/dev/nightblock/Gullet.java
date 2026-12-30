@@ -21,11 +21,14 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -102,6 +105,111 @@ public final class Gullet {
     /** In the head's own model space (CoilHead): between the eyes, and the soft roof of its mouth. */
     static final Vector3f EYES = new Vector3f(0.43F, 0.16F, 0), ROOF = new Vector3f(0.72F, 0.05F, 0);
 
+    /** 0.182.0: the jaw's hinge in head.bin, for where the skull tips to as the mouth opens (CoilHead is the client's only). */
+    private static final Vector3f HINGE = new Vector3f(0.12F, -0.035F, 0);
+    /** The middle of one eye (the other is at -z), and of the soft roof of its mouth, in the head's own model space. */
+    private static final Vector3f EYE = new Vector3f(0.429F, 0.162F, 0.101F), PALATE = new Vector3f(0.62F, 0.085F, 0);
+    /**
+     * Its hit boxes, in blocks: how far from the middle of each eye (forward, up, apart), their width and height; then how
+     * far from the middle of its mouth's roof (forward, up), and its length, width and height. An op moves them in the game
+     * with /nb coil adjust (settings.json coilHitBoxes; none there: these).
+     */
+    static final float[] BOXES = {0, 0, 0, 3, 3, 0, 0, 13, 6, 2.5F};
+    static final float[] BOX_LOW = {-6, -6, -3, 0.5F, 0.5F, -10, -6, 2, 0.5F, 0.5F}, BOX_HIGH = {6, 6, 5, 10, 10, 10, 6, 24, 16, 10};
+
+    static float[] boxes() {
+        float[] b = NbConfig.settings.coilHitBoxes;
+        return b != null && b.length == BOXES.length ? b : BOXES;
+    }
+
+    static float[] checked(float[] in) {
+        float[] out = BOXES.clone();
+        for (int i = 0; i < out.length && i < in.length; i++) if (Float.isFinite(in[i])) out[i] = Mth.clamp(in[i], BOX_LOW[i], BOX_HIGH[i]);
+        return out;
+    }
+
+    /** /nb coil adjust: a Coil that holds still and cannot be hurt, for moving its hit boxes. With no fight on it is a practice, which ends in nothing. */
+    static String adjust(ServerPlayer p) {
+        ServerLevel over = p.server.overworld();
+        if (fight != null && !fight.team.contains(p.getUUID())) return "Someone else is fighting the Coil.";
+        if (fight == null) {
+            begin(over, GameState.get(over), List.of(p));
+            if (fight == null) return "The Coil's arena could not be opened.";
+            fight.practice = true;
+            fight.intro = 0;
+        }
+        if (fight.dying >= 0 || fight.losing >= 0) return "The fight is ending.";
+        if (fight.hold == 0) hold(p, 1, 4);
+        Net.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Net.CoilAdjust((byte) fight.hold, fight.holdJaw, boxes()));
+        return null;
+    }
+
+    private static void hold(ServerPlayer p, int which, float jaw) {
+        Fight f = fight;
+        boolean turned = f.hold != which;
+        f.hold = which;
+        f.holdJaw = Mth.clamp(jaw, 0, 59);
+        if (!turned) return;
+        // Where it is plainly seen: the ring's middle for its eyes, the island's inner side for its mouth.
+        Vec3 at = holdIsle(f), in = new Vec3(CX + 0.5 - at.x, 0, CZ + 0.5 - at.z).normalize();
+        Vec3 look = which == 1 ? new Vec3(CX + 0.5, DECK + 16, CZ + 0.5) : mouthAt(at).add(0, 5, 0);
+        Vec3 stand = at.add(in.scale(2.5)).add(0, 1, 0);
+        Vec3 d = look.subtract(stand.add(0, 1.6, 0));
+        p.teleportTo((ServerLevel) p.level(), stand.x, stand.y, stand.z, (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG), (float) (-Mth.atan2(d.y, Math.hypot(d.x, d.z)) * Mth.RAD_TO_DEG));
+    }
+
+    private static Vec3 holdIsle(Fight f) {
+        for (int i = 0; i < ISLANDS; i++) if (!f.gone[i]) return isle(i);
+        return isle(0);
+    }
+
+    private static Vec3 mouthAt(Vec3 isle) {
+        double ax = (isle.x - (CX + 0.5)) / RING, az = (isle.z - (CZ + 0.5)) / RING;
+        return new Vec3(isle.x + ax * (ISLE + 7), DECK + 3.5, isle.z + az * (ISLE + 7));
+    }
+
+    /** From the adjusting screen: what 0 moved, 1 moved and saved, 2 finished. */
+    static void adjusted(ServerPlayer p, int what, int which, float jaw, float[] to) {
+        if (!p.hasPermissions(2) || fight == null || fight.hold == 0 || !fight.team.contains(p.getUUID()) || p.level().dimension() != Arena.REALM) return;
+        if (what == 2) {
+            release(p.server.overworld());
+            return;
+        }
+        float[] b = checked(to);
+        fight.trying = b;
+        hold(p, which == 2 ? 2 : 1, Float.isFinite(jaw) ? jaw : 4);
+        if (what != 1) return;
+        NbConfig.settings.coilHitBoxes = java.util.Arrays.equals(b, BOXES) ? null : b;
+        NbConfig.saveSettings();
+        Nightblock.LOG.info("Nightblock: the Coil's hit boxes are now {}", java.util.Arrays.toString(b));
+    }
+
+    /** Done adjusting: a practice is put away and its player brought home; a real fight goes on where it was. */
+    static void release(ServerLevel overworld) {
+        Fight f = fight;
+        if (f == null) return;
+        if (!f.practice) {
+            f.hold = 0;
+            f.trying = null;
+            ServerLevel realm = Arena.realm(overworld.getServer());
+            if (realm != null && realm.getEntity(f.coil) instanceof Coil c) {
+                c.anchor(f.phase == 3 ? 1 : 0);
+                c.held(false);
+                c.boxes(boxes());
+            }
+            return;
+        }
+        abandon(overworld);
+        GameState gs = GameState.get(overworld);
+        for (UUID id : f.team) {
+            ServerPlayer p = overworld.getServer().getPlayerList().getPlayer(id);
+            if (p == null) continue;
+            GameState.RunPlayer rp = gs.players.get(id);
+            if (rp != null && rp.downed) Game.revive(p, gs, false);
+            else Game.toIsland(p, overworld, gs);
+        }
+    }
+
     static Vec3 isle(int i) {
         double a = i * Math.PI * 2 / ISLANDS;
         return new Vec3(CX + 0.5 + Math.cos(a) * RING, DECK, CZ + 0.5 + Math.sin(a) * RING);
@@ -124,6 +232,11 @@ public final class Gullet {
         Vec3 seen;
         UUID stareAt;
         int pay;
+        /** 0.182.0, /nb coil adjust: held still at its eyes (1) or mouth (2), its jaw so far open; boxes not saved yet; no real fight. */
+        int hold;
+        float holdJaw;
+        float[] trying;
+        boolean practice;
         /** Whom the music has been told to, and which: a player who comes back is another ServerPlayer. */
         final Map<ServerPlayer, String> music = new WeakHashMap<>();
     }
@@ -286,6 +399,7 @@ public final class Gullet {
         c.getAttribute(Attributes.MAX_HEALTH).setBaseValue(hp);
         c.setHealth((float) hp);
         c.moveTo(CX + 0.5, DECK - 60, CZ + 0.5, 0, 0);
+        c.boxes(boxes());
         c.pose(0, -15, 0, 0);
         realm.addFreshEntity(c);
         f.coil = c.getUUID();
@@ -389,6 +503,10 @@ public final class Gullet {
             if (p.getY() < DECK - 18 && !p.isSpectator()) catchFall(realm, p, f);
         }
         if (c == null && f.t++ < 60) return;                                     // not there yet
+        if (f.practice && (c == null || team.isEmpty() || up.isEmpty())) {
+            release(overworld);
+            return;
+        }
         if (c == null || team.isEmpty()) {
             Nightblock.LOG.info("Nightblock: the Coil's fight ends: {}", c == null ? "the Coil is gone" : "nobody of the team is online");
             end(overworld, realm, gs, false);
@@ -440,6 +558,17 @@ public final class Gullet {
             return;
         }
         f.bar.setProgress(Mth.clamp(c.getHealth() / c.getMaxHealth(), 0, 1));
+        if (f.hold > 0 && f.dying < 0) {
+            Vec3 at = holdIsle(f), to = f.hold == 1 ? new Vec3(CX + 0.5, DECK + 16, CZ + 0.5) : mouthAt(at);
+            c.held(true);
+            c.staring(false);
+            c.invulnerable = false;
+            c.anchor(f.hold == 2 ? 1 : 0);
+            c.boxes(f.trying != null ? f.trying : boxes());
+            c.setPos(to.x, to.y, to.z);
+            c.pose(face(c, f.hold == 1 ? at : new Vec3(CX + 0.5, 0, CZ + 0.5)), f.hold == 1 ? -15 : -4, f.holdJaw, 0);
+            return;
+        }
         f.t++;
         if (f.dying >= 0) {
             c.invulnerable = true;
@@ -900,26 +1029,121 @@ public final class Gullet {
     // ================================================================== the Coil, as a thing
 
     /**
-     * What is hit: a box at its eyes (or the roof of its mouth, at the end). Its head is drawn round that point by
-     * GulletClient from its pose: which way it faces (yRot), how far its snout is tipped up, and how far its jaw is open.
+     * Its head is drawn by GulletClient round where it is (between its eyes, or the roof of its mouth at the end) from its
+     * pose: which way it faces (yRot), how far its snout is tipped up, and how far its jaw is open. What is hit (0.182.0)
+     * are its parts: a box on each eye, or a row of them along the roof of its mouth, moved with the skull, which tips
+     * back as the jaw opens.
      */
     public static class Coil extends PathfinderMob {
         static final EntityDataAccessor<Float> PITCH = SynchedEntityData.defineId(Coil.class, EntityDataSerializers.FLOAT);
         static final EntityDataAccessor<Float> JAW = SynchedEntityData.defineId(Coil.class, EntityDataSerializers.FLOAT);
         static final EntityDataAccessor<Byte> FLAGS = SynchedEntityData.defineId(Coil.class, EntityDataSerializers.BYTE);
+        static final EntityDataAccessor<CompoundTag> BOX = SynchedEntityData.defineId(Coil.class, EntityDataSerializers.COMPOUND_TAG);
         boolean invulnerable = true;
         int stunned;
+        private Spot[] spots;
+        private float[] box = BOXES;
+        /** Which part each shot struck first, and when: a blast, or a bullet going through, hurts it once. */
+        private final Map<Integer, int[]> struck = new java.util.HashMap<>();
 
         public Coil(EntityType<? extends Coil> type, Level level) {
             super(type, level);
             setNoGravity(true);
             noPhysics = true;
             setPersistenceRequired();
+            spots = new Spot[]{new Spot(this, 0), new Spot(this, 1), new Spot(this, 2), new Spot(this, 3)};
+            setId(ENTITY_COUNTER.getAndAdd(spots.length + 1) + 1);
+        }
+
+        /** The parts' numbers follow its own, the same on both sides. */
+        @Override
+        public void setId(int id) {
+            super.setId(id);
+            if (spots != null) for (int i = 0; i < spots.length; i++) spots[i].setId(id + i + 1);
+        }
+
+        @Override
+        public boolean isMultipartEntity() {
+            return true;
+        }
+
+        @Override
+        public net.minecraftforge.entity.PartEntity<?>[] getParts() {
+            return spots;
+        }
+
+        void boxes(float[] b) {
+            CompoundTag t = new CompoundTag();
+            for (int i = 0; i < b.length; i++) t.putFloat("" + i, b[i]);
+            entityData.set(BOX, t);
+        }
+
+        private float[] readBoxes() {
+            CompoundTag t = entityData.get(BOX);
+            float[] b = BOXES.clone();
+            for (int i = 0; i < b.length; i++) if (t.contains("" + i)) b[i] = t.getFloat("" + i);
+            return b;
+        }
+
+        @Override
+        public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+            super.onSyncedDataUpdated(key);
+            if (BOX.equals(key)) box = readBoxes();
+        }
+
+        /** A point of the skull (model space) in the world, as GulletClient draws it. */
+        private Vec3 onSkull(Vector3f p) {
+            float yaw = getYRot() * Mth.DEG_TO_RAD, pitch = pitch() * Mth.DEG_TO_RAD, tip = jaw() * 0.4F * Mth.DEG_TO_RAD;
+            Vector3f at = anchor() == 1 ? ROOF : EYES;
+            float x = p.x - HINGE.x, y = p.y - HINGE.y;
+            float mx = (x * Mth.cos(tip) - y * Mth.sin(tip) + HINGE.x - at.x) * SIZE, my = (x * Mth.sin(tip) + y * Mth.cos(tip) + HINGE.y - at.y) * SIZE, mz = (p.z - at.z) * SIZE;
+            Vector3f fx = new Vector3f(-Mth.sin(yaw) * Mth.cos(pitch), Mth.sin(pitch), Mth.cos(yaw) * Mth.cos(pitch));
+            Vector3f fz = new Vector3f(fx).cross(0, 1, 0).normalize(), fy = new Vector3f(fz).cross(fx).normalize();
+            return new Vec3(getX() + fx.x * mx + fy.x * my + fz.x * mz, getY() + 0.5 + fx.y * mx + fy.y * my + fz.y * mz, getZ() + fx.z * mx + fy.z * my + fz.z * mz);
+        }
+
+        /** Its boxes, where its head is now. */
+        void place() {
+            if (spots == null) return;
+            float[] b = box;
+            if (anchor() == 0) {
+                for (int i = 0; i < 2; i++) {
+                    int side = i == 0 ? 1 : -1;
+                    spots[i].put(onSkull(new Vector3f(EYE.x + b[0] / SIZE, EYE.y + b[1] / SIZE, side * (EYE.z + b[2] / SIZE))), b[3], b[4]);
+                }
+                spots[2].off();
+                spots[3].off();
+            } else {
+                int n = spots.length;
+                for (int i = 0; i < n; i++) {
+                    float along = b[7] * ((i + 0.5F) / n - 0.5F);
+                    spots[i].put(onSkull(new Vector3f(PALATE.x + (b[5] + along) / SIZE, PALATE.y + b[6] / SIZE, PALATE.z)), b[8], b[9]);
+                }
+            }
+            setBoundingBox(makeBoundingBox());
+        }
+
+        /** Its own box is only for what looks for creatures near a place (blasts): round the middle of its parts. */
+        @Override
+        protected net.minecraft.world.phys.AABB makeBoundingBox() {
+            if (spots == null || !spots[0].on) return super.makeBoundingBox();
+            Vec3 m = onSkull(anchor() == 0 ? new Vector3f(EYE.x, EYE.y, 0) : PALATE);
+            return net.minecraft.world.phys.AABB.ofSize(m, 2, 2, 2);
+        }
+
+        void held(boolean on) {
+            byte f = entityData.get(FLAGS);
+            entityData.set(FLAGS, (byte) (on ? f | 4 : f & ~4));
+        }
+
+        boolean held() {
+            return (entityData.get(FLAGS) & 4) != 0;
         }
 
         @Override
         protected void defineSynchedData() {
             super.defineSynchedData();
+            entityData.define(BOX, new CompoundTag());
             entityData.define(PITCH, -15F);
             entityData.define(JAW, 0F);
             entityData.define(FLAGS, (byte) 0);
@@ -932,6 +1156,7 @@ public final class Gullet {
             setYHeadRot(yaw);
             entityData.set(PITCH, pitch);
             entityData.set(JAW, jaw);
+            place();
         }
 
         void staring(boolean on) {
@@ -965,14 +1190,41 @@ public final class Gullet {
         public void tick() {
             super.tick();
             setDeltaMovement(Vec3.ZERO);
+            place();
         }
 
         @Override
         public boolean hurt(DamageSource source, float amount) {
+            return hurtAt(-1, source, amount);
+        }
+
+        /** The same shot in another part of it already. */
+        private boolean again(int spot, DamageSource source) {
+            Entity by = source.getDirectEntity() != null ? source.getDirectEntity() : source.getEntity();
+            if (by == null) return false;
+            struck.values().removeIf(s -> tickCount - s[1] > 20);
+            int[] was = struck.get(by.getId());
+            // A swing or a beam comes from its player, again and again: only the same moment counts as the same one.
+            if (was != null && (!(by instanceof LivingEntity) || was[1] == tickCount)) return was[0] != spot;
+            struck.put(by.getId(), new int[]{spot, tickCount});
+            return false;
+        }
+
+        boolean hurtAt(int spot, DamageSource source, float amount) {
             if (level().isClientSide) return false;
             if (source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)) return false;
             if (invulnerable || fight == null || fight.dying >= 0) return false;
             if (!(source.getEntity() instanceof Player)) return false;                         // its own monsters' blows, and falls, do nothing
+            if (again(spot, source)) return false;
+            if (fight.hold > 0) {
+                // Held still to have its boxes moved: it says where it was hit, and takes nothing.
+                String where = spot < 0 ? "blast" : anchor() == 1 ? "roof of its mouth" : "eye";
+                if (source.getEntity() instanceof ServerPlayer p) p.displayClientMessage(Component.literal("Hit: " + where).withStyle(ChatFormatting.GREEN), true);
+                boolean hit = super.hurt(source, 0.01F);
+                setHealth(getHealth() + 0.01F);
+                invulnerableTime = 0;
+                return hit;
+            }
             float dealt = stunned > 0 ? amount * 2 : amount;
             if (getHealth() - dealt <= 1) {                                      // it never dies of a blow: it sinks (Fight.dying)
                 dealt = Math.max(0, getHealth() - 1);
@@ -1003,7 +1255,82 @@ public final class Gullet {
 
         @Override
         public boolean isPickable() {
-            return true;
+            return false;                                                        // its parts are
+        }
+    }
+
+    /** One of the Coil's hit boxes (0.182.0): a shot in it hurts the Coil. */
+    static final class Spot extends net.minecraftforge.entity.PartEntity<Coil> {
+        final int index;
+        boolean on;
+        private EntityDimensions size = EntityDimensions.fixed(1, 1);
+
+        Spot(Coil c, int index) {
+            super(c);
+            this.index = index;
+            noPhysics = true;
+        }
+
+        void put(Vec3 middle, float w, float h) {
+            if (size.width != w || size.height != h) {
+                size = EntityDimensions.fixed(w, h);
+                refreshDimensions();
+            }
+            xo = xOld = getX();
+            yo = yOld = getY();
+            zo = zOld = getZ();
+            setPos(middle.x, middle.y - h / 2, middle.z);
+            if (!on) {
+                xo = xOld = getX();
+                yo = yOld = getY();
+                zo = zOld = getZ();
+            }
+            on = true;
+        }
+
+        void off() {
+            on = false;
+            setPos(getParent().getX(), DECK - 200, getParent().getZ());
+        }
+
+        @Override
+        public EntityDimensions getDimensions(Pose pose) {
+            return size == null ? EntityDimensions.fixed(1, 1) : size;
+        }
+
+        /** The very middle of it is what TaCZ counts as a headshot. */
+        @Override
+        protected float getEyeHeight(Pose pose, EntityDimensions d) {
+            return d.height / 2;
+        }
+
+        @Override
+        protected void defineSynchedData() {}
+
+        @Override
+        protected void readAdditionalSaveData(CompoundTag t) {}
+
+        @Override
+        protected void addAdditionalSaveData(CompoundTag t) {}
+
+        @Override
+        public boolean isPickable() {
+            return on;
+        }
+
+        @Override
+        public boolean is(Entity e) {
+            return this == e || getParent() == e;
+        }
+
+        @Override
+        public boolean hurt(DamageSource source, float amount) {
+            return on && getParent().hurtAt(index, source, amount);
+        }
+
+        @Override
+        public boolean shouldBeSaved() {
+            return false;
         }
     }
 }

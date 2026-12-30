@@ -3016,6 +3016,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb balloon` | op | send a supply balloon now |
 | `/nb box` | op | move the Mystery Box now, if nobody used it today (the dusk rule); says where it is |
 | `/nb coil [arches\|below\|head] [bearing]` | op | show the Coil now, far off (see Look and music) |
+| `/nb coil adjust` | op | move the hit boxes of the Coil's eyes and mouth with sliders, on a Coil that holds still (0.182.0) |
 | `/nb devour [home] [seconds]` | op | the Coil marks a piece of the map (or home) now and eats it after that many seconds |
 | `/nb area rod` | op | the Surveyor's Rod, for marking a [protected area](#protected-areas) |
 | `/nb area mark <name>` | op | protect the box between the two corners you marked with the rod |

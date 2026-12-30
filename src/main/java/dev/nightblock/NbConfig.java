@@ -1149,6 +1149,8 @@ public final class NbConfig {
         public double coilCrushDamage = 14;
         public int coilMonstersMax = 4;
         public String coilMusic = "coil";
+        /** 0.182.0: the Coil's hit boxes, once an op has moved them (/nb coil adjust); none: Gullet.BOXES. */
+        public float[] coilHitBoxes;
         /**
          * Prestige (0.142.0, Looks): every so many stars earned, a player may choose a hat, a cape, a trail or a weapon
          * glow at the Relic Shrine, for good. The stars stay theirs. 0: off.
@@ -2907,6 +2909,10 @@ public final class NbConfig {
     /** Writes the current mob list back to mobs.json (used by the in-game roster). */
     public static void saveImported() {
         write("imported.json", new TypeToken<java.util.LinkedHashSet<String>>() {}.getType(), imported);
+    }
+
+    static void saveSettings() {
+        write("settings.json", Settings.class, settings);
     }
 
     public static void saveMobs() {

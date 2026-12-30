@@ -357,6 +357,12 @@ final class Commands {
                         .then(argument("seconds", IntegerArgumentType.integer(1, 3600)).executes(c -> devourCmd(c, IntegerArgumentType.getInteger(c, "seconds"), false))))
                 .then(literal("coil").requires(s -> s.hasPermission(2))
                         .executes(c -> say(c, COIL[Game.sighting(c.getSource().getServer(), -1, -1)]))
+                        .then(literal("adjust").executes(c -> {
+                            // 0.182.0: move the hit boxes of its eyes and mouth, watching them.
+                            String no = Gullet.adjust(c.getSource().getPlayerOrException());
+                            if (no != null) c.getSource().sendFailure(Component.literal(no));
+                            return no == null ? 1 : 0;
+                        }))
                         .then(coil("arches", 0)).then(coil("below", 1)).then(coil("head", 2)))
                 .then(Repair.command())
                 .then(literal("reload").requires(s -> s.hasPermission(2)).executes(c -> {
