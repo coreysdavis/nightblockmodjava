@@ -52,7 +52,11 @@ final class Looks {
         GRAVEKEEPER(Slot.OUTFIT, "Gravekeeper's Coat", "A long coat, and a lantern that never goes out."),
         STARGAZER(Slot.OUTFIT, "Stargazer Robe", "The stars on it are real, or so they say. Your own face and hair."),
         PUMPKIN(Slot.OUTFIT, "Pumpkin Knight", "The biggest pumpkin of the patch, with you in it."),
-        WEREWOLF(Slot.OUTFIT, "Little Werewolf", "Paws, ears and a tail. The face is still yours.");
+        WEREWOLF(Slot.OUTFIT, "Little Werewolf", "Paws, ears and a tail. The face is still yours."),
+        DRAGON(Slot.OUTFIT, "Little Dragon", "Too small to fly. The fire in its belly is lit."),
+        SKELETON(Slot.OUTFIT, "Skeleton Pajamas", "The bones glow. One button is undone."),
+        FAIRY(Slot.OUTFIT, "Moth Fairy", "Wide wings, soft fluff, and all the rest is you."),
+        KNIGHT(Slot.OUTFIT, "Night Knight", "Black plate, with moonlight in the seams.");
 
         final Slot slot;
         final String title, about;

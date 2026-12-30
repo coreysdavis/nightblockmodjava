@@ -1,4 +1,4 @@
-"""The outfits prestige earns (0.183.0): what LooksClient hangs on a player's own body. Each is a list of pieces, a piece
+"""The outfits prestige earns (0.184.0): what LooksClient hangs on a player's own body. Each is a list of pieces, a piece
 being boxes that move with one part of the body. Unpainted pixels are holes: the player's own skin shows there. All
 boxes and paint of our own, nothing from vanilla or anyone's pack.
 
@@ -34,10 +34,13 @@ class Outfit:
         self.img, self.lit = Image.new("RGBA", (SIZE, SIZE)), Image.new("RGBA", (SIZE, SIZE))
         self.x = self.y = self.row = 0
 
-    def piece(self, on, pivot=(0, 0, 0), rot=(0, 0, 0), when=(), move="", build="", skin=False, halo=None):
+    def piece(self, on, pivot=(0, 0, 0), rot=(0, 0, 0), when=(), move="", build="", skin=False, halo=None, of=None):
+        """of: another piece this one hangs from, a tail's next joint; pivot and rot are then measured from that one."""
         p = {"on": on, "pivot": list(pivot), "rot": list(rot), "when": list(when), "move": move, "build": build, "skin": skin, "cubes": []}
         if halo:
             p["halo"] = halo
+        if of:
+            p["of"] = next(i for i, q in enumerate(self.pieces) if q is of)
         self.pieces.append(p)
         return p
 
@@ -76,6 +79,14 @@ class Outfit:
         r = self.piece("right_" + on, pivot, rot, move=move, **kw)
         make(r)
         l = self.piece("left_" + on, (-pivot[0], *pivot[1:]), (rot[0], -rot[1], -rot[2]), move=move, **kw)
+        for c in r["cubes"]:
+            self.twin(l, c)
+
+    def pair_on(self, on, make, pivot, rot, **kw):
+        """Two of a kind on one part of the body, as wings are: make(piece) fills the right one."""
+        r = self.piece(on, pivot, rot, **kw)
+        make(r)
+        l = self.piece(on, (-pivot[0], *pivot[1:]), (rot[0], -rot[1], -rot[2]), **kw)
         for c in r["cubes"]:
             self.twin(l, c)
 
@@ -437,6 +448,359 @@ def werewolf():
     o.save()
 
 
+# ------------------------------------------------------------------ the Little Dragon
+
+def across(f, x, w):
+    """How far a point of a flat thing on the right side is from the spine, seen from the front or from behind."""
+    return w - 1 - x if f == "front" else x
+
+
+def hood(paint, trim):
+    """A hood round the player's own face."""
+    def on(f, x, y, w, h):
+        if f == "down" or f == "front" and 1 <= x <= 6 and 2 <= y:
+            return None
+        return trim if f == "front" and (y >= 2 or y == 1 and 1 <= x <= 6) else paint(f, x, y, w, h)
+    return on
+
+
+def dragon():
+    o = Outfit("dragon")
+    SCALE, DEEP, BELLY, EMBER, SPIKE, HORN = (62, 150, 104), (34, 98, 82), (246, 214, 138), (255, 158, 60), (240, 132, 52), (240, 226, 192)
+
+    def scales(seed=0, k=1.0):
+        def paint(f, x, y, w, h):
+            low = y % 3 == 2 and (x + 2 * (y // 3 % 2)) % 4 != 1
+            c = mix(SCALE, DEEP, 0.55 if low else 0.12 * rnd(x, y, seed))
+            return mul(c, k * SHADOW[f] * (1.1 if y % 3 == 0 and (x + 2 * (y // 3 % 2)) % 4 == 3 else 1))
+        return paint
+    skin = scales()
+
+    def belly(f, x, y):
+        return f == "front" and 2 <= x <= 5 and y >= 2
+
+    def body(f, x, y, w, h):
+        if f == "up" and 2 <= x <= 5:
+            return None
+        if belly(f, x, y):
+            return mul(EMBER if y % 3 == 1 else BELLY, 1.0 if x in (3, 4) else 0.92)
+        return skin(f, x, y, w, h)
+
+    def warm(f, x, y, w, h):
+        return (mul(EMBER, 0.85 if x in (3, 4) else 0.55) if y % 3 == 1 else mul(EMBER, 0.2)) if belly(f, x, y) else None
+    o.cube(o.piece("body"), -4, 0, -2, 8, 12, 4, 0.42, body, warm)
+
+    def sleeve(f, x, y, w, h):
+        if f == "down" or f != "up" and y >= 9:
+            return None
+        return mul(SPIKE, SHADOW[f]) if f != "up" and y == 8 else skin(f, x, y, w, h)
+
+    def arm(p, x, w):
+        o.cube(p, x, -2, -2, w, 12, 4, 0.34, sleeve)
+        o.cube(p, x, -2, -2, w, 4, 4, (0.6, 0.35, 0.6), lambda f, i, j, a, b: None if f == "down" or f != "up" and j == b - 1 and i % 2 else scales(2, 1.08)(f, i, j, a, b))
+        o.cube(p, x - 1, 3, -1, 1, 3, 2, (-0.1, 0, -0.35), lambda f, i, j, a, b: mul(SPIKE, SHADOW[f]))
+    o.arms(arm)
+
+    def leg(p):
+        o.cube(p, -2, 0, -2, 4, 12, 4, 0.32, lambda f, x, y, w, h: None if f == "up" else skin(f, x, y, w, h))
+        o.cube(p, -2, 10, -4, 4, 2, 6, (0.5, 0.1, 0.35), lambda f, x, y, w, h: mul(BELLY, 0.7) if f == "down" else scales(3, 1.08)(f, x, y, w, h))
+        for x in (-2, -1, 1):
+            o.cube(p, x, 11, -5, 1, 1, 1, (-0.1, -0.1, 0.1), lambda f, *a: mul(HORN, SHADOW[f]))
+    o.pair("leg", leg)
+
+    # The hood: a small snout over the brow, eyes above it, horns that sweep back.
+    on = ["!cap", "!head"]
+    p = o.piece("head", when=on)
+    o.cube(p, -4, -8, -4, 8, 8, 8, 0.8, hood(scales(4), BELLY))
+
+    def snout(f, x, y, w, h):
+        if f == "down":
+            return mul(BELLY, 0.8)
+        if f == "front" and y == 0 and x in (1, 4) or f == "up" and y == h - 1 and x in (1, 4):
+            return mul(DEEP, 0.6)
+        return mul(BELLY, SHADOW[f]) if y == h - 1 and f != "up" else scales(5, 1.05)(f, x, y, w, h)
+    o.cube(p, -3, -9, -7, 6, 2, 3, (0.1, 0, 0), snout)
+    for s in (-1, 1):
+        o.cube(p, s * 2 - 1 if s > 0 else -3, -7, -7, 1, 1, 1, (-0.15, 0, -0.1), lambda f, *a: mul((250, 246, 232), SHADOW[f]))
+        eye = lambda f, x, y, w, h, s=s: (30, 26, 30) if f == "front" and x == (1 if s < 0 else 0) else (255, 206, 84) if f == "front" else scales(6)(f, x, y, w, h)
+        o.cube(p, -4 if s < 0 else 2, -11, -4, 2, 2, 2, (0.15, 0.1, 0.1), eye, lambda f, x, y, w, h, eye=eye: mul((255, 206, 84), 0.5) if f == "front" and eye(f, x, y, w, h)[0] > 200 else None)
+
+    def horn(q):
+        o.cube(q, -1, -3, -1, 2, 4, 2, 0, lambda f, x, y, w, h: mul(HORN, SHADOW[f] * (0.85 if y % 2 else 1)))
+        o.cube(q, -1, -6, 0, 1, 3, 1, 0.15, lambda f, x, y, w, h: mul(mix(HORN, SPIKE, 0.35), SHADOW[f]))
+    r = o.piece("head", (-2.6, -8.6, 1), (-0.75, 0, -0.3), when=on)
+    horn(r)
+    l = o.piece("head", (2.6, -8.6, 1), (-0.75, 0, 0.3), when=on)
+    for c in r["cubes"]:
+        o.twin(l, c)
+
+    spike = lambda f, x, y, w, h: mul(SPIKE, SHADOW[f] * (1.15 if y == 0 else 0.95))
+    for y, z, a in ((-9.0, 0.5, 0.0), (-8.0, 4.2, -0.8), (-4.2, 4.9, -1.35)):
+        o.cube(o.piece("head", (0, y, z), (a, 0, 0), when=on), -1, -2, -1, 2, 3, 2, (-0.45, 0, 0), spike)
+    for y in (2.5, 6.0):
+        o.cube(o.piece("body", (0, y, 2.4), (-1.1, 0, 0), when=["!cape"]), -1, -2, -1, 2, 3, 2, (-0.45, 0, 0), spike)
+
+    # Wings that are still too small to carry anyone: fingers and a skin between them.
+    W, H = 10, 9
+
+    def membrane(f, x, y, w, h):
+        if f not in ("front", "back"):
+            return None
+        d = across(f, x, w)
+        top, low = max(0, 4 - d) if d < 5 else 0, 8 - (0, 1, 2, 1, 0, 1, 2, 3, 2, 1)[d] - (2 if d < 2 else 0)
+        if y < top or y > low:
+            return None
+        if y == top or d == W - 1 or abs(d - 4 - y * 0.15) < 0.5 or abs(d - 7 - y * 0.2) < 0.5 and y > 0:
+            return mul(SCALE, 0.9)
+        return mix(EMBER, SPIKE, y / 9)
+    o.pair_on("body", lambda q: o.cube(q, -W, -5, 0, W, H, 1, (0, 0, -0.35), membrane, lambda *a: mul(membrane(*a), 0.16) if membrane(*a) and membrane(*a)[0] > 200 else None),
+              pivot=(-1.4, 3.2, 2.7), rot=(0, 0.55, 0.12), move="wing", when=["!cape"])
+
+    # The tail, in four joints.
+    under = lambda k: lambda f, x, y, w, h: mul(BELLY, 0.85) if f == "front" else scales(7, k)(f, x, y, w, h)
+    q = o.piece("body", (0, 10.4, 1.6), (0.85, 0, 0), when=["!cape"], move="tail")
+    o.cube(q, -2, -1, -2, 4, 5, 4, 0.1, under(1))
+    o.cube(q, -1, 1, 2, 2, 2, 2, (-0.45, 0, -0.1), spike)
+    for w, rot in ((3, 0.22), (2, 0.28)):
+        q = o.piece("body", (0, 3.8, 0), (rot, 0, 0), when=["!cape"], move="joint", of=q)
+        o.cube(q, -w / 2, -0.4, -w / 2, w, 5, w, (0.15, 0, 0.15), under(1.03))
+        o.cube(q, -1, 1, w / 2, 2, 2, 2, (-0.5, 0, -0.2), spike)
+    q = o.piece("body", (0, 4.2, 0), (0.25, 0, 0), when=["!cape"], move="joint", of=q)
+
+    def spade(f, x, y, w, h):
+        if f not in ("front", "back"):
+            return None
+        return None if abs(x - 2.5) > (1.0, 2.6, 2.6, 1.6, 0.6)[y] else mul(SPIKE, 1.1 if 2 <= x <= 3 else 0.92)
+    o.cube(q, -3, 0, -0.5, 6, 5, 1, (0, 0, -0.25), spade)
+    o.save()
+
+
+# ------------------------------------------------------------------ the Skeleton Pajamas
+
+def skeleton():
+    o = Outfit("skeleton")
+    NIGHT, BONE, SHINE = (44, 42, 58), (236, 232, 212), (120, 190, 170)
+    soft = cloth(NIGHT, 0.12)
+
+    def bones(where, base=soft, hole=None):
+        """The pajamas with bones printed where where(face, x, y, w) says so; they shine in the dark."""
+        def paint(f, x, y, w, h):
+            if hole and hole(f, x, y, w, h):
+                return None
+            return mul(BONE, 0.93 + 0.1 * rnd(x, y)) if where(f, x, y, w) else base(f, x, y, w, h)
+
+        def glow(f, x, y, w, h):
+            return mul(SHINE, 0.36) if where(f, x, y, w) and paint(f, x, y, w, h) else None
+        return paint, glow
+
+    FRONT = ["........", "########", "...##...", ".######.", "...##...", ".######.", "...##...", "..####..", "...##...", ".##..##.", ".######.", "..#..#.."]
+    BACK = ["...##...", ".##..##.", ".######.", "...##...", ".######.", "...##...", ".######.", "...##...", "...##...", "........", "........", "........"]
+    ribs = lambda f, x, y, w: f == "front" and FRONT[y][x] == "#" or f == "back" and BACK[y][x] == "#"
+    o.cube(o.piece("body"), -4, 0, -2, 8, 12, 4, 0.42, *bones(ribs, hole=lambda f, x, y, w, h: f == "up" and 2 <= x <= 5))
+    # The flap at the back, one button undone.
+    flap = o.piece("body", (0, 8.7, 2.45), (0.12, 0, 0.05), when=["!legs"])
+    o.cube(flap, -3, 0, 0, 6, 4, 1, (0.2, 0, -0.35), lambda f, x, y, w, h: BONE if f == "back" and y == 0 and x in (0, 5) else mul(NIGHT, 1.5 if f == "back" and (y == h - 1 or x in (0, w - 1)) else 1.25))
+
+    def limb(knobs, top, end):
+        """One long bone after the other down the middle of each side, thick at the joints."""
+        def where(f, x, y, w):
+            if f not in ("front", "back") or not top <= y <= end:
+                return False
+            mid = abs(x - (w - 1) / 2)
+            return mid < 1 if w % 2 == 0 or y not in knobs else mid < 1.6
+        return where
+    # Knobs on a 4-wide side are drawn at full width, so that both widths read as bones.
+    def thick(where, knobs):
+        return lambda f, x, y, w: where(f, x, y, w) or w == 4 and f in ("front", "back") and y in knobs
+    KN = (4, 6)
+    arm = thick(limb(KN, 0, 9), KN)
+    gap = lambda where, cut: lambda f, x, y, w: y not in cut and where(f, x, y, w)
+    o.arms(lambda p, x, w: o.cube(p, x, -2, -2, w, 12, 4, 0.34, *bones(gap(arm, (5, 9)), hole=lambda f, i, j, a, b: f == "down" or f != "up" and j >= 10)))
+    o.arms(lambda p, x, w: o.cube(p, x, 7, -2, w, 1, 4, (0.55, 0.1, 0.55), lambda f, i, j, a, b: None if f in ("up", "down") else mul(NIGHT, 1.6)))
+    KL = (4, 6)
+    leg = gap(thick(limb(KL, 0, 9), KL), (5,))
+    o.pair("leg", lambda p: o.cube(p, -2, 0, -2, 4, 12, 4, 0.32, *bones(leg, hole=lambda f, x, y, w, h: f == "up")))
+    toes = lambda f, x, y, w: f == "up" and y <= 3 and x % 2 == 0 or f == "front" and y == 0 and x % 2 == 0
+    o.pair("leg", lambda p: o.cube(p, -2, 10, -4, 4, 2, 6, (0.55, 0.15, 0.4), *bones(toes, cloth(mul(NIGHT, 1.25), 0.1, 3))))
+
+    # The hood, and a skull on top of it that looks out over the player's own face.
+    on = ["!cap", "!head"]
+    o.cube(o.piece("head", when=on), -4, -8, -4, 8, 8, 8, 0.8, hood(cloth(NIGHT, 0.12, 5), mul(NIGHT, 1.5)))
+    SKULL = [".######.", "########", "#..##..#", "#..##..#", "###..###", ".#.##.#."]
+
+    def skull(f, x, y, w, h):
+        if f == "front":
+            return BONE if SKULL[y][x] == "#" else (26, 24, 34) if y in (2, 3, 4) else None if y == 5 and x in (0, 7) else (26, 24, 34)
+        if f == "down" or y == h - 1 and f != "up":
+            return None
+        return mul(BONE, SHADOW[f] * (0.93 + 0.1 * rnd(x, y, 6)))
+    q = o.piece("head", (0, -7.6, -4.2), (-0.18, 0, 0), when=on)
+    o.cube(q, -4, -5, -0.6, 8, 6, 7, (-0.2, 0, 0), skull, lambda f, x, y, w, h: mul(SHINE, 0.3) if f == "front" and skull(f, x, y, w, h) == BONE else None)
+    o.save()
+
+
+# ------------------------------------------------------------------ the Moth Fairy
+
+def fairy():
+    o = Outfit("fairy")
+    LEAF, PALE, ROSE, CREAM, GOLDEN, INK = (150, 216, 172), (214, 244, 206), (206, 110, 156), (250, 242, 220), (255, 214, 112), (70, 48, 88)
+    fluff = fur(CREAM, (255, 255, 248))
+    warm = lambda paint: lambda *a: mul(CREAM, 0.16) if paint(*a) else None                 # so white stays white in the shade
+
+    def ruff(depth, seed=0, paint=fluff):
+        def on(f, x, y, w, h):
+            return None if f in ("up", "down") or y >= depth - (0, 1, 0, 2)[(x + seed + len(f)) % 4] else paint(f, x, y, w, h)
+        return on
+    p = o.piece("body", when=["!chest"])
+    o.cube(p, -4, -1, -2, 8, 4, 4, (0.75, 0.1, 0.95), lambda f, x, y, w, h: None if f == "down" or f == "up" and (1 <= x <= 6 and 1 <= y) else fluff(f, x, y, w, h) if f == "up" else ruff(4)(f, x, y, w, h), warm(ruff(4)))
+    o.cube(p, -4, -1, -2, 8, 3, 4, (1.15, 0, 1.4), ruff(3, 2), warm(ruff(3, 2)))
+    # A drop of light at the throat.
+    o.cube(p, -1, 2, -4, 2, 2, 1, (-0.1, -0.1, 0), lambda *a: GOLDEN, lambda *a: mul(GOLDEN, 0.8))
+    # A sash, and petals over the hips.
+    o.cube(o.piece("body"), -4, 9, -2, 8, 2, 4, (0.45, 0, 0.45), lambda f, x, y, w, h: None if f in ("up", "down") else mul(ROSE, SHADOW[f] * (1.1 if y == 0 else 0.9)))
+
+    def petal(side, c):
+        def paint(f, x, y, w, h):
+            if f not in ("front", "back") or y == h - 1 and x in (0, w - 1):
+                return None
+            return mul(mix(c, ROSE, max(0, (y - 2) / 5)), 1.05 if x in (1, 2) else 0.95)
+        return paint
+    for front in (True, False):
+        for s in (-1, 1):
+            q = o.piece("body", (s * 2.2, 10.6, -2.5 if front else 2.5), (0, 0, -s * 0.06), when=["!legs"], move=("front_" if front else "back_") + ("r" if s < 0 else "l"))
+            o.cube(q, -2, 0, -1 if front else 0, 4, 6, 1, (0.25, 0, -0.35), petal("front" if front else "back", LEAF))
+    o.arms(lambda p, x, w: o.cube(p, x, 6, -2, w, 3, 4, (0.6, 0, 0.6), lambda f, i, j, a, b: None if f in ("up", "down") else ruff(3, 1)(f, i, j, a, b), warm(ruff(3, 1))))
+    boot = lambda f, x, y, w, h: None if f in ("up", "down") or y == 0 and x % 2 else fluff(f, x, y, w, h)
+    o.pair("leg", lambda p: o.cube(p, -2, 8, -2, 4, 4, 4, (0.6, 0.05, 0.6), boot, warm(boot)))
+
+    # Feelers like two small ferns.
+    def feeler(f, x, y, w, h):
+        if f not in ("front", "back"):
+            return None
+        d = across(f, x, w)
+        stem = abs(d - y_stem[y]) < 0.6
+        return GOLDEN if stem else mul(CREAM, 0.95) if y % 2 == 0 and y < 5 and abs(d - y_stem[y]) < 1.2 else None
+    y_stem = (4, 3, 2, 2, 1, 0)
+    r = o.piece("head", (-1.2, -8, -2.5), (-0.6, 0.2, 0), when=["!cap", "!head"], move="ear")
+    o.cube(r, -6, -6, 0, 6, 6, 1, (0, 0, -0.4), feeler, lambda *a: mul(GOLDEN, 0.5) if feeler(*a) == GOLDEN else None)
+    l = o.piece("head", (1.2, -8, -2.5), (-0.6, -0.2, 0), when=["!cap", "!head"], move="ear")
+    o.twin(l, r["cubes"][0])
+
+    # The wings of a luna moth: a broad upper one with an eye, a lower one that runs out in a long tail.
+    def shaped(top, low, eye):
+        def inside(d, y):
+            return 0 <= d < len(top) and top[d] <= y <= low[d]
+
+        def paint(f, x, y, w, h):
+            if f not in ("front", "back"):
+                return None
+            d = across(f, x, w)
+            if not inside(d, y):
+                return None
+            if y == top[d]:
+                return ROSE
+            r = ((d - eye[0]) ** 2 + (y - eye[1]) ** 2) ** 0.5
+            if r < 2.3:
+                return INK if r < 0.8 else GOLDEN if r < 1.5 else ROSE
+            if not (inside(d + 1, y) and inside(d, y + 1)):
+                return mul(PALE, 1.02)
+            return mix(LEAF, PALE, 0.7 if (d * 2 - y) % 6 == 0 else 0.25 * d / len(top))
+
+        def glow(*a):
+            c = paint(*a)
+            return mul(c, 0.7) if c == GOLDEN else mul(c, 0.14) if c and c != INK else None
+        return paint, glow
+    upper = shaped([7, 6, 5, 4, 3, 3, 2, 2, 1, 1, 0, 0, 0, 1, 2], [11, 12, 12, 12, 12, 12, 12, 11, 11, 10, 9, 8, 6, 5, 3], (8, 6))
+    lower = shaped([0, 0, 0, 0, 1, 1, 2, 3, 5], [5, 7, 9, 13, 16, 17, 17, 9, 7], (5, 5))
+    o.pair_on("body", lambda q: o.cube(q, -9, -1, 0, 9, 18, 1, (0, 0, -0.4), *lower), pivot=(-0.7, 5.0, 2.9), rot=(0.05, 0.42, 0.1), move="wing_low", when=["!cape"])
+    o.pair_on("body", lambda q: o.cube(q, -15, -10, 0, 15, 13, 1, (0, 0, -0.4), *upper), pivot=(-0.7, 4.5, 3.2), rot=(0, 0.5, 0.05), move="wing", when=["!cape"])
+    o.save()
+
+
+# ------------------------------------------------------------------ the Night Knight
+
+def knight():
+    o = Outfit("knight")
+    STEEL, EDGE, MAIL, SEAM, CAPE = (50, 54, 72), (98, 106, 134), (34, 34, 44), (84, 150, 240), (66, 78, 156)
+
+    def steel(seam=None, hole=None, seed=0, rim=True):
+        """Dark plate with a light edge; seam(face, x, y, w, h) is where the blue light comes through."""
+        def paint(f, x, y, w, h):
+            if hole and hole(f, x, y, w, h):
+                return None
+            if seam and seam(f, x, y, w, h):
+                return SEAM
+            c = EDGE if rim and f not in ("up", "down") and y in (0, h - 1) else mix(STEEL, EDGE, 0.35 if (x + y + seed) % 7 == 0 else 0.1 * rnd(x, y, seed))
+            return mul(c, SHADOW[f] * (1.08 - 0.18 * y / max(1, h - 1)))
+
+        def glow(f, x, y, w, h):
+            return mul(SEAM, 0.42) if paint(f, x, y, w, h) == SEAM else None
+        return paint, glow
+    mail = lambda f, x, y, w, h: mul(MAIL, SHADOW[f] * (1.35 if (x + y) % 2 else 1.0))
+
+    o.cube(o.piece("body"), -4, 0, -2, 8, 12, 4, 0.32, lambda f, x, y, w, h: None if f == "up" and 2 <= x <= 5 else mail(f, x, y, w, h))
+    MOON = {(3, 2), (4, 2), (2, 3), (3, 3), (2, 4), (2, 5), (3, 6), (2, 6), (3, 7), (4, 7), (5, 6)}
+
+    def chest(f, x, y, w, h):
+        if f == "front":
+            return (x, y) in MOON
+        return f == "back" and (x in (3, 4) and 2 <= y <= 6 and y % 2 == 0)
+    p = o.piece("body", when=["!chest"])
+    o.cube(p, -4, 0, -2, 8, 9, 4, (0.7, 0.3, 0.8), *steel(chest, lambda f, x, y, w, h: f == "up" and 1 < x < 6 or f == "down"))
+    o.cube(p, -4, 9, -2, 8, 2, 4, (0.55, 0, 0.55), lambda f, x, y, w, h: None if f in ("up", "down") else EDGE if f == "front" and x in (3, 4) else mul((70, 52, 48), SHADOW[f] * (1.1 if y == 0 else 0.85)))
+    for s in (-1, 1):
+        q = o.piece("body", (s * 2.3, 10.6, -2.5), when=["!legs"], move="front_r" if s < 0 else "front_l")
+        o.cube(q, -2, 0, -1, 4, 6, 1, (0.1, 0, 0), *steel(lambda f, x, y, w, h: f == "front" and y == 3 and 0 < x < 3, lambda f, x, y, w, h: f in ("front", "back") and y == h - 1 and x in (0, w - 1), 2))
+
+    o.arms(lambda p, x, w: o.cube(p, x, -2, -2, w, 12, 4, 0.28, lambda f, i, j, a, b: None if f == "down" else mail(f, i, j, a, b)))
+
+    def plates(p, x, w):
+        o.cube(p, x - 1, -3, -2, w, 3, 4, (0.55, 0.2, 0.8), *steel(None, None, 3))
+        o.cube(p, x - 1, 0, -2, w, 2, 4, (0.3, 0.1, 0.6), *steel(lambda f, i, j, a, b: f not in ("up", "down") and j == 0, None, 4, False))
+        o.cube(p, x, 4, -2, w, 5, 4, (0.6, 0, 0.6), *steel(lambda f, i, j, a, b: f == "right" and i in (1, 2) and 1 <= j <= 3 and j != 2 or f not in ("up", "down") and j == 2 and f != "right", lambda f, i, j, a, b: f in ("up", "down"), 5))
+        o.cube(p, x, 9, -2, w, 2, 4, (0.45, 0, 0.45), *steel(None, None, 6, False))
+    o.arms(plates, when=["!chest"])
+
+    o.pair("leg", lambda p: o.cube(p, -2, 0, -2, 4, 12, 4, 0.28, lambda f, x, y, w, h: None if f == "up" else mail(f, x, y, w, h)))
+
+    def greaves(p):
+        o.cube(p, -2, 1, -2, 4, 3, 4, (0.45, 0, 0.45), *steel(None, lambda f, x, y, w, h: f in ("up", "down"), 7))
+        o.cube(p, -2, 4, -3, 4, 2, 2, (0.35, 0.1, 0.2), *steel(lambda f, x, y, w, h: f == "front" and y == 1 and x in (1, 2), None, 8, False))
+        o.cube(p, -2, 6, -2, 4, 6, 4, (0.6, 0, 0.6), *steel(lambda f, x, y, w, h: f == "front" and x in (1, 2) and y in (2, 3) or f in ("right", "left", "back") and y == 3, None, 9))
+        o.cube(p, -2, 10, -4, 4, 2, 2, (0.4, 0, 0.3), *steel(None, None, 10))
+        o.cube(p, -1, 11, -5, 2, 1, 1, (0.2, 0, 0.2), *steel(None, None, 11, False))
+    o.pair("leg", greaves, when=["!legs", "!feet"])
+
+    # The helmet, open at the face, with a comb that glows along its edge and a wing at each temple.
+    on = ["!cap", "!head"]
+    p = o.piece("head", when=on)
+    o.cube(p, -4, -8, -4, 8, 8, 8, 0.85, *steel(lambda f, x, y, w, h: f in ("right", "left") and y == 3 and 1 <= x <= 5 or f == "back" and x in (3, 4) and y in (3, 5),
+           lambda f, x, y, w, h: f == "down" or f == "front" and 1 <= x <= 6 and y >= 2 and not (y == 2 and x in (1, 6)), 12))
+    o.cube(p, -1, -11, -5, 2, 3, 10, (-0.55, 0, 0), *steel(lambda f, x, y, w, h: f in ("right", "left") and y == 0 or f == "up" or f in ("front", "back") and y == 0,
+           lambda f, x, y, w, h: f in ("right", "left") and y == 0 and x in (0, w - 1), 13, False))
+
+    def wing(f, x, y, w, h):
+        if f not in ("right", "left"):
+            return None
+        d = x if f == "right" else w - 1 - x                                    # from the back edge
+        return None if y < (0, 1, 2, 4, 5)[d] or y > (3, 4, 5, 6, 6)[d] else EDGE if (y + d) % 2 else mul(EDGE, 0.75)
+    r = o.piece("head", (-5.0, -6.5, 0), (0, -0.3, 0), when=on)
+    o.cube(r, -1, -4, -1, 1, 7, 5, (-0.3, 0, 0), wing)
+    l = o.piece("head", (5.0, -6.5, 0), (0, 0.3, 0), when=on)
+    o.twin(l, r["cubes"][0])
+
+    # Half a cape, from the left shoulder, torn at the end.
+    def torn(f, x, y, w, h):
+        if f not in ("front", "back"):
+            return None
+        d = x if f == "front" else w - 1 - x
+        if y > h - 1 - (4, 1, 3, 0, 2, 5)[d] or (d, y) in ((3, 12), (4, 10)):
+            return None
+        return mul(mix(CAPE, (26, 26, 48), y / h), (1.1, 0.9, 1.05, 0.88, 1.08, 0.95)[d]) if y else EDGE
+    o.cube(o.piece("body", (1.6, 0.6, 3.0), when=["!cape"], move="mantle"), -2, 0, 0, 6, 18, 1, (0.1, 0, -0.35), torn)
+    o.save()
+
+
 if __name__ == "__main__":
-    for make in (gravekeeper, stargazer, pumpkin, werewolf):
+    for make in (gravekeeper, stargazer, pumpkin, werewolf, dragon, skeleton, fairy, knight):
         make()

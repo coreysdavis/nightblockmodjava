@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** 0.183.0: armor under an outfit is worn but not drawn. Named both ways, like LimbsMixin. */
+/** 0.184.0: armor under an outfit is worn but not drawn. Named both ways, like LimbsMixin. */
 @Mixin(HumanoidArmorLayer.class)
 public abstract class ArmorLookMixin {
     @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFF)V", remap = false,

@@ -1,0 +1,23 @@
+{
+ "parent": "nightblock:block/look_fairy",
+ "display": {
+  "gui": {
+   "rotation": [
+    18,
+    128,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ]
+  },
+  "none": {}
+ }
+}

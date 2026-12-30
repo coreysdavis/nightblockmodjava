@@ -176,11 +176,33 @@ def doll(coat, legs, sleeve, foot, hood=None, mark=None):
         for n, x in (("l", 5), ("r", 8)):
             box(m, "leg_" + n, x, 1, 6.5, 3, 3, 3, legs, 6)
             box(m, "foot_" + n, x, 0, 6, 3, 1, 4, foot, 6)
-        if hood == "pumpkin":
+        if hood in ("pumpkin", "dragon", "skull", "knight"):
             box(m, "cap", 5, 14, 5, 6, 2, 6, coat, 8)
             for n, (x, z, w, d) in enumerate(((5, 10, 6, 1), (4.8, 5, 1, 6), (10.2, 5, 1, 6))):
                 box(m, "helm%d" % n, x, 10, z, w, 4, d, coat, 8)
+        if hood == "pumpkin":
             box(m, "stem", 7.5, 16, 7.5, 1, 2, 1, (74, 112, 48), 5)
+        if hood == "dragon":
+            box(m, "snout", 6, 14, 3, 4, 2, 2, (246, 214, 138), 5)
+            for n, x in (("l", 5), ("r", 10)):
+                box(m, "horn_" + n, x, 16, 8, 1, 2, 1, (240, 226, 192), 5)
+            for n, x in (("l", 0), ("r", 11)):
+                box(m, "wing_" + n, x, 6, 10, 5, 5, 1, (255, 158, 60), 8)
+            box(m, "tail", 7, 2, 10, 2, 2, 5, coat, 8)
+        if hood == "skull":
+            k = box(m, "skull", 5, 15, 4, 6, 3, 6, (236, 232, 212), 6)
+            for x in (1, 4):
+                m.put(k.rect("north"), x, 1, (26, 24, 34))
+        if hood == "knight":
+            box(m, "lit_comb", 7.5, 16, 5, 1, 1, 6, (96, 178, 255), 5)
+            box(m, "cape", 4, 2, 10, 4, 8, 1, (44, 52, 104), 8)
+        if hood == "fairy":
+            for n, x in (("l", 0), ("r", 9)):
+                box(m, "wing_" + n, x, 6, 10, 7, 7, 1, (150, 216, 172), 8)
+                box(m, "low_" + n, x + (3 if n == "l" else 0), 1, 10, 4, 5, 1, (214, 244, 206), 8)
+            for n, x in (("l", 5.5), ("r", 9.5)):
+                box(m, "feeler_" + n, x, 15, 6, 1, 3, 1, (255, 214, 112), 5)
+            box(m, "ruff", 4.5, 9, 5.5, 7, 1, 5, (250, 242, 220), 6)
         if hood == "wolf":
             for n, x in (("l", 5.5), ("r", 8.5)):
                 box(m, "ear_" + n, x, 15, 7.5, 2, 2, 1, sleeve, 8)
@@ -194,7 +216,11 @@ STAR, FIRE, BRASS = (255, 246, 206), (255, 206, 90), (214, 166, 74)
 OUTFITS = [("gravekeeper", "Gravekeeper's Coat", doll((66, 76, 84), (66, 76, 84), (58, 66, 72), (92, 62, 40), None, [(x, 4, (110, 74, 46)) for x in range(6)] + [(2, 1, BRASS), (2, 3, BRASS), (4, 4, FIRE), (4, 5, FIRE)]), 1.0),
            ("stargazer", "Stargazer Robe", doll((44, 38, 100), (92, 50, 134), (44, 38, 100), (222, 176, 78), None, [(x, 4, GOLD) for x in range(6)] + [(1, 1, STAR), (4, 0, STAR), (3, 2, STAR)]), 1.0),
            ("pumpkin", "Pumpkin Knight", doll((232, 124, 34), (232, 124, 34), (232, 124, 34), (178, 78, 20), "pumpkin", [(1, 1, FIRE), (4, 1, FIRE)] + [(x, 3, FIRE) for x in range(1, 5)]), 1.0),
-           ("werewolf", "Little Werewolf", doll((78, 120, 168), (104, 82, 70), (104, 82, 70), (152, 126, 106), "wolf"), 1.0)]
+           ("werewolf", "Little Werewolf", doll((78, 120, 168), (104, 82, 70), (104, 82, 70), (152, 126, 106), "wolf"), 1.0),
+           ("dragon", "Little Dragon", doll((62, 150, 104), (62, 150, 104), (62, 150, 104), (34, 98, 82), "dragon", [(x, y, FIRE if y % 2 else (246, 214, 138)) for x in range(1, 5) for y in range(1, 6)]), 0.95),
+           ("skeleton", "Skeleton Pajamas", doll((44, 42, 58), (44, 42, 58), (44, 42, 58), (62, 60, 80), "skull", [(x, y, (236, 232, 212)) for y in (0, 2, 4) for x in range(1, 5)]), 0.95),
+           ("fairy", "Moth Fairy", doll((206, 110, 156), (150, 216, 172), (206, 172, 128), (250, 242, 220), "fairy", [(2, 1, FIRE), (3, 1, FIRE)]), 0.9),
+           ("knight", "Night Knight", doll((50, 54, 72), (50, 54, 72), (50, 54, 72), (34, 34, 44), "knight", [(3, 1, (96, 178, 255)), (2, 2, (96, 178, 255)), (2, 3, (96, 178, 255)), (3, 4, (96, 178, 255))]), 1.0)]
 
 
 LOOKS = [("hen", "Broody Hen", hen, 0.95), ("candles", "Candle Crown", candles, 0.95), ("ears", "Bat Ears", ears, 0.95), ("moon", "Little Moon", moon, 0.9),

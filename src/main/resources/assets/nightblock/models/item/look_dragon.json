@@ -1,0 +1,23 @@
+{
+ "parent": "nightblock:block/look_dragon",
+ "display": {
+  "gui": {
+   "rotation": [
+    18,
+    128,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.95,
+    0.95,
+    0.95
+   ]
+  },
+  "none": {}
+ }
+}

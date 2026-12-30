@@ -43,7 +43,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Client: the outfits of a prestige (0.183.0, Looks), hung on the player's own body piece by piece. The boxes and paint
+ * Client: the outfits of a prestige (0.184.0, Looks), hung on the player's own body piece by piece. The boxes and paint
  * are assets/nightblock/outfits, made by tools/make_outfits.py; where nothing is painted the player's own skin shows.
  * Arms are there twice, for wide and slim bodies, and the one that fits is drawn.
  */
@@ -59,6 +59,8 @@ public final class OutfitsClient {
         /** A light in it: x, y, z in pixels, size in blocks; and its colour. */
         float[] halo;
         int rgb;
+        /** The piece this one hangs from, a tail's next joint; null: straight from the body. */
+        Piece of;
     }
 
     private static final Map<Look, List<Piece>> ALL = new EnumMap<>(Look.class);
@@ -71,7 +73,11 @@ public final class OutfitsClient {
             try (Reader r = Minecraft.getInstance().getResourceManager().openAsReader(new ResourceLocation(Nightblock.MODID, "outfits/" + l.id() + ".json"))) {
                 JsonObject o = JsonParser.parseReader(r).getAsJsonObject();
                 List<Piece> pieces = new ArrayList<>();
-                for (JsonElement e : o.getAsJsonArray("pieces")) pieces.add(piece(e.getAsJsonObject(), o.get("size").getAsInt()));
+                for (JsonElement e : o.getAsJsonArray("pieces")) {
+                    Piece p = piece(e.getAsJsonObject(), o.get("size").getAsInt());
+                    if (e.getAsJsonObject().has("of")) p.of = pieces.get(e.getAsJsonObject().get("of").getAsInt());
+                    pieces.add(p);
+                }
                 ALL.put(l, pieces);
             } catch (Exception e) {
                 Nightblock.LOG.warn("Nightblock: no outfit {}", l.id(), e);
@@ -180,12 +186,14 @@ public final class OutfitsClient {
     static void draw(Look l, PlayerModel<AbstractClientPlayer> m, boolean slim, PoseStack pose, MultiBufferSource buf, int light, AbstractClientPlayer p, float amount, float t) {
         List<Piece> pieces = ALL.get(l);
         if (pieces == null) return;
+        boolean busy = !p.onGround() || amount > 0.3F;
         int overlay = LivingEntityRenderer.getOverlayCoords(p, 0);
         for (int layer = 0; layer < 3; layer++) for (Piece piece : pieces) {
             if (!shown(piece, p, slim) || layer == 2 && piece.halo == null) continue;
             pose.pushPose();
             part(m, piece.on).translateAndRotate(pose);
-            place(piece, m, amount, t);
+            hang(piece.of, pose, m, amount, t, busy);
+            place(piece, m, amount, t, busy);
             if (layer < 2) paint(l, piece, layer == 1, pose, buf, light, overlay, p);
             else {
                 piece.part.translateAndRotate(pose);
@@ -204,8 +212,16 @@ public final class OutfitsClient {
         piece.part.render(pose, buf.getBuffer(glow ? RenderType.eyes(tex) : RenderType.entityCutoutNoCull(tex)), glow ? LightTexture.FULL_BRIGHT : light, glow ? OverlayTexture.NO_OVERLAY : overlay);
     }
 
-    /** Where a piece hangs: coat tails go with the legs, a tail wags, a lantern swings. */
-    private static void place(Piece piece, PlayerModel<?> m, float amount, float t) {
+    /** To the end of the joints before this one. */
+    private static void hang(Piece on, PoseStack pose, PlayerModel<?> m, float amount, float t, boolean busy) {
+        if (on == null) return;
+        hang(on.of, pose, m, amount, t, busy);
+        place(on, m, amount, t, busy);
+        on.part.translateAndRotate(pose);
+    }
+
+    /** Where a piece hangs: coat tails go with the legs, a tail wags, a lantern swings, wings beat (busy: running or in the air). */
+    private static void place(Piece piece, PlayerModel<?> m, float amount, float t, boolean busy) {
         ModelPart q = piece.part;
         q.setPos(piece.x, piece.y, piece.z);
         q.setRotation(piece.xRot, piece.yRot, piece.zRot);
@@ -229,6 +245,23 @@ public final class OutfitsClient {
                 q.xRot += 0.35F * Math.min(amount, 1) - lean * 0.5F + 0.05F * Mth.sin(t * 0.07F);
                 q.yRot = 0.28F * Mth.sin(t * (amount > 0.1F ? 0.5F : 0.16F));
                 q.zRot = 0.3F * q.yRot;
+            }
+            case "joint" -> {
+                // Each joint a little later than the one before it, so a wave runs down the tail.
+                int n = 1;
+                for (Piece o = piece.of; o != null; o = o.of) n++;
+                float s = t * (amount > 0.1F ? 0.5F : 0.16F) - 0.7F * n;
+                q.zRot = 0.2F * Mth.sin(s);
+                q.xRot += 0.05F * Mth.sin(t * 0.07F - 0.6F * n);
+            }
+            case "wing", "wing_low" -> {
+                float s = t * (busy ? 0.8F : 0.1F) - (piece.move.equals("wing") ? 0 : 0.5F);
+                float beat = (busy ? 0.42F : 0.14F) * Mth.sin(s) + (busy ? 0.1F : 0);
+                q.yRot += piece.x < 0 ? beat : -beat;
+            }
+            case "mantle" -> {
+                q.xRot = 0.07F + 0.55F * Math.min(amount, 1) + 0.03F * Mth.sin(t * 0.07F) + 0.08F * amount * Mth.sin(t * 0.55F) - lean * 0.6F;
+                q.zRot = 0.03F * Mth.sin(t * 0.05F);
             }
             case "ear" -> {
                 // A twitch now and then.
@@ -263,7 +296,7 @@ public final class OutfitsClient {
             if (!piece.on.equals(on) || !shown(piece, p, slim)) continue;
             e.getPoseStack().pushPose();
             arm.translateAndRotate(e.getPoseStack());
-            place(piece, m, 0, 0);
+            place(piece, m, 0, 0, false);
             paint(l, piece, layer == 1, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), OverlayTexture.NO_OVERLAY, p);
             e.getPoseStack().popPose();
         }

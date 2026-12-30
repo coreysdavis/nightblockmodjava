@@ -735,20 +735,22 @@ one prestige.
 | Cape | Night Sky Cape, Ember Cape, Moth Wings (they flap) |
 | Footsteps | Stardust, Petals, Little Tunes, Sparks |
 | Weapon glow | Ghostlight, Emberlight, Starlight: a light around whatever is in hand, gone while you aim |
-| Outfit (0.183.0) | Gravekeeper's Coat, Stargazer Robe, Pumpkin Knight, Little Werewolf |
+| Outfit (0.184.0) | Gravekeeper's Coat, Stargazer Robe, Pumpkin Knight, Little Werewolf, Little Dragon, Skeleton Pajamas, Moth Fairy, Night Knight |
 
 One of each slot can be worn at a time, changed on the same page as often as you like, in this run and all later ones. Everyone
 sees it; it helps nobody in a fight. A name floats above the hat, hats sit on top of helmets, and an elytra hides a cape. `looks` =
 false on a player's own computer draws none of them there. The models are ours (`tools/make_looks.py`). Everyone needs 0.142.0.
 
-![The four outfits](docs/outfits.png)
+![Gravekeeper's Coat, Stargazer Robe, Pumpkin Knight, Little Werewolf](docs/outfits.png)
 
-**Outfits (0.183.0)** go over the player's own skin, and wherever there is no cloth the skin shows: the face always, the hands
+![Little Dragon, Skeleton Pajamas, Moth Fairy from both sides, Night Knight](docs/outfits2.png)
+
+**Outfits (0.184.0)** go over the player's own skin, and wherever there is no cloth the skin shows: the face always, the hands
 or the hair or the shirt with most. The Little Werewolf swaps the legs for a wolf's, in the player's own trousers. Wide and
 slim (3-pixel) arms each get sleeves that fit, by themselves: there is one jar for both. You see your own sleeves too, on an
-empty hand, the knife and a gun. Coat tails follow the legs, the lantern swings and the tail wags. Armor under an
-outfit protects as ever but is not drawn; take the outfit off to show it. A hat takes the place of the pumpkin helm or the
-wolf's ears, and a cape that of the tail. Made by `tools/make_outfits.py`: a new outfit is a list of boxes and paint there and a line in `Looks`.
+empty hand, the knife and a gun. Coat tails follow the legs, the lantern swings, tails wag and wings beat, faster when you run or jump. Armor under an
+outfit protects as ever but is not drawn; take the outfit off to show it. A hat takes the place of a hood, a helm, ears
+or feelers (the Little Moon floats, so only the pumpkin gives way to it), and a cape or an elytra that of a tail, wings or the knight's half-cape. Made by `tools/make_outfits.py`: a new outfit is a list of boxes and paint there and a line in `Looks`.
 
 ### The Ammo Cache (0.107.0)
 
