@@ -25,20 +25,48 @@ final class Notices {
     static final String FACE = "NightblockFace";
     static final byte LINE = 0, CARD = 1, DANGER = 2, LOG = 3;
 
-    record Notice(byte kind, ItemStack icon, Component title, Component line, Component full, int rgb, boolean onMap) {
+    /**
+     * 0.183.0: the kind of news, which picks the symbol a card shows (textures/gui/news/<name>.png, tools/make_news_icons.py).
+     * A card shows only its symbol and title; the words are in the list of news on the map.
+     */
+    static final byte NEWS = 0, PLACE = 1, THREAT = 2, GUARDIAN = 3, TEAM = 4, LOOT = 5, GEAR = 6, COIL = 7, BLOCK = 8, REWARD = 9, TIP = 10, CURSE = 11;
+    static final String[] TYPES = {"news", "place", "danger", "guardian", "team", "loot", "gear", "coil", "block", "reward", "tip", "curse"};
+    /** No place: the news is not about anywhere in particular. */
+    static final long NOWHERE = Long.MIN_VALUE;
+
+    /** type: one of NEWS..CURSE. where: a BlockPos as a long, the place it is about (the map offers a mark there), or NOWHERE. */
+    record Notice(byte kind, ItemStack icon, Component title, Component line, Component full, int rgb, boolean onMap, byte type, long where) {
+        Notice(byte kind, ItemStack icon, Component title, Component line, Component full, int rgb, boolean onMap) {
+            this(kind, icon, title, line, full, rgb, onMap, guess(icon, kind), NOWHERE);
+        }
+
         /** It jumps the queue, and rings a little deeper. */
         Notice danger() {
-            return new Notice(DANGER, icon, title, line, full, rgb, onMap);
+            return new Notice(DANGER, icon, title, line, full, rgb, onMap, type, where);
         }
 
         /** Says which key opens the map. */
         Notice map() {
-            return new Notice(kind, icon, title, line, full, rgb, true);
+            return new Notice(kind, icon, title, line, full, rgb, true, type, where);
         }
 
         /** Not on the screen: only in the list on the map. */
         Notice logOnly() {
-            return new Notice(LOG, icon, title, line, full, rgb, onMap);
+            return new Notice(LOG, icon, title, line, full, rgb, onMap, type, where);
+        }
+
+        /** Of this kind, whatever its picture suggests. */
+        Notice type(byte t) {
+            return new Notice(kind, icon, title, line, full, rgb, onMap, t, where);
+        }
+
+        /** About this place: the list on the map offers to mark it. */
+        Notice at(net.minecraft.core.BlockPos pos) {
+            return new Notice(kind, icon, title, line, full, rgb, onMap, type, pos == null ? NOWHERE : pos.asLong());
+        }
+
+        boolean placed() {
+            return where != NOWHERE;
         }
 
         void write(FriendlyByteBuf b) {
@@ -49,10 +77,13 @@ final class Notices {
             b.writeComponent(full);
             b.writeInt(rgb);
             b.writeBoolean(onMap);
+            b.writeByte(type);
+            b.writeLong(where);
         }
 
         static Notice read(FriendlyByteBuf b) {
-            return new Notice(b.readByte(), b.readItem(), b.readComponent(), b.readComponent(), b.readComponent(), b.readInt(), b.readBoolean());
+            return new Notice(b.readByte(), b.readItem(), b.readComponent(), b.readComponent(), b.readComponent(), b.readInt(), b.readBoolean(),
+                    b.readByte(), b.readLong());
         }
 
         /** The longest wording there is of it. */
@@ -61,6 +92,23 @@ final class Notices {
             if (line.getString().isEmpty()) return title;
             return title.copy().append(title.getString().endsWith("!") ? " " : ". ").append(line);
         }
+    }
+
+    /** The kind of news its picture suggests, for a card that does not say. */
+    static byte guess(ItemStack icon, byte kind) {
+        net.minecraft.world.item.Item i = icon.getItem();
+        if (icon.isEmpty()) return NEWS;
+        if (i == Items.PLAYER_HEAD) return TEAM;
+        if (i == Items.ENDER_EYE || i == Items.ECHO_SHARD || i == Offering.ITEM.get()) return COIL;
+        if (i == Items.NETHER_STAR) return REWARD;
+        if (i == Items.GRASS_BLOCK) return BLOCK;
+        if (i == Items.BOOK) return TIP;
+        if (i == Tarot.ITEM.get()) return CURSE;
+        if (i == Items.CHEST || i == ModContent.MYSTERY_BOX.get().asItem() || i == ModContent.AMMO_CACHE.get().asItem()) return LOOT;
+        if (i == Items.CANDLE || i == Items.FILLED_MAP || i == Items.STONE_BRICKS || i == Items.IRON_DOOR || i == ModContent.OLD_KEY.get() || i == Items.EMERALD) return PLACE;
+        if (i == Items.SKELETON_SKULL || i == Items.WITHER_SKELETON_SKULL || i == Items.ZOMBIE_HEAD || i instanceof net.minecraft.world.item.SpawnEggItem) return THREAT;
+        if (i == Items.ANVIL || i == Items.SHIELD) return GEAR;
+        return kind == DANGER ? THREAT : NEWS;
     }
 
     private static int rgb(ChatFormatting c) {

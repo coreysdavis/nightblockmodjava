@@ -52,9 +52,10 @@ two formats, same contents:
 - **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.182.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
-- TaCZ, GeckoLib, PlayerAnimator, Ashen and the two mods that run shaders on Forge (Oculus and Embeddium) are not
+- TaCZ, GeckoLib, PlayerAnimator, Ashen, the two mods that run shaders on Forge (Oculus and Embeddium) and Controlling
+  with Searchables (0.183.0: a search box on Options > Controls > Key Binds) are not
   inside the files: the launcher fetches them from CurseForge or Modrinth, pinned to the tested versions (the same files
-  on both sites). Players' games need Oculus and Embeddium, the server does not. The server needs GeckoLib and
+  on both sites). Players' games need Oculus, Embeddium, Controlling and Searchables, the server does not. The server needs GeckoLib and
   PlayerAnimator too.
 - Nightblock Look and Nightblock PSX are ours and ride inside both files. The original PSX Shader comes along too, for
   anyone who wants it instead (the CurseForge zip carries it, as it is not on CurseForge; MIT licensed, notice next to it).
@@ -362,12 +363,12 @@ Guns use TaCZ's reserve-ammo counter instead of ammo items, so there is no ammo 
 Full Ammo drops and pack nights. The first shop always has the board for the gun you started with.
 
 **Opening things with a gun in your hand:** in TaCZ, right-click with a gun aims, it does not use blocks.
-Look at a station or chest and press TaCZ's interact key (**F** in the Nightblock pack; the game shows `[F] to interact`. Swap to off-hand moves to **B**),
+Look at a station or chest and press TaCZ's interact key (**F** in the Nightblock pack; the game shows `[F] to interact`. Swap to off-hand moves to **Y**; it was on B until 0.183.0, when B became the grenade key),
 or switch to a non-gun slot and right-click as usual. `/nb menu` always works.
 
 **F is Use, gun or no gun** (0.51.0). Without a gun in your main hand, F does whatever right-click does: open a chest
 or a station, place a block, eat, draw a bow; hold F to keep using. So whoever gets used to F with a gun is not thrown
-off when they put it away. Right-click still works as before. (F is free in the pack: swap to off-hand is on B.)
+off when they put it away. Right-click still works as before. (F is free in the pack: swap to off-hand is on Y.)
 
 ## Hints and tips
 
@@ -388,6 +389,10 @@ The words are in `config/nightblock/hints.json` (`/nb reload` after editing): `h
 `on` and `times` (how often it is said), and `tips`, a plain list you can add to. When a hint is due is decided by
 the mod, by its `id`: `ready`, `night`, `trade`, `gunboard`, `stars`, `props`. `hints: false` and `downTips: false`
 in settings.json switch the two off.
+
+**Sort (0.183.0).** The inventory screen (E) has a **Sort** button under the crafting arrow. It joins stacks and puts
+the pack in order: guns, their ammo and attachments, grenades, other weapons, tools, emeralds, keys and keepsakes,
+food and medicine, odds and ends, then blocks. The hotbar, armour and off hand are left as they are.
 
 ## Supply balloons
 
@@ -419,7 +424,9 @@ Settings: `balloonFirstNight` (0 = no balloons), `balloonEvery`, `balloonOffers`
 ![The machines: Vigor, Ironskin, Deadeye, Swift, Scavenger, Second Wind, the Amplifier and the Mystery Box, shut and open](docs/machines.png)
 
 Perks and weapon upgrades are bought at machines that arrive with the sky islands, so they are something to build
-towards. Machines cannot be mined. Models and textures are original, made by `tools/make_machines.py`.
+towards. **Vigor's machine moves (0.183.0)**, the first of them: a heart beats on its sign, something red drips from its hatch, and
+when you buy, the cabinet shudders, a bottle drops behind the glass into the hatch and is back on its shelf a moment
+later. Its model is `tools/vending` (made in Blender, drawn with GeckoLib); the others follow if it is liked. Machines cannot be mined. Models and textures are original, made by `tools/make_machines.py`.
 
 **How to use them:** look at a machine and the bar above your hotbar says what it does and what it costs, before you
 pay anything. A gun's Amplifier level shows in its name ("Glock 17 Lv 2": green, then purple, then gold). Empty-handed, right-click it. **Holding a TaCZ gun, press F** (TaCZ's "interact" key): with a gun in
@@ -754,7 +761,10 @@ already, it does not use up your turn.
 
 ![A Disco Hen dancing with zombies round her](docs/disco_hen.png)
 
-Throw them with a right-click. They never hurt players, pets or blocks, and the gun in your pocket adds nothing to them.
+Throw them with a right-click, or with **B** (0.183.0; Options > Controls > Nightblock to change it) from anywhere in the
+hotbar or pack, with a gun still in your hand. Hold B to aim: a dashed line shows where it will fly and bounce, and a ring
+where it will go off and how far it reaches (orange for a frag, pink for a hen, pale gold for an Eclipse grenade); let go
+to throw. B throws what is in your hand if that is a grenade, otherwise the first one in your pack. They never hurt players, pets or blocks, and the gun in your pocket adds nothing to them.
 
 - **Frag Grenade** - two for 8 emeralds at the Arsenal Bench. It bounces, and goes off two seconds after the throw: 18
   damage and 1.5 more for each night survived, half that at the edge of its 5 blocks, and half again behind a wall.
@@ -950,6 +960,11 @@ anything: every piece is on it from the moment it drifts in. North is at the top
   Page Up and Page Down) change which one is bright.
 
 - **News** (0.93.0) lists everything the cards have said since you joined, newest first and in full. The wheel scrolls it.
+  Since 0.183.0 the cards at the top right are only a picture of what sort of news it is and a title (a pin for a new
+  place, a skull for danger, a bell for a guardian, two figures for the team, a chest for loot, a star for a reward, a book
+  for a tip...); the full words are here. News about somewhere (a place drifting in, a balloon, the Mystery Box moving, a
+  player down) says "Click to mark it on the map": click it and the map goes there and puts your mark on it; click again
+  to take the mark off. Its card's **[M]** corner is yellow.
 
 ![The map with a place's panel open](docs/map_panel.png)
 

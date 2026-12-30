@@ -116,6 +116,7 @@ public final class ClientModels {
         e.registerBlockEntityRenderer(Grinder.TILE.get(), ctx -> new GrinderRenderer());
         e.registerBlockEntityRenderer(Bakehouse.OVEN_TILE.get(), ctx -> new BakehouseRenderer<>("bakehouse_oven", true));
         e.registerBlockEntityRenderer(Bakehouse.DOOR_TILE.get(), ctx -> new BakehouseRenderer<>("bakehouse_door", false));
+        e.registerBlockEntityRenderer(Vending.TILE.get(), ctx -> new VendingRenderer());
         e.registerEntityRenderer(NightTrap.TYPE.get(), TrapRenderer::new);
         e.registerEntityRenderer(Grenades.THROWN.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         e.registerEntityRenderer(Grenades.DISCO_HEN.get(), DiscoHenModel.Renderer::new);

@@ -486,7 +486,7 @@ final class Grid {
                     BlockPos mid = corner.offset(w / 2, 0, h / 2);
                     WorldMap.note(gs, dd.name, dd.desc, b.shop(), m.entrances.size() > 1 ? "It has " + m.entrances.size() + " ways in." : "");
                     Notices.all(level, Notices.card(b.shop().isEmpty() ? Items.FILLED_MAP : Items.EMERALD, ChatFormatting.GOLD, dd.name, b.shop().isEmpty() ? dd.desc : b.shop(),
-                            dd.name + " has drifted in. " + dd.desc + (b.shop().isEmpty() ? "" : " " + b.shop())).map());
+                            dd.name + " has drifted in. " + dd.desc + (b.shop().isEmpty() ? "" : " " + b.shop())).map().at(mid));
                     Nightblock.LOG.info("Destination {} ({}x{} cells, turned {}) at {} shop: {}", dd.name, cw, ch, r * 90, corner.toShortString(), b.shop());
                     return true;
                 }
@@ -1630,7 +1630,7 @@ final class Grid {
         level.playSound(null, foot, SoundEvents.BELL_RESONATE, SoundSource.AMBIENT, 2.0F, 0.7F);
         Notices.all(level, Notices.card(ModContent.OLD_KEY.get(), ChatFormatting.LIGHT_PURPLE, ZoneBanner.zoneName(zone) + " is open", "Something will come there every night now.",
                 "The key turns. The gate swings open: " + zone + " lies beyond, with a source block on it" + (gs.tieredSources ? " that holds better things than those nearer home" : " that grows back like the one at home") + ". Something will come there every night now."
-                + (others > 0 ? " Its other gate" + (others > 1 ? "s stand" : " stands") + " open and empty now." : "")).map());
+                + (others > 0 ? " Its other gate" + (others > 1 ? "s stand" : " stands") + " open and empty now." : "")).map().at(foot));
         enter(level, gs, t);
     }
 
@@ -1710,7 +1710,7 @@ final class Grid {
     /** New road, the same few words every time, so that several pieces at once make one card with a count. */
     private static void road(ServerLevel level, Tile t, String full, String gate) {
         Notices.all(level, Notices.card(gate.isEmpty() ? Items.STONE_BRICKS : Items.IRON_DOOR, ChatFormatting.AQUA, gate.isEmpty() ? "New road" : "New road, and a gate",
-                gate.isEmpty() ? t.in.isEmpty() ? "" : "In " + t.in + "." : gate.trim(), full).map());
+                gate.isEmpty() ? t.in.isEmpty() ? "" : "In " + t.in + "." : gate.trim(), full).map().at(middle(GameState.get(level), t)));
     }
 
     /** For /nb debug grid: each level seen from above, north at the top. */

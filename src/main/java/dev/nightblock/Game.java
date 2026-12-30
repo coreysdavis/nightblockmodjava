@@ -331,18 +331,18 @@ public final class Game {
         gs.setDirty();
         // The first runs only: after that they know (the list on the map has it all the same).
         Notices.Notice begin = Notices.card(Items.GRASS_BLOCK, ChatFormatting.GREEN, "Mine the block", "Build out and get ready: they come at night.  /nb menu: upgrades and your first weapon.",
-                "Mine the block, build out, and get ready. They come at night. Type /nb menu for upgrades and your starting weapon.");
+                "Mine the block, build out, and get ready. They come at night. Type /nb menu for upgrades and your starting weapon.").type(Notices.TIP);
         Notices.to(p, pr.runs < 3 ? begin : begin.logOnly());
         if (!NbConfig.settings.starterKnife) {
             Notices.Notice swipe = Notices.card(new ItemStack(ModContent.NIGHT_KNIFE.get()), ChatFormatting.WHITE, "Swipe with V",
                     Component.literal("Your knife is always on your belt."),
-                    Component.literal("V swipes with your knife, whatever is in your hand. More ammo for your starting gun is on its board at the first shop."));
+                    Component.literal("V swipes with your knife, whatever is in your hand. More ammo for your starting gun is on its board at the first shop.")).type(Notices.TIP);
             Notices.to(p, pr.runs < 3 ? swipe : swipe.logOnly());
         } else {
             Notices.Notice knife = Notices.card(new ItemStack(p.getInventory().getItem(0).isEmpty() ? Items.IRON_SWORD : p.getInventory().getItem(0).getItem()), ChatFormatting.WHITE, "Your knife",
                     Component.literal("Tap to slash, hold for a heavy blow, hold use to block."),
                     Component.literal("Your knife: tap attack to slash, hold it for a heavy blow, hold use to block, attack while blocking to shove."
-                            + (Weapons.byId(NbConfig.settings.sidearm) != null ? " A pistol is " + NbConfig.settings.sidearmCost + " emeralds in /nb menu." : "")));
+                            + (Weapons.byId(NbConfig.settings.sidearm) != null ? " A pistol is " + NbConfig.settings.sidearmCost + " emeralds in /nb menu." : ""))).type(Notices.TIP);
             Notices.to(p, pr.runs < 3 ? knife : knife.logOnly());
         }
     }
@@ -719,7 +719,7 @@ public final class Game {
         p.setGameMode(GameType.SPECTATOR);
         spawnMarker(downLevel(server, rp), rp.downPos, p);
         // Friends see it under the night bar for as long as it lasts (NoticeHud.dangers); the list on the map keeps it.
-        Notices.all(level, Notices.about(p, ChatFormatting.RED, p.getGameProfile().getName() + " is down!", "Stand at their marker and hold F.", "").logOnly());
+        Notices.all(level, Notices.about(p, ChatFormatting.RED, p.getGameProfile().getName() + " is down!", "Stand at their marker and hold F.", "").logOnly().at(rp.downPos));
         gs.setDirty();
     }
 
@@ -997,24 +997,24 @@ public final class Game {
             if (n[0] >= n[1]) Notices.all(level, Notices.card(Items.NETHER_STAR, ChatFormatting.GOLD, "Every guardian is down!",
                     "The Ferryman pays " + pay + " stars now. Wait, and it's more.",
                     "That was the last of the guardians. Leave with the Ferryman when he comes, on an odd night, for " + pay
-                            + " stars each, or hold out longer: every night you survive, he pays more."));
+                            + " stars each, or hold out longer: every night you survive, he pays more.").type(Notices.GUARDIAN));
             else if (n[0] == 1) Notices.all(level, Notices.card(Items.LANTERN, ChatFormatting.GOLD, "1 of " + n[1] + " guardians beaten",
                     "Now the Ferryman will come, on odd nights.",
                     "The first guardian is down. From now on the Ferryman comes at nightfall on odd nights: everyone in his boat, and he takes you home. "
-                            + "He pays nothing yet. Every key and every night you hold out makes it more."));
+                            + "He pays nothing yet. Every key and every night you hold out makes it more.").type(Notices.GUARDIAN));
             else Notices.all(level, Notices.card(Items.WITHER_SKELETON_SKULL, ChatFormatting.GOLD, n[0] + " of " + n[1] + " guardians beaten",
                     "The Ferryman pays " + pay + " stars now.",
-                    n[0] + " of the " + n[1] + " guardians are beaten. The Ferryman would pay " + pay + " stars each to take you home now. Every key and every night makes it more."));
+                    n[0] + " of the " + n[1] + " guardians are beaten. The Ferryman would pay " + pay + " stars each to take you home now. Every key and every night makes it more.").type(Notices.GUARDIAN));
             return;
         }
         if (n[0] >= n[1]) {
             gs.won = true;
             gs.setDirty();
             Notices.all(level, Notices.card(Items.NETHER_STAR, ChatFormatting.GOLD, "The last guardian is down!",
-                    "Live till dawn and the run is won.", "That was the last of the guardians. See out the night and the run is won."));
+                    "Live till dawn and the run is won.", "That was the last of the guardians. See out the night and the run is won.").type(Notices.GUARDIAN));
         } else {
             Notices.all(level, Notices.card(Items.WITHER_SKELETON_SKULL, ChatFormatting.GOLD, n[0] + " of " + n[1] + " guardians beaten",
-                    "Beat them all to win the run.", n[0] + " of the " + n[1] + " guardians are beaten. Beat every one to win the run."));
+                    "Beat them all to win the run.", n[0] + " of the " + n[1] + " guardians are beaten. Beat every one to win the run.").type(Notices.GUARDIAN));
         }
     }
 

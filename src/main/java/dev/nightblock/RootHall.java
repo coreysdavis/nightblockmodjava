@@ -435,9 +435,9 @@ final class RootHall extends Arena.Kind {
                 "Turn on the three valves: the water washes his spores away!",
                 name + " wakes in the Root Hall. Right-click the three valve levers by the walls: their sprinklers wash his spore clouds away, "
                         + "and when all three run at once he is soaked (hits count for more). If the roots grab someone, anyone else can right-click "
-                        + "the roots to tear them away. If everyone inside goes down, the team falls back and he waits by his tree, whole again.").logOnly());
+                        + "the roots to tear them away. If everyone inside goes down, the team falls back and he waits by his tree, whole again.").logOnly().type(Notices.GUARDIAN));
         for (ServerPlayer p : here) if (!p.isSpectator()) Notices.to(p, Notices.card(Items.WATER_BUCKET, ChatFormatting.GOLD, "Turn on the three valves",
-                "Right-click each valve lever by the walls!", ""));
+                "Right-click each valve lever by the walls!", "").type(Notices.GUARDIAN));
     }
 
     @Override

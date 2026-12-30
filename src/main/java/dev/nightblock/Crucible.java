@@ -341,9 +341,9 @@ final class Crucible extends Arena.Kind {
                 name + " wakes in the Crucible. Keep off the channels in the floor when they glow: they fill with molten iron. "
                         + "Right-click the two valve levers on the side walls: when both are shut at once, the steam cools the channels, "
                         + "sends his ladle back over the pit and makes him stagger (hits count for more). "
-                        + "If everyone inside goes down, the team falls back and he waits by his furnace, whole again.").logOnly());
+                        + "If everyone inside goes down, the team falls back and he waits by his furnace, whole again.").logOnly().type(Notices.GUARDIAN));
         for (ServerPlayer p : here) if (!p.isSpectator()) Notices.to(p, Notices.card(Items.LEVER, ChatFormatting.GOLD, "Close both valves",
-                "Right-click the valve levers on both side walls!", ""));
+                "Right-click the valve levers on both side walls!", "").type(Notices.GUARDIAN));
     }
 
     @Override

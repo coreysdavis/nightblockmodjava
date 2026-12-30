@@ -98,7 +98,7 @@ public final class Balloons {
         Berth.hold(level, o);
         level.addFreshEntity(b);
         String where = Berth.where(gs, o);
-        Notices.all(level, Notices.card(net.minecraft.world.item.Items.CHEST, ChatFormatting.LIGHT_PURPLE, "A supply balloon!", "It lands " + where + ".", "A supply balloon lands " + where + ", and stays until nightfall. Right-click its crate. It is on your map and your compass."));
+        Notices.all(level, Notices.card(net.minecraft.world.item.Items.CHEST, ChatFormatting.LIGHT_PURPLE, "A supply balloon!", "It lands " + where + ".", "A supply balloon lands " + where + ", and stays until nightfall. Right-click its crate. It is on your map and your compass.").at(o));
         for (ServerPlayer p : level.players()) p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.MASTER, 0.8F, 1.2F);
         return true;
     }
