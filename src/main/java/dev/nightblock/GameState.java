@@ -74,7 +74,7 @@ public class GameState extends SavedData {
     public final java.util.Set<String> beaten = new java.util.HashSet<>();
     /** Where this run's Grinders' panels are (0.180.0), to light and put out with the day. */
     public final java.util.Set<Long> grinders = new java.util.HashSet<>();
-    /** Where the Crypt's Cartridge Press stands (0.183.0), so that it gets only one. */
+    /** Where the Cartridge Presses stand (0.183.0), so that the Crypt gets only one. */
     public final java.util.Set<Long> presses = new java.util.HashSet<>();
     /** Every guardian is beaten (winOnAllBosses): the run is won at the next dawn. */
     public boolean won;

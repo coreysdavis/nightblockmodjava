@@ -828,7 +828,7 @@ final class Dungeon {
         }
         m.place(level, c);
         // One of them holds the Cartridge Press (0.183.0), if the zone has none standing.
-        int[] press = NbConfig.settings.press && !rooms.isEmpty() && !Press.stands(level, gs) ? rooms.get(rng.nextInt(rooms.size())) : null;
+        int[] press = NbConfig.settings.press && !rooms.isEmpty() && !Press.stands(level, gs, Press.Metal.COPPER) ? rooms.get(rng.nextInt(rooms.size())) : null;
         for (int[] q : rooms) {
             if (q == press) press(level, gs, c, q[2], q[3], t.in);
             else corner(level, c, q[0], q[1], q[2], q[3], rng);
@@ -864,12 +864,10 @@ final class Dungeon {
     private static void press(ServerLevel level, GameState gs, BlockPos c, int off, int deep, String zone) {
         Direction out = off % 2 == 1 ? deep > 0 ? Direction.NORTH : Direction.SOUTH : deep > 0 ? Direction.WEST : Direction.EAST;
         BlockPos mid = at(c, off, 8, 10 * deep, 1);
-        Press.build(level, gs, mid, out, ZoneBanner.zoneName(zone));
+        Press.build(level, gs, mid, out, ZoneBanner.zoneName(zone), Press.Metal.COPPER);
         // The room runs from 6 to 11 along the passage and the doorway from 7 to 9: two places are left beside it.
         for (int u : new int[]{6, 10}) light(level, at(c, off, u, 6 * deep, 1), "candle_cluster", out);
-        Notices.all(level, Notices.card(ModContent.AMMO_CACHE.get(), ChatFormatting.GOLD, "Cartridge Press", "It turns copper ingots into ammo.",
-                "A Cartridge Press stands in a side room of " + ZoneBanner.zoneName(zone) + ". Hold F at it: " + Math.max(1, NbConfig.settings.pressCopper)
-                        + " copper ingots a stamp, and rounds for your gun.").map().at(mid));
+        Press.news(level, mid, Press.Metal.COPPER, "in a side room of " + ZoneBanner.zoneName(zone));
     }
 
     /** What is in a corner room. off: the passage it opens off; deep: which way it lies from there. */

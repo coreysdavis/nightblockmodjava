@@ -10,7 +10,7 @@
  "tileheight": 16,
  "infinite": false,
  "nextlayerid": 6,
- "nextobjectid": 37,
+ "nextobjectid": 38,
  "properties": [
   {
    "name": "cell",
@@ -2381,6 +2381,30 @@
      "rotation": 0,
      "visible": true,
      "point": true
+    },
+    {
+     "id": 37,
+     "name": "press",
+     "type": "press",
+     "x": 264.0,
+     "y": 168.0,
+     "width": 0,
+     "height": 0,
+     "rotation": 0,
+     "visible": true,
+     "point": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "s"
+      },
+      {
+       "name": "metal",
+       "type": "string",
+       "value": "gold"
+      }
+     ]
     }
    ]
   }

@@ -2035,8 +2035,21 @@ skull's eyes light, the ram slams down and rounds roll out into the coffin. Each
 of that gun's full reserve, so 16 fill an empty one; keep holding and it stamps again, until the gun is full or the
 copper runs out. It works by day and by night. Raw copper has to be smelted first. A card marks it on the map when its room
 opens, and if the Coil eats that room the Crypt's next passage has a new one. A Crypt that was already open gets one with its next passage too.
-It is one animated model (made in Blender, `tools/press`). Settings: `press` (off: none is built), `pressCopper`,
-`pressShare`.
+It is one animated model (made in Blender, `tools/press`).
+
+Three more stand in the other zones: the same machine in that zone's colours, for a dearer metal that gives more a stamp.
+
+| Metal | Where | A stamp takes | and gives | An empty gun |
+|---|---|---|---|---|
+| Copper | a side room of the Crypt | 4 ingots | a quarter of a full reserve | 16 |
+| Iron | the Foundry's Casting Hall | 4 ingots | a third | 12 |
+| Gold | the Cemetery's Chapel of Rest | 4 ingots | half | 8 |
+| Diamond | the Sunken Garden's Pump House | 1 diamond | all of it | 1 |
+
+They come with those places, so one that has already drifted in stays without. A press takes only its own metal, and raw
+iron and gold have to be smelted too. In a destination's map it is a `press` marker with a `metal` (copper, iron, gold,
+diamond) and a `facing`. Settings: `press` (off: none is built), `pressCopper` and `pressShare`, and the same for the others:
+`pressIron`, `pressIronShare`, `pressGold`, `pressGoldShare`, `pressDiamond`, `pressDiamondShare`.
 
 **Streams over the void stop (0.146.0).** Water or lava that runs over an island's edge no longer falls for ever into
 the void. A stream falls at most 8 blocks; if there is nothing to land on within 32 blocks below it there, it stops and
@@ -3071,7 +3084,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb fix fight` | op | calls off a guardian fight that hangs: the team wakes at the mist and the guardian is whole again; a fight whose structure is gone from the map is ended too |
 | `/nb fix player <name>` | op | brings a player home from wherever they are, back on their feet if they were down |
 | `/nb island` | op | bring in the next sky island now (a piece of road once every island is here) |
-| `/nb debug press` | op | puts up the Crypt's Cartridge Press five blocks in front of you, facing you |
+| `/nb debug press [metal]` | op | puts up a Cartridge Press five blocks in front of you, facing you: copper, iron, gold or diamond |
 | `/nb debug grinder` | op | puts up the Foundry's Grinder five blocks in front of you, facing you |
 | `/nb debug grid` | op | the map of this run: every cell, level by level |
 | `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`, or `long` for a piece of two or three cells) |

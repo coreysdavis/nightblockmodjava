@@ -709,13 +709,10 @@ final class Commands {
                     Grinder.build(p.serverLevel(), GameState.get(p.serverLevel()), p.blockPosition().relative(f, 5), f.getOpposite(), "Debug");
                     return say(c, "A Grinder stands in front of you.");
                 }))
-                .then(literal("press").executes(c -> {
-                    // 0.183.0: the Crypt's Cartridge Press, built in front of you, facing you.
-                    ServerPlayer p = c.getSource().getPlayerOrException();
-                    net.minecraft.core.Direction f = p.getDirection();
-                    Press.build(p.serverLevel(), GameState.get(p.serverLevel()), p.blockPosition().relative(f, 5), f.getOpposite(), "Debug");
-                    return say(c, "A Cartridge Press stands in front of you.");
-                }))
+                .then(literal("press").executes(c -> press(c, "copper"))                            // 0.183.0
+                        .then(argument("metal", StringArgumentType.word())
+                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(List.of("copper", "iron", "gold", "diamond"), b))
+                                .executes(c -> press(c, StringArgumentType.getString(c, "metal")))))
                 .then(literal("coil").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);
@@ -854,5 +851,15 @@ final class Commands {
                     }
                     return say(c, sb.toString());
                 }))));
+    }
+
+    /** A Cartridge Press for that metal, built in front of you, facing you. */
+    private static int press(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> c, String metal)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        net.minecraft.core.Direction f = p.getDirection();
+        Press.Metal m = Press.Metal.of(metal);
+        Press.build(p.serverLevel(), GameState.get(p.serverLevel()), p.blockPosition().relative(f, 5), f.getOpposite(), "Debug", m);
+        return say(c, "A Cartridge Press for " + m.one + "s stands in front of you.");
     }
 }

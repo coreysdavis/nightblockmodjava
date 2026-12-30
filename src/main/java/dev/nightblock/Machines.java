@@ -372,8 +372,8 @@ final class Machines {
                 continue;
             }
             if (Press.is(st)) {                                                                        // 0.183.0
-                Press.ring(p);
-                p.displayClientMessage(net.minecraft.network.chat.Component.literal(Press.hint(p)).withStyle(ChatFormatting.YELLOW), true);
+                Press.ring(p, pos);
+                p.displayClientMessage(net.minecraft.network.chat.Component.literal(Press.hint(p, pos)).withStyle(ChatFormatting.YELLOW), true);
                 continue;
             }
             String text = hint(level, gs, p, pos, st);
