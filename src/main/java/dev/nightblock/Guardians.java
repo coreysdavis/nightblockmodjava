@@ -141,9 +141,16 @@ final class Guardians {
     static final byte HAMMER = 87, SLAG = 88, KICK = 89, STEAM = 90, STEADY = 91;
     static final byte TOLL = 93, LASH = 94, DROP = 95, DEAF = 96, HEAR = 97;
     static final byte HOOK = 98, BASH = 99, STONES = 100, CAGED = 101, FREED = 102;
+    // 0.181.0, the Tollkeeper: the leap over a gap (it plays the slam's pose) and the toll due (the stamp's).
+    static final byte LEAP = 103, DUE = 104;
 
-    private static final DustParticleOptions WARN = new DustParticleOptions(new Vector3f(1.0F, 0.42F, 0.08F), 1.6F);
-    private static final DustParticleOptions WARN_HOT = new DustParticleOptions(new Vector3f(1.0F, 0.15F, 0.1F), 2.0F);
+    // 0.181.0, one telegraph language for every guardian: red marks = get out; gold = get together (the hit is shared
+    // out among everyone inside); violet over your head = he is coming for you.
+    private static final DustParticleOptions WARN = new DustParticleOptions(new Vector3f(0.9F, 0.1F, 0.06F), 1.6F);
+    private static final DustParticleOptions WARN_HOT = new DustParticleOptions(new Vector3f(1.0F, 0.38F, 0.3F), 2.0F);
+    static final DustParticleOptions GOLD = new DustParticleOptions(new Vector3f(1.0F, 0.78F, 0.18F), 1.7F);
+    static final DustParticleOptions GOLD_HOT = new DustParticleOptions(new Vector3f(1.0F, 0.95F, 0.6F), 2.1F);
+    static final DustParticleOptions EYE = new DustParticleOptions(new Vector3f(0.72F, 0.3F, 1.0F), 1.3F);
     /** The Sexton's grave light gets a cold blue lane: it is a different danger (it rolls along), and it shows on the nave's red runner. */
     private static final DustParticleOptions COLD = new DustParticleOptions(new Vector3f(0.45F, 0.8F, 1.0F), 1.6F);
     private static final DustParticleOptions COLD_HOT = new DustParticleOptions(new Vector3f(0.85F, 0.97F, 1.0F), 2.0F);
@@ -169,6 +176,12 @@ final class Guardians {
         private boolean guardPending, bypass, chained;
         private float floorHp;
         private int clangCd;
+        /** Synced: he is guarding (each guardian's model can take a guarded pose). */
+        static final EntityDataAccessor<Boolean> GUARD = SynchedEntityData.defineId(Guardian.class, EntityDataSerializers.BOOLEAN);
+        /** Who he has just picked to go after, and how much longer the eye over their head shows. */
+        @Nullable
+        private UUID eyeOn;
+        private int eyeTicks;
         /**
          * The game holds no creature above 1024 health, so a guardian with more is given its health divided by this, and
          * every hit on it is divided the same: it takes as long to beat as if it had it all.
@@ -192,6 +205,48 @@ final class Guardians {
 
         @Override
         protected void registerGoals() {}
+
+        @Override
+        protected void defineSynchedData() {
+            super.defineSynchedData();
+            entityData.define(GUARD, false);
+        }
+
+        /** On the client too: guarding. */
+        public boolean guarding() {
+            return entityData.get(GUARD);
+        }
+
+        private void setGuarded(boolean on) {
+            guarded = on;
+            entityData.set(GUARD, on);
+        }
+
+        /** /nb debug guardianmove: start one of its moves now, aimed at that player. False: no such move. */
+        boolean force(String m, ServerPlayer at) {
+            return false;
+        }
+
+        /** How much more a hit counts for where it landed (a weak point), from the source. 1: nothing special. */
+        protected double weakMult(DamageSource src) {
+            return 1.0;
+        }
+
+        /** Where a hit landed on him, as a share of his height (0 at his feet), from a projectile's place; -1 if not known. */
+        protected double hitHeight(DamageSource src) {
+            if (src.getDirectEntity() == null || src.getDirectEntity() == src.getEntity()) return -1;
+            return (src.getDirectEntity().getY() - getY()) / Math.max(0.1, getBbHeight());
+        }
+
+        /** True when the hit came from in front of him (within halfAngle degrees of the way he faces). */
+        protected boolean fromFront(DamageSource src, double halfAngle) {
+            Vec3 from = src.getDirectEntity() != null ? src.getDirectEntity().position() : src.getSourcePosition();
+            if (from == null) return false;
+            Vec3 to = new Vec3(from.x - getX(), 0, from.z - getZ());
+            if (to.lengthSqr() < 1.0E-4) return true;
+            Vec3 face = Vec3.directionFromRotation(0, yBodyRot);
+            return Math.toDegrees(Math.acos(Mth.clamp(to.normalize().dot(face), -1, 1))) <= halfAngle;
+        }
 
         @Override
         public boolean removeWhenFarAway(double d) {
@@ -225,6 +280,7 @@ final class Guardians {
             }
             double m = damageMult();
             if (staggerTicks > 0) m = Math.max(m, NbConfig.settings.arenaStaggerMult);
+            m *= weakMult(src);
             return super.hurt(src, (float) (amount * m / Math.max(1F, hpScale)));
         }
 
@@ -253,7 +309,7 @@ final class Guardians {
 
         private void raiseGuard(ServerLevel level) {
             guardPending = false;
-            guarded = true;
+            setGuarded(true);
             stage++;
             getNavigation().stop();
             playSound(SoundEvents.ANVIL_LAND, 2.5F, 0.5F);
@@ -267,7 +323,7 @@ final class Guardians {
          */
         protected void jobDone() {
             if (!guarded) return;
-            guarded = false;
+            setGuarded(false);
             guardBreaks++;
             staggerTicks = NbConfig.settings.arenaStaggerSeconds * 20;
             floorHp = guardBreaks == 1 ? getMaxHealth() / 3F : 0F;
@@ -301,7 +357,9 @@ final class Guardians {
             stage = 0;
             guardBreaks = 0;
             staggerTicks = 0;
-            guarded = guardPending = chained = false;
+            setGuarded(false);
+            guardPending = chained = false;
+            eyeOn = null;
             floorHp = guards() ? getMaxHealth() * 2F / 3F : 0F;
         }
 
@@ -334,7 +392,9 @@ final class Guardians {
             stage = 0;
             guardBreaks = 0;
             staggerTicks = 0;
-            guarded = guardPending = chained = false;
+            setGuarded(false);
+            guardPending = chained = false;
+            eyeOn = null;
             floorHp = 0F;
             move = 0;
             cooldown = 40;
@@ -414,7 +474,14 @@ final class Guardians {
                 } else tgt = null;
                 retarget = NbConfig.settings.arenaRetargetSeconds * 20;
                 setTarget(tgt);
+                // A new pick: the eye shows over their head for a few seconds, and they hear it.
+                if (tgt instanceof ServerPlayer sp && !sp.getUUID().equals(eyeOn)) {
+                    eyeOn = sp.getUUID();
+                    eyeTicks = 60;
+                    sp.playNotifySound(SoundEvents.ENDER_EYE_DEATH, SoundSource.HOSTILE, 1.0F, 0.6F);
+                }
             }
+            if (eyeTicks > 0 && --eyeTicks % 3 == 0 && tgt instanceof ServerPlayer sp && sp.getUUID().equals(eyeOn)) eye(level, sp);
             if (move == ROAR) {
                 setYHeadRot(getYRot());
                 setYBodyRot(getYRot());
@@ -478,6 +545,26 @@ final class Guardians {
                     level.sendParticles(rr >= r - 0.6 ? WARN_HOT : WARN, getX() + Math.cos(a) * rr, getY() + 0.15, getZ() + Math.sin(a) * rr, 1, 0, 0, 0, 0);
                 }
             }
+        }
+
+        /** The violet eye over a player's head: he is coming for you. */
+        static void eye(ServerLevel level, LivingEntity p) {
+            double y = p.getY() + p.getBbHeight() + 0.7;
+            for (int i = 0; i < 10; i++) {
+                double a = Math.PI * 2 * i / 10;
+                level.sendParticles(EYE, p.getX() + Math.cos(a) * 0.45, y + Math.sin(a) * 0.22, p.getZ() + Math.sin(a) * 0.45 * 0.3, 1, 0, 0, 0, 0);
+            }
+            level.sendParticles(EYE, p.getX(), y, p.getZ(), 2, 0.05, 0.05, 0.05, 0);
+        }
+
+        /** A gold ring: get together in it, and its hit is shared out among everyone inside. */
+        static void goldRing(ServerLevel level, Vec3 at, double r, boolean hot) {
+            int n = (int) (r * 10);
+            for (int i = 0; i < n; i++) {
+                double a = Math.PI * 2 * i / n;
+                level.sendParticles(hot ? GOLD_HOT : GOLD, at.x + Math.cos(a) * r, at.y + 0.15, at.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
+            }
+            level.sendParticles(GOLD, at.x, at.y + 0.15, at.z, (int) (r * 3), r * 0.35, 0, r * 0.35, 0);
         }
 
         static void ring(ServerLevel level, Vec3 at, double r, boolean hot) {
@@ -566,9 +653,31 @@ final class Guardians {
         private Vec3 lure;
         private int lureTicks;
         private boolean phaseTwoSecond;
+        /** Synced: his toll box is open (winded after a charge): the weak point. */
+        static final EntityDataAccessor<Boolean> BOX = SynchedEntityData.defineId(Tollkeeper.class, EntityDataSerializers.BOOLEAN);
+        /** 0.181.0: the bridge has broken in two (TollBridge): he leaps the gaps. */
+        boolean split;
+        private Vec3 leapFrom = Vec3.ZERO;
+        @Nullable
+        private UUID dueOn;
+        private int dueCd = 200, dingCd;
 
         public Tollkeeper(EntityType<? extends Monster> type, Level level) {
             super(type, level);
+        }
+
+        @Override
+        protected void defineSynchedData() {
+            super.defineSynchedData();
+            entityData.define(BOX, false);
+        }
+
+        public boolean boxOpen() {
+            return entityData.get(BOX);
+        }
+
+        private void box(boolean open) {
+            if (boxOpen() != open) entityData.set(BOX, open);
         }
 
         @Override
@@ -576,13 +685,64 @@ final class Guardians {
             return lure != null ? NbConfig.settings.arenaLuredDamageMult : 1.0;
         }
 
+        /** The open toll box on his chest: hits on it from in front count far more. */
+        @Override
+        protected double weakMult(DamageSource src) {
+            if (!boxOpen() || !fromFront(src, 75)) return 1.0;
+            double h = hitHeight(src);
+            if (h >= 0 && (h < 0.4 || h > 0.92)) return 1.0;
+            if (dingCd <= 0 && level() instanceof ServerLevel level) {
+                dingCd = 5;
+                playSound(SoundEvents.ANVIL_PLACE, 1.2F, 1.8F);
+                playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 2.0F, 0.7F);
+                Vec3 c = chest();
+                level.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 12, 0.25, 0.25, 0.25, 0.3);
+                level.sendParticles(GOLD_HOT, c.x, c.y, c.z, 6, 0.2, 0.2, 0.2, 0);
+            }
+            return NbConfig.settings.tollWeakMult;
+        }
+
+        /** Where the toll box is. */
+        private Vec3 chest() {
+            Vec3 f = Vec3.directionFromRotation(0, yBodyRot);
+            return new Vec3(getX() + f.x * 0.75, getY() + getBbHeight() * 0.66, getZ() + f.z * 0.75);
+        }
+
+        /** No marks on the ground in the last third, from the fifth guardian on: only the world warns of what is coming. */
+        private boolean marks() {
+            return !(guards() && tier >= 4 && stage >= 2);
+        }
+
+        /** TollBridge: the toll pole came down on him. Hurt a share of his health and staggered, unless he guards. */
+        void poleHit(double share, int stagger) {
+            if (asleep || move == ROAR) return;
+            if (guarded) {
+                playSound(SoundEvents.SHIELD_BLOCK, 2.0F, 0.5F);
+                return;
+            }
+            setHealth(getHealth() - (float) (getMaxHealth() * share));
+            staggerTicks = Math.max(staggerTicks, stagger);
+            if (move != 0 && move != LEAP) endMove(30);
+            cooldown = Math.max(cooldown, stagger);
+            getNavigation().stop();
+            level().broadcastEntityEvent(this, STAMP);
+            playSound(SoundEvents.IRON_GOLEM_DAMAGE, 2.0F, 0.5F);
+        }
+
+        /** TollBridge: a Coin-Bearer reached him. Healed, but never past the top of the third of his bar he is in. */
+        void paid(double share) {
+            float top = guards() ? getMaxHealth() * (3 - stage) / 3F : getMaxHealth();
+            setHealth(Math.min(top, getHealth() + (float) (getMaxHealth() * share)));
+            playSound(SoundEvents.PLAYER_LEVELUP, 1.5F, 0.5F);
+            if (level() instanceof ServerLevel level) level.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 2, getZ(), 20, 0.6, 1.0, 0.6, 0);
+        }
+
         /** Arena: a toll bell rang there. He turns and stamps towards it, and drops what he was doing unless it was about to land. */
         void lure(Vec3 at) {
             if (asleep || move == ROAR) return;
             lure = at;
-            lureTicks = 100;
-            jobDone();
-            if (move != 0 && moveTick < hitTick(move) - 4) endMove(10);
+            lureTicks = 140;
+            if (move != 0 && move != LEAP && moveTick < hitTick(move) - 4) endMove(10);
             level().broadcastEntityEvent(this, STAMP);
             playSound(SoundEvents.RAVAGER_STUNNED, 2.0F, 0.6F);
         }
@@ -594,11 +754,22 @@ final class Guardians {
         @Override
         protected void onPhaseTwo() {
             lure = null;
+            box(false);
+        }
+
+        @Override
+        protected void onPhaseThree() {
+            lure = null;
+            box(false);
         }
 
         @Override
         protected void onSleep() {
             lure = null;
+            split = false;
+            dueOn = null;
+            dueCd = 200;
+            box(false);
         }
 
         @Override
@@ -612,8 +783,15 @@ final class Guardians {
                 case SWEEP -> 16;
                 case SLAM -> 20;
                 case CHARGE -> 20;
+                case LEAP -> 20;
+                case DUE -> 50;
                 default -> 0;
             };
+        }
+
+        /** After a charge he stands winded, his toll box open: longer with guards (it is the time to hit his weak point). */
+        private int chargeLength() {
+            return 54 + (guards() ? NbConfig.settings.tollWindedTicks : 0);
         }
 
         @Override
@@ -621,7 +799,9 @@ final class Guardians {
             return switch (m) {
                 case SWEEP -> 26;
                 case SLAM -> 32;
-                case CHARGE -> 54;
+                case CHARGE -> chargeLength();
+                case LEAP -> 32;
+                case DUE -> 62;
                 case ROAR -> 40;
                 case STAMP -> 12;
                 default -> 0;
@@ -630,12 +810,69 @@ final class Guardians {
 
         @Override
         protected int animLength(byte m) {
-            return m == SWEEP ? 20 : length(m);
+            return m == SWEEP ? 20 : m == CHARGE ? 54 : length(m);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (!level().isClientSide) {
+                if (dingCd > 0) dingCd--;
+                if (dueCd > 0) dueCd--;
+                if (move != CHARGE) box(false);
+            }
+        }
+
+        @Override
+        boolean force(String m, ServerPlayer at) {
+            if (asleep || move == ROAR) return false;
+            if (move != 0) endMove(0);
+            lure = null;
+            setTarget(at);
+            switch (m) {
+                case "sweep" -> startMove(SWEEP);
+                case "slam" -> startMove(SLAM);
+                case "charge" -> startMove(CHARGE);
+                case "due" -> {
+                    dueOn = at.getUUID();
+                    face(at.position().subtract(position()));
+                    startMove(DUE);
+                    return true;
+                }
+                case "leap" -> {
+                    boolean was = split;
+                    split = true;
+                    boolean ok = leapTo(at.position());
+                    split = was;
+                    return ok;
+                }
+                default -> {
+                    return false;
+                }
+            }
+            aimAt(at);
+            return true;
+        }
+
+        /** Over a gap: a leap to where he wants to be, marked where he will come down. */
+        private boolean leapTo(Vec3 to) {
+            if (!split) return false;
+            Vec3 land = TollBridge.landing(this, to);
+            if (land == null) return false;
+            getNavigation().stop();
+            leapFrom = position();
+            aim = land;
+            face(land.subtract(position()));
+            startMove(LEAP);
+            return true;
         }
 
         @Override
         protected void act(ServerLevel level, @Nullable LivingEntity tgt) {
             if (lure != null) {
+                if (split && TollBridge.stretchOf(this, lure) != TollBridge.stretchOf(this, position())) {
+                    if (leapTo(lure)) return;
+                }
                 if (--lureTicks <= 0 || position().distanceToSqr(lure) < 6.0) {
                     lure = null;
                     cooldown = 20;
@@ -653,7 +890,23 @@ final class Guardians {
             }
             getLookControl().setLookAt(tgt, 30F, 30F);
             double d = distanceTo(tgt);
+            // Across a gap from whoever he is after: he leaps it.
+            if (split && TollBridge.stretchOf(this, tgt.position()) != TollBridge.stretchOf(this, position())) {
+                if (--cooldown <= 0 && leapTo(tgt.position())) return;
+                getNavigation().stop();
+                return;
+            }
             if (--cooldown <= 0) {
+                // From the middle third, now and then: the toll is due (a gold ring on someone: share it).
+                if (guards() && stage >= 1 && dueCd <= 0 && random.nextInt(3) == 0) {
+                    dueOn = tgt.getUUID();
+                    dueCd = NbConfig.settings.tollDueSeconds * 20;
+                    getNavigation().stop();
+                    face(tgt.position().subtract(position()));
+                    startMove(DUE);
+                    level.broadcastEntityEvent(this, STAMP);
+                    return;
+                }
                 if (d < 4.5) {
                     startMove(random.nextInt(5) < 3 ? SWEEP : SLAM);
                 } else if (d < 7.5) {
@@ -680,7 +933,10 @@ final class Guardians {
                     double reach = Math.min(4.0, Math.max(2.0, to.horizontalDistance()));
                     aim = position().add(dir.scale(reach));
                 }
-                case CHARGE -> aim = Arena.keepOnDeck(this, position().add(dir.scale(NbConfig.settings.tollChargeLength)));
+                case CHARGE -> {
+                    aim = Arena.keepOnDeck(this, position().add(dir.scale(NbConfig.settings.tollChargeLength)));
+                    if (split) aim = TollBridge.keepOnStretch(this, position(), aim);
+                }
                 default -> aim = position();
             }
         }
@@ -693,7 +949,13 @@ final class Guardians {
             NbConfig.Settings s = NbConfig.settings;
             switch (move) {
                 case SWEEP -> {
-                    if (t < 16 && t % 3 == 1) arc(level, 5.5, 75);
+                    if (t < 16 && t % 3 == 1 && marks()) arc(level, 5.5, 75);
+                    // The chain rattles before it swings.
+                    if (t < 14 && t % 4 == 1) {
+                        playSound(SoundEvents.CHAIN_STEP, 1.5F, 0.5F + t * 0.03F);
+                        level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.IRON_BARS.defaultBlockState()),
+                                getX() + dir.x * 3, getY() + 0.3, getZ() + dir.z * 3, 4, 1.5, 0.1, 1.5, 0);
+                    }
                     if (t == 14) playSound(SoundEvents.CHAIN_FALL, 2.0F, 0.6F);
                     if (t == 16) {
                         playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2.0F, 0.5F);
@@ -712,7 +974,9 @@ final class Guardians {
                     }
                 }
                 case SLAM -> {
-                    if (t < 20 && t % 3 == 1) ring(level, aim, s.tollSlamRadius, t > 12);
+                    if (t < 20 && t % 3 == 1 && marks()) ring(level, aim, s.tollSlamRadius, t > 12);
+                    // Coins rattle on the stones where it will come down.
+                    if (t < 20 && t % 4 == 2) coins(level, aim, s.tollSlamRadius * 0.6);
                     if (t == 8) playSound(SoundEvents.CHAIN_PLACE, 2.0F, 0.5F);
                     if (t == 20) {
                         playSound(SoundEvents.ANVIL_LAND, 2.0F, 0.45F);
@@ -726,7 +990,15 @@ final class Guardians {
                 }
                 case CHARGE -> {
                     if (t < 20) {
-                        if (t % 3 == 1) lane(level, position(), aim, 1.2, t > 12);
+                        if (t % 3 == 1 && marks()) lane(level, position(), aim, 1.2, t > 12);
+                        // The stones crack along the way he will run.
+                        if (t % 4 == 3) {
+                            Vec3 run = aim.subtract(position());
+                            for (int i = 1; i <= 5; i++) {
+                                Vec3 c = position().add(run.scale(i / 5.0));
+                                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.CRACKED_STONE_BRICKS.defaultBlockState()), c.x, c.y + 0.1, c.z, 3, 0.4, 0.05, 0.4, 0);
+                            }
+                        }
                         if (t == 2) playSound(SoundEvents.RAVAGER_ROAR, 1.5F, 0.8F);
                         if (t % 6 == 0) playSound(SoundEvents.RAVAGER_STEP, 1.5F, 0.6F);
                     } else if (t < 40) {
@@ -748,12 +1020,89 @@ final class Guardians {
                             }
                         }
                     }
-                    // After the charge he stands winded for a moment: the time to hit back.
-                    if (t == 40) playSound(SoundEvents.RAVAGER_STUNNED, 2.0F, 0.7F);
+                    // After the charge he stands winded for a moment, his toll box hanging open: the time to hit back.
+                    if (t == 40) {
+                        playSound(SoundEvents.RAVAGER_STUNNED, 2.0F, 0.7F);
+                        if (guards()) {
+                            box(true);
+                            playSound(SoundEvents.IRON_TRAPDOOR_OPEN, 2.0F, 0.6F);
+                            playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 2.0F, 1.2F);
+                        }
+                    }
+                    if (boxOpen() && t % 3 == 0) {
+                        Vec3 c = chest();
+                        level.sendParticles(GOLD, c.x, c.y, c.z, 3, 0.18, 0.18, 0.18, 0);
+                        level.sendParticles(ParticleTypes.WAX_ON, c.x, c.y, c.z, 1, 0.2, 0.2, 0.2, 0);
+                    }
+                }
+                case LEAP -> {
+                    // A crouch, the landing marked; up and over; down hard where it was marked.
+                    if (t == 1) {
+                        level.broadcastEntityEvent(this, SLAM);
+                        playSound(SoundEvents.RAVAGER_ROAR, 1.8F, 0.9F);
+                    }
+                    if (t < 20 && t % 3 == 1 && marks()) ring(level, aim, s.tollSlamRadius, t > 12);
+                    if (t < 20 && t % 4 == 2) coins(level, aim, s.tollSlamRadius * 0.6);
+                    if (t >= 10 && t <= 20) {
+                        double k = (t - 10) / 10.0;
+                        Vec3 at = leapFrom.lerp(aim, k).add(0, Math.sin(k * Math.PI) * 5.0, 0);
+                        setNoGravity(true);
+                        moveTo(at.x, at.y, at.z, getYRot(), getXRot());
+                        setDeltaMovement(Vec3.ZERO);
+                        if (t % 2 == 0) level.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 2, 0.3, 0.1, 0.3, 0.01);
+                    }
+                    if (t == 20) {
+                        setNoGravity(false);
+                        resetFallDistance();
+                        playSound(SoundEvents.ANVIL_LAND, 2.0F, 0.4F);
+                        playSound(SoundEvents.GENERIC_EXPLODE, 1.2F, 0.5F);
+                        level.sendParticles(ParticleTypes.EXPLOSION, aim.x, aim.y + 0.2, aim.z, 3, 1.0, 0.1, 1.0, 0);
+                        level.sendParticles(ParticleTypes.LARGE_SMOKE, aim.x, aim.y + 0.2, aim.z, 30, 1.6, 0.1, 1.6, 0.04);
+                        for (ServerPlayer p : Arena.fighters(this)) {
+                            if (p.position().distanceTo(aim) <= s.tollSlamRadius) hit(p, s.tollLeapDamage, p.position().subtract(aim).normalize().scale(0.6), 0.5);
+                        }
+                    }
+                }
+                case DUE -> {
+                    // The toll is due: a gold ring follows someone; when it comes due, its hit is shared by all inside.
+                    ServerPlayer on = dueOn == null ? null : level.getServer().getPlayerList().getPlayer(dueOn);
+                    List<ServerPlayer> fs = Arena.fighters(this);
+                    if (on == null || !fs.contains(on)) {
+                        endMove(20);
+                        break;
+                    }
+                    aim = on.position();
+                    face(aim.subtract(position()));
+                    if (t == 1) for (ServerPlayer p : fs) {
+                        p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.HOSTILE, 1.5F, 0.8F);
+                        p.displayClientMessage(net.minecraft.network.chat.Component.literal(p == on ? "The toll is due! Get everyone into your gold ring!"
+                                : "The toll is due! Get into " + on.getGameProfile().getName() + "'s gold ring to share it!").withStyle(net.minecraft.ChatFormatting.GOLD), true);
+                    }
+                    if (t < 50 && t % 3 == 1) goldRing(level, aim, s.tollDueRadius, t > 38);
+                    if (t < 50 && t % 10 == 5) for (ServerPlayer p : fs) p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.HOSTILE, 1.0F, 0.8F + t * 0.01F);
+                    if (t == 50) {
+                        List<ServerPlayer> in = new ArrayList<>();
+                        for (ServerPlayer p : fs) if (p.position().distanceTo(aim) <= s.tollDueRadius + 0.3) in.add(p);
+                        playSound(SoundEvents.CHAIN_BREAK, 2.0F, 0.5F);
+                        playSound(SoundEvents.ANVIL_LAND, 1.5F, 0.7F);
+                        coins(level, aim, s.tollDueRadius);
+                        level.sendParticles(GOLD_HOT, aim.x, aim.y + 1.5, aim.z, 60, s.tollDueRadius * 0.5, 1.0, s.tollDueRadius * 0.5, 0);
+                        if (!in.isEmpty()) {
+                            double each = s.tollDueDamage * fs.size() / in.size();
+                            for (ServerPlayer p : in) hit(p, each, Vec3.ZERO, 0.2);
+                        }
+                    }
                 }
                 default -> {}
             }
-            if (t >= length(move)) endMove(move == CHARGE ? 50 : 30 + random.nextInt(20));
+            if (move != 0 && t >= length(move)) endMove(move == CHARGE ? 50 : 30 + random.nextInt(20));
+        }
+
+        /** Coins hopping and rattling on the stones: something is about to come down here. */
+        private void coins(ServerLevel level, Vec3 at, double r) {
+            level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_NUGGET)),
+                    at.x, at.y + 0.2, at.z, 8, r * 0.5, 0.05, r * 0.5, 0.12);
+            level.playSound(null, BlockPos.containing(at), SoundEvents.CHAIN_HIT, SoundSource.HOSTILE, 1.0F, 1.6F + random.nextFloat() * 0.3F);
         }
 
         @Override

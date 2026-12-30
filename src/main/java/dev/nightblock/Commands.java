@@ -704,6 +704,13 @@ final class Commands {
                     k.setHealth(k.getMaxHealth() * IntegerArgumentType.getInteger(c, "health") / 100F);
                     return say(c, "The Coil is at " + IntegerArgumentType.getInteger(c, "health") + "%.");
                 })))
+                .then(literal("guardianmove").then(argument("move", StringArgumentType.word()).executes(c -> {
+                    // Dev: the nearest guardian does that move now, at you.
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    var gs = p.level().getEntitiesOfClass(Guardians.Guardian.class, p.getBoundingBox().inflate(64), e -> e.isAlive());
+                    if (gs.isEmpty()) return say(c, "No guardian near.");
+                    return say(c, gs.get(0).force(StringArgumentType.getString(c, "move"), p) ? "Done." : "It cannot do that now.");
+                })))
                 .then(literal("guardianorder").then(argument("beaten", IntegerArgumentType.integer(-1, 10)).executes(c -> {
                     Arena.debugOrder = IntegerArgumentType.getInteger(c, "beaten");
                     return say(c, "Guardian fights now count " + Arena.order(GameState.get(c.getSource().getServer().overworld())) + " guardians beaten before them.");

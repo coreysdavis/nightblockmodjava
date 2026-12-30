@@ -1912,6 +1912,33 @@ files get the new health (config version 76). Settings: `arenaGuards` (`false` b
 and `arenaHealthPerNight`. `/nb debug guardianorder <beaten>` makes the fights count that many guardians beaten before
 them.
 
+**The Tollkeeper, finished (0.181.0).** The first guardian built all the way to the new plan, and the one to playtest.
+*His guard:* hunched over his toll box, arms locked across it. Ringing one toll bell no longer breaks it: it takes
+**both bells, one soon after the other** (within 10 seconds, 8 the second time), so a team splits up, one to each end
+of the bridge, or one player runs for it ("Ring the other within 10 seconds!"). A single bell still turns him (his back
+counts half again as much) when he is not guarding. *His weak point:* winded after a charge, he stands a moment longer,
+and his **toll box hangs open** (its lid falls, his takings glint, a gold sparkle): hits on it from in front count two
+and a half times. *Shoot it:* the toll gate now has a **striped pole** raised across the way, hung from the booth by a
+chain with a **counterweight**. Shoot the counterweight (it glints now and then) and the pole creaks (its lane marked
+red), then crashes across the deck: 5% of his health and a 3-second stagger if he is under it, a hurt for anyone else
+who is, and a low wall until it is raised again 25 seconds later. Guns only: it is the grown-ups' job while the
+smallest player runs for the bells. *His follower with a job:* every 18 seconds a **Coin-Bearer** comes walking to him,
+glowing gold, a sack in hand and a gold helmet on, fighting nobody. If it reaches him, his toll is paid: he heals 6%
+(never past the top of the third of his bar he is in). From the third guardian on, two can be about. *The toll is due*
+(from the middle third, every 25 seconds or so): a **gold ring** follows someone for two and a half seconds with a
+chime, and when it comes due its hit (5 for every player in the fight) is shared out among everyone standing in it.
+Alone you take it all; get together. *Warnings from the world:* chains rattle and dust falls before his sweep, coins
+hop on the stones where his pole will come down, the stones crack along the way he will charge; from the fifth
+guardian on, these are all the warning there is in his last third. *His last third:* the bridge **cracks right across
+in two places**, and three seconds later breaks there: two gaps two blocks wide, a jump apart, three stretches with a
+bell on each end one. When whoever he is after is across a gap, he **leaps it**: a crouch, a red ring where he will
+come down, then down hard. Ringing a bell across a gap brings him over too. Everything is mended after the fight.
+**For everyone, in every fight:** marks on the ground are now red (get out of them); a gold ring means get together; a
+**violet eye** over your head, with a sound only you hear, means he has just picked you. Settings: `tollWindedTicks`
+(30), `tollWeakMult` (2.5), `tollBellWindow` (10), `tollBellWindowSecond` (8), `tollDueDamage` (5), `tollDueRadius` (3),
+`tollDueSeconds` (25), `tollPoleDamage` (6), `tollPoleShare` (0.05), `tollPoleStagger` (3), `tollPoleRearmSeconds` (25),
+`tollBearerSeconds` (18), `tollBearerHeal` (0.06), `tollLeapDamage` (9).
+
 **Lava from the Foundry, water from the Sunken Garden (0.146.0).** Each zone has a new destination with a merchant who
 is always there. **The Tapping Floor** (the Foundry, from night 4): the last furnace still tapped, a tall brick stack
 with its runner of lava behind iron bars and a step up (nobody walks into it by accident), lava cauldrons beside it, and
@@ -2966,6 +2993,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`, or `long` for a piece of two or three cells) |
 | `/nb debug structure` | op | bring in the next structure now |
 | `/nb debug key` | op | give the team a key |
+| `/nb debug guardianmove <move>` | op | the nearest guardian does that move now, at you (the Tollkeeper: `sweep`, `slam`, `charge`, `due`, `leap`) |
 | `/nb debug guardianorder <beaten>` | op | guardian fights count that many guardians beaten before them, so the later, harder fights can be tried (-1: the real count) |
 | `/nb debug ferry <keys>` | op | the Ferryman counts that many keys (-1: the guardians really beaten) |
 | `/nb debug coil [percent]` | op | everyone down to the Coil's fight; with a percent, sets the Coil's health |

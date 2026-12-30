@@ -129,7 +129,11 @@ final class WonderShots {
         Method ammo = c.getMethod("getAmmo"), hit = c.getMethod("getHitResult");
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, c, e -> {
             try {
-                if (ammo.invoke(e) instanceof Projectile b && b.level() instanceof ServerLevel && b.getOwner() instanceof ServerPlayer p) landed(p, b, (BlockHitResult) hit.invoke(e));
+                if (ammo.invoke(e) instanceof Projectile b && b.level() instanceof ServerLevel && b.getOwner() instanceof ServerPlayer p) {
+                    BlockHitResult r = (BlockHitResult) hit.invoke(e);
+                    Arena.shot(p, r.getBlockPos());
+                    landed(p, b, r);
+                }
             } catch (ReflectiveOperationException ignored) { }
         });
     }

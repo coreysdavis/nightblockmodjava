@@ -154,6 +154,9 @@ final class Arena {
         /** Time for helpers: bring in up to n of them (the Toll Bridge from behind the gate; the Nave from its graves). */
         void helpers(ServerLevel level, Structure s, Fight f, Guardian boss, List<ServerPlayer> here, int n) {}
 
+        /** 0.181.0: a player's bullet hit a block in the arena while the fight is on (shootable parts). */
+        void shot(ServerLevel level, Structure s, Fight f, ServerPlayer p, BlockPos pos) {}
+
         /** The fight is over (won or a retreat), before the arena is mended. */
         void end(ServerLevel level, Structure s, Fight f) {}
     }
@@ -201,6 +204,16 @@ final class Arena {
 
     private static final Map<String, Fight> FIGHTS = new HashMap<>();
 
+    /** WonderShots: a player's bullet hit a block. In an arena with a fight on, the arena may care (a counterweight). */
+    static void shot(ServerPlayer p, BlockPos pos) {
+        if (!(p.level() instanceof ServerLevel level) || level.dimension() != REALM) return;
+        Structure s = arenaOf(level.getServer(), p.getX());
+        Kind k = s == null ? null : kind(s);
+        Fight f = s == null ? null : FIGHTS.get(s.name);
+        if (k == null || f == null || !f.active) return;
+        k.shot(level, s, f, p, pos);
+    }
+
     /** /nb debug guardianorder: the fights count this many guardians beaten before them (-1: the real count). Not saved. */
     static int debugOrder = -1;
 
@@ -245,6 +258,13 @@ final class Arena {
         BlockPos o = origin(s);
         double rx = x - (o.getX() + 0.5), rz = z - (o.getZ() + 0.5);
         return new double[]{rx * Grid.DX[AS] + rz * Grid.DZ[AS] + STAIR_U, rx * PX + rz * PZ + STAIR_V};
+    }
+
+    /** A point in the realm from a place along and across the arena (fractions allowed; centre() for whole blocks). */
+    static Vec3 world(Structure s, double u, double v, double y) {
+        BlockPos o = origin(s);
+        double du = u - STAIR_U, dv = v - STAIR_V;
+        return new Vec3(o.getX() + 0.5 + Grid.DX[AS] * du + PX * dv, y, o.getZ() + 0.5 + Grid.DZ[AS] * du + PZ * dv);
     }
 
     static Vec3 centre(Structure s, int u, int v, int y) {

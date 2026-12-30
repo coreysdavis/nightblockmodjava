@@ -68,7 +68,10 @@ public final class GuardianModels {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(0, 16).addBox(-5.0F, -12.0F, -3.0F, 10.0F, 12.0F, 6.0F), PartPose.offset(0.0F, 12.0F, 0.0F));
-        body.addOrReplaceChild("box", CubeListBuilder.create().texOffs(32, 16).addBox(-3.0F, -10.0F, -5.5F, 6.0F, 5.0F, 3.0F), PartPose.ZERO);
+        PartDefinition box = body.addOrReplaceChild("box", CubeListBuilder.create().texOffs(32, 16).addBox(-3.0F, -10.0F, -5.5F, 6.0F, 5.0F, 3.0F), PartPose.ZERO);
+        // 0.181.0: the box's lid, hinged at the bottom, falls open when he is winded; behind it, his takings glint.
+        box.addOrReplaceChild("coins", CubeListBuilder.create().texOffs(30, 2).addBox(-2.5F, -9.5F, -5.75F, 5.0F, 4.0F, 0.25F), PartPose.ZERO);
+        box.addOrReplaceChild("lid", CubeListBuilder.create().texOffs(32, 16).addBox(-3.0F, -5.0F, -0.6F, 6.0F, 5.0F, 0.6F), PartPose.offset(0.0F, -5.0F, -5.8F));
         body.addOrReplaceChild("coat", CubeListBuilder.create().texOffs(52, 16).addBox(-5.5F, 0.0F, -3.5F, 11.0F, 9.0F, 7.0F), PartPose.ZERO);
         PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-3.5F, -7.0F, -3.5F, 7.0F, 7.0F, 7.0F),
                 PartPose.offset(0.0F, 0.0F, -1.0F));
@@ -99,7 +102,7 @@ public final class GuardianModels {
     }
 
     private static final class TollModel extends HierarchicalModel<Guardians.Tollkeeper> {
-        private final ModelPart root, body, head, rightArm, leftArm, pole, chain, rightLeg, leftLeg;
+        private final ModelPart root, body, head, rightArm, leftArm, pole, chain, rightLeg, leftLeg, lid;
 
         TollModel(ModelPart root) {
             this.root = root;
@@ -111,6 +114,7 @@ public final class GuardianModels {
             this.chain = leftArm.getChild("chain");
             this.rightLeg = root.getChild("right_leg");
             this.leftLeg = root.getChild("left_leg");
+            this.lid = body.getChild("box").getChild("lid");
         }
 
         @Override
@@ -134,6 +138,24 @@ public final class GuardianModels {
             leftArm.zRot = -0.08F;
             chain.xRot = -leftArm.xRot * 0.8F + Mth.sin(age * 0.08F) * 0.06F;   // the chain hangs straight down whatever the arm does
             chain.zRot = -leftArm.zRot;
+
+            // His toll box hangs open while he is winded (the weak point).
+            lid.xRot = t.boxOpen() ? 1.45F + Mth.sin(age * 0.6F) * 0.06F : 0F;
+            // Guarding: hunched over his toll box, both arms locked across it, head down.
+            if (t.guarding() && t.anim() == 0) {
+                body.xRot = 0.42F + breathe * 0.5F;
+                head.xRot += 0.35F;
+                rightArm.xRot = -1.15F;
+                rightArm.yRot = -0.55F;
+                rightArm.zRot = 0.1F;
+                leftArm.xRot = -1.05F;
+                leftArm.yRot = 0.6F;
+                leftArm.zRot = -0.1F;
+                chain.xRot = -leftArm.xRot * 0.8F;
+                pole.xRot = -0.25F;
+                rightLeg.xRot *= 0.3F;
+                leftLeg.xRot *= 0.3F;
+            }
 
             float p = t.animProgress(partial);
             switch (t.anim()) {

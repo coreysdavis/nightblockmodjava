@@ -1499,6 +1499,31 @@ public final class NbConfig {
         public double tollChargeLength = 14;
         public double tollChargeSpeed = 0.8;
         /**
+         * 0.181.0, the Tollkeeper finished. Winded after a charge his toll box hangs open for tollWindedTicks more: hits on
+         * it from in front count tollWeakMult. While he guards, both toll bells must ring within tollBellWindow seconds of
+         * each other (tollBellWindowSecond the second time). From the middle third the toll comes due now and then: a gold
+         * ring on someone for a few seconds, then tollDueDamage for every player in the fight, shared out among whoever is
+         * inside it. Shooting the toll gate's counterweight drops its striped pole: tollPoleDamage to players under it,
+         * tollPoleShare of his health and tollPoleStagger seconds' stagger to him; it is raised again after
+         * tollPoleRearmSeconds. Coin-Bearers walk to him with his toll every tollBearerSeconds: one that reaches him heals
+         * him tollBearerHeal of his health. In the last third the bridge breaks in two places and he leaps the gaps,
+         * coming down for tollLeapDamage.
+         */
+        public int tollWindedTicks = 30;
+        public double tollWeakMult = 2.5;
+        public int tollBellWindow = 10;
+        public int tollBellWindowSecond = 8;
+        public double tollDueDamage = 5;
+        public double tollDueRadius = 3.0;
+        public int tollDueSeconds = 25;
+        public double tollPoleDamage = 6;
+        public double tollPoleShare = 0.05;
+        public int tollPoleStagger = 3;
+        public int tollPoleRearmSeconds = 25;
+        public int tollBearerSeconds = 18;
+        public double tollBearerHeal = 0.06;
+        public double tollLeapDamage = 9;
+        /**
          * 0.141.0: the Sexton's moves in the Sunken Nave: the spade sweep, the grave light (how far it reaches, how fast
          * it rolls along its lane, in blocks a tick) and the bell he cuts down at half health (on anyone still under it).
          * All four candle stands lit hold his dead down for sextonCandleSeconds, and he cowers for sextonCowerSeconds.
