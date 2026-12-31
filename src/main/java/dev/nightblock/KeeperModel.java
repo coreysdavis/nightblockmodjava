@@ -173,6 +173,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 p("rider").zRot = Mth.sin(t * 0.09F) * 0.05F;
                 hands(t, work, 0.07F, 0.08F);
                 p("tool").xRot += Math.max(0, Mth.sin(t * 0.06F) - 0.8F) * 3.0F * work;
+                p("tool").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.185.0: not through his shut door
             }
             case "drover" -> {
                 float ring = Mth.sin(t * 0.09F) * 0.16F * work;

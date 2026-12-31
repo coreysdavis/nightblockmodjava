@@ -981,7 +981,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE COACHMAN - The Waystation, a destination on the Old Road (a place drawn in Tiled, reached along the road). Comes after night 3.
     // Looks: the last coach came in with nobody holding the reins; the horse has been wearing the coachman since - his cape and hat, what is left of him looking out, a whip. Its breath steams.
-    // Place: the ruined coaching inn's broken hall.
+    // Place: the Livery, a row of stable boxes in the ruined coaching inn's broken hall. The last coach's passengers are stabled in three of them: nosebags, hats, boots under the doors. The fourth is swept and empty.
     // Sells: Bread x6 (3), Lanterns x4 (4), Oak Planks x64 (5), Cobblestone Walls x16 (5), Healing Potion (12), Golden Apples x2 (20).
     // Special: no 'only here' ware. Also there: Vigor, Swift and Scavenger perk machines; M1911 and Uzi wall guns.
     // Hours: shuts at nightfall, opens again once the night is won.

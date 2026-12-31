@@ -191,7 +191,7 @@ DOORS = {"cask_door": "Cask Lid", "vault_door": "Vault Door", "pie_door": "Slice
          "wake_table": "Wake Table", "plot_lilies": "Lilies", "tomb_slab": "Tomb Slab", "gibbet_arm": "Gibbet", "gallery_curtain": "Black Curtain",
          "death_masks": "Death Masks", "coffin_ring": "Coffins", "embalm_sheets": "Sheets", "dig_boards": "Boards", "mourning_veil": "Mourning Veil",
          "burial_ovens": "Burial Ovens", "root_arch": "Roots", "last_bricks": "The Last Bricks", "rib_room": "Ribs", "saint_shrine": "Shrine",
-         "five_jars": "Five Jars", "skull_wall": "Wall of Skulls"}
+         "five_jars": "Five Jars", "skull_wall": "Wall of Skulls", "livery_doors": "Stable Doors"}
 
 
 def files():

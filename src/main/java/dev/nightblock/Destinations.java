@@ -782,8 +782,9 @@ public final class Destinations {
                 Direction f = facing(k, m, r);
                 IslandDef sd = stallDef(d);
                 if (NbConfig.settings.shopkeepers) {
-                    Keepers.build(level, s, sd, f, false);
-                    BlockPos[] b = Keepers.box(s, f);
+                    boolean own = Shopfronts.fits(level, s, f, Keepers.look(sd.keeper, sd.name));   // 0.185.0: its own place, where there is room for it
+                    Keepers.build(level, s, sd, f, own);
+                    BlockPos[] b = own ? Keepers.box(s, f, sd) : Keepers.box(s, f);
                     Areas.addRun(level.getServer(), d.name + " shop", b[0], b[1]);
                 } else level.setBlock(s, ModContent.MARKET_STALL.get().defaultBlockState(), 3);
                 GameState.Island isl = new GameState.Island();
