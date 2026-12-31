@@ -774,6 +774,11 @@ final class Commands {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     var gs = p.level().getEntitiesOfClass(Guardians.Guardian.class, p.getBoundingBox().inflate(64), e -> e.isAlive());
                     if (gs.isEmpty()) return say(c, "No guardian near.");
+                    // "break": as if the arena's job had just been done, whatever his guard asks for.
+                    if (StringArgumentType.getString(c, "move").equals("break")) {
+                        gs.get(0).jobDone();
+                        return say(c, "Done.");
+                    }
                     return say(c, gs.get(0).force(StringArgumentType.getString(c, "move"), p) ? "Done." : "It cannot do that now.");
                 })))
                 .then(literal("guardianorder").then(argument("beaten", IntegerArgumentType.integer(-1, 10)).executes(c -> {

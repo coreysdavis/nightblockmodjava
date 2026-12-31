@@ -1648,6 +1648,30 @@ public final class NbConfig {
         public int gardenerValveSeconds = 25;
         public int gardenerSoakSeconds = 5;
         /**
+         * 0.188.0, the Old Gardener finished. The mushrooms on his shoulders swell before his spores: hits high on him then
+         * count gardenerWeakMult, and gardenerBurstHits of them burst the lot on him (staggered gardenerBurstStagger
+         * seconds, no spores). From the middle third a gold ring every gardenerShareSeconds or so: gardenerShareDamage for
+         * every player in the fight, shared out among those inside. A shot crack in the roof breaks wide: rubble
+         * (gardenerRubbleDamage to players under it, gardenerRubbleShare of his health and gardenerRubbleStagger seconds
+         * to him), and pale light gardenerLightRadius wide, where no root grows, until the fight ends. A Root-Crawler
+         * comes to choke a running valve every gardenerCrawlerSeconds. The second time he guards, roots are over the
+         * valves: gardenerCoverHits shots or tugs clear one. In the last third the hall floods, and where he comes up a
+         * wave runs out over the water for gardenerWaveDamage; the lit ground stays dry.
+         */
+        public double gardenerWeakMult = 2.5;
+        public int gardenerBurstHits = 3;
+        public int gardenerBurstStagger = 3;
+        public double gardenerShareDamage = 5;
+        public double gardenerShareRadius = 3.0;
+        public int gardenerShareSeconds = 26;
+        public double gardenerRubbleDamage = 6;
+        public double gardenerRubbleShare = 0.05;
+        public int gardenerRubbleStagger = 3;
+        public double gardenerLightRadius = 4.0;
+        public int gardenerCrawlerSeconds = 16;
+        public int gardenerCoverHits = 4;
+        public double gardenerWaveDamage = 5;
+        /**
          * The Furnace Master (the Crucible, 0.141.0): his hammer slam, his thrown slag (furnaceSlagDamage, and he sets
          * you alight), the ladle he makes pour (furnacePourDamage, also when it falls into the pit at half health), and
          * in phase two how often he glows white-hot (every furnaceHotEverySeconds, for furnaceHotSeconds, scorching anyone

@@ -138,7 +138,7 @@ final class Belfry extends Arena.Kind {
 
     @Override
     String guardHint() {
-        return "wrap all four corner bells";
+        return "wrap all four bells";
     }
 
     @Override

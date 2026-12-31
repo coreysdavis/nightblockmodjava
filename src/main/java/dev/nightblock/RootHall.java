@@ -91,6 +91,77 @@ final class RootHall extends Arena.Kind {
         final List<Crawl> crawls = new ArrayList<>();
         /** The crawled roots, {block, the tick it withers}. */
         final List<long[]> roots = new ArrayList<>();
+        // 0.188.0: each crack in the roof (0 whole, 1 breaking, 2 wide) and when it breaks; the roots over each valve
+        // (hits left); the next Root-Crawler; whether he guarded; the flood (its radius so far, -1: none); the waves.
+        final int[] crack = new int[SHAFTS.length];
+        final long[] crackAt = new long[SHAFTS.length];
+        final int[] cover = new int[3];
+        long nextCrawler;
+        boolean guarded;
+        double flood = -1;
+        final List<Wave> waves = new ArrayList<>();
+    }
+
+    /** A wave running out over the flood from where he came up. */
+    private static final class Wave {
+        Vec3 from = Vec3.ZERO;
+        long at;
+        final Set<UUID> struck = new HashSet<>();
+    }
+
+    private static final String CRAWLER = "nb_root_crawler", BUNDLE = "nb_root_bundle";
+    private static final double WAVE_SPEED = 0.42, WAVE_REACH = 11;
+
+    @javax.annotation.Nullable
+    private static State state(net.minecraft.world.entity.Mob boss) {
+        Structure s = Arena.structureOf(boss);
+        Fight f = s == null ? null : Arena.fightIn(s);
+        return f != null && f.st instanceof State st ? st : null;
+    }
+
+    /** In the pale light under a crack that has broken wide, where no root grows? */
+    static boolean sunlit(net.minecraft.world.entity.Mob boss, Vec3 p) {
+        Structure s = Arena.structureOf(boss);
+        State st = state(boss);
+        if (s == null || st == null) return false;
+        double[] l = Arena.local(s, p.x, p.z);
+        return sunlit(st, l[0], l[1]);
+    }
+
+    private static boolean sunlit(State st, double u, double v) {
+        for (int i = 0; i < SHAFTS.length; i++) if (st.crack[i] == 2 && Math.hypot(u - SHAFTS[i][0] - 0.5, v - SHAFTS[i][1] - 0.5) <= NbConfig.settings.gardenerLightRadius) return true;
+        return false;
+    }
+
+    /** Guardians: he came up through the flood. A wave runs out from him. */
+    static void wave(net.minecraft.world.entity.Mob boss) {
+        State st = state(boss);
+        if (st == null) return;
+        Wave w = new Wave();
+        w.from = boss.position();
+        w.at = boss.level().getGameTime();
+        st.waves.add(w);
+        boss.level().playSound(null, boss.blockPosition(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.HOSTILE, 3.0F, 0.5F);
+    }
+
+    /** One crack in the roof, whole (a slit of light with a crazed rim round it) or broken wide. */
+    private static void crackRoof(ServerLevel level, Structure s, int i, boolean wide) {
+        int d = s.deck;
+        for (int du = -1; du <= 2; du++) for (int dv = -1; dv <= 2; dv++) {
+            int u = SHAFTS[i][0] + du, v = SHAFTS[i][1] + dv;
+            if (u < 0 || u >= L || Math.abs(v) > IN) continue;
+            boolean slit = du >= 0 && du <= 1 && dv >= 0 && dv <= 1;
+            for (int y = d + roof(u, v); y < d + TOP; y++) set(level, at(s, u, v, y), slit || wide ? Blocks.AIR
+                    : y < d + roof(u, v) + 2 ? (du + dv) % 2 == 0 ? Blocks.CRACKED_STONE_BRICKS : Blocks.CALCITE : Blocks.COBBLED_DEEPSLATE);
+            set(level, at(s, u, v, d + TOP), slit || wide ? Blocks.SEA_LANTERN : Blocks.DEEPSLATE);
+        }
+    }
+
+    private static int crackAt(Structure s, BlockPos pos) {
+        if (pos.getY() < s.deck + PIPE + 1) return -1;
+        double[] l = Arena.local(s, pos.getX() + 0.5, pos.getZ() + 0.5);
+        for (int i = 0; i < SHAFTS.length; i++) if (l[0] >= SHAFTS[i][0] - 1.6 && l[0] <= SHAFTS[i][0] + 2.6 && l[1] >= SHAFTS[i][1] - 1.6 && l[1] <= SHAFTS[i][1] + 2.6) return i;
+        return -1;
     }
 
     /** One of the tree's roots crawling across the floor: its marked path, then the root itself, a little further each tick. */
@@ -153,7 +224,7 @@ final class RootHall extends Arena.Kind {
 
     @Override
     String guardHint() {
-        return "run all three sprinklers";
+        return "turn all 3 valves";
     }
 
     @Override
@@ -250,6 +321,7 @@ final class RootHall extends Arena.Kind {
                 if (!level.getBlockState(p).is(Blocks.CHEST)) set(level, p, Blocks.AIR);   // the prize chest stays
             }
         }
+        for (int i = 0; i < SHAFTS.length; i++) crackRoof(level, s, i, false);
         tree(level, s, rng, false);
         pillars(level, s, rng);
         // Under the cracks in the roof: a patch of pale flowers growing in the light, and the light itself.
@@ -431,11 +503,14 @@ final class RootHall extends Arena.Kind {
 
     @Override
     void start(ServerLevel level, Structure s, Fight f, Guardian boss, List<ServerPlayer> here, String name) {
+        ((State) f.st).nextCrawler = level.getGameTime() + 20L * 10;
         Notices.all(level, Notices.card(Items.WATER_BUCKET, ChatFormatting.GOLD, name + " wakes",
                 "Turn on the three valves: the water washes his spores away!",
                 name + " wakes in the Root Hall. Right-click the three valve levers by the walls: their sprinklers wash his spore clouds away, "
                         + "and when all three run at once he is soaked (hits count for more). If the roots grab someone, anyone else can right-click "
-                        + "the roots to tear them away. If everyone inside goes down, the team falls back and he waits by his tree, whole again.").logOnly().type(Notices.GUARDIAN));
+                        + "the roots to tear them away. "
+                        + (Guardian.guards() ? "When he shuts himself in bark, only the three valves open it. Shoot the mushrooms on his shoulders while they swell, and the cracks in "
+                        + "the roof: the light they let in keeps roots off. Stop the Root-Crawlers before they choke a valve. " : "") + "If everyone inside goes down, the team falls back and he waits by his tree, whole again.").logOnly().type(Notices.GUARDIAN));
         for (ServerPlayer p : here) if (!p.isSpectator()) Notices.to(p, Notices.card(Items.WATER_BUCKET, ChatFormatting.GOLD, "Turn on the three valves",
                 "Right-click each valve lever by the walls!", "").type(Notices.GUARDIAN));
     }
@@ -450,8 +525,324 @@ final class RootHall extends Arena.Kind {
         level.playSound(null, BlockPos.containing(c), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.HOSTILE, 3.0F, 0.4F);
         st.nextCrawl = level.getGameTime() + 80;
         for (ServerPlayer p : here) if (!p.isSpectator()) {
-            Game.title(p, Component.empty(), Component.literal("The tree wakes! Its roots crawl across the floor: watch the ground!").withStyle(ChatFormatting.RED));
+            Game.title(p, Component.empty(), Component.literal("The tree wakes! Watch the ground!").withStyle(ChatFormatting.RED));
         }
+    }
+
+    /** The last third: the hall floods from the tree outwards. Only the lit ground stays dry. */
+    @Override
+    void phaseThree(ServerLevel level, Structure s, Fight f, Guardian boss, List<ServerPlayer> here) {
+        State st = (State) f.st;
+        st.flood = 0;
+        if (boss instanceof Gardener g) g.flood = true;
+        level.playSound(null, at(s, TREE_U, 0, s.deck + 1), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.HOSTILE, 4.0F, 0.4F);
+        level.playSound(null, at(s, TREE_U, 0, s.deck + 1), SoundEvents.WEATHER_RAIN, SoundSource.HOSTILE, 4.0F, 0.4F);
+        for (ServerPlayer p : here) if (!p.isSpectator()) {
+            Game.title(p, Component.literal("The hall floods").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.BOLD),
+                    Component.literal("Get onto the lit ground!").withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    private static BlockState shallows(int u, int v) {
+        return ((u * 7 + v * 3) % 3 == 0 ? Blocks.MOSSY_COBBLESTONE_SLAB : Blocks.MUD_BRICK_SLAB).defaultBlockState()
+                .setValue(SlabBlock.TYPE, SlabType.BOTTOM).setValue(SlabBlock.WATERLOGGED, true);
+    }
+
+    /** 0.188.0, each tick: his bark, the roots over the valves, the roof, the Root-Crawlers, the flood and its waves. */
+    private static void later(ServerLevel level, Structure s, State st, long gt, Gardener g, List<ServerPlayer> here) {
+        int d = s.deck;
+        if (g.guarded != st.guarded) {
+            st.guarded = g.guarded;
+            if (g.guarded) {
+                // The valves choke as the bark closes; the second time, roots grow right over them.
+                boolean over = g.guardBreaks >= 1;
+                for (int i = 0; i < 3; i++) {
+                    st.running[i] = 0;
+                    valve(level, s, i, false);
+                    if (over) cover(level, s, st, i);
+                }
+                st.soaked = false;
+                level.playSound(null, g.blockPosition(), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 2.5F, 0.4F);
+                if (over) for (ServerPlayer p : here) if (!p.isSpectator()) {
+                    Game.title(p, Component.empty(), Component.literal("Roots on the valves! Tear them off!").withStyle(ChatFormatting.GOLD));
+                }
+            } else for (int i = 0; i < 3; i++) uncover(level, s, st, i);
+        }
+        for (int i = 0; i < SHAFTS.length; i++) if (st.crack[i] == 0) {
+            if (gt % 25 == i * 6L) {
+                Vec3 c = shaft(s, i, d + PIPE + 3);
+                level.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 2, 0.9, 0.4, 0.9, 0.0);
+            }
+        } else if (st.crack[i] == 1) {
+            Vec3 c = shaft(s, i, d + 1);
+            if (gt % 3 == 0) Guardian.ring(level, c, 2.8, gt + 8 >= st.crackAt[i]);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.CALCITE.defaultBlockState()), c.x, d + PIPE + 2, c.z, 5, 1.2, 0.2, 1.2, 0);
+            if (gt >= st.crackAt[i]) breakRoof(level, s, st, i, g, here, c);
+        }
+        if (st.flood >= 0 && st.flood < 45) {
+            double was = st.flood;
+            st.flood += 0.6;
+            for (int u = 0; u < L; u++) for (int v = -IN; v <= IN; v++) {
+                double r = Math.hypot(u - TREE_U, v);
+                if (r < was || r >= st.flood || trunk(u, v) || lit(st, u, v)) continue;
+                BlockPos p = at(s, u, v, d);
+                if (level.getBlockState(p).getBlock() instanceof SlabBlock || level.getBlockState(p).is(Blocks.DARK_OAK_WOOD)) continue;
+                BlockState on = level.getBlockState(p.above());
+                if (!on.isAir() && on.getCollisionShape(level, p.above()).isEmpty() && !on.is(Blocks.LIGHT)) set(level, p.above(), Blocks.AIR);
+                set(level, p, shallows(u, v));
+                if ((u + v) % 3 == 0) level.sendParticles(ParticleTypes.SPLASH, p.getX() + 0.5, d + 1.1, p.getZ() + 0.5, 4, 0.4, 0.05, 0.4, 0.1);
+            }
+        }
+        waves(level, s, st, gt, g, here);
+        crawlers(level, s, st, gt, g, here);
+    }
+
+    /** Ground the flood leaves dry: under every crack, a little where it is whole, a wide ring where it is broken open. */
+    private static boolean lit(State st, int u, int v) {
+        for (int i = 0; i < SHAFTS.length; i++) {
+            if (Math.hypot(u - SHAFTS[i][0] - 0.5, v - SHAFTS[i][1] - 0.5) <= (st.crack[i] == 2 ? NbConfig.settings.gardenerLightRadius : 1.6)) return true;
+        }
+        return false;
+    }
+
+    /** The middle of a crack, at height y. */
+    private static Vec3 shaft(Structure s, int i, int y) {
+        return Arena.world(s, SHAFTS[i][0] + 0.5, SHAFTS[i][1] + 0.5, y);
+    }
+
+    private static void breakRoof(ServerLevel level, Structure s, State st, int i, Gardener g, List<ServerPlayer> here, Vec3 c) {
+        NbConfig.Settings set = NbConfig.settings;
+        int d = s.deck;
+        st.crack[i] = 2;
+        crackRoof(level, s, i, true);
+        // Anything hanging in the way goes with it.
+        for (int du = -1; du <= 2; du++) for (int dv = -1; dv <= 2; dv++) for (int y = d + PIPE + 1; y < d + TOP; y++) {
+            int u = SHAFTS[i][0] + du, v = SHAFTS[i][1] + dv;
+            if (u >= 0 && u < L && Math.abs(v) <= IN && !level.getBlockState(at(s, u, v, y)).is(Blocks.DARK_OAK_WOOD)) set(level, at(s, u, v, y), Blocks.AIR);
+        }
+        level.playSound(null, BlockPos.containing(c), SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 3.0F, 0.6F);
+        level.playSound(null, BlockPos.containing(c), SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 3.0F, 0.4F);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.CALCITE.defaultBlockState()), c.x, d + 1.5, c.z, 80, 1.6, 0.5, 1.6, 0.2);
+        for (int y = 3; y < PIPE; y += 2) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBBLED_DEEPSLATE.defaultBlockState()), c.x, d + y, c.z, 14, 1.2, 0.8, 1.2, 0.05);
+        level.sendParticles(ParticleTypes.EXPLOSION, c.x, d + 1.5, c.z, 3, 1.0, 0.2, 1.0, 0);
+        // The ground in the light: dry, and in flower at once. Whoever stood in the water there is lifted onto it.
+        double r = set.gardenerLightRadius;
+        for (ServerPlayer p : here) if (Math.hypot(p.getX() - c.x, p.getZ() - c.z) <= r + 0.5 && p.getY() < d + 1 && p.getY() > d - 0.5) p.teleportTo(p.getX(), d + 1, p.getZ());
+        if (Math.hypot(g.getX() - c.x, g.getZ() - c.z) <= r + 1 && g.getY() < d + 1) g.moveTo(g.getX(), d + 1, g.getZ(), g.getYRot(), 0);
+        for (int u = SHAFTS[i][0] - 5; u <= SHAFTS[i][0] + 6; u++) for (int v = SHAFTS[i][1] - 5; v <= SHAFTS[i][1] + 6; v++) {
+            if (u < 0 || u >= L || Math.abs(v) > IN || trunk(u, v) || Math.hypot(u - SHAFTS[i][0] - 0.5, v - SHAFTS[i][1] - 0.5) > r) continue;
+            BlockPos p = at(s, u, v, d);
+            if (!level.getBlockState(p).is(Blocks.DARK_OAK_WOOD)) set(level, p, Blocks.MOSS_BLOCK);
+            BlockState on = level.getBlockState(p.above());
+            if (on.is(Blocks.MANGROVE_ROOTS)) set(level, p.above(), Blocks.AIR);
+            if (level.getBlockState(p.above()).isAir() && level.random.nextInt(4) == 0) set(level, p.above(), level.random.nextBoolean() ? Blocks.LILY_OF_THE_VALLEY : Blocks.AZURE_BLUET);
+        }
+        set(level, at(s, SHAFTS[i][0], SHAFTS[i][1], d + 4), Arena.light(15));
+        for (ServerPlayer p : Arena.fighters(s, here)) if (Math.hypot(p.getX() - c.x, p.getZ() - c.z) <= 2.8) p.hurt(level.damageSources().fallingBlock(null), (float) set.gardenerRubbleDamage);
+        boolean under = !g.sunk() && Math.hypot(g.getX() - c.x, g.getZ() - c.z) <= 3.6 && g.propHit(set.gardenerRubbleShare, set.gardenerRubbleStagger * 20);
+        for (ServerPlayer p : here) p.displayClientMessage(Component.literal(under ? "The roof came down on him!" : "Light pours in: no root can grow there!").withStyle(ChatFormatting.GOLD), true);
+    }
+
+    /** The waves he sends out over the flood: jump them, or stand on dry ground. */
+    private static void waves(ServerLevel level, Structure s, State st, long gt, Gardener g, List<ServerPlayer> here) {
+        int d = s.deck;
+        for (java.util.Iterator<Wave> it = st.waves.iterator(); it.hasNext(); ) {
+            Wave w = it.next();
+            double r = 1.5 + (gt - w.at) * WAVE_SPEED;
+            if (r > WAVE_REACH) {
+                it.remove();
+                continue;
+            }
+            int n = (int) (r * 7);
+            for (int i = 0; i < n; i++) {
+                double a = Math.PI * 2 * i / n;
+                double x = w.from.x + Math.cos(a) * r, z = w.from.z + Math.sin(a) * r;
+                double[] l = Arena.local(s, x, z);
+                if (l[0] < 0 || l[0] > L || Math.abs(l[1]) > IN || lit(st, (int) Math.round(l[0]), (int) Math.round(l[1]))) continue;
+                level.sendParticles(i % 2 == 0 ? ParticleTypes.CLOUD : ParticleTypes.SPLASH, x, d + 1.0, z, 1, 0.05, 0.1, 0.05, 0.0);
+                if (i % 3 == 0) level.sendParticles(Guardians.warn(), x, d + 1.3, z, 1, 0, 0, 0, 0);
+            }
+            for (ServerPlayer p : Arena.fighters(s, here)) {
+                double off = Math.hypot(p.getX() - w.from.x, p.getZ() - w.from.z);
+                if (Math.abs(off - r) > 0.7 || p.getY() > d + 1.15) continue;
+                double[] l = Arena.local(s, p.getX(), p.getZ());
+                if (lit(st, (int) Math.round(l[0]), (int) Math.round(l[1])) || !w.struck.add(p.getUUID())) continue;
+                if (p.hurt(g.damageSources().mobAttack(g), (float) NbConfig.settings.gardenerWaveDamage)) {
+                    if (!Worn.steady(p)) p.push((p.getX() - w.from.x) / Math.max(0.5, off) * 0.7, 0.35, (p.getZ() - w.from.z) / Math.max(0.5, off) * 0.7);
+                    p.hurtMarked = true;
+                }
+            }
+        }
+    }
+
+    // The roots over a valve, second time round: three blocks of them, standing in front of its lever.
+    private static BlockPos coverPos(Structure s, int i, int y) {
+        return lever(s, i).relative(out(i)).atY(s.deck + y);
+    }
+
+    private static void cover(ServerLevel level, Structure s, State st, int i) {
+        st.cover[i] = NbConfig.settings.gardenerCoverHits;
+        for (int y = 1; y <= 3; y++) {
+            BlockPos p = coverPos(s, i, y);
+            set(level, p, Blocks.MANGROVE_ROOTS.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false));
+            for (ServerPlayer in : level.getEntitiesOfClass(ServerPlayer.class, new AABB(p))) {
+                Vec3 to = Vec3.atBottomCenterOf(p.relative(out(i)));
+                in.teleportTo(to.x, s.deck + 1, to.z);
+            }
+        }
+        level.playSound(null, lever(s, i), SoundEvents.MANGROVE_ROOTS_PLACE, SoundSource.HOSTILE, 3.0F, 0.4F);
+    }
+
+    private static void uncover(ServerLevel level, Structure s, State st, int i) {
+        if (st.cover[i] <= 0) return;
+        st.cover[i] = 0;
+        for (int y = 1; y <= 3; y++) {
+            BlockPos p = coverPos(s, i, y);
+            if (!level.getBlockState(p).is(Blocks.MANGROVE_ROOTS)) continue;
+            set(level, p, Blocks.AIR);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_ROOTS.defaultBlockState()), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 14, 0.3, 0.3, 0.3, 0.1);
+        }
+        level.playSound(null, lever(s, i), SoundEvents.MANGROVE_ROOTS_BREAK, SoundSource.BLOCKS, 3.0F, 0.6F);
+    }
+
+    /** A shot at, or a tug on, the roots over a valve. True when that is what it was. */
+    private static boolean tear(ServerLevel level, Structure s, State st, ServerPlayer by, BlockPos pos) {
+        for (int i = 0; i < 3; i++) if (st.cover[i] > 0) for (int y = 1; y <= 3; y++) if (coverPos(s, i, y).equals(pos)) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_ROOTS.defaultBlockState()), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 8, 0.3, 0.3, 0.3, 0.1);
+            level.playSound(null, pos, SoundEvents.MANGROVE_ROOTS_HIT, SoundSource.BLOCKS, 2.0F, 0.7F);
+            if (st.cover[i] == 1) {
+                uncover(level, s, st, i);
+                by.displayClientMessage(Component.literal("The roots are off: turn the valve!").withStyle(ChatFormatting.GOLD), true);
+            } else st.cover[i]--;
+            return true;
+        }
+        return false;
+    }
+
+    /** A crack in the roof shot (it groans, and comes down a moment later), or the roots over a valve. */
+    @Override
+    void shot(ServerLevel level, Structure s, Fight f, ServerPlayer p, BlockPos pos) {
+        if (!(f.st instanceof State st) || !Guardian.guards()) return;
+        if (tear(level, s, st, p, pos)) return;
+        int i = crackAt(s, pos);
+        if (i < 0 || st.crack[i] != 0) return;
+        st.crack[i] = 1;
+        st.crackAt[i] = level.getGameTime() + 16;
+        Vec3 c = shaft(s, i, s.deck + PIPE);
+        level.playSound(null, BlockPos.containing(c), SoundEvents.CALCITE_BREAK, SoundSource.BLOCKS, 4.0F, 0.5F);
+        level.playSound(null, BlockPos.containing(c), SoundEvents.DEEPSLATE_BREAK, SoundSource.BLOCKS, 4.0F, 0.6F);
+    }
+
+    /**
+     * Root-Crawlers: a knot of roots on thin legs that comes out from under a great root while a valve runs, goes to that
+     * valve and chokes it shut. It fights nobody.
+     */
+    private static void crawlers(ServerLevel level, Structure s, State st, long gt, Gardener g, List<ServerPlayer> here) {
+        List<net.minecraft.world.entity.Mob> about = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, Arena.box(s), m -> m.isAlive() && m.getTags().contains(CRAWLER));
+        if (gt % 5 == 0) for (net.minecraft.world.entity.Display.BlockDisplay b : level.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, Arena.box(s),
+                b -> b.getTags().contains(BUNDLE) && (b.getVehicle() == null || !b.getVehicle().isAlive()))) b.discard();
+        for (net.minecraft.world.entity.Mob m : about) {
+            m.setTarget(null);
+            int best = -1;
+            double near = 1e9;
+            for (int i = 0; i < 3; i++) if (st.running[i] > 0) {
+                double q = m.position().distanceTo(Vec3.atBottomCenterOf(coverPos(s, i, 1)));
+                if (q < near) {
+                    near = q;
+                    best = i;
+                }
+            }
+            if (gt % 12 == 0) level.playSound(null, m.blockPosition(), SoundEvents.MANGROVE_ROOTS_STEP, SoundSource.HOSTILE, 1.5F, 0.7F);
+            if (best < 0) {
+                m.getNavigation().stop();
+                m.getPersistentData().putInt("NbChoke", 0);
+                continue;
+            }
+            if (near < 1.8) {
+                m.getNavigation().stop();
+                int k = m.getPersistentData().getInt("NbChoke") + 1;
+                m.getPersistentData().putInt("NbChoke", k);
+                BlockPos lv = lever(s, best);
+                if (k % 5 == 0) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_ROOTS.defaultBlockState()), lv.getX() + 0.5, lv.getY() + 0.5, lv.getZ() + 0.5, 6, 0.3, 0.4, 0.3, 0.02);
+                if (k < 30) continue;
+                m.getPersistentData().putInt("NbChoke", 0);
+                st.running[best] = 0;
+                st.soaked = false;
+                valve(level, s, best, false);
+                level.playSound(null, lv, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 2.0F, 0.5F);
+                for (ServerPlayer p : here) p.displayClientMessage(Component.literal("A Root-Crawler choked a valve shut!").withStyle(ChatFormatting.RED), true);
+                continue;
+            }
+            m.getPersistentData().putInt("NbChoke", 0);
+            if (gt % 10 == 0) {
+                Vec3 to = Vec3.atBottomCenterOf(coverPos(s, best, 1));
+                m.getNavigation().moveTo(to.x, to.y, to.z, 0.95);
+            }
+        }
+        int running = 0;
+        for (long r : st.running) if (r > 0) running++;
+        if (gt < st.nextCrawler || running == 0 || running == 3 || about.size() >= (g.tier >= 2 ? 2 : 1)) return;
+        st.nextCrawler = gt + NbConfig.settings.gardenerCrawlerSeconds * 20L;
+        List<Vec3> from = new ArrayList<>();
+        for (int[] pl : PILLARS) for (int side : new int[]{-2, 3}) {
+            Vec3 at = centre(s, pl[0] + side, pl[1], s.deck + 1);
+            boolean far = true;
+            for (int i = 0; i < 3; i++) if (st.running[i] > 0 && at.distanceTo(Vec3.atBottomCenterOf(coverPos(s, i, 1))) < 8) far = false;
+            if (far && level.getBlockState(BlockPos.containing(at)).isAir()) from.add(at);
+        }
+        if (from.isEmpty()) return;
+        Vec3 at = from.get(level.random.nextInt(from.size()));
+        net.minecraft.world.entity.monster.CaveSpider m = net.minecraft.world.entity.EntityType.CAVE_SPIDER.create(level);
+        if (m == null) return;
+        m.moveTo(at.x, at.y, at.z, 0, 0);
+        m.goalSelector.removeAllGoals(q -> true);
+        m.targetSelector.removeAllGoals(q -> true);
+        net.minecraft.world.entity.ai.attributes.AttributeInstance hp = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (hp != null) hp.setBaseValue(20);
+        m.setHealth(20);
+        m.setCustomName(Component.literal("Root-Crawler").withStyle(ChatFormatting.GREEN));
+        m.setGlowingTag(true);
+        m.setPersistenceRequired();
+        m.addTag(Arena.HELPER);
+        m.addTag(CRAWLER);
+        m.getPersistentData().putString(dev.nightblock.Structures.OF, s.name);
+        m.getPersistentData().putBoolean(Game.WAVE, true);
+        m.getPersistentData().putInt(Game.EMERALDS, 3);
+        level.addFreshEntity(m);
+        // The knot of roots it is, riding on its legs.
+        net.minecraft.world.entity.Entity b = net.minecraft.world.entity.EntityType.BLOCK_DISPLAY.create(level);
+        if (b != null) {
+            net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+            tag.put("block_state", net.minecraft.nbt.NbtUtils.writeBlockState(Blocks.MANGROVE_ROOTS.defaultBlockState()));
+            net.minecraft.nbt.CompoundTag tr = new net.minecraft.nbt.CompoundTag();
+            tr.put("translation", floats(-0.45F, -0.5F, -0.45F));
+            tr.put("scale", floats(0.9F, 0.75F, 0.9F));
+            tr.put("left_rotation", floats(0F, 0.28F, 0F, 0.96F));
+            tr.put("right_rotation", floats(0F, 0F, 0F, 1F));
+            tag.put("transformation", tr);
+            b.load(tag);
+            b.moveTo(at.x, at.y, at.z, 0, 0);
+            b.addTag(BUNDLE);
+            level.addFreshEntity(b);
+            b.startRiding(m, true);
+        }
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), at.x, at.y + 0.3, at.z, 24, 0.5, 0.2, 0.5, 0.1);
+        for (ServerPlayer p : here) {
+            p.playNotifySound(SoundEvents.MANGROVE_ROOTS_BREAK, SoundSource.HOSTILE, 1.6F, 0.5F);
+            p.playNotifySound(SoundEvents.SPIDER_AMBIENT, SoundSource.HOSTILE, 1.2F, 0.6F);
+            p.displayClientMessage(Component.literal("A Root-Crawler goes to choke a valve: stop it!").withStyle(ChatFormatting.GREEN), true);
+        }
+    }
+
+    private static net.minecraft.nbt.ListTag floats(float... f) {
+        net.minecraft.nbt.ListTag out = new net.minecraft.nbt.ListTag();
+        for (float x : f) out.add(net.minecraft.nbt.FloatTag.valueOf(x));
+        return out;
+    }
+
+    @Override
+    void end(ServerLevel level, Structure s, Fight f) {
+        for (net.minecraft.world.entity.Display.BlockDisplay b : level.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, Arena.box(s), b -> b.getTags().contains(BUNDLE))) b.discard();
     }
 
     @Override
@@ -460,6 +851,7 @@ final class RootHall extends Arena.Kind {
         long gt = level.getGameTime();
         int d = s.deck;
         Gardener g = boss instanceof Gardener gg ? gg : null;
+        if (Guardian.guards() && g != null) later(level, s, st, gt, g, here);
         // The valves: water from the running ones, and each shuts in its time.
         List<double[]> zones = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
@@ -543,7 +935,12 @@ final class RootHall extends Arena.Kind {
                 continue;
             }
             if (t < 30) {
-                if (t % 3 == 0) Guardians.Guardian.lane(level, c.from, c.to, 1.0, t > 18);
+                if (t % 3 == 0 && g.marks()) Guardians.Guardian.lane(level, c.from, c.to, 1.0, t > 18);
+                // The ground heaves along the way it will come.
+                if (t % 3 == 1) for (int i = 0; i < 5; i++) {
+                    Vec3 h = c.from.lerp(c.to, level.random.nextDouble());
+                    level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), h.x, d + 1.1, h.z, 3, 0.4, 0.05, 0.4, 0);
+                }
                 continue;
             }
             double front = (t - 30) * 0.5;
@@ -553,6 +950,13 @@ final class RootHall extends Arena.Kind {
             }
             Vec3 u = run.normalize(), side = new Vec3(-u.z, 0, u.x);
             Vec3 at = c.from.add(u.scale(Math.min(front, len)));
+            if (sunlit(g, at)) {
+                // It meets the light, and withers there.
+                level.sendParticles(ParticleTypes.SMOKE, at.x, d + 1.3, at.z, 16, 0.4, 0.3, 0.4, 0.01);
+                level.playSound(null, BlockPos.containing(at), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.0F, 0.7F);
+                st.crawls.remove(ci);
+                continue;
+            }
             BlockPos p = BlockPos.containing(at.x, d + 1, at.z);
             if (c.done.add(p.asLong())) {
                 level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), at.x, d + 1.2, at.z, 8, 0.4, 0.2, 0.4, 0.1);
@@ -560,7 +964,7 @@ final class RootHall extends Arena.Kind {
                 boolean blocked = !level.getEntitiesOfClass(LivingEntity.class, new AABB(p)).isEmpty() || !level.getBlockState(p).isAir();
                 if (!blocked && st.roots.size() < 240) {
                     level.setBlock(p, Blocks.MANGROVE_ROOTS.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false), 2);
-                    st.roots.add(new long[]{p.asLong(), gt + 20L * 20});
+                    st.roots.add(new long[]{p.asLong(), gt + (st.flood >= 0 ? 6L : 20L) * 20});   // sooner gone in the flood, or they would cover it
                 }
             }
             for (ServerPlayer pl : Arena.fighters(s, here)) {
@@ -602,10 +1006,15 @@ final class RootHall extends Arena.Kind {
         State st = (State) f.st;
         if (st == null) return false;
         Gardener g = Arena.bossOf(level, f) instanceof Gardener gg ? gg : null;
+        if (tear(level, s, st, p, pos)) return true;
         if (level.getBlockState(pos).is(Blocks.MANGROVE_ROOTS)) return g != null && g.free(p, pos);
         int i = -1;
         for (int k = 0; k < 3; k++) if (lever(s, k).equals(pos)) i = k;
         if (i < 0) return level.getBlockState(pos).is(Blocks.LEVER);
+        if (st.cover[i] > 0) {
+            p.displayClientMessage(Component.literal("Roots are over it! Shoot them, or tear them off.").withStyle(ChatFormatting.GRAY), true);
+            return true;
+        }
         if (st.running[i] > 0) {
             p.displayClientMessage(Component.literal("This one is running. Turn the others!").withStyle(ChatFormatting.GRAY), true);
             return true;

@@ -493,7 +493,7 @@ public final class GuardianModels {
     }
 
     private static final class GardenerModel extends HierarchicalModel<Guardians.Gardener> {
-        private final ModelPart root, body, skirt, head, rightArm, leftArm, rake, rightLeg, leftLeg;
+        private final ModelPart root, body, skirt, head, rightArm, leftArm, rake, rightLeg, leftLeg, shroom, shroom2;
 
         GardenerModel(ModelPart root) {
             this.root = root;
@@ -503,6 +503,8 @@ public final class GuardianModels {
             this.rightArm = root.getChild("right_arm");
             this.leftArm = root.getChild("left_arm");
             this.rake = rightArm.getChild("rake");
+            this.shroom = body.getChild("mushroom");
+            this.shroom2 = body.getChild("mushroom2");
             this.rightLeg = root.getChild("right_leg");
             this.leftLeg = root.getChild("left_leg");
         }
@@ -528,9 +530,31 @@ public final class GuardianModels {
             rightArm.xRot = -walk * 0.25F - 0.25F;
             leftArm.xRot = walk * 0.4F + breathe;
             leftArm.zRot = -0.12F;
+            if (t.open()) {
+                // The mushrooms on his shoulders swell and throb before the spores fly (the weak point).
+                float big = 1.4F + 2.4F * t.animProgress(partial) + Mth.sin(age * 0.9F) * 0.15F;
+                for (ModelPart m : new ModelPart[]{shroom, shroom2}) m.xScale = m.yScale = m.zScale = big;
+            }
+            if (t.guarding() && t.anim() == 0) {
+                // Curled up in his bark (the staves of it are a layer of their own).
+                body.xRot = 0.6F + breathe * 0.4F;
+                head.xRot += 0.35F;
+                rightArm.xRot = -1.2F;
+                rightArm.yRot = -0.7F;
+                leftArm.xRot = -1.2F;
+                leftArm.yRot = 0.7F;
+            }
 
             float p = t.animProgress(partial);
             switch (t.anim()) {
+                case Guardians.SHARE -> {
+                    // One long arm held out, the root fingers spread at whoever carries the seed.
+                    float in = span(p, 0.0F, 0.15F) * (1 - span(p, 0.88F, 1.0F));
+                    leftArm.xRot = -1.55F * in + Mth.sin(age * 0.4F) * 0.05F * in;
+                    leftArm.yRot = 0.1F * in;
+                    head.xRot -= 0.2F * in;
+                    body.yRot = 0.2F * in;
+                }
                 case Guardians.RAKE -> {
                     // The rake swung up and round, then dragged across in front of him.
                     float up = span(p, 0.0F, 0.5F) * (1 - span(p, 0.85F, 1.0F));
@@ -605,12 +629,39 @@ public final class GuardianModels {
         }
     }
 
+    /** His guard: staves of old bark closed round him, with gaps his eyes look out of. */
+    private static final class Bark extends net.minecraft.client.renderer.entity.layers.RenderLayer<Guardians.Gardener, GardenerModel> {
+        Bark(RenderLayerParent<Guardians.Gardener, GardenerModel> parent) {
+            super(parent);
+        }
+
+        @Override
+        public void render(PoseStack pose, net.minecraft.client.renderer.MultiBufferSource buf, int light, Guardians.Gardener t, float limbSwing, float limbSwingAmount,
+                           float partial, float age, float headYaw, float headPitch) {
+            if (!t.guarding() || t.isInvisible()) return;
+            net.minecraft.client.renderer.block.BlockRenderDispatcher blocks = net.minecraft.client.Minecraft.getInstance().getBlockRenderer();
+            for (int i = 0; i < 7; i++) {
+                pose.pushPose();
+                pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(26F + i * 360F / 7F));
+                // Leaning in at the top, breathing a little, each a different height.
+                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-9F + Mth.sin(age * 0.05F + i) * 1.2F));
+                float tall = 2.0F + (i * 5 % 7) * 0.09F;
+                pose.translate(-0.24F, 1.5F - tall, -0.86F);
+                pose.scale(0.48F, tall, 0.2F);
+                blocks.renderSingleBlock((i % 3 == 1 ? net.minecraft.world.level.block.Blocks.MANGROVE_WOOD : net.minecraft.world.level.block.Blocks.DARK_OAK_WOOD).defaultBlockState(),
+                        pose, buf, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, net.minecraftforge.client.model.data.ModelData.EMPTY, null);
+                pose.popPose();
+            }
+        }
+    }
+
     private static final class GardenerRenderer extends MobRenderer<Guardians.Gardener, GardenerModel> {
         private static final ResourceLocation TEXTURE = skin("old_gardener");
 
         GardenerRenderer(EntityRendererProvider.Context ctx) {
             super(ctx, new GardenerModel(ctx.bakeLayer(GARDENER)), 1.0F);
             addLayer(new Glow<>(this, "old_gardener"));
+            addLayer(new Bark(this));
         }
 
         @Override

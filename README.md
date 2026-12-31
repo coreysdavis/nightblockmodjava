@@ -2131,6 +2131,25 @@ Settings: `sextonSwingDamage` (5), `sextonSwingSeconds` (14), `sextonWeakMult` (
 (0.05), `sextonWaxStagger` (3), `sextonPoolSeconds` (14), `sextonWaxRearmSeconds` (25), `sextonSnufferSeconds` (16),
 `sextonDarkMult` (0.5), `sextonLitMult` (1.25).
 
+**The Old Gardener, finished (0.188.0).** The third; his fight is about ground that will not stay the same. *His guard:*
+he shuts himself up in a **cocoon of old bark**, only his eyes looking out, and only his spores and roots go on. **All three
+valves** running at once open it. The second time, **roots grow over the valves** first: four shots or tugs clear each one.
+*His weak point:* the **mushrooms on his shoulders** swell up huge before his spores fly. Hits high on him then count two and
+a half times, and three of them **burst the lot on him**: no spores, and a 3-second stagger. *Shoot it:* the four **cracks in
+the roof**. Shot, one groans and comes down: 5% of his health and a stagger if he is under it, and pale light four blocks
+wide that stays, where flowers come up and **no root of his can grow**: not the grabbing ones, not the crawling ones. *His
+follower with a job:* a **Root-Crawler**, a knot of roots on thin legs, goes to a running valve and chokes it shut. *The seed*
+(from the middle third): a **gold ring** on someone, its hit shared among everyone in it. *Warnings from the world:* the
+ground heaves where something will come up. *His last third:* the **hall floods** from his tree outwards, all but the lit
+ground, and wherever he comes up a **wave** runs out over the water: jump it, or stand on dry ground.
+
+![The Old Gardener's mushrooms swelling under his tree, his bark cocoon, and the flooded hall with its lit ground](docs/guardian_gardener.png)
+
+Settings: `gardenerWeakMult` (2.5), `gardenerBurstHits` (3), `gardenerBurstStagger` (3), `gardenerShareDamage` (5),
+`gardenerShareRadius` (3), `gardenerShareSeconds` (26), `gardenerRubbleDamage` (6), `gardenerRubbleShare` (0.05),
+`gardenerRubbleStagger` (3), `gardenerLightRadius` (4), `gardenerCrawlerSeconds` (16), `gardenerCoverHits` (4),
+`gardenerWaveDamage` (5).
+
 **Lava from the Foundry, water from the Sunken Garden (0.146.0).** Each zone has a new destination with a merchant who
 is always there. **The Tapping Floor** (the Foundry, from night 4): the last furnace still tapped, a tall brick stack
 with its runner of lava behind iron bars and a step up (nobody walks into it by accident), lava cauldrons beside it, and
@@ -2627,9 +2646,9 @@ the 32 nearest within 48 blocks of a player shine at once.
 you climb back up where you last stood, at half health (`fallClimbHealth`; 0: the old way). A Goose Feather still sets you back
 unhurt. At night a fall is a down, as before. In the last 90 seconds of the day, Gold and Diamond source blocks drop twice.
 
-**The other guardians, finished (0.188.0, not released yet).** The **Sexton** has the fight the Tollkeeper got in 0.181.0: a
+**The other guardians, finished (0.188.0, not released yet).** The **Sexton** and the **Old Gardener** have the fight the Tollkeeper got in 0.181.0: a
 guard only his arena's job breaks, a weak point that opens, something overhead to shoot down on him, a follower with a job,
-and a last third that changes the room (see "The Sexton, finished"). The network version is 61: everybody needs 0.188.0 to
+and a last third that changes the room (see "The Sexton, finished" and the ones after it). The network version is 61: everybody needs 0.188.0 to
 join a 0.188.0 server.
 
 **Keys for the Crypt (0.187.0, not released yet).** The Crypt's skull doors want a Skull Key now, and a machine in its new entrance
@@ -3306,7 +3325,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb debug gotogate` | op | takes you to the front of a locked gate whose zone is known, facing its lock |
 | `/nb debug gotoshop` | op | takes you in front of the next island shop in turn, facing its keeper |
 | `/nb debug hours <-1..2>` | op | holds every shop open (0), about to shut (1) or shut (2) whatever the hour, for testing shutters and doors; -1 gives it back to the clock |
-| `/nb debug guardianmove <move>` | op | the nearest guardian does that move now, at you (the Tollkeeper: `sweep`, `slam`, `charge`, `due`, `leap`; the Sexton: `spade`, `beam`, `swing`, `tether`) |
+| `/nb debug guardianmove <move>` | op | the nearest guardian does that move now, at you (the Tollkeeper: `sweep`, `slam`, `charge`, `due`, `leap`; the Sexton: `spade`, `beam`, `swing`, `tether`; the Old Gardener: `rake`, `spores`, `grab`, `sink`, `share`; any: `break`, his guard broken) |
 | `/nb debug guardianorder <beaten>` | op | guardian fights count that many guardians beaten before them, so the later, harder fights can be tried (-1: the real count) |
 | `/nb debug ferry <keys>` | op | the Ferryman counts that many keys (-1: the guardians really beaten) |
 | `/nb debug coil [percent]` | op | everyone down to the Coil's fight; with a percent, sets the Coil's health |

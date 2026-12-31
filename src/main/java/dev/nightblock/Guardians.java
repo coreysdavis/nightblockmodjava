@@ -145,6 +145,8 @@ final class Guardians {
     static final byte LEAP = 103, DUE = 104;
     // 0.188.0, the Sexton: his lantern swung like a censer, and the tether.
     static final byte SWING = 105, TETHER = 106;
+    // Any guardian's: a gold ring on someone, its hit shared out among everyone in it.
+    static final byte SHARE = 107;
 
     // 0.181.0, one telegraph language for every guardian: red marks = get out; gold = get together (the hit is shared
     // out among everyone inside); violet over your head = he is coming for you.
@@ -297,6 +299,12 @@ final class Guardians {
         /** Where a hit landed on him, as a share of his height (0 at his feet), from a projectile's place; -1 if not known. */
         protected double hitHeight(DamageSource src) {
             if (src.getDirectEntity() == null || src.getDirectEntity() == src.getEntity()) return -1;
+            // A bullet is often still where it was fired from when it hits: a player's is taken along their aim to him.
+            if (src.getEntity() instanceof ServerPlayer p) {
+                Vec3 eye = p.getEyePosition(), aim = p.getLookAngle();
+                double flat = Math.hypot(aim.x, aim.z), far = Math.max(0, Math.hypot(getX() - eye.x, getZ() - eye.z) - getBbWidth() * 0.5);
+                if (flat > 0.05) return (eye.y + aim.y / flat * far - getY()) / Math.max(0.1, getBbHeight());
+            }
             return (src.getDirectEntity().getY() - getY()) / Math.max(0.1, getBbHeight());
         }
 
@@ -618,6 +626,32 @@ final class Guardians {
                 level.sendParticles(EYE, p.getX() + Math.cos(a) * 0.45, y + Math.sin(a) * 0.22, p.getZ() + Math.sin(a) * 0.45 * 0.3, 1, 0, 0, 0, 0);
             }
             level.sendParticles(EYE, p.getX(), y, p.getZ(), 2, 0.05, 0.05, 0.05, 0);
+        }
+
+        /**
+         * One tick of a gold ring following someone (the SHARE move): 50 ticks of chimes, then its hit, each for every player
+         * in the fight, shared out among whoever stands inside. False: they are gone, and the move should end.
+         */
+        protected boolean share(ServerLevel level, int t, @Nullable UUID who, double each, double r, String yours, String theirs) {
+            ServerPlayer on = who == null ? null : level.getServer().getPlayerList().getPlayer(who);
+            List<ServerPlayer> fs = Arena.fighters(this);
+            if (on == null || !fs.contains(on)) return false;
+            aim = on.position();
+            face(aim.subtract(position()));
+            if (t == 1) for (ServerPlayer p : fs) {
+                p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.HOSTILE, 1.5F, 0.8F);
+                p.displayClientMessage(net.minecraft.network.chat.Component.literal(p == on ? yours : theirs.replace("%s", on.getGameProfile().getName()))
+                        .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+            }
+            if (t < 50 && t % 3 == 1) goldRing(level, aim, r, t > 38);
+            if (t < 50 && t % 10 == 5) for (ServerPlayer p : fs) p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.HOSTILE, 1.0F, 0.8F + t * 0.01F);
+            if (t == 50) {
+                List<ServerPlayer> in = new ArrayList<>();
+                for (ServerPlayer p : fs) if (p.position().distanceTo(aim) <= r + 0.3) in.add(p);
+                level.sendParticles(GOLD_HOT, aim.x, aim.y + 1.5, aim.z, 60, r * 0.5, 1.0, r * 0.5, 0);
+                for (ServerPlayer p : in) hit(p, each * fs.size() / in.size(), Vec3.ZERO, 0.2);
+            }
+            return true;
         }
 
         /** A tether from him to someone: break it, with something solid between, or by getting far enough away. */
@@ -1691,9 +1725,90 @@ final class Guardians {
         private Vec3 ripple = Vec3.ZERO;
         private boolean nameShown;
         private int soakTicks;
+        // 0.188.0: how many hits his swollen mushrooms have taken, whether they burst; the gold ring; the flood's wave.
+        private int swollenHits, shareCd = 200;
+        private boolean burst;
+        @Nullable
+        private UUID shareOn;
+        /** RootHall: the hall is flooded (his last third): where he comes up, a wave runs out over the water. */
+        boolean flood;
 
         public Gardener(EntityType<? extends Monster> type, Level level) {
             super(type, level);
+        }
+
+        /** The mushrooms on his shoulders swell before he lets his spores go: hits high on him then count far more, and enough burst them. */
+        @Override
+        protected double weakMult(DamageSource src) {
+            if (!open()) return 1.0;
+            double h = hitHeight(src);
+            if (h >= 0 && h < 0.55) return 1.0;
+            weakHit(position().add(0, 2.9, 0));
+            if (src.getEntity() instanceof ServerPlayer && ++swollenHits >= NbConfig.settings.gardenerBurstHits) burst = true;
+            return NbConfig.settings.gardenerWeakMult;
+        }
+
+        @Override
+        protected boolean unstoppable() {
+            return sunk();
+        }
+
+        /** Down in the roots, where nothing reaches him. */
+        boolean sunk() {
+            return move == SINK && moveTick >= SUNK && moveTick < UP;
+        }
+
+        /** When his spores fly: later since 0.188.0, so there is time to shoot the mushrooms. */
+        private int sporeTick() {
+            return guards() ? 36 : 22;
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (!(level() instanceof ServerLevel level)) return;
+            if (shareCd > 0) shareCd--;
+            open(guards() && !guarded && move == SPORES && moveTick >= 6 && moveTick < sporeTick());
+            if (!burst) return;
+            burst = false;
+            swollenHits = 0;
+            if (move != SPORES) return;
+            // Burst on him: his own spores in his face, and nobody else's.
+            open(false);
+            marks.clear();
+            endMove(40);
+            level.broadcastEntityEvent(this, DRY);
+            staggerTicks = Math.max(staggerTicks, NbConfig.settings.gardenerBurstStagger * 20);
+            cooldown = Math.max(cooldown, NbConfig.settings.gardenerBurstStagger * 20);
+            playSound(SoundEvents.PUFFER_FISH_DEATH, 2.5F, 0.4F);
+            playSound(SoundEvents.SLIME_BLOCK_BREAK, 2.5F, 0.5F);
+            playSound(SoundEvents.ZOMBIE_VILLAGER_HURT, 2.0F, 0.5F);
+            level.sendParticles(SPORE, getX(), getY() + 2.6, getZ(), 60, 0.7, 0.6, 0.7, 0);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.RED_MUSHROOM_BLOCK.defaultBlockState()), getX(), getY() + 2.9, getZ(), 50, 0.6, 0.3, 0.6, 0.2);
+            for (ServerPlayer p : Arena.fighters(this)) p.displayClientMessage(net.minecraft.network.chat.Component.literal("The mushrooms burst on him!").withStyle(net.minecraft.ChatFormatting.GOLD), true);
+        }
+
+        @Override
+        boolean force(String m, ServerPlayer at) {
+            if (asleep || move == ROAR || sunk()) return false;
+            if (move != 0) endMove(0);
+            setTarget(at);
+            switch (m) {
+                case "rake" -> startMove(RAKE);
+                case "spores" -> startMove(SPORES);
+                case "grab" -> startMove(GRAB);
+                case "sink" -> startMove(SINK);
+                case "share" -> {
+                    shareOn = at.getUUID();
+                    startMove(SHARE);
+                }
+                default -> {
+                    return false;
+                }
+            }
+            swollenHits = 0;
+            aimAt(at);
+            return true;
         }
 
         @Override
@@ -1768,6 +1883,10 @@ final class Guardians {
             marks.clear();
             wet.clear();
             releaseAll();
+            flood = burst = false;
+            swollenHits = 0;
+            shareCd = 200;
+            open(false);
             if (isInvisible()) {
                 setInvisible(false);
                 setCustomNameVisible(nameShown);
@@ -1783,14 +1902,15 @@ final class Guardians {
 
         @Override
         protected boolean isPose(byte id) {
-            return id >= RAKE && id <= DRY;
+            return id >= RAKE && id <= DRY || id == SHARE;
         }
 
         @Override
         protected int hitTick(byte m) {
             return switch (m) {
                 case RAKE -> 16;
-                case SPORES -> 22;
+                case SPORES -> sporeTick();
+                case SHARE -> 50;
                 case GRAB -> 24;
                 case SINK -> UP;
                 default -> 0;
@@ -1801,7 +1921,8 @@ final class Guardians {
         protected int length(byte m) {
             return switch (m) {
                 case RAKE -> 28;
-                case SPORES -> 34;
+                case SPORES -> sporeTick() + 12;
+                case SHARE -> 62;
                 case GRAB -> 40;
                 case SINK -> UP + 14;
                 case SOAK -> soakTicks > 0 ? soakTicks : 80;
@@ -1837,7 +1958,23 @@ final class Guardians {
             }
             getLookControl().setLookAt(tgt, 30F, 30F);
             double d = distanceTo(tgt);
+            if (guarded) {
+                // Shut up in his bark he stands rooted, and only his spores and his roots go out.
+                getNavigation().stop();
+                if (--cooldown > 0) return;
+                startMove(random.nextInt(4) > 0 || held.containsKey(tgt.getUUID()) ? SPORES : GRAB);
+                aimAt(tgt);
+                return;
+            }
             if (--cooldown <= 0) {
+                swollenHits = 0;
+                if (guards() && stage >= 1 && shareCd <= 0 && random.nextInt(3) == 0) {
+                    shareCd = NbConfig.settings.gardenerShareSeconds * 20;
+                    shareOn = tgt.getUUID();
+                    getNavigation().stop();
+                    startMove(SHARE);
+                    return;
+                }
                 int r = random.nextInt(10);
                 boolean canGrab = !held.containsKey(tgt.getUUID());
                 if (d < 4.0) startMove(r < 6 ? RAKE : r < 8 && canGrab ? GRAB : SPORES);
@@ -1855,13 +1992,14 @@ final class Guardians {
             aim = position();
             marks.clear();
             if (move == SPORES || move == GRAB) {
-                marks.add(Arena.keepOnDeck(this, tgt.position()));
+                // No root of his can grow up into the wide light.
+                if (move == SPORES || !RootHall.sunlit(this, tgt.position())) marks.add(Arena.keepOnDeck(this, tgt.position()));
                 if (phaseTwo) {
                     // From now on more of you at once: two more clouds, or a second grab.
                     int more = move == SPORES ? 2 : 1;
                     for (ServerPlayer p : Arena.fighters(this)) {
                         if (more <= 0) break;
-                        if (p == tgt || held.containsKey(p.getUUID())) continue;
+                        if (p == tgt || held.containsKey(p.getUUID()) || move == GRAB && RootHall.sunlit(this, p.position())) continue;
                         marks.add(Arena.keepOnDeck(this, p.position()));
                         more--;
                     }
@@ -1888,7 +2026,9 @@ final class Guardians {
             NbConfig.Settings s = NbConfig.settings;
             switch (move) {
                 case RAKE -> {
-                    if (t < 16 && t % 3 == 1) arc(level, 4.5, 80);
+                    if (t < 16 && t % 3 == 1 && marks()) arc(level, 4.5, 80);
+                    if (t < 16 && t % 3 == 2) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MOSS_BLOCK.defaultBlockState()),
+                            getX() + dir.x * 2.6, getY() + 0.2, getZ() + dir.z * 2.6, 8, 1.4, 0.05, 1.4, 0);
                     if (t == 8) playSound(SoundEvents.HOE_TILL, 2.0F, 0.5F);
                     if (t == 16) {
                         playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2.0F, 0.6F);
@@ -1909,7 +2049,7 @@ final class Guardians {
                     // The ripple follows whoever he is after for a while, then holds still: that is where he will come up.
                     if (t > SUNK && t < RIPPLE_FIXED && tgt != null && tgt.isAlive()) ripple = clearSpot(Arena.keepOnDeck(this, tgt.position()));
                     if (t > SUNK && t < UP && t % 3 == 0) {
-                        ring(level, ripple, EMERGE_R, t >= RIPPLE_FIXED);
+                        if (marks()) ring(level, ripple, EMERGE_R, t >= RIPPLE_FIXED);
                         level.sendParticles(dirt, ripple.x, ripple.y + 0.2, ripple.z, 6, 0.9, 0.05, 0.9, 0.05);
                         if (t % 9 == 0) level.playSound(null, BlockPos.containing(ripple), SoundEvents.ROOTED_DIRT_STEP, SoundSource.HOSTILE, 2.0F, 0.5F);
                     }
@@ -1924,13 +2064,17 @@ final class Guardians {
                             Vec3 out = off.lengthSqr() < 0.01 ? dir : off.normalize();
                             hit(p, s.gardenerEmergeDamage, out.scale(0.8), 0.5);
                         }
+                        if (flood) RootHall.wave(this);
                     }
                 }
                 case SPORES -> {
-                    if (t < 22 && t % 3 == 1) for (Vec3 m : marks) sporeRing(level, m);
-                    if (t % 4 == 0 && t < 22) level.sendParticles(SPORE, getX(), getY() + 2.6, getZ(), 6, 0.5, 0.3, 0.5, 0);
+                    int fly = sporeTick();
+                    if (t < fly && t % 3 == 1 && marks()) for (Vec3 m : marks) sporeRing(level, m);
+                    // They creak and swell, higher and higher.
+                    if (t < fly && t % 6 == 3) playSound(SoundEvents.HONEY_BLOCK_SLIDE, 2.0F, 0.6F + t * 0.025F);
+                    if (t % 4 == 0 && t < fly) level.sendParticles(SPORE, getX(), getY() + 2.6, getZ(), 6, 0.5, 0.3, 0.5, 0);
                     if (t == 2) playSound(SoundEvents.PUFFER_FISH_BLOW_UP, 2.0F, 0.4F);
-                    if (t == 22) {
+                    if (t == fly) {
                         playSound(SoundEvents.PUFFER_FISH_BLOW_OUT, 2.0F, 0.4F);
                         long until = level.getGameTime() + s.gardenerSporeSeconds * 20L;
                         for (Vec3 m : marks) {
@@ -1946,7 +2090,7 @@ final class Guardians {
                 case GRAB -> {
                     if (t == 6) playSound(SoundEvents.ROOTED_DIRT_BREAK, 2.0F, 0.6F);
                     if (t < 24 && t % 3 == 1) for (Vec3 m : marks) {
-                        ring(level, m, GRAB_R, t > 15);
+                        if (marks()) ring(level, m, GRAB_R, t > 15);
                         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_ROOTS.defaultBlockState()), m.x, m.y + 0.2, m.z, 4, 0.6, 0.05, 0.6, 0.05);
                     }
                     if (t == 24) {
@@ -1957,6 +2101,18 @@ final class Guardians {
                                 break;
                             }
                         }
+                    }
+                }
+                case SHARE -> {
+                    if (!share(level, t, shareOn, s.gardenerShareDamage, s.gardenerShareRadius, "A seed takes root on you! Get everyone into your gold ring!",
+                            "A seed takes root on %s! Get into the gold ring to share it!")) {
+                        endMove(20);
+                        break;
+                    }
+                    if (t == 50) {
+                        playSound(SoundEvents.PUFFER_FISH_BLOW_OUT, 2.5F, 0.6F);
+                        level.playSound(null, BlockPos.containing(aim), SoundEvents.MANGROVE_ROOTS_BREAK, SoundSource.HOSTILE, 2.5F, 0.6F);
+                        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), aim.x, aim.y + 0.4, aim.z, 50, 1.2, 0.5, 1.2, 0.2);
                     }
                 }
                 case SOAK -> {
@@ -2030,7 +2186,7 @@ final class Guardians {
             held.put(p.getUUID(), h);
             p.setDeltaMovement(Vec3.ZERO);
             p.hurtMarked = true;
-            Game.title(p, net.minecraft.network.chat.Component.empty(), net.minecraft.network.chat.Component.literal("The roots have you! A friend can tear them away!")
+            Game.title(p, net.minecraft.network.chat.Component.empty(), net.minecraft.network.chat.Component.literal(Arena.fighters(this).size() > 1 ? "The roots have you! Call a friend!" : "The roots have you!")
                     .withStyle(net.minecraft.ChatFormatting.GOLD));
             String name = p.getGameProfile().getName();
             for (ServerPlayer q : Arena.fighters(this)) if (q != p) {

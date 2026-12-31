@@ -165,7 +165,7 @@ final class TollBridge extends Arena.Kind {
 
     @Override
     String guardHint() {
-        return "ring both toll bells, quickly";
+        return "ring both toll bells";
     }
 
     @Override
