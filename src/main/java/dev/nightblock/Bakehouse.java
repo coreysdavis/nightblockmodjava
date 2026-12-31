@@ -194,7 +194,9 @@ final class Bakehouse {
                     ModContent.SLAG_DOOR.get(), ModContent.SCRAP_GATE.get(), ModContent.PERSON_MOULD.get(), ModContent.BOILER_HATCH.get(), ModContent.WALL_SHADOWS.get(),
                     ModContent.STEAM_HAMMER.get(), ModContent.STILL_COILS.get(), ModContent.OFFICE_DOOR.get(), ModContent.TOYBOX_LID.get(),
                     ModContent.WAKE_TABLE.get(), ModContent.PLOT_LILIES.get(), ModContent.TOMB_SLAB.get(), ModContent.GIBBET_ARM.get(), ModContent.GALLERY_CURTAIN.get(),
-                    ModContent.DEATH_MASKS.get(), ModContent.COFFIN_RING.get(), ModContent.EMBALM_SHEETS.get(), ModContent.DIG_BOARDS.get(), ModContent.MOURNING_VEIL.get()).build(null));
+                    ModContent.DEATH_MASKS.get(), ModContent.COFFIN_RING.get(), ModContent.EMBALM_SHEETS.get(), ModContent.DIG_BOARDS.get(), ModContent.MOURNING_VEIL.get(),
+                    ModContent.BURIAL_OVENS.get(), ModContent.ROOT_ARCH.get(), ModContent.LAST_BRICKS.get(), ModContent.RIB_ROOM.get(), ModContent.SAINT_SHRINE.get(),
+                    ModContent.FIVE_JARS.get(), ModContent.SKULL_WALL.get()).build(null));
 
     private static final RawAnimation OVEN_OPEN = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.open");
     private static final RawAnimation OVEN_SHUT = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.shut");

@@ -1,0 +1,73 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.saint_shrine.open": {
+   "animation_length": 1.5,
+   "bones": {
+    "left": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "1.50": [
+       0,
+       -118,
+       0
+      ]
+     }
+    },
+    "right": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "1.50": [
+       0,
+       118,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.saint_shrine.shut": {
+   "animation_length": 1.5,
+   "bones": {
+    "left": {
+     "rotation": {
+      "0.00": [
+       0,
+       -118,
+       0
+      ],
+      "1.50": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "right": {
+     "rotation": {
+      "0.00": [
+       0,
+       118,
+       0
+      ],
+      "1.50": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

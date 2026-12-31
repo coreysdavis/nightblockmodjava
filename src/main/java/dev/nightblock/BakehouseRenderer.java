@@ -33,6 +33,18 @@ public class BakehouseRenderer<T extends BlockEntity & GeoBlockEntity> extends G
                     return new ResourceLocation(Nightblock.MODID, "animations/block/" + t.model + ".animation.json");
                 }
             });
+            // What burns or shines on them. GeckoLib refuses a texture that has no glow mask, so only those that have one.
+            addRenderLayer(new AutoGlowingGeoLayer<>(this) {
+                private final java.util.Map<String, Boolean> lit = new java.util.HashMap<>();
+
+                @Override
+                public void render(com.mojang.blaze3d.vertex.PoseStack pose, Bakehouse.DoorTile t, software.bernie.geckolib.cache.object.BakedGeoModel model, net.minecraft.client.renderer.RenderType type,
+                                   net.minecraft.client.renderer.MultiBufferSource buffers, com.mojang.blaze3d.vertex.VertexConsumer buffer, float partial, int light, int overlay) {
+                    if (lit.computeIfAbsent(t.model, m -> net.minecraft.client.Minecraft.getInstance().getResourceManager()
+                            .getResource(new ResourceLocation(Nightblock.MODID, "textures/block/" + m + "_glowmask.png")).isPresent()))
+                        super.render(pose, t, model, type, buffers, buffer, partial, light, overlay);
+                }
+            });
         }
     }
 }

@@ -54,7 +54,8 @@ final class Shopfronts {
                     "baker_road", "gardener_road", "mason_road", "fletcher_road", "painter_road", "smith_road", "brewer_road", "collector_road", "innkeeper",
                     "baker_garden", "gardener_garden", "mason_garden", "fletcher_garden", "painter_garden", "smith_garden", "brewer_garden", "collector_garden", "florist_garden",
                     "baker_foundry", "gardener_foundry", "mason_foundry", "fletcher_foundry", "painter_foundry", "smith_foundry", "brewer_foundry", "collector_foundry", "tinker_foundry",
-                    "baker_cemetery", "gardener_cemetery", "mason_cemetery", "fletcher_cemetery", "painter_cemetery", "smith_cemetery", "brewer_cemetery", "collector_cemetery", "mourner_cemetery" -> true;
+                    "baker_cemetery", "gardener_cemetery", "mason_cemetery", "fletcher_cemetery", "painter_cemetery", "smith_cemetery", "brewer_cemetery", "collector_cemetery", "mourner_cemetery",
+                    "baker_crypt", "gardener_crypt", "mason_crypt", "fletcher_crypt", "painter_crypt", "brewer_crypt", "collector_crypt" -> true;
             default -> false;
         };
     }
@@ -143,6 +144,9 @@ final class Shopfronts {
             case "brewer_cemetery": return new int[]{-3, 3, -3, 3, 6};
             case "collector_cemetery": return new int[]{-4, 4, -3, 4, 5};
             case "mourner_cemetery": return new int[]{-3, 3, -3, 2, 6};
+            // Down in a chamber: two blocks behind the keeper, six high, and the end wall seventeen long.
+            case "baker_crypt": case "gardener_crypt": case "fletcher_crypt": case "painter_crypt": case "brewer_crypt": return new int[]{-4, 4, -2, 3, 5};
+            case "mason_crypt": case "collector_crypt": return new int[]{-8, 8, -2, 3, 5};
             case "gardener_road": return new int[]{-3, 3, -3, 4, 5};
             case "fletcher_road": return new int[]{-2, 2, -3, 5, 5};
             case "mason_road", "collector_road": return new int[]{-3, 3, -3, 3, 6};
@@ -156,14 +160,16 @@ final class Shopfronts {
 
     /** The two corners of the protected area. */
     static BlockPos[] box(BlockPos s, Direction front, String look) {
-        if (below(look)) return new BlockPos[]{at(s, front, -2, -1, -1), at(s, front, 2, 3, 2)};
+        if ("smith_crypt".equals(look)) return new BlockPos[]{at(s, front, -2, -1, -1), at(s, front, 2, 3, 2)};
         int[] g = span(look);
+        if (below(look)) return new BlockPos[]{at(s, front, g[0], -1, g[2]), at(s, front, g[1], g[4], g[3])};
         return new BlockPos[]{at(s, front, g[0], -4, g[2]), at(s, front, g[1], g[4], g[3])};
     }
 
     /** Where the island's chest goes. */
     static BlockPos chest(BlockPos s, Direction front, String look) {
-        if (below(look)) return at(s, front, -2, 0, 1);
+        if ("smith_crypt".equals(look)) return at(s, front, -2, 0, 1);
+        if (below(look)) return at(s, front, -3, 0, 3);
         if (walkIn(look)) return at(s, front, "baker".equals(look) || "innkeeper".equals(look) ? -2 : 2, 0, Bakehouse.STEP_F);   // the round doors swing back to the left
         return switch (look) {
             case "gardener_road" -> at(s, front, -2, 0, 4);
@@ -243,6 +249,13 @@ final class Shopfronts {
             case "brewer_cemetery" -> pavilion(p);
             case "collector_cemetery" -> dig(p);
             case "mourner_cemetery" -> lychgate(p);
+            case "baker_crypt" -> niches(p);
+            case "gardener_crypt" -> rootCellar(p);
+            case "mason_crypt" -> unfinished(p);
+            case "fletcher_crypt" -> ribs(p);
+            case "painter_crypt" -> shrine(p);
+            case "brewer_crypt" -> jars(p);
+            case "collector_crypt" -> skulls(p);
             default -> {}
         }
         if (!below(look)) p.footing();
@@ -1563,6 +1576,165 @@ final class Shopfronts {
             p.set(3 * s, 1, 1, candles(3));
         }
         p.prop("wilted_pot", 3, 0, 2, p.F);
+    }
+
+    // ------------------------------------------------------------------ the Crypt's own shops (0.184.0)
+    // Down in a chamber (Dungeon.room): the wall is at f -3, the roof at y 6, the pillars stand at x -5 and 5, f 1.
+
+    private static BlockState light(int n) {
+        return Blocks.LIGHT.defaultBlockState().setValue(BlockStateProperties.LEVEL, n);
+    }
+
+    private static BlockState barrier() {
+        return b(Blocks.BARRIER);
+    }
+
+    /** The Funeral Oven: the burial niches across the end of the chamber, a loaf baking in each, and the tomb it kneads on. */
+    private static void niches(P p) {
+        p.floor(Blocks.DEEPSLATE_TILES, Blocks.CRACKED_DEEPSLATE_TILES, Blocks.POLISHED_DEEPSLATE);
+        for (int x = -4; x <= 4; x++) for (int y = 0; y <= 4; y++) if (x != 0 || y != 0) p.set(x, y, -2, barrier());
+        p.set(0, 0, -2, facing(ModContent.BURIAL_OVENS.get().defaultBlockState(), p.F));
+        for (int s : new int[]{-1, 1}) {
+            p.set(2 * s, 2, -1, light(12));
+            p.set(2 * s, 0, 1, barrier());
+            p.prop("grain_sacks", 4 * s, 0, -1, p.F);
+            p.set(3 * s, 0, -1, b(Blocks.POLISHED_DEEPSLATE_SLAB));
+            p.set(4 * s, 0, 1, b(Blocks.POLISHED_DEEPSLATE_WALL));
+            p.set(4 * s, 1, 1, candles(4));
+        }
+        p.prop("bone_urn", 4, 0, 0, p.L);
+        p.prop("bone_urn", -4, 0, 0, p.R);
+        p.prop("tomb_plaque", 3, 0, 3, p.F);
+    }
+
+    /** The Root Cellar: the roots that came down through the roof, grown into an arch, and mushrooms on every shelf. */
+    private static void rootCellar(P p) {
+        p.floor(Blocks.ROOTED_DIRT, Blocks.MOSS_BLOCK, Blocks.PODZOL);
+        p.set(0, 0, -2, facing(ModContent.ROOT_ARCH.get().defaultBlockState(), p.F));
+        p.set(0, 1, -2, light(15));                                             // the arch is lit by what is beside its block
+        for (int x = -1; x <= 1; x++) p.set(x, 0, 1, p.log(Blocks.STRIPPED_MANGROVE_LOG, p.R));
+        for (int s : new int[]{-1, 1}) {
+            for (int f = -2; f <= 0; f++) for (int y = 0; y <= 3; y++) p.set(4 * s, y, f, barrier());
+            for (int y = 0; y <= 4; y++) p.set(3 * s, y, 2, barrier());                 // what the arch grows out of
+            p.set(2 * s, 0, 1, b(Blocks.MUDDY_MANGROVE_ROOTS));
+            p.set(2 * s, 0, -2, b(Blocks.MUDDY_MANGROVE_ROOTS));
+            p.set(2 * s, 1, -2, b(s > 0 ? Blocks.POTTED_BROWN_MUSHROOM : Blocks.POTTED_FERN));
+            p.set(3 * s, 0, -1, b(Blocks.MOSS_CARPET));
+            p.set(3 * s, 2, -1, light(14));
+            p.set(2 * s, 4, 1, light(13));
+            // Grown as far as it will grow, so that it stays as it is.
+            p.set(s, 5, 0, Blocks.CAVE_VINES.defaultBlockState().setValue(BlockStateProperties.AGE_25, 25).setValue(BlockStateProperties.BERRIES, true));
+        }
+        p.set(4, 0, 3, b(Blocks.MOSS_CARPET));
+        p.prop("ribcage", 1, 0, -2, p.F);
+        p.prop("skull_pile", -1, 0, -2, p.F);
+    }
+
+    /** The Unfinished Wall: a wall from side to side of the chamber, one gap in it, and him built into the gap to the chin. */
+    private static void unfinished(P p) {
+        Block[] made = {Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.BRICKS, Blocks.POLISHED_ANDESITE};
+        for (int x = -4; x <= 4; x++) for (int f = 1; f <= 3; f++) p.set(x, -1, f, b(p.rng.nextInt(3) == 0 ? Blocks.GRAVEL : p.rng.nextInt(3) == 0 ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS));
+        for (int x = -8; x <= 8; x++) for (int y = 0; y <= 5; y++) if (Math.abs(x) > 1 || y > 2) p.set(x, y, 0, b(made[p.rng.nextInt(made.length)]));
+        for (int x = -1; x <= 1; x++) p.set(x, 0, 1, b(x == 0 ? Blocks.STONE_BRICKS : Blocks.CHISELED_STONE_BRICKS));
+        p.set(0, 2, 1, facing(ModContent.LAST_BRICKS.get().defaultBlockState(), p.F));
+        // What he was working from: a scaffold on one side, bricks and mortar on the other.
+        for (int y = 0; y <= 2; y++) p.set(-3, y, 1, Blocks.SCAFFOLDING.defaultBlockState().setValue(ScaffoldingBlock.DISTANCE, 0));
+        for (int y = 0; y <= 2; y++) p.set(-4, y, 1, Blocks.SCAFFOLDING.defaultBlockState().setValue(ScaffoldingBlock.DISTANCE, 0));
+        p.set(-4, 3, 1, b(Blocks.BRICK_SLAB));
+        p.set(-3, 3, 1, b(Blocks.LANTERN));
+        p.set(3, 0, 1, b(Blocks.BRICKS));
+        p.set(4, 0, 1, b(Blocks.BRICKS));
+        p.set(4, 1, 1, b(Blocks.BRICK_SLAB));
+        p.set(3, 1, 1, b(Blocks.LANTERN));
+        p.set(4, 0, 2, b(Blocks.STONE_BRICK_SLAB));
+        p.set(3, 0, 2, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 2));
+        p.prop("abandoned_tools", 4, 0, 3, p.L);
+        p.set(-2, 0, 1, b(Blocks.STONE_BRICK_WALL));
+        p.set(2, 0, 1, b(Blocks.STONE_BRICK_WALL));
+        for (int x : new int[]{-2, 2}) p.set(x, 1, 1, candles(3));
+    }
+
+    /** The Bone Bow: a ribcage as big as a room, its backbone the bow, strung from end to end, and a candle on every rib. */
+    private static void ribs(P p) {
+        p.floor(Blocks.TUFF, Blocks.GRAVEL, Blocks.BONE_BLOCK);
+        p.set(0, 0, -2, facing(ModContent.RIB_ROOM.get().defaultBlockState(), p.F));
+        for (int x = -1; x <= 1; x++) p.set(x, 0, 1, p.log(Blocks.BONE_BLOCK, p.R));
+        for (int s : new int[]{-1, 1}) {
+            for (int f = -2; f <= 3; f++) for (int y = 0; y <= 4; y++) p.set(4 * s, y, f, barrier());
+            for (int f : new int[]{-1, 2}) p.set(3 * s, 3, f, light(14));
+        }
+        p.prop("skull_pile", -3, 0, -1, p.R);
+        p.set(3, 0, -1, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
+        p.set(3, 0, -2, b(Blocks.FLETCHING_TABLE));
+        p.prop("ribcage", -2, 0, -2, p.F);
+        p.prop("bone_urn", 3, 0, 1, p.L);
+        p.prop("skull_baluster", -3, 0, 1, p.F);
+    }
+
+    /** The Gilded Saint: a side chapel, all gold leaf and candles, kneelers before her, and her shrine with its two doors. */
+    private static void shrine(P p) {
+        p.floor(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.GILDED_BLACKSTONE, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS);
+        p.set(0, 0, -2, facing(ModContent.SAINT_SHRINE.get().defaultBlockState(), p.F));
+        for (int f = 2; f <= 3; f++) p.set(0, 0, f, b(Blocks.RED_CARPET));
+        for (int s : new int[]{-1, 1}) {
+            // Her shrine's sides.
+            for (int f = -1; f <= 1; f++) for (int y = 0; y <= 4; y++) p.set(2 * s, y, f, barrier());
+            // Candles in banks, up to the wall.
+            for (int f = -2; f <= 0; f++) {
+                p.set(3 * s, 0, f, b(f == -2 ? Blocks.CHISELED_POLISHED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE_SLAB));
+                p.set(4 * s, 0, f, b(Blocks.CHISELED_POLISHED_BLACKSTONE));
+                p.set(4 * s, 1, f, candle(f == -1 ? Blocks.YELLOW_CANDLE : Blocks.CANDLE, 4));
+            }
+            p.set(3 * s, 1, -2, candle(Blocks.YELLOW_CANDLE, 3));
+            p.set(4 * s, 0, 1, b(Blocks.GOLD_BLOCK));
+            p.set(4 * s, 1, 1, candle(Blocks.CANDLE, 3));
+        }
+        p.prop("dark_oak_bench", 2, 0, 3, p.B);
+        p.prop("dark_oak_bench", 3, 0, 3, p.B);
+        p.prop("dark_oak_bench", -2, 0, 3, p.B);
+        p.set(0, 3, 1, light(10));
+    }
+
+    private static BlockState candle(Block b, int n) {
+        return b.defaultBlockState().setValue(CandleBlock.CANDLES, n).setValue(CandleBlock.LIT, true);
+    }
+
+    /** The Five Jars: five plinths in a half ring round her, the jar on each of them lit its own colour. */
+    private static void jars(P p) {
+        p.floor(Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE);
+        p.set(0, 0, -2, facing(ModContent.FIVE_JARS.get().defaultBlockState(), p.F));
+        for (int x = -1; x <= 1; x++) p.set(x, 0, 1, b(x == 0 ? Blocks.CHISELED_SANDSTONE : Blocks.CUT_SANDSTONE));
+        for (int y = 1; y <= 3; y++) p.set(0, y, -2, barrier());
+        for (int s : new int[]{-1, 1}) {
+            for (int y = 0; y <= 2; y++) p.set(2 * s, y, -2, barrier());
+            for (int y = 0; y <= 1; y++) p.set(3 * s, y, 0, barrier());
+            p.set(3 * s, 3, 0, light(12));
+            p.set(2 * s, 4, -1, light(13));
+            p.prop("bone_urn", 3 * s, 0, -1, s > 0 ? p.L : p.R);
+            p.set(4 * s, 0, 2, b(Blocks.SANDSTONE_WALL));
+            p.set(4 * s, 1, 2, candles(3));
+        }
+        for (int f = 2; f <= 3; f++) for (int x = -1; x <= 1; x++) p.set(x, 0, f, b(x == 0 ? Blocks.CYAN_CARPET : Blocks.ORANGE_CARPET));
+    }
+
+    /** The Chattering Wall: the end of the chamber is skulls from floor to roof, and the shopkeeper is twelve of them. */
+    private static void skulls(P p) {
+        for (int x = -4; x <= 4; x++) for (int f = -1; f <= 3; f++) p.set(x, -1, f, b(p.rng.nextInt(4) == 0 ? Blocks.BONE_BLOCK : p.rng.nextInt(3) == 0 ? Blocks.GRAVEL : Blocks.POLISHED_DEEPSLATE));
+        for (int x = -8; x <= 8; x++) for (int y = 0; y <= 5; y++) {
+            if (Math.abs(x) > 4) p.set(x, y, 0, Math.abs(x) == 5 || y == 0 || y == 5 ? p.log(Blocks.BONE_BLOCK, Math.abs(x) == 5 ? Direction.UP : p.R) : b(CryptBlocks.WALL.get()));
+            else if (Math.abs(x) > 1 || y > 2) p.set(x, y, 0, barrier());
+        }
+        p.set(0, 0, -2, facing(ModContent.SKULL_WALL.get().defaultBlockState(), p.F));
+        for (int x = -1; x <= 1; x++) p.set(x, 0, 1, p.log(Blocks.BONE_BLOCK, p.R));
+        for (int s : new int[]{-1, 1}) {
+            p.set(2 * s, 2, -1, light(11));
+            p.set(3 * s, 0, 1, b(Blocks.POLISHED_DEEPSLATE_WALL));
+            p.set(3 * s, 1, 1, candles(4));
+            p.set(2 * s, 0, 2, candles(2));
+        }
+        p.prop("skull_pile", 4, 0, 2, p.L);
+        p.prop("skull_pile", -4, 0, 1, p.R);
+        p.prop("bone_urn", 4, 0, 3, p.F);
     }
 
     // ------------------------------------------------------------------ building

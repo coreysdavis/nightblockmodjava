@@ -69,7 +69,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
     public void setupAnim(Keepers.Keeper k, float swing, float amount, float age, float headYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
         float t = (k.shutter(1) > 0.95F ? 0 : age) + k.getId() * 37 % 200;             // dead still behind a shut gate, until it sees you
-        float stare = k.ownShutter() && (trade.equals("smith_crypt") || trade.equals("smith_cemetery")) ? k.stare(age - k.tickCount) * (1 - k.shutter(1)) : k.stare(age - k.tickCount), work = 1 - stare;
+        float stare = k.ownShutter() && java.util.Set.of("smith_crypt", "smith_cemetery", "mason_crypt", "brewer_crypt", "collector_crypt").contains(trade) ? k.stare(age - k.tickCount) * (1 - k.shutter(1)) : k.stare(age - k.tickCount), work = 1 - stare;
         float yaw = Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD * stare, pitch = Mth.clamp(headPitch, -30, 35) * Mth.DEG_TO_RAD * stare;
         float side = (k.getId() & 1) == 0 ? 1 : -1;
         ModelPart body = p("body"), head = p("head");
@@ -585,7 +585,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                     String n = i == 5 ? "head" : "skull" + (i < 5 ? i : i - 1);
                     ModelPart s = p(n);
                     float idle = Mth.sin(t * 0.021F + i * 2.4F), own = Mth.clamp(stare * 2.0F - i * 7 % 12 * 0.08F, 0, 1);
-                    boolean talks = stare > 0.4F ? i == speaking : (int) (t / 30) % 23 == i;
+                    boolean talks = !(k.ownShutter() && k.shutter(1) > 0.3F) && (stare > 0.4F ? i == speaking : (int) (t / 30) % 23 == i);   // 0.184.0: shut, not one of them
                     s.yRot = Mth.clamp(idle * 1.6F, -0.7F, 0.7F) * (1 - own) + Mth.clamp(yaw - (i % 4 - 1.5F) * 0.10F, -0.9F, 0.9F) * own;
                     s.xRot = pitch * 0.6F * own;
                     s.zRot = Mth.sin(t * 0.03F + i) * 0.05F + (talks ? Mth.sin(t * 0.6F) * 0.10F : 0);

@@ -1367,6 +1367,18 @@ Rest are no longer booths, but somewhere built round their keeper out of blocks 
 - **The Grave Robber's:** an open dig, the finds laid out along its edge. Shut: he ducks, and boards go over his corner of it.
 - **Mourner's Rest:** an old lychgate with benches in it and a bank of candles. Shut (at dusk: she keeps day hours): the veil is drawn.
 
+![The Crypt's own shops; the last two pictures are shut](docs/shops_crypt.png)
+
+**And the Crypt's (0.184.0)**, each across the end of its chamber, out in the room with nothing to be shut in:
+
+- **The Funeral Oven:** burial niches used as ovens, a loaf in each, and the tomb it kneads on. Shut: the niches go dark.
+- **The Root Cellar:** roots down through the roof, grown into an arch, mushrooms on every shelf. Shut: the roots close across it.
+- **The Unfinished Wall:** a wall from side to side, and him built into the gap to the chin. Shut: he sets the last bricks and leaves a slot to look out of.
+- **The Bone Bow:** a ribcage as big as a room, strung from end to end, a candle on every rib. Shut: the bow lets go and the candles go out.
+- **The Gilded Saint:** kneelers, banks of candles, and her shrine, all gold leaf. Shut: its two painted doors close.
+- **The Five Jars:** five plinths in a half ring, each jar lit its own colour. Shut: they go out one at a time.
+- **The Chattering Wall:** skulls from floor to roof, twelve of them the shopkeeper. Shut: every eye goes out at once.
+
 The moving pieces are made in Blender (tools/bakehouse). A tree that would stand where one of the larger places does is left out.
 
 **The first nine each shut in their own way too (0.184.0)**, in place of the booth's shutter. The three you walk into shut their doors.

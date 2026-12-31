@@ -1549,7 +1549,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE SHROUD - The Funeral Oven, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
     // Looks: a shroud, still at its kneading. There is nobody under it.
-    // Place: a booth.
+    // Place: a place of its own: burial niches across the end of a chamber, used for ovens, a loaf in each; the shroud kneads on a tomb lid. Shut: the niches go dark.
     // Sells: Bread x8 (4), Mushroom Stew x2 (4), Baked Potatoes x8 (5), Cookies x16 (4), Honey x2 (8), Grave Bread (8).
     // Special: Grave Bread - eat it, and the next thing that hits you does nothing.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1577,7 +1577,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE ROOTS - The Root Cellar, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
     // Looks: the roots came down through the roof and found somebody to wear - a skeleton walking in roots.
-    // Place: a booth.
+    // Place: a place of its own: roots down through the chamber's roof, grown into an arch, mushrooms on every shelf. Shut: the roots close across the arch.
     // Sells: Bone Meal x24 (6), Brown Mushrooms x8 (3), Glow Berries x12 (4), Moss Blocks x16 (3), Rooted Dirt x32 (3), Corpse Candles x4 (7).
     // Special: Corpse Candles - they burn blue while a monster is within 16 blocks.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1599,13 +1599,14 @@
         "Mind where you step. Most of that floor is me."
       ],
       // closing - they go back down into the soil to grow at night.
-      "closing": "We're going back down into the soil. We do our growing at night."
+      "closing": "We're going back down into the soil. We do our growing at night.",
+      "evicted": "Out from under the arch, please. We close quickly, and we hold on."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE WALLED MASON - The Unfinished Wall, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
     // Looks: he was walling somebody up, and was on the wrong side of it when he had finished - bricked in to the chin, one hand got out.
-    // Place: a booth.
+    // Place: a place of his own: a wall from side to side of a chamber, one gap in it, and him built into that to the chin. Shut: he sets the last bricks and leaves a slot.
     // Sells: Stone Bricks x64 (6), Bricks x32 (5), Polished Andesite x48 (4), Stone Brick Walls x16 (3), Iron Bars x16 (7), Loose Bricks x8 (12).
     // Special: Loose Bricks - you can walk through them, and nothing else can. Monsters still claw them down.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1633,7 +1634,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE BONE BOWYER - The Bone Bow, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
     // Looks: a skeleton whose ribs made the best bow; it draws itself.
-    // Place: a booth.
+    // Place: a place of its own: a giant ribcage for a room, strung like a bow from end to end, a candle on every rib. Shut: the candles go out.
     // Sells: Arrows x32 (6), Bones x16 (2), Bow (6), Crossbow (12), Spectral Arrows x8 (8), Bone Whistle (16).
     // Special: Bone Whistle - blow it and get away: they all go to where it was blown. Eight times.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1661,7 +1662,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE GILDED SAINT - The Gilded Saint, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
     // Looks: a saint in her gold, a face in two leaves (a shrine); somebody has been living in there, and talks for her.
-    // Place: a booth like a shrine, with doors.
+    // Place: a place of her own: a side chapel with kneelers and banks of candles, and her shrine, all gold leaf, with its two doors. Shut: the doors close.
     // Sells: Paintings x6 (3), Candles x12 (4), Glow Item Frames x4 (4), Yellow Dye x16 (2), Golden Apples x2 (20), Saint's Eye (18).
     // Special: Saint's Eye - hang it on a wall: whatever it stares at can only crawl. It weeps while it looks.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1719,7 +1720,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE FIVE JARS - The Five Jars, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
     // Looks: they put her away as the custom was, each part in a jar of its own, and all of them came along: a calm face on one lid, a mouth in one, eyes in another, a helping hand.
-    // Place: a booth.
+    // Place: a place of her own: five plinths in a half ring, each jar lit its own colour. Shut: the lights go out one at a time.
     // Sells: Healing Potion (12), Regeneration Potion (12), Night Vision 8 min (4), Slow Falling (6), Milk (5), Last Breath (14).
     // Special: Last Breath - carry it: go down at night, and you have ten seconds more on your feet first.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1747,7 +1748,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE CHATTERING WALL - The Chattering Wall, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
     // Looks: a wall of skulls on long bones, every one of them with something to add - they all want to tell you the price.
-    // Place: a booth.
+    // Place: a place of its own: the whole end wall of a chamber is skulls, floor to roof, the shopkeeper among them. Shut: every eye goes out at once.
     // Sells: Gold Ingots x6 (8), Ender Pearls x2 (12), Spyglass (3), Diamonds x2 (20), Totem of Undying (60), Borrowed Skull (28).
     // Special: Borrowed Skull - carry it: it pays for the next perk you buy, whatever it costs. One perk a day.
     // Hours: shuts at nightfall, opens again once the night is won.

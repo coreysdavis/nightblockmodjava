@@ -214,6 +214,20 @@ final class Closings {
                 pieces(p, k);
                 for (int x = -1; x <= 1; x++) for (int y = 0; y <= 2; y++) if (p.get(x, y, 1).isAir()) set(p, k, x, y, 1, Blocks.BARRIER.defaultBlockState());
             }
+            // Down in the Crypt: the ovens go dark; the last bricks go in, but for a slot; the candles on the ribs, and the bow lets go;
+            // the jars one after another; every eye at once.
+            case "baker_crypt", "mason_crypt", "fletcher_crypt", "brewer_crypt", "collector_crypt" -> {
+                dark(p, k);
+                pieces(p, k);
+            }
+            // The roots close across the arch.
+            case "gardener_crypt" -> {
+                dark(p, k);
+                pieces(p, k);
+                fence(p, k, 0, 4, 2);
+            }
+            // The doors of her shrine. Her candles are left burning.
+            case "painter_crypt" -> pieces(p, k);
             // The lid comes down on him.
             case "tinker_foundry" -> {
                 dark(p, k);
@@ -350,6 +364,23 @@ final class Closings {
             level.playSound(null, x, y, z, shut ? SoundEvents.WOOL_PLACE : SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 1.6F, 0.6F);
         } else if ("smith_cemetery".equals(k.look()) || "collector_cemetery".equals(k.look())) {
             level.playSound(null, x, y, z, shut ? SoundEvents.WOODEN_TRAPDOOR_CLOSE : SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 1.3F, 0.5F);
+        } else if ("baker_crypt".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.FIRE_EXTINGUISH : SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.7F, 0.5F);
+        } else if ("gardener_crypt".equals(k.look())) {
+            level.playSound(null, x, y, z, SoundEvents.MANGROVE_ROOTS_PLACE, SoundSource.BLOCKS, 1.5F, shut ? 0.5F : 0.8F);
+            level.playSound(null, x, y, z, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.BLOCKS, 1.0F, 0.5F);
+        } else if ("mason_crypt".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.STONE_PLACE : SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 1.4F, 0.6F);
+            level.playSound(null, x, y, z, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.5F, 0.5F);
+        } else if ("fletcher_crypt".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.CROSSBOW_SHOOT : SoundEvents.CROSSBOW_LOADING_MIDDLE, SoundSource.BLOCKS, 1.3F, 0.5F);
+        } else if ("painter_crypt".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.WOODEN_DOOR_CLOSE : SoundEvents.WOODEN_DOOR_OPEN, SoundSource.BLOCKS, 1.2F, 0.5F);
+            level.playSound(null, x, y, z, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 0.4F, 1.2F);
+        } else if ("brewer_crypt".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.CANDLE_EXTINGUISH : SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.2F, 0.5F);
+        } else if ("collector_crypt".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.SKELETON_DEATH : SoundEvents.SKELETON_AMBIENT, SoundSource.BLOCKS, 0.9F, 0.6F);
         } else if ("tinker_foundry".equals(k.look())) {
             level.playSound(null, x, y, z, shut ? SoundEvents.CHEST_CLOSE : SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 1.3F, 0.6F);
         } else if ("baker_foundry".equals(k.look()) || "gardener_foundry".equals(k.look()) || "mason_foundry".equals(k.look())) {
@@ -392,6 +423,7 @@ final class Closings {
             case "collector_cemetery" -> new int[]{-1, 1, 0, 2, -1, 0, 5};
             case "mourner_cemetery" -> new int[]{-1, 1, 0, 2, -1, 1, 2};
             case "gardener_garden" -> new int[]{-2, 2, 0, 2, 1, 3, 4};
+            case "gardener_crypt" -> new int[]{-2, 2, 0, 4, 2, 2, 3};
             case "collector_garden" -> new int[]{-2, 2, -1, 2, 1, 2, 3};
             case "painter_road" -> new int[]{-2, 2, 0, 3, 1, 1, 2};
             case "smith_road" -> new int[]{-2, 2, 0, 2, 2, 3, 4};

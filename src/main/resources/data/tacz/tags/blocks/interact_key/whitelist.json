@@ -91,6 +91,13 @@
     "nightblock:coffin_ring",
     "nightblock:embalm_sheets",
     "nightblock:dig_boards",
-    "nightblock:mourning_veil"
+    "nightblock:mourning_veil",
+    "nightblock:burial_ovens",
+    "nightblock:root_arch",
+    "nightblock:last_bricks",
+    "nightblock:rib_room",
+    "nightblock:saint_shrine",
+    "nightblock:five_jars",
+    "nightblock:skull_wall"
   ]
 }

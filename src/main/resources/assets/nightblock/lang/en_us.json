@@ -794,5 +794,12 @@
   "block.nightblock.coffin_ring": "Coffins",
   "block.nightblock.embalm_sheets": "Sheets",
   "block.nightblock.dig_boards": "Boards",
-  "block.nightblock.mourning_veil": "Mourning Veil"
+  "block.nightblock.mourning_veil": "Mourning Veil",
+  "block.nightblock.burial_ovens": "Burial Ovens",
+  "block.nightblock.root_arch": "Roots",
+  "block.nightblock.last_bricks": "The Last Bricks",
+  "block.nightblock.rib_room": "Ribs",
+  "block.nightblock.saint_shrine": "Shrine",
+  "block.nightblock.five_jars": "Five Jars",
+  "block.nightblock.skull_wall": "Wall of Skulls"
 }

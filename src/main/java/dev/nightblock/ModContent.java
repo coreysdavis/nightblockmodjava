@@ -176,6 +176,14 @@ public final class ModContent {
     public static final RegistryObject<Block> EMBALM_SHEETS = shopPiece("embalm_sheets", MapColor.WOOL, SoundType.WOOL, false);
     public static final RegistryObject<Block> DIG_BOARDS = shopPiece("dig_boards", MapColor.WOOD, SoundType.WOOD, false);
     public static final RegistryObject<Block> MOURNING_VEIL = shopPiece("mourning_veil", MapColor.COLOR_BLACK, SoundType.WOOL, false);
+    /** And in the Crypt's. */
+    public static final RegistryObject<Block> BURIAL_OVENS = shopPiece("burial_ovens", MapColor.STONE, SoundType.STONE, false);
+    public static final RegistryObject<Block> ROOT_ARCH = shopPiece("root_arch", MapColor.WOOD, SoundType.ROOTS, false);
+    public static final RegistryObject<Block> LAST_BRICKS = shopPiece("last_bricks", MapColor.STONE, SoundType.STONE, false);
+    public static final RegistryObject<Block> RIB_ROOM = shopPiece("rib_room", MapColor.SAND, SoundType.BONE_BLOCK, false);
+    public static final RegistryObject<Block> SAINT_SHRINE = shopPiece("saint_shrine", MapColor.GOLD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> FIVE_JARS = shopPiece("five_jars", MapColor.SAND, SoundType.STONE, false);
+    public static final RegistryObject<Block> SKULL_WALL = shopPiece("skull_wall", MapColor.SAND, SoundType.BONE_BLOCK, false);
 
     private static RegistryObject<Block> shopPiece(String name, MapColor colour, SoundType sound, boolean still) {
         return BLOCKS.register(name, () -> {
