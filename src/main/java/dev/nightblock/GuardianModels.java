@@ -1101,6 +1101,8 @@ public final class GuardianModels {
         PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-3.5F, -7.0F, -3.5F, 7.0F, 7.0F, 7.0F),
                 PartPose.offset(0.0F, -1.0F, -1.0F));
         head.addOrReplaceChild("helm", CubeListBuilder.create().texOffs(28, 0).addBox(-4.5F, -8.0F, -4.5F, 9.0F, 9.0F, 9.0F), PartPose.ZERO);
+        // 0.188.0: the great padlock at the back of the helm.
+        head.addOrReplaceChild("lock", CubeListBuilder.create().texOffs(24, 50).addBox(-2.5F, -4.0F, 0.0F, 5.0F, 5.0F, 2.0F), PartPose.offset(0.0F, -1.5F, 4.5F));
         PartDefinition right = root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(0, 38).addBox(-2.5F, -1.0F, -2.5F, 5.0F, 14.0F, 5.0F),
                 PartPose.offset(-8.5F, 1.0F, 0.0F));
         PartDefinition left = root.addOrReplaceChild("left_arm", CubeListBuilder.create().mirror().texOffs(0, 38).addBox(-2.5F, -1.0F, -2.5F, 5.0F, 14.0F, 5.0F),
@@ -1120,12 +1122,13 @@ public final class GuardianModels {
     }
 
     private static final class WardenModel extends HierarchicalModel<Guardians.GraveWarden> {
-        private final ModelPart root, body, head, rightArm, leftArm, hook, rightLeg, leftLeg;
+        private final ModelPart root, body, head, rightArm, leftArm, hook, lock, rightLeg, leftLeg;
 
         WardenModel(ModelPart root) {
             this.root = root;
             this.body = root.getChild("body");
             this.head = root.getChild("head");
+            this.lock = head.getChild("lock");
             this.rightArm = root.getChild("right_arm");
             this.leftArm = root.getChild("left_arm");
             this.hook = rightArm.getChild("hook");
@@ -1154,6 +1157,18 @@ public final class GuardianModels {
             leftArm.yRot = -0.25F;
             rightArm.zRot = 0.08F;
 
+            if (t.guarding() && t.anim() == 0) {
+                // Guarding: down behind the tombstone, held square before him.
+                body.xRot = 0.35F + breathe;
+                leftArm.xRot = -1.45F + breathe;
+                leftArm.yRot = 0.55F;
+                rightArm.xRot = 0.35F;
+                head.xRot += 0.15F;
+            }
+            if (t.open()) {
+                float beat = 1.35F + Mth.sin(age * 0.6F) * 0.2F;
+                lock.xScale = lock.yScale = lock.zScale = beat;
+            }
             float p = t.animProgress(partial);
             switch (t.anim()) {
                 case Guardians.HOOK -> {
@@ -1184,6 +1199,35 @@ public final class GuardianModels {
                     hook.xRot = (-Mth.HALF_PI + 0.15F) + 0.9F * lift;
                     body.xRot = 0.1F - 0.2F * lift + 0.35F * stamp;
                     head.xRot += 0.3F * stamp;
+                }
+                case Guardians.RUSH -> {
+                    // Low behind the stone, one foot scraping; then running flat out.
+                    float at = p * 74, go = Mth.clamp((at - 32) / 4F, 0, 1);
+                    body.xRot = 0.45F + 0.2F * go;
+                    leftArm.xRot = -1.5F;
+                    leftArm.yRot = 0.4F;
+                    rightArm.xRot = 0.5F + 0.6F * go;
+                    head.xRot = 0.1F;
+                    rightLeg.xRot = go > 0 ? Mth.sin(age * 0.9F) * 1.1F * go : Math.max(0, Mth.sin(age * 0.4F)) * 0.7F;
+                    leftLeg.xRot = -Mth.sin(age * 0.9F) * 1.1F * go;
+                }
+                case Guardians.DAZED -> {
+                    // Bent double, his helm hanging: the lock at the back of it turned up for anyone to see.
+                    float in = span(p, 0.0F, 0.08F) * (1 - span(p, 0.92F, 1.0F));
+                    body.xRot = 0.1F + 0.55F * in;
+                    head.xRot = 0.95F * in;
+                    head.z -= 5.0F * in;
+                    head.y += 2.0F * in;
+                    head.zRot = Mth.sin(age * 0.25F) * 0.15F * in;
+                    rightArm.xRot = -0.7F * in;
+                    leftArm.xRot = -0.3F * in;
+                    leftArm.zRot = -0.2F * in;
+                }
+                case Guardians.SHARE -> {
+                    // The hook lifted, pointing his dead at someone.
+                    float in = span(p, 0.0F, 0.15F) * (1 - span(p, 0.85F, 1.0F));
+                    rightArm.xRot = -1.7F * in;
+                    body.xRot = 0.1F - 0.15F * in;
                 }
                 case Guardians.CAGED -> {
                     // Gripping the bars and shaking them.

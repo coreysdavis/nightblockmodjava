@@ -107,6 +107,7 @@ final class Movement {
         Settings s = NbConfig.settings;
         if (landing || s.swingWindupTicks <= 0) return false;
         if (!(src.getEntity() instanceof Mob m) || src.getDirectEntity() != m) return false;
+        if (m instanceof Guardians.Guardian) return false;   // 0.188.0: his blows are marked on the floor, and land when they say
         if (!src.is(DamageTypes.MOB_ATTACK) && !src.is(DamageTypes.MOB_ATTACK_NO_AGGRO)) return false;
         if (!m.getPersistentData().getBoolean(Game.WAVE) || !(m.level() instanceof ServerLevel level)) return false;
         if (swings.containsKey(m.getUUID())) return true;

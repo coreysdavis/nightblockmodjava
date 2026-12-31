@@ -149,6 +149,8 @@ final class Guardians {
     static final byte SHARE = 107;
     /** The Bellringer, 0.188.0: the skipping rope, and ringing the fallen great bell. */
     static final byte ROPE = 110, RING = 111;
+    /** The Grave Warden, 0.188.0: his charge, and dazed after it. */
+    static final byte RUSH = 112, DAZED = 113;
     private static final DustParticleOptions ROPE_DUST = new DustParticleOptions(new org.joml.Vector3f(0.78F, 0.62F, 0.38F), 1.3F);
     // 0.188.0, the Furnace Master: three blows on the beat, and coming for someone white-hot.
     static final byte FORGE = 108, CHASE = 109;
@@ -3266,6 +3268,67 @@ final class Guardians {
         private final List<Vec3> lanes = new ArrayList<>();
         private int cageTicks;
         private Vec3 cageAt = Vec3.ZERO;
+        /** 0.188.0: whom he charges, how far he has run, how long the crash leaves him dazed. */
+        @Nullable
+        private UUID rushOn, shareOn;
+        private int rushCd = 140, shareCd = 240, dazeTicks;
+        private Vec3 rushEnd = Vec3.ZERO;
+
+        /** The lock at the back of his helm: only while he is dazed or caged, and only from behind. */
+        @Override
+        protected double weakMult(DamageSource src) {
+            if (!open() || fromFront(src, 100)) return 1.0;
+            weakHit(position().add(0, 3.3, 0).subtract(Vec3.directionFromRotation(0, yBodyRot).scale(0.8)));
+            return NbConfig.settings.wardenWeakMult;
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (!(level() instanceof ServerLevel level) || asleep) return;
+            if (rushCd > 0) rushCd--;
+            if (shareCd > 0) shareCd--;
+            boolean now = guards() && !guarded && (move == DAZED || move == CAGED);
+            if (now && !open()) playSound(SoundEvents.IRON_TRAPDOOR_OPEN, 2.0F, 1.5F);
+            open(now);
+            if (now && tickCount % 5 == 0) {
+                Vec3 c = position().add(0, 3.3, 0).subtract(Vec3.directionFromRotation(0, yBodyRot).scale(1.0));
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, c.x, c.y, c.z, 2, 0.15, 0.15, 0.15, 0.05);
+            }
+        }
+
+        /** He has run into something: bent double, his back to whoever baited him. */
+        private void daze(ServerLevel level, int ticks, String say) {
+            dazeTicks = ticks;
+            startMove(DAZED);
+            for (ServerPlayer p : Arena.fighters(this)) p.displayClientMessage(net.minecraft.network.chat.Component.literal(say).withStyle(net.minecraft.ChatFormatting.GOLD), true);
+        }
+
+        @Override
+        boolean force(String m, ServerPlayer at) {
+            if (asleep || move == ROAR || move == CAGED || !(level() instanceof ServerLevel level)) return false;
+            if (move != 0) endMove(0);
+            setTarget(at);
+            switch (m) {
+                case "hook" -> startMove(HOOK);
+                case "bash" -> startMove(BASH);
+                case "stones" -> startMove(STONES);
+                case "rush" -> {
+                    rushOn = at.getUUID();
+                    startMove(RUSH);
+                }
+                case "share" -> {
+                    shareOn = at.getUUID();
+                    startMove(SHARE);
+                }
+                case "daze" -> daze(level, (int) (NbConfig.settings.wardenDazeSeconds * 20), "He is dazed! Get behind him!");
+                default -> {
+                    return false;
+                }
+            }
+            aimAt(at);
+            return true;
+        }
 
         public GraveWarden(EntityType<? extends Monster> type, Level level) {
             super(type, level);
@@ -3292,11 +3355,14 @@ final class Guardians {
         @Override
         protected void onSleep() {
             lanes.clear();
+            rushCd = 140;
+            shareCd = 240;
+            open(false);
         }
 
         @Override
         protected boolean isPose(byte id) {
-            return id >= HOOK && id <= FREED;
+            return id >= HOOK && id <= FREED || id == RUSH || id == DAZED || id == SHARE;
         }
 
         @Override
@@ -3305,6 +3371,8 @@ final class Guardians {
                 case HOOK -> 18;
                 case BASH -> 22;
                 case STONES -> 26;
+                case RUSH -> 34;
+                case SHARE -> 50;
                 default -> 0;
             };
         }
@@ -3315,6 +3383,9 @@ final class Guardians {
                 case HOOK -> 30;
                 case BASH -> 36;
                 case STONES -> 26 + (int) STONE_LEN + 8;
+                case RUSH -> 34 + 40;
+                case SHARE -> 62;
+                case DAZED -> dazeTicks > 0 ? dazeTicks : 70;
                 case CAGED -> cageTicks > 0 ? cageTicks : 100;
                 case FREED -> 1;
                 case ROAR -> 40;
@@ -3336,6 +3407,22 @@ final class Guardians {
             getLookControl().setLookAt(tgt, 30F, 30F);
             double d = distanceTo(tgt);
             if (--cooldown <= 0) {
+                if (guards() && rushCd <= 0 && d > 5 && random.nextInt(3) > 0) {
+                    rushCd = NbConfig.settings.wardenRushSeconds * 20;
+                    rushOn = tgt.getUUID();
+                    getNavigation().stop();
+                    startMove(RUSH);
+                    aimAt(tgt);
+                    return;
+                }
+                List<ServerPlayer> fs = Arena.fighters(this);
+                if (guards() && stage >= 1 && fs.size() >= 2 && shareCd <= 0) {
+                    shareCd = NbConfig.settings.wardenShareSeconds * 20;
+                    shareOn = fs.get(random.nextInt(fs.size())).getUUID();
+                    getNavigation().stop();
+                    startMove(SHARE);
+                    return;
+                }
                 int r = random.nextInt(6);
                 if (d < 4.5) startMove(r < 4 ? HOOK : BASH);
                 else if (d < 9) startMove(r < 3 ? BASH : STONES);
@@ -3354,6 +3441,7 @@ final class Guardians {
             face(tgt.position().subtract(position()));
             aim = position();
             lanes.clear();
+            if (move == RUSH) rushEnd = Arena.keepOnDeck(this, position().add(dir.scale(NbConfig.settings.wardenRushLength)));
             if (move == BASH) lanes.add(Arena.keepOnDeck(this, position().add(dir.scale(BASH_LEN))));
             else if (move == STONES) {
                 double[] turns = phaseTwo ? new double[]{-20, 20} : new double[]{0};
@@ -3373,7 +3461,8 @@ final class Guardians {
             NbConfig.Settings s = NbConfig.settings;
             switch (move) {
                 case HOOK -> {
-                    if (t < 18 && t % 3 == 1) arc(level, HOOK_R, 85);
+                    if (t < 18 && t % 3 == 1 && marks()) arc(level, HOOK_R, 85);
+                    if (t < 18 && t % 2 == 0) level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX() - dir.z * 2.2, getY() + 1.6, getZ() + dir.x * 2.2, 2, 0.3, 0.3, 0.3, 0.05);
                     if (t == 8) playSound(SoundEvents.CHAIN_PLACE, 1.5F, 0.5F);
                     if (t == 18) {
                         playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2.0F, 0.5F);
@@ -3382,7 +3471,8 @@ final class Guardians {
                 }
                 case BASH -> {
                     Vec3 end = lanes.isEmpty() ? position() : lanes.get(0);
-                    if (t < 22 && t % 3 == 1) lane(level, aim, end, BASH_W, t > 12);
+                    if (t < 22 && t % 3 == 1 && marks()) lane(level, aim, end, BASH_W, t > 12);
+                    if (t < 22) crumble(level, aim, end, 2);
                     if (t == 6) playSound(SoundEvents.SHIELD_BLOCK, 2.0F, 0.5F);
                     if (t >= 22 && t < 28) {
                         // The charge: a few heavy steps along the lane behind the tombstone, shoving whoever is in front.
@@ -3397,7 +3487,8 @@ final class Guardians {
                     }
                 }
                 case STONES -> {
-                    if (t < 26 && t % 3 == 1) for (Vec3 e : lanes) lane(level, aim, e, 0.8, t > 16);
+                    if (t < 26 && t % 3 == 1 && marks()) for (Vec3 e : lanes) lane(level, aim, e, 0.8, t > 16);
+                    if (t < 26) for (Vec3 e : lanes) crumble(level, aim, e, 2);
                     if (t == 10) playSound(SoundEvents.RAVAGER_STEP, 2.5F, 0.4F);
                     if (t >= 26) {
                         int k = t - 25;
@@ -3417,6 +3508,74 @@ final class Guardians {
                         }
                     }
                 }
+                case RUSH -> {
+                    ServerPlayer on = rushOn == null ? null : level.getServer().getPlayerList().getPlayer(rushOn);
+                    if (t == 1) {
+                        playSound(SoundEvents.RAVAGER_ROAR, 2.0F, 0.6F);
+                        if (on != null) on.displayClientMessage(net.minecraft.network.chat.Component.literal("He is coming for you! Bait him!").withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), true);
+                    }
+                    if (t < 34) {
+                        // He turns with whoever he has picked until the last moment, scraping the earth.
+                        if (t < 24 && on != null && Arena.fighters(this).contains(on)) {
+                            face(on.position().subtract(position()));
+                            rushEnd = Arena.keepOnDeck(this, position().add(dir.scale(s.wardenRushLength)));
+                        }
+                        if (on != null && t % 3 == 0) eye(level, on);
+                        if (t % 3 == 1 && marks()) lane(level, position(), rushEnd, 1.3, t > 24);
+                        crumble(level, position(), position().add(dir.scale(4)), 3);
+                        if (t % 8 == 0) playSound(SoundEvents.RAVAGER_STEP, 2.0F, 0.5F);
+                        break;
+                    }
+                    if (t == 34) {
+                        aim = position();
+                        playSound(SoundEvents.RAVAGER_ATTACK, 2.5F, 0.5F);
+                    }
+                    if (GravePit.crash(this, dir)) {
+                        daze(level, (int) (s.wardenDazeSeconds * 20), "He is dazed! Get behind him!");
+                        return;
+                    }
+                    Vec3 was = position();
+                    move(net.minecraft.world.entity.MoverType.SELF, new Vec3(dir.x * 0.75, -0.2, dir.z * 0.75));
+                    level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), getX(), getY() + 0.1, getZ(), 6, 0.6, 0.1, 0.6, 0.1);
+                    if (t % 3 == 0) playSound(SoundEvents.RAVAGER_STEP, 2.0F, 0.7F);
+                    for (ServerPlayer p : Arena.fighters(this)) {
+                        Vec3 rel = new Vec3(p.getX() - getX(), 0, p.getZ() - getZ());
+                        if (rel.length() > 1.9 || p.getY() > getY() + 3 || rel.dot(dir) < -0.5) continue;
+                        Vec3 side = new Vec3(-dir.z, 0, dir.x);
+                        hit(p, s.wardenRushDamage, side.scale(rel.dot(side) >= 0 ? 0.9 : -0.9), 0.4);
+                    }
+                    // Over the dark ring he stumbles: the bait is taken.
+                    if (GravePit.trips(this)) {
+                        daze(level, 45, "He stumbled in the ring! The lever!");
+                        return;
+                    }
+                    double gone = Math.hypot(getX() - was.x, getZ() - was.z);
+                    if (gone < 0.2) {
+                        daze(level, (int) (s.wardenDazeSeconds * 20), "He is dazed! Get behind him!");
+                        return;
+                    }
+                    if (Math.hypot(getX() - aim.x, getZ() - aim.z) >= Math.hypot(rushEnd.x - aim.x, rushEnd.z - aim.z) - 0.4) {
+                        endMove(30);
+                        level.broadcastEntityEvent(this, FREED);
+                        return;
+                    }
+                }
+                case DAZED -> {
+                    if (t % 6 == 0) level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 3.9, getZ(), 5, 0.4, 0.1, 0.4, 0.1);
+                    if (t >= length(DAZED)) {
+                        dazeTicks = 0;
+                        endMove(20);
+                        level.broadcastEntityEvent(this, FREED);
+                        return;
+                    }
+                }
+                case SHARE -> {
+                    if (!share(level, t, shareOn, s.wardenShareDamage, 3.0, "The dead reach for you! Friends!", "The dead want %s! Stand close!")) {
+                        endMove(20);
+                        return;
+                    }
+                    if (t % 5 == 0) level.sendParticles(ParticleTypes.SOUL, aim.x, aim.y + 0.2, aim.z, 6, 1.4, 0.1, 1.4, 0.02);
+                }
                 case CAGED -> {
                     if (position().distanceToSqr(cageAt) > 0.04) teleportTo(cageAt.x, cageAt.y, cageAt.z);
                     if (t % 12 == 0) {
@@ -3432,7 +3591,20 @@ final class Guardians {
                 }
                 default -> {}
             }
-            if (move != CAGED && t >= length(move)) endMove(move == STONES ? 30 : 30 + random.nextInt(20));
+            if (move != CAGED && move != DAZED && t >= length(move)) endMove(move == STONES ? 30 : 30 + random.nextInt(20));
+        }
+
+        /** The keyman has let him out, or the cage is up again. */
+        void uncage() {
+            if (move == CAGED) moveTick = Math.max(moveTick, length(CAGED) - 1);
+        }
+
+        /** The earth itself, loosening along the way a blow will go. */
+        private void crumble(ServerLevel level, Vec3 from, Vec3 to, int n) {
+            for (int i = 0; i < n; i++) {
+                Vec3 p = from.lerp(to, random.nextDouble());
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COARSE_DIRT.defaultBlockState()), p.x, from.y + 0.1, p.z, 2, 0.3, 0.02, 0.3, 0.05);
+            }
         }
 
         @Override

@@ -63,6 +63,12 @@ final class GravePit extends Arena.Kind {
     /** The cage, centred over (CAGE_U, 0): up, its floor this high; the gantry's beam; the ring it is dropped on. */
     private static final int CAGE_U = 20, CAGE_UP = 9, BEAM = 15, POST_V = 5, HOME_U = 30;
     private static final double RING_R = 2.2;
+    /** 0.188.0: gibbets on their posts round the yard, {u, v of the hanging cage, v of the post}: a shot brings one down. */
+    private static final int[][] GIBBETS = {{10, -2, -4}, {14, 4, 6}, {26, -4, -6}, {28, 3, 5}, {32, -2, -4}, {17, -8, -10}};
+    private static final int GIBBET_Y = 6;
+    static final String KEYMAN = "nb_keyman";
+    /** The rows that rise in the last third, and close in: {u from, u to, v (either side)}. */
+    private static final int[][] ROWS = {{5, 36, 10}, {9, 33, 8}};
     /** The graves: rows of {u, v}, the headstone at (u, v), the grave itself the two cells before it (u - 1, u - 2). */
     private static final List<int[]> GRAVES = graves();
 
@@ -92,6 +98,15 @@ final class GravePit extends Arena.Kind {
         final Map<Integer, Long> opening = new HashMap<>();
         final Map<Integer, Long> open = new HashMap<>();
         long nextGrave;
+        /** 0.188.0: the gibbets, 0 hanging, above 0 falling (how far down), below 0 gone (hung again at -n). */
+        final double[] gibbet = new double[GIBBETS.length];
+        /** Each lever held down until then, for the last guard's pair. */
+        final long[] held = new long[2];
+        long nextKeyman, saidGibbet;
+        boolean guarded;
+        /** The last third: when the next row rises, and how many have (-1: not yet that far). */
+        long rowAt;
+        int rows = -1;
     }
 
     @Override
@@ -146,7 +161,7 @@ final class GravePit extends Arena.Kind {
 
     @Override
     String guardHint() {
-        return "drop the cage on him";
+        return "drop the cage!";
     }
 
     @Override
@@ -219,6 +234,14 @@ final class GravePit extends Arena.Kind {
         }
         for (int v = -POST_V; v <= POST_V; v++) set(level, at(s, CAGE_U, v, d + BEAM), Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, across.getAxis()));
         cage(level, s, d + CAGE_UP, true);
+        for (int i = 0; i < GIBBETS.length; i++) {
+            int u = GIBBETS[i][0], v = GIBBETS[i][1], pv = GIBBETS[i][2], in = Integer.signum(v - pv);
+            for (int y = d + 1; y <= d + GIBBET_Y + 3; y++) set(level, at(s, u, pv, y), y <= d + 2 ? Blocks.STRIPPED_DARK_OAK_LOG : Blocks.DARK_OAK_FENCE);
+            for (int k = 1; k <= 2; k++) set(level, at(s, u, pv + in * k, d + GIBBET_Y + 3), Blocks.DARK_OAK_FENCE);
+            for (int y = d + 3; y <= d + GIBBET_Y + 3; y++) Arena.fit(level, at(s, u, pv, y));
+            for (int k = 1; k <= 2; k++) Arena.fit(level, at(s, u, pv + in * k, d + GIBBET_Y + 3));
+            gibbet(level, s, i, d + GIBBET_Y, true);
+        }
         // Dead trees, lantern posts, a broken cart of coffins, an open coffin, bones.
         for (int[] t : new int[][]{{4, -12}, {37, 12}, {23, -12}}) {
             for (int y = d + 1; y <= d + 6; y++) set(level, at(s, t[0], t[1], y), Blocks.STRIPPED_SPRUCE_LOG);
@@ -260,6 +283,16 @@ final class GravePit extends Arena.Kind {
             }
         }
         if (!open) for (int k = 1; k <= 2; k++) set(level, at(s, u - k, v, d - 1), pick(EARTH, new Random(u * 31L + v)));
+    }
+
+    /** One gibbet, its foot at y: a narrow iron cage, what is left of somebody in it, on its bit of chain. */
+    private static void gibbet(ServerLevel level, Structure s, int i, int y, boolean draw) {
+        int u = GIBBETS[i][0], v = GIBBETS[i][1];
+        BlockState[] parts = {Blocks.SPAWNER.defaultBlockState(), Blocks.SPAWNER.defaultBlockState(), Blocks.CHAIN.defaultBlockState()};
+        for (int k = 0; k < 3; k++) {
+            BlockPos p = at(s, u, v, y + k);
+            if (draw ? level.getBlockState(p).isAir() : level.getBlockState(p).is(parts[k].getBlock())) set(level, p, draw ? parts[k] : Blocks.AIR.defaultBlockState());
+        }
     }
 
     private static BlockPos leverAt(Structure s, int side) {
@@ -349,6 +382,255 @@ final class GravePit extends Arena.Kind {
             level.sendParticles(ParticleTypes.ASH, c.x, c.y + 0.3, c.z, 3, 1.0, 0.1, 1.0, 0.0);
         }
         if (f.phaseTwo) graves(level, s, st, gt, boss, here, set);
+        if (!Guardian.guards()) return;
+        if (boss.guarded != st.guarded) {
+            st.guarded = boss.guarded;
+            if (boss.guarded) {
+                st.readyAt = Math.min(st.readyAt, gt + 40);
+                for (ServerPlayer p : here) if (!p.isSpectator()) Game.title(p, Component.empty(), Component.literal(boss.guardBreaks >= 1
+                        ? "Bait him in! Now it takes both levers!" : "Bait him under the cage!").withStyle(ChatFormatting.GOLD));
+            }
+        }
+        for (int i = 0; i < 2; i++) if (st.held[i] > 0 && st.cage == 0 && gt >= st.held[i]) {
+            st.held[i] = 0;
+            lever(level, s, i == 0 ? -1 : 1, false);
+            level.playSound(null, leverAt(s, i == 0 ? -1 : 1), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 2.0F, 0.5F);
+        }
+        gibbets(level, s, st, gt, boss, here);
+        keymen(level, s, st, gt, boss, here);
+        rows(level, s, st, gt, boss, here);
+    }
+
+    // ---------------------------------------------------------------- 0.188.0: gibbets, keymen, and the yard closing in
+
+    private static void gibbets(ServerLevel level, Structure s, State st, long gt, Guardian boss, List<ServerPlayer> here) {
+        NbConfig.Settings set = NbConfig.settings;
+        int d = s.deck;
+        for (int i = 0; i < GIBBETS.length; i++) {
+            Vec3 c = centre(s, GIBBETS[i][0], GIBBETS[i][1], d + 1);
+            boolean over = Math.hypot(boss.getX() - c.x, boss.getZ() - c.z) <= 2.7;
+            if (st.gibbet[i] == 0) {
+                if (!over || boss.guarded) continue;
+                if (gt % 4 == 0) level.sendParticles(ParticleTypes.END_ROD, c.x, d + GIBBET_Y + 1, c.z, 2, 0.4, 0.6, 0.4, 0.01);
+                if (gt % 10 == 0) level.playSound(null, at(s, GIBBETS[i][0], GIBBETS[i][1], d + GIBBET_Y), SoundEvents.CHAIN_STEP, SoundSource.BLOCKS, 2.0F, 0.5F);
+                if (gt >= st.saidGibbet) {
+                    st.saidGibbet = gt + 600;
+                    for (ServerPlayer p : here) p.displayClientMessage(Component.literal("Shoot the cage over his head!").withStyle(ChatFormatting.GOLD), true);
+                }
+            } else if (st.gibbet[i] < 0) {
+                if (gt < -st.gibbet[i]) continue;
+                st.gibbet[i] = 0;
+                gibbet(level, s, i, d + GIBBET_Y, true);
+                level.playSound(null, at(s, GIBBETS[i][0], GIBBETS[i][1], d + GIBBET_Y), SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 2.0F, 0.6F);
+            } else {
+                int was = d + GIBBET_Y - (int) st.gibbet[i];
+                st.gibbet[i] = st.gibbet[i] * 1.35 + 0.25;
+                int now = Math.max(d + 1, d + GIBBET_Y - (int) st.gibbet[i]);
+                if (was != now) gibbet(level, s, i, was, false);
+                if (now > d + 1) {
+                    if (was != now) gibbet(level, s, i, now, true);
+                    continue;
+                }
+                gibbet(level, s, i, now, false);
+                st.gibbet[i] = -(gt + set.wardenGibbetBackSeconds * 20L);
+                BlockPos at = BlockPos.containing(c);
+                level.playSound(null, at, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 3.0F, 0.6F);
+                level.playSound(null, at, SoundEvents.SKELETON_DEATH, SoundSource.BLOCKS, 3.0F, 0.6F);
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()), c.x, c.y + 0.6, c.z, 40, 0.6, 0.5, 0.6, 0.15);
+                level.sendParticles(ParticleTypes.CRIT, c.x, c.y + 0.6, c.z, 25, 0.7, 0.5, 0.7, 0.3);
+                for (ServerPlayer p : Arena.fighters(s, here)) if (Math.hypot(p.getX() - c.x, p.getZ() - c.z) <= 1.4 && p.getY() < d + 3)
+                    p.hurt(boss.damageSources().mobAttack(boss), (float) set.wardenGraveDamage);
+                if (over && boss.propHit(set.wardenGibbetShare, set.wardenGibbetStagger * 20))
+                    for (ServerPlayer p : here) p.displayClientMessage(Component.literal("The cage came down on him!").withStyle(ChatFormatting.GOLD), true);
+            }
+        }
+    }
+
+    /** A shot at a gibbet, or its chain: down it comes. */
+    @Override
+    void shot(ServerLevel level, Structure s, Fight f, ServerPlayer p, BlockPos pos) {
+        if (!(f.st instanceof State st) || !Guardian.guards()) return;
+        for (int i = 0; i < GIBBETS.length; i++) {
+            BlockPos g = at(s, GIBBETS[i][0], GIBBETS[i][1], s.deck + GIBBET_Y);
+            if (st.gibbet[i] != 0 || pos.getX() != g.getX() || pos.getZ() != g.getZ() || pos.getY() < g.getY()) continue;
+            st.gibbet[i] = 0.5;
+            level.playSound(null, g, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 3.0F, 0.7F);
+            return;
+        }
+    }
+
+    /** Keymen: they shamble to the gantry with his keys, let him out of the cage early, and push a held lever back up. */
+    private static void keymen(ServerLevel level, Structure s, State st, long gt, Guardian boss, List<ServerPlayer> here) {
+        NbConfig.Settings set = NbConfig.settings;
+        List<Mob> about = level.getEntitiesOfClass(Mob.class, Arena.box(s), m -> m.isAlive() && m.getTags().contains(KEYMAN));
+        for (Mob m : about) {
+            m.setTarget(null);
+            boolean job = st.cage == 2 && st.caught;
+            int up = st.cage != 0 ? 0 : st.held[0] > 0 ? -1 : st.held[1] > 0 ? 1 : 0;
+            Vec3 to = up != 0 ? centre(s, CAGE_U, up * (POST_V + 2), s.deck + 1) : centre(s, CAGE_U + (m.getId() % 2 == 0 ? 4 : -4), 0, s.deck + 1);
+            if (m.position().distanceTo(to) > 1.6) {
+                m.getPersistentData().putInt("NbKey", 0);
+                if (gt % 10 == 0) m.getNavigation().moveTo(to.x, to.y, to.z, 1.0);
+                continue;
+            }
+            m.getNavigation().stop();
+            if (!job && up == 0) continue;
+            Vec3 look = up != 0 ? Vec3.atCenterOf(leverAt(s, up)) : centre(s, CAGE_U, 0, s.deck + 2);
+            m.getLookControl().setLookAt(look);
+            int k = m.getPersistentData().getInt("NbKey") + 1;
+            m.getPersistentData().putInt("NbKey", k);
+            if (k % 8 == 0) {
+                m.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                level.playSound(null, m.blockPosition(), SoundEvents.CHAIN_HIT, SoundSource.HOSTILE, 1.5F, 1.4F);
+            }
+            if (k < 36) continue;
+            m.getPersistentData().putInt("NbKey", 0);
+            level.playSound(null, m.blockPosition(), SoundEvents.IRON_DOOR_OPEN, SoundSource.HOSTILE, 2.5F, 0.6F);
+            if (up != 0) {
+                st.held[up < 0 ? 0 : 1] = 0;
+                lever(level, s, up, false);
+                for (ServerPlayer p : here) p.displayClientMessage(Component.literal("A Keyman pushed the lever back up!").withStyle(ChatFormatting.RED), true);
+            } else {
+                st.cageAt = gt;
+                if (boss instanceof GraveWarden w) w.uncage();
+                for (ServerPlayer p : here) p.displayClientMessage(Component.literal("A Keyman let him out!").withStyle(ChatFormatting.RED), true);
+            }
+        }
+        if (st.nextKeyman == 0) st.nextKeyman = gt + 200;
+        if (gt < st.nextKeyman || about.size() >= (boss.tier >= 2 ? 2 : 1)) return;
+        st.nextKeyman = gt + set.wardenKeymanSeconds * 20L;
+        // Out of a grave, but never from outside the rows that have risen.
+        List<Integer> from = new ArrayList<>();
+        for (int i = 0; i < GRAVES.size(); i++) if (!st.open.containsKey(i) && (st.rows < 1 || Math.abs(GRAVES.get(i)[1]) < 8 && GRAVES.get(i)[0] > 11 && GRAVES.get(i)[0] < 33)) from.add(i);
+        if (from.isEmpty()) return;
+        Vec3 at = graveCentre(s, from.get(level.random.nextInt(from.size()))).add(0, 0.1, 0);
+        Mob m = Arena.worker(level, s, EntityType.SKELETON, at, "Keyman", ChatFormatting.GOLD, KEYMAN, 24, new net.minecraft.world.item.ItemStack(Items.TRIPWIRE_HOOK), 0x1C1C22);
+        if (m == null) return;
+        level.playSound(null, BlockPos.containing(at), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.HOSTILE, 2.0F, 0.5F);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), at.x, at.y, at.z, 30, 0.5, 0.3, 0.5, 0.1);
+        for (ServerPlayer p : here) {
+            p.playNotifySound(SoundEvents.CHAIN_PLACE, SoundSource.HOSTILE, 2.0F, 1.5F);
+            p.displayClientMessage(Component.literal("A Keyman! It will let him out!").withStyle(ChatFormatting.GOLD), true);
+        }
+    }
+
+    /** The last third: rows of headstones rise round the yard, and then again closer in. */
+    @Override
+    void phaseThree(ServerLevel level, Structure s, Fight f, Guardian boss, List<ServerPlayer> here) {
+        State st = (State) f.st;
+        st.rows = 0;
+        st.rowAt = level.getGameTime() + 80;
+        level.playSound(null, at(s, CAGE_U, 0, s.deck + 1), SoundEvents.WARDEN_EMERGE, SoundSource.HOSTILE, 3.0F, 0.6F);
+        for (ServerPlayer p : here) if (!p.isSpectator()) {
+            Game.title(p, Component.empty(), Component.literal("Graves close in! To the middle!").withStyle(ChatFormatting.RED));
+        }
+    }
+
+    /** True for a place outside the rows that have risen (the way in from the porch stays open, always). */
+    private static boolean outside(int[] row, double u, double v) {
+        if (u < row[0] && Math.abs(v) <= 2.5) return false;
+        return u < row[0] - 0.4 || u > row[1] + 0.4 || Math.abs(v) > row[2] + 0.4;
+    }
+
+    private static void rows(ServerLevel level, Structure s, State st, long gt, Guardian boss, List<ServerPlayer> here) {
+        if (st.rows < 0) return;
+        NbConfig.Settings set = NbConfig.settings;
+        int d = s.deck;
+        if (st.rows < ROWS.length) {
+            int[] r = ROWS[st.rows];
+            long left = st.rowAt - gt;
+            if (left == 60 && st.rows > 0) for (ServerPlayer p : here) p.displayClientMessage(Component.literal("Another row is rising! Further in!").withStyle(ChatFormatting.RED), true);
+            if (left <= 60 && left > 0) {
+                if (left % 4 == 0) for (int[] c : edge(r)) {
+                    Vec3 p = centre(s, c[0], c[1], d + 1);
+                    if ((c[0] + c[1] + left / 4) % 2 == 0) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()), p.x, p.y, p.z, 3, 0.3, 0.05, 0.3, 0.05);
+                    if (left % 8 == 0) level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, p.x, p.y + 0.1, p.z, 1, 0.2, 0, 0.2, 0.01);
+                }
+                if (left % 20 == 0) level.playSound(null, at(s, CAGE_U, 0, d + 1), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.HOSTILE, 4.0F, 0.4F);
+            }
+            if (left <= 0) {
+                Random rng = new Random(gt);
+                for (int[] c : edge(r)) {
+                    BlockPos p = at(s, c[0], c[1], d + 1);
+                    // Whoever stands on the line is put inside it, never shut in or shut out.
+                    for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(p).expandTowards(0, 1, 0))) {
+                        double[] l = Arena.local(s, e.getX(), e.getZ());
+                        double u = Math.max(r[0] + 1.6, Math.min(r[1] - 1.6, l[0])), v = Math.max(-r[2] + 1.6, Math.min(r[2] - 1.6, l[1]));
+                        Vec3 in = Arena.world(s, u, v, d + 1);
+                        e.teleportTo(in.x, d + 1, in.z);
+                    }
+                    if (!level.getBlockState(p.below()).isSolidRender(level, p.below())) continue;
+                    if (level.getBlockState(p).isAir()) set(level, p, pick(STONES, rng));
+                    if (level.getBlockState(p.above()).isAir()) set(level, p.above(), rng.nextInt(3) == 0 ? Blocks.CHISELED_STONE_BRICKS : Blocks.STONE_BRICK_WALL);
+                    Arena.fit(level, p.above());
+                }
+                double[] b = Arena.local(s, boss.getX(), boss.getZ());
+                if (outside(r, b[0], b[1])) {
+                    Vec3 in = Arena.world(s, Math.max(r[0] + 2, Math.min(r[1] - 2, b[0])), Math.max(-r[2] + 2, Math.min(r[2] - 2, b[1])), d + 1);
+                    boss.teleportTo(in.x, d + 1, in.z);
+                }
+                level.playSound(null, at(s, CAGE_U, 0, d + 1), SoundEvents.STONE_PLACE, SoundSource.HOSTILE, 5.0F, 0.4F);
+                level.playSound(null, at(s, CAGE_U, 0, d + 1), SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 2.0F, 0.4F);
+                st.rows++;
+                st.rowAt = gt + set.wardenRowSeconds * 20L;
+            }
+        }
+        if (st.rows == 0) return;
+        int[] r = ROWS[st.rows - 1];
+        // Outside them, the ground belongs to the dead: hands, and cold.
+        if (gt % 3 == 0) for (int i = 0; i < 5; i++) {
+            double u = level.random.nextDouble() * L, v = (level.random.nextDouble() * 2 - 1) * IN;
+            if (!outside(r, u, v)) continue;
+            Vec3 p = Arena.world(s, u, v, d + 1);
+            level.sendParticles(ParticleTypes.SOUL, p.x, p.y + 0.1, p.z, 2, 0.4, 0.05, 0.4, 0.02);
+        }
+        if (gt % 20 == 0) for (ServerPlayer p : Arena.fighters(s, here)) {
+            double[] l = Arena.local(s, p.getX(), p.getZ());
+            if (!outside(r, l[0], l[1])) continue;
+            p.hurt(boss.damageSources().mobAttack(boss), (float) set.wardenOutsideDamage);
+            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 25, 0));
+            p.displayClientMessage(Component.literal("The dead have you! Back inside the stones!").withStyle(ChatFormatting.RED), true);
+        }
+    }
+
+    /** The cells of a row: all the way round, but for the way in from the porch, three wide. */
+    private static List<int[]> edge(int[] r) {
+        List<int[]> out = new ArrayList<>();
+        for (int u = r[0]; u <= r[1]; u++) for (int v = -r[2]; v <= r[2]; v++) {
+            if (u != r[0] && u != r[1] && Math.abs(v) != r[2] || u == r[0] && Math.abs(v) <= 1) continue;
+            out.add(new int[]{u, v});
+        }
+        return out;
+    }
+
+    /** His charge: something solid right in front of him, waist high. A headstone he raised goes to pieces on him. */
+    static boolean crash(Mob boss, Vec3 dir) {
+        Structure s = Arena.structureOf(boss);
+        Fight f = s == null || !(Arena.kind(s.arena) instanceof GravePit) ? null : Arena.fightIn(s);
+        if (f == null || !(boss.level() instanceof ServerLevel level)) return false;
+        State st = (State) f.st;
+        Vec3 side = new Vec3(-dir.z, 0, dir.x);
+        for (double w : new double[]{0, -0.6, 0.6}) {
+            Vec3 a = boss.position().add(dir.scale(1.2)).add(side.scale(w));
+            BlockPos p = BlockPos.containing(a.x, s.deck + 1.5, a.z);
+            BlockState b = level.getBlockState(p);
+            if (b.getCollisionShape(level, p).isEmpty() || b.is(Blocks.IRON_BARS)) continue;
+            level.playSound(null, p, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 3.0F, 0.5F);
+            level.playSound(null, p, SoundEvents.STONE_BREAK, SoundSource.HOSTILE, 3.0F, 0.5F);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, b), a.x, s.deck + 1.8, a.z, 40, 0.5, 0.6, 0.5, 0.2);
+            if (st.stones.containsKey(p.asLong())) st.stones.put(p.asLong(), level.getGameTime());
+            return true;
+        }
+        return false;
+    }
+
+    /** His charge has carried him into the dark ring while the cage is ready over it. */
+    static boolean trips(Mob boss) {
+        Structure s = Arena.structureOf(boss);
+        Fight f = s == null || !(Arena.kind(s.arena) instanceof GravePit) ? null : Arena.fightIn(s);
+        if (f == null || !(f.st instanceof State st) || st.cage != 0 || boss.level().getGameTime() < st.readyAt) return false;
+        Vec3 c = centre(s, CAGE_U, 0, s.deck + 1);
+        return Math.hypot(boss.getX() - c.x, boss.getZ() - c.z) <= 1.2;
     }
 
     private static void cageTick(ServerLevel level, Structure s, Fight f, State st, long gt, Guardian boss, List<ServerPlayer> here, NbConfig.Settings set) {
@@ -542,6 +824,19 @@ final class GravePit extends Arena.Kind {
             return true;
         }
         lever(level, s, side, true);
+        Guardian g = Arena.bossOf(level, f);
+        if (Guardian.guards() && g != null && g.guarded && g.guardBreaks >= 1) {
+            // The last guard: the pin is rusted fast, and it takes both levers.
+            int me = side < 0 ? 0 : 1;
+            st.held[me] = gt + NbConfig.settings.wardenLeverSeconds * 20L;
+            if (st.held[1 - me] == 0) {
+                level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 2.0F, 0.6F);
+                level.playSound(null, pos, SoundEvents.CHAIN_HIT, SoundSource.BLOCKS, 2.0F, 0.6F);
+                for (ServerPlayer q : Arena.here(level, s)) q.displayClientMessage(Component.literal("One lever holds! Quick, the other one!").withStyle(ChatFormatting.GOLD), true);
+                return true;
+            }
+            st.held[0] = st.held[1] = 0;
+        }
         st.cage = 1;
         st.cageY = s.deck + CAGE_UP;
         level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 1.0F, 0.6F);

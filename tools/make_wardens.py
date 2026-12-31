@@ -986,6 +986,16 @@ def grave_warden():
         for x in range(hb[2]):
             t.clear(hb[0] + x, hb[1] + y)
 
+    # 0.188.0: the padlock at the back of the helm: old brass, a black keyhole, glowing faintly round it.
+    lock = Box(24, 50, 5, 5, 2)
+    t.box(lock, (196, 148, 52), 8)
+    lb = lock.back()
+    for x, y in ((2, 1), (2, 2), (2, 3), (1, 2), (3, 2)):
+        t.dot(lb, x, y, (14, 10, 8))
+    for x, y in ((0, 0), (4, 0), (0, 4), (4, 4)):
+        t.dot(lb, x, y, (120, 84, 30))
+        spots.append((lb[0] + x, lb[1] + y, (255, 214, 110)))
+
     # The body and cloak: heavy black mourning cloth over a leather jerkin, a ring of keys at the belt.
     t.box(body, cloak, 8)
     for f in body.faces():

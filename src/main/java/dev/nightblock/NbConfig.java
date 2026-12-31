@@ -1778,6 +1778,29 @@ public final class NbConfig {
         public int wardenGraveSeconds = 5;
         public int wardenGraveOpenSeconds = 6;
         /**
+         * 0.188.0, the Grave Warden finished. His charge (every wardenRushSeconds, wardenRushDamage) runs wardenRushLength
+         * blocks: into a headstone or a wall and he is dazed for wardenDazeSeconds, the lock at the back of his helm open
+         * (hits on him from behind count wardenWeakMult). A gibbet shot down on him takes wardenGibbetShare of his health and
+         * staggers him wardenGibbetStagger seconds; it hangs again after wardenGibbetBackSeconds. For the last guard both
+         * levers must be pulled within wardenLeverSeconds. Keymen come every wardenKeymanSeconds. The gold ring (two players
+         * or more) every wardenShareSeconds. In the last third, rows of headstones rise, and again after
+         * wardenRowSeconds; outside them the dead take wardenOutsideDamage a second.
+         */
+        public int wardenRushSeconds = 13;
+        public double wardenRushDamage = 6;
+        public double wardenRushLength = 20;
+        public double wardenDazeSeconds = 3.5;
+        public double wardenWeakMult = 2.5;
+        public double wardenGibbetShare = 0.06;
+        public int wardenGibbetStagger = 3;
+        public int wardenGibbetBackSeconds = 30;
+        public int wardenLeverSeconds = 10;
+        public int wardenKeymanSeconds = 22;
+        public int wardenShareSeconds = 32;
+        public double wardenShareDamage = 5;
+        public int wardenRowSeconds = 35;
+        public double wardenOutsideDamage = 2;
+        /**
          * The blocks a Lobber shell blows up (0.140.0): soil only, by block id or "#" and a block tag. By default dirt
          * and everything like it (grass, podzol, mycelium, moss, mud, rooted dirt), sand, gravel, paths, farmland, clay
          * and soul sand and soil. Stone, wood, glass and everything built stay.

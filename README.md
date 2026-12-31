@@ -2191,6 +2191,27 @@ Settings: `bellBeat` (26 ticks), `bellBeatFaster` (3), `bellWeakMult` (2), `bell
 `bellBeamStagger` (2), `bellBeamBackSeconds` (25), `bellRingerSeconds` (20), `bellKnellSeconds` (30), `bellKnellDamage` (5),
 `bellRingSeconds` (14).
 
+**The Grave Warden, finished (0.188.0).** The sixth; his fight is about baiting. *His charge:* the violet eye over someone,
+then he runs at them in a straight line. Baited into a **headstone, a post or a wall**, he is dazed, bent double; baited over
+the **dark ring**, he stumbles right under the cage. *His weak point:* the **padlock at the back of his helm**, open while he is
+dazed or caged: hits from behind count two and a half times. *His guard:* the tombstone shield; **the cage** breaks it, and the
+second time it takes **both levers** within ten seconds. *Shoot it:* **gibbets** hang round the yard; a shot drops one, and on
+him it takes 6% of his health and staggers him for three seconds. *His follower with a job:* a **Keyman** climbs out of a grave,
+lets him out of the cage early and pushes a held lever back up. *The dead reach for you* (two players or more, from the middle
+third): a gold ring; stand in it together. *Warnings from the world:* the earth crumbles along the way a blow will go. *His last
+third:* **rows of headstones** rise round the yard, and again closer in; outside them the dead take a little of you each second.
+A gap toward the porch always stays open, so nobody is shut in or out.
+
+![The Grave Warden's charge, dazed with his lock open, the ring and the gibbets, and the rows closing in](docs/guardian_warden.png)
+
+Settings: `wardenRushSeconds` (13), `wardenRushDamage` (6), `wardenRushLength` (20), `wardenDazeSeconds` (3.5), `wardenWeakMult`
+(2.5), `wardenGibbetShare` (0.06), `wardenGibbetStagger` (3), `wardenGibbetBackSeconds` (30), `wardenLeverSeconds` (10),
+`wardenKeymanSeconds` (22), `wardenShareSeconds` (32), `wardenShareDamage` (5), `wardenRowSeconds` (35), `wardenOutsideDamage` (2).
+
+**A guardian's blows land when they say (0.188.0).** Every guardian's marked blows went through the rule that turns a night
+monster's hit into a slower swing: they landed about 0.4 seconds late, with one fixed damage whatever the move, without their
+knock, and on one player only. Now each lands on its mark, with its own damage and push, on everyone who is in it.
+
 **Lava from the Foundry, water from the Sunken Garden (0.146.0).** Each zone has a new destination with a merchant who
 is always there. **The Tapping Floor** (the Foundry, from night 4): the last furnace still tapped, a tall brick stack
 with its runner of lava behind iron bars and a step up (nobody walks into it by accident), lava cauldrons beside it, and
@@ -2687,7 +2708,7 @@ the 32 nearest within 48 blocks of a player shine at once.
 you climb back up where you last stood, at half health (`fallClimbHealth`; 0: the old way). A Goose Feather still sets you back
 unhurt. At night a fall is a down, as before. In the last 90 seconds of the day, Gold and Diamond source blocks drop twice.
 
-**The other guardians, finished (0.188.0, not released yet).** The **Sexton**, the **Old Gardener**, the **Furnace Master** and the **Bellringer** have the fight the Tollkeeper got in 0.181.0: a
+**The other guardians, finished (0.188.0, not released yet).** The **Sexton**, the **Old Gardener**, the **Furnace Master**, the **Bellringer** and the **Grave Warden** have the fight the Tollkeeper got in 0.181.0: a
 guard only his arena's job breaks, a weak point that opens, something overhead to shoot down on him, a follower with a job,
 and a last third that changes the room (see "The Sexton, finished" and the ones after it). The network version is 61: everybody needs 0.188.0 to
 join a 0.188.0 server.
@@ -3366,7 +3387,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb debug gotogate` | op | takes you to the front of a locked gate whose zone is known, facing its lock |
 | `/nb debug gotoshop` | op | takes you in front of the next island shop in turn, facing its keeper |
 | `/nb debug hours <-1..2>` | op | holds every shop open (0), about to shut (1) or shut (2) whatever the hour, for testing shutters and doors; -1 gives it back to the clock |
-| `/nb debug guardianmove <move>` | op | the nearest guardian does that move now, at you (the Tollkeeper: `sweep`, `slam`, `charge`, `due`, `leap`; the Sexton: `spade`, `beam`, `swing`, `tether`; the Old Gardener: `rake`, `spores`, `grab`, `sink`, `share`; the Furnace Master: `hammer`, `slag`, `kick`, `forge`, `chase`; the Bellringer: `toll`, `lash`, `drop`, `rope`, `ring`, `share`; any: `break`, his guard broken) |
+| `/nb debug guardianmove <move>` | op | the nearest guardian does that move now, at you (the Tollkeeper: `sweep`, `slam`, `charge`, `due`, `leap`; the Sexton: `spade`, `beam`, `swing`, `tether`; the Old Gardener: `rake`, `spores`, `grab`, `sink`, `share`; the Furnace Master: `hammer`, `slag`, `kick`, `forge`, `chase`; the Bellringer: `toll`, `lash`, `drop`, `rope`, `ring`, `share`; the Grave Warden: `hook`, `bash`, `stones`, `rush`, `daze`, `share`; any: `break`, his guard broken) |
 | `/nb debug guardianorder <beaten>` | op | guardian fights count that many guardians beaten before them, so the later, harder fights can be tried (-1: the real count) |
 | `/nb debug ferry <keys>` | op | the Ferryman counts that many keys (-1: the guardians really beaten) |
 | `/nb debug coil [percent]` | op | everyone down to the Coil's fight; with a percent, sets the Coil's health |
