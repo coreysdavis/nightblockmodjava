@@ -77,6 +77,7 @@ public class Nightblock {
             InvSortClient.init();
             VersionTag.initClient();
             ChestSortClient.init();
+            GnomeScareClient.init();
             bus.addListener(FlashClient::keys);
             bus.addListener(GrenadeClient::keys);
             bus.addListener(GearClient::keys);

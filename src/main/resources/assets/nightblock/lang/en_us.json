@@ -50,6 +50,8 @@
   "entity.nightblock.pallbearer": "Pallbearer",
   "item.nightblock.pallbearer_spawn_egg": "Pallbearer Spawn Egg",
   "entity.nightblock.eye_bat": "Eyeball Bat",
+  "entity.nightblock.gnomling": "Gnomling",
+  "item.nightblock.gnomling_spawn_egg": "Gnomling Spawn Egg",
   "item.nightblock.eye_bat_spawn_egg": "Eyeball Bat Spawn Egg",
   "entity.nightblock.leaper": "Leaper",
   "item.nightblock.leaper_spawn_egg": "Leaper Spawn Egg",
@@ -828,5 +830,11 @@
   "block.nightblock.shift_tin": "The Tin",
   "block.nightblock.body_crib": "The Crib",
   "block.nightblock.cut_office": "The Six-Fifteen",
-  "block.nightblock.iron_runner": "The Runner"
+  "block.nightblock.iron_runner": "The Runner",
+  "subtitles.nightblock.gnome_giggle": "Gnomling giggles",
+  "subtitles.nightblock.gnome_squeal": "Gnomling squeals",
+  "subtitles.nightblock.gnome_poof": "Gnomling goes up in smoke",
+  "subtitles.nightblock.gnome_warn": "Gnomling growls",
+  "subtitles.nightblock.gnome_leap": "Gnomling leaps",
+  "subtitles.nightblock.gnome_shriek": "Gnomling shrieks in your face"
 }
