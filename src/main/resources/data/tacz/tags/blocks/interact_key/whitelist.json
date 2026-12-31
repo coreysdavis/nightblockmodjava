@@ -112,6 +112,10 @@
     "nightblock:planted_row",
     "nightblock:castoff_hut",
     "nightblock:clipped_guests",
-    "nightblock:night_sluice"
+    "nightblock:night_sluice",
+    "nightblock:shift_tin",
+    "nightblock:body_crib",
+    "nightblock:cut_office",
+    "nightblock:iron_runner"
   ]
 }

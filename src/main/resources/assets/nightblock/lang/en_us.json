@@ -824,5 +824,9 @@
   "block.nightblock.planted_row": "The Row",
   "block.nightblock.castoff_hut": "The Cast-offs",
   "block.nightblock.clipped_guests": "The Clipped",
-  "block.nightblock.night_sluice": "The Sluice"
+  "block.nightblock.night_sluice": "The Sluice",
+  "block.nightblock.shift_tin": "The Tin",
+  "block.nightblock.body_crib": "The Crib",
+  "block.nightblock.cut_office": "The Six-Fifteen",
+  "block.nightblock.iron_runner": "The Runner"
 }

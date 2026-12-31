@@ -198,7 +198,8 @@ final class Bakehouse {
                     ModContent.BURIAL_OVENS.get(), ModContent.ROOT_ARCH.get(), ModContent.LAST_BRICKS.get(), ModContent.RIB_ROOM.get(), ModContent.SAINT_SHRINE.get(),
                     ModContent.FIVE_JARS.get(), ModContent.SKULL_WALL.get(), ModContent.LIVERY_DOORS.get(), ModContent.LAST_OX.get(), ModContent.GREAT_CASK.get(),
                     ModContent.PASSING_BELL.get(), ModContent.GRAVE_HILL.get(), ModContent.WAX_ORGAN.get(), ModContent.KEPT_EYE.get(), ModContent.FAMILY_COAT.get(),
-                    ModContent.PLANTED_ROW.get(), ModContent.CASTOFF_HUT.get(), ModContent.CLIPPED_GUESTS.get(), ModContent.NIGHT_SLUICE.get()).build(null));
+                    ModContent.PLANTED_ROW.get(), ModContent.CASTOFF_HUT.get(), ModContent.CLIPPED_GUESTS.get(), ModContent.NIGHT_SLUICE.get(),
+                    ModContent.SHIFT_TIN.get(), ModContent.BODY_CRIB.get(), ModContent.CUT_OFFICE.get(), ModContent.IRON_RUNNER.get()).build(null));
 
     private static final RawAnimation OVEN_OPEN = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.open");
     private static final RawAnimation OVEN_SHUT = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.shut");
@@ -290,6 +291,16 @@ final class Bakehouse {
                 case "gate" -> net.minecraft.sounds.SoundEvents.IRON_DOOR_CLOSE;
                 case "fill" -> net.minecraft.sounds.SoundEvents.BUCKET_EMPTY;
                 case "bubbles" -> net.minecraft.sounds.SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT;
+                case "key" -> net.minecraft.sounds.SoundEvents.GRINDSTONE_USE;
+                case "lidshut", "signal" -> net.minecraft.sounds.SoundEvents.IRON_TRAPDOOR_CLOSE;
+                case "bang" -> net.minecraft.sounds.SoundEvents.ZOMBIE_ATTACK_IRON_DOOR;
+                case "drawer" -> net.minecraft.sounds.SoundEvents.CHEST_CLOSE;
+                case "creak" -> net.minecraft.sounds.SoundEvents.CHEST_OPEN;
+                case "shutter" -> net.minecraft.sounds.SoundEvents.PISTON_EXTEND;
+                case "train" -> net.minecraft.sounds.SoundEvents.RAVAGER_ROAR;
+                case "molten" -> net.minecraft.sounds.SoundEvents.BUCKET_EMPTY_LAVA;
+                case "quench" -> net.minecraft.sounds.SoundEvents.LAVA_EXTINGUISH;
+                case "groan" -> net.minecraft.sounds.SoundEvents.IRON_GOLEM_DAMAGE;
                 default -> net.minecraft.sounds.SoundEvents.WOODEN_TRAPDOOR_CLOSE;
             };
             if (what.startsWith("pipe")) sound = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_DIDGERIDOO.value();   // down the scale, one to a pipe

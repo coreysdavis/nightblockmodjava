@@ -193,7 +193,8 @@ DOORS = {"cask_door": "Cask Lid", "vault_door": "Vault Door", "pie_door": "Slice
          "burial_ovens": "Burial Ovens", "root_arch": "Roots", "last_bricks": "The Last Bricks", "rib_room": "Ribs", "saint_shrine": "Shrine",
          "five_jars": "Five Jars", "skull_wall": "Wall of Skulls", "livery_doors": "Stable Doors", "last_ox": "Last of the Herd", "great_cask": "Great Cask",
          "passing_bell": "Passing Bell", "grave_hill": "Grave Hill", "wax_organ": "Evening Service", "kept_eye": "The Eye", "family_coat": "Family Coat",
-         "planted_row": "The Row", "castoff_hut": "The Cast-offs", "clipped_guests": "The Clipped", "night_sluice": "The Sluice"}
+         "planted_row": "The Row", "castoff_hut": "The Cast-offs", "clipped_guests": "The Clipped", "night_sluice": "The Sluice",
+         "shift_tin": "The Tin", "body_crib": "The Crib", "cut_office": "The Six-Fifteen", "iron_runner": "The Runner"}
 
 
 def files():
