@@ -45,7 +45,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Gnomlings (0.186.0). Little forest gnomes that turn up on grassy ground in the day, in twos and threes. They bounce
+ * Gnomlings (0.186.0). Little forest gnomes that turn up on grassy ground in the day, in twos and threes, only where
+ * they belong: the Sunken Garden (and the Fairy Forest once it exists, see HOMES). They bounce
  * about, follow players, giggle and wave, and now and then one leaves a gift (berries, rarely an emerald). Hit one and it
  * runs off squealing.
  *
@@ -57,6 +58,14 @@ import java.util.UUID;
  */
 final class Gnomlings {
     private Gnomlings() {}
+
+    /** The biomes Gnomlings live in. "fairy_forest" waits for that zone (reference art: fairyforest). */
+    static final java.util.Set<String> HOMES = java.util.Set.of("sunken_garden", "fairy_forest");
+
+    static boolean home(ServerLevel level, BlockPos at) {
+        return level.getBiome(at).unwrapKey().map(k -> k.location().getNamespace().equals(Nightblock.MODID)
+                && HOMES.contains(k.location().getPath())).orElse(false);
+    }
 
     static final RegistryObject<EntityType<Gnomling>> TYPE = ModMobs.ENTITIES.register("gnomling",
             () -> EntityType.Builder.<Gnomling>of(Gnomling::new, MobCategory.CREATURE).sized(0.5F, 1.0F).clientTrackingRange(8)
@@ -111,12 +120,17 @@ final class Gnomlings {
 
     /** A few Gnomlings on grassy ground 8 to 20 blocks from the player, each arriving in a puff. Returns how many came. */
     static int spawnGroup(ServerLevel level, Player p, int n) {
+        return spawnGroup(level, p, n, false);
+    }
+
+    /** anywhere: the test command, which brings them outside their homes too. */
+    static int spawnGroup(ServerLevel level, Player p, int n, boolean anywhere) {
         for (int tries = 0; tries < 20; tries++) {
             double a = level.random.nextDouble() * Math.PI * 2, r = 8 + level.random.nextDouble() * 12;
             int x = Mth.floor(p.getX() + Math.cos(a) * r), z = Mth.floor(p.getZ() + Math.sin(a) * r);
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos at = new BlockPos(x, y, z);
-            if (Math.abs(y - p.getY()) > 8 || !level.getBlockState(at.below()).is(BlockTags.DIRT)
+            if (Math.abs(y - p.getY()) > 8 || !anywhere && !home(level, at) || !level.getBlockState(at.below()).is(BlockTags.DIRT)
                     || !level.getBlockState(at).isAir() || !level.getBlockState(at.above()).isAir()) continue;
             int made = 0;
             for (int i = 0; i < n; i++) {

@@ -471,7 +471,7 @@ final class Commands {
                 .then(literal("gnomes").executes(c -> {
                     // A group of Gnomlings near you now, whatever the hour or the ground.
                     ServerPlayer t = c.getSource().getPlayerOrException();
-                    int n = Gnomlings.spawnGroup(t.serverLevel(), t, 3);
+                    int n = Gnomlings.spawnGroup(t.serverLevel(), t, 3, true);
                     return say(c, n == 0 ? "No grassy ground 8 to 20 blocks away." : n + " Gnomlings.");
                 }))
                 .then(literal("gnomedusk").executes(c -> {
