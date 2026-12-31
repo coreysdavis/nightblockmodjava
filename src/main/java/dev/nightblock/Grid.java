@@ -1558,8 +1558,9 @@ final class Grid {
 
     /** The key, lying along n's opposite (tip into the lock), its middle out from the keyhole along n, turned by roll degrees. */
     private static net.minecraft.nbt.CompoundTag keyPose(double nx, double nz, float scale, double out, float roll) {
-        // the flat key points along its own +x: yaw it so +x goes into the lock, then roll it about that shaft
-        double yaw = Math.atan2(nz, -nx), r = Math.toRadians(roll);
+        // The flat key's teeth are at its own +x, but the game turns a displayed item half round before anything else, so they
+        // come out at -x: yaw that end into the lock, then roll it about the shaft (the other way, for the same turn as seen).
+        double yaw = Math.atan2(-nz, nx), r = Math.toRadians(-roll);
         net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
         t.put("left_rotation", floats(0, (float) Math.sin(yaw / 2), 0, (float) Math.cos(yaw / 2)));
         t.put("right_rotation", floats((float) Math.sin(r / 2), 0, 0, (float) Math.cos(r / 2)));
