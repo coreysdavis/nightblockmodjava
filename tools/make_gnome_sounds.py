@@ -1,5 +1,6 @@
-"""The Gnomlings' sounds (0.185.0), made from nothing on the bench of wonder_synth.py: no recordings at all. A small
-high voice (a buzzy tone through the throat's shapes), a pop of smoke, a growl and the shriek when one leaps at you.
+"""The Gnomlings' sounds, made from nothing on the bench of wonder_synth.py, one recording aside. A small
+high voice (a buzzy tone through the throat's shapes), a pop of smoke, a growl and a snarl; the scream in your face is a
+recording.
 
 Run from the project folder:  python tools/make_gnome_sounds.py
 """
@@ -80,17 +81,9 @@ def leap(r):
 
 
 def shriek(r):
-    """In your face: a thump, then a scream that climbs and shakes, through a throat too small for it."""
-    s = 1.5
-    voices = []
-    for k, det in enumerate((1.0, 1.012, 0.985)):
-        f0 = curve(s, (0, 600 * det), (0.12, 1250 * det), (0.9, 1450 * det), (s, 900 * det), log=True)
-        f0 = f0 * (1 + 0.06 * np.sin(phase(np.full(len(f0), 11.0 + k))))
-        voices.append(voice(r, f0, AH, buzz=14, rough=0.6))
-    scream = drive(sum(voices), 3.0) * curve(s, (0, 0), (0.04, 1), (1.1, 0.9), (s, 0))
-    thump = low(np.sin(phase(curve(0.3, (0, 120), (0.3, 40), log=True))) * fall(0.3, 0.08, 0.001), 400)
-    grit = g.rush(r, s, 1500, 7000, curve(s, (0, 0), (0.05, 1), (1.2, 0.5), (s, 0)))
-    return stack(s, (scream, 0.02, 0), (thump, 0, -2), (grit, 0.02, -10))
+    """In your face: the user's own pick, a squeaky scream (gnome_scare in tools/wonder_sources), dying away with the smoke."""
+    y = clip("gnome_scare", seconds=1.8)
+    return y * curve(len(y) / SR, (0, 1), (1.3, 1), (len(y) / SR, 0))
 
 
 if __name__ == "__main__":
