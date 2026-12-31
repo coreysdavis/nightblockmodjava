@@ -1,6 +1,6 @@
-"""The Gnomlings' sounds, made from nothing on the bench of wonder_synth.py, one recording aside. A small
-high voice (a buzzy tone through the throat's shapes), a pop of smoke, a growl and a snarl; the scream in your face is a
-recording.
+"""The Gnomlings' sounds, made from nothing on the bench of wonder_synth.py, two recordings aside. A small
+high voice (a buzzy tone through the throat's shapes), a pop of smoke, a growl and a snarl; the giggles
+and the scream in your face are recordings from Pixabay (tools/wonder_sources/sources.csv), kept out of git.
 
 Run from the project folder:  python tools/make_gnome_sounds.py
 """
@@ -34,7 +34,7 @@ def syllable(r, seconds, f_from, f_to, vowel, rough=0.0):
 
 
 def giggle(r):
-    """Hee-hee-hee-hee: quick, high, tumbling down."""
+    """Hee-hee-hee-hee: quick, high, tumbling down (whispered inside the growl)."""
     parts, at, f = [], 0.0, 1050
     for i in range(5 + r.integers(0, 2)):
         s = 0.075 + r.uniform(-0.01, 0.015)
@@ -42,6 +42,20 @@ def giggle(r):
         at += s + 0.035 + r.uniform(0, 0.02)
         f *= 0.95
     return stack(at + 0.1, *parts)
+
+
+# the seven chuckles in gnome_chuckles: where each begins and ends (seconds), their quiet tails and all
+CHUCKLES = ((0.53, 2.05), (2.74, 4.55), (5.28, 7.15), (7.44, 9.75), (10.6, 12.3), (12.72, 14.85), (15.38, 19.0))
+
+
+def chuckles():
+    """One file for each chuckle, all under the one name: the game picks one each time."""
+    for i, (a, b) in enumerate(CHUCKLES, 1):
+        y = clip("gnome_chuckles", seconds=b - a, start=a, fade=0.15)
+        loud = np.nonzero(np.abs(y) > 0.004)[0][-1]                 # no dead air at the end
+        y = finish(y[:min(len(y), loud + ns(0.05))], -20)
+        g.write("gnome_giggle_%d" % i, y)
+        print("gnome_giggle_%d  %.2f s  %6.1f dB  onset %3.0f ms" % (i, len(y) / SR, loudness(y), onset(y)))
 
 
 def squeal(r):
@@ -87,6 +101,7 @@ def shriek(r):
 
 
 if __name__ == "__main__":
-    g.save({"gnome_giggle": (giggle, -20, "Gnomling giggles", 0), "gnome_squeal": (squeal, -18, "Gnomling squeals", 0),
+    chuckles()
+    g.save({"gnome_squeal": (squeal, -18, "Gnomling squeals", 0),
             "gnome_poof": (poof, -19, "Gnomling goes up in smoke", 0), "gnome_warn": (warn, -16, "Gnomling growls", 0),
             "gnome_leap": (leap, -15, "Gnomling leaps", 0), "gnome_shriek": (shriek, -10, "Gnomling shrieks in your face", 0)})
