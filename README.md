@@ -396,7 +396,7 @@ food and medicine, odds and ends, then blocks. The hotbar, armour and off hand a
 
 **Chest buttons (0.185.0).** With a chest, barrel, ender chest, chest boat or cart, or shulker box open, five small buttons sit by its name: **sort the chest** (the same order as Sort), **put your pack in** (not the hotbar), **put in only what the chest already holds**, **top up the stacks you carry** (hotbar too) from the chest, and **take everything out**. A sixth by "Inventory" sorts your pack without closing the chest. Nightblock's own chest-shaped screens (the Pack Frame, menus) don't get them.
 
-**Gnomlings (0.185.0).** Little forest gnomes turn up on grassy ground in the day, in twos and threes. They bounce about, follow you, giggle and wave, and now and then one leaves you a gift (berries, rarely an emerald). Hit one and it runs off squealing. About 25 seconds before nightfall they all stop and look up at the sky, then scatter, and one by one they go up in puffs of smoke. **Don't be beside one when its turn comes:** it stays with you, trembling, then turns to you with glowing red eyes for two seconds. Step away and it just puffs off. Stay, and it leaps at your face: a close-up model of its own rushes at the camera in 3D, its jaw drops on two rows of teeth and its hands come up to grab you. No harm done, and it happens to each player at most once a night. settings.json: `gnomes` (on or off), `gnomeScares` (the leap on or off), `gnomeScareChance`, `gnomeScareRange`, `gnomeWarnTicks` (time to step away), `gnomeDuskSeconds`, `gnomeMax`, `gnomeGroupMax`, `gnomeSpawnChance`, `gnomeGiftChance`. Made by tools/make_gnomlings.py (skins and the face) and tools/make_gnome_sounds.py (all synthesised, no recordings). Test with `/nb debug gnomes`, `/nb debug gnomedusk` and `/nb debug gnomescare`.
+**Gnomlings (0.186.0).** Little forest gnomes turn up on grassy ground in the day, in twos and threes. They bounce about, follow you, giggle and wave, and now and then one leaves you a gift (berries, rarely an emerald). Hit one and it runs off squealing. About 25 seconds before nightfall they all stop and look up at the sky, then scatter, and one by one they go up in puffs of smoke. **Don't be beside one when its turn comes:** it stays with you, trembling, then turns to you with glowing red eyes for two seconds. Step away and it just puffs off. Stay, and it leaps at your face: a close-up model of its own rushes at the camera in 3D, its jaw drops on two rows of teeth and its hands come up to grab you. No harm done, and it happens to each player at most once a night. settings.json: `gnomes` (on or off), `gnomeScares` (the leap on or off), `gnomeScareChance`, `gnomeScareRange`, `gnomeWarnTicks` (time to step away), `gnomeDuskSeconds`, `gnomeMax`, `gnomeGroupMax`, `gnomeSpawnChance`, `gnomeGiftChance`. Made by tools/make_gnomlings.py (skins and the face) and tools/make_gnome_sounds.py (all synthesised, no recordings). Test with `/nb debug gnomes`, `/nb debug gnomedusk` and `/nb debug gnomescare`.
 
 **Which version (0.184.0).** The main menu and the pause menu show the Nightblock version in the top left corner. When you join a server, your game tells the server its version: if the two differ, a red card names both versions (the News list on the map says to get the server's), and the server log notes it. (The game only refuses to join outright when the network changed, so two releases with the same network could otherwise play together without anyone noticing.)
 
@@ -1415,7 +1415,7 @@ with rubbish. Whatever is in your hand (food, guns) still works.
 
 On a sky island the place lays rock under any part that hangs past the island's edge, and the island's chest
 stands at its front left corner, or by the door of one you walk into. A place is protected for the run, like a booth, and machines are never set down
-inside one. A destination's shops keep their booths. `shopPlaces: false` in settings.json gives every keeper a
+inside one. The sixteen shops at destinations have places of their own too (0.186.0). `shopPlaces: false` in settings.json gives every keeper a
 booth again. Shops already standing in a run stay as they are.
 
 **Every trade has a keeper of its own (0.144.0).** They work at the counter until somebody comes within five blocks. Then the
@@ -2594,6 +2594,15 @@ OpenGameArt, CC0. Under a shader pack the spot may not be drawn; the light still
 Lamplighter while his lamp burns now light the blocks round them as they move, as a held torch does, so a burning
 zombie coming down a black passage lights the walls as it comes. Glowing eyes stay only eyes and light nothing. Only
 the 32 nearest within 48 blocks of a player shine at once.
+
+**Sixteen shops out in the zones, Gnomlings and props that move (0.186.0).** Every shopkeeper at a destination now has a place of
+their own instead of a booth, each with its own idea and its own way of shutting at nightfall: the Drover's kneeling ox, the
+Family's one long coat, the Pumper's drowned sluice, the Cook's sardine tin and twelve more. They still open to a knock at
+night. **Gnomlings** play on grassy ground by day; at dusk they go up in smoke, and one beside you leaps at your face. Each
+Cartridge Press stands in a place built round it, the Pump House has a turning water wheel, and 62 props have moving parts.
+The Coil's bells can be shot. A destination that finds no room at the end of a road brings some road of its own, so the
+Drowned Parterre and others no longer go missing. A run already going keeps the booths and presses it has. The network
+version is 59: everybody needs 0.186.0 to join a 0.186.0 server.
 
 **Chest buttons, the Livery and bells you can shoot (0.185.0).** With a chest, barrel or shulker box open, small buttons by its
 name sort it, put your pack in, put in only what it already holds, top up what you carry, or take everything. The Coachman
