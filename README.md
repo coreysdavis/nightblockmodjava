@@ -394,6 +394,8 @@ in settings.json switch the two off.
 the pack in order: guns, their ammo and attachments, grenades, other weapons, tools, emeralds, keys and keepsakes,
 food and medicine, odds and ends, then blocks. The hotbar, armour and off hand are left as they are.
 
+**Chest buttons (0.185.0).** With a chest, barrel, ender chest, chest boat or cart, or shulker box open, five small buttons sit by its name: **sort the chest** (the same order as Sort), **put your pack in** (not the hotbar), **put in only what the chest already holds**, **top up the stacks you carry** (hotbar too) from the chest, and **take everything out**. A sixth by "Inventory" sorts your pack without closing the chest. Nightblock's own chest-shaped screens (the Pack Frame, menus) don't get them.
+
 **Which version (0.184.0).** The main menu and the pause menu show the Nightblock version in the top left corner. When you join a server, your game tells the server its version: if the two differ, a red card names both versions (the News list on the map says to get the server's), and the server log notes it. (The game only refuses to join outright when the network changed, so two releases with the same network could otherwise play together without anyone noticing.)
 
 ## Supply balloons

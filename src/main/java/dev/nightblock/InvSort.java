@@ -25,11 +25,21 @@ final class InvSort {
             "coil_offering", "moon_dust", "attachment_case", "sentry_kit", "midwife_sack");
 
     static void sort(ServerPlayer p) {
-        if (p.isSpectator() || !p.isAlive() || p.containerMenu != p.inventoryMenu) return;
+        // 0.185.0: also with a chest open (ChestSort's "sort my pack" button)
+        if (p.isSpectator() || !p.isAlive() || p.containerMenu != p.inventoryMenu && !ChestSort.sortable(p.containerMenu)) return;
         List<ItemStack> items = p.getInventory().items;
-        List<ItemStack> all = new ArrayList<>();
+        List<ItemStack> all = joinAndSort(items.subList(FIRST, LAST + 1));
         for (int i = FIRST; i <= LAST; i++) {
-            ItemStack st = items.get(i);
+            int k = i - FIRST;
+            items.set(i, k < all.size() ? all.get(k) : ItemStack.EMPTY);
+        }
+        p.containerMenu.broadcastChanges();
+    }
+
+    /** Copies of the stacks given, the same things joined into full stacks, in the sorting order. */
+    static List<ItemStack> joinAndSort(List<ItemStack> stacks) {
+        List<ItemStack> all = new ArrayList<>();
+        for (ItemStack st : stacks) {
             if (st.isEmpty()) continue;
             ItemStack left = st.copy();
             for (ItemStack into : all) {                       // join it to a stack of the same thing with room
@@ -47,11 +57,7 @@ final class InvSort {
                 .thenComparing(st -> BuiltInRegistries.ITEM.getKey(st.getItem()).toString())
                 .thenComparingInt(ItemStack::getDamageValue)
                 .thenComparing(Comparator.comparingInt(ItemStack::getCount).reversed()));
-        for (int i = FIRST; i <= LAST; i++) {
-            int k = i - FIRST;
-            items.set(i, k < all.size() ? all.get(k) : ItemStack.EMPTY);
-        }
-        p.inventoryMenu.broadcastChanges();
+        return all;
     }
 
     /** Which shelf a thing goes on: lower comes first. */
