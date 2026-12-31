@@ -765,5 +765,7 @@
   "item.nightblock.look_dragon": "Little Dragon",
   "item.nightblock.look_skeleton": "Skeleton Pajamas",
   "item.nightblock.look_fairy": "Moth Fairy",
-  "item.nightblock.look_knight": "Night Knight"
+  "item.nightblock.look_knight": "Night Knight",
+  "block.nightblock.press": "Cartridge Press",
+  "block.nightblock.press_part": "Cartridge Press"
 }

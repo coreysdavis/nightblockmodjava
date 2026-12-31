@@ -630,6 +630,16 @@ public final class NbConfig {
         public boolean grinder = true;
         public int grinderCoal = 4, grinderBlocks = 8;
         /**
+         * The Cartridge Presses (0.183.0): each stamp of the Crypt's takes pressCopper copper ingots and gives a gun
+         * pressShare of its full reserve (0.25: four stamps fill an empty one). The same for iron's in the Foundry, gold's
+         * in the Cemetery and diamond's in the Sunken Garden. press false: none is built.
+         */
+        public boolean press = true;
+        public int pressCopper = 4;
+        public double pressShare = 0.25;
+        public int pressIron = 4, pressGold = 4, pressDiamond = 1;
+        public double pressIronShare = 0.34, pressGoldShare = 0.5, pressDiamondShare = 1;
+        /**
          * Gear that is only worn (0.164.0, Worn). frameSlots: room in the Pack Frame, in rows of nine (9 to 54). bellRange: how
          * many blocks behind its wearer the Mourner's Bell notices a monster.
          */

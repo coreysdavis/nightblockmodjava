@@ -103,6 +103,7 @@ public final class Game {
 
     public static void reset() {
         Dungeon.reset();
+        Press.reset();
         if (bar != null) bar.removeAllPlayers();
         Arena.reset();
         Gullet.reset();
@@ -200,6 +201,7 @@ public final class Game {
         Looks.tick(server, gs);
         Machines.hints(level, gs);
         Grinder.tick(level, gs);
+        Press.tick(level);
         ZoneBanner.tick(level, gs);
         WorldMap.tick(level, gs);
         ZoneBiomes.tick(level, gs);
@@ -256,6 +258,8 @@ public final class Game {
         gs.doubleUntil = 0;
         gs.grinderDay = -1;
         gs.grinders.clear();
+        gs.presses.clear();
+        Press.reset();
         gs.instaUntil = 0;
         gs.lastPowerup = 0;
         gs.players.clear();

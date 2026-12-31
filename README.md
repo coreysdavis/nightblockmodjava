@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.182.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.183.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.182.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.183.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.182.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.183.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.182.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.183.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen, the two mods that run shaders on Forge (Oculus and Embeddium) and Controlling
@@ -2045,6 +2045,30 @@ through. Slabs, dirt, sand and gravel count half; what is left over toward the n
 spits back out, and it takes none of the mod's own machines or props. Settings: `grinder` (off: no Grinder),
 `grinderCoal`, `grinderBlocks`.
 
+**The Cartridge Press (0.183.0).** In one side room off the Crypt's passages stands a press of stone and terracotta: a ram
+on a great screw under an iron beam, a skull on the beam, a pot of molten copper behind, and an open coffin half full of
+rounds in front. Hold F at it and it turns **copper ingots into ammo**. With a gun in your hands it feeds that gun, with
+anything else in them the emptiest gun you carry; the copper can be anywhere in your pack. The screw winds up, the
+skull's eyes light, the ram slams down and rounds roll out into the coffin. Each stamp takes 4 ingots and gives a quarter
+of that gun's full reserve, so 16 fill an empty one; keep holding and it stamps again, until the gun is full or the
+copper runs out. It works by day and by night. Raw copper has to be smelted first. A card marks it on the map when its room
+opens, and if the Coil eats that room the Crypt's next passage has a new one. A Crypt that was already open gets one with its next passage too.
+It is one animated model (made in Blender, `tools/press`).
+
+Three more stand in the other zones: the same machine in that zone's colours, for a dearer metal that gives more a stamp.
+
+| Metal | Where | A stamp takes | and gives | An empty gun |
+|---|---|---|---|---|
+| Copper | a side room of the Crypt | 4 ingots | a quarter of a full reserve | 16 |
+| Iron | the Foundry's Casting Hall | 4 ingots | a third | 12 |
+| Gold | the Cemetery's Chapel of Rest | 4 ingots | half | 8 |
+| Diamond | the Sunken Garden's Pump House | 1 diamond | all of it | 1 |
+
+They come with those places, so one that has already drifted in stays without. A press takes only its own metal, and raw
+iron and gold have to be smelted too. In a destination's map it is a `press` marker with a `metal` (copper, iron, gold,
+diamond) and a `facing`. Settings: `press` (off: none is built), `pressCopper` and `pressShare`, and the same for the others:
+`pressIron`, `pressIronShare`, `pressGold`, `pressGoldShare`, `pressDiamond`, `pressDiamondShare`.
+
 **Streams over the void stop (0.146.0).** Water or lava that runs over an island's edge no longer falls for ever into
 the void. A stream falls at most 8 blocks; if there is nothing to land on within 32 blocks below it there, it stops and
 its end breaks up into spray (mist and drips, or embers and smoke). With something in range below (a lower island, a
@@ -2463,6 +2487,12 @@ OpenGameArt, CC0. Under a shader pack the spot may not be drawn; the light still
 Lamplighter while his lamp burns now light the blocks round them as they move, as a held torch does, so a burning
 zombie coming down a black passage lights the walls as it comes. Glowing eyes stay only eyes and light nothing. Only
 the 32 nearest within 48 blocks of a player shine at once.
+
+**Cartridge Presses, a Sort button and quieter news (0.183.0).** Four presses turn metal into ammo: copper in the Crypt, iron
+in the Foundry, gold in the Cemetery, diamond in the Sunken Garden. Hold F at one and it slams rounds out for your gun; the
+dearer the metal, the more it gives. The inventory screen has a **Sort** button, **B** throws a grenade from any slot and
+shows its arc while held, news cards are a symbol and a title, and Vigor's machine moves. A 0.182.0 game will not join a
+0.183.0 server.
 
 **Talking to shopkeepers, shops you walk into, and the Coil's eyes (0.182.0).** Right-clicking a shopkeeper brings up a
 menu: their wares, tools and benches (wooden tools, an Arsenal Bench, a Relic Shrine, some days dirt), a word with them, or
@@ -3086,6 +3116,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb fix fight` | op | calls off a guardian fight that hangs: the team wakes at the mist and the guardian is whole again; a fight whose structure is gone from the map is ended too |
 | `/nb fix player <name>` | op | brings a player home from wherever they are, back on their feet if they were down |
 | `/nb island` | op | bring in the next sky island now (a piece of road once every island is here) |
+| `/nb debug press [metal]` | op | puts up a Cartridge Press five blocks in front of you, facing you: copper, iron, gold or diamond |
 | `/nb debug grinder` | op | puts up the Foundry's Grinder five blocks in front of you, facing you |
 | `/nb debug grid` | op | the map of this run: every cell, level by level |
 | `/nb debug road [kind]` | op | bring in a piece of road now (`hall`, `elbow`, `tee`, `cross`, `stairs_up`, `stairs_down`, or `long` for a piece of two or three cells) |

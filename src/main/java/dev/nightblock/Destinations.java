@@ -488,6 +488,13 @@ public final class Destinations {
                 case "grinder" -> {
                     if (NbConfig.settings.grinder) Grinder.build(level, gs, at, f, d.name);
                 }
+                case "press" -> {                                                        // 0.183.0, with a "metal"
+                    if (NbConfig.settings.press) {
+                        Press.Metal metal = Press.Metal.of(k.prop("metal"));
+                        Press.build(level, gs, at, f, d.name, metal);
+                        Press.news(level, at, metal, "at " + d.name);
+                    }
+                }
                 case "spawn" -> site.spawns.add(at);
                 case "ambush" -> site.ambushes.add(at);
                 case "lamp", "prop", "tree" -> {
