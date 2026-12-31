@@ -836,5 +836,8 @@
   "subtitles.nightblock.gnome_poof": "Gnomling goes up in smoke",
   "subtitles.nightblock.gnome_warn": "Gnomling growls",
   "subtitles.nightblock.gnome_leap": "Gnomling leaps",
-  "subtitles.nightblock.gnome_shriek": "Gnomling shrieks in your face"
+  "subtitles.nightblock.gnome_shriek": "Gnomling shrieks in your face",
+  "block.nightblock.key_forge": "Skull Key Crucible",
+  "block.nightblock.key_forge_part": "Skull Key Crucible",
+  "item.nightblock.skull_key": "Skull Key"
 }

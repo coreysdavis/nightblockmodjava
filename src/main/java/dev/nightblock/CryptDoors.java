@@ -34,7 +34,7 @@ import java.util.Map;
 
 /**
  * The Crypt's doors (0.172.0): big props (Props, UndercroftList) whose frame stands still while what is in it moves.
- * The skull door opens at a touch: the jaw drops, something lights behind its eyes, and both leaves swing inward. The
+ * The skull door opens to a Skull Key (KeyForge.door; before 0.187.0 at a touch): the jaw drops, something lights behind its eyes, and both leaves swing inward. The
  * barred arch opens only when the game says so (open()): its bars grind down into the floor. The occupied arch never
  * opens, but the arm hanging out of it snatches back when somebody comes near, and creeps out again when they have gone.
  *
@@ -49,6 +49,8 @@ final class CryptDoors {
     /** Shut; just begun; under way; open, and there is a way through. */
     static final IntegerProperty PHASE = IntegerProperty.create("phase", 0, 3);
     static final int SHUT = 0, OPEN = 3;
+    /** Block event: this one was opened with a key, to be seen in its teeth. */
+    static final int KEYED = 1;
 
     static final RegistryObject<BlockEntityType<Works>> TILE = ZoneGate.TILES.register("crypt_door", () ->
             BlockEntityType.Builder.of(Works::new, NAMES.stream().map(Props::block).toArray(Block[]::new)).build(null));
@@ -66,6 +68,11 @@ final class CryptDoors {
         BlockState st = level.getBlockState(m);
         if (st.getValue(PHASE) != SHUT) return false;
         level.setBlock(m, st.setValue(PHASE, 1), 3);
+        GameState gs = GameState.get(level);
+        if (gs.hallDoor == m.asLong()) {
+            gs.hallOpen = true;
+            gs.setDirty();
+        }
         level.scheduleTick(m, d, 14);
         if (d.name.equals(SKULL)) level.playSound(null, m.above(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.BLOCKS, 1.6F, 0.5F);
         else level.playSound(null, m.above(), SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1.8F, 0.5F);
@@ -110,7 +117,10 @@ final class CryptDoors {
         public InteractionResult use(BlockState st, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             if (st.getValue(PHASE) != SHUT || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
             if (level instanceof ServerLevel sl) {
-                if (name.equals(SKULL)) CryptDoors.open(sl, pos);
+                BlockPos m = Props.masterOf(sl, pos);
+                if (name.equals(SKULL)) {
+                    if (m != null && player instanceof net.minecraft.server.level.ServerPlayer sp) KeyForge.door(sp, m, sl.getBlockState(m));
+                }
                 else level.playSound(null, pos.above(), SoundEvents.CHAIN_HIT, SoundSource.BLOCKS, 1.0F, 0.6F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -133,6 +143,14 @@ final class CryptDoors {
         }
 
         @Override
+        @SuppressWarnings("deprecation")
+        public boolean triggerEvent(BlockState st, Level level, BlockPos pos, int id, int data) {
+            if (id != KEYED) return super.triggerEvent(st, level, pos, id, data);
+            if (level.getBlockEntity(pos) instanceof Works w) w.keyed = true;
+            return true;
+        }
+
+        @Override
         public BlockEntity newBlockEntity(BlockPos pos, BlockState st) {
             return new Works(pos, st);
         }
@@ -149,6 +167,7 @@ final class CryptDoors {
         /** Ticks the whole opening takes to look at; there is a way through a little before (Door.tick). */
         static final int TIME = 62;
         private int since = -1;
+        boolean keyed;
         /** The occupied arch's arm: 0 hanging out, 1 gone; and how long nobody has been near. */
         private float hide, hideWas;
         private int alone;

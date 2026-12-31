@@ -76,6 +76,12 @@ public class GameState extends SavedData {
     public final java.util.Set<Long> grinders = new java.util.HashSet<>();
     /** Where the Cartridge Presses stand (0.183.0), so that the Crypt gets only one. */
     public final java.util.Set<Long> presses = new java.util.HashSet<>();
+    /**
+     * The Crypt's key machine and the locked door of its entrance hall (0.187.0; 0: none), whether the run's free key has been
+     * poured, and whether that door has been opened: new stairs, after the Coil, then come with theirs open.
+     */
+    public long keyForge, hallDoor;
+    public boolean keyMade, hallOpen;
     /** Every guardian is beaten (winOnAllBosses): the run is won at the next dawn. */
     public boolean won;
     /** The endgame (0.157.0, Ferryman): the nights survived when the first guardian fell (-1: none yet), how the run
@@ -317,6 +323,10 @@ public class GameState extends SavedData {
         for (Tag x : t.getList("beaten", Tag.TAG_STRING)) g.beaten.add(x.getAsString());
         for (long x : t.getLongArray("grinders")) g.grinders.add(x);
         for (long x : t.getLongArray("presses")) g.presses.add(x);
+        g.keyForge = t.getLong("keyForge");
+        g.hallDoor = t.getLong("hallDoor");
+        g.keyMade = t.getBoolean("keyMade");
+        g.hallOpen = t.getBoolean("hallOpen");
         g.won = t.getBoolean("won");
         Tarot.load(g, t);
         g.firstKeyRound = t.contains("firstKeyRound") ? t.getInt("firstKeyRound") : -1;
@@ -535,6 +545,10 @@ public class GameState extends SavedData {
         t.put("beaten", beatenList);
         t.putLongArray("grinders", grinders.stream().mapToLong(Long::longValue).toArray());
         t.putLongArray("presses", presses.stream().mapToLong(Long::longValue).toArray());
+        t.putLong("keyForge", keyForge);
+        t.putLong("hallDoor", hallDoor);
+        t.putBoolean("keyMade", keyMade);
+        t.putBoolean("hallOpen", hallOpen);
         t.putBoolean("won", won);
         Tarot.save(this, t);
         t.putInt("firstKeyRound", firstKeyRound);

@@ -20,6 +20,7 @@ public class Nightblock {
         CryptDoors.init();
         Grinder.init();
         Press.init();
+        KeyForge.init();
         PropMotion.init();
         Bakehouse.init();
         Vending.init();

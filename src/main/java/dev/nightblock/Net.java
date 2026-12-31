@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "59";            // 0.186.0, the destinations' own shops and Gnomlings (0.185.0 went out as 58)
+    private static final String VERSION = "60";            // 0.187.0, the Skull Key Crucible and its key (0.186.0 went out as 59)
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 

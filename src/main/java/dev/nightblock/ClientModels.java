@@ -117,6 +117,7 @@ public final class ClientModels {
         e.registerBlockEntityRenderer(CryptDoors.TILE.get(), ctx -> new CryptDoorsClient());
         e.registerBlockEntityRenderer(Grinder.TILE.get(), ctx -> new GrinderRenderer());
         e.registerBlockEntityRenderer(Press.TILE.get(), ctx -> new PressRenderer());
+        e.registerBlockEntityRenderer(KeyForge.TILE.get(), ctx -> new KeyForgeRenderer());
         e.registerBlockEntityRenderer(PropMotion.TILE.get(), ctx -> new PropMotionClient());
         e.registerBlockEntityRenderer(Bakehouse.OVEN_TILE.get(), ctx -> new BakehouseRenderer<>("bakehouse_oven", true));
         e.registerBlockEntityRenderer(Bakehouse.DOOR_TILE.get(), ctx -> new BakehouseRenderer.Doors());

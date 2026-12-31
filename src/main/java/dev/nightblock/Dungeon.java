@@ -55,6 +55,8 @@ final class Dungeon {
     private Dungeon() {}
 
     static final int ROOM = 6, ROOF = 8, BASE = -2, PASSAGE = 5;
+    /** How far the entrance hall reaches to either side of the way through it. */
+    private static final int HALL = 7;
     /** One level deeper than roads go. */
     private static final int DEEPEST = -2;
     private static final Direction[] DIR = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
@@ -302,17 +304,24 @@ final class Dungeon {
         if (gone ? enter(level, gs, gate, zone, rng) : stairs(level, gs, gate, zone, rng)) Nightblock.LOG.info("Nightblock: a new stair down to {}", zone);
     }
 
+    /** For /nb debug dungeon bend: the next stairs have their passage go to a side, as when there is no room straight on. */
+    static boolean bend;
+
     private static boolean stairs(ServerLevel level, GameState gs, Tile gate, String zone, Random rng) {
         int s = gate.gate, cx = gate.cx + Grid.DX[s], cz = gate.cz + Grid.DZ[s], lv = Grid.exitLevel(gate, s) - 1;
         if (!free(gs, cx, cz, lv)) return false;
         Tile t = tile(gs, zone, "stairs", cx, cz, lv);
         t.up = (s + 2) & 3;
-        t.open = (1 << t.up) | (1 << s);
-        t.joined = met(gs, t) & (1 << s);
+        // Where its passage goes: straight on, or to a side if that is where there is room, never to a dead end.
+        int met = met(gs, t), out = s;
+        for (int d : new int[]{(s + 3) & 3, (s + 1) & 3, s})
+            if ((met & 1 << d) != 0 || (met & 1 << out) == 0 && !(bend && d == s) && free(gs, cx + Grid.DX[d], cz + Grid.DZ[d], lv)) out = d;
+        t.open = (1 << t.up) | (1 << out);
+        t.joined = met & (1 << out);
         gs.tiles.add(t);
         gs.setDirty();
         Devour.purgeNear(level, gs, Grid.centre(gs, cx, cz, lv), Grid.cell() / 2);
-        entrance(level, gs, t, rng);
+        entrance(level, gs, t, out, rng);
         land(level, gs, t, 0, rng);
         join(level, gs, t);
         return true;
@@ -741,8 +750,12 @@ final class Dungeon {
 
         /** A passage from the middle to the edge, ribbed in terracotta every six blocks. Shut: walled up at its very end. */
         void arm(int side, boolean open) {
+            arm(side, open, 0);
+        }
+
+        void arm(int side, boolean open, int from) {
             int end = edge(side);
-            for (int u = 0; u <= end; u++) {
+            for (int u = from; u <= end; u++) {
                 boolean rib = u > 5 && u % 6 == 0;
                 for (int a = -2; a <= 2; a++) {
                     side(side, u, a, 0, floor);
@@ -810,7 +823,7 @@ final class Dungeon {
         int ways = Integer.bitCount(t.open), r = ways >= 3 ? 5 : rng.nextInt(3) == 0 ? 4 : 2;
         for (int s = 0; s < 4; s++) if ((t.open & (1 << s)) != 0) m.arm(s, (t.joined & (1 << s)) != 0);
         if (r > 2) m.chamber(r);
-        boolean hole = r > 2 && !first && rng.nextInt(4) == 0;
+        boolean hole = r > 2 && !first && rng.nextInt(4) == 0 && !shut(level, gs);      // no way round the hall's locked door
         if (hole) for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) for (int h = ROOM + 1; h <= ROOF; h++)
             m.set(x, h, z, Math.abs(x) == 2 || Math.abs(z) == 2 ? m.trim : m.air);
         // The corner rooms: each off one of the passages beside it, through a doorway three wide.
@@ -922,11 +935,11 @@ final class Dungeon {
      * A stair house on the road's level, its door to the gate and a stone landing across the gap to it; inside, the steps
      * go down under a ceiling that goes down with them, until there is no sky left.
      */
-    private static void entrance(ServerLevel level, GameState gs, Tile t, Random rng) {
+    private static void entrance(ServerLevel level, GameState gs, Tile t, int out, Random rng) {
         int up = t.up, down = (up + 2) & 3, rise = Grid.levelHeight(), e = edge(up);
         BlockPos c = Grid.centre(gs, t.cx, t.cz, t.level);
         Mass m = new Mass(rng, rise + ROOM + 2);
-        m.arm(down, (t.joined & (1 << down)) != 0);
+        if (out == down) m.arm(down, (t.joined & (1 << down)) != 0);
         int foot = e - 3 - rise;                                                    // the last flat block before the first step
         for (int u = -2; u <= e; u++) {
             int h = Mth.clamp(u - foot, 0, rise);
@@ -949,7 +962,43 @@ final class Dungeon {
         // The front, round the door.
         for (int a = -3; a <= 3; a++) for (int y = rise + 1; y <= rise + PASSAGE + 2; y++)
             if (Math.abs(a) == 3 || y > rise + height(a)) m.side(up, e, a, y, a == 0 && y == rise + PASSAGE + 1 ? CryptBlocks.CARVED.get().defaultBlockState() : m.trim);
+        // The entrance hall at the foot of the stairs (0.187.0): out of it only through a skull door, and beside that door
+        // stands the machine that makes the key. Both face whoever comes down.
+        int w = edge(down) - 3, from = Math.max(1, 1 - foot);
+        for (int u = from; u <= w; u++) for (int a = -HALL - 1; a <= HALL + 1; a++) {
+            boolean in = Math.abs(a) <= HALL && u < w;
+            if (in) m.side(down, u, a, 0, m.floor);
+            for (int h = 1; h <= ROOM; h++)
+                if (in) m.side(down, u, a, h, m.air);
+                else if (u == w && Math.abs(a) <= 1 && h <= 3) m.side(down, u, a, h, m.air);
+                else m.side(down, u, a, h, h == 1 || h == ROOM || Math.abs(a) == 2 && u == w ? m.trim : h == 5 && a == 0 ? CryptBlocks.CARVED.get().defaultBlockState() : m.stone());
+        }
+        if (out != down) {
+            // Nothing can grow straight on: behind the door the passage bends round the hall to the side.
+            int k = out == 1 || out == 2 ? 1 : -1;
+            m.arm(out, (t.joined & (1 << out)) != 0, 10);
+            for (int u = -2; u <= w + 2; u++) for (int a = u > w ? -1 : 9; a <= 12; a++) for (int h = 0; h < PASSAGE; h++)
+                m.side(down, u, a * k, h, h == 0 ? m.floor : m.air);
+        }
         m.place(level, c);
+        Direction to = DIR[up];
+        BlockPos door = at(c, down, w, 0, 1);
+        gs.hallDoor = 0;
+        if (Props.placeBig(level, door, CryptDoors.SKULL, to)) {
+            // Opened once in this run, or no machine to make a key: it does not shut anybody in or out.
+            if (gs.hallOpen || !NbConfig.settings.keyForge) level.setBlock(door, level.getBlockState(door).setValue(CryptDoors.PHASE, CryptDoors.OPEN), 3);
+            gs.hallDoor = door.asLong();
+        }
+        if (NbConfig.settings.keyForge) KeyForge.build(level, gs, at(c, down, w - 2, 5, 1), to, ZoneBanner.zoneName(t.in));
+        for (int a : new int[]{3, 7}) light(level, at(c, down, w - 1, a, 1), a == 3 ? "candle_cluster" : "candle_stand", to);
+        for (int a = -2; a <= 2; a += 4) {
+            BlockState st = Props.state("crypt_lantern", to);
+            if (st != null) level.setBlock(at(c, down, w - 1, a, 3), st, 2);
+        }
+        // The other side: whoever had the last keys made, and what they left.
+        for (int a = -7; a <= -4; a++) prop(level, at(c, down, w - 1, a, 1), "ossuary_niche", to);
+        light(level, at(c, down, w - 1, -3, 1), "candle_cluster", to);
+        Props.placeBig(level, at(c, down, w - 5, -6, 1), "knight_effigy", to);
         // The landing: over the gap to the gate.
         for (int u = e + 1; u <= Grid.cell() - Grid.arm(); u++) for (int a = -2; a <= 2; a++) for (int h = rise; h >= rise - 1; h--) {
             BlockPos p = at(c, up, u, a, h);
@@ -962,8 +1011,7 @@ final class Dungeon {
         }
         // Torches for whoever comes without, at the last of the daylight.
         List<NbConfig.Loot> l = new ArrayList<>(List.of(Defaults.loot("minecraft:torch", 16, 24, 1), Defaults.loot("minecraft:candle", 2, 4, 1)));
-        Structures.chest(level, at(c, down, 4, -2, 1), l);
-        light(level, at(c, down, 4, 2, 1), "candle_cluster", DIR[up]);
+        Structures.chest(level, at(c, down, w - 2, -4, 1), l);
     }
 
     // ---------------------------------------------------------------- monsters
@@ -989,8 +1037,11 @@ final class Dungeon {
         seen.add(from);
         // And from the middle of every piece nearby, for when they have walled themselves in.
         GameState gs = GameState.get(level);
+        // With the hall's door still locked nothing on its other side could come at them.
+        boolean shut = shut(level, gs);
+        Tile here = shut ? inside(gs, p.getX(), p.getY(), p.getZ()) : null;
         for (Tile t : gs.tiles) {
-            if (!t.deep) continue;
+            if (!t.deep || shut && (here != null && here.up >= 0) != (t.up >= 0)) continue;
             BlockPos c = Grid.centre(gs, t.cx, t.cz, t.level).above();
             if (Math.abs(c.getX() - from.getX()) > 40 || Math.abs(c.getZ() - from.getZ()) > 40 || Math.abs(c.getY() - from.getY()) > 16) continue;
             for (BlockPos q : new BlockPos[]{c, c.offset(2, 0, 0), c.offset(0, 0, 2), c.offset(-2, 0, 0), c.offset(0, 0, -2)})
@@ -1015,8 +1066,14 @@ final class Dungeon {
         return level.isLoaded(p) && open(level, p) && open(level, p.above()) && !open(level, p.below());
     }
 
+    private static boolean skull(ServerLevel level, BlockPos p) {
+        BlockPos m = Props.masterOf(level, p);
+        return m != null && level.getBlockState(m).getBlock() instanceof CryptDoors.Door d && d.name.equals(CryptDoors.SKULL);
+    }
+
     private static boolean open(ServerLevel level, BlockPos p) {
-        return level.getBlockState(p).getCollisionShape(level, p).isEmpty();
+        // With a context: without one a big prop's part (a shut door's side) answers from a cache that knows no prop, as if it were air.
+        return level.getBlockState(p).getCollisionShape(level, p, net.minecraft.world.phys.shapes.CollisionContext.empty()).isEmpty();
     }
 
     /** Where a monster may come at somebody down here: walking distance, not close, out of sight if there is such a place. */
@@ -1090,13 +1147,38 @@ final class Dungeon {
             met.add(t);
             for (Direction d : Direction.Plane.HORIZONTAL) for (int dy = -1; dy <= 1; dy++) {
                 BlockPos n = q.relative(d).above(dy);
-                if (stands(level, n) && walked.add(n)) todo.add(n);
+                if ((stands(level, n) || dy == 0 && skull(level, n)) && walked.add(n)) todo.add(n);
             }
         }
         StringBuilder lost = new StringBuilder();
         for (Tile t : deep) if (!met.contains(t)) lost.append(' ').append(t.kind).append('@').append(t.cx).append(',').append(t.cz);
         String o = out.toString();
+        StringBuilder near = new StringBuilder();
+        for (ServerPlayer p : level.players()) {
+            int hall = 0, further = 0, outside = 0;
+            for (BlockPos q : places(level, p)) {
+                Tile t = inside(gs, q.getX() + 0.5, q.getY(), q.getZ() + 0.5);
+                if (t == null) outside++;
+                else if (t.up >= 0) hall++;
+                else further++;
+            }
+            near.append("; ").append(p.getGameProfile().getName()).append(" can be reached from ").append(hall).append(" places on the stairs, ").append(further).append(" further in, ").append(outside).append(" outside");
+        }
+        Nightblock.LOG.info("Nightblock: hall door {} {}{}", gs.hallDoor == 0 ? "none" : BlockPos.of(gs.hallDoor).toShortString(), shut(level, gs) ? "locked" : "not locked", near);
         return pieces + " pieces, " + walked.size() + " places to stand, not reached:" + (lost.length() == 0 ? " none" : lost) + "; ways out by digging: " + out.size() + " " + o.substring(0, Math.min(900, o.length()));
+    }
+
+    /** Whether that place is in (or under) this run's dungeon. */
+    static boolean under(GameState gs, BlockPos p) {
+        Tile t = gs.grid ? over(gs, p.getX() + 0.5, p.getZ() + 0.5) : null;
+        return t != null && p.getY() < Grid.centre(gs, t.cx, t.cz, t.level).getY() + ROOF;
+    }
+
+    /** The way out of the entrance hall is still locked: nobody has been further in. */
+    private static boolean shut(ServerLevel level, GameState gs) {
+        if (gs.hallDoor == 0 || gs.hallOpen) return false;
+        BlockState st = level.getBlockState(BlockPos.of(gs.hallDoor));
+        return st.getBlock() instanceof CryptDoors.Door && st.getValue(CryptDoors.PHASE) == CryptDoors.SHUT;
     }
 
     /** On the land over it, not in it. */

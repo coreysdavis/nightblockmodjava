@@ -117,6 +117,6 @@ final class Hold {
     static boolean buys(BlockState st) {
         Block b = st.getBlock();
         return b instanceof Machines.MachineBlock || b instanceof Machines.TopBlock || b instanceof GunBoards.BoardBlock
-                || b instanceof GunBoards.PostBlock || b instanceof ZoneGate.GateBlock || Press.is(st) || (b instanceof Machines.BoxBlock && !(b instanceof AmmoCache.CacheBlock));
+                || b instanceof GunBoards.PostBlock || b instanceof ZoneGate.GateBlock || Press.is(st) || KeyForge.is(st) || (b instanceof Machines.BoxBlock && !(b instanceof AmmoCache.CacheBlock));
     }
 }

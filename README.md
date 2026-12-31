@@ -2605,6 +2605,11 @@ the 32 nearest within 48 blocks of a player shine at once.
 you climb back up where you last stood, at half health (`fallClimbHealth`; 0: the old way). A Goose Feather still sets you back
 unhurt. At night a fall is a down, as before. In the last 90 seconds of the day, Gold and Diamond source blocks drop twice.
 
+**Keys for the Crypt (0.187.0, not released yet).** The Crypt's skull doors want a Skull Key now, and a machine in its new entrance
+hall pours them from copper: 9 ingots or a copper block a key, a run's first one free. Nobody gets out of that hall without
+one. Monsters no longer turn up behind a skull door that is still shut. The network version is 60: everybody needs 0.187.0 to join a
+0.187.0 server.
+
 **Sixteen shops out in the zones, Gnomlings and props that move (0.186.0).** Every shopkeeper at a destination now has a place of
 their own instead of a booth, each with its own idea and its own way of shutting at nightfall: the Drover's kneeling ox, the
 Family's one long coat, the Pumper's drowned sluice, the Cook's sardine tin and twelve more. They still open to a knock at
@@ -2737,6 +2742,14 @@ meet, small side rooms (bones, tombs, a grave gift, something in a drain; some b
 chambers at the end of a passage, and the Undercroft as the furthest room of all.
 - **Every piece joins on.** A passage that leads nowhere yet ends in a walled-up arch. When the next piece arrives, stone
   grinds and the wall comes down. Pieces that meet are always joined, so there are ways round.
+- **It begins with an entrance hall (0.187.0).** The only way on is a skull door, and a skull door wants a **Skull Key**. Beside
+  it stands the **Skull Key Crucible**: a steel skull like the one on the door, its crown sawn off to melt copper in. Hold F and
+  it opens its jaw and pours a key into the mould. The copper for a run's first key is already in it when somebody first comes
+  down; after that a key takes **9 copper ingots, or one block of copper** (however green, waxed or not). One key opens one
+  door, for everybody, and the door stays open. The Undercroft's door and those of the side rooms want one each. From behind, a
+  door opens without one, so nobody is shut in. While the hall's door is locked, monsters come down the stairs, and the roof
+  has no holes to drop in by. A Crypt from before 0.187.0 keeps doors that open at a touch. Settings: `keyForge` (false: no
+  machine, no keys), `keyCopper` (9).
 - **None of its floors, walls or ceilings can be dug**, from inside or out. Only the Coil goes through them; the hole stays
   open to the sky until something new grows there. If it eats the stairs, new ones come before anything else.
 - **It is black down there: bring a torch** (a chest at the foot of the stairs has some). In the dark, firelight is warmer,
@@ -2751,6 +2764,8 @@ chambers at the end of a passage, and the Undercroft as the furthest room of all
   cobble, gravel and trodden earth wander over it, fork, and stop for no reason. They are safe, but there is gravedirt under
   them, so breaking them costs you. A base up there is possible, on your own blocks, and those can be clawed away or blown up.
 - At night monsters come at you along the passages, out of sight where there is such a place, never on the roof overhead.
+
+![The entrance hall, a key being poured, and the door taking it](docs/crypt_keys.png)
 
 **The Crucified (0.174.0).** At night, while somebody is up on the no man's land, one of the bodies on the crosses pulls its
 nails out and comes down. Nothing shows which one it will be, only the sound of the wood when it has begun. It walks with
@@ -2778,7 +2793,7 @@ tomb plaques, candle clusters; and at full size a knight's effigy on his tomb, a
 free-standing arch, a seven-armed candelabrum and the shrouded dead. Its roads have its own flagstones and terracotta
 among the stone bricks, and its own stone steps and posts; candle flames glow in the dark. Its structure is **the Undercroft**, built of the Crypt's own stone and terracotta (they cannot be
 dug): a carved face in the yard floor, crypt lanterns at the door, and a windowless hall. A skull door in the stone
-screen at its back opens with a click, and behind it steps go down into a low room under the hall where no daylight
+screen at its back opens with a Skull Key (0.187.0; before that with a click), and behind it steps go down into a low room under the hall where no daylight
 reaches. **It is pitch dark: bring a torch** (there are some in the chest in the hall). Dead sconces on the walls, the
 shrouded dead on a slab, something watching from the drain. Four candles were set out down there for the dead and never
 lit. Light all four (a right-click does it, no flint needed, and each one you light lights the room a little more) and

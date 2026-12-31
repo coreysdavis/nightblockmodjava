@@ -645,6 +645,12 @@ public final class NbConfig {
         public int pressIron = 4, pressGold = 4, pressDiamond = 1;
         public double pressIronShare = 0.34, pressGoldShare = 0.5, pressDiamondShare = 1;
         /**
+         * The Crypt's key machine (0.187.0): keyCopper copper ingots, or one block of copper, make a Skull Key, and its skull
+         * doors take one each. The first key of a run is free. keyForge false: no machine, and the doors open at a touch.
+         */
+        public boolean keyForge = true;
+        public int keyCopper = 9;
+        /**
          * Gear that is only worn (0.164.0, Worn). frameSlots: room in the Pack Frame, in rows of nine (9 to 54). bellRange: how
          * many blocks behind its wearer the Mourner's Bell notices a monster.
          */

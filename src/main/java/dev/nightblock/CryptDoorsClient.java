@@ -60,6 +60,7 @@ final class CryptDoorsClient implements BlockEntityRenderer<CryptDoors.Works> {
             case CryptDoors.SKULL -> {
                 leaf("left", -9 * PX, -1, t, pose, buf, lit, overlay);
                 leaf("right", 25 * PX, 1, t, pose, buf, lit, overlay);
+                if (be.keyed && t < 17) key(be, t, partial, pose, buf, lit);
             }
             case CryptDoors.BARRED -> {
                 if (t < CryptDoors.Works.TIME) {
@@ -75,6 +76,17 @@ final class CryptDoorsClient implements BlockEntityRenderer<CryptDoors.Works> {
                 arm(be.hide(partial), pose, buf, lit, overlay);
             }
         }
+        pose.popPose();
+    }
+
+    /** The Skull Key goes crosswise between its teeth, and before the leaves part the skull has swallowed it (0.187.0). */
+    private static void key(CryptDoors.Works be, float t, float partial, PoseStack pose, MultiBufferSource buf, int light) {
+        pose.pushPose();
+        pose.translate(8 * PX, -5.5F * PX, (1 + 3 * ease(t, 0, 4) + 6 * ease(t, 9, 16)) * PX);        // the models are one block down
+        pose.mulPose(Axis.ZP.rotationDegrees(45 + 8 * Mth.sin(t * 1.3F) * ease(t, 3, 6)));          // crosswise in its teeth, and it bites
+        pose.scale(0.6F, 0.6F, 0.6F);
+        Minecraft.getInstance().getItemRenderer().renderStatic(new net.minecraft.world.item.ItemStack(ModContent.SKULL_KEY.get()), net.minecraft.world.item.ItemDisplayContext.NONE,
+                light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, pose, buf, be.getLevel(), 0);
         pose.popPose();
     }
 

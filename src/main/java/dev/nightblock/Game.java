@@ -261,6 +261,8 @@ public final class Game {
         gs.grinderDay = -1;
         gs.grinders.clear();
         gs.presses.clear();
+        gs.keyForge = gs.hallDoor = 0;
+        gs.keyMade = gs.hallOpen = false;
         Press.reset();
         gs.instaUntil = 0;
         gs.lastPowerup = 0;

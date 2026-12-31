@@ -54,6 +54,8 @@ public final class ModContent {
     public static final RegistryObject<Item> NIGHT_KNIFE = ITEMS.register("night_knife", () -> new Melee.Knife(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> PSYCOKE = ITEMS.register("psycoke", () -> new Item(new Item.Properties()));
     /** 0.113.0: only a picture - the team's keys are a count, not an item - for the map, the corner and the notices. */
+    /** The Crypt's skull doors take one each (0.187.0, see KeyForge). */
+    public static final RegistryObject<Item> SKULL_KEY = ITEMS.register("skull_key", () -> new Item(new Item.Properties().stacksTo(16).fireResistant()));
     public static final RegistryObject<Item> OLD_KEY = ITEMS.register("old_key", () -> new Item(new Item.Properties().stacksTo(1)));
     /** 0.181.1: only for showing: the key going into a gate's lock and turning (Grid.keyTurn), a 3D model with a wide bow. */
     public static final RegistryObject<Item> GATE_KEY_TURN = ITEMS.register("gate_key_turn", () -> new Item(new Item.Properties().stacksTo(1)));
@@ -122,6 +124,13 @@ public final class ModContent {
             .mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.NETHERITE_BLOCK)
             .lightLevel(s -> 10)));
     public static final RegistryObject<Block> PRESS_PART = BLOCKS.register("press_part", () -> new Press.Part(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.NETHERITE_BLOCK)
+            .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false)));
+    /** The Crypt's key machine (0.187.0, see KeyForge). */
+    public static final RegistryObject<Block> KEY_FORGE = BLOCKS.register("key_forge", () -> new KeyForge.Machine(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.NETHERITE_BLOCK)
+            .lightLevel(s -> s.getValue(KeyForge.LOADED) ? 13 : 9)));
+    public static final RegistryObject<Block> KEY_FORGE_PART = BLOCKS.register("key_forge_part", () -> new KeyForge.Part(BlockBehaviour.Properties.of()
             .mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.NETHERITE_BLOCK)
             .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false)));
     /** The Old Road baker's walk-in bakehouse (0.182.0, see Bakehouse): the oven, its invisible bulk, and the front door. */

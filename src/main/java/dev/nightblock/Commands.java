@@ -686,7 +686,10 @@ final class Commands {
                 .then(literal("dungeon").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     return say(c, Dungeon.check(level, GameState.get(level)));
-                }))
+                }).then(literal("bend").executes(c -> {
+                    Dungeon.bend = !Dungeon.bend;
+                    return say(c, Dungeon.bend ? "The next stairs down to a dungeon have their passage go to a side." : "Stairs go straight on again.");
+                })))
                 .then(literal("structure").executes(c -> {
                     ServerLevel level = c.getSource().getServer().overworld();
                     GameState gs = GameState.get(level);
@@ -743,6 +746,12 @@ final class Commands {
                     net.minecraft.core.Direction f = p.getDirection();
                     Grinder.build(p.serverLevel(), GameState.get(p.serverLevel()), p.blockPosition().relative(f, 5), f.getOpposite(), "Debug");
                     return say(c, "A Grinder stands in front of you.");
+                }))
+                .then(literal("keyforge").executes(c -> {                                            // 0.187.0
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    net.minecraft.core.Direction f = p.getDirection();
+                    KeyForge.build(p.serverLevel(), GameState.get(p.serverLevel()), p.blockPosition().relative(f, 5), f.getOpposite(), "Debug");
+                    return say(c, "A Skull Key Crucible stands in front of you.");
                 }))
                 .then(literal("press").executes(c -> press(c, "copper"))                            // 0.183.0
                         .then(argument("metal", StringArgumentType.word())
