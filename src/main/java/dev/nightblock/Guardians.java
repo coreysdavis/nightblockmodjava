@@ -143,6 +143,8 @@ final class Guardians {
     static final byte HOOK = 98, BASH = 99, STONES = 100, CAGED = 101, FREED = 102;
     // 0.181.0, the Tollkeeper: the leap over a gap (it plays the slam's pose) and the toll due (the stamp's).
     static final byte LEAP = 103, DUE = 104;
+    // 0.188.0, the Sexton: his lantern swung like a censer, and the tether.
+    static final byte SWING = 105, TETHER = 106;
 
     // 0.181.0, one telegraph language for every guardian: red marks = get out; gold = get together (the hit is shared
     // out among everyone inside); violet over your head = he is coming for you.
@@ -154,6 +156,10 @@ final class Guardians {
     /** The Sexton's grave light gets a cold blue lane: it is a different danger (it rolls along), and it shows on the nave's red runner. */
     private static final DustParticleOptions COLD = new DustParticleOptions(new Vector3f(0.45F, 0.8F, 1.0F), 1.6F);
     private static final DustParticleOptions COLD_HOT = new DustParticleOptions(new Vector3f(0.85F, 0.97F, 1.0F), 2.0F);
+
+    /** 0.188.0: the tether's line. */
+    private static final DustParticleOptions LINE = new DustParticleOptions(new Vector3f(0.45F, 1.0F, 1.0F), 0.6F);
+    private static final DustParticleOptions LINE_HOT = new DustParticleOptions(new Vector3f(1.0F, 1.0F, 1.0F), 0.8F);
 
     static DustParticleOptions warn() {
         return WARN;
@@ -178,6 +184,9 @@ final class Guardians {
         private int clangCd;
         /** Synced: he is guarding (each guardian's model can take a guarded pose). */
         static final EntityDataAccessor<Boolean> GUARD = SynchedEntityData.defineId(Guardian.class, EntityDataSerializers.BOOLEAN);
+        /** Synced, 0.188.0: his weak point is open (each guardian's own: a lantern, a chimney, a clapper). */
+        static final EntityDataAccessor<Boolean> OPEN = SynchedEntityData.defineId(Guardian.class, EntityDataSerializers.BOOLEAN);
+        private int weakCd;
         /** Who he has just picked to go after, and how much longer the eye over their head shows. */
         @Nullable
         private UUID eyeOn;
@@ -210,7 +219,60 @@ final class Guardians {
         protected void defineSynchedData() {
             super.defineSynchedData();
             entityData.define(GUARD, false);
+            entityData.define(OPEN, false);
         }
+
+        /** On the client too: his weak point is open. */
+        public boolean open() {
+            return entityData.get(OPEN);
+        }
+
+        protected void open(boolean on) {
+            if (open() != on) entityData.set(OPEN, on);
+        }
+
+        /** A hit on his open weak point: it rings, whoever hears it, and sparks fly from it. */
+        protected void weakHit(Vec3 c) {
+            if (weakCd > 0 || !(level() instanceof ServerLevel level)) return;
+            weakCd = 5;
+            playSound(SoundEvents.ANVIL_PLACE, 1.2F, 1.8F);
+            playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 2.0F, 0.7F);
+            level.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 12, 0.25, 0.25, 0.25, 0.3);
+            level.sendParticles(GOLD_HOT, c.x, c.y, c.z, 6, 0.2, 0.2, 0.2, 0);
+        }
+
+        /** No marks on the ground in the last third, from the fifth guardian on: only the world warns of what is coming. */
+        protected boolean marks() {
+            return !(guards() && tier >= 4 && stage >= 2);
+        }
+
+        /** True while a move must not be cut short (in the air over a gap). */
+        protected boolean unstoppable() {
+            return false;
+        }
+
+        /**
+         * Something in the arena came down on him (the toll pole, burning wax, a ladle): hurt a share of his health and
+         * staggered, unless he guards. True if it hurt him.
+         */
+        boolean propHit(double share, int stagger) {
+            if (asleep || move == ROAR) return false;
+            if (guarded) {
+                playSound(SoundEvents.SHIELD_BLOCK, 2.0F, 0.5F);
+                return false;
+            }
+            setHealth(getHealth() - (float) (getMaxHealth() * share));
+            staggerTicks = Math.max(staggerTicks, stagger);
+            if (move != 0 && !unstoppable()) endMove(30);
+            cooldown = Math.max(cooldown, stagger);
+            getNavigation().stop();
+            flinch();
+            playSound(SoundEvents.IRON_GOLEM_DAMAGE, 2.0F, 0.5F);
+            return true;
+        }
+
+        /** The pose for being struck by the arena. */
+        protected void flinch() {}
 
         /** On the client too: guarding. */
         public boolean guarding() {
@@ -336,12 +398,12 @@ final class Guardians {
         }
 
         /** His moves come in pairs: from the middle third if he is not the first guardian beaten, else in the last. */
-        private boolean chains() {
+        protected boolean chains() {
             return guards() && (stage >= 2 || stage >= 1 && tier >= 1);
         }
 
         /** His warnings are a quarter shorter: in the last third, or from the middle third for the fourth guardian on. */
-        private boolean quick() {
+        protected boolean quick() {
             return guards() && (stage >= 2 || stage >= 1 && tier >= 3);
         }
 
@@ -453,6 +515,7 @@ final class Guardians {
                 return;
             }
             if (clangCd > 0) clangCd--;
+            if (weakCd > 0) weakCd--;
             if (staggerTicks > 0) staggerTicks--;
             if (guardPending && !guarded) raiseGuard(level);
             if (guarded && tickCount % 5 == 0) {
@@ -555,6 +618,18 @@ final class Guardians {
                 level.sendParticles(EYE, p.getX() + Math.cos(a) * 0.45, y + Math.sin(a) * 0.22, p.getZ() + Math.sin(a) * 0.45 * 0.3, 1, 0, 0, 0, 0);
             }
             level.sendParticles(EYE, p.getX(), y, p.getZ(), 2, 0.05, 0.05, 0.05, 0);
+        }
+
+        /** A tether from him to someone: break it, with something solid between, or by getting far enough away. */
+        static void tether(ServerLevel level, Vec3 from, Vec3 to, boolean hot) {
+            Vec3 d = to.subtract(from);
+            // A thin bright thread, stopping short of their eyes so it hides nothing.
+            double len = d.length(), upTo = Math.max(0.3, 1 - 1.6 / Math.max(1.7, len));
+            int n = (int) Math.max(4, len * (hot ? 5 : 3.5));
+            for (int i = 1; i < n * upTo; i++) {
+                double k = i / (double) n;
+                level.sendParticles(i % 3 == 0 ? hot ? LINE_HOT : LINE : ParticleTypes.ELECTRIC_SPARK, from.x + d.x * k, from.y + d.y * k - Math.sin(k * Math.PI) * 0.35, from.z + d.z * k, 1, 0, 0, 0, 0);
+            }
         }
 
         /** A gold ring: get together in it, and its hit is shared out among everyone inside. */
@@ -708,25 +783,14 @@ final class Guardians {
             return new Vec3(getX() + f.x * 0.75, getY() + getBbHeight() * 0.66, getZ() + f.z * 0.75);
         }
 
-        /** No marks on the ground in the last third, from the fifth guardian on: only the world warns of what is coming. */
-        private boolean marks() {
-            return !(guards() && tier >= 4 && stage >= 2);
+        @Override
+        protected boolean unstoppable() {
+            return move == LEAP;
         }
 
-        /** TollBridge: the toll pole came down on him. Hurt a share of his health and staggered, unless he guards. */
-        void poleHit(double share, int stagger) {
-            if (asleep || move == ROAR) return;
-            if (guarded) {
-                playSound(SoundEvents.SHIELD_BLOCK, 2.0F, 0.5F);
-                return;
-            }
-            setHealth(getHealth() - (float) (getMaxHealth() * share));
-            staggerTicks = Math.max(staggerTicks, stagger);
-            if (move != 0 && move != LEAP) endMove(30);
-            cooldown = Math.max(cooldown, stagger);
-            getNavigation().stop();
+        @Override
+        protected void flinch() {
             level().broadcastEntityEvent(this, STAMP);
-            playSound(SoundEvents.IRON_GOLEM_DAMAGE, 2.0F, 0.5F);
         }
 
         /** TollBridge: a Coin-Bearer reached him. Healed, but never past the top of the third of his bar he is in. */
@@ -1144,14 +1208,107 @@ final class Guardians {
         /** The grave light's lanes, end points, while a BEAM is under way. */
         private final List<Vec3> beams = new ArrayList<>();
         private int cowerTicks;
+        // 0.188.0. rites: the last rites (his last third): his lantern is out, and he shows only in candlelight.
+        boolean rites;
+        /** Synced: in the dark of the last rites, out of any light: only his eyes show, and hits count for less. */
+        static final EntityDataAccessor<Boolean> DARK = SynchedEntityData.defineId(Sexton.class, EntityDataSerializers.BOOLEAN);
+        /** The three swings of his lantern land at these ticks, and it hangs open until the move ends. */
+        static final int[] SWINGS = {22, 38, 54};
+        static final int SWING_LENGTH = 92, TETHER_TICKS = 60;
+        private Vec3 swingDir = Vec3.ZERO;
+        @Nullable
+        private UUID tiedTo;
+        private int tetherCd = 200, swingCd = 100;
 
         public Sexton(EntityType<? extends Monster> type, Level level) {
             super(type, level);
         }
 
         @Override
+        protected void defineSynchedData() {
+            super.defineSynchedData();
+            entityData.define(DARK, false);
+        }
+
+        /** On the client too: hidden in the dark. */
+        public boolean dark() {
+            return entityData.get(DARK);
+        }
+
+        @Override
         protected double damageMult() {
-            return move == COWER ? NbConfig.settings.arenaLuredDamageMult : 1.0;
+            if (move == COWER) return NbConfig.settings.arenaLuredDamageMult;
+            if (!rites) return 1.0;
+            return dark() ? NbConfig.settings.sextonDarkMult : NbConfig.settings.sextonLitMult;
+        }
+
+        /** His lantern while he swings it: hits from in front, above the knee, count far more. */
+        @Override
+        protected double weakMult(DamageSource src) {
+            if (!open() || !fromFront(src, 80)) return 1.0;
+            double h = hitHeight(src);
+            if (h >= 0 && h < 0.25) return 1.0;
+            weakHit(lantern());
+            return NbConfig.settings.sextonWeakMult;
+        }
+
+        /** Where his lantern is while he holds it out. */
+        private Vec3 lantern() {
+            Vec3 f = Vec3.directionFromRotation(0, yBodyRot);
+            return new Vec3(getX() + f.x * 1.3, getY() + 1.6, getZ() + f.z * 1.3);
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (level().isClientSide) return;
+            if (tetherCd > 0) tetherCd--;
+            if (swingCd > 0) swingCd--;
+            if (move != SWING) open(false);
+            if (tickCount % 3 != 0) return;
+            boolean seen = !rites || asleep || guarded || staggerTicks > 0 || (move != 0 && move != SPADE && move != RAISE) || SunkenNave.inLight(this);
+            if (dark() == seen) {
+                entityData.set(DARK, !seen);
+                playSound(seen ? SoundEvents.FIRECHARGE_USE : SoundEvents.CANDLE_EXTINGUISH, 1.2F, seen ? 1.4F : 0.6F);
+            }
+        }
+
+        @Override
+        protected void onPhaseThree() {
+            rites = guards();
+            graves.clear();
+            open(false);
+        }
+
+        @Override
+        boolean force(String m, ServerPlayer at) {
+            if (asleep || move == ROAR) return false;
+            if (move != 0) endMove(0);
+            setTarget(at);
+            switch (m) {
+                case "spade" -> startMove(SPADE);
+                case "beam" -> startMove(BEAM);
+                case "swing" -> startMove(SWING);
+                case "tether" -> {
+                    return tie(at);
+                }
+                default -> {
+                    return false;
+                }
+            }
+            aimAt(at);
+            return true;
+        }
+
+        /** The tether: a line of his light to someone in sight, that has to be broken before it is drawn tight. */
+        private boolean tie(LivingEntity tgt) {
+            if (!hasLineOfSight(tgt) || distanceTo(tgt) > NbConfig.settings.sextonTetherLength) return false;
+            tiedTo = tgt.getUUID();
+            tetherCd = NbConfig.settings.sextonTetherSeconds * 20;
+            getNavigation().stop();
+            face(tgt.position().subtract(position()));
+            startMove(TETHER);
+            return true;
         }
 
         /** Arena (SunkenNave): call up the dead from these graves, at his next chance. */
@@ -1178,6 +1335,12 @@ final class Guardians {
             graves.clear();
             raising.clear();
             beams.clear();
+            rites = false;
+            tiedTo = null;
+            tetherCd = 200;
+            swingCd = 100;
+            open(false);
+            entityData.set(DARK, false);
         }
 
         @Override
@@ -1187,7 +1350,7 @@ final class Guardians {
 
         @Override
         protected boolean isPose(byte id) {
-            return id >= SPADE && id <= REST;
+            return id >= SPADE && id <= REST || id == SWING || id == TETHER;
         }
 
         @Override
@@ -1196,6 +1359,8 @@ final class Guardians {
                 case SPADE -> 18;
                 case BEAM -> 24;
                 case RAISE -> 30;
+                case SWING -> SWINGS[0];
+                case TETHER -> TETHER_TICKS;
                 default -> 0;
             };
         }
@@ -1206,6 +1371,8 @@ final class Guardians {
                 case SPADE -> 30;
                 case BEAM -> 24 + (int) Math.ceil(NbConfig.settings.sextonBeamLength / Math.max(0.1, NbConfig.settings.sextonBeamSpeed)) + 6;
                 case RAISE -> 44;
+                case SWING -> SWING_LENGTH;
+                case TETHER -> TETHER_TICKS + 12;
                 case COWER -> cowerTicks > 0 ? cowerTicks : 80;
                 case REST -> 1;
                 case ROAR -> 40;
@@ -1233,6 +1400,11 @@ final class Guardians {
                     raising.addAll(graves);
                     graves.clear();
                     startMove(RAISE);
+                } else if (guards() && stage >= 1 && tetherCd <= 0 && random.nextInt(2) == 0 && tie(tgt)) {
+                    return;
+                } else if (guards() && swingCd <= 0 && d < 9) {
+                    swingCd = NbConfig.settings.sextonSwingSeconds * 20;
+                    startMove(SWING);
                 } else if (d < 4.5) {
                     startMove(random.nextInt(3) < 2 ? SPADE : BEAM);
                 } else if (d < NbConfig.settings.sextonBeamLength + 2 && random.nextInt(2) == 0) {
@@ -1252,6 +1424,7 @@ final class Guardians {
             face(tgt.position().subtract(position()));
             aim = position();
             beams.clear();
+            swingDir = dir;
             if (move == BEAM) {
                 double len = NbConfig.settings.sextonBeamLength;
                 double[] turns = phaseTwo ? new double[]{-22, 22} : new double[]{0};
@@ -1260,6 +1433,44 @@ final class Guardians {
                     Vec3 d = new Vec3(dir.x * Math.cos(r) - dir.z * Math.sin(r), 0, dir.x * Math.sin(r) + dir.z * Math.cos(r));
                     beams.add(blocked(Arena.keepOnDeck(this, position().add(d.scale(len)))));
                 }
+            }
+        }
+
+        /** His lantern swung like a censer: three wide arcs, to one side, then the other, and it hangs open and burning after. */
+        private void swing(ServerLevel level, int t, NbConfig.Settings s) {
+            if (t == 8) {
+                open(true);
+                playSound(SoundEvents.CHAIN_PLACE, 2.0F, 0.5F);
+                playSound(SoundEvents.FIRECHARGE_USE, 1.6F, 0.6F);
+            }
+            for (int i = 0; i < SWINGS.length; i++) {
+                int at = SWINGS[i], from = i == 0 ? 2 : SWINGS[i - 1] + 2;
+                if (t < from || t > at) continue;
+                double a = Math.toRadians(i % 2 == 0 ? 38 : -38);
+                dir = new Vec3(swingDir.x * Math.cos(a) - swingDir.z * Math.sin(a), 0, swingDir.x * Math.sin(a) + swingDir.z * Math.cos(a));
+                if (t < at) {
+                    if ((t - from) % 3 == 1 && marks()) arc(level, 6.5, 50);
+                    if ((t - from) % 5 == 1) playSound(SoundEvents.CHAIN_STEP, 1.8F, 0.6F + (t - from) * 0.03F);
+                } else {
+                    playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2.0F, 0.45F);
+                    playSound(SoundEvents.SOUL_ESCAPE, 2.5F, 0.8F);
+                    double base = Math.atan2(dir.z, dir.x);
+                    for (int k = -5; k <= 5; k++) {
+                        double b = base + Math.toRadians(k * 10);
+                        for (double r = 2.5; r <= 6.5; r += 1.3) level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, getX() + Math.cos(b) * r, getY() + 0.5, getZ() + Math.sin(b) * r, 1, 0.1, 0.2, 0.1, 0.01);
+                    }
+                    struck.clear();
+                    arcHit(6.5, 50, s.sextonSwingDamage);
+                }
+                break;
+            }
+            if (t == SWINGS[2] + 2) {
+                dir = swingDir;
+                playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 2.0F, 1.2F);
+            }
+            if (t > SWINGS[2] && t % 6 == 0) {
+                Vec3 c = lantern();
+                level.sendParticles(ParticleTypes.WAX_ON, c.x, c.y, c.z, 2, 0.2, 0.2, 0.2, 0);
             }
         }
 
@@ -1285,7 +1496,10 @@ final class Guardians {
             NbConfig.Settings s = NbConfig.settings;
             switch (move) {
                 case SPADE -> {
-                    if (t < 18 && t % 3 == 1) arc(level, 5.0, 70);
+                    if (t < 18 && t % 3 == 1 && marks()) arc(level, 5.0, 70);
+                    // Grave dirt spills off the blade over the stones it will pass.
+                    if (t < 18 && t % 3 == 2) level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState()),
+                            getX() + dir.x * 3, getY() + 0.3, getZ() + dir.z * 3, 8, 1.4, 0.1, 1.4, 0);
                     if (t == 10) playSound(SoundEvents.SHOVEL_FLATTEN, 2.0F, 0.5F);
                     if (t == 18) {
                         playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2.0F, 0.6F);
@@ -1295,7 +1509,12 @@ final class Guardians {
                 }
                 case BEAM -> {
                     if (t < 24) {
-                        if (t % 3 == 1) for (Vec3 b : beams) lane(level, aim, b, 1.3, t > 14 ? COLD_HOT : COLD);
+                        if (t % 3 == 1 && marks()) for (Vec3 b : beams) lane(level, aim, b, 1.3, t > 14 ? COLD_HOT : COLD);
+                        // Frost creeps along the floor ahead of the light.
+                        if (guards()) for (Vec3 b : beams) {
+                            Vec3 c = aim.lerp(b, Math.min(1, t / 20.0));
+                            level.sendParticles(ParticleTypes.SNOWFLAKE, c.x, aim.y + 0.1, c.z, 2, 0.6, 0.02, 0.6, 0.005);
+                        }
                         if (t == 2) playSound(SoundEvents.SOUL_ESCAPE, 2.5F, 0.5F);
                     } else {
                         // The light rolls out along each lane; anyone it passes over is struck and slowed.
@@ -1327,10 +1546,46 @@ final class Guardians {
                         if (!any) moveTick = length(BEAM);   // every lane run out (or stopped short at cover): done
                     }
                 }
+                case SWING -> swing(level, t, s);
+                case TETHER -> {
+                    ServerPlayer on = tiedTo == null ? null : level.getServer().getPlayerList().getPlayer(tiedTo);
+                    List<ServerPlayer> fs = Arena.fighters(this);
+                    if (on == null || !fs.contains(on)) {
+                        endMove(20);
+                        break;
+                    }
+                    if (t >= TETHER_TICKS) {
+                        if (t == TETHER_TICKS) {
+                            playSound(SoundEvents.WITHER_HURT, 2.0F, 0.5F);
+                            level.sendParticles(ParticleTypes.SOUL, on.getX(), on.getY() + 1, on.getZ(), 24, 0.4, 0.7, 0.4, 0.05);
+                            hit(on, s.sextonTetherDamage, position().subtract(on.position()).normalize().scale(0.9), 0.35);
+                            on.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1));
+                        }
+                        break;
+                    }
+                    face(on.position().subtract(position()));
+                    Vec3 from = new Vec3(getX() + dir.x * 0.7, getY() + 3.0, getZ() + dir.z * 0.7);
+                    if (t == 1) {
+                        on.playNotifySound(SoundEvents.CONDUIT_ACTIVATE, SoundSource.HOSTILE, 1.5F, 1.4F);
+                        for (ServerPlayer p : fs) p.displayClientMessage(net.minecraft.network.chat.Component.literal(p == on ? "His light has hold of you! Get behind a pillar!"
+                                : "His light has hold of " + on.getGameProfile().getName() + "!").withStyle(net.minecraft.ChatFormatting.AQUA), true);
+                    }
+                    if (t % 2 == 0) tether(level, from, on.getEyePosition().add(0, -0.5, 0), t > 40);
+                    // Faster and higher as it draws tight.
+                    if (t % (t > 40 ? 4 : 8) == 0) level.playSound(null, on.blockPosition(), SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.HOSTILE, 1.4F, 0.6F + t * 0.02F);
+                    if (t >= 12 && (!hasLineOfSight(on) || distanceTo(on) > s.sextonTetherLength + 2)) {
+                        playSound(SoundEvents.CHAIN_BREAK, 2.0F, 1.4F);
+                        level.playSound(null, on.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.5F, 1.2F);
+                        on.displayClientMessage(net.minecraft.network.chat.Component.literal("You broke his hold!").withStyle(net.minecraft.ChatFormatting.GREEN), true);
+                        endMove(35);
+                        level.broadcastEntityEvent(this, REST);
+                        return;
+                    }
+                }
                 case RAISE -> {
                     if (t == 4) playSound(SoundEvents.SHOVEL_FLATTEN, 2.0F, 0.4F);
                     if (t < 30 && t % 3 == 1) for (Vec3 g : raising) {
-                        ring(level, g, 0.9, t > 20);
+                        if (marks()) ring(level, g, 0.9, t > 20);
                         level.sendParticles(ParticleTypes.SOUL, g.x, g.y + 0.2, g.z, 2, 0.3, 0.05, 0.3, 0.01);
                     }
                     if (t == 20) for (Vec3 g : raising) level.playSound(null, BlockPos.containing(g), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.HOSTILE, 1.5F, 0.5F);
@@ -1357,7 +1612,19 @@ final class Guardians {
 
         @Override
         protected void clientTick() {
-            if (tickCount % 4 == 0) {
+            if (open()) {
+                // His lantern burns wild while he swings it.
+                Vec3 c = lantern();
+                if (tickCount % 5 == 0) level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, c.x + random.nextGaussian() * 0.5, c.y + 0.3, c.z + random.nextGaussian() * 0.5, 0, 0.02, 0);
+            }
+            if (guarding()) {
+                // The cold light he hides behind, turning round him.
+                for (int i = 0; i < 3; i++) {
+                    double a = tickCount * 0.16 + i * Math.PI * 2 / 3;
+                    level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, getX() + Math.cos(a) * 1.7, getY() + 0.4 + (tickCount * 3 + i * 25) % 75 / 25.0, getZ() + Math.sin(a) * 1.7, 0, 0.005, 0);
+                }
+            }
+            if (tickCount % 4 == 0 && !dark()) {
                 // The candle stubs on his shoulders, and the lantern in his hand.
                 double yr = Math.toRadians(yBodyRot), cos = Math.cos(yr), sin = Math.sin(yr);
                 for (int side : new int[]{-1, 1}) {

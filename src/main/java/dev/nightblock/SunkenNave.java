@@ -4,6 +4,7 @@ import dev.nightblock.Arena.Fight;
 import dev.nightblock.GameState.Structure;
 import dev.nightblock.Guardians.Guardian;
 import dev.nightblock.Guardians.Sexton;
+import dev.nightblock.NbConfig.Settings;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -47,6 +48,10 @@ import static dev.nightblock.Arena.set;
  * candles gutter out. At half health he cuts the bell down: its shadow spreads on the floor for three seconds, then
  * it crashes down and stays there as a great piece of cover, the candles go out, and the lamps die, so the nave is
  * dark but for the candles you light again.
+ *
+ * 0.188.0, finished to the guardians' plan: his guard is a cold light that only the four candles break (the second time
+ * each burns for so long only); wax chandeliers over the middle can be shot down on him and leave pools of light; a
+ * Snuffer comes for the lit candles; and in the last third his own lantern goes out, and he shows only in candlelight.
  */
 final class SunkenNave extends Arena.Kind {
     static final String ID = "sunken_nave";
@@ -64,6 +69,11 @@ final class SunkenNave extends Arena.Kind {
     /** The graves in the floor, {u, v} of the head stone (the foot stone is at u + 1). */
     private static final int[][] GRAVES = {{6, -8}, {12, 8}, {12, -8}, {24, 8}, {24, -8}, {30, -8}, {30, 8}, {11, 2}, {25, -2}, {29, 2}};
     private static final int[] NICHE_U = {7, 13, 19, 25, 31};
+    /** 0.188.0: the chandeliers, down the middle, clear of the bell; how high over the floor their rings hang; how far wax reaches. */
+    private static final int[] CHANDELIER_U = {6, 12, 24, 29};
+    private static final int CHANDELIER_Y = 8;
+    private static final double WAX_R = 2.7;
+    private static final String SNUFFER = "nb_snuffer";
 
     private static final Block[] FLOOR = {Blocks.DEEPSLATE_TILES, Blocks.DEEPSLATE_TILES, Blocks.DEEPSLATE_TILES, Blocks.CRACKED_DEEPSLATE_TILES,
             Blocks.DEEPSLATE_BRICKS, Blocks.POLISHED_DEEPSLATE};
@@ -79,6 +89,26 @@ final class SunkenNave extends Arena.Kind {
         int bell;
         long bellAt;
         int bellY;
+        // 0.188.0: when each lit candle gutters out; each chandelier (0 full, 1 tearing loose, 2 poured) and when that
+        // changes; the pools of burning wax ({u, until}) and the floor under them; the next Snuffer; whether he guarded.
+        final long[] burn = new long[4];
+        final int[] wax = new int[CHANDELIER_U.length];
+        final long[] waxAt = new long[CHANDELIER_U.length];
+        final List<long[]> pools = new ArrayList<>();
+        final java.util.Map<BlockPos, BlockState> under = new java.util.HashMap<>();
+        long nextSnuffer;
+        boolean guarded, rites;
+    }
+
+    /** Is he in some light: near a burning candle stand or in a pool of burning wax (the last rites)? */
+    static boolean inLight(Mob boss) {
+        Structure s = Arena.structureOf(boss);
+        Fight f = s == null ? null : Arena.fightIn(s);
+        if (f == null || !(f.st instanceof State st)) return true;
+        double[] l = Arena.local(s, boss.getX(), boss.getZ());
+        for (int i = 0; i < 4; i++) if (st.lit[i] && Math.hypot(l[0] - CANDLES[i][0], l[1] - CANDLES[i][1]) <= 7.5) return true;
+        for (long[] p : st.pools) if (Math.hypot(l[0] - p[0], l[1]) <= WAX_R + 1.0) return true;
+        return false;
     }
 
     @Override
@@ -300,8 +330,38 @@ final class SunkenNave extends Arena.Kind {
             set(level, at(s, c[0], c[1], d + 3), candle(false));
         }
         hangBell(level, s);
+        for (int cu : CHANDELIER_U) chandelier(level, s, cu, 3);
         lamps(level, s, true);
         for (int u = 0; u < L; u++) for (int v = -IN; v <= IN; v++) for (int y = d + 1; y <= d + 3; y++) Arena.fit(level, at(s, u, v, y));
+    }
+
+    /** One wax chandelier on its chain: an iron-dark cross of timber with candles on its arms (how many on each burn; 0: none). */
+    private static void chandelier(ServerLevel level, Structure s, int u, int burning) {
+        int y = s.deck + CHANDELIER_Y;
+        for (int k = y + 1; k < s.deck + CEIL - 1; k++) set(level, at(s, u, 0, k), Blocks.CHAIN);
+        set(level, at(s, u, 0, y), Blocks.STRIPPED_DARK_OAK_WOOD);
+        BlockState c = Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, burning == 0 ? 1 : burning).setValue(CandleBlock.LIT, burning > 0);
+        for (int[] r : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            set(level, at(s, u + r[0], r[1], y), Blocks.DARK_OAK_PLANKS);
+            set(level, at(s, u + 2 * r[0], 2 * r[1], y), Blocks.DARK_OAK_PLANKS);
+            // Old wax hangs from the ends of its arms, for as long as there is any.
+            set(level, at(s, u + 2 * r[0], 2 * r[1], y - 1), burning == 0 ? Blocks.AIR.defaultBlockState() : Blocks.POINTED_DRIPSTONE.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.PointedDripstoneBlock.TIP_DIRECTION, net.minecraft.core.Direction.DOWN));
+            set(level, at(s, u + 2 * r[0], 2 * r[1], y + 1), c);
+            set(level, at(s, u + r[0], r[1], y + 1), burning == 0 ? Blocks.AIR.defaultBlockState() : c);
+        }
+    }
+
+    /** How many candles burn on each arm of the full chandeliers: fewer once the bell is down, only an ember of heat in the last rites. */
+    private static int glow(State st) {
+        return st.rites || st.bell >= 3 ? 1 : 3;
+    }
+
+    private static int chandelierAt(Structure s, BlockPos pos) {
+        for (int i = 0; i < CHANDELIER_U.length; i++) for (int y = -1; y <= 1; y++) for (int k = -2; k <= 2; k++) {
+            if (pos.equals(at(s, CHANDELIER_U[i] + k, 0, s.deck + CHANDELIER_Y + y)) || pos.equals(at(s, CHANDELIER_U[i], k, s.deck + CHANDELIER_Y + y))) return i;
+        }
+        return -1;
     }
 
     private static BlockState candle(boolean lit) {
@@ -376,10 +436,14 @@ final class SunkenNave extends Arena.Kind {
 
     @Override
     void start(ServerLevel level, Structure s, Fight f, Guardian boss, List<ServerPlayer> here, String name) {
+        State st = (State) f.st;
+        st.nextSnuffer = level.getGameTime() + 20L * 10;
         Notices.all(level, Notices.card(Items.CANDLE, ChatFormatting.GOLD, name + " wakes",
                 "Light all four candle stands: his dead crumble!",
                 name + " wakes in the Sunken Nave. Right-click the four candle stands along the walls: when all four burn, his risen dead crumble, "
                         + "he cowers from the light (hits count for more), and he cannot raise more until they gutter out. "
+                        + (Guardian.guards() ? "When he guards, only the four candles break it. Shoot his lantern while he swings it, shoot a chandelier to pour burning wax on him, "
+                        + "and stop the Snuffers before they reach a lit candle. In his last third he shows only in candlelight. " : "")
                         + "If everyone inside goes down, the team falls back and he waits by his altar, whole again.").logOnly().type(Notices.GUARDIAN));
         for (ServerPlayer p : here) if (!p.isSpectator()) Notices.to(p, Notices.card(Items.CANDLE, ChatFormatting.GOLD, "Light the four candles",
                 "Right-click each candle stand by the walls!", "").type(Notices.GUARDIAN));
@@ -398,8 +462,248 @@ final class SunkenNave extends Arena.Kind {
         st.bellAt = level.getGameTime();
         level.playSound(null, at(s, BELL_U, 0, s.deck + CEIL - 2), SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 3.0F, 0.5F);
         for (ServerPlayer p : here) if (!p.isSpectator()) {
-            Game.title(p, Component.empty(), Component.literal("The great bell is coming down! Get out from under it!").withStyle(ChatFormatting.RED));
+            Game.title(p, Component.empty(), Component.literal("The bell is falling! Get clear!").withStyle(ChatFormatting.RED));
         }
+    }
+
+    /** The last third, the last rites: his lantern goes out, and with it every light but the candles and burning wax. */
+    @Override
+    void phaseThree(ServerLevel level, Structure s, Fight f, Guardian boss, List<ServerPlayer> here) {
+        State st = (State) f.st;
+        st.rites = true;
+        snuff(level, s, st);
+        for (int u = 2; u < L; u += 6) for (int v : new int[]{-8, 0, 8}) {
+            BlockPos p = at(s, u, v, s.deck + 3);
+            if (level.getBlockState(p).is(Blocks.LIGHT)) set(level, p, Arena.light(1));
+        }
+        level.playSound(null, boss.blockPosition(), SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.HOSTILE, 3.0F, 0.5F);
+        for (ServerPlayer p : here) if (!p.isSpectator()) {
+            Game.title(p, Component.literal("The last rites").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.BOLD),
+                    Component.literal("He shows only in candlelight!").withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    /** Whoever stands under a chandelier that tears loose: {@link #shot}, a moment's warning, then the wax. */
+    private static void wax(ServerLevel level, Structure s, State st, long gt, Guardian boss, List<ServerPlayer> here) {
+        Settings set = NbConfig.settings;
+        int d = s.deck;
+        for (int i = 0; i < CHANDELIER_U.length; i++) {
+            Vec3 floor = centre(s, CHANDELIER_U[i], 0, d + 1), up = floor.add(0, CHANDELIER_Y - 1, 0);
+            if (st.wax[i] == 1) {
+                if (gt % 3 == 0) Guardian.ring(level, floor, WAX_R, gt + 7 >= st.waxAt[i]);
+                level.sendParticles(ParticleTypes.FALLING_HONEY, up.x, up.y, up.z, 4, 1.0, 0.0, 1.0, 0);
+                if (gt < st.waxAt[i]) continue;
+                st.wax[i] = 2;
+                st.waxAt[i] = gt + set.sextonWaxRearmSeconds * 20L;
+                chandelier(level, s, CHANDELIER_U[i], 0);
+                pour(level, s, st, i, gt, boss, here, floor);
+            } else if (st.wax[i] == 2) {
+                if (gt < st.waxAt[i]) continue;
+                st.wax[i] = 0;
+                chandelier(level, s, CHANDELIER_U[i], glow(st));
+                level.playSound(null, BlockPos.containing(up), SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.5F, 0.7F);
+            } else if (gt % 20 == i * 5L) {
+                level.sendParticles(ParticleTypes.WAX_ON, up.x, up.y + 0.3, up.z, 3, 1.1, 0.3, 1.1, 0);
+                level.sendParticles(ParticleTypes.DRIPPING_HONEY, up.x, up.y - 0.1, up.z, 1, 1.0, 0, 1.0, 0);
+            }
+        }
+        // The pools: they burn (light, and none of his dead can stand in it), then go cold and the floor is as it was.
+        for (java.util.Iterator<long[]> it = st.pools.iterator(); it.hasNext(); ) {
+            long[] pool = it.next();
+            Vec3 c = centre(s, (int) pool[0], 0, d + 1);
+            if (gt % 4 == 0) level.sendParticles(ParticleTypes.SMALL_FLAME, c.x, c.y + 0.1, c.z, 5, 1.1, 0.05, 1.1, 0.005);
+            if (gt % 10 == 0) for (Mob m : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(c.add(-WAX_R, -1, -WAX_R), c.add(WAX_R, 2, WAX_R)),
+                    m -> m.isAlive() && m.getTags().contains(Arena.HELPER))) crumble(level, m);
+            if (gt < pool[1]) continue;
+            it.remove();
+            for (int[] p : poolShape((int) pool[0])) for (int y = d + 1; y >= d; y--) {
+                BlockPos b = at(s, p[0], p[1], y);
+                BlockState was = st.under.remove(b);
+                if (was != null) set(level, b, was);
+            }
+            level.playSound(null, BlockPos.containing(c), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 0.6F);
+        }
+    }
+
+    private static List<int[]> poolShape(int u0) {
+        List<int[]> out = new ArrayList<>();
+        for (int du = -2; du <= 2; du++) for (int dv = -2; dv <= 2; dv++) if (du * du + dv * dv <= 5) out.add(new int[]{u0 + du, dv});
+        return out;
+    }
+
+    private static void pour(ServerLevel level, Structure s, State st, int i, long gt, Guardian boss, List<ServerPlayer> here, Vec3 floor) {
+        Settings set = NbConfig.settings;
+        int d = s.deck, u0 = CHANDELIER_U[i];
+        level.playSound(null, BlockPos.containing(floor), SoundEvents.HONEY_BLOCK_BREAK, SoundSource.BLOCKS, 3.0F, 0.5F);
+        level.playSound(null, BlockPos.containing(floor), SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 2.5F, 0.6F);
+        for (int y = 1; y < CHANDELIER_Y; y++) level.sendParticles(ParticleTypes.FLAME, floor.x, floor.y + y, floor.z, 10, 0.9, 0.4, 0.9, 0.01);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.HONEYCOMB_BLOCK.defaultBlockState()), floor.x, floor.y + 0.4, floor.z, 70, 1.4, 0.3, 1.4, 0.15);
+        level.sendParticles(ParticleTypes.LAVA, floor.x, floor.y + 0.2, floor.z, 14, 1.2, 0.1, 1.2, 0);
+        for (int[] p : poolShape(u0)) {
+            BlockPos on = at(s, p[0], p[1], d + 1), fl = on.below();
+            BlockState above = level.getBlockState(on);
+            boolean carpet = above.is(net.minecraft.tags.BlockTags.WOOL_CARPETS);
+            if (!above.isAir() && !carpet) continue;
+            if (carpet) {
+                st.under.putIfAbsent(on, above);
+                set(level, on, Blocks.AIR);
+            }
+            st.under.putIfAbsent(fl, level.getBlockState(fl));
+            int du = p[0] - u0;
+            set(level, fl, du * du + p[1] * p[1] <= 1 ? Blocks.OCHRE_FROGLIGHT : Blocks.HONEYCOMB_BLOCK);
+        }
+        st.pools.add(new long[]{u0, gt + set.sextonPoolSeconds * 20L});
+        for (ServerPlayer p : Arena.fighters(s, here)) {
+            if (Math.hypot(p.getX() - floor.x, p.getZ() - floor.z) > WAX_R) continue;
+            p.hurt(level.damageSources().inFire(), (float) set.sextonWaxDamage);
+            p.setSecondsOnFire(2);
+        }
+        if (Math.hypot(boss.getX() - floor.x, boss.getZ() - floor.z) <= WAX_R + 0.9 && boss.propHit(set.sextonWaxShare, set.sextonWaxStagger * 20)) {
+            level.sendParticles(ParticleTypes.FLAME, boss.getX(), boss.getY() + 1.8, boss.getZ(), 40, 0.5, 1.0, 0.5, 0.03);
+            for (ServerPlayer p : here) p.displayClientMessage(Component.literal("Burning wax came down on him!").withStyle(ChatFormatting.GOLD), true);
+        }
+    }
+
+    /** A chandelier shot: it creaks, its wax runs, and a moment later it pours. */
+    @Override
+    void shot(ServerLevel level, Structure s, Fight f, ServerPlayer p, BlockPos pos) {
+        if (!(f.st instanceof State st) || !Guardian.guards()) return;
+        int i = chandelierAt(s, pos);
+        if (i < 0 || st.wax[i] != 0) return;
+        st.wax[i] = 1;
+        st.waxAt[i] = level.getGameTime() + 14;
+        level.playSound(null, pos, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 2.5F, 0.8F);
+        level.playSound(null, pos, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.BLOCKS, 2.5F, 0.5F);
+    }
+
+    /**
+     * Snuffers: now and then one slips out of a coffin while a candle burns, and goes to put it out, a bell-shaped
+     * snuffer in its hand. It fights nobody.
+     */
+    private static void snuffers(ServerLevel level, Structure s, State st, long gt, Guardian boss, List<ServerPlayer> here) {
+        List<Mob> about = level.getEntitiesOfClass(Mob.class, Arena.box(s), m -> m.isAlive() && m.getTags().contains(SNUFFER));
+        for (Mob m : about) {
+            m.setTarget(null);
+            if (gt % 6 == 0) level.sendParticles(ParticleTypes.SMOKE, m.getX(), m.getY() + 1.9, m.getZ(), 2, 0.15, 0.15, 0.15, 0.005);
+            int best = -1;
+            double near = 1e9;
+            for (int i = 0; i < 4; i++) if (st.lit[i]) {
+                double q = m.position().distanceTo(centre(s, CANDLES[i][0], CANDLES[i][1], s.deck + 1));
+                if (q < near) {
+                    near = q;
+                    best = i;
+                }
+            }
+            if (best < 0) {
+                m.getNavigation().stop();
+                m.getPersistentData().putInt("NbSnuff", 0);
+                continue;
+            }
+            Vec3 c = centre(s, CANDLES[best][0], CANDLES[best][1], s.deck + 3);
+            if (near < 2.3) {
+                // It reaches up with the snuffer: a second and a bit to stop it.
+                m.getNavigation().stop();
+                m.getLookControl().setLookAt(c.x, c.y + 0.5, c.z);
+                int k = m.getPersistentData().getInt("NbSnuff") + 1;
+                m.getPersistentData().putInt("NbSnuff", k);
+                if (k % 5 == 0) {
+                    m.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                    level.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y + 0.6, c.z, 2, 0.1, 0.1, 0.1, 0.005);
+                }
+                if (k < 30) continue;
+                m.getPersistentData().putInt("NbSnuff", 0);
+                putOut(level, s, st, best);
+                for (ServerPlayer p : here) p.displayClientMessage(Component.literal("A Snuffer put a candle out!").withStyle(ChatFormatting.RED), true);
+                continue;
+            }
+            m.getPersistentData().putInt("NbSnuff", 0);
+            if (gt % 10 == 0) {
+                Vec3 to = centre(s, CANDLES[best][0], CANDLES[best][1] > 0 ? CANDLES[best][1] - 1 : CANDLES[best][1] + 1, s.deck + 1);
+                m.getNavigation().moveTo(to.x, to.y, to.z, 1.0);
+            }
+        }
+        if (gt < st.nextSnuffer || st.lightUntil > 0 || boss.staggerTicks > 0) return;
+        boolean any = false;
+        for (boolean b : st.lit) any |= b;
+        if (!any || about.size() >= (boss.tier >= 2 ? 2 : 1)) return;
+        st.nextSnuffer = gt + NbConfig.settings.sextonSnufferSeconds * 20L;
+        // Out of a coffin a fair way from every candle that burns.
+        List<Vec3> from = new ArrayList<>();
+        for (int u : NICHE_U) for (int side : new int[]{-1, 1}) {
+            Vec3 at = centre(s, u, side * IN, s.deck + 1);
+            boolean far = true;
+            for (int i = 0; i < 4; i++) if (st.lit[i] && at.distanceTo(centre(s, CANDLES[i][0], CANDLES[i][1], s.deck + 1)) < 7) far = false;
+            if (far && level.getBlockState(BlockPos.containing(at)).isAir()) from.add(at);
+        }
+        if (from.isEmpty()) return;
+        Vec3 at = from.get(level.random.nextInt(from.size()));
+        net.minecraft.world.entity.monster.Stray m = EntityType.STRAY.create(level);
+        if (m == null) return;
+        m.moveTo(at.x, at.y, at.z, 0, 0);
+        m.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(at)), net.minecraft.world.entity.MobSpawnType.EVENT, null, null);
+        m.goalSelector.removeAllGoals(g -> true);
+        m.targetSelector.removeAllGoals(g -> true);
+        net.minecraft.world.item.ItemStack hood = new net.minecraft.world.item.ItemStack(Items.LEATHER_HELMET), robe = new net.minecraft.world.item.ItemStack(Items.LEATHER_CHESTPLATE);
+        ((net.minecraft.world.item.DyeableLeatherItem) Items.LEATHER_HELMET).setColor(hood, 0x15121A);
+        ((net.minecraft.world.item.DyeableLeatherItem) Items.LEATHER_CHESTPLATE).setColor(robe, 0x15121A);
+        m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Items.BELL));
+        m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
+        m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, hood);
+        m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, robe);
+        for (net.minecraft.world.entity.EquipmentSlot e : net.minecraft.world.entity.EquipmentSlot.values()) m.setDropChance(e, 0F);
+        m.setCustomName(Component.literal("Snuffer").withStyle(ChatFormatting.AQUA));
+        m.setGlowingTag(true);
+        m.setPersistenceRequired();
+        Structures.sunproof(m);
+        m.addTag(Arena.HELPER);
+        m.addTag(SNUFFER);
+        m.getPersistentData().putString(Structures.OF, s.name);
+        m.getPersistentData().putBoolean(Game.WAVE, true);
+        m.getPersistentData().putInt(Game.EMERALDS, 3);
+        level.addFreshEntity(m);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 1, at.z, 14, 0.3, 0.6, 0.3, 0.01);
+        for (ServerPlayer p : here) {
+            p.playNotifySound(SoundEvents.CANDLE_EXTINGUISH, SoundSource.HOSTILE, 1.6F, 0.5F);
+            p.playNotifySound(SoundEvents.STRAY_AMBIENT, SoundSource.HOSTILE, 1.2F, 0.6F);
+            p.displayClientMessage(Component.literal("A Snuffer creeps out to put your candles out: stop it!").withStyle(ChatFormatting.AQUA), true);
+        }
+    }
+
+    /** One candle out: it guttered, or was snuffed. */
+    private static void putOut(ServerLevel level, Structure s, State st, int i) {
+        BlockPos p = at(s, CANDLES[i][0], CANDLES[i][1], s.deck + 3);
+        st.lit[i] = false;
+        st.burn[i] = 0;
+        set(level, p, candle(false));
+        level.sendParticles(ParticleTypes.SMOKE, p.getX() + 0.5, p.getY() + 0.6, p.getZ() + 0.5, 8, 0.1, 0.15, 0.1, 0.01);
+        level.playSound(null, p, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 2.0F, 0.7F);
+    }
+
+    /** 0.188.0, each tick: his guard's cold light, candles guttering, the chandeliers and the Snuffers. */
+    private static void later(ServerLevel level, Structure s, State st, long gt, Guardian boss, List<ServerPlayer> here) {
+        if (boss.guarded != st.guarded) {
+            st.guarded = boss.guarded;
+            if (boss.guarded) {
+                // The cold light goes out from him over the whole nave, and puts out whatever burns.
+                snuff(level, s, st);
+                level.sendParticles(ParticleTypes.SNOWFLAKE, boss.getX(), boss.getY() + 1.5, boss.getZ(), 120, 4.0, 1.0, 4.0, 0.08);
+                level.playSound(null, boss.blockPosition(), SoundEvents.POWDER_SNOW_BREAK, SoundSource.HOSTILE, 3.0F, 0.5F);
+                if (boss.guardBreaks >= 1) for (ServerPlayer p : here) if (!p.isSpectator()) {
+                    Game.title(p, Component.empty(), Component.literal("Quick! They gutter out now!").withStyle(ChatFormatting.GOLD));
+                }
+            }
+        }
+        if (st.lightUntil <= 0) for (int i = 0; i < 4; i++) if (st.lit[i] && st.burn[i] > 0) {
+            long left = st.burn[i] - gt;
+            if (left <= 0) putOut(level, s, st, i);
+            else if (left < 80 && gt % 8 == 0) {
+                Vec3 c = centre(s, CANDLES[i][0], CANDLES[i][1], s.deck + 3);
+                level.sendParticles(ParticleTypes.SMOKE, c.x, c.y + 0.6, c.z, 3, 0.1, 0.1, 0.1, 0.01);
+                level.playSound(null, BlockPos.containing(c), SoundEvents.CANDLE_AMBIENT, SoundSource.BLOCKS, 2.0F, 0.6F);
+            }
+        }
+        wax(level, s, st, gt, boss, here);
+        snuffers(level, s, st, gt, boss, here);
     }
 
     @Override
@@ -408,6 +712,7 @@ final class SunkenNave extends Arena.Kind {
         long gt = level.getGameTime();
         int d = s.deck;
         bell(level, s, f, st, gt, here);
+        if (Guardian.guards()) later(level, s, st, gt, boss, here);
         // The light runs out: the candles gutter, all at once.
         if (st.lightUntil > 0 && gt >= st.lightUntil) {
             snuff(level, s, st);
@@ -479,10 +784,11 @@ final class SunkenNave extends Arena.Kind {
                 m -> m.getTags().contains(Arena.HELPER))) crumble(level, m);
         // The lamps go out, and the candles with them.
         lamps(level, s, false);
+        for (int i = 0; i < CHANDELIER_U.length; i++) if (st.wax[i] == 0) chandelier(level, s, CHANDELIER_U[i], glow(st));
         snuff(level, s, st);
         level.playSound(null, BlockPos.containing(c), SoundEvents.SOUL_ESCAPE, SoundSource.AMBIENT, 3.0F, 0.5F);
         for (ServerPlayer p : here) if (!p.isSpectator()) {
-            Game.title(p, Component.empty(), Component.literal("The lamps are out! Light the candles again!").withStyle(ChatFormatting.GOLD));
+            Game.title(p, Component.empty(), Component.literal("Dark! Light the candles again!").withStyle(ChatFormatting.GOLD));
         }
     }
 
@@ -492,6 +798,7 @@ final class SunkenNave extends Arena.Kind {
             BlockPos p = at(s, CANDLES[i][0], CANDLES[i][1], s.deck + 3);
             if (st.lit[i]) level.sendParticles(ParticleTypes.SMOKE, p.getX() + 0.5, p.getY() + 0.6, p.getZ() + 0.5, 6, 0.1, 0.1, 0.1, 0.01);
             st.lit[i] = false;
+            st.burn[i] = 0;
             set(level, p, candle(false));
         }
         level.playSound(null, at(s, L / 2, 0, s.deck + 2), SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 2.0F, 0.6F);
@@ -534,6 +841,9 @@ final class SunkenNave extends Arena.Kind {
             return true;
         }
         st.lit[i] = true;
+        // Once his guard has been broken, a candle burns only so long before it gutters: all four within that.
+        boolean gutters = Guardian.guards() && Arena.bossOf(level, f) instanceof Sexton b && b.guardBreaks >= 1;
+        st.burn[i] = gutters ? level.getGameTime() + NbConfig.settings.sextonGutterSeconds * 20L : 0;
         set(level, pos, candle(true));
         level.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
         level.sendParticles(ParticleTypes.FLAME, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 6, 0.15, 0.1, 0.15, 0.01);
@@ -541,7 +851,7 @@ final class SunkenNave extends Arena.Kind {
         for (boolean b : st.lit) if (b) n++;
         List<ServerPlayer> here = Arena.here(level, s);
         if (n < 4) {
-            for (ServerPlayer q : here) q.displayClientMessage(Component.literal(p.getGameProfile().getName() + " lit a candle: " + n + " of 4.").withStyle(ChatFormatting.GOLD), true);
+            for (ServerPlayer q : here) q.displayClientMessage(Component.literal(p.getGameProfile().getName() + " lit a candle: " + n + " of 4." + (gutters ? " Quickly!" : "")).withStyle(ChatFormatting.GOLD), true);
             return true;
         }
         // All four: the light holds for a while.

@@ -413,7 +413,7 @@ final class TollBridge extends Arena.Kind {
             }
             double[] b = Arena.local(s, boss.getX(), boss.getZ());
             if (boss instanceof Tollkeeper t && Math.abs(b[0] - GATE) <= 1.8 && b[1] >= POLE_V0 - 1.2 && b[1] <= POLE_V1 + 1.2) {
-                t.poleHit(set.tollPoleShare, set.tollPoleStagger * 20);
+                t.propHit(set.tollPoleShare, set.tollPoleStagger * 20);
                 for (ServerPlayer p : here) p.displayClientMessage(Component.literal("The toll pole came down on him!").withStyle(ChatFormatting.GOLD), true);
             }
         } else if (st.pole == 2 && gt >= st.poleAt) {

@@ -2109,6 +2109,28 @@ come down, then down hard. Ringing a bell across a gap brings him over too. Ever
 `tollDueSeconds` (25), `tollPoleDamage` (6), `tollPoleShare` (0.05), `tollPoleStagger` (3), `tollPoleRearmSeconds` (25),
 `tollBearerSeconds` (18), `tollBearerHeal` (0.06), `tollLeapDamage` (9).
 
+**The Sexton, finished (0.188.0).** The second guardian built to the Tollkeeper's plan; his fight is about light and dark.
+*His guard:* bent low behind his lantern, cold light turning round him. It goes out over the nave as he raises it and
+snuffs every candle; lighting **all four candle stands** breaks it. The second time each candle burns for only 22 seconds, so
+all four have to be lit within that. *His weak point:* he **swings his lantern like a censer**, three wide arcs from side to
+side (stand off, or step to the side it has just left): it blazes while he does and hangs open a moment after, and hits on
+it from in front count two and a half times. *Shoot it:* four **wax chandeliers** hang down the middle of the nave. Shot,
+one creaks, then pours burning wax: 5% of his health and a 3-second stagger if he is under it, and a pool that burns for
+14 seconds, in whose light his dead cannot stand. It is ready again after 25. *His follower with a job:* a **Snuffer**, robed
+and glowing, slips out of a coffin whenever a candle burns and goes to put it out; it fights nobody. *His hold* (from the
+middle third): a **bright thread** from his lantern to someone, drawn tight over three seconds; get something solid between
+(a pillar, the fallen bell) or get far off, and it snaps. *Warnings from the world:* grave dirt spills where his spade will
+pass, frost creeps ahead of the grave light. *His last third, the last rites:* his own lantern goes out, and all the light
+there is comes from the candles and burning wax. Out of it he is only a pair of eyes and hits on him count half; in it, or
+while he is doing something with his lantern, he is seen, and they count a quarter more.
+
+![The Sexton swinging his lantern, his hold on someone, burning wax, and his eyes in the dark](docs/guardian_sexton.png)
+
+Settings: `sextonSwingDamage` (5), `sextonSwingSeconds` (14), `sextonWeakMult` (2.5), `sextonTetherDamage` (9),
+`sextonTetherLength` (16), `sextonTetherSeconds` (22), `sextonGutterSeconds` (22), `sextonWaxDamage` (5), `sextonWaxShare`
+(0.05), `sextonWaxStagger` (3), `sextonPoolSeconds` (14), `sextonWaxRearmSeconds` (25), `sextonSnufferSeconds` (16),
+`sextonDarkMult` (0.5), `sextonLitMult` (1.25).
+
 **Lava from the Foundry, water from the Sunken Garden (0.146.0).** Each zone has a new destination with a merchant who
 is always there. **The Tapping Floor** (the Foundry, from night 4): the last furnace still tapped, a tall brick stack
 with its runner of lava behind iron bars and a step up (nobody walks into it by accident), lava cauldrons beside it, and
@@ -2605,11 +2627,15 @@ the 32 nearest within 48 blocks of a player shine at once.
 you climb back up where you last stood, at half health (`fallClimbHealth`; 0: the old way). A Goose Feather still sets you back
 unhurt. At night a fall is a down, as before. In the last 90 seconds of the day, Gold and Diamond source blocks drop twice.
 
+**The other guardians, finished (0.188.0, not released yet).** The **Sexton** has the fight the Tollkeeper got in 0.181.0: a
+guard only his arena's job breaks, a weak point that opens, something overhead to shoot down on him, a follower with a job,
+and a last third that changes the room (see "The Sexton, finished"). The network version is 61: everybody needs 0.188.0 to
+join a 0.188.0 server.
+
 **Keys for the Crypt (0.187.0, not released yet).** The Crypt's skull doors want a Skull Key now, and a machine in its new entrance
 hall pours them from copper: 9 ingots or a copper block a key, a run's first one free. Nobody gets out of that hall without
 one. Monsters no longer turn up behind a skull door that is still shut. The Cartridge Presses' chute slopes down into the coffin
-as it was meant to. The network version is 60: everybody needs 0.187.0 to join a
-0.187.0 server.
+as it was meant to. Everybody needs the same version to join a server.
 
 **Sixteen shops out in the zones, Gnomlings and props that move (0.186.0).** Every shopkeeper at a destination now has a place of
 their own instead of a booth, each with its own idea and its own way of shutting at nightfall: the Drover's kneeling ox, the
@@ -3280,7 +3306,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb debug gotogate` | op | takes you to the front of a locked gate whose zone is known, facing its lock |
 | `/nb debug gotoshop` | op | takes you in front of the next island shop in turn, facing its keeper |
 | `/nb debug hours <-1..2>` | op | holds every shop open (0), about to shut (1) or shut (2) whatever the hour, for testing shutters and doors; -1 gives it back to the clock |
-| `/nb debug guardianmove <move>` | op | the nearest guardian does that move now, at you (the Tollkeeper: `sweep`, `slam`, `charge`, `due`, `leap`) |
+| `/nb debug guardianmove <move>` | op | the nearest guardian does that move now, at you (the Tollkeeper: `sweep`, `slam`, `charge`, `due`, `leap`; the Sexton: `spade`, `beam`, `swing`, `tether`) |
 | `/nb debug guardianorder <beaten>` | op | guardian fights count that many guardians beaten before them, so the later, harder fights can be tried (-1: the real count) |
 | `/nb debug ferry <keys>` | op | the Ferryman counts that many keys (-1: the guardians really beaten) |
 | `/nb debug coil [percent]` | op | everyone down to the Coil's fight; with a percent, sets the Coil's health |

@@ -273,7 +273,7 @@ public final class GuardianModels {
     }
 
     private static final class SextonModel extends HierarchicalModel<Guardians.Sexton> {
-        private final ModelPart root, body, skirt, head, rightArm, leftArm, spade, hook, rightLeg, leftLeg;
+        private final ModelPart root, body, skirt, head, rightArm, leftArm, spade, hook, lantern, rightLeg, leftLeg;
 
         SextonModel(ModelPart root) {
             this.root = root;
@@ -284,6 +284,7 @@ public final class GuardianModels {
             this.leftArm = root.getChild("left_arm");
             this.spade = rightArm.getChild("spade");
             this.hook = leftArm.getChild("hook");
+            this.lantern = hook.getChild("lantern");
             this.rightLeg = root.getChild("right_leg");
             this.leftLeg = root.getChild("left_leg");
         }
@@ -311,9 +312,56 @@ public final class GuardianModels {
             leftArm.zRot = -0.06F;
             hook.xRot = -leftArm.xRot + Mth.sin(age * 0.09F) * 0.08F;   // the lantern hangs straight down and sways
             hook.zRot = -leftArm.zRot;
+            if (t.open()) {
+                // His lantern swells and blazes while he swings it (the weak point).
+                float big = 2.3F + Mth.sin(age * 0.7F) * 0.12F;
+                lantern.xScale = lantern.yScale = lantern.zScale = big;
+            }
+            // Guarding: bent low behind the lantern, held out before him at arm's length, the spade across him.
+            if (t.guarding() && t.anim() == 0) {
+                body.xRot = 0.62F + breathe * 0.5F;
+                head.xRot += 0.3F;
+                leftArm.xRot = -1.65F + Mth.sin(age * 0.07F) * 0.05F;
+                leftArm.yRot = 0.35F;
+                hook.xRot = -leftArm.xRot;
+                rightArm.xRot = -1.0F;
+                rightArm.yRot = -0.6F;
+                rightLeg.xRot *= 0.3F;
+                leftLeg.xRot *= 0.3F;
+            }
 
             float p = t.animProgress(partial);
             switch (t.anim()) {
+                case Guardians.SWING -> {
+                    // The lantern on its hook goes round in wide arcs in front of him, one side and then the other.
+                    float tick = p * Guardians.Sexton.SWING_LENGTH;
+                    float in = span(p, 0.0F, 0.12F) * (1 - span(p, 0.93F, 1.0F));
+                    float side = 0;
+                    for (int i = 0; i < Guardians.Sexton.SWINGS.length; i++) {
+                        float hit = Guardians.Sexton.SWINGS[i], sign = i % 2 == 0 ? 1 : -1;
+                        side += sign * (i == 0 ? 1 : 2) * span(tick, hit - 9, hit + 3);
+                    }
+                    side -= span(tick, 66, 78);
+                    leftArm.xRot = -1.35F * in;
+                    leftArm.yRot = side * 0.95F * in;
+                    leftArm.zRot = 0;
+                    hook.xRot = 1.35F * in - 0.5F * in;
+                    hook.zRot = -side * 0.9F * in + Mth.sin(age * 0.25F) * 0.25F * in;
+                    body.yRot = side * 0.3F * in;
+                    body.xRot = 0.38F + 0.12F * in;
+                    head.xRot += 0.15F * in;
+                }
+                case Guardians.TETHER -> {
+                    // The lantern thrust up and forward, the other hand drawing the line in.
+                    float in = span(p, 0.0F, 0.1F) * (1 - span(p, 0.9F, 1.0F));
+                    leftArm.xRot = -0.1F - 2.1F * in;
+                    hook.xRot = -leftArm.xRot;
+                    rightArm.xRot = -1.2F * in + Mth.sin(age * 0.5F) * 0.25F * in;
+                    rightArm.yRot = -0.45F * in;
+                    spade.xRot = (-Mth.HALF_PI + 0.2F) + 1.0F * in;
+                    body.xRot = 0.38F - 0.3F * in;
+                    head.xRot -= 0.3F * in;
+                }
                 case Guardians.SPADE -> {
                     // The spade swings out wide, then right across in front of him.
                     float up = span(p, 0.0F, 0.45F) * (1 - span(p, 0.85F, 1.0F));
@@ -381,6 +429,12 @@ public final class GuardianModels {
         @Override
         protected void scale(Guardians.Sexton t, PoseStack pose, float partialTick) {
             pose.scale(1.4F, 1.4F, 1.4F);
+        }
+
+        /** The last rites: out of the light he is only a faint shape, and his eyes. */
+        @Override
+        protected boolean isBodyVisible(Guardians.Sexton t) {
+            return !t.dark() && super.isBodyVisible(t);
         }
 
         @Override

@@ -1606,6 +1606,32 @@ public final class NbConfig {
         public int sextonCandleSeconds = 25;
         public int sextonCowerSeconds = 5;
         /**
+         * 0.188.0, the Sexton finished. He swings his lantern like a censer every sextonSwingSeconds or so (three arcs of
+         * sextonSwingDamage): it hangs open while he does and a moment after, and hits on it from in front count
+         * sextonWeakMult. From the middle third a tether of his light takes hold of someone every sextonTetherSeconds:
+         * sextonTetherDamage after three seconds unless something solid comes between, or they get sextonTetherLength
+         * away. Once his guard has been broken, a candle lit burns only sextonGutterSeconds, so all four must be lit
+         * within that. A chandelier shot pours burning wax: sextonWaxDamage to players under it, sextonWaxShare of his
+         * health and sextonWaxStagger seconds' stagger to him; the pool is light for sextonPoolSeconds, and the chandelier
+         * is ready again after sextonWaxRearmSeconds. A Snuffer comes for the lit candles every sextonSnufferSeconds. In
+         * the last third hits on him count sextonDarkMult in the dark, sextonLitMult in candlelight.
+         */
+        public double sextonSwingDamage = 5;
+        public int sextonSwingSeconds = 14;
+        public double sextonWeakMult = 2.5;
+        public double sextonTetherDamage = 9;
+        public double sextonTetherLength = 16;
+        public int sextonTetherSeconds = 22;
+        public int sextonGutterSeconds = 22;
+        public double sextonWaxDamage = 5;
+        public double sextonWaxShare = 0.05;
+        public int sextonWaxStagger = 3;
+        public int sextonPoolSeconds = 14;
+        public int sextonWaxRearmSeconds = 25;
+        public int sextonSnufferSeconds = 16;
+        public double sextonDarkMult = 0.5;
+        public double sextonLitMult = 1.25;
+        /**
          * 0.141.0: the Old Gardener's moves in the Root Hall: the rake sweep, coming up out of the roots (on whoever
          * stands where the ripple was), his spore clouds (each second in one, and how long one lingers), the roots that
          * grab and hold a player (for at most gardenerGrabSeconds, if nobody tears them away sooner), and in phase two the
