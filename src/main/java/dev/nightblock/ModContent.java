@@ -200,6 +200,10 @@ public final class ModContent {
     public static final RegistryObject<Block> WAX_ORGAN = shopPiece("wax_organ", MapColor.SAND, SoundType.WOOD, false);
     public static final RegistryObject<Block> KEPT_EYE = shopPiece("kept_eye", MapColor.COLOR_PINK, SoundType.SLIME_BLOCK, false);
     public static final RegistryObject<Block> FAMILY_COAT = shopPiece("family_coat", MapColor.COLOR_BLUE, SoundType.WOOL, false);
+    public static final RegistryObject<Block> PLANTED_ROW = shopPiece("planted_row", MapColor.WOOD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> CASTOFF_HUT = shopPiece("castoff_hut", MapColor.WOOD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> CLIPPED_GUESTS = shopPiece("clipped_guests", MapColor.PLANT, SoundType.AZALEA_LEAVES, false);
+    public static final RegistryObject<Block> NIGHT_SLUICE = shopPiece("night_sluice", MapColor.COLOR_GREEN, SoundType.METAL, false);
 
     private static RegistryObject<Block> shopPiece(String name, MapColor colour, SoundType sound, boolean still) {
         return BLOCKS.register(name, () -> {

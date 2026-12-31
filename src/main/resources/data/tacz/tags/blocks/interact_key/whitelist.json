@@ -108,6 +108,10 @@
     "nightblock:grave_hill",
     "nightblock:wax_organ",
     "nightblock:kept_eye",
-    "nightblock:family_coat"
+    "nightblock:family_coat",
+    "nightblock:planted_row",
+    "nightblock:castoff_hut",
+    "nightblock:clipped_guests",
+    "nightblock:night_sluice"
   ]
 }

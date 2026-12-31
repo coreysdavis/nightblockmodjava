@@ -197,7 +197,8 @@ final class Bakehouse {
                     ModContent.DEATH_MASKS.get(), ModContent.COFFIN_RING.get(), ModContent.EMBALM_SHEETS.get(), ModContent.DIG_BOARDS.get(), ModContent.MOURNING_VEIL.get(),
                     ModContent.BURIAL_OVENS.get(), ModContent.ROOT_ARCH.get(), ModContent.LAST_BRICKS.get(), ModContent.RIB_ROOM.get(), ModContent.SAINT_SHRINE.get(),
                     ModContent.FIVE_JARS.get(), ModContent.SKULL_WALL.get(), ModContent.LIVERY_DOORS.get(), ModContent.LAST_OX.get(), ModContent.GREAT_CASK.get(),
-                    ModContent.PASSING_BELL.get(), ModContent.GRAVE_HILL.get(), ModContent.WAX_ORGAN.get(), ModContent.KEPT_EYE.get(), ModContent.FAMILY_COAT.get()).build(null));
+                    ModContent.PASSING_BELL.get(), ModContent.GRAVE_HILL.get(), ModContent.WAX_ORGAN.get(), ModContent.KEPT_EYE.get(), ModContent.FAMILY_COAT.get(),
+                    ModContent.PLANTED_ROW.get(), ModContent.CASTOFF_HUT.get(), ModContent.CLIPPED_GUESTS.get(), ModContent.NIGHT_SLUICE.get()).build(null));
 
     private static final RawAnimation OVEN_OPEN = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.open");
     private static final RawAnimation OVEN_SHUT = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.shut");
@@ -280,6 +281,15 @@ final class Bakehouse {
                 case "cloth" -> net.minecraft.sounds.SoundEvents.WOOL_PLACE;
                 case "button" -> net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GOLD;
                 case "bones" -> net.minecraft.sounds.SoundEvents.SKELETON_STEP;
+                case "stir" -> net.minecraft.sounds.SoundEvents.CROP_BREAK;
+                case "rail" -> net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_CHAIN;
+                case "wet" -> net.minecraft.sounds.SoundEvents.SLIME_SQUISH_SMALL;
+                case "snip" -> net.minecraft.sounds.SoundEvents.SHEEP_SHEAR;
+                case "drop" -> net.minecraft.sounds.SoundEvents.GRASS_FALL;
+                case "leaves" -> net.minecraft.sounds.SoundEvents.AZALEA_LEAVES_PLACE;
+                case "gate" -> net.minecraft.sounds.SoundEvents.IRON_DOOR_CLOSE;
+                case "fill" -> net.minecraft.sounds.SoundEvents.BUCKET_EMPTY;
+                case "bubbles" -> net.minecraft.sounds.SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT;
                 default -> net.minecraft.sounds.SoundEvents.WOODEN_TRAPDOOR_CLOSE;
             };
             if (what.startsWith("pipe")) sound = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_DIDGERIDOO.value();   // down the scale, one to a pipe

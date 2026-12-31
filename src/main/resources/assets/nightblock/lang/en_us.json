@@ -819,5 +819,9 @@
   "block.nightblock.grave_hill": "Grave Hill",
   "block.nightblock.wax_organ": "Evening Service",
   "block.nightblock.kept_eye": "The Eye",
-  "block.nightblock.family_coat": "Family Coat"
+  "block.nightblock.family_coat": "Family Coat",
+  "block.nightblock.planted_row": "The Row",
+  "block.nightblock.castoff_hut": "The Cast-offs",
+  "block.nightblock.clipped_guests": "The Clipped",
+  "block.nightblock.night_sluice": "The Sluice"
 }

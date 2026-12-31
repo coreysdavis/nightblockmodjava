@@ -1560,6 +1560,214 @@ for _n, (_, _b, _e, _w) in enumerate(_kin):
     _co[_e] = {"scale": {0.0: [1, 1, 1], 0.4: [1, 1, 1], 0.46: [0.02, 0.02, 0.02]}}
 COAT_MOVES = {"shut": {"loop": False, "hold": True, "length": 4.0, "sounds": {0.5: "cloth", 1.0: "cloth", 1.9: "button", 2.4: "button", 2.8: "bones", 3.3: "bones"}, "bones": _cs}, "open": {"loop": False, "hold": True, "length": 2.0, "bones": _co}}
 
+# ------------------------------------------------------------------ the Garden's destinations (0.186.0)
+PAINTS.update({"clip": (62, 96, 50), "clip_dark": (46, 74, 40), "clip_light": (88, 126, 62), "marble": (206, 204, 194), "marble_dark": (166, 164, 156), "terracotta": (164, 88, 58), "terracotta_dark": (126, 64, 44), "blade": (178, 184, 194), "blade_dark": (124, 130, 142),
+               "cabbage": (118, 160, 88), "cabbage_dark": (84, 126, 66), "cabbage_vein": (208, 224, 170), "parsnip": (226, 212, 176), "parsnip_dark": (188, 168, 126), "soil": (58, 42, 34), "soil_light": (78, 58, 44), "shed": (126, 104, 76), "shed_dark": (92, 74, 54),
+               "hull": (92, 84, 66), "hull_dark": (68, 62, 50), "hull_light": (122, 112, 86), "husk_a": (204, 176, 150), "husk_b": (170, 130, 104), "husk_c": (188, 190, 170), "husk_d": (222, 200, 176), "chitin": (128, 70, 56), "stalk_eye": (255, 240, 190),
+               "pumpgreen": (74, 100, 84), "pumpgreen_dark": (52, 72, 62), "drowned": (148, 178, 176), "drowned_dark": (108, 138, 140), "shirt": (196, 198, 186), "weed": (52, 74, 56),
+               "deep0": (18, 62, 74), "deep1": (26, 82, 94), "deep2": (38, 106, 114), "deep3": (58, 134, 138), "deep4": (120, 190, 184)})
+GLOW |= {"stalk_eye", "deep0", "deep1", "deep2", "deep3", "deep4"}
+PLAIN |= {"clip", "clip_dark", "clip_light", "soil", "soil_light", "parsnip", "parsnip_dark", "deep0", "deep1", "deep2", "deep3", "deep4", "husk_a", "husk_b", "husk_c", "husk_d"}
+
+
+def ball(bone, name, r, x, y, z, paint, other=None):
+    """A thing clipped round."""
+    a, b = r, r * 0.68
+    return [(bone, "%s%d" % (name, i), (x - w, y - h, z - d), (2 * w, 2 * h, 2 * d), p) for i, (w, h, d, p) in enumerate(((a, b, b, paint), (b, a, b, other or paint), (b, b, a, paint)))]
+
+
+def cabbage(bone, name, r, x, y, z):
+    """y: where it sits. A heart, and leaves about it."""
+    out = ball(bone, name + "_h", r * 0.86, x, y + r * 0.86, z, "cabbage")
+    for i in range(8):                                   # laid open, the inner four standing higher
+        inner = i % 2
+        a, d, h, lean = i * 45 + 8, r * (0.74 if inner else 0.8), r * (1.45 if inner else 1.05), -10 if inner else -34
+        out += [(bone, "%s_l%d" % (name, i), (x - r * 0.5, y + 0.4, z - d), (r, h, 1), "cabbage" if inner else "cabbage_dark", (lean, a, 0), (x, y, z)),
+                (bone, "%s_t%d" % (name, i), (x - r * 0.32, y + 0.4 + h, z - d), (r * 0.64, 1.2, 1), "cabbage" if inner else "cabbage_dark", (lean, a, 0), (x, y, z)),
+                (bone, "%s_v%d" % (name, i), (x - 0.6, y + 0.4, z - d - 0.4), (1.2, h * 0.9, 0.6), "cabbage_vein", (lean, a, 0), (x, y, z))]
+    return out
+
+
+# The Row (block at f -1): the Grower's cabbages stand in beds with glass fronts, and under each is what it grows on. At night there is
+# one more bed between them: his. Then they all settle, one after another.
+ROW_BONES = {"body": (None, (0, 0, 0)), "bed": ("body", (0, 0, -36)), "root0": ("body", (30.5, 42, -34)), "root1": ("body", (-30.5, 42, -34)), "root2": ("bed", (0, 42, -34))}
+ROW_BOXES = []
+
+
+def rooted(n, x, y, k):
+    """A body of root, hung from the soil's top at y; k its size. Arms folded, knees up, and it goes to threads at the feet."""
+    b, z = "root%d" % n, -36.4
+    q = lambda name, dx, dy, w, h, d, p, r=None: (b, "%s%d" % (name, n), (x + dx * k - w * k / 2, y - (dy + h) * k, z - d * k / 2), (w * k, h * k, d * k), p) + (((0, 0, r), (x + dx * k, y - dy * k, z)) if r is not None else ())
+    out = [q("neck", 0, 0, 4, 5, 4, "parsnip"), q("shoulders", 0, 4, 13, 4, 5, "parsnip"), q("chest", 0, 7, 10, 8, 5.4, "parsnip"), q("waist", 0, 15, 8, 4, 5, "parsnip"), q("hips", 0, 18, 10, 4, 5.6, "parsnip"),
+           q("arm_a", -6, 5, 3, 10, 3.6, "parsnip_dark", 10), q("arm_b", 6, 5, 3, 10, 3.6, "parsnip_dark", -10), q("fore_a", -6.4, 14, 3, 10, 3, "parsnip", 126), q("fore_b", 6.4, 13, 3, 10, 3, "parsnip", -126)]
+    for s, t in ((-1, "a"), (1, "b")):
+        out += [q("thigh_" + t, s * 3, 20, 3.8, 9, 5, "parsnip", s * 16), q("shin_" + t, s * 5, 28, 3, 7, 3.8, "parsnip", -s * 24), q("foot_" + t, s * 2, 33, 3.4, 2.4, 4.4, "parsnip_dark"),
+                q("thread_" + t, s * 2.6, 35, 0.9, 5, 0.9, "parsnip_dark", s * 14), q("thread2_" + t, s * 1.2, 35, 0.8, 4, 0.8, "parsnip", -s * 12), q("hair_" + t, s * 7, 11, 0.7, 5, 0.7, "parsnip_dark", s * 58), q("hair2_" + t, s * 4, 17, 0.7, 5, 0.7, "parsnip_dark", s * 64)]
+    return out
+
+
+def bed(bone, n, x0, w, top, z=-39.6):
+    """A bed with a glass front: soil behind, a frame, the shine on the glass."""
+    out = [(bone, "soil%d" % n, (x0, 0, -34.4), (w, top, 12), "soil"), (bone, "sill%d" % n, (x0 - 0.4, 0, z), (w + 0.8, 3, 18), "shed_dark"), (bone, "head%d" % n, (x0 - 0.4, top - 1.6, z), (w + 0.8, 2.4, 2.2), "shed"), (bone, "crumb%d" % n, (x0 + 1, top - 0.6, -37), (w - 2, 1.6, 14), "soil_light")]
+    out += [(bone, "stile%d_%d" % (n, i), (x0 - 0.4 if i == 0 else x0 + w - 1.8, 0, z), (2.2, top + 0.8, 18), "shed") for i in (0, 1)]
+    r = __import__("random").Random(490 + n)
+    out += [(bone, "clod%d_%d" % (n, i), (x0 + 2 + r.random() * (w - 7), 4 + r.random() * (top - 9), -35), (1.6 + r.random() * 2.4, 1.4 + r.random() * 1.4, 1), "soil_light") for i in range(9)]
+    return out
+
+
+ROW_BOXES += bed("body", 0, 21, 19, 44) + bed("body", 1, -40, 19, 44) + rooted(0, 30.5, 43, 1.0) + rooted(1, -30.5, 43, 0.9) + cabbage("body", "head0", 8.4, 30.5, 44.4, -30) + cabbage("body", "head1", 7.4, -30.5, 44.4, -30)
+ROW_BOXES += bed("bed", 2, -20.6, 41.2, 48, -39) + rooted(2, 0, 47, 1.12) + cabbage("bed", "head2", 10.4, 0, 48.4, -29)
+ROW_BOXES += [("body", "counter", (-21, 0, -40.4), (42, 3, 15), "shed_dark"), ("body", "counter_soil", (-20, 3, -38), (40, 9.4, 12), "soil"), ("body", "counter_top", (-21, 13, -40.6), (42, 2.4, 15.4), "shed"), ("body", "counter_rail", (-21, 11.6, -40.2), (42, 1.6, 2), "shed_dark"),
+              ("body", "back", (-39, 0, 4), (78, 62, 2), "shed_dark"), ("body", "beam", (-41, 60, -40), (82, 4, 5), "shed"), ("body", "ridge", (-41, 72.6, -19), (82, 3, 6), "shed_dark"), ("body", "cord", (-0.4, 52, -31), (0.8, 9, 0.8), "canvas_dark"), ("body", "lamp", (-2.8, 45, -33.2), (5.6, 6.4, 5.6), "lamp"), ("body", "lamp_cap", (-3.4, 51.2, -33.8), (6.8, 1.6, 6.8), "iron"), ("body", "lamp_foot", (-3.4, 43.8, -33.8), (6.8, 1.4, 6.8), "iron")]
+for _i in range(5):                                      # seedlings, under the counter
+    _x = -16 + _i * 8
+    ROW_BOXES += [("body", "seed%d" % _i, (_x - 1.3, 6.4, -39), (2.6, 4.4, 1.6), "parsnip"), ("body", "seed_leg_a%d" % _i, (_x - 1.5, 3.8, -39), (1, 3, 1.2), "parsnip_dark", (0, 0, -8), (_x - 1, 6, -39)), ("body", "seed_leg_b%d" % _i, (_x + 0.5, 3.8, -39), (1, 3, 1.2), "parsnip_dark", (0, 0, 8), (_x + 1, 6, -39)),
+                  ("body", "seed_arm_a%d" % _i, (_x - 2.9, 7.6, -39), (1.8, 0.9, 1.1), "parsnip_dark", (0, 0, 24), (_x - 1, 9, -39)), ("body", "seed_arm_b%d" % _i, (_x + 1.1, 7.6, -39), (1.8, 0.9, 1.1), "parsnip_dark", (0, 0, -24), (_x + 1, 9, -39))]
+for _s in (-1, 1):
+    ROW_BOXES += [("body", "post%d" % (_s > 0), (_s * 38.5 - 2, 0, 0), (4, 62, 4), "shed"), ("body", "strut%d" % (_s > 0), (_s * 39 - 1.4, 44, -39), (2.8, 17, 2.8), "shed"), ("body", "side%d" % (_s > 0), (_s * 39 - 1, 0, -24), (2, 46, 30), "shed_dark"),
+                  ("body", "roof_f%d" % (_s > 0), (-41 if _s < 0 else 0, 64, -42), (41, 2, 27), "shed" if _s > 0 else "shed_dark", (-22, 0, 0), (0, 64, -42)), ("body", "roof_b%d" % (_s > 0), (-41 if _s < 0 else 0, 64, -17), (41, 2, 26), "shed_dark", (20, 0, 0), (0, 64, 9)), ("body", "gable_a%d" % (_s > 0), (_s * 39 - 1, 62, -36), (2, 5, 38), "shed_dark"), ("body", "gable_b%d" % (_s > 0), (_s * 39 - 1, 67, -26), (2, 4, 18), "shed_dark")]
+
+
+def _settle(t, sign):
+    return {"rotation": {0.0: [0, 0, 0], t: [0, 0, 0], round(t + 0.1, 2): [0, 0, 7 * sign], round(t + 0.24, 2): [0, 0, -6 * sign], round(t + 0.4, 2): [0, 0, 4 * sign], round(t + 0.6, 2): [0, 0, 0]}, "scale": {0.0: [1, 1, 1], t: [1, 1, 1], round(t + 0.2, 2): [1.06, 0.93, 1], round(t + 0.6, 2): [1, 1, 1]}}
+
+
+ROW_MOVES = {
+    "shut": {"loop": False, "hold": True, "length": 4.6, "sounds": {0.2: "haul", 1.1: "haul", 2.0: "earth", 2.7: "stir", 3.2: "stir", 3.8: "stir"}, "bones": {
+        "bed": {"position": {0.0: [0, -72, 0], 0.2: [0, -72, 0], 1.0: [0, -36, 0], 1.15: [0, -37, 0], 2.0: [0, 0, 0], 2.1: [0, -1, 0], 2.2: [0, 0, 0]}},
+        "root2": _settle(3.8, 1), "root0": _settle(2.7, -1), "root1": _settle(3.2, 1)}},
+    "open": {"loop": False, "hold": True, "length": 1.6, "bones": {"bed": {"position": {0.0: [0, 0, 0], 0.2: [0, 0, 0], 1.6: [0, -72, 0]}}}}}
+
+# The Cast-offs (block at f -1): the Ferryman's hut, under the hull of a boat. What he wears he grows out of, and he has kept the others:
+# they hang on a rail, smallest first. At night they are drawn along it, and are the curtain; and something looks out of the middle one.
+HUSK_X, HUSK_DAY = (26, 13, 0, -13, -26), (36.5, 31.5, 26.5, -28.5, -35)
+HUT_BONES = {"body": (None, (0, 0, 0)), "stalks": ("body", (0, 44, -36))}
+HUT_BOXES = []
+
+
+def husk(n, x, long, skin, coat, legs, hair):
+    """An empty person on a hook: flat, unlaced down the front, holes for the eyes and the mouth."""
+    b, k, z = "husk%d" % n, long / 40, -38
+    HUT_BONES[b] = ("body", (x, 56, z))
+    top = 53 - 1
+    q = lambda name, dx, dy, w, h, d, p, dz=0.0, r=None: (b, "%s%d" % (name, n), (x + dx * k - w * k / 2, top - (dy + h) * k, z + dz), (w * k, h * k, d), p) + (((0, 0, r), (x + dx * k, top - dy * k, z)) if r is not None else ())
+    out = [(b, "ring%d" % n, (x - 1.2, 54.6, z - 0.6), (2.4, 2.4, 1.2), "brass"), (b, "hook%d" % n, (x - 0.5, 51, z), (1, 4, 1), "iron"),
+           q("head", 0, 0, 9, 10, 1.6, skin), q("hair", 0, -0.6, 9.8, 3, 2, hair, -0.2), q("hair_s", -4.2, 2, 1.6, 5, 2, hair, -0.2), q("hair_t", 4.2, 2, 1.6, 5, 2, hair, -0.2), q("eye_a", -2.2, 3.6, 2.4, 2.8, 0.6, "ink", -0.4), q("eye_b", 2.2, 3.6, 2.4, 2.8, 0.6, "ink", -0.4), q("mouth", 0, 7, 3, 2.8, 0.6, "ink", -0.4),
+           q("neck", 0, 9.6, 3.6, 2.4, 1.2, skin, 0.2), q("yoke", 0, 11.4, 12, 2.4, 1.8, coat), q("trunk", 0, 13, 10, 12, 1.6, coat), q("slit", 0, 12, 2, 12, 0.6, "ink", -0.4),
+           q("arm_a", -5.4, 12, 3, 13, 1.5, coat, 0.1, -7), q("arm_b", 5.4, 12, 3, 13, 1.5, coat, 0.1, 7), q("hand_a", -7, 24.4, 3.2, 4.6, 1.2, skin, 0.2, -4), q("hand_b", 7, 24.4, 3.2, 4.6, 1.2, skin, 0.2, 4),
+           q("leg_a", -2.6, 24.6, 4.6, 12, 1.4, legs, 0, -2), q("leg_b", 2.6, 24.6, 4.6, 12, 1.4, legs, 0, 2), q("foot_a", -3, 36.4, 4, 3.6, 1.2, skin, 0), q("foot_b", 3, 36.4, 4, 3.6, 1.2, skin, 0)]
+    return out + [q("lace%d_" % i, 0, 13.4 + i * 3, 3.6, 0.8, 0.6, "canvas", -0.8, 18 if i % 2 else -18) for i in range(4)]
+
+
+for _n, (_l, _a, _b, _c, _d) in enumerate(((25, "husk_d", "coat_b", "drab", "hair_b"), (29, "husk_b", "straw", "coat_a", "hair_a"), (35, "husk_a", "blue", "canvas_dark", "hair_c"), (32, "husk_c", "green", "stable_dark", "hair_a"), (36, "husk_d", "coat_c", "boot_black", "hair_b"))):
+    HUT_BOXES += husk(_n, HUSK_X[_n], _l, _a, _b, _c, _d)
+for _s in (-1, 1):                                       # its eyes, through the eyes of the middle one
+    HUT_BOXES += [("stalks", "stalk%d" % (_s > 0), (_s * 1.95 - 0.7, 46.9, -44.5), (1.4, 1.4, 8), "chitin"), ("stalks", "ball%d" % (_s > 0), (_s * 1.95 - 1.9, 45.7, -47.5), (3.8, 3.8, 3.8), "ink"),
+                  ("stalks", "lit%d" % (_s > 0), (_s * 1.95 - 0.9, 46.7, -47.9), (1.8, 1.8, 0.6), "stalk_eye")]
+    HUT_BOXES += [("body", "post%d" % (_s > 0), (_s * 38 - 2, 0, -36), (4, 58, 4), "hull_dark"), ("body", "post_b%d" % (_s > 0), (_s * 38 - 2, 0, 2), (4, 58, 4), "hull_dark"), ("body", "oar%d" % (_s > 0), (_s * 35 - 0.8, 0, 0), (1.6, 58, 1.6), "wood", (0, 0, 5 * _s), (_s * 35, 0, 0)), ("body", "blade%d" % (_s > 0), (_s * 35 - 2.4, 42, 0.4), (4.8, 16, 0.8), "wood", (0, 0, 5 * _s), (_s * 35, 0, 0))]
+    HUT_BOXES += [("body", "side%d_%d" % (_i, _s > 0), (_s * 39 - 0.8, 0.4 + _i * 9.4, -33), (1.6, 9.4, 36), "hull_dark" if _i % 2 else "hull") for _i in range(6)]
+HUT_BOXES += [("body", "back%d" % _i, (-38, 0.4 + _i * 9.4, 4.4), (76, 9.4, 1.6), "hull_dark" if _i % 2 else "hull") for _i in range(6)]
+HUT_BOXES += [("body", "rail", (-38, 55.2, -38), (76, 1.2, 1.2), "brass"), ("body", "gunwale", (-41, 57, -40), (82, 3.4, 48), "hull_light"), ("body", "strake_a", (-39, 60.4, -38), (78, 4, 44), "hull"), ("body", "strake_b", (-35, 64.4, -35), (70, 4, 38), "hull_dark"), ("body", "strake_c", (-29, 68.4, -31), (58, 3.4, 30), "hull"), ("body", "strake_d", (-20, 71.8, -26), (40, 2.6, 20), "hull_dark"), ("body", "keel", (-37, 72.4, -17.4), (74, 3.4, 2.8), "hull_light"), ("body", "stem_a", (36.4, 60, -17.4), (2.8, 15.8, 2.8), "hull_light"), ("body", "stem_b", (-39.2, 60, -17.4), (2.8, 15.8, 2.8), "hull_light"),
+              ("body", "hole", (6, 62, -38.4), (9, 2.4, 0.8), "ink"), ("body", "patch", (-22, 61, -38.6), (9, 3.4, 0.8), "canvas_dark"),
+              ("body", "crate_a", (-23, 0, -39), (22, 13, 13), "stable"), ("body", "crate_b", (1, 0, -39), (22, 13, 13), "stable"), ("body", "crate_m", (-1.4, 0, -39.3), (2.8, 13, 13.3), "stable_dark"), ("body", "plank", (-25, 13, -40.4), (50, 2.4, 15.6), "hull_light"), ("body", "cord", (15, 47, -27.4), (0.8, 10, 0.8), "iron"), ("body", "lamp", (12.4, 40, -30), (6, 6.8, 6), "lamp"), ("body", "lamp_cap", (11.8, 46.6, -30.6), (7.2, 1.6, 7.2), "iron"), ("body", "lamp_foot", (11.8, 38.8, -30.6), (7.2, 1.4, 7.2), "iron")]
+for _i in range(3):
+    HUT_BOXES += [("body", "slat_a%d" % _i, (-23.4, 1.4 + _i * 4, -39.5), (22.8, 2.4, 0.8), "stable_dark"), ("body", "slat_b%d" % _i, (0.6, 1.4 + _i * 4, -39.5), (22.8, 2.4, 0.8), "stable_dark")]
+_hs, _ho = {}, {}
+for _n in range(5):
+    _d = [HUSK_DAY[_n] - HUSK_X[_n], 0, (-1.2, 0.6, 2.4, 0.4, -1.2)[_n]]
+    _t = (1.5, 1.2, 0.9, 1.3, 1.6)[_n]
+    _w = 1 if HUSK_DAY[_n] > 0 else -1
+    _hs["husk%d" % _n] = {"position": {0.0: _d, 0.3: _d, _t: [0, 0, 0]}, "scale": {0.0: [0.42, 1, 1], 0.3: [0.42, 1, 1], _t: [1, 1, 1]}, "rotation": {0.0: [0, 0, 0], 0.4: [0, 0, 9 * _w], _t: [0, 0, 7 * _w], round(_t + 0.35, 2): [0, 0, -6 * _w], round(_t + 0.75, 2): [0, 0, 3 * _w], round(_t + 1.15, 2): [0, 0, 0]}}
+    _ho["husk%d" % _n] = {"position": {0.0: [0, 0, 0], 0.4: [0, 0, 0], 1.3: _d}, "scale": {0.0: [1, 1, 1], 0.4: [1, 1, 1], 1.3: [0.42, 1, 1]}, "rotation": {0.0: [0, 0, 0], 0.5: [0, 0, -8 * _w], 1.4: [0, 0, 5 * _w], 1.8: [0, 0, 0]}}
+_hs["stalks"] = {"position": {0.0: [0, 0, 10], 3.0: [0, 0, 10], 3.7: [0, 0, 3], 4.0: [0, 0, 3.6], 4.6: [0, 0, 0]}, "scale": {0.0: [0.02, 0.02, 0.02], 2.98: [0.02, 0.02, 0.02], 3.0: [1, 1, 1]}, "rotation": {0.0: [0, 0, 0], 4.6: [0, 0, 0], 5.0: [0, 6, 0], 5.6: [0, -6, 0], 6.0: [0, 0, 0]}}
+_ho["stalks"] = {"position": {0.0: [0, 0, 0], 0.25: [0, 0, 10]}, "scale": {0.0: [1, 1, 1], 0.25: [1, 1, 1], 0.27: [0.02, 0.02, 0.02]}}
+HUT_MOVES = {"shut": {"loop": False, "hold": True, "length": 6.0, "sounds": {0.3: "rail", 0.7: "rail", 1.1: "rail", 1.6: "cloth", 3.1: "wet"}, "bones": _hs}, "open": {"loop": False, "hold": True, "length": 1.8, "bones": _ho}}
+
+# The Clipped (block at f -1): the Topiary's arbour, and two guests of the house in pots. She keeps their heads tidy: they are hedge. At
+# night the great shears over the arch come together, through both of them, and the heads go in the baskets. By morning they have grown.
+CLIP_PIVOT = (0, 63, -38)
+CLIP_BONES = {"body": (None, (0, 0, 0)), "blade_l": ("body", CLIP_PIVOT), "blade_r": ("body", CLIP_PIVOT), "gate_l": ("body", (25, 16, -30)), "gate_r": ("body", (-25, 16, -30)), "guest0": ("body", (32, 36, -26)), "guest1": ("body", (-32, 36, -26))}
+CLIP_BOXES = [("body", "back", (-40, 0, 1), (80, 62, 5), "clip_dark"), ("body", "lintel", (-40, 56, -34), (80, 13, 40), "clip"), ("body", "lintel_in", (-26, 54, -32), (52, 3, 34), "clip_dark"), ("body", "lintel_top", (-34, 69, -30), (68, 4, 32), "clip_light"),
+              ("body", "plinth", (-26, 0, -40), (52, 3, 15), "marble_dark"), ("body", "die", (-24, 3, -38.6), (48, 9.6, 12), "marble"), ("body", "cap", (-26, 12.6, -40.4), (52, 2.8, 15.6), "marble"), ("body", "swag_a", (-19, 8.4, -39.4), (14, 1.8, 1), "marble_dark"), ("body", "swag_b", (5, 8.4, -39.4), (14, 1.8, 1), "marble_dark"), ("body", "swag_c", (-5, 6.6, -39.4), (10, 1.8, 1), "marble_dark")]
+CLIP_BOXES += ball("body", "top_a", 6, 31, 76, -14, "clip_light", "clip") + ball("body", "top_b", 6, -31, 76, -14, "clip_light", "clip")
+for _i, (_x, _y) in enumerate(((-29, 58), (-13, 65), (17, 64), (30, 57), (-36, 64), (8, 58))):
+    CLIP_BOXES.append(("body", "sprig%d" % _i, (_x, _y, -34.8), (5, 4, 1.2), "clip_light"))
+for _s, _side in ((1, "l"), (-1, "r")):
+    def _bx(x, w):
+        return x if _s > 0 else -x - w
+    _b, _z = "blade_" + _side, -40.6 if _s > 0 else -39
+    # drawn shut, points down; the handles over the pivot
+    CLIP_BOXES += [(_b, "steel" + _side, (_bx(0, 7), 29, _z), (7, 34, 1.4), "blade"), (_b, "edge" + _side, (_bx(-0.6, 1.4), 24, _z - 0.1), (1.4, 38, 1.2), "white"), (_b, "taper" + _side, (_bx(0, 4.4), 22, _z), (4.4, 8, 1.4), "blade"), (_b, "point" + _side, (_bx(0, 2), 17, _z), (2, 6, 1.4), "blade"), (_b, "spine" + _side, (_bx(6, 1.8), 31, _z - 0.3), (1.8, 32, 2), "blade_dark"), (_b, "neck" + _side, (_bx(-1.4, 7), 60, _z), (7, 6, 1.6), "blade_dark"),
+                   (_b, "tang" + _side, (_bx(-5, 2.4), 64, _z), (2.4, 9, 1.6), "blade_dark"), (_b, "grip" + _side, (_bx(-6, 4.4), 72, _z - 1), (4.4, 15, 3.6), "maroon"), (_b, "ferrule" + _side, (_bx(-6.3, 5), 71, _z - 1.3), (5, 2, 4.2), "brass"),
+                   ("body", "hedge" + _side, (_bx(27, 13), 0, -20), (13, 58, 24), "clip"), ("body", "hedge_f" + _side, (_bx(37.4, 3), 0, -34), (3, 58, 16), "clip_dark"), ("body", "jamb" + _side, (_bx(25, 2.6), 0, -20), (2.6, 58, 22), "clip_dark")]
+    for _i in range(6):                                  # the hedge that shuts behind the shears
+        CLIP_BOXES += [("gate_" + _side, "g%s%d" % (_side, _i), (_bx(0, 24.4), 15.4 + _i * 6.8, -34 + (_i % 2) * 0.8), (24.4, 7, 4), ("clip", "clip_dark", "clip_light")[(_i * 2 + (_s > 0)) % 3 if _i % 3 else 0])]
+    _g, _n, _x = "guest%d" % (_s < 0), "%d" % (_s < 0), _s * 32
+    _coat, _shade = ("coat_a", "lacquer") if _s > 0 else ("purple", "maroon")
+    CLIP_BOXES += [("body", "pot" + _n, (_x - 7, 0, -33), (14, 12, 13), "terracotta"), ("body", "pot_rim" + _n, (_x - 8, 10.6, -34), (16, 3.4, 15), "terracotta_dark"), ("body", "pot_soil" + _n, (_x - 6.8, 13.6, -32.8), (13.6, 0.8, 12.6), "soil"),
+                   ("body", "waist" + _n, (_x - 5, 14, -30), (10, 7, 7), _coat), ("body", "chest" + _n, (_x - 6, 20, -30.6), (12, 12, 8), _coat), ("body", "shoulders" + _n, (_x - 7, 28.6, -30), (14, 4, 7), _coat), ("body", "front" + _n, (_x - 2, 20, -31.1), (4, 12, 1), "white"), ("body", "sash" + _n, (_x - 6.3, 18.6, -31), (12.6, 2.4, 8.6), _shade),
+                   ("body", "arm_a" + _n, (_x - 8.4, 19, -29.4), (3, 13, 5), _coat, (0, 0, -4), (_x - 7, 31, -27)), ("body", "arm_b" + _n, (_x + 5.4, 19, -29.4), (3, 13, 5), _coat, (0, 0, 4), (_x + 7, 31, -27)), ("body", "fore" + _n, (_x - 7, 18.4, -33.4), (14, 3, 3), _coat), ("body", "hands" + _n, (_x - 2.6, 18, -34), (5.2, 3.6, 3.6), "white"),
+                   ("body", "collar" + _n, (_x - 3.4, 32, -29.6), (6.8, 2.4, 6.4), "white"), ("body", "neck" + _n, (_x - 1.7, 33, -28), (3.4, 3, 3.4), "skin_a"), ("body", "cut" + _n, (_x - 1.7, 35.9, -28), (3.4, 0.4, 3.4), "lining"), ("body", "tie" + _n, (_x - 2.6, 31, -31.6), (5.2, 2, 1), _shade),
+                   ("body", "basket" + _n, (_x - 7.4, 0, -46.6), (14.8, 6, 12), "straw"), ("body", "basket_in" + _n, (_x - 6.4, 5.6, -45.6), (12.8, 0.6, 10), "stable_dark"), ("body", "basket_rim" + _n, (_x - 7.8, 4.6, -47), (15.6, 1.2, 12.8), "canvas_dark")]
+    CLIP_BOXES += [(_g, "stem" + _n, (_x - 1.4, 36, -27.8), (2.8, 3, 2.8), "root")] + ball(_g, "ball" + _n, 6.6, _x, 43.4, -26.4, "clip_light", "clip") + ([(_g, "hat", (_x - 7, 48.6, -33.4), (14, 1.2, 14), "lacquer"), (_g, "hat_top", (_x - 4.4, 49.6, -30.8), (8.8, 4, 8.8), "lacquer")] if _s > 0 else [(_g, "comb_a", (_x - 5, 47.6, -31), (10, 2.6, 2), "pearl"), (_g, "comb_b", (_x - 3, 49.8, -31), (6, 1.6, 2), "pearl")])
+CLIP_BOXES += [("body", "bolt", (-2.6, 60.4, -42), (5.2, 5.2, 2), "brass"), ("body", "bracket", (-4, 61, -38), (8, 4, 6), "iron")]
+_BL, _BR = [0, 0, 68], [0, 0, -68]
+_fall = lambda t, s: {"position": {0.0: [0, 0, 0], t: [0, 0, 0], round(t + 0.12, 2): [-2 * s, 1.5, -5], round(t + 0.5, 2): [0, -31, -14], round(t + 0.6, 2): [0, -29.4, -14], round(t + 0.7, 2): [0, -31, -14]}, "rotation": {0.0: [0, 0, 0], t: [0, 0, 0], round(t + 0.5, 2): [-64, 0, 24 * s]}}
+CLIP_MOVES = {
+    "shut": {"loop": False, "hold": True, "length": 3.2, "sounds": {0.95: "snip", 1.45: "drop", 1.7: "drop", 2.0: "leaves"}, "bones": {
+        "blade_l": {"rotation": {0.0: _BL, 0.3: [0, 0, 76], 0.75: [0, 0, 78], 1.0: [0, 0, 0], 1.08: [0, 0, 4], 1.2: [0, 0, 0]}}, "blade_r": {"rotation": {0.0: _BR, 0.3: [0, 0, -76], 0.75: [0, 0, -78], 1.0: [0, 0, 0], 1.08: [0, 0, -4], 1.2: [0, 0, 0]}},
+        "guest0": _fall(0.86, 1), "guest1": _fall(1.1, -1),
+        "gate_l": {"scale": {0.0: [0.02, 1, 0.5], 1.5: [0.02, 1, 0.5], 2.4: [1, 1, 1]}}, "gate_r": {"scale": {0.0: [0.02, 1, 0.5], 1.6: [0.02, 1, 0.5], 2.5: [1, 1, 1]}}}},
+    "open": {"loop": False, "hold": True, "length": 3.0, "bones": {
+        "blade_l": {"rotation": {0.0: [0, 0, 0], 0.4: [0, 0, 0], 1.3: _BL}}, "blade_r": {"rotation": {0.0: [0, 0, 0], 0.4: [0, 0, 0], 1.3: _BR}},
+        "gate_l": {"scale": {0.0: [1, 1, 1], 0.9: [0.02, 1, 0.5]}}, "gate_r": {"scale": {0.0: [1, 1, 1], 0.9: [0.02, 1, 0.5]}},
+        "guest0": {"scale": {0.0: [0.02, 0.02, 0.02], 1.3: [0.02, 0.02, 0.02], 2.6: [1.1, 1.1, 1.1], 2.9: [1, 1, 1]}}, "guest1": {"scale": {0.0: [0.02, 0.02, 0.02], 1.5: [0.02, 0.02, 0.02], 2.8: [1.1, 1.1, 1.1], 3.0: [1, 1, 1]}}}}}
+
+# The Sluice (block at f -1, three wide: it stands in the Pump House's doorway): the Pumper stops pumping for the night. The gate comes
+# down, the room behind it fills, and those who stopped before him come up to the glass.
+SLUICE_BONES = {"body": (None, (0, 0, 0)), "gate": ("body", (0, 14, -40)), "water": ("body", (0, 14, -33)), "wheel": ("body", (0, 85, -45)), "needle": ("body", (0, 62, -46)), "float0": ("body", (-11.5, 34, -36)), "float1": ("body", (0.5, 34, -36)), "float2": ("body", (12, 34, -36))}
+SLUICE_BOXES = [("water", "deep%d" % _i, (-20.4, 14 + _y, -33.4), (40.8, _h, 1.6), "deep%d" % _i) for _i, (_y, _h) in enumerate(((0, 8), (8, 10), (18, 10), (28, 9.4), (37.4, 2.6)))]
+SLUICE_BOXES += [("body", "trough", (-22, 0, -41), (44, 12.6, 14), "pumpgreen"), ("body", "trough_rim", (-23, 12.6, -42), (46, 2.6, 3), "pumpgreen_dark"), ("body", "trough_top", (-22, 12.6, -39), (44, 2, 12), "pumpgreen_dark"), ("body", "trough_band_a", (-22.4, 3, -41.4), (44.8, 1.6, 1), "pumpgreen_dark"),
+                 ("body", "lintel", (-24, 54, -44), (48, 5, 11), "pumpgreen"), ("body", "lintel_lip", (-24.4, 53, -44.6), (48.8, 1.6, 11.8), "pumpgreen_dark"), ("body", "head", (-26, 95, -45), (52, 5, 13), "pumpgreen"), ("body", "head_cap", (-27, 100, -46), (54, 2, 15), "pumpgreen_dark"), ("body", "screw", (-1.4, 58, -37), (2.8, 38, 2.8), "blade_dark"),
+                 ("body", "axle", (-1.4, 83.6, -46), (2.8, 2.8, 9), "iron"), ("body", "pipe_a", (28, 0, -12), (6, 74, 6), "copper"), ("body", "pipe_b", (-34, 0, -12), (6, 74, 6), "copper"), ("body", "pipe_c", (-34, 68, -11.6), (68, 6, 5.4), "copper"), ("body", "flange_a", (27, 30, -13), (8, 3, 8), "copper_green"), ("body", "flange_b", (-35, 44, -13), (8, 3, 8), "copper_green")]
+SLUICE_BOXES += wheel("body", "dial", 8, 0, 62, -45, 1, "brass") + wheel("body", "face", 6.5 and 6, 0, 62, -45.4, 0.6, "white") + [("body", "red", (-5, 63.4, -45.7), (3, 1.6, 0.4), "red"), ("body", "red_b", (-4.2, 65, -45.7), (2.4, 1.6, 0.4), "red"), ("needle", "hand", (-0.5, 61.4, -46), (1, 5.6, 0.5), "ink"), ("needle", "boss", (-1, 61, -46.2), (2, 2, 0.6), "ink")]
+for _i in range(6):
+    SLUICE_BOXES.append(("wheel", "spoke%d" % _i, (-0.8, 85, -46), (1.6, 8, 1.6), "red", (0, 0, _i * 60), (0, 85, -45)))
+for _i in range(12):
+    SLUICE_BOXES.append(("wheel", "rim%d" % _i, (-2.4, 92.4, -46.2), (4.8, 1.8, 2), "red", (0, 0, _i * 30), (0, 85, -45)))
+SLUICE_BOXES += [("gate", "bar_b", (-20.4, 14.6, -41), (40.8, 3, 2.4), "iron"), ("gate", "bar_t", (-20.4, 51, -41), (40.8, 3.4, 2.4), "iron"), ("gate", "bar_m", (-20.4, 33.4, -40.8), (40.8, 1.6, 1.8), "iron"), ("gate", "upright_a", (-6.4, 15, -40.8), (1.6, 38, 1.8), "iron"), ("gate", "upright_b", (5.4, 15, -40.8), (1.6, 38, 1.8), "iron"),
+                 ("gate", "shine_a", (-17, 40, -39.6), (1, 9, 0.4), "deep4", (0, 0, -24), (-17, 44, -39)), ("gate", "shine_b", (-14.6, 38, -39.6), (0.8, 12, 0.4), "deep4", (0, 0, -24), (-14, 44, -39)), ("gate", "shine_c", (10, 22, -39.6), (0.8, 8, 0.4), "deep3", (0, 0, -24), (10, 26, -39))]
+for _s in (-1, 1):
+    SLUICE_BOXES += [("body", "guide%d" % (_s > 0), (_s * 22 - 2, 0, -44), (4, 97, 11), "pumpgreen"), ("gate", "end%d" % (_s > 0), (_s * 19 - 1.5, 14.6, -41), (3, 39.6, 2.4), "iron")]
+    SLUICE_BOXES += [("body", "rivet%d_%d" % (_i, _s > 0), (_s * 22 - 0.9, 6 + _i * 11, -44.7), (1.8, 1.8, 1), "brass") for _i in range(9)]
+    SLUICE_BOXES += [("body", "drip%d" % (_s > 0), (_s * 14 - 0.4, 47, -42.6), (0.8, 5, 0.8), "deep4")]
+
+
+def drowner(n, x, top, k, coat, legs, hair, tilt):
+    """One of those who stopped: hung in the water, chin down, hair up."""
+    b, z = "float%d" % n, -36.4
+    q = lambda name, dx, dy, w, h, d, p, dz=0.0, r=None: (b, "%s%d" % (name, n), (x + dx * k - w * k / 2, top - (dy + h) * k, z - d / 2 + dz), (w * k, h * k, d), p) + (((0, 0, r), (x + dx * k, top - dy * k, z)) if r is not None else ())
+    out = [q("face", 0, 0, 7.4, 8, 4, "drowned"), q("eyes_a", -1.8, 3.6, 1.8, 1.6, 0.6, "ink", -2.1), q("eyes_b", 1.8, 3.6, 1.8, 1.6, 0.6, "ink", -2.1), q("mouth", 0, 6, 2.2, 1.4, 0.6, "ink", -2.1), q("cap", 0, -1, 8, 2.4, 4.4, hair),
+           q("neck", 0, 8, 3, 1.6, 2.4, "drowned_dark"), q("trunk", 0, 9.4, 9, 9, 4, coat), q("tail", 0, 18, 8, 2.4, 3.6, coat), q("arm_a", -5.2, 9.8, 2.6, 9, 3, coat, 0, -26), q("arm_b", 5.2, 9.8, 2.6, 9, 3, coat, 0, 30), q("hand_a", -9.4, 17.6, 2.4, 3.6, 2, "drowned", 0, -12), q("hand_b", 10, 17.2, 2.4, 3.6, 2, "drowned", 0, 14),
+           q("leg_a", -2.2, 19.6, 3.4, 11, 3, legs, 0, -4), q("leg_b", 2.2, 19.6, 3.4, 9.4, 3, legs, 0.4, 7), q("foot_a", -3, 30.4, 2.6, 4, 2.4, "drowned", 0, -4), q("foot_b", 3.4, 28.8, 2.6, 4, 2.4, "drowned", 0.4, 8)]
+    return out + [q("lock%d_" % i, -3 + i * 1.5, -5.6 + abs(i - 2), 1, 5.6, 1.4, hair, 0.3, (i - 2) * -10) for i in range(5)]
+
+
+SLUICE_BOXES += drowner(0, -11.5, 44, 0.8, "shirt", "coat_a", "weed", 0) + drowner(1, 0.5, 47, 0.86, "coat_b", "stable_dark", "ink", 0) + drowner(2, 12, 42, 0.76, "shirt", "drab", "hair_a", 0)
+_GUP, _DN = [0, 40, 0], [0, -62, 0]
+SLUICE_MOVES = {
+    "shut": {"loop": False, "hold": True, "length": 9.4, "sounds": {0.2: "winch", 0.8: "winch", 1.4: "gate", 1.8: "fill", 2.6: "fill", 3.6: "bubbles", 4.6: "bubbles"}, "bones": {
+        "wheel": {"rotation": {0.0: [0, 0, 0], 0.2: [0, 0, 0], 1.4: [0, 0, -420]}},
+        "gate": {"position": {0.0: _GUP, 0.2: _GUP, 0.8: [0, 18, 0], 0.9: [0, 18, 0], 1.4: [0, 0, 0]}},
+        "water": {"scale": {0.0: [1, 0.02, 0.4], 1.6: [1, 0.02, 0.4], 1.7: [1, 0.05, 1], 3.6: [1, 1, 1]}}, "needle": {"rotation": {0.0: [0, 0, -110], 1.6: [0, 0, -110], 3.4: [0, 0, 40], 3.6: [0, 0, 28], 3.8: [0, 0, 36]}},
+        "float0": {"position": {0.0: _DN, 2.8: _DN, 4.6: [0, 1.5, 0], 5.6: [0, -1, 0], 7.0: [0, 1, 0], 8.4: [0, 0, 0]}, "rotation": {0.0: [0, 0, 5], 5.0: [0, 0, 5], 7.0: [0, 0, -4], 9.0: [0, 0, 0]}},
+        "float1": {"position": {0.0: _DN, 3.3: _DN, 5.4: [0, 1.5, 0], 6.6: [0, -1, 0], 8.0: [0, 0, 0]}, "rotation": {0.0: [0, 0, -6], 5.4: [0, 0, -6], 7.4: [0, 0, 3], 9.2: [0, 0, 0]}},
+        "float2": {"position": {0.0: _DN, 3.0: _DN, 5.0: [0, 2, 0], 6.2: [0, -1, 0], 7.6: [0, 1, 0], 9.0: [0, 0, 0]}, "rotation": {0.0: [0, 0, 7], 5.0: [0, 0, 7], 7.0: [0, 0, -3], 9.0: [0, 0, 0]}}}},
+    "open": {"loop": False, "hold": True, "length": 2.6, "bones": {
+        "float0": {"position": {0.0: [0, 0, 0], 1.0: _DN}}, "float1": {"position": {0.0: [0, 0, 0], 0.9: _DN}}, "float2": {"position": {0.0: [0, 0, 0], 1.0: _DN}},
+        "water": {"scale": {0.0: [1, 1, 1], 0.2: [1, 1, 1], 1.4: [1, 0.05, 1], 1.45: [1, 0.02, 0.4]}}, "needle": {"rotation": {0.0: [0, 0, 36], 1.4: [0, 0, -110]}},
+        "gate": {"position": {0.0: [0, 0, 0], 1.4: [0, 0, 0], 2.5: _GUP}}, "wheel": {"rotation": {0.0: [0, 0, 0], 1.4: [0, 0, 0], 2.5: [0, 0, 360]}}}}}
+
 
 MODELS = {
     "bakehouse_oven": {"bones": OVEN_BONES, "boxes": OVEN_BOXES, "animations": OVEN_ANIMATIONS, "bounds": (4, 5, 2)},
@@ -1620,4 +1828,8 @@ MODELS = {
     "wax_organ": {"bones": ORGAN_BONES, "boxes": ORGAN_BOXES, "bounds": (10, 11, 3), "animations": ORGAN_MOVES},
     "kept_eye": {"bones": EYE_BONES, "boxes": EYE_BOXES, "bounds": (10, 8, 2), "animations": EYE_MOVES},
     "family_coat": {"bones": COAT_BONES, "boxes": COAT_BOXES, "bounds": (10, 10, 3), "animations": COAT_MOVES},
+    "planted_row": {"bones": ROW_BONES, "boxes": ROW_BOXES, "bounds": (10, 10, 1), "animations": ROW_MOVES},
+    "castoff_hut": {"bones": HUT_BONES, "boxes": HUT_BOXES, "bounds": (10, 8, 2), "animations": HUT_MOVES},
+    "clipped_guests": {"bones": CLIP_BONES, "boxes": CLIP_BOXES, "bounds": (10, 9, 2), "animations": CLIP_MOVES},
+    "night_sluice": {"bones": SLUICE_BONES, "boxes": SLUICE_BOXES, "bounds": (10, 12, 2), "animations": SLUICE_MOVES},
 }

@@ -70,7 +70,8 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
         root.getAllParts().forEach(ModelPart::resetPose);
         float t = (k.shutter(1) > 0.95F ? 0 : age) + k.getId() * 37 % 200;             // dead still behind a shut gate, until it sees you
         float stare = k.ownShutter() && java.util.Set.of("smith_crypt", "smith_cemetery", "mason_crypt", "brewer_crypt", "collector_crypt",
-                "sexton_cemetery", "digger_cemetery", "chaplain_cemetery", "vigil_cemetery", "family_cemetery").contains(trade) ? k.stare(age - k.tickCount) * (1 - k.shutter(1)) : k.stare(age - k.tickCount), work = 1 - stare;
+                "sexton_cemetery", "digger_cemetery", "chaplain_cemetery", "vigil_cemetery", "family_cemetery",
+                "grower_garden", "ferryman_garden", "topiary_garden", "pumper_garden").contains(trade) ? k.stare(age - k.tickCount) * (1 - k.shutter(1)) : k.stare(age - k.tickCount), work = 1 - stare;
         float yaw = Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD * stare, pitch = Mth.clamp(headPitch, -30, 35) * Mth.DEG_TO_RAD * stare;
         float side = (k.getId() & 1) == 0 ? 1 : -1;
         ModelPart body = p("body"), head = p("head");
@@ -311,6 +312,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 hands(t, work, 0.04F, 0.05F);
             }
             case "grower_garden" -> {
+                p("counter").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.186.0: cleared away for the night
                 float rustle = Mth.sin(t * 0.05F) * 0.03F;
                 for (int i = 0; i < 12; i++)                              // it opens, the front ones furthest
                     p("peel" + i).xRot += (i >= 6 ? 1.9F : 1.7F) * stare * (i % 6 == 0 || i % 6 == 5 || i == 1 ? 1.3F : 0.85F) + rustle * (i % 3);
@@ -319,6 +321,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 hands(t, work, 0.10F, 0.14F);
             }
             case "ferryman_garden" -> {
+                p("counter").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.186.0: cleared away for the night
                 ModelPart boat = p("boat");                               // lies low over the counter, until it is tipped back
                 boat.y += 5.5F * work;
                 boat.xRot += 0.16F * work - 0.50F * stare;
@@ -340,6 +343,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 }
             }
             case "topiary_garden" -> {
+                p("counter").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.186.0: cleared away for the night
                 float spread = 0.22F + 0.78F * stare;
                 for (int i = 0; i < 9; i++) {
                     ModelPart plume = p("plume" + i);
@@ -349,6 +353,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                     p("wink" + i).x += Mth.clamp(yaw * 1.5F, -1, 1);
                 }
                 p("fan").xRot -= 0.25F * work;
+                p("fan").visible = !(k.ownShutter() && k.shutter(1) > 0.4F);      // it would stand out past the hedge
                 head.yRot += yaw * 0.4F + Mth.sin(t * 0.035F) * 0.3F * work;
                 float snip = Math.max(0, Mth.sin(t * 0.3F)) * 0.35F * work;
                 p("snip0").yRot -= snip;
@@ -357,6 +362,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 p("right_fore").xRot -= 0.35F * work;
             }
             case "pumper_garden" -> {
+                p("counter").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.186.0: cleared away for the night
                 float pump = Mth.sin(t * 0.13F) * work, full = 0.5F + 0.5F * Mth.sin(t * 0.03F);
                 p("lever").zRot += 0.28F * pump + 0.15F;
                 p("left_arm").xRot -= 1.5F * work;

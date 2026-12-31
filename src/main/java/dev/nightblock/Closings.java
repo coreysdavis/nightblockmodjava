@@ -235,7 +235,8 @@ final class Closings {
                 for (int x = -2; x <= 2; x++) for (int f = -2; f <= 1; f++) if (p.get(x, 1, f).isAir()) set(p, k, x, 1, f, Blocks.BARRIER.defaultBlockState());
             }
             // The upper doors drop, one after another, and his last; the ox kneels down over the Drover; the cask's end comes round.
-            case "coachman", "drover", "landlord", "sexton_cemetery", "digger_cemetery", "chaplain_cemetery", "vigil_cemetery", "family_cemetery" -> {
+            case "coachman", "drover", "landlord", "sexton_cemetery", "digger_cemetery", "chaplain_cemetery", "vigil_cemetery", "family_cemetery",
+                    "grower_garden", "ferryman_garden", "topiary_garden", "pumper_garden" -> {
                 dark(p, k);
                 pieces(p, k);
             }
@@ -416,6 +417,14 @@ final class Closings {
             level.playSound(null, x, y, z, SoundEvents.SLIME_BLOCK_PLACE, SoundSource.BLOCKS, 1.2F, 0.5F);
         } else if ("family_cemetery".equals(k.look())) {
             level.playSound(null, x, y, z, SoundEvents.SKELETON_AMBIENT, SoundSource.BLOCKS, 0.8F, 0.6F);
+        } else if ("grower_garden".equals(k.look())) {
+            level.playSound(null, x, y, z, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.BLOCKS, 1.0F, 0.7F);
+        } else if ("ferryman_garden".equals(k.look())) {
+            level.playSound(null, x, y, z, SoundEvents.BARREL_CLOSE, SoundSource.BLOCKS, 1.0F, 0.5F);
+        } else if ("topiary_garden".equals(k.look())) {
+            level.playSound(null, x, y, z, SoundEvents.AZALEA_LEAVES_BREAK, SoundSource.BLOCKS, 1.2F, 0.6F);
+        } else if ("pumper_garden".equals(k.look())) {
+            level.playSound(null, x, y, z, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.0F, 0.6F);
         } else if ("gardener_road".equals(k.look())) {
             level.playSound(null, x, y, z, shut ? SoundEvents.FLINTANDSTEEL_USE : SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.8F);
         } else if ("gardener".equals(k.look()) || "smith_crypt".equals(k.look()) || "fletcher_garden".equals(k.look()) || "painter_garden".equals(k.look())) {
