@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "57";            // 0.184.0, the outfits (0.183.0 went out as 56, without them)
+    private static final String VERSION = "58";            // 0.185.0, the Livery (0.184.0 went out as 57)
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 

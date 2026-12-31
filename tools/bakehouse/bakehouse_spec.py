@@ -1056,6 +1056,106 @@ SKULL_MOVES = {
 }
 
 
+# ------------------------------------------------------------------ the destinations' keepers
+PAINTS.update({"livery": (44, 74, 60), "livery_trim": (112, 128, 92), "stable": (104, 74, 46), "stable_dark": (64, 44, 30), "canvas": (188, 164, 116), "canvas_dark": (142, 118, 78),
+               "boot_black": (30, 27, 30), "boot_tan": (134, 82, 44), "boot_plum": (92, 38, 62), "coat_a": (70, 76, 96), "coat_b": (112, 58, 40), "coat_c": (104, 88, 118), "tack": (92, 52, 30), "loaf": (198, 136, 66)})
+
+# The Livery (block at f -1; the front of it is z -40): the Coachman's own opening in the middle and two loose boxes either
+# side, a lower door on each and an upper one hinged along its top. Three of the boxes are taken, by the last coach's passengers:
+# boots under the door, a nosebag where the face would be, a hat on top. The fourth is empty, and swept. (+x is on the left, seen from in front.)
+LIVERY_BONES = {"body": (None, (0, 0, 0)), "top_mid": ("body", (0, 46, -39))}
+LIVERY_BOXES = [
+    ("body", "header", (-88, 45, -40), (176, 3, 4), "stable_dark"),
+    ("body", "coach_low", (-24, 1, -39.6), (48, 16, 1.6), "livery"), ("body", "coach_rail", (-24, 16, -40.2), (48, 2.4, 3), "livery_trim"), ("body", "coach_foot", (-24, 1, -40), (48, 2.4, 0.6), "livery_trim"),
+    ("top_mid", "leaf", (-23.6, 19, -39.4), (47.2, 26.6, 1.6), "livery"), ("top_mid", "rim_low", (-23.6, 19, -40), (47.2, 2.6, 0.7), "livery_trim"), ("top_mid", "rim_top", (-23.6, 43, -40), (47.2, 2.6, 0.7), "livery_trim"),
+    ("top_mid", "strap_a", (-16, 19, -40.4), (3, 26, 0.7), "iron"), ("top_mid", "strap_b", (13, 19, -40.4), (3, 26, 0.7), "iron"),
+    ("top_mid", "strap_c", (-16, 19, -37.9), (3, 26, 0.7), "iron"), ("top_mid", "strap_d", (13, 19, -37.9), (3, 26, 0.7), "iron"),
+]
+for _s in (-1, 1):                                      # posts, the partitions beside him, and the ends of the row
+    for _n, (_x, _w) in enumerate(((26, 4), (56, 4), (86, 4))):
+        LIVERY_BOXES.append(("body", "post%d_%d" % (_n, _s > 0), (_s * _x - _w / 2, 0, -40.6), (_w, 45, 4.6), "stable_dark"))
+        LIVERY_BOXES.append(("body", "wall%d_%d" % (_n, _s > 0), (_s * _x - 1.2, 0, -36), (2.4, 48, 44), "stable"))
+# A horseshoe over the middle, as big as a cartwheel, points up.
+for _i in range(9):
+    _a = 180 + (_i - 4) * 32
+    LIVERY_BOXES.append(("body", "shoe%d" % _i, (-2.6, 67.5, -40), (5.2, 5, 2.4), "steel" if _i % 2 else "iron", (0, 0, _a), (0, 61, -39)))
+# What is for sale, or hung up: loaves on a string and a bridle inside his posts, stirrups out on one, and a coil of rope further along.
+LIVERY_BOXES += [("body", "string", (19.7, 22, -37), (0.6, 23, 0.6), "canvas_dark")] + [("body", "loaf%d" % _i, (16.6, 23 + _i * 6, -39), (6.8, 4.4, 4.6), "loaf", (0, 0, 8 - 9 * _i), (20, 25 + _i * 6, -37)) for _i in range(3)]
+LIVERY_BOXES += [("body", "strap%d" % _i, (_x, 26, -37), (1.4, 19, 1.4), "tack") for _i, _x in enumerate((-22.6, -17.4))] + [
+    ("body", "brow", (-22.6, 38, -37.4), (6.6, 1.8, 1.8), "tack"), ("body", "nose", (-22.6, 30, -37.4), (6.6, 1.8, 1.8), "tack"), ("body", "bit", (-23.4, 25.4, -37.6), (8.2, 1.4, 1.4), "steel"),
+    ("body", "ring_a", (-24, 24, -37.8), (2.4, 4, 1.8), "brass"), ("body", "ring_b", (-16.8, 24, -37.8), (2.4, 4, 1.8), "brass")]
+for _i in range(8):
+    LIVERY_BOXES.append(("body", "rope%d" % _i, (54.4, 35.4, -42), (3.2, 1.6, 1.6), "canvas", (0, 0, _i * 45), (56, 32, -41)))
+LIVERY_BOXES += [("body", "peg", (55.2, 35, -42.4), (1.6, 1.6, 2), "iron")]
+for _i, _x in enumerate((-28.6, -26)):
+    LIVERY_BOXES += [("body", "leather%d" % _i, (_x + 0.8, 27, -41.6), (1, 11, 0.8), "tack"), ("body", "iron_a%d" % _i, (_x, 23, -41.8), (0.7, 4, 1), "steel"), ("body", "iron_b%d" % _i, (_x + 1.9, 23, -41.8), (0.7, 4, 1), "steel"),
+                     ("body", "tread%d" % _i, (_x, 22.4, -42), (2.6, 0.8, 1.6), "steel")]
+
+
+def loose_box(n, x, who):
+    """One stand, 26 wide, its middle at x. who: None for the empty one, or (boots, coat, hat, how tall)."""
+    top = "top%d" % n
+    LIVERY_BONES[top] = ("body", (x, 46, -39))
+    out = [("body", "low%d" % n, (x - 13, 7, -39.6), (26, 13, 1.6), "livery"), ("body", "low_rail%d" % n, (x - 13, 18.6, -40.2), (26, 2, 2.4), "livery_trim"), ("body", "low_foot%d" % n, (x - 13, 7, -40), (26, 1.8, 0.6), "livery_trim"),
+           ("body", "bolt%d" % n, (x - 12.4, 14.6, -41), (6, 1.6, 1.2), "iron"),
+           (top, "leaf%d" % n, (x - 12.8, 21, -39.4), (25.6, 24.6, 1.6), "livery"), (top, "rim_a%d" % n, (x - 12.8, 21, -40), (25.6, 2, 0.7), "livery_trim"), (top, "rim_b%d" % n, (x - 12.8, 43.4, -40), (25.6, 2, 0.7), "livery_trim"),
+           (top, "strap_a%d" % n, (x - 9, 21, -40.4), (2.4, 24, 0.7), "iron"), (top, "strap_b%d" % n, (x + 6.6, 21, -40.4), (2.4, 24, 0.7), "iron"),
+           (top, "strap_c%d" % n, (x - 9, 21, -37.9), (2.4, 24, 0.7), "iron"), (top, "strap_d%d" % n, (x + 6.6, 21, -37.9), (2.4, 24, 0.7), "iron"),
+           ("body", "plate%d" % n, (x - 7, 11, -40.2), (14, 5, 0.7), "brass")]
+    if who is None:
+        out += [("body", "back%d" % n, (x - 13, 0, 5), (26, 48, 1), "stable"), ("body", "straw%d" % n, (x - 13, 0, -37), (26, 2.4, 42), "straw")]
+        for i, (a, b, t) in enumerate(((-8, -30, 25), (3, -24, -40), (-4, -12, 60), (6, -34, 10), (-10, -18, -15))):
+            out.append(("body", "wisp%d" % i, (x + a, 2.2, b), (9, 0.8, 0.8), "yellow", (0, t, 0), (x + a + 4, 2.4, b)))
+        out += [("body", "hook%d" % n, (x - 0.8, 40, 2.6), (1.6, 1.6, 2.6), "iron"),                              # a nosebag on its hook, clean and flat, waiting
+                ("body", "loop_a%d" % n, (x - 4.6, 29, 3.6), (1, 12, 1), "tack", (0, 0, -20), (x, 41, 4)), ("body", "loop_b%d" % n, (x + 3.6, 29, 3.6), (1, 12, 1), "tack", (0, 0, 20), (x, 41, 4)),
+                ("body", "bag%d" % n, (x - 6, 17, 2.6), (12, 13, 2.2), "canvas"), ("body", "bag_rim%d" % n, (x - 6.5, 28.6, 2.2), (13, 2, 2.8), "tack")]
+        return out
+    boot, coat, hat, tall = who
+    feet = "feet%d" % n
+    LIVERY_BONES[feet] = ("body", (x, 0, -33))
+    out += [("body", "gloom%d" % n, (x - 13, 0, -23), (26, 48, 1), "dark"), ("body", "muck%d" % n, (x - 13, 0, -37), (26, 0.6, 14), "canvas_dark")]
+    for i, (a, b, w) in enumerate(((0.6, 13.8, 4.6), (-5.4, 13.8, 4.8), (-4, 12, 8))):                                 # a name scratched on the plate
+        out.append(("body", "name%d_%d" % (n, i), (x + a, b, -40.5), (w, 0.7, 0.5), "ink"))
+    for s in (-1, 1):
+        c = x + s * 3.6
+        out += [(feet, "boot%d_%d" % (n, s > 0), (c - 2.2, 0, -33), (4.4, 11, 5), boot), (feet, "toe%d_%d" % (n, s > 0), (c - 2.2, 0, -37), (4.4, 3.2, 4.4), boot),
+                (feet, "sole%d_%d" % (n, s > 0), (c - 2.4, 0, -37.3), (4.8, 0.8, 9.4), "ink"), (feet, "shine%d_%d" % (n, s > 0), (c - 1.2, 3, -36), (2.4, 0.4, 2), "white")]
+    y = tall
+    out += [(feet, "coat%d" % n, (x - 8.5, 10, -33), (17, y - 10, 7), coat), (feet, "bag%d" % n, (x - 5, y - 1.5, -36.6), (10, 10, 9), "canvas"), (feet, "bag_end%d" % n, (x - 4, y - 3, -36), (8, 2, 7.6), "canvas_dark"),
+            (feet, "bag_rim%d" % n, (x - 5.5, y + 7, -37), (11, 1.8, 10), "tack"), (feet, "buckle%d" % n, (x - 1.4, y + 6.8, -37.5), (2.8, 2.2, 0.8), "brass"),
+            (feet, "halter%d" % n, (x + 5, y + 7.4, -36.6), (0.9, 0.9, 16), "canvas_dark", (0, 62, -12), (x + 5, y + 7.8, -36))]
+    if hat == "top":
+        out += [(feet, "brim%d" % n, (x - 6.5, y + 8.8, -37.6), (13, 1, 11.4), "boot_black"), (feet, "crown%d" % n, (x - 4, y + 9.8, -35.6), (8, 7, 7.6), "boot_black"), (feet, "band%d" % n, (x - 4.3, y + 9.8, -35.9), (8.6, 1.6, 8.2), "maroon")]
+    elif hat == "bonnet":
+        out += [(feet, "brim%d" % n, (x - 6.4, y + 8.6, -38), (12.8, 1.4, 5), "boot_plum"), (feet, "crown%d" % n, (x - 5.6, y + 8.6, -33.6), (11.2, 5, 7), "boot_plum"), (feet, "side_a%d" % n, (x - 6.4, y + 1, -35), (1.4, 9, 6), "boot_plum"),
+                (feet, "side_b%d" % n, (x + 5, y + 1, -35), (1.4, 9, 6), "boot_plum"), (feet, "bow%d" % n, (x - 3, y - 2.4, -37.4), (6, 2.6, 1.2), "white")]
+    else:
+        out += [(feet, "peak%d" % n, (x - 5, y + 8.6, -39), (10, 1, 4), "coat_b"), (feet, "crown%d" % n, (x - 5.8, y + 8.6, -36), (11.6, 3.2, 9), "coat_b")]
+    return out
+
+
+LIVERY_BOXES += loose_box(0, 71, ("boot_tan", "coat_a", "cap", 27)) + loose_box(1, 41, ("boot_black", "coat_c", "top", 27)) + loose_box(2, -41, None) + loose_box(3, -71, ("boot_plum", "coat_b", "bonnet", 24))
+
+
+def _drops(order, wait=0.42, fall=0.28):
+    """At closing the upper doors drop shut one after another, his last; each passenger steps back just before its own."""
+    o, s, end, sounds = {}, {}, 0.3 + wait * (len(order) - 1) + 0.5 + fall + 0.4, {}
+    for i, b in enumerate(order):
+        t = 0.3 + i * wait + (0.4 if i == len(order) - 1 else 0)
+        s[b] = {"rotation": {0.0: [97, 0, 0], round(t, 2): [97, 0, 0], round(t + fall, 2): [0, 0, 0], round(t + fall + 0.09, 2): [5, 0, 0], round(t + fall + 0.17, 2): [0, 0, 0]}}
+        sounds[round(t + fall, 2)] = "clap"
+        u = 0.1 + (len(order) - 1 - i) * 0.16
+        o[b] = {"rotation": {0.0: [0, 0, 0], round(u, 2): [0, 0, 0], round(u + 0.5, 2): [100, 0, 0], round(u + 0.65, 2): [97, 0, 0]}}
+        feet = b.replace("top", "feet")
+        if feet in LIVERY_BONES:
+            s[feet] = {"position": {0.0: [0, 0, 0], round(max(0.02, t - 0.24), 2): [0, 0, 0], round(t, 2): [0, 0, 4]}}
+            o[feet] = {"position": {0.0: [0, 0, 4], round(u + 0.5, 2): [0, 0, 4], round(u + 0.8, 2): [0, 0, 0]}}
+    return {"open": {"loop": False, "hold": True, "length": 1.6, "bones": o}, "shut": {"loop": False, "hold": True, "length": round(end, 2), "sounds": sounds, "bones": s}}
+
+
+LIVERY_MOVES = _drops(["top3", "top0", "top2", "top1", "top_mid"])
+
+
 MODELS = {
     "bakehouse_oven": {"bones": OVEN_BONES, "boxes": OVEN_BOXES, "animations": OVEN_ANIMATIONS, "bounds": (4, 5, 2)},
     "bakehouse_door": {"bones": DOOR_BONES, "boxes": DOOR_BOXES, "animations": DOOR_ANIMATIONS, "bounds": (2, 3, 1)},
@@ -1106,4 +1206,6 @@ MODELS = {
     "saint_shrine": {"bones": SHRINE_BONES, "boxes": SHRINE_BOXES, "bounds": (12, 7, 2), "animations": SHRINE_MOVES},
     "five_jars": {"bones": JAR_BONES, "boxes": JAR_BOXES, "bounds": (12, 6, 2), "animations": JAR_MOVES},
     "skull_wall": {"bones": SKULL_BONES, "boxes": SKULL_BOXES, "bounds": (12, 7, 2), "animations": SKULL_MOVES},
+    # the destinations'
+    "livery_doors": {"bones": LIVERY_BONES, "boxes": LIVERY_BOXES, "bounds": (14, 7, 2), "animations": LIVERY_MOVES},
 }

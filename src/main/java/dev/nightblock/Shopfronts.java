@@ -55,9 +55,25 @@ final class Shopfronts {
                     "baker_garden", "gardener_garden", "mason_garden", "fletcher_garden", "painter_garden", "smith_garden", "brewer_garden", "collector_garden", "florist_garden",
                     "baker_foundry", "gardener_foundry", "mason_foundry", "fletcher_foundry", "painter_foundry", "smith_foundry", "brewer_foundry", "collector_foundry", "tinker_foundry",
                     "baker_cemetery", "gardener_cemetery", "mason_cemetery", "fletcher_cemetery", "painter_cemetery", "smith_cemetery", "brewer_cemetery", "collector_cemetery", "mourner_cemetery",
-                    "baker_crypt", "gardener_crypt", "mason_crypt", "fletcher_crypt", "painter_crypt", "brewer_crypt", "collector_crypt" -> true;
+                    "baker_crypt", "gardener_crypt", "mason_crypt", "fletcher_crypt", "painter_crypt", "brewer_crypt", "collector_crypt",
+                    "coachman" -> true;
             default -> false;
         };
+    }
+
+    /**
+     * 0.185.0: a destination's shop stands where its map puts it, so its keeper's place is only built there if there is room:
+     * nothing in it yet, and ground under all of it. Otherwise the booth, as before.
+     */
+    static boolean fits(ServerLevel level, BlockPos s, Direction front, String look) {
+        if (!has(look)) return false;
+        int[] g = span(look);
+        for (int x = g[0]; x <= g[1]; x++) for (int f = g[2]; f <= g[3]; f++) {
+            BlockPos under = at(s, front, x, -1, f);
+            if (level.getBlockState(under).getCollisionShape(level, under).isEmpty()) return false;
+            for (int y = 0; y <= 2; y++) if (!level.getBlockState(at(s, front, x, y, f)).canBeReplaced()) return false;
+        }
+        return true;
     }
 
     /** Those you go into, through a door that shuts (Bakehouse.Door at DOOR_F). */
@@ -113,6 +129,7 @@ final class Shopfronts {
             case "mason", "fletcher" -> 7.3;
             case "smith" -> 7.3;
             case "smith_crypt" -> 3.3;
+            case "coachman" -> 6.2;
             default -> 5.8;
         };
     }
@@ -153,6 +170,7 @@ final class Shopfronts {
             case "painter_road": return new int[]{-3, 3, -3, 2, 5};
             case "smith_road": return new int[]{-3, 3, -3, 4, 5};
             case "brewer_road": return new int[]{-3, 3, -2, 2, 6};
+            case "coachman": return new int[]{-5, 5, -1, 1, 5};
             default: break;
         }
         return "baker".equals(look) ? new int[]{-3, 3, -4, Bakehouse.STEP_F, 10} : walkIn(look) ? new int[]{-3, 3, -3, Bakehouse.STEP_F, 7} : new int[]{-3, 3, -3, 2, 7};
@@ -187,6 +205,7 @@ final class Shopfronts {
             case "mason_road" -> at(s, front, -3, 0, 0);
             case "smith_road" -> at(s, front, -3, 0, 1);
             case "collector_road" -> at(s, front, 3, 0, 2);
+            case "coachman" -> at(s, front, -4, 0, 2);
             default -> at(s, front, -3, 0, 2);
         };
     }
@@ -256,6 +275,7 @@ final class Shopfronts {
             case "painter_crypt" -> shrine(p);
             case "brewer_crypt" -> jars(p);
             case "collector_crypt" -> skulls(p);
+            case "coachman" -> livery(p);
             default -> {}
         }
         if (!below(look)) p.footing();
@@ -1735,6 +1755,34 @@ final class Shopfronts {
         p.prop("skull_pile", 4, 0, 2, p.L);
         p.prop("skull_pile", -4, 0, 1, p.R);
         p.prop("bone_urn", 4, 0, 3, p.F);
+    }
+
+    // ------------------------------------------------------------------ the destinations' (0.185.0): each fits the spot its map gives it
+
+    /**
+     * The Livery, in the Waystation's broken hall: a row of stable boxes. The horse is loose in the middle one, wearing its
+     * driver, and it is the passengers who are stabled. One box is swept and empty. The doors and all that is behind them
+     * are the model's; the roof, the hay and the lanterns are blocks.
+     */
+    private static void livery(P p) {
+        for (int x = -5; x <= 5; x++) for (int f = -1; f <= 1; f++) {
+            boolean clean = x <= -2 && x >= -3;
+            p.set(x, -1, f, b(clean ? Blocks.SPRUCE_PLANKS : f == 1 || p.rng.nextInt(3) > 0 ? Blocks.COBBLESTONE : Blocks.COARSE_DIRT));
+            p.set(x, 3, f, f == 1 ? p.stair(Blocks.SPRUCE_STAIRS, p.B, false) : b(Blocks.SPRUCE_PLANKS));
+            // Nothing gets in behind the doors: not from in front, not round the ends.
+            if (Math.abs(x) >= 2 && (f == 1 || Math.abs(x) == 5)) for (int y = 0; y <= 2; y++) p.set(x, y, f, b(Blocks.BARRIER));
+        }
+        // The loft.
+        for (int x = -5; x <= 5; x++) for (int f = -1; f <= 0; f++) {
+            int r = p.rng.nextInt(10);
+            if (Math.abs(x) <= 1 && f == 0) continue;
+            if (r < 6) p.set(x, 4, f, p.log(Blocks.HAY_BLOCK, r % 2 == 0 ? p.R : p.F));
+            if (r < 2 && f == -1) p.set(x, 5, f, p.log(Blocks.HAY_BLOCK, p.R));
+        }
+        p.set(0, 0, -1, facing(ModContent.LIVERY_DOORS.get().defaultBlockState(), p.F));
+        p.set(0, 2, -1, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 11));
+        for (int x : new int[]{-1, 1}) p.set(x, 2, 1, hung());
+        p.set(0, 2, 1, b(Blocks.BARRIER));
     }
 
     // ------------------------------------------------------------------ building
