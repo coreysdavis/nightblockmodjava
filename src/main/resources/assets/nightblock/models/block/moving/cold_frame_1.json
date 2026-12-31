@@ -1,0 +1,1 @@
+{"credit":"Nightblock - made with tools/make_garden.py","ambientocclusion":false,"textures":{"t":"nightblock:block/cold_frame","particle":"nightblock:block/cold_frame"},"render_type":"minecraft:cutout","elements":[{"name":"seedlings1","from":[17,3,8],"to":[29,8,8],"faces":{"north":{"uv":[6.25,1.0,7.0,1.3125],"texture":"#t"},"south":{"uv":[7.0,1.0,7.75,1.3125],"texture":"#t"}}}]}

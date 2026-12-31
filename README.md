@@ -2151,10 +2151,19 @@ Three more stand in the other zones: the same machine in that zone's colours, fo
 Each has a place built round it (0.186.0): in the **Crypt** a shrine of skull shelves, a worn copper aisle leading in from the
 passage; in the **Casting Hall** it ends the casting line, the tipped ladle's channel running into it, the crane over it and
 rails leading away; at the **Chapel of Rest** the breach in the nave is now the arch into a side chapel, a gold window over the
-press; at the **Pump House** a water wheel in the overflow drives it. None of it can be broken. (Code: `PressPlaces`; in a map the
+press; at the **Pump House** a great water wheel, always turning in the overflow, drives it. None of it can be broken. (Code: `PressPlaces`; in a map the
 `press` marker's `setting` is `casting_line`, `side_chapel` or `water_wheel`, and without one the press stands bare.)
 
-They come with those places, so one that has already drifted in stays without. A press takes only its own metal, and raw
+They come with those places, so one that has already drifted in stays without.
+
+**Props that move (0.186.0).** 62 of the props have something on them that moves: signs, cages, lanterns, bells and the crane's hook
+swing; candle flames flicker; ravens and the scarecrow look about; the bellows breathe; valves turn; willow strands and vines sway;
+fingers twitch; lids rattle; eyes blink in the drains. Stone ones stay still. It is only looks: what they bump into does not move.
+
+![The water wheel and six of the props that move](docs/moving_props.gif)
+
+Which piece moves, and how, is the table at the top of `tools/make_moving_props.py`. Run it after any tool that draws props: they write
+each prop whole and this one takes the moving pieces out again. `PropMotionClient` draws them. A press takes only its own metal, and raw
 iron and gold have to be smelted too. In a destination's map it is a `press` marker with a `metal` (copper, iron, gold,
 diamond) and a `facing`. Settings: `press` (off: none is built), `pressCopper` and `pressShare`, and the same for the others:
 `pressIron`, `pressIronShare`, `pressGold`, `pressGoldShare`, `pressDiamond`, `pressDiamondShare`.

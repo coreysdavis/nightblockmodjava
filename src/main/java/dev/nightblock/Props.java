@@ -147,6 +147,7 @@ final class Props {
                 BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
                         .mapColor(soft ? MapColor.WOOD : MapColor.STONE).strength(1.2F, 3.0F).sound(soft ? SoundType.WOOD : SoundType.STONE)
                         .noOcclusion().lightLevel(s -> light).pushReaction(PushReaction.DESTROY);
+                if (PropMotion.moves(name)) return new PropMotion.Small(props.noLootTable(), box);
                 return new PropBlock(furniture ? props : props.noLootTable(), box);
             });
             ModContent.ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
@@ -158,6 +159,7 @@ final class Props {
         bigRows.addAll(List.of(CryptList.BIG));
         bigRows.addAll(List.of(UndercroftList.BIG));
         bigRows.addAll(List.of(NoMansList.BIG));
+        bigRows.add(PropMotion.wheel());                                                   // 0.186.0
         for (Object[] row : bigRows) {
             String name = (String) row[0];
             int light = (Integer) row[1];
@@ -172,7 +174,7 @@ final class Props {
                 BlockBehaviour.Properties p = BlockBehaviour.Properties.of()
                         .mapColor(soft ? MapColor.WOOD : MapColor.STONE).strength(hard, tough).sound(soft ? SoundType.WOOD : SoundType.STONE)
                         .noOcclusion().noLootTable().lightLevel(s -> light).pushReaction(PushReaction.BLOCK);
-                return CryptDoors.is(name) ? new CryptDoors.Door(p, cells, boxes, pieces, name) : new BigProp(p, cells, boxes, pieces, name);
+                return CryptDoors.is(name) ? new CryptDoors.Door(p, cells, boxes, pieces, name) : PropMotion.moves(name) ? new PropMotion.Big(p, cells, boxes, pieces, name) : new BigProp(p, cells, boxes, pieces, name);
             });
             ModContent.ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
             ALL.put(name, b);
@@ -762,6 +764,17 @@ final class Props {
             }
             case "old_well" -> {
                 if (rng.nextInt(30) == 0) level.playLocalSound(x, y - 1, z, SoundEvents.POINTED_DRIPSTONE_DRIP_WATER, SoundSource.BLOCKS, 0.6F, 0.6F, false);
+            }
+            case PropMotion.WHEEL -> {
+                // Water off the paddles as they come up, and the creak of it.
+                boolean ew = level.getBlockState(pos).getValue(HorizontalDirectionalBlock.FACING).getAxis() == Direction.Axis.X;
+                for (int i = 0; i < 3; i++) {
+                    double side = rng.nextDouble() * 5 - 2.5;
+                    level.addParticle(ParticleTypes.SPLASH, x + (ew ? 0 : side), y - 0.8, z + (ew ? side : 0), 0, 0.05, 0);
+                    level.addParticle(ParticleTypes.FALLING_WATER, x + (ew ? 0 : side), y + 0.4 + rng.nextDouble(), z + (ew ? side : 0), 0, 0, 0);
+                }
+                if (rng.nextInt(12) == 0) level.playLocalSound(x, y, z, SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, 0.35F, 0.9F, false);
+                if (rng.nextInt(40) == 0) level.playLocalSound(x, y + 2, z, SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.2F, 0.5F, false);
             }
             default -> {}
         }

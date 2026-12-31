@@ -652,7 +652,7 @@ def smokestack_stump():
 
 
 def crane_hook():
-    """A wall crane, its arm out over nothing, its hook hanging empty and very still."""
+    """A wall crane, its arm out over nothing, its hook hanging empty and swinging a little."""
     m = FBig("crane_hook", "Crane Hook", 824, size=512)
     m.metal(m.part("foot", -14, 0, 2, 12, 3, 12), IRONF, 0.4, 0.4)
     p = m.part("mast", -11, 3, 5, 6, 72, 6)

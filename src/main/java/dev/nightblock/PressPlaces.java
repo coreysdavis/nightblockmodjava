@@ -167,19 +167,18 @@ final class PressPlaces {
             p.set(x, -1, f, Math.floorMod(x * 7 + f * 3, 5) == 0 ? Blocks.MOSS_BLOCK : Math.abs(x) == 2 || f == 2 ? Blocks.MOSSY_COBBLESTONE : Blocks.MOSSY_STONE_BRICKS);
             for (int y = 0; y <= 6; y++) p.set(x, y, f, Blocks.AIR);
         }
-        // The wheel, seven high, on edge in the channel: a rim, four spokes and the hub.
-        for (int x = -3; x <= 3; x++) for (int y = 0; y <= 6; y++) {
-            int a = Math.abs(x), b = Math.abs(y - 3);
-            Block w = a + b > 4 ? Blocks.AIR : a == 3 || b == 3 || a == 2 && b == 2 ? (a == 0 || b == 0 ? Blocks.DARK_OAK_PLANKS : Blocks.SPRUCE_PLANKS)
-                    : a == 0 || b == 0 ? Blocks.DARK_OAK_FENCE : Blocks.AIR;
-            if (w != Blocks.AIR || y > 0) p.set(x, y, -3, w);
+        // The wheel, seven high, on edge in the channel (a prop of its own: PropMotion turns it).
+        p.fill(-3, 0, -3, 3, 6, -3, Blocks.AIR);
+        BlockState wheel = Props.state(PropMotion.WHEEL, p.F);
+        if (wheel != null && wheel.getBlock() instanceof Props.BigProp big) {
+            p.set(0, 0, -3, wheel);
+            big.parts(p.level, p.at(0, 0, -3), p.F);
         }
         // Its axle: through a pier on the far bank and one behind the press, and into the press's head.
-        for (int f = -4; f <= -2; f++) {
-            if (f != -3) p.fill(0, 0, f, 0, 2, f, Blocks.MOSSY_COBBLESTONE);
+        for (int f = -4; f <= -2; f += 2) {
+            p.fill(0, 0, f, 0, 2, f, Blocks.MOSSY_COBBLESTONE);
             p.set(0, 3, f, p.along(Blocks.STRIPPED_DARK_OAK_LOG, p.F));
         }
-        p.join(-3, 0, -3, 3, 6, -3);
         // Two lantern posts say where to stand.
         for (int x = -2; x <= 2; x += 4) {
             p.set(x, 0, 2, Blocks.MOSSY_COBBLESTONE_WALL);
