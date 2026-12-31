@@ -90,7 +90,15 @@ final class Looks {
         PARAMEDIC(Slot.OUTFIT, "The Last Paramedic", "A torn hi-vis jacket, a stethoscope, a radio nobody answers."),
         MALLCOP(Slot.OUTFIT, "Mall Cop", "A security shirt and vest, a dented flashlight, all the keys."),
         PREPPER(Slot.OUTFIT, "Prepper", "Camo, a pack the size of a child, a bedroll, a canteen, a crank radio."),
-        WALKER(Slot.OUTFIT, "Walking Dead", "Rotting skin, torn clothes, and the ribs showing through.");
+        WALKER(Slot.OUTFIT, "Walking Dead", "Rotting skin, torn clothes, and the ribs showing through."),
+        FINAL_GIRL(Slot.OUTFIT, "The Final Girl", "A white top that was white this morning, jeans, a kitchen knife held low."),
+        WARRANT(Slot.OUTFIT, "The Warrant Officer", "A grey ship's jumpsuit, a motion tracker, a flamer made from a welding tank."),
+        CHAINSAW(Slot.OUTFIT, "The Chainsaw Hand", "A torn work shirt, a short shotgun across the back, and no left hand to speak of."),
+        GHOST_RIG(Slot.OUTFIT, "The Paranormal Investigator", "A tan jumpsuit and a homemade rig: a crate, a battery, gauges and a jar that glows."),
+        HUNTER(Slot.OUTFIT, "The Monster Hunter", "A long leather coat, a wide hat, stakes, a crossbow, a cross on a chain."),
+        SHERIFF(Slot.OUTFIT, "The Small-Town Sheriff", "A tan uniform, a hat caked in mud, a shotgun and a flashlight."),
+        PRIEST(Slot.OUTFIT, "The Priest", "A black cassock, a purple stole, a worn book and a vial of holy water."),
+        KEEPER(Slot.OUTFIT, "The Lighthouse Keeper", "An oilskin coat, a knit cap, a storm lantern lit, a brass spyglass.");
 
         final Slot slot;
         final String title, about;

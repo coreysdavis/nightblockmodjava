@@ -873,5 +873,13 @@
   "item.nightblock.look_paramedic": "The Last Paramedic",
   "item.nightblock.look_mallcop": "Mall Cop",
   "item.nightblock.look_prepper": "Prepper",
-  "item.nightblock.look_walker": "Walking Dead"
+  "item.nightblock.look_walker": "Walking Dead",
+  "item.nightblock.look_final_girl": "The Final Girl",
+  "item.nightblock.look_warrant": "The Warrant Officer",
+  "item.nightblock.look_chainsaw": "The Chainsaw Hand",
+  "item.nightblock.look_ghost_rig": "The Paranormal Investigator",
+  "item.nightblock.look_hunter": "The Monster Hunter",
+  "item.nightblock.look_sheriff": "The Small-Town Sheriff",
+  "item.nightblock.look_priest": "The Priest",
+  "item.nightblock.look_keeper": "The Lighthouse Keeper"
 }

@@ -239,6 +239,8 @@ def officer():
     o.save()
 
 
+ALL = (rifleman, raider, sapper, medic, ranger, paratrooper, tanker, officer)
+
 if __name__ == "__main__":
-    for make in (rifleman, raider, sapper, medic, ranger, paratrooper, tanker, officer):
+    for make in ALL:
         make()

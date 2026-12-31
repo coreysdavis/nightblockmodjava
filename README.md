@@ -736,10 +736,16 @@ one prestige.
 | Slot | To choose from |
 |---|---|
 | Hat | Broody Hen, Candle Crown, Bat Ears, Little Moon |
+| Hat, over the face (0.188.0) | Sack Mask, Porcelain Face, Deer Skull, Rusted Gas Mask, Crown of Nails, Bandage Wrap |
+| Hat, for soldiers and survivors (0.188.0) | Steel Helmet, Beret, Night-Vision Mount, Hockey Mask, Face Bandana, Bloodied Ball Cap |
 | Cape | Night Sky Cape, Ember Cape, Moth Wings (they flap) |
 | Footsteps | Stardust, Petals, Little Tunes, Sparks |
 | Weapon glow | Ghostlight, Emberlight, Starlight: a light around whatever is in hand, gone while you aim |
 | Outfit (0.184.0) | Gravekeeper's Coat, Stargazer Robe, Pumpkin Knight, Little Werewolf, Little Dragon, Skeleton Pajamas, Moth Fairy, Night Knight |
+| Outfit, horror (0.188.0, rated T and M) | Butcher's Apron, The Hanged, The Drowned, The Flayed, The Cult Robe, The Sack Scarecrow |
+| Outfit, military (0.188.0, no real insignia) | Trench Coat Rifleman, Night Raider, Sapper, Field Medic, Mountain Ranger, Paratrooper, Tank Crewman, Officer in Black |
+| Outfit, zombie survival (0.188.0) | Riot Scavenger, Hazmat Survivor, Bitten, Garbage Plate, The Last Paramedic, Mall Cop, Prepper, Walking Dead |
+| Outfit, horror heroes (0.188.0) | The Final Girl, The Warrant Officer, The Chainsaw Hand, The Paranormal Investigator, The Monster Hunter, The Small-Town Sheriff, The Priest, The Lighthouse Keeper |
 
 One of each slot can be worn at a time, changed on the same page as often as you like, in this run and all later ones. Everyone
 sees it; it helps nobody in a fight. A name floats above the hat, hats sit on top of helmets, and an elytra hides a cape. `looks` =
@@ -748,6 +754,26 @@ false on a player's own computer draws none of them there. The models are ours (
 ![Gravekeeper's Coat, Stargazer Robe, Pumpkin Knight, Little Werewolf](docs/outfits.png)
 
 ![Little Dragon, Skeleton Pajamas, Moth Fairy from both sides, Night Knight](docs/outfits2.png)
+
+**The outfit batch (0.188.0)** adds 30 outfits and 12 hats, each for one prestige like the rest, and reworks five of the first
+eight: the Gravekeeper wears a wide hat, the Stargazer a tall pointed one and its stars twinkle, the Pumpkin Knight's whole
+head is a pumpkin with the candle lit behind the carved face, the Little Werewolf is all fur with a wolf's head for a hood and
+long claws, and the Moth Fairy has a dress of gauze. The horror ones are meant for a horror game: blood, rope and rot, rated T
+and M. The Drowned drip as they go. The homages are nods to the kinds of hero horror stories have, never a real character's
+name, face, logo or costume, and the military ones carry no real army's badge. Big things held or worn on an arm (the
+chainsaw, the knife, the bin lid) are not drawn on your own arms in first person, where they would hide the gun. Masks are hats
+and take the place of a hood. Made by `tools/make_outfits_horror.py`, `_military.py`, `_survival.py` and `_homage.py`, with
+the parts they share in `tools/outfit_kit.py`. Everyone needs 0.188.0 (network 62).
+
+![The first eight, reworked](docs/outfits_fixed.png)
+
+![Horror outfits and hats](docs/outfits_horror.png)
+
+![Military outfits](docs/outfits_military.png)
+
+![Zombie-survival outfits and hats](docs/outfits_survival.png)
+
+![Horror heroes](docs/outfits_heroes.png)
 
 **Outfits (0.184.0)** go over the player's own skin, and wherever there is no cloth the skin shows: the face always, the hands
 or the hair or the shirt with most. The Little Werewolf swaps the legs for a wolf's, in the player's own trousers. Wide and

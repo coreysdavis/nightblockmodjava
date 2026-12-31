@@ -259,6 +259,8 @@ def walker():
     o.save()
 
 
+ALL = (riot, hazmat, bitten, garbage, paramedic, mallcop, prepper, walker)
+
 if __name__ == "__main__":
-    for make in (riot, hazmat, bitten, garbage, paramedic, mallcop, prepper, walker):
+    for make in ALL:
         make()

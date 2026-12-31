@@ -555,6 +555,51 @@ OUTFITS += [("riot", "Riot Scavenger", doll((34, 36, 40), (62, 80, 112), (90, 92
             ("prepper", "Prepper", doll((92, 98, 62), (66, 72, 46), (118, 106, 74), (80, 60, 40), None, [(1, 2, (48, 46, 36)), (3, 4, (48, 46, 36)), (4, 1, (66, 72, 46))], pack), 1.0),
             ("walker", "Walking Dead", doll((140, 120, 96), (62, 80, 112), (120, 140, 96), (92, 104, 70), None, [(2, 2, (220, 210, 184)), (3, 3, (220, 210, 184)), (2, 4, (110, 30, 26))]), 1.0)]
 
+def brim(c, crown=2):
+    def make(m):
+        box(m, "brim", 3.5, 15, 3.5, 9, 1, 9, c, 6)
+        box(m, "crown", 5.5, 16, 5.5, 5, crown, 5, c, 6)
+    return make
+
+
+def knife(m):
+    box(m, "knife", 11.2, 4, 5.5, 1, 4, 1, (200, 204, 210), 3)
+
+
+def tank(m):
+    box(m, "tank", 6.5, 3, 10, 3, 6, 2, (150, 40, 30), 6)
+    box(m, "lit_pilot", 11, 2, 6, 1, 1, 1, (120, 170, 255), 0)
+
+
+def saw(m):
+    box(m, "saw", 2.4, 3, 5.5, 2, 2, 4, (190, 120, 40), 4)
+    box(m, "bar", 3, 0, 6.5, 1, 3, 2, (160, 164, 170), 3)
+
+
+def rig(m):
+    box(m, "crate", 5, 3, 10, 6, 7, 3, (130, 96, 58), 6)
+    box(m, "lit_jar", 7, 10, 10.5, 2, 2, 2, (130, 220, 150), 0)
+
+
+def stole(m):
+    for x in (6, 9):
+        box(m, "stole%d" % x, x, 2, 5.6, 1, 8, 1, (96, 50, 120), 4)
+
+
+def knit_cap(m):
+    box(m, "cap", 5.2, 13, 5.2, 6, 3, 6, (40, 52, 78), 6)
+    box(m, "lit_lantern", 10.5, 2, 5, 2, 2, 2, (255, 220, 130), 0)
+
+
+OUTFITS += [("final_girl", "The Final Girl", doll((232, 230, 222), (62, 80, 112), (206, 172, 128), (220, 220, 220), None, [(1, 2, (128, 18, 16)), (3, 1, (128, 18, 16)), (2, 4, (128, 18, 16))], knife), 1.0),
+            ("warrant", "The Warrant Officer", doll((128, 132, 132), (128, 132, 132), (128, 132, 132), (60, 58, 56), None, [(4, 1, (190, 140, 40))], tank), 1.0),
+            ("chainsaw", "The Chainsaw Hand", doll((62, 86, 132), (62, 80, 112), (62, 86, 132), (80, 56, 36), None, [(2, 3, (128, 18, 16))], saw), 1.0),
+            ("ghost_rig", "The Paranormal Investigator", doll((176, 156, 110), (176, 156, 110), (176, 156, 110), (50, 40, 32), None, [(1, 1, (70, 52, 36)), (4, 1, (70, 52, 36))], rig), 1.0),
+            ("hunter", "The Monster Hunter", doll((70, 46, 32), (44, 40, 38), (70, 46, 32), (36, 28, 22), None, [(x, x, (176, 140, 90)) for x in range(5)], brim((40, 32, 28), 3)), 0.95),
+            ("sheriff", "The Small-Town Sheriff", doll((190, 166, 116), (90, 66, 44), (190, 166, 116), (70, 48, 30), None, [(4, 1, (214, 180, 80))], brim((150, 124, 84))), 0.95),
+            ("priest", "The Priest", doll((30, 28, 32), (30, 28, 32), (30, 28, 32), (20, 20, 22), None, [(2, 0, (232, 228, 216)), (3, 0, (232, 228, 216))], stole), 1.0),
+            ("keeper", "The Lighthouse Keeper", doll((196, 160, 50), (50, 54, 62), (196, 160, 50), (30, 32, 30), None, [(2, 1, (40, 40, 40)), (2, 3, (40, 40, 40))], knit_cap), 1.0)]
+
 LOOKS = [("hen", "Broody Hen", hen, 0.95), ("candles", "Candle Crown", candles, 0.95), ("ears", "Bat Ears", ears, 0.95), ("moon", "Little Moon", moon, 0.9),
          ("sack_mask", "Sack Mask", sack_mask, 0.95), ("porcelain", "Porcelain Face", porcelain, 0.95), ("deer_skull", "Deer Skull", deer_skull, 0.8),
          ("gas_mask", "Rusted Gas Mask", gas_mask, 0.95), ("nail_crown", "Crown of Nails", nail_crown, 0.95), ("bandages", "Bandage Wrap", bandages, 0.95),

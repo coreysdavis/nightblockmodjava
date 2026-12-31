@@ -982,3 +982,9 @@ def knight():
 if __name__ == "__main__":
     for make in (gravekeeper, stargazer, pumpkin, werewolf, dragon, skeleton, fairy, knight):
         make()
+    # And the outfits of 0.188.0, each file of them.
+    import importlib
+    for name in ("make_outfits_horror", "make_outfits_military", "make_outfits_survival", "make_outfits_homage"):
+        m = importlib.import_module(name)
+        for f in m.ALL:
+            f()

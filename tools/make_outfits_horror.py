@@ -247,6 +247,8 @@ def scarecrow():
     o.save()
 
 
+ALL = (butcher, hanged, drowned, flayed, cultist, scarecrow)
+
 if __name__ == "__main__":
-    for make in (butcher, hanged, drowned, flayed, cultist, scarecrow):
+    for make in ALL:
         make()
