@@ -1,0 +1,289 @@
+{
+ "credit": "Nightblock - made with devtools/machines/make_machines.py",
+ "ambientocclusion": false,
+ "textures": {
+  "t": "nightblock:block/look_porcelain",
+  "particle": "nightblock:block/look_porcelain"
+ },
+ "elements": [
+  {
+   "name": "mask",
+   "from": [
+    4.5,
+    0.5,
+    3.0
+   ],
+   "to": [
+    11.5,
+    7.5,
+    4.0
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      3.875,
+      4.0,
+      4.75,
+      4.125
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      9.5,
+      1.0,
+      10.375,
+      1.875
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      12.375,
+      1.0,
+      12.5,
+      1.875
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      14.5,
+      1.0,
+      14.625,
+      1.875
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      1.0,
+      4.0,
+      1.875,
+      4.875
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      6.75,
+      4.0,
+      7.625,
+      4.125
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "ribbon_l",
+   "from": [
+    3.4,
+    4,
+    3.6
+   ],
+   "to": [
+    4.4,
+    5,
+    11.6
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      1.0,
+      1.0,
+      1.125,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      9.625,
+      4.0,
+      9.75,
+      4.125
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      11.75,
+      4.0,
+      12.75,
+      4.125
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      1.0,
+      6.875,
+      2.0,
+      7.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      4.0,
+      6.875,
+      4.125,
+      7.0
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      3.125,
+      1.0,
+      3.25,
+      2.0
+     ],
+     "texture": "#t"
+    }
+   }
+  },
+  {
+   "name": "ribbon_r",
+   "from": [
+    11.6,
+    4,
+    3.6
+   ],
+   "to": [
+    12.6,
+    5,
+    11.6
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      5.25,
+      1.0,
+      5.375,
+      2.0
+     ],
+     "texture": "#t"
+    },
+    "north": {
+     "uv": [
+      6.125,
+      6.875,
+      6.25,
+      7.0
+     ],
+     "texture": "#t"
+    },
+    "east": {
+     "uv": [
+      8.25,
+      6.875,
+      9.25,
+      7.0
+     ],
+     "texture": "#t"
+    },
+    "west": {
+     "uv": [
+      11.25,
+      6.875,
+      12.25,
+      7.0
+     ],
+     "texture": "#t"
+    },
+    "south": {
+     "uv": [
+      14.25,
+      6.875,
+      14.375,
+      7.0
+     ],
+     "texture": "#t"
+    },
+    "down": {
+     "uv": [
+      7.375,
+      1.0,
+      7.5,
+      2.0
+     ],
+     "texture": "#t"
+    }
+   }
+  }
+ ],
+ "display": {
+  "gui": {
+   "rotation": [
+    30,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    0.6,
+    0.6,
+    0.6
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    135,
+    0
+   ],
+   "scale": [
+    0.3,
+    0.3,
+    0.3
+   ]
+  }
+ }
+}

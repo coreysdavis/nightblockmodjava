@@ -39,6 +39,12 @@ final class Looks {
         CANDLES(Slot.HAT, "Candle Crown", "Five candles that never burn down."),
         EARS(Slot.HAT, "Bat Ears", "All the better to hear them coming."),
         MOON(Slot.HAT, "Little Moon", "It follows you, day and night."),
+        SACK_MASK(Slot.HAT, "Sack Mask", "Two holes cut with a knife. Somebody wore it before you."),
+        PORCELAIN(Slot.HAT, "Porcelain Face", "A doll's face, cracked from the brow to the chin. It smiles."),
+        DEER_SKULL(Slot.HAT, "Deer Skull", "Antlers and all. Whatever it was, it is not a deer now."),
+        GAS_MASK(Slot.HAT, "Rusted Gas Mask", "The filter has not been changed in a long time."),
+        NAIL_CROWN(Slot.HAT, "Crown of Nails", "Driven through a band of iron. Points out, mostly."),
+        BANDAGES(Slot.HAT, "Bandage Wrap", "Wound round and round. One eye left to look out of."),
         SKY(Slot.CAPE, "Night Sky Cape", "A piece of a clear night, hemmed in gold."),
         EMBER(Slot.CAPE, "Ember Cape", "Its edge is still burning."),
         MOTH(Slot.CAPE, "Moth Wings", "They flutter, but they do not fly."),
@@ -56,7 +62,13 @@ final class Looks {
         DRAGON(Slot.OUTFIT, "Little Dragon", "Too small to fly. The fire in its belly is lit."),
         SKELETON(Slot.OUTFIT, "Skeleton Pajamas", "The bones glow. One button is undone."),
         FAIRY(Slot.OUTFIT, "Moth Fairy", "Wide wings, soft fluff, and a dress of gauze."),
-        KNIGHT(Slot.OUTFIT, "Night Knight", "Black plate, with moonlight in the seams.");
+        KNIGHT(Slot.OUTFIT, "Night Knight", "Black plate, with moonlight in the seams."),
+        BUTCHER(Slot.OUTFIT, "Butcher's Apron", "Leather that will not come clean, rubber boots, a hook and a cleaver."),
+        HANGED(Slot.OUTFIT, "The Hanged", "A burlap smock and a frayed rope. The hands have gone grey."),
+        DROWNED(Slot.OUTFIT, "The Drowned", "Pale, waterlogged, wound with weed. It drips wherever it goes."),
+        FLAYED(Slot.OUTFIT, "The Flayed", "Skin stitched back over the muscle, mostly. The staples hold."),
+        CULTIST(Slot.OUTFIT, "The Cult Robe", "A deep hood, old wax, red thread. Nobody sees the face."),
+        SCARECROW(Slot.OUTFIT, "The Sack Scarecrow", "Patched burlap, straw at the cuffs, a grin sewn on the sack.");
 
         final Slot slot;
         final String title, about;
@@ -75,6 +87,11 @@ final class Looks {
             for (Look l : values()) if (l.id().equals(id)) return l;
             return null;
         }
+    }
+
+    /** A hat worn over the face rather than on top of the head: the name floats lower over it. */
+    static boolean mask(Look l) {
+        return l == Look.SACK_MASK || l == Look.PORCELAIN || l == Look.GAS_MASK || l == Look.BANDAGES;
     }
 
     static int need() {

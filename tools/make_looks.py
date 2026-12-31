@@ -53,6 +53,125 @@ def candles(m, o=(0, 0, 0)):
             m.put(p.rect(f), 0, 0, (255, 246, 206))
 
 
+# ------------------------------------------------------------------ hats of 0.188.0, over the face as well
+
+def painted(m, name, x, y, z, w, h, d, fn, rot=None):
+    """A box painted pixel by pixel: fn(face, x, y, w, h) -> colour (faces north east south west up down)."""
+    p = m.part(name, x, y, z, w, h, d, rot)
+    for f in SHADE:
+        r = p.rect(f)
+        for j in range(r[3]):
+            for i in range(r[2]):
+                c = fn(f, i, j, r[2], r[3])
+                if c:
+                    m.put(r, i, j, mul(c, SHADE[f] / 1.12))
+    return p
+
+
+def rnd2(*a):
+    n = 11
+    for v in a:
+        n = (n * 31 + int(v) * 7919 + 13) & 0xFFFFFF
+        n ^= n >> 7
+    return (n % 1000) / 1000
+
+
+def weave(c, seed=0):
+    return lambda f, x, y, w, h: mul(mix(c, (96, 74, 46), 0.35 if rnd2(x, y, seed) > 0.85 else 0), 1.06 if (x + y) % 2 == 0 else 0.92)
+
+
+def sack_mask(m, o=(0, 0, 0)):
+    SACK = (150, 122, 80)
+    hole = {(2, 3), (2, 4), (3, 3), (3, 4), (6, 3), (6, 4), (7, 3), (7, 4)}
+    painted(m, "sack", 3.5, -0.5, 3.5, 9, 9, 9, lambda f, x, y, w, h: (20, 14, 12) if f == "north" and (x, y) in hole else
+            (110, 30, 24) if f == "north" and y == 7 and 2 <= x <= 6 and rnd2(x, 4) < 0.6 else weave(SACK)(f, x, y, w, h))
+    painted(m, "tie", 3.0, 0.2, 3.0, 10, 1, 10, lambda f, x, y, w, h: None if f in ("up", "down") else mul((176, 146, 92), 1.08 if (x + y) % 2 else 0.86))
+    painted(m, "knot", 7, 1.5, 1.5, 2, 2, 2, lambda f, x, y, w, h: (176, 146, 92))
+    painted(m, "top", 6.5, 8.5, 6.5, 3, 2, 3, weave(SACK, 3))
+
+
+def porcelain(m, o=(0, 0, 0)):
+    WHITE, CRACK = (236, 230, 216), (120, 108, 100)
+    crack = {(3, 0), (3, 1), (4, 1), (4, 2), (3, 3), (4, 4), (5, 4), (5, 5), (4, 6)}
+    def face(f, x, y, w, h):
+        if f != "north":
+            return mul(WHITE, 0.85)
+        if (x, y) in crack:
+            return CRACK
+        if y == 2 and x in (1, 2, 5, 6) or y == 3 and x in (1, 5):
+            return (18, 14, 14)                                          # eyes
+        if y == 3 and x in (0, 6):
+            return (220, 150, 150)                                       # painted cheeks
+        if y == 5 and 2 <= x <= 5 or y == 4 and x in (1, 6):
+            return (150, 30, 40)                                         # a red smile
+        return mul(WHITE, 0.96 + 0.06 * rnd2(x, y))
+    painted(m, "mask", 4.5, 0.5, 3.0, 7, 7, 1, face)
+    painted(m, "ribbon_l", 3.4, 4, 3.6, 1, 1, 8, lambda *a: (40, 30, 34))
+    painted(m, "ribbon_r", 11.6, 4, 3.6, 1, 1, 8, lambda *a: (40, 30, 34))
+
+
+def deer_skull(m, o=(0, 0, 0)):
+    BONE, DARK, ANTLER = (224, 214, 190), (40, 34, 30), (176, 150, 112)
+    bone = lambda seed: lambda f, x, y, w, h: mul(BONE, 0.9 + 0.12 * rnd2(x, y, seed))
+    painted(m, "cranium", 4.5, 7.5, 4.5, 7, 3, 7, lambda f, x, y, w, h: DARK if f == "north" and y == 2 and x in (1, 2, 4, 5) else bone(1)(f, x, y, w, h))
+    painted(m, "snout", 6, 6.5, 0.5, 4, 3, 5, lambda f, x, y, w, h: DARK if f == "north" and y == 0 and x in (1, 2) else DARK if f == "down" and rnd2(x, y) < 0.3 else bone(2)(f, x, y, w, h))
+    painted(m, "jaw_teeth", 6.5, 6, 0.8, 3, 1, 3, lambda f, x, y, w, h: (200, 190, 160) if x % 2 == 0 else DARK)
+    for side, x0, a in (("l", 4, 22.5), ("r", 11, -22.5)):
+        at = ([x0 + 0.5, 10, 7], "z", a)
+        painted(m, "beam_" + side, x0, 10, 6.5, 1, 8, 1, lambda f, x, y, w, h: mul(ANTLER, 0.85 + 0.2 * rnd2(x, y, 3)), at)
+        out = -1 if side == "l" else 1
+        for k, (dy, l) in enumerate(((12, 3), (15, 3), (17.5, 2))):
+            painted(m, "tine_%s%d" % (side, k), x0 - l if out < 0 else x0 + 1, dy, 6.5, l, 1, 1,
+                    lambda f, x, y, w, h: mul(ANTLER, 0.9 + 0.15 * rnd2(x, y, k)), at)
+        painted(m, "fore_" + side, x0, 12.5, 4.5, 1, 1, 2, lambda f, x, y, w, h: mul(ANTLER, 0.95), at)
+
+
+def gas_mask(m, o=(0, 0, 0)):
+    RUBBER, RUST, GLASS = (52, 54, 48), (132, 72, 38), (60, 84, 70)
+    rubber = lambda f, x, y, w, h: mul(mix(RUBBER, RUST, 0.4 if rnd2(x, y, 5) > 0.82 else 0), 0.92 + 0.12 * rnd2(x, y, 6))
+    painted(m, "face", 4.3, 0.2, 3.2, 7, 6, 1, rubber)
+    for side, x0 in (("l", 4.8), ("r", 8.2)):
+        painted(m, "lens_" + side, x0, 3.2, 2.8, 3, 2, 1, lambda f, x, y, w, h: (150, 160, 150) if f == "north" and (x, y) == (0, 0) else GLASS if f == "north" else mul(RUST, 0.9))
+    painted(m, "snout", 6.5, 0.3, 1.8, 3, 3, 2, rubber)
+    painted(m, "filter", 6, -0.5, -0.8, 4, 3, 3, lambda f, x, y, w, h: mul(mix((110, 110, 100), RUST, 0.7 * rnd2(x, y, 8)), 1.1 if y == 0 else 0.9))
+    for k, y in enumerate((5.5, 1.5)):
+        painted(m, "strap%d" % k, 3.4, y, 3.8, 1, 1, 8, lambda *a: mul(RUBBER, 0.8))
+        painted(m, "strapr%d" % k, 11.6, y, 3.8, 1, 1, 8, lambda *a: mul(RUBBER, 0.8))
+        painted(m, "strapb%d" % k, 3.4, y, 11.6, 9, 1, 1, lambda *a: mul(RUBBER, 0.8))
+
+
+def nail_crown(m, o=(0, 0, 0)):
+    IRON, NAIL, BLOOD = (78, 72, 70), (150, 146, 140), (96, 18, 16)
+    iron = lambda f, x, y, w, h: BLOOD if y == h - 1 and rnd2(x, 9) < 0.3 and f not in ("up", "down") else mul(mix(IRON, (132, 72, 38), 0.4 * rnd2(x, y, 4)), 1.0)
+    for n, (x, z, w, d) in enumerate(((3.5, 3.5, 9, 1), (3.5, 11.5, 9, 1), (3.5, 4.5, 1, 7), (11.5, 4.5, 1, 7))):
+        painted(m, "band%d" % n, x, 6.2, z, w, 2, d, iron)
+    nail = lambda f, x, y, w, h: (200, 196, 190) if f == "up" else mul(NAIL, 0.9 + 0.15 * rnd2(x, y))
+    k = 0
+    for x in (4.5, 7, 9.5):
+        painted(m, "nail%d" % k, x, 6.7, 1.2, 1, 1, 3, nail); k += 1
+        painted(m, "nail%d" % k, x + 1, 6.7, 11.8, 1, 1, 3, nail); k += 1
+    for z in (5.5, 9):
+        painted(m, "nail%d" % k, 1.2, 6.7, z, 3, 1, 1, nail); k += 1
+        painted(m, "nail%d" % k, 11.8, 6.7, z + 1, 3, 1, 1, nail); k += 1
+    for x, z in ((4, 4), (8, 3.7), (11.6, 5), (4.2, 11.6), (11.4, 11.5), (7.5, 11.8)):
+        painted(m, "up%d" % k, x, 8.2, z, 1, 3, 1, nail); k += 1
+
+
+def bandages(m, o=(0, 0, 0)):
+    LINEN, SEEP = (226, 218, 196), (140, 70, 50)
+    def wrap(seed):
+        def paint(f, x, y, w, h):
+            c = mul(LINEN, 0.88 if (y + x // 3 + seed) % 3 == 0 else 1.0)
+            return mix(c, SEEP, 0.6) if rnd2(x // 2, y, seed) > 0.9 else mul(c, 0.94 + 0.08 * rnd2(x, y, seed))
+        return paint
+    painted(m, "crown", 3.5, 4.2, 3.5, 9, 5, 9, wrap(1))
+    painted(m, "jaw", 3.5, -0.5, 3.5, 9, 3, 9, wrap(2))
+    # Round the eyes, but one is left uncovered.
+    painted(m, "eye_band", 7.6, 2.5, 3.5, 5, 2, 9, wrap(3))
+    painted(m, "eye_back", 3.5, 2.5, 5.0, 4, 2, 8, wrap(4))
+    painted(m, "end", 11.8, 1.5, 6, 1, 4, 2, wrap(5))
+
+
 CANDLES = ((8, 3.5, 4), (3.5, 6, 3), (12.5, 6, 3), (4.5, 12, 2), (11.5, 12, 2))
 
 
@@ -252,7 +371,65 @@ OUTFITS = [("gravekeeper", "Gravekeeper's Coat", doll((66, 76, 84), (66, 76, 84)
            ("knight", "Night Knight", doll((50, 54, 72), (50, 54, 72), (50, 54, 72), (34, 34, 44), "knight", [(3, 1, (96, 178, 255)), (2, 2, (96, 178, 255)), (2, 3, (96, 178, 255)), (3, 4, (96, 178, 255))]), 1.0)]
 
 
+HATS = {"hen", "candles", "ears", "moon", "sack_mask", "porcelain", "deer_skull", "gas_mask", "nail_crown", "bandages"}
+
+def hood_box(c, face=None):
+    """A doll's hood or mask over its whole head; face: pixels on its front, {(x, y): colour}."""
+    def make(m):
+        h = box(m, "hood", 5.2, 9.8, 5.2, 6, 6, 6, c, 6)
+        for (x, y), k in (face or {}).items():
+            m.put(h.rect("north"), x, y, k)
+    return make
+
+
+def with_(*makes):
+    def make(m):
+        for f in makes:
+            f(m)
+    return make
+
+
+def apron(m):
+    a = box(m, "apron", 5.5, 2, 5.6, 5, 7, 1, (88, 60, 40), 8)
+    for x, y in ((1, 2), (3, 4), (2, 5), (4, 1)):
+        m.put(a.rect("north"), x, y, (128, 18, 16))
+    box(m, "cleaver", 10.5, 5, 5, 1, 2, 3, (168, 170, 174), 4)
+
+
+def noose(m):
+    box(m, "rope", 5.5, 9.4, 5.5, 5, 1, 5, (204, 190, 150), 6)
+    box(m, "end", 9, 5, 5.2, 1, 4, 1, (204, 190, 150), 6)
+
+
+def weed(m):
+    for n, x in enumerate((5.5, 9.5, 7.5)):
+        box(m, "weed%d" % n, x, 4 + n, 5.6, 1, 6 - n, 1, (58, 92, 52), 8)
+
+
+def candle(m):
+    box(m, "candle", 11, 10, 7, 1, 2, 1, (226, 214, 180), 3)
+    box(m, "lit_flame", 11, 12, 7, 1, 1, 1, (255, 190, 80), 0)
+
+
+def straw(m):
+    for n, (x, y) in enumerate(((2.6, 4.6), (11.4, 4.6), (4.6, 0.6), (9.4, 0.6), (4.6, 9.4))):
+        box(m, "straw%d" % n, x, y, 6.2, 2, 1, 3, (226, 192, 96), 8)
+    box(m, "tie", 5, 15.8, 7, 2, 1, 2, (156, 128, 84), 6)
+
+
+BLK = (16, 12, 10)
+OUTFITS += [("butcher", "Butcher's Apron", doll((196, 190, 172), (62, 60, 64), (196, 190, 172), (40, 46, 40), None, None, apron), 1.0),
+            ("hanged", "The Hanged", doll((138, 112, 74), (74, 70, 64), (138, 112, 74), (128, 146, 158), None, None, noose), 1.0),
+            ("drowned", "The Drowned", doll((52, 70, 76), (52, 70, 76), (52, 70, 76), (190, 204, 200), None, [(2, 2, (70, 90, 92))], weed), 1.0),
+            ("flayed", "The Flayed", doll((150, 34, 30), (94, 128, 122), (150, 34, 30), (214, 176, 156), None, [(x, y, (214, 176, 156)) for x in range(6) for y in (0, 5)]), 1.0),
+            ("cultist", "The Cult Robe", doll((54, 30, 34), (54, 30, 34), (54, 30, 34), (30, 18, 20), None, [(2, 1, (170, 26, 22)), (3, 1, (170, 26, 22)), (2, 2, (170, 26, 22)), (3, 3, (170, 26, 22))],
+                                                with_(hood_box((54, 30, 34), {(x, y): (10, 8, 10) for x in range(1, 5) for y in range(1, 6)} | {(1, 3): (90, 14, 12), (4, 3): (90, 14, 12)}), candle)), 1.0),
+            ("scarecrow", "The Sack Scarecrow", doll((156, 128, 84), (156, 128, 84), (156, 128, 84), (70, 52, 36), None, [(1, 1, (132, 74, 52)), (2, 1, (132, 74, 52))],
+                                                     with_(hood_box((156, 128, 84), {(1, 2): BLK, (4, 2): BLK, (1, 4): (40, 26, 20), (2, 4): (40, 26, 20), (3, 4): (40, 26, 20), (4, 4): (40, 26, 20)}), straw)), 1.0)]
+
 LOOKS = [("hen", "Broody Hen", hen, 0.95), ("candles", "Candle Crown", candles, 0.95), ("ears", "Bat Ears", ears, 0.95), ("moon", "Little Moon", moon, 0.9),
+         ("sack_mask", "Sack Mask", sack_mask, 0.95), ("porcelain", "Porcelain Face", porcelain, 0.95), ("deer_skull", "Deer Skull", deer_skull, 0.8),
+         ("gas_mask", "Rusted Gas Mask", gas_mask, 0.95), ("nail_crown", "Crown of Nails", nail_crown, 0.95), ("bandages", "Bandage Wrap", bandages, 0.95),
          ("sky", "Night Sky Cape", sky, 0.85), ("ember", "Ember Cape", ember, 0.85), ("moth", "Moth Wings", moth, 0.72),
          ("stardust", "Stardust", flask((250, 206, 92)), 1.05), ("petals", "Petals", flask((250, 160, 196)), 1.05), ("notes", "Little Tunes", flask((96, 200, 120)), 1.05), ("sparks", "Sparks", flask((250, 120, 50)), 1.05),
          ("ghostlight", "Ghostlight", flask((124, 255, 176)), 1.05), ("emberlight", "Emberlight", flask((255, 138, 60)), 1.05), ("starlight", "Starlight", flask((180, 140, 255)), 1.05)] + OUTFITS
@@ -277,7 +454,7 @@ def finish(name, gui=None, flat=False):
 if __name__ == "__main__":
     for n, (id, title, make, size) in enumerate(LOOKS):
         picture("look_" + id, title, make, 160 + n, size)
-        gui = {"rotation": [12, 200, 0]} if id in ("sky", "ember", "moth") else {"rotation": [14, 156, 0], "translation": [0, -3.5 if id != "moon" else -7, 0]} if n < 4 else None
+        gui = {"rotation": [12, 200, 0]} if id in ("sky", "ember", "moth") else {"rotation": [14, 156, 0], "translation": [0, -3.5 if id != "moon" else -7, 0]} if id in HATS else None
         if id in ("sky", "ember"):
             gui["translation"] = [0, 5.5, 0]
         if id == "moth":

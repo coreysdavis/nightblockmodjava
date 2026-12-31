@@ -839,5 +839,17 @@
   "subtitles.nightblock.gnome_shriek": "Gnomling shrieks in your face",
   "block.nightblock.key_forge": "Skull Key Crucible",
   "block.nightblock.key_forge_part": "Skull Key Crucible",
-  "item.nightblock.skull_key": "Skull Key"
+  "item.nightblock.skull_key": "Skull Key",
+  "item.nightblock.look_sack_mask": "Sack Mask",
+  "item.nightblock.look_porcelain": "Porcelain Face",
+  "item.nightblock.look_deer_skull": "Deer Skull",
+  "item.nightblock.look_gas_mask": "Rusted Gas Mask",
+  "item.nightblock.look_nail_crown": "Crown of Nails",
+  "item.nightblock.look_bandages": "Bandage Wrap",
+  "item.nightblock.look_butcher": "Butcher's Apron",
+  "item.nightblock.look_hanged": "The Hanged",
+  "item.nightblock.look_drowned": "The Drowned",
+  "item.nightblock.look_flayed": "The Flayed",
+  "item.nightblock.look_cultist": "The Cult Robe",
+  "item.nightblock.look_scarecrow": "The Sack Scarecrow"
 }

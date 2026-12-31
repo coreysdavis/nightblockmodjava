@@ -61,6 +61,8 @@ public final class OutfitsClient {
         int rgb;
         /** What shines in it comes and goes: speed and phase (0.188.0, the Stargazer's stars twinkle). */
         float[] pulse;
+        /** Never on my own arms in first person: a big thing there would hide the gun. */
+        boolean third;
         /** The piece this one hangs from, a tail's next joint; null: straight from the body. */
         Piece of;
     }
@@ -103,6 +105,7 @@ public final class OutfitsClient {
         JsonArray w = o.getAsJsonArray("when");
         p.when = new String[w.size()];
         for (int i = 0; i < p.when.length; i++) p.when[i] = w.get(i).getAsString();
+        p.third = o.has("third") && o.get("third").getAsBoolean();
         if (o.has("pulse")) p.pulse = floats(o.getAsJsonArray("pulse"));
         if (o.has("halo")) {
             p.halo = floats(o.getAsJsonArray("halo"));
@@ -303,7 +306,7 @@ public final class OutfitsClient {
         arm.xRot = 0;
         String on = right ? "right_arm" : "left_arm";
         for (int layer = 0; layer < 2; layer++) for (Piece piece : pieces) {
-            if (!piece.on.equals(on) || !shown(piece, p, slim)) continue;
+            if (!piece.on.equals(on) || piece.third || !shown(piece, p, slim)) continue;
             e.getPoseStack().pushPose();
             arm.translateAndRotate(e.getPoseStack());
             place(piece, m, 0, 0, false);
