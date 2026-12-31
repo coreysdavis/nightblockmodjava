@@ -2,7 +2,13 @@
  "gnome_giggle": {
   "subtitle": "subtitles.nightblock.gnome_giggle",
   "sounds": [
-   "nightblock:gnome_giggle"
+   "nightblock:gnome_giggle_1",
+   "nightblock:gnome_giggle_2",
+   "nightblock:gnome_giggle_3",
+   "nightblock:gnome_giggle_4",
+   "nightblock:gnome_giggle_5",
+   "nightblock:gnome_giggle_6",
+   "nightblock:gnome_giggle_7"
   ]
  },
  "gnome_squeal": {
