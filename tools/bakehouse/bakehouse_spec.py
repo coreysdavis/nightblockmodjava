@@ -1156,6 +1156,121 @@ def _drops(order, wait=0.42, fall=0.28):
 LIVERY_MOVES = _drops(["top3", "top0", "top2", "top1", "top_mid"])
 
 
+PAINTS.update({"hide": (206, 194, 172), "hide_dark": (62, 42, 34), "horn": (196, 180, 140), "hoof": (40, 34, 32), "lining": (92, 30, 32), "rib": (214, 202, 170), "muzzle": (176, 126, 112), "joint": (158, 70, 56),
+               "stave": (134, 88, 50), "stave_dark": (92, 58, 34), "stave_light": (156, 106, 62), "cork": (190, 150, 100), "ale": (206, 138, 44), "froth": (240, 232, 208), "flush": (206, 112, 92)})
+
+# The Last of the Herd (block at f -1): an ox, still on its feet, with the Drover's stall inside it. Seen from below it is ribs,
+# with the joints and a lantern hung from them. The other drovers' hats are on its horns. Its eyes are shut till it kneels.
+OX_BONES = {"body": (None, (0, 0, 0)), "trunk": ("body", (0, 50, 20)), "head": ("trunk", (0, 80, -24)), "lids": ("head", (0, 87.6, -48)), "lips": ("head", (0, 69, -56))}
+OX_TEETH = [("head", "tooth%d_%d" % (_j, _i), (-7.4 + _i * 2.52, 66 if _j else 63.4, -58.7), (2.1, 2.5 if _j else 2.2, 0.8), "white") for _i in range(6) for _j in (0, 1)]
+OX_BOXES = [
+    ("trunk", "front", (-31, 66, -24), (62, 28, 2), "hide"), ("trunk", "front_a", (19, 48, -24), (12, 18, 2), "hide"), ("trunk", "front_b", (-31, 48, -24), (12, 18, 2), "hide"), ("trunk", "rump", (-31, 48, 22), (62, 46, 2), "hide"), ("trunk", "back", (-31, 94, -24), (62, 2, 48), "hide"), ("trunk", "back_top", (-25, 96, -23), (50, 2.4, 46), "hide"),
+    ("trunk", "hump", (-15, 98, -22), (30, 5, 18), "hide"), ("trunk", "in_front", (-29.6, 66.2, -22), (59.2, 27.6, 0.4), "lining"), ("trunk", "cut_a", (18.4, 48, -23.8), (0.8, 18, 2.2), "lining"), ("trunk", "cut_b", (-19.2, 48, -23.8), (0.8, 18, 2.2), "lining"), ("trunk", "cut_top", (-19, 65.4, -23.8), (38, 0.8, 2.2), "lining"), ("trunk", "in_rump", (-29.6, 48.2, 21.6), (59.2, 45.6, 0.4), "lining"), ("trunk", "in_back", (-29.6, 93.4, -22), (59.2, 0.6, 44), "lining"),
+    ("trunk", "spine", (-3, 90, -22), (6, 3.4, 44), "rib"), ("trunk", "tail", (-1.5, 58, 24), (3, 36, 2), "hide"), ("trunk", "tuft", (-2.5, 50, 23.8), (5, 9, 2.6), "hide_dark"),
+    ("trunk", "patch_f", (-31.4, 66, -24.4), (20, 28.4, 0.8), "hide_dark"), ("trunk", "patch_f2", (19, 48, -24.4), (12.4, 26, 0.8), "hide_dark"), ("trunk", "patch_b", (-6, 98.2, 2), (24, 0.5, 16), "hide_dark"), ("trunk", "patch_r", (-20, 62, 23.6), (24, 24, 0.8), "hide_dark"),
+    # The counter before it: a plank on two bales.
+    ("body", "plank", (-24, 14, -40), (48, 2.4, 15), "stable"), ("body", "bale_a", (-23, 0, -39), (23, 14, 13), "straw"), ("body", "bale_b", (0, 0, -39), (23, 14, 13), "straw"),
+    ("trunk", "chain", (-0.4, 64, -9.4), (0.8, 26, 0.8), "iron"), ("trunk", "lantern", (-3, 55, -12), (6, 8, 6), "lamp"), ("trunk", "lantern_cap", (-3.6, 63, -12.6), (7.2, 1.6, 7.2), "iron"), ("trunk", "lantern_foot", (-3.6, 53.6, -12.6), (7.2, 1.4, 7.2), "iron"),
+]
+for _s in (-1, 1):
+    OX_BOXES += [("trunk", "flank%d" % (_s > 0), (30 if _s > 0 else -32, 48, -24), (2, 47, 48), "hide"), ("trunk", "in_flank%d" % (_s > 0), (29.6 if _s > 0 else -30, 48.2, -22), (0.4, 45.4, 44), "lining"),
+                 ("trunk", "hip%d" % (_s > 0), (_s * 21 - 5, 97, 8), (10, 5, 11), "hide"), ("trunk", "patch_s%d" % (_s > 0), (31.6 if _s > 0 else -32.4, 60, -14 if _s > 0 else -2), (0.8, 30, 22), "hide_dark")]
+    for _i in range(5):                                  # its ribs, inside and out: it has not been fed
+        _z = -19 + _i * 9
+        OX_BOXES += [("trunk", "rib%d_%d" % (_i, _s > 0), (_s * 28.4 - 1.3, 50, _z), (2.6, 42, 2.6), "rib"), ("trunk", "rib_top%d_%d" % (_i, _s > 0), (2 if _s > 0 else -29, 90.6, _z), (27, 2.6, 2.6), "rib"),
+                     ("trunk", "gaunt%d_%d" % (_i, _s > 0), (_s * 32 - 0.9, 56, _z), (1.8, 32, 3), "hide")]
+    for _i, _z in enumerate((-22, 11)):                  # legs: the trunk comes down over them
+        OX_BOXES += [("body", "leg%d_%d" % (_i, _s > 0), (_s * 24 - 4, 6, _z + 1), (8, 44, 8), "hide"), ("body", "knee%d_%d" % (_i, _s > 0), (_s * 24 - 5, 22, _z), (10, 8, 10), "hide"),
+                     ("body", "hoof%d_%d" % (_i, _s > 0), (_s * 24 - 5, 0, _z - 0.6), (10, 6, 10.6), "hoof"), ("body", "sock%d_%d" % (_i, _s > 0), (_s * 24 - 4.3, 6, _z + 0.7), (8.6, 7, 8.6), "hide_dark")]
+    # Mutton, on hooks from the ribs.
+    OX_BOXES += [("trunk", "cord%d" % (_s > 0), (_s * 10.6 - 0.3, 58, -18), (0.6, 33, 0.6), "canvas_dark"), ("trunk", "joint%d" % (_s > 0), (_s * 10.6 - 3, 47, -20.6), (6, 9, 5), "joint"), ("trunk", "shank%d" % (_s > 0), (_s * 10.6 - 1, 55, -19), (2, 5, 2), "rib")]
+for _i in range(4):                                      # the ends of its ribs, across the open chest
+    for _s in (-1, 1):
+        OX_BOXES.append(("trunk", "open%d_%d" % (_i, _s > 0), (19 - (9, 8, 7, 5)[_i] if _s > 0 else -19, 50.4 + _i * 4, -23), ((9, 8, 7, 5)[_i], 2, 2), "rib", (0, 0, -8 * _s), (_s * 19, 51 + _i * 4, -22)))
+OX_BOXES += [
+    ("trunk", "neck", (-12, 68, -30), (24, 24, 8), "hide"),
+    ("head", "skull", (-11, 68, -48), (22, 24, 22), "hide"), ("head", "blaze", (-11.3, 78, -48.3), (9, 14.3, 14), "hide_dark"), ("head", "muzzle", (-9, 62, -58), (18, 14, 12), "muzzle"), ("head", "bridge", (-7, 74, -55), (14, 6, 8), "hide"),
+    ("head", "mouth", (-8.4, 62.8, -58.2), (16.8, 6.2, 0.6), "ink"), ("lips", "lip_up", (-9.3, 65.6, -59), (18.6, 3.8, 6), "muzzle"), ("lips", "lip_low", (-9.3, 61.8, -59), (18.6, 3.2, 6), "muzzle"), ("lips", "lip_line", (-9.2, 65, -58.8), (18.4, 0.6, 6), "ink"), ("head", "nostril_a", (3, 70, -58.3), (3.4, 2.6, 0.6), "ink"), ("head", "nostril_b", (-6.4, 70, -58.3), (3.4, 2.6, 0.6), "ink"), ("head", "poll", (-7, 91, -47), (14, 3, 10), "hide_dark"),
+    ("head", "strap", (-11.6, 66, -34), (23.2, 26.6, 3), "tack"), ("head", "bell", (-3.5, 60, -36), (7, 7, 6), "brass"), ("head", "bell_lip", (-4.4, 58.6, -36.8), (8.8, 1.8, 7.6), "brass"),
+]
+for _s in (-1, 1):
+    OX_BOXES += [("head", "eye%d" % (_s > 0), (_s * 7.2 - 3.4, 81, -48.8), (6.8, 6, 1), "white"), ("head", "pupil%d" % (_s > 0), (_s * 7.2 - 1, 83, -49.1), (2, 2, 0.6), "ink"),
+                 ("lids", "lid%d" % (_s > 0), (_s * 7.2 - 3.8, 80.6, -49.6), (7.6, 7, 1.6), "hide_dark" if _s < 0 else "hide"), ("lids", "lash%d" % (_s > 0), (_s * 7.2 - 3.4, 81.4, -49.9), (6.8, 0.8, 1), "ink"),
+                 ("head", "ear%d" % (_s > 0), (11 if _s > 0 else -21, 80, -44), (10, 5, 2.4), "hide_dark", (0, 0, -14 * _s), (_s * 11, 82, -43)),
+                 ("head", "horn_a%d" % (_s > 0), (10 if _s > 0 else -24, 87, -47), (14, 4.6, 4.6), "horn"), ("head", "horn_b%d" % (_s > 0), (_s * 22.4 - 2, 90, -46.6), (4, 9, 4), "horn"), ("head", "horn_c%d" % (_s > 0), (_s * 21.6 - 1.2, 98, -46), (2.4, 5, 2.4), "horn")]
+for _i, (_x, _y, _p, _b, _w) in enumerate(((22, 99, "boot_tan", "ink", 15), (-22, 99, "boot_black", "maroon", 13), (0, 94, "coat_a", "tack", 14))):
+    OX_BOXES += [("head", "brim%d" % _i, (_x - _w / 2, _y, -45 - _w / 2), (_w, 1.2, _w), _p, (0, 0, (-9, 7, 5)[_i]), (_x, _y, -45)), ("head", "crown%d" % _i, (_x - 4, _y + 1, -49), (8, 6, 8), _p, (0, 0, (-9, 7, 5)[_i]), (_x, _y, -45)),
+                 ("head", "band%d" % _i, (_x - 4.3, _y + 1, -49.3), (8.6, 1.6, 8.6), _b, (0, 0, (-9, 7, 5)[_i]), (_x, _y, -45))]
+OX_BOXES += OX_TEETH
+OX_MOVES = {
+    "shut": {"loop": False, "hold": True, "length": 4.5, "sounds": {1.0: "knees", 1.9: "belly", 2.5: "chin"}, "bones": {
+        "trunk": {"rotation": {0.0: [0, 0, 0], 0.3: [0, 0, 0], 1.0: [-13, 0, 0], 1.2: [-11, 0, 0], 1.9: [0, 0, 0]}, "position": {0.0: [0, 0, 0], 0.3: [0, 0, 0], 1.0: [0, -22, 0], 1.2: [0, -21, 0], 1.9: [0, -46.5, 0], 2.05: [0, -45, 0], 2.2: [0, -46.5, 0]}},
+        "head": {"rotation": {0.0: [0, 0, 0], 0.4: [0, 0, 0], 1.0: [12, 0, 0], 1.9: [10, 0, 0], 2.5: [0, 0, 0]}, "position": {0.0: [0, 0, 0], 1.0: [0, 4, 2], 1.9: [0, 8, 10], 2.5: [0, 0.6, 18]}},
+        "lids": {"scale": {0.0: [1, 1, 1], 2.9: [1, 1, 1], 3.05: [1, 0.05, 0.05]}}, "lips": {"scale": {0.0: [1, 1, 1], 3.2: [1, 1, 1], 4.4: [1, 0.05, 0.05]}}}},
+    "open": {"loop": False, "hold": True, "length": 2.6, "bones": {
+        "trunk": {"rotation": {0.0: [0, 0, 0], 0.5: [0, 0, 0], 1.3: [11, 0, 0], 2.2: [0, 0, 0]}, "position": {0.0: [0, -46.5, 0], 0.5: [0, -46.5, 0], 1.3: [0, -28, 0], 2.2: [0, 1, 0], 2.4: [0, 0, 0]}},
+        "head": {"position": {0.0: [0, 0.6, 18], 0.3: [0, 0.6, 18], 0.9: [0, 6, 4], 2.0: [0, 0, 0]}},
+        "lids": {"scale": {0.0: [1, 0.05, 0.05], 0.2: [1, 0.05, 0.05], 0.4: [1, 1, 1]}}, "lips": {"scale": {0.0: [1, 0.05, 0.05], 0.3: [1, 1, 1]}}}}}
+
+# The Cask (block at f -1): the bar is a great cask sunk to its middle in the floor, the Landlord in the open end of it. The
+# regulars are its taps: put in from above, head down, their legs left sticking out of the top. By day the end that shuts it lies turned
+# down under the floor; at closing it comes round and up, and the bung goes in.
+CASK_R = 38
+BAR_BONES = {"body": (None, (0, 0, 0)), "end": ("body", (0, 17, -36.4)), "bung": ("body", (0, 38, -40)), "legs0": ("body", (22, 46, -22)), "legs1": ("body", (-22, 46, -22)), "legs2": ("body", (0, 55, -4))}
+BAR_BOXES = [("body", "bar", (-39, 15.6, -41), (78, 2.4, 6), "stave_light"), ("body", "rail", (-36, 4, -42.4), (72, 1.4, 1.4), "brass"), ("body", "hook", (-0.6, 50, -42), (1.2, 7, 1.2), "iron"),
+             ("bung", "cork", (-5, 33, -43), (10, 10, 7), "cork"), ("bung", "cork_a", (-6, 34.4, -42.8), (12, 7.2, 6), "cork"), ("bung", "cork_b", (-3.6, 32, -42.8), (7.2, 12, 6), "cork"), ("bung", "eye", (-1.6, 43, -41.6), (3.2, 3.4, 1.4), "iron")]
+for _i in range(20):
+    _x = -38 + _i * 3.8
+    _h = math.sqrt(max(4, 38 ** 2 - (abs(_x + 1.9) + 0.9) ** 2))
+    _p = "stave" if _i // 2 % 2 else "stave_light"
+    BAR_BOXES += [("body", "low%d" % _i, (_x, 0, -39.4), (3.8, 16, 2), _p), ("end", "plank%d" % _i, (_x, 17, -37.2), (3.8, _h, 1.6), _p), ("body", "back%d" % _i, (_x, 0, 5.6), (3.8, 17 + _h, 1.6), "stave_dark")]
+BAR_BOXES += [("end", "batten_a", (-31, 22, -37.8), (62, 3.4, 0.8), "stave_dark"), ("end", "batten_b", (-22, 42, -37.8), (44, 3.4, 0.8), "stave_dark"), ("end", "hole", (-4.4, 33.6, -37.5), (8.8, 8.8, 0.5), "ink")]
+for _i in range(15):
+    _a = math.radians((_i + 0.5) * 12)
+    _cx, _cy, _l = math.cos(_a) * CASK_R, 17 + math.sin(_a) * CASK_R, CASK_R * math.radians(12) + 0.9
+    BAR_BOXES.append(("body", "stave%d" % _i, (_cx - 1.4, _cy - _l / 2, -40), (2.8, _l, 48), "stave" if _i % 2 else "stave_light", (0, 0, (_i + 0.5) * 12), (_cx, _cy, 0)))
+    for _j, _z in enumerate((-37, -18, 2)):
+        _hx, _hy = math.cos(_a) * 39.5, 17 + math.sin(_a) * 39.5
+        BAR_BOXES.append(("body", "hoop%d_%d" % (_j, _i), (_hx - 0.5, _hy - _l / 2 - 0.2, _z), (1, _l + 0.4, 3.4), "iron", (0, 0, (_i + 0.5) * 12), (_hx, _hy, _z)))
+for _s in (-1, 1):
+    BAR_BOXES.append(("body", "foot%d" % (_s > 0), (_s * 38 - 1.4, 0, -40), (2.8, 18, 48), "stave"))
+
+
+def regular(n, x, skin, hair, coat, drink):
+    """One of the regulars: head down, a tap in the mouth, and what is drawn from it standing underneath."""
+    return [("body", "shelf%d" % n, (x - 9, 15.6, -36), (18, 2, 14), "stave_dark"),
+            ("body", "face%d" % n, (x - 4.5, 27, -28), (9, 10, 9), skin), ("body", "hair%d" % n, (x - 5, 25.6, -28.4), (10, 3, 9.8), hair), ("body", "hair_b%d" % n, (x - 5, 28, -24), (10, 6, 5.4), hair), ("body", "collar%d" % n, (x - 5, 36.6, -28.4), (10, 1.8, 9.6), "white"),
+            ("body", "chest%d" % n, (x - 7, 38, -28), (14, 7, 9), coat), ("body", "belt%d" % n, (x - 7.4, 40.6, -28.5), (14.8, 2, 10), "tack"), ("body", "buckle%d" % n, (x - 1.5, 40, -28.9), (3, 3.2, 0.8), "brass"),
+            ("body", "eye_a%d" % n, (x - 3.6, 30.4, -28.3), (2.4, 0.9, 0.5), "ink"), ("body", "eye_b%d" % n, (x + 1.2, 30.4, -28.3), (2.4, 0.9, 0.5), "ink"), ("body", "cheek_a%d" % n, (x - 4.2, 32.2, -28.2), (2.2, 1.8, 0.4), "flush"), ("body", "cheek_b%d" % n, (x + 2, 32.2, -28.2), (2.2, 1.8, 0.4), "flush"),
+            ("body", "tap%d" % n, (x - 1.1, 33.2, -34), (2.2, 2.2, 6.4), "brass"), ("body", "spout%d" % n, (x - 1.1, 29.6, -34), (2.2, 4, 2.2), "brass"), ("body", "lever%d" % n, (x - 0.6, 35.2, -32.6), (1.2, 4, 1.2), "ink"),
+            ("body", "glass%d" % n, (x - 2.4, 17.6, -35.2), (4.8, 6, 4.8), drink), ("body", "froth%d" % n, (x - 2.7, 23.2, -35.5), (5.4, 1.6, 5.4), "froth")]
+
+
+def upturned(n, x, z, y, cloth, boot, lean):
+    out = []
+    for s in (-1, 1):
+        r, p = (0, 0, lean + s * 7), (x, y, z)
+        out += [("legs%d" % n, "leg%d_%d" % (n, s > 0), (x + s * 3.4 - 2.6, y - 4, z - 2.6), (5.2, 20, 5.2), cloth, r, p), ("legs%d" % n, "boot%d_%d" % (n, s > 0), (x + s * 3.4 - 2.9, y + 15, z - 2.9), (5.8, 6, 5.8), boot, r, p),
+                ("legs%d" % n, "toe%d_%d" % (n, s > 0), (x + s * 3.4 - 2.9, y + 18, z - 7.4), (5.8, 3, 5), boot, r, p), ("legs%d" % n, "sole%d_%d" % (n, s > 0), (x + s * 3.4 - 3, y + 21, z - 7.6), (6, 0.8, 10.6), "ink", r, p)]
+    return out + [("body", "collar_top%d" % n, (x - 8, y - 2.4, z - 4.6), (16, 3, 9.2), "iron", (0, 0, 0 if x == 0 else -math.copysign(33, x)), (x, y - 1, z))]
+
+
+BAR_BOXES += regular(0, 22, "skin_a", "hair_b", "coat_a", "ale") + regular(1, -22, "skin_b", "hair_c", "coat_b", "maroon") + upturned(0, 22, -22, 48, "coat_a", "boot_black", -8) + upturned(1, -22, -22, 48, "coat_b", "boot_tan", 8) + upturned(2, 0, -4, 60, "coat_c", "boot_plum", 3)
+
+
+def _kick(t0, sign):
+    return {"rotation": {0.0: [0, 0, 0], t0: [0, 0, 0], round(t0 + 0.12, 2): [24 * sign, 0, 6], round(t0 + 0.26, 2): [-22 * sign, 0, -6], round(t0 + 0.4, 2): [18 * sign, 0, 5], round(t0 + 0.55, 2): [-12 * sign, 0, -3], round(t0 + 0.75, 2): [0, 0, 0]}}
+
+
+BAR_MOVES = {
+    "shut": {"loop": False, "hold": True, "length": 3.2, "sounds": {0.3: "roll", 1.5: "knock", 2.2: "cork"}, "bones": {
+        "end": {"rotation": {0.0: [0, 0, 180], 0.3: [0, 0, 180], 1.5: [0, 0, -4], 1.65: [0, 0, 0]}},
+        "bung": {"position": {0.0: [0, 14, -3], 1.6: [0, 14, -3], 1.95: [0, 0, -8], 2.1: [0, 0, -8], 2.2: [0, 0, 0]}},
+        "legs0": _kick(2.24, 1), "legs1": _kick(2.32, -1), "legs2": _kick(2.4, 1)}},
+    "open": {"loop": False, "hold": True, "length": 1.8, "bones": {
+        "end": {"rotation": {0.0: [0, 0, 0], 0.5: [0, 0, 0], 1.7: [0, 0, 180]}}, "bung": {"position": {0.0: [0, 0, 0], 0.15: [0, 0, -8], 0.5: [0, 14, -3]}}}}}
+
+
 MODELS = {
     "bakehouse_oven": {"bones": OVEN_BONES, "boxes": OVEN_BOXES, "animations": OVEN_ANIMATIONS, "bounds": (4, 5, 2)},
     "bakehouse_door": {"bones": DOOR_BONES, "boxes": DOOR_BOXES, "animations": DOOR_ANIMATIONS, "bounds": (2, 3, 1)},
@@ -1208,4 +1323,6 @@ MODELS = {
     "skull_wall": {"bones": SKULL_BONES, "boxes": SKULL_BOXES, "bounds": (12, 7, 2), "animations": SKULL_MOVES},
     # the destinations'
     "livery_doors": {"bones": LIVERY_BONES, "boxes": LIVERY_BOXES, "bounds": (14, 7, 2), "animations": LIVERY_MOVES},
+    "last_ox": {"bones": OX_BONES, "boxes": OX_BOXES, "bounds": (10, 9, 3), "animations": OX_MOVES},
+    "great_cask": {"bones": BAR_BONES, "boxes": BAR_BOXES, "bounds": (10, 8, 2), "animations": BAR_MOVES},
 }

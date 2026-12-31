@@ -196,7 +196,7 @@ final class Bakehouse {
                     ModContent.WAKE_TABLE.get(), ModContent.PLOT_LILIES.get(), ModContent.TOMB_SLAB.get(), ModContent.GIBBET_ARM.get(), ModContent.GALLERY_CURTAIN.get(),
                     ModContent.DEATH_MASKS.get(), ModContent.COFFIN_RING.get(), ModContent.EMBALM_SHEETS.get(), ModContent.DIG_BOARDS.get(), ModContent.MOURNING_VEIL.get(),
                     ModContent.BURIAL_OVENS.get(), ModContent.ROOT_ARCH.get(), ModContent.LAST_BRICKS.get(), ModContent.RIB_ROOM.get(), ModContent.SAINT_SHRINE.get(),
-                    ModContent.FIVE_JARS.get(), ModContent.SKULL_WALL.get(), ModContent.LIVERY_DOORS.get()).build(null));
+                    ModContent.FIVE_JARS.get(), ModContent.SKULL_WALL.get(), ModContent.LIVERY_DOORS.get(), ModContent.LAST_OX.get(), ModContent.GREAT_CASK.get()).build(null));
 
     private static final RawAnimation OVEN_OPEN = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.open");
     private static final RawAnimation OVEN_SHUT = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.shut");
@@ -244,10 +244,11 @@ final class Bakehouse {
             c.add(new AnimationController<>(this, "door", 0, s -> {
                 boolean now = getBlockState().getValue(OPEN);
                 seenOpen |= now;
+                s.getController().setAnimationSpeed(now || seenOpen ? 1 : 1000);   // come upon already shut, it is shut: it does not shut again for you
                 return s.setAndContinue(now ? open : shut);
             }).setSoundKeyframeHandler(e -> {
                 if (model.equals("steam_hammer")) thump();
-                else if (seenOpen) clap();
+                else if (seenOpen) clap(e.getKeyframeData().getSound());
             }));
         }
 
@@ -259,10 +260,17 @@ final class Bakehouse {
         /** Client: it has been open while somebody was near. One that comes into sight already shut makes no noise about it. */
         private boolean seenOpen;
 
-        /** One of the Livery's upper doors drops shut (0.185.0). */
-        private void clap() {
+        /** 0.185.0: what a destination's shop does as it shuts: the Livery's doors drop, the ox kneels, the cask's end comes round. */
+        private void clap(String what) {
+            net.minecraft.sounds.SoundEvent sound = switch (what) {
+                case "knees", "belly", "chin" -> net.minecraft.sounds.SoundEvents.RAVAGER_STEP;
+                case "roll" -> net.minecraft.sounds.SoundEvents.BARREL_OPEN;
+                case "knock", "cork" -> net.minecraft.sounds.SoundEvents.BARREL_CLOSE;
+                default -> net.minecraft.sounds.SoundEvents.WOODEN_TRAPDOOR_CLOSE;
+            };
+            float pitch = what.equals("cork") ? 1.3F : what.equals("chin") ? 0.8F : 0.55F;
             if (level != null && level.isClientSide)
-                level.playLocalSound(worldPosition.getX() + 0.5, worldPosition.getY() + 1.5, worldPosition.getZ() + 0.5, net.minecraft.sounds.SoundEvents.WOODEN_TRAPDOOR_CLOSE, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.55F + level.random.nextFloat() * 0.1F, false);
+                level.playLocalSound(worldPosition.getX() + 0.5, worldPosition.getY() + 1.5, worldPosition.getZ() + 0.5, sound, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, pitch + level.random.nextFloat() * 0.1F, false);
         }
 
         /** The hammer comes down on him. */

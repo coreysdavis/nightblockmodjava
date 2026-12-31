@@ -56,7 +56,7 @@ final class Shopfronts {
                     "baker_foundry", "gardener_foundry", "mason_foundry", "fletcher_foundry", "painter_foundry", "smith_foundry", "brewer_foundry", "collector_foundry", "tinker_foundry",
                     "baker_cemetery", "gardener_cemetery", "mason_cemetery", "fletcher_cemetery", "painter_cemetery", "smith_cemetery", "brewer_cemetery", "collector_cemetery", "mourner_cemetery",
                     "baker_crypt", "gardener_crypt", "mason_crypt", "fletcher_crypt", "painter_crypt", "brewer_crypt", "collector_crypt",
-                    "coachman" -> true;
+                    "coachman", "drover", "landlord" -> true;
             default -> false;
         };
     }
@@ -130,6 +130,8 @@ final class Shopfronts {
             case "smith" -> 7.3;
             case "smith_crypt" -> 3.3;
             case "coachman" -> 6.2;
+            case "drover" -> 7.4;
+            case "landlord" -> 5.6;
             default -> 5.8;
         };
     }
@@ -171,6 +173,8 @@ final class Shopfronts {
             case "smith_road": return new int[]{-3, 3, -3, 4, 5};
             case "brewer_road": return new int[]{-3, 3, -2, 2, 6};
             case "coachman": return new int[]{-5, 5, -1, 1, 5};
+            case "drover": return new int[]{-2, 2, -2, 1, 6};
+            case "landlord": return new int[]{-2, 2, -1, 1, 4};
             default: break;
         }
         return "baker".equals(look) ? new int[]{-3, 3, -4, Bakehouse.STEP_F, 10} : walkIn(look) ? new int[]{-3, 3, -3, Bakehouse.STEP_F, 7} : new int[]{-3, 3, -3, 2, 7};
@@ -276,6 +280,8 @@ final class Shopfronts {
             case "brewer_crypt" -> jars(p);
             case "collector_crypt" -> skulls(p);
             case "coachman" -> livery(p);
+            case "drover" -> lastOx(p);
+            case "landlord" -> greatCask(p);
             default -> {}
         }
         if (!below(look)) p.footing();
@@ -1783,6 +1789,27 @@ final class Shopfronts {
         p.set(0, 2, -1, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 11));
         for (int x : new int[]{-1, 1}) p.set(x, 2, 1, hung());
         p.set(0, 2, 1, b(Blocks.BARRIER));
+    }
+
+    /** The Last of the Herd, at the Drovers' Camp: the stall is inside an ox that is still standing. The whole of it is the model. */
+    private static void lastOx(P p) {
+        for (int x = -2; x <= 2; x++) for (int f = -2; f <= 1; f++) {
+            p.set(x, -1, f, b(p.rng.nextInt(3) > 0 ? Blocks.COARSE_DIRT : Blocks.ROOTED_DIRT));
+            if (f == 1) for (int y = 0; y <= 2; y++) p.set(x, y, f, b(Blocks.BARRIER));
+            else for (int y = 0; y <= 5; y++) if (y >= 3 || Math.abs(x) == 2 || f == -2) p.set(x, y, f, b(Blocks.BARRIER));
+        }
+        p.set(0, 0, -1, facing(ModContent.LAST_OX.get().defaultBlockState(), p.F));
+        p.set(0, 2, -1, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 12));
+    }
+
+    /** The Cask, at the Crooked Lantern: the bar is a great cask sunk in the floor, and the regulars are its taps. */
+    private static void greatCask(P p) {
+        for (int x = -2; x <= 2; x++) for (int f = -1; f <= 1; f++) {
+            p.set(x, -1, f, b(Blocks.SPRUCE_PLANKS));
+            for (int y = 0; y <= 3; y++) if (y == 3 || f == 1 || Math.abs(x) == 2) p.set(x, y, f, b(Blocks.BARRIER));
+        }
+        p.set(0, 0, -1, facing(ModContent.GREAT_CASK.get().defaultBlockState(), p.F));
+        p.set(0, 2, -1, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 12));
     }
 
     // ------------------------------------------------------------------ building

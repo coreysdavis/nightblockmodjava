@@ -193,6 +193,8 @@ public final class ModContent {
     public static final RegistryObject<Block> SKULL_WALL = shopPiece("skull_wall", MapColor.SAND, SoundType.BONE_BLOCK, false);
     // ... and the destinations' keepers' (0.185.0)
     public static final RegistryObject<Block> LIVERY_DOORS = shopPiece("livery_doors", MapColor.WOOD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> LAST_OX = shopPiece("last_ox", MapColor.WOOL, SoundType.WOOL, false);
+    public static final RegistryObject<Block> GREAT_CASK = shopPiece("great_cask", MapColor.WOOD, SoundType.WOOD, false);
 
     private static RegistryObject<Block> shopPiece(String name, MapColor colour, SoundType sound, boolean still) {
         return BLOCKS.register(name, () -> {

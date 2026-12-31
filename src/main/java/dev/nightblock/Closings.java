@@ -234,8 +234,8 @@ final class Closings {
                 pieces(p, k);
                 for (int x = -2; x <= 2; x++) for (int f = -2; f <= 1; f++) if (p.get(x, 1, f).isAir()) set(p, k, x, 1, f, Blocks.BARRIER.defaultBlockState());
             }
-            // The upper doors drop, one after another, and his last; he and the lanterns are behind it.
-            case "coachman" -> {
+            // The upper doors drop, one after another, and his last; the ox kneels down over the Drover; the cask's end comes round.
+            case "coachman", "drover", "landlord" -> {
                 dark(p, k);
                 pieces(p, k);
             }
@@ -402,6 +402,10 @@ final class Closings {
             level.playSound(null, x, y, z, SoundEvents.PAINTING_PLACE, SoundSource.BLOCKS, 1.2F, shut ? 0.6F : 0.9F);
         } else if ("coachman".equals(k.look())) {                          // the doors make their own noise (Bakehouse.DoorTile.clap)
             level.playSound(null, x, y, z, SoundEvents.HORSE_BREATHE, SoundSource.BLOCKS, 1.0F, 0.6F);
+        } else if ("drover".equals(k.look())) {
+            level.playSound(null, x, y, z, SoundEvents.COW_AMBIENT, SoundSource.BLOCKS, 1.2F, 0.5F);
+        } else if ("landlord".equals(k.look())) {
+            level.playSound(null, x, y, z, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 0.7F, 1.6F);                // time, ladies and gentlemen
         } else if ("gardener_road".equals(k.look())) {
             level.playSound(null, x, y, z, shut ? SoundEvents.FLINTANDSTEEL_USE : SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.8F);
         } else if ("gardener".equals(k.look()) || "smith_crypt".equals(k.look()) || "fletcher_garden".equals(k.look()) || "painter_garden".equals(k.look())) {

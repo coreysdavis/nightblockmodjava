@@ -176,6 +176,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 p("tool").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.185.0: not through his shut door
             }
             case "drover" -> {
+                p("counter").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.185.0: cleared away for the night
                 float ring = Mth.sin(t * 0.09F) * 0.16F * work;
                 p("bell").zRot = ring + Mth.sin(t * 0.05F) * 0.03F;
                 p("shell").y -= 6.5F * stare;                             // it is drawn up, and there is the clapper
@@ -187,6 +188,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 hands(t, work, 0.08F, 0.10F);
             }
             case "landlord" -> {
+                p("counter").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.185.0: cleared away for the night
                 float gape = stare * stare, belch = Math.max(0, Mth.sin(t * 0.05F) - 0.85F) * 2.4F * work;
                 p("lid_up").xRot -= 1.65F * gape + belch * 0.5F;
                 p("lid_dn").xRot += 1.45F * gape + belch * 0.5F;

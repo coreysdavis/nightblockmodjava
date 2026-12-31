@@ -1009,7 +1009,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE DROVER - The Drovers' Camp, a destination on the Old Road (a place drawn in Tiled, reached along the road). Comes after night 5.
     // Looks: they hung a bell on him so that he would not stray - a great bell on an ox's yoke over his head, the clapper inside.
-    // Place: a stall between two wagons under a crag.
+    // Place: inside the last of the herd, a great hollow ox still standing between two wagons under a crag, the other drovers' hats on its horns. Shut, it kneels down over him.
     // Sells: Cooked Mutton x5 (3), Leather Tunic (5), Arrows x32 (6), Hay Bales x8 (4), Campfire (4), Healing Potion (12).
     // Special: no 'only here' ware. Also there: Swift, Scavenger and Second Wind perk machines; M1911, SKS and Uzi wall guns.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1037,7 +1037,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE LANDLORD - The Crooked Lantern, a destination on the Old Road (a place drawn in Tiled, reached along the road). Comes after night 7.
     // Looks: drink up, he said, and they did, and it was his turn - a barrel on its side, end to you, the staves biting somebody who had one too many; a tap, a cloth and a mug.
-    // Place: the tavern's bar.
+    // Place: the tavern's bar, a great cask sunk in the floor. The regulars are its taps, put in head down, their legs sticking out of the top.
     // Sells: Stew x3 (4), Cake (5), Barrels x4 (5), Oak Doors x2 (4), Healing Potion (12), Strength Potion (14), Golden Apples x2 (20).
     // Special: no 'only here' ware (the Strength Potion is billed as his own brew). Also there: Vigor, Ironskin and Deadeye perk machines; M870, MP5 and SKS wall guns.
     // Hours: shuts at nightfall, opens again once the night is won.
