@@ -236,7 +236,8 @@ final class Closings {
             }
             // The upper doors drop, one after another, and his last; the ox kneels down over the Drover; the cask's end comes round.
             case "coachman", "drover", "landlord", "sexton_cemetery", "digger_cemetery", "chaplain_cemetery", "vigil_cemetery", "family_cemetery",
-                    "grower_garden", "ferryman_garden", "topiary_garden", "pumper_garden" -> {
+                    "grower_garden", "ferryman_garden", "topiary_garden", "pumper_garden",
+                    "cook_foundry", "cribman_foundry", "foreman_foundry", "tapper_foundry" -> {
                 dark(p, k);
                 pieces(p, k);
             }
@@ -425,6 +426,14 @@ final class Closings {
             level.playSound(null, x, y, z, SoundEvents.AZALEA_LEAVES_BREAK, SoundSource.BLOCKS, 1.2F, 0.6F);
         } else if ("pumper_garden".equals(k.look())) {
             level.playSound(null, x, y, z, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.0F, 0.6F);
+        } else if ("cook_foundry".equals(k.look())) {
+            level.playSound(null, x, y, z, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.7F, 1.5F);
+        } else if ("cribman_foundry".equals(k.look())) {
+            level.playSound(null, x, y, z, shut ? SoundEvents.CHEST_CLOSE : SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 1.0F, 0.6F);
+        } else if ("foreman_foundry".equals(k.look())) {
+            level.playSound(null, x, y, z, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 0.9F, 1.3F);                // stand clear
+        } else if ("tapper_foundry".equals(k.look())) {
+            level.playSound(null, x, y, z, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.0F, 0.5F);
         } else if ("gardener_road".equals(k.look())) {
             level.playSound(null, x, y, z, shut ? SoundEvents.FLINTANDSTEEL_USE : SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.8F);
         } else if ("gardener".equals(k.look()) || "smith_crypt".equals(k.look()) || "fletcher_garden".equals(k.look()) || "painter_garden".equals(k.look())) {

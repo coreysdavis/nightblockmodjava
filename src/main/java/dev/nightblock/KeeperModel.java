@@ -71,7 +71,8 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
         float t = (k.shutter(1) > 0.95F ? 0 : age) + k.getId() * 37 % 200;             // dead still behind a shut gate, until it sees you
         float stare = k.ownShutter() && java.util.Set.of("smith_crypt", "smith_cemetery", "mason_crypt", "brewer_crypt", "collector_crypt",
                 "sexton_cemetery", "digger_cemetery", "chaplain_cemetery", "vigil_cemetery", "family_cemetery",
-                "grower_garden", "ferryman_garden", "topiary_garden", "pumper_garden").contains(trade) ? k.stare(age - k.tickCount) * (1 - k.shutter(1)) : k.stare(age - k.tickCount), work = 1 - stare;
+                "grower_garden", "ferryman_garden", "topiary_garden", "pumper_garden",
+                "cook_foundry", "cribman_foundry", "foreman_foundry", "tapper_foundry").contains(trade) ? k.stare(age - k.tickCount) * (1 - k.shutter(1)) : k.stare(age - k.tickCount), work = 1 - stare;
         float yaw = Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD * stare, pitch = Mth.clamp(headPitch, -30, 35) * Mth.DEG_TO_RAD * stare;
         float side = (k.getId() & 1) == 0 ? 1 : -1;
         ModelPart body = p("body"), head = p("head");
@@ -397,6 +398,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 hands(t, work, 0.07F, 0.10F);
             }
             case "cook_foundry" -> {
+                p("counter").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.186.0: cleared away for the night
                 float boil = Math.max(0, Mth.sin(t * 0.7F)) * Math.max(0, Mth.sin(t * 0.08F)) * work, up = stare * stare * (3 - 2 * stare);
                 p("lidd").y -= boil * 0.9F + 7.5F * up;                       // he wears it
                 p("lidd").zRot = boil * 0.05F * side + 0.16F * side * up;
@@ -409,6 +411,8 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 p("left_fore").xRot += Mth.sin(t * 0.09F) * 0.10F * work;
             }
             case "cribman_foundry" -> {
+                body.visible = !(k.ownShutter() && k.shutter(1) > 0.9F);         // the drawer that comes open is not his
+                p("counter").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.186.0: cleared away for the night
                 float[] far = {6.0F, 5.0F, 2.5F, 4.0F, 3.0F, 1.0F};
                 for (int i = 0; i < 6; i++) {                             // one at a time, as he looks for something; and then all of them
                     float own = Mth.clamp(stare * 1.6F - i * 0.12F, 0, 1), look = Math.max(0, Mth.sin(t * 0.045F + i * Mth.TWO_PI / 6) - 0.75F) * 4;
@@ -422,6 +426,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 hands(t, work, 0.10F, 0.12F);
             }
             case "foreman_foundry" -> {
+                p("counter").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.186.0: cleared away for the night
                 float slip = stare * stare * (3 - 2 * stare) + Math.max(0, Mth.sin(t * 0.05F) - 0.9F) * 1.5F * work;
                 p("waist").x -= side * 3.0F * slip;                          // each bit of him a little further along
                 body.x += side * 3.5F * slip;
@@ -434,6 +439,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 p("tool").xRot += Mth.sin(t * 0.06F) * 0.10F;
             }
             case "tapper_foundry" -> {
+                p("counter").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.186.0: cleared away for the night
                 float gape = Mth.clamp(stare * 1.4F, 0, 1), pour = Mth.clamp((stare - 0.6F) * 2.5F, 0, 1);
                 head.yRot += yaw * 0.35F * (1 - pour) + Mth.sin(t * 0.03F) * 0.2F * work;
                 head.xRot += 0.10F * work + 0.12F * pour;

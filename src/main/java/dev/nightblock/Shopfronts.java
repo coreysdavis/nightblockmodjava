@@ -58,7 +58,8 @@ final class Shopfronts {
                     "baker_crypt", "gardener_crypt", "mason_crypt", "fletcher_crypt", "painter_crypt", "brewer_crypt", "collector_crypt",
                     "coachman", "drover", "landlord",
                     "sexton_cemetery", "digger_cemetery", "chaplain_cemetery", "vigil_cemetery", "family_cemetery",
-                    "grower_garden", "ferryman_garden", "topiary_garden", "pumper_garden" -> true;
+                    "grower_garden", "ferryman_garden", "topiary_garden", "pumper_garden",
+                    "cook_foundry", "cribman_foundry", "foreman_foundry", "tapper_foundry" -> true;
             default -> false;
         };
     }
@@ -151,6 +152,10 @@ final class Shopfronts {
             case "ferryman_garden" -> 5.4;
             case "topiary_garden" -> 6.2;
             case "pumper_garden" -> 7.2;
+            case "cook_foundry" -> 5.0;
+            case "cribman_foundry" -> 6.8;
+            case "foreman_foundry" -> 7.4;
+            case "tapper_foundry" -> 6.8;
             default -> 5.8;
         };
     }
@@ -198,6 +203,9 @@ final class Shopfronts {
             case "digger_cemetery", "vigil_cemetery": return new int[]{-2, 2, -1, 1, 4};      // the burnt chapel's beam is just above it
             case "grower_garden", "ferryman_garden", "topiary_garden": return new int[]{-2, 2, -1, 1, 5};
             case "pumper_garden": return new int[]{-1, 1, -1, 1, 7};                         // it stands in the Pump House's doorway
+            case "cook_foundry": return new int[]{-1, 1, -1, 1, 5};                          // these stand in the openings of theirs
+            case "cribman_foundry", "tapper_foundry": return new int[]{-1, 1, -1, 1, 6};
+            case "foreman_foundry": return new int[]{-1, 1, -1, 1, 7};
             case "chaplain_cemetery", "family_cemetery": return new int[]{-2, 2, -1, 1, 7};
             default: break;
         }
@@ -315,6 +323,10 @@ final class Shopfronts {
             case "ferryman_garden" -> stall(p, ModContent.CASTOFF_HUT.get(), Blocks.DARK_OAK_PLANKS, 3);
             case "topiary_garden" -> stall(p, ModContent.CLIPPED_GUESTS.get(), Blocks.POLISHED_ANDESITE, 3);
             case "pumper_garden" -> stall(p, ModContent.NIGHT_SLUICE.get(), Blocks.MOSSY_STONE_BRICKS, 3);
+            case "cook_foundry" -> stall(p, ModContent.SHIFT_TIN.get(), Blocks.DARK_OAK_PLANKS, 3);
+            case "cribman_foundry" -> stall(p, ModContent.BODY_CRIB.get(), Blocks.POLISHED_DEEPSLATE, 3);
+            case "foreman_foundry" -> stall(p, ModContent.CUT_OFFICE.get(), Blocks.DARK_OAK_PLANKS, 3);
+            case "tapper_foundry" -> stall(p, ModContent.IRON_RUNNER.get(), Blocks.POLISHED_BLACKSTONE_BRICKS, 3);
             default -> {}
         }
         if (!below(look)) p.footing();
