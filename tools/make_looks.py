@@ -164,7 +164,7 @@ def flask(c):
     return make
 
 
-def doll(coat, legs, sleeve, foot, hood=None, mark=None):
+def doll(coat, legs, sleeve, foot, hood=None, mark=None, extra=None):
     """An outfit for the list: on a little wooden doll."""
     def make(m, o=(0, 0, 0)):
         wood = (206, 172, 128)
@@ -209,17 +209,46 @@ def doll(coat, legs, sleeve, foot, hood=None, mark=None):
             box(m, "tail", 7, 3, 10, 2, 2, 4, sleeve, 8, ([8, 4, 10], "x", 22.5))
         for x, y, c in mark or ():
             m.put(b.rect("north"), x, y, c)
+        if extra:
+            extra(m)
     return make
 
 
+# What the outfits of 0.188.0 add to their dolls.
+def brim_hat(m):
+    box(m, "brim", 3.5, 15, 3.5, 9, 1, 9, (44, 40, 42), 6)
+    box(m, "crown", 5.5, 16, 5.5, 5, 2, 5, (44, 40, 42), 6)
+    box(m, "band", 5.4, 16, 5.4, 5, 1, 5, (96, 70, 44), 4)
+
+
+def pointed_hat(m):
+    box(m, "brim", 4, 15, 4, 8, 1, 8, (36, 32, 84), 6)
+    for n, (a, w) in enumerate(((5.5, 5), (6.5, 3), (7.5, 1))):
+        box(m, "cone%d" % n, a, 16 + 2 * n, a, w, 2, w, mix((36, 32, 84), (92, 50, 134), n / 3), 6)
+    box(m, "lit_star", 7.5, 22, 7.5, 1, 1, 1, (255, 226, 120), 0)
+
+
+def pumpkin_face(m):
+    f = box(m, "face", 5, 10, 4.6, 6, 4, 1, (232, 124, 34), 8)
+    for x, y in ((1, 1), (4, 1), (1, 3), (2, 3), (3, 3), (4, 3)):
+        m.put(f.rect("north"), x, y, (255, 196, 70))
+
+
+def wolf_snout(m):
+    s = box(m, "snout", 6.5, 14, 3, 3, 2, 3, (78, 66, 60), 6)
+    m.put(s.rect("north"), 1, 0, (26, 22, 24))
+    for x in (0, 2):
+        m.put(s.rect("north"), x, 1, (244, 240, 228))
+
+
 STAR, FIRE, BRASS = (255, 246, 206), (255, 206, 90), (214, 166, 74)
-OUTFITS = [("gravekeeper", "Gravekeeper's Coat", doll((66, 76, 84), (66, 76, 84), (58, 66, 72), (92, 62, 40), None, [(x, 4, (110, 74, 46)) for x in range(6)] + [(2, 1, BRASS), (2, 3, BRASS), (4, 4, FIRE), (4, 5, FIRE)]), 1.0),
-           ("stargazer", "Stargazer Robe", doll((44, 38, 100), (92, 50, 134), (44, 38, 100), (222, 176, 78), None, [(x, 4, GOLD) for x in range(6)] + [(1, 1, STAR), (4, 0, STAR), (3, 2, STAR)]), 1.0),
-           ("pumpkin", "Pumpkin Knight", doll((232, 124, 34), (232, 124, 34), (232, 124, 34), (178, 78, 20), "pumpkin", [(1, 1, FIRE), (4, 1, FIRE)] + [(x, 3, FIRE) for x in range(1, 5)]), 1.0),
-           ("werewolf", "Little Werewolf", doll((78, 120, 168), (104, 82, 70), (104, 82, 70), (152, 126, 106), "wolf"), 1.0),
+OUTFITS = [("gravekeeper", "Gravekeeper's Coat", doll((66, 76, 84), (66, 76, 84), (58, 66, 72), (92, 62, 40), None, [(x, 4, (110, 74, 46)) for x in range(6)] + [(2, 1, BRASS), (2, 3, BRASS), (4, 4, FIRE), (4, 5, FIRE)], brim_hat), 0.95),
+           ("stargazer", "Stargazer Robe", doll((44, 38, 100), (92, 50, 134), (44, 38, 100), (222, 176, 78), None, [(x, 4, GOLD) for x in range(6)] + [(1, 1, STAR), (4, 0, STAR), (3, 2, STAR)], pointed_hat), 0.85),
+           ("pumpkin", "Pumpkin Knight", doll((232, 124, 34), (232, 124, 34), (232, 124, 34), (178, 78, 20), "pumpkin", [(1, 1, FIRE), (4, 1, FIRE)] + [(x, 3, FIRE) for x in range(1, 5)], pumpkin_face), 1.0),
+           ("werewolf", "Little Werewolf", doll((78, 66, 60), (78, 66, 60), (78, 66, 60), (128, 112, 98), "wolf", [(x, y, (176, 160, 140)) for x in (2, 3) for y in range(1, 5)], wolf_snout), 1.0),
            ("dragon", "Little Dragon", doll((62, 150, 104), (62, 150, 104), (62, 150, 104), (34, 98, 82), "dragon", [(x, y, FIRE if y % 2 else (246, 214, 138)) for x in range(1, 5) for y in range(1, 6)]), 0.95),
            ("skeleton", "Skeleton Pajamas", doll((44, 42, 58), (44, 42, 58), (44, 42, 58), (62, 60, 80), "skull", [(x, y, (236, 232, 212)) for y in (0, 2, 4) for x in range(1, 5)]), 0.95),
-           ("fairy", "Moth Fairy", doll((206, 110, 156), (150, 216, 172), (206, 172, 128), (250, 242, 220), "fairy", [(2, 1, FIRE), (3, 1, FIRE)]), 0.9),
+           ("fairy", "Moth Fairy", doll((206, 110, 156), (236, 222, 240), (206, 172, 128), (250, 242, 220), "fairy", [(2, 1, FIRE), (3, 1, FIRE)]), 0.9),
            ("knight", "Night Knight", doll((50, 54, 72), (50, 54, 72), (50, 54, 72), (34, 34, 44), "knight", [(3, 1, (96, 178, 255)), (2, 2, (96, 178, 255)), (2, 3, (96, 178, 255)), (3, 4, (96, 178, 255))]), 1.0)]
 
 

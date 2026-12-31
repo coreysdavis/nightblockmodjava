@@ -49,13 +49,13 @@ final class Looks {
         GHOSTLIGHT(Slot.GLOW, "Ghostlight", "A green light around whatever you hold."),
         EMBERLIGHT(Slot.GLOW, "Emberlight", "A warm light around whatever you hold."),
         STARLIGHT(Slot.GLOW, "Starlight", "A violet light around whatever you hold."),
-        GRAVEKEEPER(Slot.OUTFIT, "Gravekeeper's Coat", "A long coat, and a lantern that never goes out."),
-        STARGAZER(Slot.OUTFIT, "Stargazer Robe", "The stars on it are real, or so they say. Your own face and hair."),
-        PUMPKIN(Slot.OUTFIT, "Pumpkin Knight", "The biggest pumpkin of the patch, with you in it."),
-        WEREWOLF(Slot.OUTFIT, "Little Werewolf", "Paws, ears and a tail. The face is still yours."),
+        GRAVEKEEPER(Slot.OUTFIT, "Gravekeeper's Coat", "A long coat, a wide hat, and a lantern that never goes out."),
+        STARGAZER(Slot.OUTFIT, "Stargazer Robe", "The stars on it are real, or so they say. They twinkle."),
+        PUMPKIN(Slot.OUTFIT, "Pumpkin Knight", "The biggest pumpkin of the patch, with you in it. The candle inside is lit."),
+        WEREWOLF(Slot.OUTFIT, "Little Werewolf", "Fur all over, a wolf's head for a hood, and long claws."),
         DRAGON(Slot.OUTFIT, "Little Dragon", "Too small to fly. The fire in its belly is lit."),
         SKELETON(Slot.OUTFIT, "Skeleton Pajamas", "The bones glow. One button is undone."),
-        FAIRY(Slot.OUTFIT, "Moth Fairy", "Wide wings, soft fluff, and all the rest is you."),
+        FAIRY(Slot.OUTFIT, "Moth Fairy", "Wide wings, soft fluff, and a dress of gauze."),
         KNIGHT(Slot.OUTFIT, "Night Knight", "Black plate, with moonlight in the seams.");
 
         final Slot slot;

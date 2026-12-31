@@ -59,6 +59,8 @@ public final class OutfitsClient {
         /** A light in it: x, y, z in pixels, size in blocks; and its colour. */
         float[] halo;
         int rgb;
+        /** What shines in it comes and goes: speed and phase (0.188.0, the Stargazer's stars twinkle). */
+        float[] pulse;
         /** The piece this one hangs from, a tail's next joint; null: straight from the body. */
         Piece of;
     }
@@ -101,6 +103,7 @@ public final class OutfitsClient {
         JsonArray w = o.getAsJsonArray("when");
         p.when = new String[w.size()];
         for (int i = 0; i < p.when.length; i++) p.when[i] = w.get(i).getAsString();
+        if (o.has("pulse")) p.pulse = floats(o.getAsJsonArray("pulse"));
         if (o.has("halo")) {
             p.halo = floats(o.getAsJsonArray("halo"));
             p.rgb = o.getAsJsonArray("halo").get(4).getAsInt();
@@ -194,7 +197,7 @@ public final class OutfitsClient {
             part(m, piece.on).translateAndRotate(pose);
             hang(piece.of, pose, m, amount, t, busy);
             place(piece, m, amount, t, busy);
-            if (layer < 2) paint(l, piece, layer == 1, pose, buf, light, overlay, p);
+            if (layer < 2) paint(l, piece, layer == 1, pose, buf, light, overlay, p, t);
             else {
                 piece.part.translateAndRotate(pose);
                 LooksClient.halo(pose, buf, piece.halo[0] / 16, piece.halo[1] / 16, piece.halo[2] / 16, piece.halo[3], piece.rgb, 0.5F + 0.08F * Mth.sin(t * 0.35F));
@@ -203,12 +206,19 @@ public final class OutfitsClient {
         }
     }
 
-    private static void paint(Look l, Piece piece, boolean glow, PoseStack pose, MultiBufferSource buf, int light, int overlay, AbstractClientPlayer p) {
+    private static void paint(Look l, Piece piece, boolean glow, PoseStack pose, MultiBufferSource buf, int light, int overlay, AbstractClientPlayer p, float t) {
         if (piece.skin) {
             if (!glow) piece.part.render(pose, buf.getBuffer(RenderType.entityTranslucent(p.getSkinTextureLocation())), light, overlay);
             return;
         }
         ResourceLocation tex = new ResourceLocation(Nightblock.MODID, "textures/entity/outfit/" + l.id() + (glow ? "_glow.png" : ".png"));
+        if (glow && piece.pulse != null) {
+            // Light that is added: dimmed, it fades away. Sharp at the top, so a star flares and is gone again.
+            float k = Mth.sin(t * piece.pulse[0] + piece.pulse[1]);
+            k = 0.08F + 0.92F * k * k * k * k * (k > 0 ? 1 : 0.15F);
+            piece.part.render(pose, buf.getBuffer(RenderType.eyes(tex)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, k, k, k, 1);
+            return;
+        }
         piece.part.render(pose, buf.getBuffer(glow ? RenderType.eyes(tex) : RenderType.entityCutoutNoCull(tex)), glow ? LightTexture.FULL_BRIGHT : light, glow ? OverlayTexture.NO_OVERLAY : overlay);
     }
 
@@ -297,7 +307,7 @@ public final class OutfitsClient {
             e.getPoseStack().pushPose();
             arm.translateAndRotate(e.getPoseStack());
             place(piece, m, 0, 0, false);
-            paint(l, piece, layer == 1, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), OverlayTexture.NO_OVERLAY, p);
+            paint(l, piece, layer == 1, e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight(), OverlayTexture.NO_OVERLAY, p, p.tickCount + Minecraft.getInstance().getFrameTime());
             e.getPoseStack().popPose();
         }
     }
