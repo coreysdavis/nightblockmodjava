@@ -2607,7 +2607,8 @@ unhurt. At night a fall is a down, as before. In the last 90 seconds of the day,
 
 **Keys for the Crypt (0.187.0, not released yet).** The Crypt's skull doors want a Skull Key now, and a machine in its new entrance
 hall pours them from copper: 9 ingots or a copper block a key, a run's first one free. Nobody gets out of that hall without
-one. Monsters no longer turn up behind a skull door that is still shut. The network version is 60: everybody needs 0.187.0 to join a
+one. Monsters no longer turn up behind a skull door that is still shut. The Cartridge Presses' chute slopes down into the coffin
+as it was meant to. The network version is 60: everybody needs 0.187.0 to join a
 0.187.0 server.
 
 **Sixteen shops out in the zones, Gnomlings and props that move (0.186.0).** Every shopkeeper at a destination now has a place of

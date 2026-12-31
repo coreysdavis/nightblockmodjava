@@ -103,7 +103,7 @@ def build(metal):
         rot = b.get("rotation") or [0, 0, 0]
         if any(abs(r) > 1e-3 for r in rot):
             cube["pivot"] = g.mirror_x(b["pivot"])
-            cube["rotation"] = [-rot[0], -rot[1], rot[2]]
+            cube["rotation"] = [rot[0], -rot[1], rot[2]]        # a mirrored x leaves turns about x as they are
         bones[b["bone"]]["cubes"].append(cube)
     g.write(os.path.join(A, "geo", "block", "press.geo.json"), {"format_version": "1.12.0", "minecraft:geometry": [{
         "description": {"identifier": "geometry.nightblock.press", "texture_width": W, "texture_height": H,
@@ -115,7 +115,7 @@ def build(metal):
         return                                                            # one model and one set of animations for all
     anims = {}
     for name, a in spec.ANIMATIONS.items():
-        bs = {bone: {ch: {("%.2f" % t): (g.mirror_x(v) if ch == "position" else [-v[0], -v[1], v[2]] if ch == "rotation" else v)
+        bs = {bone: {ch: {("%.2f" % t): (g.mirror_x(v) if ch == "position" else [v[0], -v[1], v[2]] if ch == "rotation" else v)
                           for t, v in keys.items()} for ch, keys in chans.items()} for bone, chans in a["bones"].items()}
         anims["animation.press." + name] = dict({"animation_length": a["length"], "bones": bs}, **({"loop": True} if a["loop"] else {}))
     g.write(os.path.join(A, "animations", "block", "press.animation.json"), {"format_version": "1.8.0", "animations": anims})
