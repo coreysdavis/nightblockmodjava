@@ -53,7 +53,7 @@ two formats, same contents:
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen, the two mods that run shaders on Forge (Oculus and Embeddium) and Controlling
-  with Searchables (0.183.0: a search box on Options > Controls > Key Binds) are not
+  with Searchables (0.184.0: a search box on Options > Controls > Key Binds) are not
   inside the files: the launcher fetches them from CurseForge or Modrinth, pinned to the tested versions (the same files
   on both sites). Players' games need Oculus, Embeddium, Controlling and Searchables, the server does not. The server needs GeckoLib and
   PlayerAnimator too.
@@ -363,7 +363,7 @@ Guns use TaCZ's reserve-ammo counter instead of ammo items, so there is no ammo 
 Full Ammo drops and pack nights. The first shop always has the board for the gun you started with.
 
 **Opening things with a gun in your hand:** in TaCZ, right-click with a gun aims, it does not use blocks.
-Look at a station or chest and press TaCZ's interact key (**F** in the Nightblock pack; the game shows `[F] to interact`. Swap to off-hand moves to **Y**; it was on B until 0.183.0, when B became the grenade key),
+Look at a station or chest and press TaCZ's interact key (**F** in the Nightblock pack; the game shows `[F] to interact`. Swap to off-hand moves to **Y**; it was on B until 0.184.0; B is the grenade key),
 or switch to a non-gun slot and right-click as usual. `/nb menu` always works.
 
 **F is Use, gun or no gun** (0.51.0). Without a gun in your main hand, F does whatever right-click does: open a chest
@@ -394,7 +394,7 @@ in settings.json switch the two off.
 the pack in order: guns, their ammo and attachments, grenades, other weapons, tools, emeralds, keys and keepsakes,
 food and medicine, odds and ends, then blocks. The hotbar, armour and off hand are left as they are.
 
-**Which version (0.183.0).** The main menu and the pause menu show the Nightblock version in the top left corner. When you join a server, your game tells the server its version: if the two differ, a red card names both versions (the News list on the map says to get the server's), and the server log notes it. (The game only refuses to join outright when the network changed, so two releases with the same network could otherwise play together without anyone noticing.)
+**Which version (0.184.0).** The main menu and the pause menu show the Nightblock version in the top left corner. When you join a server, your game tells the server its version: if the two differ, a red card names both versions (the News list on the map says to get the server's), and the server log notes it. (The game only refuses to join outright when the network changed, so two releases with the same network could otherwise play together without anyone noticing.)
 
 ## Supply balloons
 
@@ -2567,6 +2567,13 @@ OpenGameArt, CC0. Under a shader pack the spot may not be drawn; the light still
 Lamplighter while his lamp burns now light the blocks round them as they move, as a held torch does, so a burning
 zombie coming down a black passage lights the walls as it comes. Glowing eyes stay only eyes and light nothing. Only
 the 32 nearest within 48 blocks of a player shine at once.
+
+**Shops of their own, outfits and shop music (0.184.0).** Every zone's shopkeepers have places of their own instead of a booth,
+each shutting in its own way, with a tune for each zone and a version of it for every keeper. Prestige has eight outfits.
+Swap to off-hand moves from B to Y, so B only throws grenades. The menus show the Nightblock version, and a red card says so
+when yours is not the server's. The pack gains a search box for the key binds (Controlling). Buying at Vigor's machine is no
+longer hidden by green sparkles, and a rare permanent freeze is fixed. The network version is 57: everybody needs 0.184.0 to
+join a 0.184.0 server.
 
 **Cartridge Presses, a Sort button and quieter news (0.183.0).** Four presses turn metal into ammo: copper in the Crypt, iron
 in the Foundry, gold in the Cemetery, diamond in the Sunken Garden. Hold F at one and it slams rounds out for your gun; the

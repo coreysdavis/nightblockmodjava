@@ -95,7 +95,7 @@ public final class ClientHooks {
             changed = true;
         }
         if (interactToF(mc)) changed = true;
-        // 0.183.0: B throws a grenade; swap to off-hand (on B since 0.36) moves to Y, once, if it is still on B and the
+        // 0.184.0: B throws a grenade (since 0.183.0); swap to off-hand (on B since 0.36) moves to Y, once, if it is still on B and the
         // grenade key is too, so somebody who chose their own keys keeps them.
         java.nio.file.Path bMarker = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve("nightblock-keys-b.done");
         if (!java.nio.file.Files.exists(bMarker)) {

@@ -12,7 +12,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 
 /**
- * 0.183.0: which Nightblock a game runs, so friends can check they match. The title screen and the pause menu show it
+ * 0.184.0: which Nightblock a game runs, so friends can check they match. The title screen and the pause menu show it
  * in the top left corner, and on joining a server the game tells the server its version: a player whose version is
  * not the server's gets a red card saying so (the server log notes it too). The network version only refuses a join when the
  * packets changed, so two releases with the same packets could otherwise play together without anyone knowing.

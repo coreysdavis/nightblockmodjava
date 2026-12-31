@@ -144,7 +144,7 @@ public final class Net {
 
     /** The inventory screen's Sort button (0.183.0, InvSort). */
     public record SortInventory() {}
-    /** Client -> server on joining (0.183.0): the player's Nightblock version, so a mismatch can be told (VersionTag). */
+    /** Client -> server on joining (0.184.0): the player's Nightblock version, so a mismatch can be told (VersionTag). */
     public record Hello(String version) {}
     /** Client -> server (0.173.0): the flashlight key. */
     public record FlashKey() {}
