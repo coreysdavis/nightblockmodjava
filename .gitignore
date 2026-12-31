@@ -6,3 +6,5 @@ run/
 libs/
 downloaded-mods/
 *.log
+# Pixabay clips: fine inside the mod, not to be passed on by themselves
+tools/wonder_sources/gnome_*.flac
