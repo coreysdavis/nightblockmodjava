@@ -39,6 +39,8 @@ public final class Profiles {
         public int prestiges = 0;
         public LinkedHashSet<String> looks = new LinkedHashSet<>();
         public LinkedHashMap<String, String> wearing = new LinkedHashMap<>();
+        /** 0.188.0: their outfit wears over the night (OutfitLife); their own choice, off until they turn it on. */
+        public boolean outfitWear = false;
         public String loadout = "";
         public LinkedHashMap<String, Integer> upgrades = new LinkedHashMap<>();
         public LinkedHashSet<String> unlockedWeapons = new LinkedHashSet<>();

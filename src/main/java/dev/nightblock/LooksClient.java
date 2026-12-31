@@ -68,6 +68,12 @@ public final class LooksClient {
         for (Net.LooksOf l : m.all()) WORN.put(l.who(), l.worn());
     }
 
+    /** Whether this player's outfit wears over the night: their own choice, and this computer's settings.json. */
+    static boolean wears(Player p) {
+        List<String> l = WORN.get(p.getUUID());
+        return NbConfig.settings.outfitWear && l != null && l.size() > Slot.values().length && "wear".equals(l.get(Slot.values().length));
+    }
+
     static Look worn(Player p, Slot s) {
         if (preview != null && p == Minecraft.getInstance().player && preview.slot == s) return preview;
         if (!NbConfig.settings.looks) return null;

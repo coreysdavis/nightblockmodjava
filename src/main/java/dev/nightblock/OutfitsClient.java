@@ -224,7 +224,8 @@ public final class OutfitsClient {
             if (!glow) piece.part.render(pose, buf.getBuffer(RenderType.entityTranslucent(p.getSkinTextureLocation())), light, overlay);
             return;
         }
-        ResourceLocation tex = new ResourceLocation(Nightblock.MODID, "textures/entity/outfit/" + l.id() + (glow ? "_glow.png" : ".png"));
+        int worn = glow ? 0 : OutfitLife.wearStage(p);
+        ResourceLocation tex = new ResourceLocation(Nightblock.MODID, "textures/entity/outfit/" + l.id() + (glow ? "_glow.png" : worn > 0 ? "_wear" + worn + ".png" : ".png"));
         float stir = OutfitLife.stir(p, Minecraft.getInstance().getFrameTime());
         if (glow && piece.stirs) {
             // Made for the moment: it lights with the stir and fades with it.

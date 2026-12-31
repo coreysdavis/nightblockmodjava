@@ -787,6 +787,15 @@ anything you couldn't see for yourself, and the sounds are quiet. It all happens
 
 ![Outfits answering nightfall, and outfits with their own hats](docs/outfits_life.png)
 
+**Outfit wear** (off unless you turn it on, on the Relic Shrine's Prestige page, top row). With it on, your outfit takes
+the night with you: blood spatters it when you are hurt or kill close by, grime climbs from the boots and burns come as
+the hours go on, in three stages from a few spots to filthy. The face and anything lit always stay clean, and it is
+all gone at dawn. It is your own choice and everyone sees it; `"outfitWear": false` in settings.json shows every outfit
+clean on that computer, whoever turned it on. Only how it looks. The worn paints are made from each outfit's own by
+`tools/outfit_wear.py`.
+
+![Outfit wear: early, mid and late in the night](docs/outfits_wear.png)
+
 **Outfits (0.184.0)** go over the player's own skin, and wherever there is no cloth the skin shows: the face always, the hands
 or the hair or the shirt with most. The Little Werewolf swaps the legs for a wolf's, in the player's own trousers. Wide and
 slim (3-pixel) arms each get sleeves that fit, by themselves: there is one jar for both. You see your own sleeves too, on an

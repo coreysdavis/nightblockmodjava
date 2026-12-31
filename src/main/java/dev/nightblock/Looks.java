@@ -158,9 +158,15 @@ final class Looks {
 
     // ------------------------------------------------------------------ the page of the Relic Shrine
 
+    /** The row of the page that is no look: whether my outfit wears over the night. */
+    static final String WEAR = "outfit_wear";
+
     static void rows(Profile pr, List<Arsenal.Row> rows) {
         if (need() <= 0) return;
         settle(pr);
+        rows.add(new Arsenal.Row(Relics.LOOK, pr.prestiges, WEAR, "looks", new ItemStack(ModContent.LOOKS.get(Look.BUTCHER).get()), "Outfit Wear",
+                "Your outfit takes the night with you: blood when you are hurt or kill close by, grime and burns as the hours go on. Clean again at dawn. Only how it looks.",
+                0, "", 0, 0, pr.outfitWear ? Relics.USED : Relics.OWNED, List.of(pr.outfitWear ? "On: everyone sees it." : "Off: your outfit stays clean.")));
         for (Look l : Look.values()) {
             boolean owned = pr.looks.contains(l.id()), worn = owned && l.id().equals(pr.wearing.get(l.slot.name()));
             List<String> notes = new ArrayList<>();
@@ -172,6 +178,13 @@ final class Looks {
 
     /** Click on one: wear it, take it off, or prestige for it. */
     static boolean act(ServerPlayer p, String id) {
+        if (WEAR.equals(id)) {
+            Profile pr = Profiles.get(p);
+            pr.outfitWear = !pr.outfitWear;
+            Profiles.save(p.getUUID());
+            tell(p.server);
+            return true;
+        }
         Look l = Look.of(id);
         if (l == null || need() <= 0) return false;
         Profile pr = Profiles.get(p);
@@ -235,6 +248,8 @@ final class Looks {
             Profile pr = Profiles.get(p);
             List<String> l = new ArrayList<>();
             for (Slot s : Slot.values()) l.add(pr.wearing.getOrDefault(s.name(), ""));
+            // After the slots: whether the outfit wears over the night (no slot, so no look is read from it).
+            l.add(pr.outfitWear ? "wear" : "");
             if (!pr.wearing.isEmpty()) now.add(new Net.LooksOf(p.getUUID(), l));
         }
         if (!now.equals(worn)) {

@@ -405,6 +405,11 @@ public final class NbConfig {
         public String starterWeapon = "glock";
         /** The compass bar over the experience bar (0.176.0), with the team's pings and your own map marks on it. Each player's own settings. */
         public boolean compassBar = true;
+        /**
+         * 0.188.0: outfits wear over the night (blood, grime, burns; clean again at dawn) for players who turn it on at
+         * the Relic Shrine. Off here: on this computer every outfit is seen clean, whoever turned it on. Each player's own settings.
+         */
+        public boolean outfitWear = true;
         /** Off since 0.98.0: melee is a swipe on V, whatever is in hand. On: everyone also starts with the Night Knife item. */
         public boolean starterKnife = false;
         /**

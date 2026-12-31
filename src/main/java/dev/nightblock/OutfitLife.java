@@ -47,7 +47,22 @@ public final class OutfitLife {
         float stir, stirBefore;
         int phase = Integer.MIN_VALUE;
         boolean low, falling;
-        int still, quiet;
+        int still, quiet, hurt;
+        /** How much of the night is on the outfit, 0 to 1 (only for those who turned wear on); forced: the dev driver's. */
+        float wear;
+        boolean forced;
+    }
+
+    // How fast wear comes: a little with every minute of the night (twice as fast with a boss or a pack out), more
+    // with every hurt and every kill close by. Gone at dawn. About a minute of night for the first spatters, the worst
+    // only late in a long night or a bad fight.
+    private static final float WEAR_TICK = 0.00008F, WEAR_HURT = 0.04F, WEAR_KILL = 0.02F;
+
+    /** Which of the outfit's worn paints to draw: 0 clean, 1 to 3. */
+    static int wearStage(AbstractClientPlayer p) {
+        State s = STATES.get(p);
+        if (s == null || !(s.forced || LooksClient.wears(p))) return 0;
+        return s.wear < 0.12F ? 0 : s.wear < 0.4F ? 1 : s.wear < 0.75F ? 2 : 3;
     }
 
     private static final Map<AbstractClientPlayer, State> STATES = new WeakHashMap<>();
@@ -84,6 +99,12 @@ public final class OutfitLife {
                 if (s.phase >= 1 && phase == 0) react(at, Moment.DAWN, null);
             }
             s.phase = phase;
+            // Wear: the night, the hurts, the kills (below); dawn takes it all away.
+            if (phase >= 1) s.wear += WEAR_TICK * (phase >= 2 ? 2 : 1);
+            if (p.hurtTime > 0 && s.hurt == 0) s.wear += WEAR_HURT;
+            s.hurt = p.hurtTime;
+            if (phase == 0 && !s.forced) s.wear = 0;
+            s.wear = Math.min(s.wear, 1);
             boolean low = low(p);
             if (low && !s.low) react(at, Moment.LOW, null);
             s.low = low;
@@ -108,6 +129,10 @@ public final class OutfitLife {
                 }
             }
             Look l = near == null ? null : LooksClient.worn(near, Slot.OUTFIT);
+            if (near != null) {
+                State ns = STATES.get(near);
+                if (ns != null) ns.wear = Math.min(1, ns.wear + WEAR_KILL);
+            }
             if (l != null && !near.isInvisible() && !near.isSpectator()) react(new At(mc, level, near, STATES.computeIfAbsent(near, k -> new State()), l), Moment.KILL, d.position().add(0, d.getBbHeight() * 0.6, 0));
         }
     }
@@ -118,6 +143,14 @@ public final class OutfitLife {
         if (mc.player == null || mc.level == null) return;
         Look l = LooksClient.worn(mc.player, Slot.OUTFIT);
         if (l == null) return;
+        if (moment.startsWith("wear")) {
+            // "wear 0.5": my outfit that worn, whatever the hour and my own choice; "wear off": back to the night's.
+            State s = STATES.computeIfAbsent(mc.player, k -> new State());
+            String v = moment.substring(4).trim();
+            s.forced = !v.equals("off");
+            s.wear = s.forced ? Float.parseFloat(v) : 0;
+            return;
+        }
         Moment m = Moment.valueOf(moment.trim().toUpperCase());
         react(new At(mc, mc.level, mc.player, STATES.computeIfAbsent(mc.player, k -> new State()), l), m, mc.player.position().add(mc.player.getLookAngle().scale(2)).add(0, 1, 0));
     }

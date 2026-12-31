@@ -33,6 +33,8 @@ class Outfit:
         self.id, self.pieces, self.size = id, [], size
         self.img, self.lit = Image.new("RGBA", (size, size)), Image.new("RGBA", (size, size))
         self.x = self.y = self.row = 0
+        # For each painted texel: which part it is on, which face, and how far down the body (wear, outfit_wear.py).
+        self.meta = {}
 
     def piece(self, on, pivot=(0, 0, 0), rot=(0, 0, 0), when=(), move="", build="", skin=False, halo=None, of=None, pulse=None, third=False):
         """of: another piece this one hangs from, a tail's next joint; pivot and rot are then measured from that one.
@@ -61,8 +63,11 @@ class Outfit:
         self.row = max(self.row, H)
         for f, (a, b, fw, fh) in {"right": (u, v + d, d, h), "front": (u + d, v + d, w, h), "left": (u + d + w, v + d, d, h),
                                   "back": (u + 2 * d + w, v + d, w, h), "up": (u + d, v, w, d), "down": (u + d + w, v, w, d)}.items():
+            # How far down from the top of the head, in pixels: the part's own top, the piece, the box, the row.
+            top = {"head": 8, "body": 8, "right_arm": 10, "left_arm": 10, "right_leg": 20, "left_leg": 20}.get(piece["on"], 8) + piece["pivot"][1]
             for j in range(fh):
                 for i in range(fw):
+                    self.meta[(a + i, b + j)] = (piece["on"], f, top + y + (j if f not in ("up", "down") else 0), piece["skin"])
                     for img, how in ((self.img, paint), (self.lit, glow)):
                         c = how(f, i, j, fw, fh) if how else None
                         if c:
@@ -111,6 +116,9 @@ class Outfit:
         t = os.path.join(OUT, "textures", "entity", "outfit", self.id)
         self.img.save(t + ".png")
         self.lit.save(t + "_glow.png")
+        import outfit_wear
+        for n, img in enumerate(outfit_wear.stages(self), 1):
+            img.save(t + "_wear%d.png" % n)
         with open(os.path.join(OUT, "outfits", self.id + ".json"), "w", encoding="utf-8", newline="\n") as f:
             f.write('{"size": %d, "pieces": [\n' % self.size + ",\n".join(json.dumps(p) for p in self.pieces) + "\n]}\n")
 
