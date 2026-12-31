@@ -62,6 +62,7 @@ def build():
         e = bones[name]
         e.location = to_b(*pivot)
         if parent:
+            bpy.context.view_layer.update()          # the parent's own place first, or a bone on a moved bone turns about the wrong point
             e.parent = bones[parent]
             e.matrix_parent_inverse = bones[parent].matrix_world.inverted()
     bpy.context.view_layer.update()
