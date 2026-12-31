@@ -740,6 +740,11 @@ final class Structures {
         return false;
     }
 
+    /** 0.185.0: a bullet or an arrow hit a block: a chapel's bell counts as rung, as if right-clicked. */
+    static void shot(ServerPlayer p, BlockPos pos) {
+        if (p.serverLevel().dimension() == net.minecraft.world.level.Level.OVERWORLD && p.serverLevel().getBlockState(pos).is(Blocks.BELL)) use(p, pos);
+    }
+
     static void chest(ServerLevel level, BlockPos at, List<Loot> loot) {
         chest(level, at, loot, NbConfig.settings.offeringChestChance);
     }

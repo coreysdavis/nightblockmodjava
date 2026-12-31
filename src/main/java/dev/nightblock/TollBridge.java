@@ -313,7 +313,7 @@ final class TollBridge extends Arena.Kind {
         boolean guards = Guardian.guards();
         Notices.all(level, Notices.card(Items.BELL, ChatFormatting.GOLD, name + " wakes",
                 guards ? "When he guards, ring both toll bells quickly!" : "Ring a toll bell and he turns to it: hit his back!",
-                name + " wakes on the Toll Bridge. Right-click a toll bell (one at each end) and he stamps off towards it: while he goes, hits on his back count for more. "
+                name + " wakes on the Toll Bridge. Shoot or right-click a toll bell (one at each end) and he stamps off towards it: while he goes, hits on his back count for more. "
                         + (guards ? "When he guards, ring both bells, one soon after the other, to break his guard. When he is winded after a charge, shoot the open toll box on his chest. "
                         + "Shoot the counterweight by the gate to drop the striped pole on him. Stop the Coin-Bearers before they reach him: they heal him. " : "")
                         + "If everyone inside goes down, the team falls back and he waits at his gate, whole again.").logOnly().type(Notices.GUARDIAN));
@@ -430,7 +430,14 @@ final class TollBridge extends Arena.Kind {
     @Override
     void shot(ServerLevel level, Structure s, Fight f, ServerPlayer p, BlockPos pos) {
         State st = (State) f.st;
-        if (st == null || st.pole != 0 || !Guardian.guards() || !isPole(s, pos)) return;
+        if (st == null) return;
+        // 0.185.0: a shot rings a toll bell too. The rest of the same burst says nothing, or it would hide what the first one did.
+        for (int k = 0; k < 2; k++) if (at(s, BELL_U[k], BELL_V[k], s.deck + 3).equals(pos)) {
+            long rang = st.bellReady[k] - NbConfig.settings.arenaBellSeconds * 20L;
+            if (level.getGameTime() >= st.bellReady[k] || level.getGameTime() > rang + 30) use(level, s, f, p, pos);
+            return;
+        }
+        if (st.pole != 0 || !Guardian.guards() || !isPole(s, pos)) return;
         st.pole = 1;
         st.poleAt = level.getGameTime() + 12;
         level.playSound(null, pos, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 2.5F, 0.6F);

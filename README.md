@@ -24,9 +24,9 @@ Download **[Nightblock-Updater.bat](https://github.com/coreysdavis/nightblockmod
 ## Install
 
 1. Minecraft 1.20.1 with Forge 47.x (built against 47.4.0).
-2. Put `nightblock-0.184.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
+2. Put `nightblock-0.185.0.jar` (in [`dist/`](dist)) in `mods/`, next to Timeless and Classics Zero (TaCZ) and the two
    libraries Nightblock needs, **GeckoLib** and **PlayerAnimator** (since 0.54.0; Nightblock will not start without them).
-   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.184.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
+   Everyone who joins needs all of them, and the same Nightblock version as the host (a 0.185.0 game will not join a server on any other version). None of the three are included here: get them from CurseForge or Modrinth.
    Tested with TaCZ 1.1.6-hotfix, GeckoLib 4.8.6 and PlayerAnimator 1.0.2-rc1+1.20 (all for Forge 1.20.1).
 3. **Singleplayer / Open to LAN:** Create New World -> World Type -> **Nightblock**.
    **Dedicated server:** set `level-type=nightblock\:void` in `server.properties` before the first start.
@@ -47,9 +47,9 @@ Nightblock's own **Nightblock Look** on top (menus, hotbar, title), and the **Ni
 tuned for Nightblock), all switched on from the first start ([Nightblock's look](#nightblocks-look) below). It comes in
 two formats, same contents:
 
-- **CurseForge app:** [`dist/nightblock-pack-0.184.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
+- **CurseForge app:** [`dist/nightblock-pack-0.185.0-curseforge.zip`](dist). Minecraft -> Create Custom Profile ->
   Import -> pick the zip.
-- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.184.0.mrpack`](dist). Prism: Add Instance -> Import.
+- **Prism Launcher / Modrinth App:** [`dist/nightblock-pack-0.185.0.mrpack`](dist). Prism: Add Instance -> Import.
   Modrinth App: + -> Import from file.
 
 - TaCZ, GeckoLib, PlayerAnimator, Ashen, the two mods that run shaders on Forge (Oculus and Embeddium) and Controlling
@@ -393,6 +393,8 @@ in settings.json switch the two off.
 **Sort (0.183.0).** The inventory screen (E) has a **Sort** button under the crafting arrow. It joins stacks and puts
 the pack in order: guns, their ammo and attachments, grenades, other weapons, tools, emeralds, keys and keepsakes,
 food and medicine, odds and ends, then blocks. The hotbar, armour and off hand are left as they are.
+
+**Chest buttons (0.185.0).** With a chest, barrel, ender chest, chest boat or cart, or shulker box open, five small buttons sit by its name: **sort the chest** (the same order as Sort), **put your pack in** (not the hotbar), **put in only what the chest already holds**, **top up the stacks you carry** (hotbar too) from the chest, and **take everything out**. A sixth by "Inventory" sorts your pack without closing the chest. Nightblock's own chest-shaped screens (the Pack Frame, menus) don't get them.
 
 **Which version (0.184.0).** The main menu and the pause menu show the Nightblock version in the top left corner. When you join a server, your game tells the server its version: if the two differ, a red card names both versions (the News list on the map says to get the server's), and the server log notes it. (The game only refuses to join outright when the network changed, so two releases with the same network could otherwise play together without anyone noticing.)
 
@@ -1922,7 +1924,7 @@ seconds, 0.179.0): his name,
 his bar, a sting and his own music ("The Toll"). Anyone can come down later to help; nobody inside gets back out
 through the mist until it ends. He has three moves, each marked on the ground before it lands so it can be stepped
 out of: a **chain sweep** (an arc in front of him), a **pole slam** (a ring) and a **charge** down the bridge (a
-lane), after which he stands winded. The job for anyone: right-click a **toll bell** (one near each end) and he
+lane), after which he stands winded. The job for anyone: shoot or right-click a **toll bell** (one near each end) and he
 turns and stamps off towards it, and while he does, hits on his back count for half again as much. He picks someone
 else to go after every so often, so everyone gets a turn. At half health he roars: from then on he is quicker and
 sweeps twice, his music goes up a gear, his husks come out of the far gatehouse, and the bridge's edges crumble into
@@ -2567,6 +2569,12 @@ OpenGameArt, CC0. Under a shader pack the spot may not be drawn; the light still
 Lamplighter while his lamp burns now light the blocks round them as they move, as a held torch does, so a burning
 zombie coming down a black passage lights the walls as it comes. Glowing eyes stay only eyes and light nothing. Only
 the 32 nearest within 48 blocks of a player shine at once.
+
+**Chest buttons, the Livery and bells you can shoot (0.185.0).** With a chest, barrel or shulker box open, small buttons by its
+name sort it, put your pack in, put in only what it already holds, top up what you carry, or take everything. The Coachman
+at the Waystation has a place of his own, the Livery, with doors that drop shut one after another. A bullet or an arrow now
+rings a bell that matters as a right-click does: the bell that opens a chapel's vault, and the two on the Toll Bridge. A
+gate key goes into its lock teeth first. The network version is 58: everybody needs 0.185.0 to join a 0.185.0 server.
 
 **Shops of their own, outfits and shop music (0.184.0).** Every zone's shopkeepers have places of their own instead of a booth,
 each shutting in its own way, with a tune for each zone and a version of it for every keeper. Prestige has eight outfits.

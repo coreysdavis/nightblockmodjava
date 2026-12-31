@@ -35,6 +35,7 @@ public class Nightblock {
         MinecraftForge.EVENT_BUS.register(new Melee());
         MinecraftForge.EVENT_BUS.register(new Purse());
         MinecraftForge.EVENT_BUS.register(new Grenades());
+        MinecraftForge.EVENT_BUS.register(ChestSort.class);
         Placed.init();
         Areas.init();
         WonderForms.init();
@@ -74,6 +75,7 @@ public class Nightblock {
             GrenadeClient.init();
             InvSortClient.init();
             VersionTag.initClient();
+            ChestSortClient.init();
             bus.addListener(FlashClient::keys);
             bus.addListener(GrenadeClient::keys);
             bus.addListener(GearClient::keys);

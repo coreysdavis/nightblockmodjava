@@ -132,6 +132,7 @@ final class WonderShots {
                 if (ammo.invoke(e) instanceof Projectile b && b.level() instanceof ServerLevel && b.getOwner() instanceof ServerPlayer p) {
                     BlockHitResult r = (BlockHitResult) hit.invoke(e);
                     Arena.shot(p, r.getBlockPos());
+                    Structures.shot(p, r.getBlockPos());
                     landed(p, b, r);
                 }
             } catch (ReflectiveOperationException ignored) { }
