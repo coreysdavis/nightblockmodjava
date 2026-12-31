@@ -56,7 +56,8 @@ final class Shopfronts {
                     "baker_foundry", "gardener_foundry", "mason_foundry", "fletcher_foundry", "painter_foundry", "smith_foundry", "brewer_foundry", "collector_foundry", "tinker_foundry",
                     "baker_cemetery", "gardener_cemetery", "mason_cemetery", "fletcher_cemetery", "painter_cemetery", "smith_cemetery", "brewer_cemetery", "collector_cemetery", "mourner_cemetery",
                     "baker_crypt", "gardener_crypt", "mason_crypt", "fletcher_crypt", "painter_crypt", "brewer_crypt", "collector_crypt",
-                    "coachman", "drover", "landlord" -> true;
+                    "coachman", "drover", "landlord",
+                    "sexton_cemetery", "digger_cemetery", "chaplain_cemetery", "vigil_cemetery", "family_cemetery" -> true;
             default -> false;
         };
     }
@@ -71,9 +72,17 @@ final class Shopfronts {
         for (int x = g[0]; x <= g[1]; x++) for (int f = g[2]; f <= g[3]; f++) {
             BlockPos under = at(s, front, x, -1, f);
             if (level.getBlockState(under).getCollisionShape(level, under).isEmpty()) return false;
-            for (int y = 0; y <= 2; y++) if (!level.getBlockState(at(s, front, x, y, f)).canBeReplaced()) return false;
+            for (int y = 0; y <= 2; y++) {
+                BlockState there = level.getBlockState(at(s, front, x, y, f));
+                if (!there.canBeReplaced() && !(y == 0 && fallen(there))) return false;
+            }
         }
         return true;
+    }
+
+    /** What lies about on the floor of a ruined or burnt destination (its other builds): it is cleared away for the shop. */
+    private static boolean fallen(BlockState s) {
+        return s.is(net.minecraft.tags.BlockTags.SLABS) || s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(Blocks.GRAVEL) || s.is(Charred.LOG.get()) || s.is(Charred.SLAB.get());
     }
 
     /** Those you go into, through a door that shuts (Bakehouse.Door at DOOR_F). */
@@ -132,6 +141,10 @@ final class Shopfronts {
             case "coachman" -> 6.2;
             case "drover" -> 7.4;
             case "landlord" -> 5.6;
+            case "sexton_cemetery" -> 10.2;
+            case "chaplain_cemetery" -> 8.2;
+            case "vigil_cemetery" -> 6.2;
+            case "family_cemetery" -> 7.8;
             default -> 5.8;
         };
     }
@@ -175,6 +188,9 @@ final class Shopfronts {
             case "coachman": return new int[]{-5, 5, -1, 1, 5};
             case "drover": return new int[]{-2, 2, -2, 1, 6};
             case "landlord": return new int[]{-2, 2, -1, 1, 4};
+            case "sexton_cemetery": return new int[]{-2, 2, -1, 1, 9};
+            case "digger_cemetery", "vigil_cemetery": return new int[]{-2, 2, -1, 1, 4};      // the burnt chapel's beam is just above it
+            case "chaplain_cemetery", "family_cemetery": return new int[]{-2, 2, -1, 1, 7};
             default: break;
         }
         return "baker".equals(look) ? new int[]{-3, 3, -4, Bakehouse.STEP_F, 10} : walkIn(look) ? new int[]{-3, 3, -3, Bakehouse.STEP_F, 7} : new int[]{-3, 3, -3, 2, 7};
@@ -282,6 +298,11 @@ final class Shopfronts {
             case "coachman" -> livery(p);
             case "drover" -> lastOx(p);
             case "landlord" -> greatCask(p);
+            case "sexton_cemetery" -> stall(p, ModContent.PASSING_BELL.get(), Blocks.DEEPSLATE_TILES, 8);
+            case "digger_cemetery" -> stall(p, ModContent.GRAVE_HILL.get(), Blocks.COARSE_DIRT, 3);
+            case "chaplain_cemetery" -> stall(p, ModContent.WAX_ORGAN.get(), Blocks.DEEPSLATE_TILES, 3);
+            case "vigil_cemetery" -> stall(p, ModContent.KEPT_EYE.get(), Blocks.DARK_OAK_PLANKS, 3);
+            case "family_cemetery" -> stall(p, ModContent.FAMILY_COAT.get(), Blocks.POLISHED_DEEPSLATE, 3);
             default -> {}
         }
         if (!below(look)) p.footing();
@@ -1809,6 +1830,16 @@ final class Shopfronts {
             for (int y = 0; y <= 3; y++) if (y == 3 || f == 1 || Math.abs(x) == 2) p.set(x, y, f, b(Blocks.BARRIER));
         }
         p.set(0, 0, -1, facing(ModContent.GREAT_CASK.get().defaultBlockState(), p.F));
+        p.set(0, 2, -1, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 12));
+    }
+
+    /** The Cemetery's destinations' (0.185.0): five wide, three deep, all of it the model (tools/bakehouse); shut in at the sides and the back, and roofed at that height. */
+    private static void stall(P p, Block piece, Block floor, int roof) {
+        for (int x = -2; x <= 2; x++) for (int f = -1; f <= 1; f++) {
+            p.set(x, -1, f, b(floor));
+            for (int y = 0; y <= roof; y++) if (y == roof || f == 1 && y <= 2 || Math.abs(x) == 2 && y <= 3) p.set(x, y, f, b(Blocks.BARRIER));
+        }
+        p.set(0, 0, -1, facing(piece.defaultBlockState(), p.F));
         p.set(0, 2, -1, Blocks.LIGHT.defaultBlockState().setValue(net.minecraft.world.level.block.LightBlock.LEVEL, 12));
     }
 

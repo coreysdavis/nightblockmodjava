@@ -1270,6 +1270,296 @@ BAR_MOVES = {
     "open": {"loop": False, "hold": True, "length": 1.8, "bones": {
         "end": {"rotation": {0.0: [0, 0, 0], 0.5: [0, 0, 0], 1.7: [0, 0, 180]}}, "bung": {"position": {0.0: [0, 0, 0], 0.15: [0, 0, -8], 0.5: [0, 14, -3]}}}}}
 
+PAINTS.update({"bronze": (150, 104, 56), "bronze_dark": (104, 70, 42), "bronze_green": (92, 128, 104), "timber": (74, 56, 46), "timber_light": (104, 80, 62), "shingle": (58, 56, 66), "dead": (168, 162, 158), "nail": (92, 78, 84),
+               "earth": (92, 66, 48), "earth_dark": (66, 47, 37), "earth_light": (116, 86, 60), "paw": (222, 134, 132), "paw_dark": (178, 96, 100), "claw": (220, 208, 180), "pelt": (52, 45, 52),
+               "case": (70, 44, 40), "case_light": (104, 66, 52), "pipe": (232, 220, 186), "pipe_dark": (198, 180, 140), "lip": (176, 92, 86), "throat": (52, 14, 20),
+               "lidskin": (198, 160, 146), "lidskin_dark": (164, 122, 114), "brow": (60, 46, 42), "sclera": (238, 232, 220), "vein": (190, 70, 66), "iris": (92, 156, 214), "iris_dark": (50, 98, 160), "wet": (206, 98, 98), "robe": (48, 46, 56),
+               "greatcoat": (58, 60, 78), "greatcoat_dark": (40, 41, 56), "greatcoat_light": (84, 88, 110), "old_bone": (214, 204, 178), "old_bone_dark": (176, 164, 136)})
+
+
+PLAIN = {"lidskin", "lidskin_dark", "wet", "sclera", "iris", "iris_dark", "brow", "pipe", "earth", "earth_dark", "earth_light"}      # no darker edge: pieces that are to run into each other
+PAINTS.update({"candle_light": (255, 214, 116), "candle_tip": (250, 152, 58)})
+GLOW |= {"candle_light", "candle_tip"}
+GLYPHS.update({"F": ("111", "100", "110", "100", "100"), "N": ("110", "101", "101", "101", "101"), "E": ("111", "100", "110", "100", "111"), " ": ("000",) * 5})
+
+
+def hoop(bone, name, r, y, h, t, paint, n=16, cz=-16, other=None):
+    """A ring of flat pieces round an upright line: one course of a bell."""
+    w = 2 * r * math.tan(math.pi / n) + 0.3
+    return [(bone, "%s%d" % (name, i), (-w / 2, y, cz - r), (w, h, t), other if other and i % 4 == 1 else paint, (0, i * 360 / n, 0), (0, 0, cz)) for i in range(n)]
+
+
+# The Passing Bell (block at f -1): the Sexton hangs in his belfry on the rope of a great bell. The ringers before him are still in
+# it: their boots hang out from under it. At night the coffin that is his counter is let down, the bell comes down over him, and
+# the fingers come out from under the rim. The bell is drawn as it stands at night, on the floor.
+BELL_UP = 60
+BELL_BONES = {"body": (None, (0, 0, 0)), "bell": ("body", (0, 60, -16)), "feet": ("bell", (0, 30, -16)), "fingers": ("bell", (0, 0, -16)), "coffin": ("body", (0, 8, -33)), "hauls": ("body", (0, 128, -16))}
+BELL_BOXES = []
+for _i, (_y, _h, _r, _t, _p, _q) in enumerate(((0, 4, 23, 3, "bronze", None), (4, 5, 21.6, 3, "bronze_dark", None), (9, 8, 20, 3, "bronze", "bronze_green"), (17, 10, 18.6, 3, "bronze", None), (27, 3, 19, 3, "bronze_dark", None),
+                                                 (30, 10, 17.6, 3, "bronze", "bronze_green"), (40, 6, 16.2, 3.4, "bronze", None), (46, 3, 16.6, 6, "bronze_dark", None), (49, 4, 12.4, 6, "bronze", "bronze_green"), (53, 4, 8, 8, "bronze", None))):
+    BELL_BOXES += hoop("bell", "c%d_" % _i, _r, _y, _h, _t, _p, other=_q)
+BELL_BOXES += [("bell", "crown_a", (-7, 57, -18), (3, 6, 4), "bronze_dark"), ("bell", "crown_b", (4, 57, -18), (3, 6, 4), "bronze_dark"), ("bell", "stock", (-14, 62, -20), (28, 5, 8), "timber"), ("bell", "strap_a", (-9, 61.6, -20.4), (2, 5.8, 8.8), "iron"), ("bell", "strap_b", (7, 61.6, -20.4), (2, 5.8, 8.8), "iron"),
+               ("hauls", "haul_a", (-12, 66, -16.6), (1.2, 62, 1.2), "canvas_dark"), ("hauls", "haul_b", (10.8, 66, -16.6), (1.2, 62, 1.2), "canvas_dark")]
+for _i, (_x, _z, _c, _b, _l) in enumerate(((-10, -21, "coat_c", "boot_tan", 2), (9.5, -22, "coat_b", "boot_black", 5), (1, -6, "coat_a", "boot_plum", 0))):
+    for _s in (-1, 1):                                   # drawn 17 higher than they hang, up inside
+        _k = 1.5 * _s
+        BELL_BOXES += [("feet", "shin%d_%d" % (_i, _s > 0), (_x + _s * 2.7 - 2.2, 7 - _l, _z - 2.2), (4.4, 26, 4.4), _c), ("feet", "boot%d_%d" % (_i, _s > 0), (_x + _s * 2.7 - 2.5, 3 - _l + _k, _z - 2.5), (5, 7, 5), _b),
+                       ("feet", "toe%d_%d" % (_i, _s > 0), (_x + _s * 2.7 - 2.5, 1.6 - _l + _k, _z - 6), (5, 3.4, 8.5), _b, (18, 0, 0), (_x, 3 - _l, _z)), ("feet", "sole%d_%d" % (_i, _s > 0), (_x + _s * 2.7 - 2.6, 0.8 - _l + _k, _z - 6.1), (5.2, 1, 8.7), "ink", (18, 0, 0), (_x, 3 - _l, _z))]
+for _g, _a in enumerate((-62, -24, 20, 58, 180)):        # a hand's worth of fingers, five times
+    for _i in range(4):
+        _d = _a + (_i - 1.5) * 7
+        _h = (4.4, 5.6, 5.8, 4.6)[_i]
+        BELL_BOXES += [("fingers", "f%d_%d" % (_g, _i), (-1.1, -0.2, -40.8), (2.2, _h, 2.2), "dead", (0, _d, 0), (0, 0, -16)), ("fingers", "n%d_%d" % (_g, _i), (-0.8, _h - 2.2, -41.1), (1.6, 1.8, 0.5), "nail", (0, _d, 0), (0, 0, -16))]
+# the frame, and its roof
+for _s in (-1, 1):
+    for _n, _z in enumerate((-40, 0)):
+        BELL_BOXES += [("body", "post%d_%d" % (_n, _s > 0), (_s * 35.5 - 4, 0, _z), (8, 128, 8), "timber"), ("body", "pad%d_%d" % (_n, _s > 0), (_s * 35.5 - 4.5, 0, _z - 0.4), (9, 6, 8.8), "slate_dark"),
+                       ("body", "brace%d_%d" % (_n, _s > 0), (_s * 26 - 2, 106, _z + 2), (4, 24, 4), "timber_light", (0, 0, 42 * _s), (_s * 26, 118, _z + 4))]
+    BELL_BOXES += [("body", "side%d" % (_s > 0), (_s * 35.5 - 3, 122, -40), (6, 7, 48), "timber_light"), ("body", "rail%d" % (_s > 0), (_s * 35.5 - 2, 24, -34), (4, 4, 36), "timber_light"), ("body", "board%d" % (_s > 0), (_s * 36 - 1, 0, -33), (2, 24, 34), "timber"),
+                   ("body", "hook%d" % (_s > 0), (_s * 30 - 0.6 + _s, 47, -38), (3, 1.2, 1.2), "iron"), ("body", "lamp%d" % (_s > 0), (_s * 29.4 - 2.4, 37, -40), (4.8, 6.6, 4.8), "lamp"), ("body", "lamp_cap%d" % (_s > 0), (_s * 29.4 - 3, 43.4, -40.6), (6, 1.8, 6), "iron"), ("body", "lamp_foot%d" % (_s > 0), (_s * 29.4 - 3, 35.8, -40.6), (6, 1.4, 6), "iron"), ("body", "lamp_ring%d" % (_s > 0), (_s * 29.4 - 0.5, 45, -38), (1, 2.4, 1), "iron")]
+BELL_BOXES += [("body", "beam_f", (-40, 122, -39.4), (80, 7, 6), "timber_light"), ("body", "beam_b", (-40, 122, 1), (80, 7, 6), "timber_light"), ("body", "beam_m", (-40, 128, -20), (80, 6, 8), "timber"), ("body", "back", (-32, 0, 7), (64, 44, 1.4), "timber"), ("body", "back_rail", (-32, 44, 5.6), (64, 4, 3), "timber_light"),
+               ("body", "grave", (-32, 0, -41), (64, 0.3, 17), "ink"), ("body", "grave_f", (-33, 0, -42), (66, 1.6, 1.6), "earth_light"),
+               ("coffin", "box", (-29, 1, -40), (58, 12, 14), "box_wood"), ("coffin", "box_mid", (6, 1, -40.8), (12, 12, 15.6), "box_wood"), ("coffin", "lid", (-30, 13, -40.4), (60, 2.4, 14.8), "box_dark"), ("coffin", "lid_mid", (5, 13, -41.2), (14, 2.4, 16.4), "box_dark"),
+               ("coffin", "plate", (-6, 5, -40.5), (12, 5, 0.6), "gilt"), ("coffin", "cross_a", (-24, 15.2, -34), (26, 0.5, 2), "gilt_dark"), ("coffin", "cross_b", (-6, 15.2, -37), (2, 0.5, 8), "gilt_dark")]
+for _i, _x in enumerate((-22, 21)):
+    BELL_BOXES += [("coffin", "strap%d" % _i, (_x, 0.6, -40.9), (2.4, 15.2, 15.8), "canvas"), ("coffin", "grip%d" % _i, (_x - 2, 7, -42), (6.4, 1.2, 1.2), "brass")]
+for _i in range(6):
+    BELL_BOXES.append(("body", "roof%d" % _i, (-43 + _i * 7.4, 129 + _i * 4, -43 + _i * 4.2), (86 - _i * 14.8, 4.2, 54 - _i * 8.4), "shingle" if _i % 2 else "slate_dark"))
+_UP = [0, BELL_UP, 0]
+BELL_MOVES = {
+    "shut": {"loop": False, "hold": True, "length": 5.6, "sounds": {0.1: "lower", 1.0: "winch", 1.9: "winch", 2.9: "toll"}, "bones": {
+        "coffin": {"position": {0.0: [0, 0, 0], 0.2: [0, 0, 0], 1.2: [0, -17, 0]}},
+        "bell": {"position": {0.0: _UP, 0.9: _UP, 1.5: [0, 44, 0], 1.8: [0, 44, 0], 2.4: [0, 26, 0], 2.55: [0, 26, 0], 2.9: [0, 0, 0], 3.0: [0, 0.8, 0], 3.1: [0, 0, 0]}, "rotation": {0.0: [0, 0, 0], 0.9: [0, 0, 0], 1.5: [0, 0, 2.5], 2.2: [0, 0, -2], 2.7: [0, 0, 0]}},
+        "hauls": {"scale": {0.0: [1, 0.03, 1], 0.9: [1, 0.03, 1], 1.5: [1, 0.29, 1], 1.8: [1, 0.29, 1], 2.4: [1, 0.58, 1], 2.55: [1, 0.58, 1], 2.9: [1, 1, 1]}},
+        "feet": {"position": {0.0: [0, -17, 0], 1.4: [0, -17, 0], 2.4: [0, 0, 0]}},
+        "fingers": {"position": {0.0: [0, 30, 0], 4.2: [0, 30, 0], 4.25: [0, -6, 0], 5.4: [0, 0, 0]}, "scale": {0.0: [0.4, 0.05, 0.4], 4.2: [0.4, 0.05, 0.4], 4.3: [1, 1, 1]}}}},
+    "open": {"loop": False, "hold": True, "length": 3.0, "bones": {
+        "coffin": {"position": {0.0: [0, -17, 0], 2.0: [0, -17, 0], 2.9: [0, 0, 0]}},
+        "bell": {"position": {0.0: [0, 0, 0], 0.5: [0, 0, 0], 1.2: [0, 24, 0], 1.4: [0, 24, 0], 2.2: _UP}}, "hauls": {"scale": {0.0: [1, 1, 1], 0.5: [1, 1, 1], 1.2: [1, 0.61, 1], 1.4: [1, 0.61, 1], 2.2: [1, 0.03, 1]}}, "feet": {"position": {0.0: [0, 0, 0], 1.6: [0, 0, 0], 2.4: [0, -17, 0]}},
+        "fingers": {"position": {0.0: [0, 0, 0], 0.4: [0, -6, 0], 0.45: [0, 30, 0]}, "scale": {0.0: [1, 1, 1], 0.4: [1, 1, 1], 0.45: [0.4, 0.05, 0.4]}}}}}
+
+# The Hill (block at f -1): the Digger's shop is a hole in a hill of grave dirt, and something under it holds the hole open, by the
+# edges, from inside. At night it pulls it to.
+HILL_BONES = {"body": (None, (0, 0, 0)), "left": ("body", (20, 30, -37)), "right": ("body", (-20, 30, -37))}
+HILL_BOXES = []
+_r = __import__("random").Random(4812)
+for _i in range(15):                                     # the hill, course by course, round the hole
+    _y = _i * 4
+    _o = 40 * math.sqrt(max(0.05, 1 - (_y / 64) ** 2.4))
+    _in = 24 if _y < 28 else 24 * math.sqrt(max(0, 1 - ((_y - 26) / 24) ** 2)) if _y < 48 else 0
+    for _s in (-1, 1):
+        _n = 3 if _in else 4
+        for _k in range(_n):
+            _a, _b = _in + (_o - _in) * _k / _n, _in + (_o - _in) * (_k + 1) / _n
+            _z = -34.5 + _k * _k * 1.3 + _y * 0.10 + _r.random() * 2.2
+            _w = _b - _a + (0.8 if _k == _n - 1 else 0.3)
+            HILL_BOXES.append(("body", "h%d_%d_%d" % (_i, _k, _s > 0), (_a if _s > 0 else -_a - _w, _y, _z), (_w, 4.2, 8 - _z - _y * 0.06 - _k), ("earth", "earth", "earth_dark", "earth_light")[_r.randrange(4)]))
+HILL_BOXES += [("body", "back", (-25, 0, 1), (50, 50, 5), "earth_dark"), ("body", "root_a", (-9, 36, -32), (2, 13, 2), "root", (0, 0, 9), (-8, 49, -31)), ("body", "root_b", (13, 38, -30), (1.6, 10, 1.6), "root_dark", (0, 0, -14), (14, 48, -29)), ("body", "root_c", (4, 40, -10), (2, 9, 2), "root"),
+               ("body", "lamp_cord", (-0.4, 44, -30.4), (0.8, 8, 0.8), "iron"), ("body", "lamp", (-2.6, 37.5, -32.6), (5.2, 6, 5.2), "lamp"), ("body", "lamp_cap", (-3.2, 43.2, -33.2), (6.4, 1.6, 6.4), "iron"), ("body", "lamp_foot", (-3.2, 36.4, -33.2), (6.4, 1.2, 6.4), "iron"),
+               ("body", "bank", (-39, 0, -39), (78, 7, 14), "earth"), ("body", "bank_b", (-33, 7, -38.4), (66, 6.6, 13), "earth_dark"), ("body", "plank_a", (-31, 13.4, -40.4), (62, 2.2, 7.4), "box_wood"), ("body", "plank_b", (-29, 13.4, -32.8), (60, 2.2, 7.4), "box_dark"), ("body", "clod_a", (-37, 6, -41), (9, 5, 7), "earth_light"), ("body", "clod_b", (28, 6, -41), (8, 4, 6), "earth_dark"), ("body", "bone_a", (12, 5, -39.6), (12, 1.8, 1.8), "old_bone", (0, 0, 14), (18, 6, -39)), ("body", "bone_b", (10.6, 3, -39.8), (2.6, 3.6, 2.4), "old_bone", (0, 0, 14), (18, 6, -39)),
+               ("body", "spade", (31, 20, -34), (1.8, 40, 1.8), "wood", (10, 0, -8), (32, 20, -33)), ("body", "spade_top", (28.6, 59, -34.2), (6.6, 2, 2.2), "wood", (10, 0, -8), (32, 20, -33))]
+for _i, (_x, _y, _z, _t, _w) in enumerate(((-20, 50, -14, 17, 17), (13, 53, -8, -11, 15), (-3, 57, -2, 4, 13))):    # the stones it has come up under
+    HILL_BOXES += [("body", "stone%d" % _i, (_x - _w / 2, _y - 6, _z), (_w, 22, 4), "slate", (0, 0, _t), (_x, _y, _z)), ("body", "stone_top%d" % _i, (_x - _w / 2 + 2, _y + 16, _z), (_w - 4, 3, 4), "slate", (0, 0, _t), (_x, _y, _z)),
+                   ("body", "cut_a%d" % _i, (_x - 0.9, _y + 3, _z - 0.4), (1.8, 11, 0.6), "slate_dark", (0, 0, _t), (_x, _y, _z)), ("body", "cut_b%d" % _i, (_x - 3.4, _y + 9, _z - 0.4), (6.8, 1.8, 0.6), "slate_dark", (0, 0, _t), (_x, _y, _z))]
+HILL_BOXES += [("body", "shut_in", (-39, 28, -22), (20, 9, 11), "box_wood", (0, 14, 16), (-28, 32, -16)), ("body", "shut_in_lid", (-39.6, 36.6, -22.6), (20.6, 1.8, 12.2), "box_dark", (0, 14, 16), (-28, 32, -16))]
+for _s, _side in ((1, "left"), (-1, "right")):           # drawn shut: the edges meet at x 0
+    def _bx(x, w):
+        return x if _s > 0 else -x - w
+    for _i in range(8):                                  # the flap of earth
+        _y = 15.6 + _i * 4
+        _w = 24 if _i < 5 else (23, 20, 16)[_i - 5]
+        for _k in range(2):
+            HILL_BOXES.append((_side, "e%s%d_%d" % (_side, _i, _k), (_bx(_k * _w / 2, _w / 2 + 0.2), _y, -36.6 - _r.random() * 1.4), (_w / 2 + 0.2, 4.1, 4.6), ("earth", "earth_light", "earth_dark")[(_i + _k) % 3 if _r.random() < 0.6 else 0]))
+    HILL_BOXES += [(_side, "palm" + _side, (_bx(-0.2, 5), 17, -38.6), (5, 27, 9), "paw_dark"), (_side, "wrist" + _side, (_bx(1, 7), 19, -31), (7, 22, 30), "pelt")]
+    for _i in range(5):                                  # and what has hold of it
+        _y, _l = 17.4 + _i * 5.4, (9, 12, 13, 12, 9)[_i]
+        _tilt = (_i - 2) * 6 * _s
+        _piv = (_bx(2, 0), _y + 2, -39)
+        HILL_BOXES += [(_side, "finger%s%d" % (_side, _i), (_bx(0, _l), _y, -41.6), (_l, 4.6, 4.4), "paw", (0, 0, _tilt), _piv), (_side, "knuckle%s%d" % (_side, _i), (_bx(_l * 0.45, 3.4), _y - 0.4, -42.4), (3.4, 5.4, 4), "paw_dark", (0, 0, _tilt), _piv),
+                       (_side, "claw%s%d" % (_side, _i), (_bx(_l - 0.4, 7), _y + 0.7, -41.8), (7, 3.2, 3), "claw", (0, 0, _tilt), _piv), (_side, "tip%s%d" % (_side, _i), (_bx(_l + 6.2, 3.4), _y + 1.3, -41.2), (3.4, 2, 3), "claw", (0, 0, _tilt), _piv)]
+_HL, _HR = [18, 0, 0], [-18, 0, 0]
+HILL_MOVES = {
+    "shut": {"loop": False, "hold": True, "length": 2.6, "sounds": {0.3: "haul", 1.1: "haul", 2.2: "earth"}, "bones": {
+        "left": {"position": {0.0: _HL, 0.3: _HL, 0.8: [13, 0, 0], 1.1: [14, 0, 0], 2.2: [0, 0, 0]}, "rotation": {0.0: [0, 0, 0], 0.7: [0, 0, 3], 2.2: [0, 0, 0]}},
+        "right": {"position": {0.0: _HR, 0.45: _HR, 1.0: [-15, 0, 0], 1.25: [-16, 0, 0], 2.2: [0, 0, 0]}, "rotation": {0.0: [0, 0, 0], 0.9: [0, 0, -3], 2.2: [0, 0, 0]}}}},
+    "open": {"loop": False, "hold": True, "length": 1.4, "bones": {
+        "left": {"position": {0.0: [0, 0, 0], 0.3: [1.5, 0, 0], 0.5: [1, 0, 0], 1.3: _HL}}, "right": {"position": {0.0: [0, 0, 0], 0.4: [-1.5, 0, 0], 0.6: [-1, 0, 0], 1.4: _HR}}}}}
+
+# The Evening Service (block at f -1): an organ, and its pipes are candles, and the candles have mouths. The Chaplain stands at the keys.
+# At night the middle pipes come down in front of him one after another, their lights go out, and then all of them close their mouths.
+ORGAN_BONES = {"body": (None, (0, 0, 0)), "lights": ("body", (0, 60, -30))}
+ORGAN_BOXES = []
+
+
+def pipe(bone, n, x, y, z, w, h, my, lips, flame):
+    """A candle that is an organ pipe: a round of wax, a mouth in it at my (its lips a bone of their own), and a light on top."""
+    c = w * 0.62
+    out = [(bone, "p%s" % n, (x - w / 2, y, z - c / 2), (w, h, c), "pipe"), (bone, "q%s" % n, (x - c / 2, y, z - w / 2), (c, h, w), "pipe"), (bone, "r%s" % n, (x - w * 0.42, y, z - w * 0.42), (w * 0.84, h, w * 0.84), "pipe"),
+           (bone, "foot%s" % n, (x - w * 0.46, y - 0.2, z - w * 0.46), (w * 0.92, 2, w * 0.92), "pipe_dark"),
+           (bone, "drip_a%s" % n, (x - w * 0.45, y + h - w * 1.3, z - w / 2 - 0.3), (w * 0.24, w * 1.3, 1), "white"), (bone, "drip_b%s" % n, (x + w * 0.12, y + h - w * 0.8, z - w / 2 - 0.3), (w * 0.22, w * 0.8, 1), "white"),
+           (bone, "wick%s" % n, (x - 0.4, y + h, z - 0.4), (0.8, 2, 0.8), "ink"),
+           (flame, "fl%s" % n, (x - w * 0.17, y + h + 1.2, z - w * 0.17), (w * 0.34, w * 0.75, w * 0.34), "candle_light"), (flame, "ft%s" % n, (x - w * 0.09, y + h + 1.2 + w * 0.75, z - w * 0.09), (w * 0.18, w * 0.35, w * 0.18), "candle_tip")]
+    mw, mh, f = w * 0.7, w * 1.05, z - w / 2
+    out += [(bone, "lip_ring%s" % n, (x - mw / 2 - 0.5, my - 0.6, f - 0.5), (mw + 1, mh + 1.2, 1), "lip"), (bone, "throat%s" % n, (x - mw / 2 + 0.2, my + 0.2, f - 0.8), (mw - 0.4, mh - 0.4, 0.8), "throat"),
+            (bone, "teeth%s" % n, (x - mw / 2 + 0.5, my + mh - 1.5, f - 1.1), (mw - 1, 1.2, 0.8), "white"), (bone, "tongue%s" % n, (x - mw / 4, my + 0.3, f - 1.1), (mw / 2, 1.4, 0.8), "lip"),
+            (lips, "wax%s" % n, (x - mw / 2 - 0.7, my - 0.8, f - 1.5), (mw + 1.4, mh + 1.6, 1.2), "pipe"), (lips, "shut%s" % n, (x - mw / 2, my + mh / 2 - 0.9, f - 1.9), (mw, 1.8, 0.8), "lip"), (lips, "line%s" % n, (x - mw / 2 + 0.2, my + mh / 2 - 0.2, f - 2.1), (mw - 0.4, 0.5, 0.8), "throat")]
+    return out
+
+
+for _i in range(7):
+    _x, _h = (_i - 3) * 6.5, (36, 40, 45, 50, 45, 40, 36)[_i]
+    ORGAN_BONES.update({"pipe%d" % _i: ("body", (_x, 16, -34)), "flame%d" % _i: ("pipe%d" % _i, (_x, 16 + _h, -34)), "lips%d" % _i: ("pipe%d" % _i, (_x, 33.5, -37))})
+    ORGAN_BOXES += pipe("pipe%d" % _i, "m%d" % _i, _x, 16, -34, 6.4, _h, 30 + (0, 1.5, 3, 4.5, 3, 1.5, 0)[_i], "lips%d" % _i, "flame%d" % _i)
+ORGAN_BONES["lips_s"] = ("body", (0, 40, -40))
+for _s in (-1, 1):
+    ORGAN_BOXES += pipe("body", "big%d" % (_s > 0), _s * 32, 20, -32, 11, 58, 38, "lips_s", "lights") + pipe("body", "mid%d" % (_s > 0), _s * 36, 20, -20, 7.6, 72, 60, "lips_s", "lights")
+    ORGAN_BOXES += [("body", "plinth%d" % (_s > 0), (_s * 32 - 8, 0, -40), (16, 18, 48), "case"), ("body", "plinth_cap%d" % (_s > 0), (_s * 32 - 8.6, 18, -40.6), (17.2, 2.4, 49), "case_light"), ("body", "panel%d" % (_s > 0), (_s * 32 - 5, 4, -40.6), (10, 10, 0.8), "case_light"),
+                    ("body", "side%d" % (_s > 0), (_s * 38 - 1.5, 20, -14), (3, 38, 22), "case"), ("body", "stile%d" % (_s > 0), (_s * 25 - 1.6, 0, -39), (3.2, 60, 5), "case_light"), ("body", "finial%d" % (_s > 0), (_s * 25 - 2.4, 60, -39.6), (4.8, 4, 6), "gilt_dark")]
+for _i in range(9):                                      # at his back
+    _x = (_i - 4) * 5
+    ORGAN_BOXES += [("body", "back%d" % _i, (_x - 2.2, 10, 1), (4.4, 38 + abs(_i - 4) * 3, 4), "pipe_dark"), ("body", "slot%d" % _i, (_x - 1.4, 20 + abs(_i - 4) * 1.5, 0.7), (2.8, 3.4, 0.6), "throat")]
+ORGAN_BOXES += [("body", "back", (-38, 0, 5), (76, 58, 3), "case"), ("body", "cornice", (-26, 57, -31), (52, 4, 38), "case"), ("body", "cornice_f", (-24, 56, -31.6), (48, 5, 1.6), "case_light"),
+                ("body", "desk", (-24, 0, -38), (48, 11, 14), "case"), ("body", "desk_top", (-24, 13.2, -33), (48, 2.4, 9), "case_light"), ("body", "desk_in", (-24, 10, -34), (48, 4, 9), "case"), ("body", "keybed", (-24, 10.4, -41), (48, 1.6, 8), "case_light"), ("body", "desk_panel", (-19, 2, -38.6), (38, 7, 0.8), "satin")]
+for _i in range(18):                                     # the keys are teeth
+    ORGAN_BOXES.append(("body", "key%d" % _i, (-23.2 + _i * 2.6, 12, -41.6), (2.2, 1.6, 8.4), "tooth"))
+    if _i % 7 not in (2, 6) and _i < 17:
+        ORGAN_BOXES.append(("body", "black%d" % _i, (-21.5 + _i * 2.6, 13.4, -38), (1.4, 1, 4.8), "ink"))
+_ORDER, _PUP = [3, 1, 5, 0, 6, 2, 4], [0, 45, 0]
+_os, _oo, _osnd = {}, {}, {}
+for _n, _i in enumerate(_ORDER):
+    _t = round(0.3 + _n * 0.42, 2)
+    _os["pipe%d" % _i] = {"position": {0.0: _PUP, _t: _PUP, round(_t + 0.3, 2): [0, 0, 0], round(_t + 0.36, 2): [0, 1, 0], round(_t + 0.44, 2): [0, 0, 0]}}
+    _os["flame%d" % _i] = {"scale": {0.0: [1, 1, 1], round(_t + 0.3, 2): [1, 1.4, 1], round(_t + 0.42, 2): [0.02, 0.02, 0.02]}}
+    _os["lips%d" % _i] = {"scale": {0.0: [0.02, 0.02, 0.02], 4.0: [0.02, 0.02, 0.02], 4.02: [1, 0.05, 1], 4.3: [1, 1, 1]}}
+    _oo["pipe%d" % _i] = {"position": {0.0: [0, 0, 0], round(0.3 + _n * 0.12, 2): [0, 0, 0], round(0.9 + _n * 0.12, 2): _PUP}}
+    _oo["flame%d" % _i] = {"scale": {0.0: [0.02, 0.02, 0.02], round(1.0 + _n * 0.12, 2): [0.02, 0.02, 0.02], round(1.15 + _n * 0.12, 2): [1, 1, 1]}}
+    _oo["lips%d" % _i] = {"scale": {0.0: [1, 1, 1], 0.2: [1, 0.05, 1], 0.22: [0.02, 0.02, 0.02]}}
+    _osnd[round(_t + 0.3, 2)] = "pipe%d" % _n
+_os["lips_s"] = {"scale": {0.0: [0.02, 0.02, 0.02], 4.0: [0.02, 0.02, 0.02], 4.02: [1, 1, 0.05], 4.3: [1, 1, 1]}}
+_oo["lips_s"] = {"scale": {0.0: [1, 1, 1], 0.2: [1, 1, 1], 0.22: [0.02, 0.02, 0.02]}}
+_osnd[4.1] = "hush"
+ORGAN_MOVES = {"shut": {"loop": False, "hold": True, "length": 4.4, "sounds": _osnd, "bones": _os}, "open": {"loop": False, "hold": True, "length": 2.2, "bones": _oo}}
+
+# The Eye (block at f -1): there is something under the chapel, and the Vigil sits in its eye and keeps it open, with two sticks and
+# some help. At night the sticks go, and the lid comes down over him. Under it, it dreams. The lid is drawn shut.
+EYE_Y, EYE_Z, EYE_R, EYE_W = 27, -17, 25, 35
+EYE_BONES = {"body": (None, (0, 0, 0)), "lid": ("body", (0, EYE_Y, EYE_Z)), "dream": ("lid", (0, EYE_Y, EYE_Z)), "prop_l": ("body", (27, 20, -32)), "prop_r": ("body", (-27, 20, -32)), "hands": ("body", (0, 66, -30))}
+EYE_BOXES = []
+
+
+def _er(x):
+    return EYE_R * math.sqrt(max(0.02, 1 - (x / EYE_W) ** 2))
+
+
+for _i in range(20):
+    _x = -40 + _i * 4
+    _c = _x + 2
+    _top = 14 + 56 * math.sqrt(max(0, 1 - (_c / 42) ** 2))
+    _in = EYE_Y + _er(_c) + 0.6 if abs(_c) < 33 else 0
+    _front = -39 + (_c / 40) ** 2 * 13
+    _low = 14.4 + 9 * (_c / 33) ** 2                      # the lower lid, up to the corners
+    _p = "lidskin"
+    if _in:
+        EYE_BOXES += [("body", "over%d" % _i, (_x, _in, _front), (4, max(2, _top - _in), 46 - _front - 40), _p), ("body", "crease%d" % _i, (_x, _in, _front - 1.4), (4, 3.4, 5), "lidskin_dark"), ("body", "under%d" % _i, (_x, 0, _front + 0.8), (4, _low + 0.4, 14), _p),
+                      ("body", "rim%d" % _i, (_x, _low, _front - 0.4), (4, 1.4, 4), "wet"), ("body", "bag%d" % _i, (_x, _low - 9 + abs(_c) * 0.05, _front - 0.5), (4, 1.6, 3), "lidskin_dark")]
+        if abs(_c) < 34:                                 # the lid, round as what is under it
+            _rr = _er(_c)
+            for _k in range(7):
+                _a = -24 + 13.6 * (_k + 0.5)
+                _h = 2 * _rr * math.tan(math.radians(6.8)) + 0.7
+                EYE_BOXES.append(("lid", "l%d_%d" % (_i, _k), (_x, EYE_Y - _h / 2, EYE_Z - _rr), (4, _h, 2.4), "lidskin_dark" if _k in (0, 4) else "lidskin", (_a, 0, 0), (_c, EYE_Y, EYE_Z)))
+            if _i % 2 == 0:
+                EYE_BOXES += [("lid", "lash%d" % _i, (_c - 0.8, EYE_Y - 1, EYE_Z - _rr - 7), (1.6, 1.6, 8), "ink", (-26, 0, 0), (_c, EYE_Y, EYE_Z)), ("lid", "lash_b%d" % _i, (_c - 0.6, EYE_Y + 0.6, EYE_Z - _rr - 10.4), (1.2, 1.2, 4), "ink", (-26, 0, 0), (_c, EYE_Y, EYE_Z))]
+            if _i % 3 == 1:
+                EYE_BOXES.append(("body", "lash_low%d" % _i, (_c - 0.5, _low - 3.6, _front - 1), (1, 4, 1), "ink", (40, 0, _c * 0.7), (_c, _low + 0.4, _front - 0.4)))
+        EYE_BOXES.append(("body", "hair%d" % _i, (_x - 0.4, _top - 8 - (_i % 3), _front - 2.4), (4.4, 6 + _i % 3, 4), "brow", (0, 0, -_c * 0.5), (_c, _top - 5, _front)))
+    else:
+        EYE_BOXES.append(("body", "corner%d" % _i, (_x, 0, _front), (4, _top, 8 - _front), _p))
+EYE_BOXES += [("body", "white", (-34, 8, 3), (68, 36, 3), "sclera"), ("body", "white_top", (-24, 44, 3), (48, 13, 3), "sclera"), ("body", "back", (-36, 0, 6), (72, 42, 2), "lidskin_dark"), ("body", "back_top", (-26, 42, 6), (52, 16, 2), "lidskin_dark"), ("body", "corner_a", (30, 14, -29), (4.4, 29, 35), "lidskin_dark"), ("body", "corner_b", (-34.4, 14, -29), (4.4, 29, 35), "lidskin_dark"), ("body", "floor", (-36, 0, -24), (72, 0.6, 28), "wet")]
+EYE_BOXES += wheel("body", "iris", 24, 0, 30, 2.2, 1, "iris_dark") + wheel("body", "iris_in", 22, 0, 30, 1.6, 1, "iris") + wheel("body", "pupil", 12, 0, 30, 1, 1, "ink") + [("body", "glint", (9, 39, 0.8), (4, 4, 0.8), "white")]
+for _i, (_x, _y, _l, _t) in enumerate(((22, 38, 12, 24), (23, 26, 11, -14), (-34, 36, 12, -20), (-34, 24, 12, 16), (25, 32, 9, 4), (-34, 30, 10, -3))):
+    EYE_BOXES.append(("body", "vein%d" % _i, (_x, _y, 2.6), (_l, 0.9, 0.6), "vein", (0, 0, _t), (_x + _l / 2, _y, 3)))
+for _i, (_y, _h) in enumerate(((-7, 2), (-5, 2), (-3, 6), (3, 2), (5, 2))):     # where it is looking, under the lid
+    _w = (7, 11, 14, 11, 7)[_i]
+    EYE_BOXES.append(("dream", "d%d" % _i, (-_w / 2, EYE_Y + 3 + _y, EYE_Z - EYE_R - 1.5), (_w, _h, 3), "lidskin"))
+for _s, _b in ((1, "prop_l"), (-1, "prop_r")):
+    EYE_BOXES += [(_b, "stick" + _b, (_s * 27 - 1.1, 19.4, -33.4), (2.2, 21, 2.2), "wood"), (_b, "head" + _b, (_s * 27 - 1.7, 38.6, -34), (3.4, 4.6, 3.4), "red")]
+    _hx = _s * 9.5                                       # somebody helping: over the brow, and hold of the lid
+    EYE_BOXES += [("hands", "sleeve%d" % (_s > 0), (_hx - 4, 61, -44.4), (8, 14, 6), "robe"), ("hands", "arm%d" % (_s > 0), (_hx - 4, 69, -42), (8, 7, 34), "robe"), ("hands", "cuff%d" % (_s > 0), (_hx - 4.5, 59.6, -44.9), (9, 2.6, 7), "robe"), ("hands", "back%d" % (_s > 0), (_hx - 3.4, 54.6, -44.4), (6.8, 6, 3), "dead")]
+    for _i in range(4):
+        EYE_BOXES += [("hands", "f%d_%d" % (_i, _s > 0), (_hx - 3.6 + _i * 1.9, 49.4 + (_i in (0, 3)), -44.2), (1.5, 6, 2.2), "dead"), ("hands", "g%d_%d" % (_i, _s > 0), (_hx - 3.6 + _i * 1.9, 49.2 + (_i in (0, 3)), -42.4), (1.5, 1.6, 5), "dead")]
+_dream = {0.0: [0, 0, 0], 3.0: [0, 0, 0]}
+_t = 3.0
+for _v in (24, -22, -20, 18, 20, -8, 26, -26, 4, 0):
+    _dream[round(_t + 0.5, 2)] = _dream[round(_t, 2)]
+    _dream[round(_t + 0.68, 2)] = [0, _v, 0]
+    _t += 0.68
+_LUP = [104, 0, 0]
+EYE_MOVES = {
+    "shut": {"loop": False, "hold": True, "length": round(_t + 0.2, 2), "sounds": {0.35: "snap", 0.75: "snap", 1.9: "lid"}, "bones": {
+        "prop_l": {"rotation": {0.0: [0, 0, 0], 0.2: [0, 0, 0], 0.6: [0, 0, -88]}, "scale": {0.0: [1, 1, 1], 0.7: [1, 1, 1], 0.72: [0.02, 0.02, 0.02]}}, "prop_r": {"rotation": {0.0: [0, 0, 0], 0.6: [0, 0, 0], 1.0: [0, 0, 88]}, "scale": {0.0: [1, 1, 1], 1.1: [1, 1, 1], 1.12: [0.02, 0.02, 0.02]}},
+        "hands": {"position": {0.0: [0, 0, 0], 0.9: [0, 0, 0], 1.2: [0, -5, 0], 1.45: [0, 7, 0], 1.7: [0, 5, 0]}},
+        "lid": {"rotation": {0.0: _LUP, 0.5: _LUP, 0.8: [84, 0, 0], 1.0: [90, 0, 0], 1.3: [66, 0, 0], 1.9: [0, 0, 0], 2.05: [3, 0, 0], 2.2: [0, 0, 0]}}, "dream": {"rotation": _dream}}},
+    "open": {"loop": False, "hold": True, "length": 1.8, "bones": {
+        "lid": {"rotation": {0.0: [0, 0, 0], 0.3: [14, 0, 0], 0.45: [0, 0, 0], 1.2: _LUP}}, "hands": {"position": {0.0: [0, 5, 0], 0.9: [0, 5, 0], 1.3: [0, 0, 0]}},
+        "prop_l": {"scale": {0.0: [0.02, 0.02, 0.02], 1.4: [0.02, 0.02, 0.02], 1.5: [1, 1, 1]}}, "prop_r": {"scale": {0.0: [0.02, 0.02, 0.02], 1.6: [0.02, 0.02, 0.02], 1.7: [1, 1, 1]}}}}}
+
+# The Family Coat (block at f -1): there is one coat, and all of the family are in it. The three who serve stand inside it; the rest look
+# out of the collar, each a different way. At night it is buttoned up, from outside, by its own sleeves, and they all look at you.
+COAT_BONES = {"body": (None, (0, 0, 0)), "flap_l": ("body", (23, 36, -36)), "flap_r": ("body", (-23, 36, -36)), "arm_l": ("body", (36, 39, -42)), "arm_r": ("body", (-36, 39, -42))}
+COAT_BOXES = [("body", "back", (-38, 0, 4), (76, 62, 4), "greatcoat"), ("body", "lining", (-24, 0, 2.6), (48, 60, 1.6), "satin"), ("body", "yoke", (-34, 57, -34), (68, 8, 40), "greatcoat"), ("body", "yoke_top", (-27, 65, -31), (54, 5, 34), "greatcoat"), ("body", "yoke_in", (-24, 56, -33), (48, 1.4, 36), "satin"),
+              ("body", "tomb", (-30, 0, -38.4), (60, 12.6, 14), "slate"), ("body", "tomb_foot", (-32, 0, -40), (64, 3, 16), "slate_dark"), ("body", "tomb_lid", (-31, 12.6, -40.4), (62, 3, 16.4), "slate_dark"),
+              ("body", "collar_b", (-19, 69, -4), (38, 14, 4), "greatcoat_dark"), ("body", "collar_f", (-10, 68, -33), (20, 3, 4), "greatcoat_dark"), ("body", "chain", (-12, 66, -35.4), (24, 1.2, 1.2), "gilt")]
+COAT_BOXES += letters("body", "one", "FOR ONE", 0, 10.4, -38.9, 1.3, "slate_dark")
+for _s in (-1, 1):
+    def _bx(x, w):
+        return x if _s > 0 else -x - w
+    _q = "%d" % (_s > 0)
+    COAT_BOXES += [("body", "side" + _q, (_bx(23, 15), 3, -34), (15, 56, 40), "greatcoat"), ("body", "side_in" + _q, (_bx(22.2, 1), 0, -33), (1, 57, 36), "satin"), ("body", "hem" + _q, (_bx(22.6, 16.2), 0, -34.8), (16.2, 4, 41), "greatcoat_dark"), ("body", "pocket" + _q, (_bx(26, 9), 16, -35), (9, 2.6, 1.4), "greatcoat_light"),
+                   ("body", "collar_s" + _q, (_bx(16, 4), 68, -31), (4, 13, 30), "greatcoat_dark", (0, 0, -12 * _s), (_s * 18, 68, -16)), ("body", "lapel" + _q, (_bx(16, 8), 47, -37.4), (8, 19, 2.4), "greatcoat_light", (0, 0, 14 * _s), (_s * 20, 57, -36)),
+                   ("body", "cap" + _q, (_bx(29, 13), 51, -40), (13, 14, 24), "greatcoat"), ("body", "upper" + _q, (_bx(31, 10.4), 36, -42), (10.4, 22, 14), "greatcoat")]
+    for _i in range(3):                                  # the front of it, in folds
+        COAT_BOXES.append(("flap_l" if _s > 0 else "flap_r", "fold%s%d" % (_q, _i), (_bx(_i * 7.8 - (0.6 if _i == 0 else 0), 8.2), 15.4, -37.4 + (_i % 2) * 1.2), (8.2, 43, 3), "greatcoat" if _i % 2 else "greatcoat_dark"))
+    _a = "arm_l" if _s > 0 else "arm_r"
+    COAT_BOXES += [(_a, "fore" + _q, (_bx(31, 10.6), 13, -46), (10.6, 28, 8), "greatcoat"), (_a, "cuff" + _q, (_bx(30.4, 11.8), 12, -46.6), (11.8, 6, 9.2), "greatcoat_dark"), (_a, "wrist" + _q, (_bx(34, 4.4), 8, -44), (4.4, 6, 4), "old_bone_dark"), (_a, "hand" + _q, (_bx(32, 8.4), 5.6, -44.4), (8.4, 4, 4.4), "old_bone")]
+    for _i in range(4):
+        COAT_BOXES.append((_a, "digit%s%d" % (_q, _i), (_bx(32 + _i * 2.2, 1.6), 0.6 - (_i in (1, 2)), -44), (1.6, 6, 2.6), "old_bone"))
+for _i in range(4):
+    COAT_BOXES += [("flap_l", "button%d" % _i, (1.4, 20 + _i * 9.6, -38.8), (4, 4, 1.6), "gilt"), ("flap_l", "eyelet%d" % _i, (2.7, 21.3 + _i * 9.6, -39.1), (1.4, 1.4, 0.6), "ink")]
+
+
+def relation(n, x, y, z, w, h, turn, tilt, bone="old_bone"):
+    """A head of the family: a skull on its own bone, its eyes lit only at night. turn, tilt: which way it looks by day."""
+    b, e = "kin%d" % n, "look%d" % n
+    COAT_BONES[b], COAT_BONES[e] = ("body", (x, y, z)), (b, (x, y + h * 0.55, z - w / 2))
+    f, s, k = z - w / 2, w * 0.27, y + h * 0.44
+    out = [(b, "neck%d" % n, (x - w * 0.16, y - 12, z - w * 0.12), (w * 0.32, 13, w * 0.3), "old_bone_dark"), (b, "skull%d" % n, (x - w / 2, y + h * 0.24, f), (w, h * 0.76, w), bone), (b, "jaw%d" % n, (x - w * 0.38, y, f + 0.3), (w * 0.76, h * 0.26, w * 0.7), "old_bone_dark"), (b, "nose%d" % n, (x - w * 0.08, y + h * 0.33, f - 0.2), (w * 0.16, h * 0.12, 0.5), "ink"),
+           (b, "mouth%d" % n, (x - w * 0.36, y + h * 0.17, f - 0.1), (w * 0.72, h * 0.1, 0.6), "ink")]
+    out += [(b, "tooth%d_%d" % (n, i), (x - w * 0.34 + i * w * 0.14, y + h * 0.17, f - 0.3), (w * 0.1, h * 0.12, 0.6), "white") for i in range(5)]
+    for i in (-1, 1):
+        out += [(b, "socket%d_%d" % (n, i > 0), (x + i * w * 0.24 - s / 2, k, f - 0.25), (s, h * 0.24, 0.6), "ink"), (e, "lit%d_%d" % (n, i > 0), (x + i * w * 0.24 - s * 0.24, k + h * 0.07, f - 0.6), (s * 0.48, h * 0.1, 0.5), "soul_core")]
+    return out, b, e, [tilt, turn, 0]
+
+
+_kin = [relation(0, 0, 72, -20, 13, 14, 38, -6), relation(1, 15, 71, -24, 11, 12, -70, 4), relation(2, -15, 72, -24, 11.5, 12.5, 64, 8), relation(3, 9, 86, -9, 11, 12, -34, -12, "bone"), relation(4, -9, 85, -9, 11, 12, 105, 0),
+        relation(5, 0, 99, -7, 8, 8.6, -52, 10, "white"), relation(6, 26, 69, -14, 9, 10, -112, 0, "bone"), relation(7, -26, 69, -14, 9, 10, 120, -5)]
+for _k in _kin:
+    COAT_BOXES += _k[0]
+COAT_BOXES += [("kin0", "hat", (-6, 85.4, -26), (12, 13, 12), "ink"), ("kin0", "brim", (-9, 84.6, -29), (18, 1.6, 18), "ink"), ("kin0", "band", (-6.3, 86.2, -26.3), (12.6, 2.4, 12.6), "satin"),
+               ("kin2", "bonnet", (-21.6, 77, -28.6), (13.2, 9, 11.2), "purple"), ("kin2", "frill", (-22, 84.6, -31), (14, 1.6, 13), "linen"), ("kin1", "cap", (9, 81.6, -30), (12, 3.6, 12), "coat_b"), ("kin1", "peak", (9.6, 81.6, -33.6), (10.8, 1.2, 4), "coat_b"),
+               ("kin3", "hair", (3, 95, -15), (12, 4.6, 12), "hair_c"), ("kin3", "bun", (6, 98, -9), (6, 5, 6), "hair_c"), ("kin5", "bow", (-4.4, 107, -8), (4, 3.4, 2), "red"), ("kin5", "bow_b", (0.4, 107, -8), (4, 3.4, 2), "red"), ("kin4", "cap4", (-14.6, 94.6, -14.6), (11.2, 3, 11.2), "linen_dark"), ("kin4", "tassel", (-11, 97, -6), (4, 3, 8), "linen_dark")]
+_cs = {"flap_l": {"scale": {0.0: [0.16, 1, 1], 0.4: [0.16, 1, 1], 1.0: [1, 1, 1]}}, "flap_r": {"scale": {0.0: [0.16, 1, 1], 0.6: [0.16, 1, 1], 1.2: [1, 1, 1]}},
+       "arm_l": {"rotation": {0.0: [0, 0, 0], 0.4: [-8, 0, 8], 1.4: [0, 0, -84], 1.7: [0, 0, -78], 1.9: [0, 0, -84], 2.2: [0, 0, -78], 2.4: [0, 0, -84]}},
+       "arm_r": {"rotation": {0.0: [0, 0, 0], 0.5: [-8, 0, -8], 1.5: [0, 0, 102], 1.8: [0, 0, 96], 2.0: [0, 0, 102], 2.3: [0, 0, 96], 2.5: [0, 0, 102]}}}
+_co = {"flap_l": {"scale": {0.0: [1, 1, 1], 0.7: [1, 1, 1], 1.2: [0.16, 1, 1]}}, "flap_r": {"scale": {0.0: [1, 1, 1], 0.6: [1, 1, 1], 1.1: [0.16, 1, 1]}}, "arm_l": {"rotation": {0.0: [0, 0, -84], 0.9: [0, 0, 0]}}, "arm_r": {"rotation": {0.0: [0, 0, 102], 1.0: [0, 0, 0]}}}
+for _n, (_, _b, _e, _w) in enumerate(_kin):
+    _t = round(2.7 + _n * 0.13, 2)
+    _cs[_b] = {"rotation": {0.0: _w, _t: _w, round(_t + 0.16, 2): [0, 0, 0]}}
+    _cs[_e] = {"scale": {0.0: [0.02, 0.02, 0.02], round(_t + 0.2, 2): [0.02, 0.02, 0.02], round(_t + 0.26, 2): [1, 1, 1]}}
+    _co[_b] = {"rotation": {0.0: [0, 0, 0], 0.6: [0, 0, 0], round(1.0 + _n * 0.1, 2): _w}}
+    _co[_e] = {"scale": {0.0: [1, 1, 1], 0.4: [1, 1, 1], 0.46: [0.02, 0.02, 0.02]}}
+COAT_MOVES = {"shut": {"loop": False, "hold": True, "length": 4.0, "sounds": {0.5: "cloth", 1.0: "cloth", 1.9: "button", 2.4: "button", 2.8: "bones", 3.3: "bones"}, "bones": _cs}, "open": {"loop": False, "hold": True, "length": 2.0, "bones": _co}}
+
 
 MODELS = {
     "bakehouse_oven": {"bones": OVEN_BONES, "boxes": OVEN_BOXES, "animations": OVEN_ANIMATIONS, "bounds": (4, 5, 2)},
@@ -1325,4 +1615,9 @@ MODELS = {
     "livery_doors": {"bones": LIVERY_BONES, "boxes": LIVERY_BOXES, "bounds": (14, 7, 2), "animations": LIVERY_MOVES},
     "last_ox": {"bones": OX_BONES, "boxes": OX_BOXES, "bounds": (10, 9, 3), "animations": OX_MOVES},
     "great_cask": {"bones": BAR_BONES, "boxes": BAR_BOXES, "bounds": (10, 8, 2), "animations": BAR_MOVES},
+    "passing_bell": {"bones": BELL_BONES, "boxes": BELL_BOXES, "bounds": (10, 14, 4), "animations": BELL_MOVES},
+    "grave_hill": {"bones": HILL_BONES, "boxes": HILL_BOXES, "bounds": (10, 8, 2), "animations": HILL_MOVES},
+    "wax_organ": {"bones": ORGAN_BONES, "boxes": ORGAN_BOXES, "bounds": (10, 11, 3), "animations": ORGAN_MOVES},
+    "kept_eye": {"bones": EYE_BONES, "boxes": EYE_BOXES, "bounds": (10, 8, 2), "animations": EYE_MOVES},
+    "family_coat": {"bones": COAT_BONES, "boxes": COAT_BOXES, "bounds": (10, 10, 3), "animations": COAT_MOVES},
 }

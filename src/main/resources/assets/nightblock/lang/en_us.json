@@ -814,5 +814,10 @@
   "block.nightblock.skull_wall": "Wall of Skulls",
   "block.nightblock.livery_doors": "Stable Doors",
   "block.nightblock.last_ox": "Last of the Herd",
-  "block.nightblock.great_cask": "Great Cask"
+  "block.nightblock.great_cask": "Great Cask",
+  "block.nightblock.passing_bell": "Passing Bell",
+  "block.nightblock.grave_hill": "Grave Hill",
+  "block.nightblock.wax_organ": "Evening Service",
+  "block.nightblock.kept_eye": "The Eye",
+  "block.nightblock.family_coat": "Family Coat"
 }

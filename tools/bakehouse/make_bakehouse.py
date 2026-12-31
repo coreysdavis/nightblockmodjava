@@ -95,7 +95,7 @@ def paint(px, glow, x0, y0, w, h, kind, f, rng):
                 c = (84, 60, 36) if f != "north" or r > 1.2 else (176, 140, 90)
                 put(x, y, [v + n for v in c])
             elif kind in spec.PAINTS:
-                edge = w > 3 and h > 3 and (x in (0, w - 1) or y == h - 1)
+                edge = kind not in spec.PLAIN and w > 3 and h > 3 and (x in (0, w - 1) or y == h - 1)
                 put(x, y, [v * k * (0.86 if edge else 1.0) + n for v in spec.PAINTS[kind]], kind in spec.GLOW)
             else:
                 put(x, y, (255, 0, 255))
@@ -191,7 +191,8 @@ DOORS = {"cask_door": "Cask Lid", "vault_door": "Vault Door", "pie_door": "Slice
          "wake_table": "Wake Table", "plot_lilies": "Lilies", "tomb_slab": "Tomb Slab", "gibbet_arm": "Gibbet", "gallery_curtain": "Black Curtain",
          "death_masks": "Death Masks", "coffin_ring": "Coffins", "embalm_sheets": "Sheets", "dig_boards": "Boards", "mourning_veil": "Mourning Veil",
          "burial_ovens": "Burial Ovens", "root_arch": "Roots", "last_bricks": "The Last Bricks", "rib_room": "Ribs", "saint_shrine": "Shrine",
-         "five_jars": "Five Jars", "skull_wall": "Wall of Skulls", "livery_doors": "Stable Doors", "last_ox": "Last of the Herd", "great_cask": "Great Cask"}
+         "five_jars": "Five Jars", "skull_wall": "Wall of Skulls", "livery_doors": "Stable Doors", "last_ox": "Last of the Herd", "great_cask": "Great Cask",
+         "passing_bell": "Passing Bell", "grave_hill": "Grave Hill", "wax_organ": "Evening Service", "kept_eye": "The Eye", "family_coat": "Family Coat"}
 
 
 def files():

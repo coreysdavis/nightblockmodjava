@@ -195,6 +195,11 @@ public final class ModContent {
     public static final RegistryObject<Block> LIVERY_DOORS = shopPiece("livery_doors", MapColor.WOOD, SoundType.WOOD, false);
     public static final RegistryObject<Block> LAST_OX = shopPiece("last_ox", MapColor.WOOL, SoundType.WOOL, false);
     public static final RegistryObject<Block> GREAT_CASK = shopPiece("great_cask", MapColor.WOOD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> PASSING_BELL = shopPiece("passing_bell", MapColor.WOOD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> GRAVE_HILL = shopPiece("grave_hill", MapColor.DIRT, SoundType.ROOTED_DIRT, false);
+    public static final RegistryObject<Block> WAX_ORGAN = shopPiece("wax_organ", MapColor.SAND, SoundType.WOOD, false);
+    public static final RegistryObject<Block> KEPT_EYE = shopPiece("kept_eye", MapColor.COLOR_PINK, SoundType.SLIME_BLOCK, false);
+    public static final RegistryObject<Block> FAMILY_COAT = shopPiece("family_coat", MapColor.COLOR_BLUE, SoundType.WOOL, false);
 
     private static RegistryObject<Block> shopPiece(String name, MapColor colour, SoundType sound, boolean still) {
         return BLOCKS.register(name, () -> {

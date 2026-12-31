@@ -69,7 +69,8 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
     public void setupAnim(Keepers.Keeper k, float swing, float amount, float age, float headYaw, float headPitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
         float t = (k.shutter(1) > 0.95F ? 0 : age) + k.getId() * 37 % 200;             // dead still behind a shut gate, until it sees you
-        float stare = k.ownShutter() && java.util.Set.of("smith_crypt", "smith_cemetery", "mason_crypt", "brewer_crypt", "collector_crypt").contains(trade) ? k.stare(age - k.tickCount) * (1 - k.shutter(1)) : k.stare(age - k.tickCount), work = 1 - stare;
+        float stare = k.ownShutter() && java.util.Set.of("smith_crypt", "smith_cemetery", "mason_crypt", "brewer_crypt", "collector_crypt",
+                "sexton_cemetery", "digger_cemetery", "chaplain_cemetery", "vigil_cemetery", "family_cemetery").contains(trade) ? k.stare(age - k.tickCount) * (1 - k.shutter(1)) : k.stare(age - k.tickCount), work = 1 - stare;
         float yaw = Mth.clamp(headYaw, -60, 60) * Mth.DEG_TO_RAD * stare, pitch = Mth.clamp(headPitch, -30, 35) * Mth.DEG_TO_RAD * stare;
         float side = (k.getId() & 1) == 0 ? 1 : -1;
         ModelPart body = p("body"), head = p("head");
@@ -212,6 +213,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 lick(p("candle"), t, 0.8F);
             }
             case "sexton_cemetery" -> {
+                p("counter").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.185.0: cleared away for the night
                 float pull = Mth.sin(t * 0.07F);                          // up the rope, and down
                 p("hang").y += (pull * 1.3F - 1) * work;
                 p("hang").zRot = Mth.sin(t * 0.035F) * 0.07F * (0.3F + work);
@@ -226,6 +228,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 p("awake").visible = stare > 0.7F;
             }
             case "digger_cemetery" -> {
+                p("counter").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.185.0: cleared away for the night
                 float dig = Mth.sin(t * 0.16F) * work;
                 p("right_arm").xRot += dig * 0.28F - 0.25F * stare;
                 p("left_arm").xRot -= dig * 0.28F + 0.25F * stare;
@@ -237,6 +240,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 p("mouth").xScale = p("mouth").yScale = 0.45F + 0.65F * stare + Mth.sin(t * 0.2F) * 0.08F * stare;
             }
             case "chaplain_cemetery" -> {
+                p("counter").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.185.0: cleared away for the night
                 head.yRot += yaw * 0.7F;
                 head.xRot += 0.10F * work;
                 p("face").yScale = 1.12F + Mth.sin(t * 0.02F) * 0.05F - 0.30F * stare;      // it pulls itself together for company
@@ -247,6 +251,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 p("left_arm").zRot += Mth.sin(t * 0.04F) * 0.04F;
             }
             case "vigil_cemetery" -> {
+                p("counter").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.185.0: cleared away for the night
                 head.yRot += yaw * 0.35F;
                 head.zRot += Mth.sin(t * 0.025F) * 0.05F;
                 float nod = Math.max(0, Mth.sin(t * 0.03F)) * work;             // off he goes, and they pull him awake
@@ -265,6 +270,7 @@ final class KeeperModel extends HierarchicalModel<Keepers.Keeper> {
                 lick(p("wick0"), t, 0.7F);
             }
             case "family_cemetery" -> {                                 // three heads and one coat: no two look the same way, until they do
+                p("counter").visible = !(k.ownShutter() && k.shutter(1) > 0.5F);   // 0.185.0: cleared away for the night
                 ModelPart mother = p("head2"), child = p("head3");
                 head.yRot += yaw + Mth.sin(t * 0.030F) * 0.5F * work;
                 mother.yRot += yaw + Mth.sin(t * 0.041F + 2) * 0.8F * work;

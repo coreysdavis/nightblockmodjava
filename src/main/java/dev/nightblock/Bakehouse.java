@@ -196,7 +196,8 @@ final class Bakehouse {
                     ModContent.WAKE_TABLE.get(), ModContent.PLOT_LILIES.get(), ModContent.TOMB_SLAB.get(), ModContent.GIBBET_ARM.get(), ModContent.GALLERY_CURTAIN.get(),
                     ModContent.DEATH_MASKS.get(), ModContent.COFFIN_RING.get(), ModContent.EMBALM_SHEETS.get(), ModContent.DIG_BOARDS.get(), ModContent.MOURNING_VEIL.get(),
                     ModContent.BURIAL_OVENS.get(), ModContent.ROOT_ARCH.get(), ModContent.LAST_BRICKS.get(), ModContent.RIB_ROOM.get(), ModContent.SAINT_SHRINE.get(),
-                    ModContent.FIVE_JARS.get(), ModContent.SKULL_WALL.get(), ModContent.LIVERY_DOORS.get(), ModContent.LAST_OX.get(), ModContent.GREAT_CASK.get()).build(null));
+                    ModContent.FIVE_JARS.get(), ModContent.SKULL_WALL.get(), ModContent.LIVERY_DOORS.get(), ModContent.LAST_OX.get(), ModContent.GREAT_CASK.get(),
+                    ModContent.PASSING_BELL.get(), ModContent.GRAVE_HILL.get(), ModContent.WAX_ORGAN.get(), ModContent.KEPT_EYE.get(), ModContent.FAMILY_COAT.get()).build(null));
 
     private static final RawAnimation OVEN_OPEN = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.open");
     private static final RawAnimation OVEN_SHUT = RawAnimation.begin().thenPlayAndHold("animation.bakehouse_oven.shut");
@@ -244,7 +245,9 @@ final class Bakehouse {
             c.add(new AnimationController<>(this, "door", 0, s -> {
                 boolean now = getBlockState().getValue(OPEN);
                 seenOpen |= now;
-                s.getController().setAnimationSpeed(now || seenOpen ? 1 : 1000);   // come upon already shut, it is shut: it does not shut again for you
+                if (found == null) found = now;
+                moved |= now != found;
+                s.getController().setAnimationSpeed(moved ? 1 : 1000);             // come upon already shut (or open), it is so: it does not do it again for you
                 return s.setAndContinue(now ? open : shut);
             }).setSoundKeyframeHandler(e -> {
                 if (model.equals("steam_hammer")) thump();
@@ -258,7 +261,9 @@ final class Bakehouse {
         }
 
         /** Client: it has been open while somebody was near. One that comes into sight already shut makes no noise about it. */
-        private boolean seenOpen;
+        private boolean seenOpen, moved;
+        /** Client: how it was when it came into sight. */
+        private Boolean found;
 
         /** 0.185.0: what a destination's shop does as it shuts: the Livery's doors drop, the ox kneels, the cask's end comes round. */
         private void clap(String what) {
@@ -266,9 +271,19 @@ final class Bakehouse {
                 case "knees", "belly", "chin" -> net.minecraft.sounds.SoundEvents.RAVAGER_STEP;
                 case "roll" -> net.minecraft.sounds.SoundEvents.BARREL_OPEN;
                 case "knock", "cork" -> net.minecraft.sounds.SoundEvents.BARREL_CLOSE;
+                case "lower", "winch" -> net.minecraft.sounds.SoundEvents.CHAIN_STEP;
+                case "toll" -> net.minecraft.sounds.SoundEvents.BELL_BLOCK;
+                case "haul", "earth" -> net.minecraft.sounds.SoundEvents.ROOTED_DIRT_BREAK;
+                case "hush" -> net.minecraft.sounds.SoundEvents.CANDLE_EXTINGUISH;
+                case "snap" -> net.minecraft.sounds.SoundEvents.WOOD_BREAK;
+                case "lid" -> net.minecraft.sounds.SoundEvents.SLIME_BLOCK_FALL;
+                case "cloth" -> net.minecraft.sounds.SoundEvents.WOOL_PLACE;
+                case "button" -> net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GOLD;
+                case "bones" -> net.minecraft.sounds.SoundEvents.SKELETON_STEP;
                 default -> net.minecraft.sounds.SoundEvents.WOODEN_TRAPDOOR_CLOSE;
             };
-            float pitch = what.equals("cork") ? 1.3F : what.equals("chin") ? 0.8F : 0.55F;
+            if (what.startsWith("pipe")) sound = net.minecraft.sounds.SoundEvents.NOTE_BLOCK_DIDGERIDOO.value();   // down the scale, one to a pipe
+            float pitch = what.startsWith("pipe") ? 1.2F - 0.1F * (what.charAt(4) - '0') : what.equals("button") || what.equals("snap") ? 1.0F : what.equals("cork") ? 1.3F : what.equals("chin") ? 0.8F : 0.55F;
             if (level != null && level.isClientSide)
                 level.playLocalSound(worldPosition.getX() + 0.5, worldPosition.getY() + 1.5, worldPosition.getZ() + 0.5, sound, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, pitch + level.random.nextFloat() * 0.1F, false);
         }
