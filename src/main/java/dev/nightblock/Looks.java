@@ -39,6 +39,18 @@ final class Looks {
         CANDLES(Slot.HAT, "Candle Crown", "Five candles that never burn down."),
         EARS(Slot.HAT, "Bat Ears", "All the better to hear them coming."),
         MOON(Slot.HAT, "Little Moon", "It follows you, day and night."),
+        SACK_MASK(Slot.HAT, "Sack Mask", "Two holes cut with a knife. Somebody wore it before you."),
+        PORCELAIN(Slot.HAT, "Porcelain Face", "A doll's face, cracked from the brow to the chin. It smiles."),
+        DEER_SKULL(Slot.HAT, "Deer Skull", "Antlers and all. Whatever it was, it is not a deer now."),
+        GAS_MASK(Slot.HAT, "Rusted Gas Mask", "The filter has not been changed in a long time."),
+        NAIL_CROWN(Slot.HAT, "Crown of Nails", "Driven through a band of iron. Points out, mostly."),
+        BANDAGES(Slot.HAT, "Bandage Wrap", "Wound round and round. One eye left to look out of."),
+        STEEL_HELMET(Slot.HAT, "Steel Helmet", "Dented, scratched, and the strap still holds."),
+        BERET(Slot.HAT, "Beret", "Worn at an angle. Nobody has asked why."),
+        NVG(Slot.HAT, "Night-Vision Mount", "A helmet and a pair of tubes. The batteries died long ago."),
+        HOCKEY(Slot.HAT, "Hockey Mask", "Scuffed and cracked, with holes to breathe through."),
+        BANDANA(Slot.HAT, "Face Bandana", "Pulled up over the nose against the smell."),
+        BALL_CAP(Slot.HAT, "Bloodied Ball Cap", "The peak is stiff with something dark."),
         SKY(Slot.CAPE, "Night Sky Cape", "A piece of a clear night, hemmed in gold."),
         EMBER(Slot.CAPE, "Ember Cape", "Its edge is still burning."),
         MOTH(Slot.CAPE, "Moth Wings", "They flutter, but they do not fly."),
@@ -49,14 +61,44 @@ final class Looks {
         GHOSTLIGHT(Slot.GLOW, "Ghostlight", "A green light around whatever you hold."),
         EMBERLIGHT(Slot.GLOW, "Emberlight", "A warm light around whatever you hold."),
         STARLIGHT(Slot.GLOW, "Starlight", "A violet light around whatever you hold."),
-        GRAVEKEEPER(Slot.OUTFIT, "Gravekeeper's Coat", "A long coat, and a lantern that never goes out."),
-        STARGAZER(Slot.OUTFIT, "Stargazer Robe", "The stars on it are real, or so they say. Your own face and hair."),
-        PUMPKIN(Slot.OUTFIT, "Pumpkin Knight", "The biggest pumpkin of the patch, with you in it."),
-        WEREWOLF(Slot.OUTFIT, "Little Werewolf", "Paws, ears and a tail. The face is still yours."),
+        GRAVEKEEPER(Slot.OUTFIT, "Gravekeeper's Coat", "A long coat, a wide hat, and a lantern that never goes out."),
+        STARGAZER(Slot.OUTFIT, "Stargazer Robe", "The stars on it are real, or so they say. They twinkle."),
+        PUMPKIN(Slot.OUTFIT, "Pumpkin Knight", "The biggest pumpkin of the patch, with you in it. The candle inside is lit."),
+        WEREWOLF(Slot.OUTFIT, "Little Werewolf", "Fur all over, a wolf's head for a hood, and long claws."),
         DRAGON(Slot.OUTFIT, "Little Dragon", "Too small to fly. The fire in its belly is lit."),
         SKELETON(Slot.OUTFIT, "Skeleton Pajamas", "The bones glow. One button is undone."),
-        FAIRY(Slot.OUTFIT, "Moth Fairy", "Wide wings, soft fluff, and all the rest is you."),
-        KNIGHT(Slot.OUTFIT, "Night Knight", "Black plate, with moonlight in the seams.");
+        FAIRY(Slot.OUTFIT, "Moth Fairy", "Wide wings, soft fluff, and a dress of gauze."),
+        KNIGHT(Slot.OUTFIT, "Night Knight", "Black plate, with moonlight in the seams."),
+        BUTCHER(Slot.OUTFIT, "Butcher's Apron", "Leather that will not come clean, rubber boots, a hook and a cleaver. Best with the Sack Mask."),
+        HANGED(Slot.OUTFIT, "The Hanged", "A burlap smock and a frayed rope. The hands have gone grey. Best with the Sack Mask."),
+        DROWNED(Slot.OUTFIT, "The Drowned", "Pale, waterlogged, wound with weed. It drips wherever it goes. Best with the Porcelain Face."),
+        FLAYED(Slot.OUTFIT, "The Flayed", "Skin stitched back over the muscle, mostly. The staples hold. Best with the Crown of Nails."),
+        CULTIST(Slot.OUTFIT, "The Cult Robe", "A deep hood, old wax, red thread. Nobody sees the face. Best with the Deer Skull."),
+        SCARECROW(Slot.OUTFIT, "The Sack Scarecrow", "Patched burlap, straw at the cuffs, a grin sewn on the sack. Best with the Sack Mask."),
+        RIFLEMAN(Slot.OUTFIT, "Trench Coat Rifleman", "A greatcoat caked to the knee, puttees, a dish of a helmet, a gas-mask bag. Best with the Rusted Gas Mask."),
+        RAIDER(Slot.OUTFIT, "Night Raider", "Dark fatigues, a blackened face, a watch cap, a knife worn on the chest. Best with the Night-Vision Mount."),
+        SAPPER(Slot.OUTFIT, "Sapper", "A blast apron, a padded collar, wire and tools. Walk where they walk. Best with the Rusted Gas Mask."),
+        MEDIC(Slot.OUTFIT, "Field Medic", "An armband, a smock over the fatigues, never clean, and pouches of bandages. Best with the Steel Helmet."),
+        RANGER(Slot.OUTFIT, "Mountain Ranger", "A fur-lined parka, goggles up on the brow, a coil of rope."),
+        PARATROOPER(Slot.OUTFIT, "Paratrooper", "Jump boots, a harness, a padded helmet with the chin strap swinging. Best with the Steel Helmet."),
+        TANKER(Slot.OUTFIT, "Tank Crewman", "Greasy coveralls, a padded leather crew helmet, goggles."),
+        OFFICER(Slot.OUTFIT, "Officer in Black", "A long black coat, black boots and gloves, a peaked cap. No badge."),
+        RIOT(Slot.OUTFIT, "Riot Scavenger", "Riot plates over a hoodie, duct tape, a visor cracked across. Best with the Hockey Mask."),
+        HAZMAT(Slot.OUTFIT, "Hazmat Survivor", "A yellow suit, torn, taped at every seam, and a respirator. Best with the Rusted Gas Mask."),
+        BITTEN(Slot.OUTFIT, "Bitten", "A bandaged arm, a flannel shirt, and veins going green up the neck. Best with the Bandage Wrap."),
+        GARBAGE(Slot.OUTFIT, "Garbage Plate", "Road signs, a hubcap and a bin lid, strapped on with belts. Best with the Hockey Mask."),
+        PARAMEDIC(Slot.OUTFIT, "The Last Paramedic", "A torn hi-vis jacket, a stethoscope, a radio nobody answers."),
+        MALLCOP(Slot.OUTFIT, "Mall Cop", "A security shirt and vest, a dented flashlight, all the keys. Best with the Bloodied Ball Cap."),
+        PREPPER(Slot.OUTFIT, "Prepper", "Camo, a pack the size of a child, a bedroll, a canteen, a crank radio."),
+        WALKER(Slot.OUTFIT, "Walking Dead", "Rotting skin, torn clothes, and the ribs showing through."),
+        FINAL_GIRL(Slot.OUTFIT, "The Final Girl", "A white top that was white this morning, jeans, a kitchen knife held low."),
+        WARRANT(Slot.OUTFIT, "The Warrant Officer", "A grey ship's jumpsuit, a motion tracker, a flamer made from a welding tank."),
+        CHAINSAW(Slot.OUTFIT, "The Chainsaw Hand", "A torn work shirt, a short shotgun across the back, and no left hand to speak of."),
+        GHOST_RIG(Slot.OUTFIT, "The Paranormal Investigator", "A tan jumpsuit and a homemade rig: a crate, a battery, gauges and a jar that glows."),
+        HUNTER(Slot.OUTFIT, "The Monster Hunter", "A long leather coat, a wide hat, stakes, a crossbow, a cross on a chain."),
+        SHERIFF(Slot.OUTFIT, "The Small-Town Sheriff", "A tan uniform, a hat caked in mud, a shotgun and a flashlight."),
+        PRIEST(Slot.OUTFIT, "The Priest", "A black cassock, a purple stole, a worn book and a vial of holy water."),
+        KEEPER(Slot.OUTFIT, "The Lighthouse Keeper", "An oilskin coat, a knit cap, a storm lantern lit, a brass spyglass.");
 
         final Slot slot;
         final String title, about;
@@ -75,6 +117,11 @@ final class Looks {
             for (Look l : values()) if (l.id().equals(id)) return l;
             return null;
         }
+    }
+
+    /** A hat worn over the face rather than on top of the head: the name floats lower over it. */
+    static boolean mask(Look l) {
+        return l == Look.SACK_MASK || l == Look.PORCELAIN || l == Look.GAS_MASK || l == Look.BANDAGES || l == Look.HOCKEY || l == Look.BANDANA;
     }
 
     static int need() {
@@ -111,9 +158,15 @@ final class Looks {
 
     // ------------------------------------------------------------------ the page of the Relic Shrine
 
+    /** The row of the page that is no look: whether my outfit wears over the night. */
+    static final String WEAR = "outfit_wear";
+
     static void rows(Profile pr, List<Arsenal.Row> rows) {
         if (need() <= 0) return;
         settle(pr);
+        rows.add(new Arsenal.Row(Relics.LOOK, pr.prestiges, WEAR, "looks", new ItemStack(ModContent.LOOKS.get(Look.BUTCHER).get()), "Outfit Wear",
+                "Your outfit takes the night with you: blood when you are hurt or kill close by, grime and burns as the hours go on. Clean again at dawn. Only how it looks.",
+                0, "", 0, 0, pr.outfitWear ? Relics.USED : Relics.OWNED, List.of(pr.outfitWear ? "On: everyone sees it." : "Off: your outfit stays clean.")));
         for (Look l : Look.values()) {
             boolean owned = pr.looks.contains(l.id()), worn = owned && l.id().equals(pr.wearing.get(l.slot.name()));
             List<String> notes = new ArrayList<>();
@@ -125,6 +178,13 @@ final class Looks {
 
     /** Click on one: wear it, take it off, or prestige for it. */
     static boolean act(ServerPlayer p, String id) {
+        if (WEAR.equals(id)) {
+            Profile pr = Profiles.get(p);
+            pr.outfitWear = !pr.outfitWear;
+            Profiles.save(p.getUUID());
+            tell(p.server);
+            return true;
+        }
         Look l = Look.of(id);
         if (l == null || need() <= 0) return false;
         Profile pr = Profiles.get(p);
@@ -188,6 +248,8 @@ final class Looks {
             Profile pr = Profiles.get(p);
             List<String> l = new ArrayList<>();
             for (Slot s : Slot.values()) l.add(pr.wearing.getOrDefault(s.name(), ""));
+            // After the slots: whether the outfit wears over the night (no slot, so no look is read from it).
+            l.add(pr.outfitWear ? "wear" : "");
             if (!pr.wearing.isEmpty()) now.add(new Net.LooksOf(p.getUUID(), l));
         }
         if (!now.equals(worn)) {

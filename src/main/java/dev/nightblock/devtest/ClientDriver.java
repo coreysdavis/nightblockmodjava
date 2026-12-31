@@ -675,6 +675,8 @@ public final class ClientDriver {
                 log("  tuned " + arg);
             }
             // Window size for performance checks, e.g. "size 1920 1080".
+            // An outfit's answer to a moment of the night, now (OutfitLife): moment night|horde|dawn|kill|low|fall.
+            case "moment" -> mc.tell(() -> dev.nightblock.OutfitLife.test(arg));
             case "size" -> { String[] wh = arg.split(" "); mc.tell(() -> GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), Integer.parseInt(wh[0]), Integer.parseInt(wh[1]))); }
             case "fps" -> log("  fps=" + mc.getFps() + " " + arg);
             // A client setting for this session only, e.g. "setting groundMist 0".

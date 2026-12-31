@@ -1,0 +1,23 @@
+{
+ "parent": "nightblock:block/look_deer_skull",
+ "display": {
+  "gui": {
+   "rotation": [
+    14,
+    156,
+    0
+   ],
+   "translation": [
+    0,
+    -3.5,
+    0
+   ],
+   "scale": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  "none": {}
+ }
+}

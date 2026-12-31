@@ -60,11 +60,18 @@ public final class LooksClient {
     static void init() {
         MinecraftForge.EVENT_BUS.register(LooksClient.class);
         MinecraftForge.EVENT_BUS.register(OutfitsClient.class);
+        MinecraftForge.EVENT_BUS.register(OutfitLife.class);
     }
 
     static void all(Net.LooksAll m) {
         WORN.clear();
         for (Net.LooksOf l : m.all()) WORN.put(l.who(), l.worn());
+    }
+
+    /** Whether this player's outfit wears over the night: their own choice, and this computer's settings.json. */
+    static boolean wears(Player p) {
+        List<String> l = WORN.get(p.getUUID());
+        return NbConfig.settings.outfitWear && l != null && l.size() > Slot.values().length && "wear".equals(l.get(Slot.values().length));
     }
 
     static Look worn(Player p, Slot s) {
@@ -202,7 +209,7 @@ public final class LooksClient {
             if (e.getResult() == Event.Result.DEFAULT && !(boolean) shows.invoke(e.getEntityRenderer(), p)) return;
             e.setResult(Event.Result.DENY);
             e.getPoseStack().pushPose();
-            e.getPoseStack().translate(0, hat == Look.MOON ? 0.75 : hat == Look.HEN ? 0.45 : 0.38, 0);
+            e.getPoseStack().translate(0, hat == Look.MOON ? 0.75 : hat == Look.DEER_SKULL ? 0.7 : hat == Look.HEN ? 0.45 : hat == Look.NAIL_CROWN ? 0.3 : Looks.mask(hat) ? 0.12 : 0.38, 0);
             name.invoke(e.getEntityRenderer(), p, e.getContent(), e.getPoseStack(), e.getMultiBufferSource(), e.getPackedLight());
             e.getPoseStack().popPose();
         } catch (ReflectiveOperationException | RuntimeException ex) {

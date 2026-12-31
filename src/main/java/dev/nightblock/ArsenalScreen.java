@@ -275,7 +275,8 @@ public final class ArsenalScreen extends Screen {
                 g.drawString(font, s, right, ry + 7, done || r.kind() == Relics.RECORD ? GOLD : DIM, false);
                 right -= 4;
             } else if (r.kind() == Relics.LOOK) {
-                String s = r.up() == Relics.USED ? "Worn" : r.up() == Relics.OWNED ? "Yours" : "";
+                boolean wear = Looks.WEAR.equals(r.id());
+                String s = r.up() == Relics.USED ? wear ? "On" : "Worn" : r.up() == Relics.OWNED ? wear ? "Off" : "Yours" : "";
                 right -= font.width(s);
                 g.drawString(font, s, right, ry + 7, r.up() == Relics.USED ? GOLD : DIM, false);
                 right -= 4;
@@ -368,7 +369,8 @@ public final class ArsenalScreen extends Screen {
                 g.fill(bx, by, bx + bw * Math.min(r.level(), r.levels()) / Math.max(1, r.levels()), by + 9, ready ? 0xFF7A5CC0 : EDGE);
                 g.drawString(font, s, bx + (bw - font.width(s)) / 2, by + 1, 0xFFFFFFFF, false);
                 button(g, mx, my, buttonY(), !ready ? r.levels() - r.level() + " more stars" : asking() ? "This one?" : "Prestige", -1, ready, asking() ? 0xFF6A4AB0 : 0xFF4A3580);
-            } else button(g, mx, my, buttonY(), r.up() == Relics.USED ? "Take it off" : "Wear it", -1, true, r.up() == Relics.USED ? 0xFF3A3345 : 0xFF2F4A35);
+            } else if (Looks.WEAR.equals(r.id())) button(g, mx, my, buttonY(), r.up() == Relics.USED ? "Turn it off" : "Turn it on", -1, true, r.up() == Relics.USED ? 0xFF3A3345 : 0xFF2F4A35);
+            else button(g, mx, my, buttonY(), r.up() == Relics.USED ? "Take it off" : "Wear it", -1, true, r.up() == Relics.USED ? 0xFF3A3345 : 0xFF2F4A35);
             return;
         }
         if (part && r.up() == Gunsmith.ON) {

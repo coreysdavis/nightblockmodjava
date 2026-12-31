@@ -736,10 +736,16 @@ one prestige.
 | Slot | To choose from |
 |---|---|
 | Hat | Broody Hen, Candle Crown, Bat Ears, Little Moon |
+| Hat, over the face (0.188.0) | Sack Mask, Porcelain Face, Deer Skull, Rusted Gas Mask, Crown of Nails, Bandage Wrap |
+| Hat, for soldiers and survivors (0.188.0) | Steel Helmet, Beret, Night-Vision Mount, Hockey Mask, Face Bandana, Bloodied Ball Cap |
 | Cape | Night Sky Cape, Ember Cape, Moth Wings (they flap) |
 | Footsteps | Stardust, Petals, Little Tunes, Sparks |
 | Weapon glow | Ghostlight, Emberlight, Starlight: a light around whatever is in hand, gone while you aim |
 | Outfit (0.184.0) | Gravekeeper's Coat, Stargazer Robe, Pumpkin Knight, Little Werewolf, Little Dragon, Skeleton Pajamas, Moth Fairy, Night Knight |
+| Outfit, horror (0.188.0, rated T and M) | Butcher's Apron, The Hanged, The Drowned, The Flayed, The Cult Robe, The Sack Scarecrow |
+| Outfit, military (0.188.0, no real insignia) | Trench Coat Rifleman, Night Raider, Sapper, Field Medic, Mountain Ranger, Paratrooper, Tank Crewman, Officer in Black |
+| Outfit, zombie survival (0.188.0) | Riot Scavenger, Hazmat Survivor, Bitten, Garbage Plate, The Last Paramedic, Mall Cop, Prepper, Walking Dead |
+| Outfit, horror heroes (0.188.0) | The Final Girl, The Warrant Officer, The Chainsaw Hand, The Paranormal Investigator, The Monster Hunter, The Small-Town Sheriff, The Priest, The Lighthouse Keeper |
 
 One of each slot can be worn at a time, changed on the same page as often as you like, in this run and all later ones. Everyone
 sees it; it helps nobody in a fight. A name floats above the hat, hats sit on top of helmets, and an elytra hides a cape. `looks` =
@@ -748,6 +754,47 @@ false on a player's own computer draws none of them there. The models are ours (
 ![Gravekeeper's Coat, Stargazer Robe, Pumpkin Knight, Little Werewolf](docs/outfits.png)
 
 ![Little Dragon, Skeleton Pajamas, Moth Fairy from both sides, Night Knight](docs/outfits2.png)
+
+**The outfit batch (0.188.0)** adds 30 outfits and 12 hats, each for one prestige like the rest, and reworks five of the first
+eight: the Gravekeeper wears a wide hat, the Stargazer a tall pointed one and its stars twinkle, the Pumpkin Knight's whole
+head is a pumpkin with the candle lit behind the carved face, the Little Werewolf is all fur with a wolf's head for a hood and
+long claws, and the Moth Fairy has a dress of gauze. The horror ones are meant for a horror game: blood, rope and rot, rated T
+and M. The Drowned drip as they go. The homages are nods to the kinds of hero horror stories have, never a real character's
+name, face, logo or costume, and the military ones carry no real army's badge. Big things held or worn on an arm (the
+chainsaw, the knife, the bin lid) are not drawn on your own arms in first person, where they would hide the gun. Masks are hats
+and take the place of a hood. Made by `tools/make_outfits_horror.py`, `_military.py`, `_survival.py` and `_homage.py`, with
+the parts they share in `tools/outfit_kit.py`. Everyone needs 0.188.0 (network 62).
+
+![The first eight, reworked](docs/outfits_fixed.png)
+
+![Horror outfits and hats](docs/outfits_horror.png)
+
+![Military outfits](docs/outfits_military.png)
+
+![Zombie-survival outfits and hats](docs/outfits_survival.png)
+
+![Horror heroes](docs/outfits_heroes.png)
+
+**More than paint.** Every outfit keeps doing one small thing of its own: the Butcher's cleaver drips, the Hazmat mask
+hisses and fogs, the Hanged's rope creaks when you stand still, flies find the Walking Dead, the Keeper's lantern smokes.
+Each one also reacts to a moment or two of the night: nightfall, a boss or a pack coming out, a kill close by, a long fall, or
+running low on health. Eyes catch in the dark, the Scarecrow's grin smoulders, the mall cop's flashlight comes on, the
+Bitten's veins light green, the riot visor cracks further, the werewolf howls. And sixteen outfits have a hat that
+finishes them (the menu says which): the Hazmat hood taped round the gas mask, a hose from the mask to the rifleman's
+bag, straw under the scarecrow's sack, blood run down from a crown of nails. None of it helps in a fight or tells you
+anything you couldn't see for yourself, and the sounds are quiet. It all happens on each player's own computer
+(`OutfitLife.java`); the pieces are in `tools/outfit_extras.py`.
+
+![Outfits answering nightfall, and outfits with their own hats](docs/outfits_life.png)
+
+**Outfit wear** (off unless you turn it on, on the Relic Shrine's Prestige page, top row). With it on, your outfit takes
+the night with you: blood spatters it when you are hurt or kill close by, grime climbs from the boots and burns come as
+the hours go on, in three stages from a few spots to filthy. The face and anything lit always stay clean, and it is
+all gone at dawn. It is your own choice and everyone sees it; `"outfitWear": false` in settings.json shows every outfit
+clean on that computer, whoever turned it on. Only how it looks. The worn paints are made from each outfit's own by
+`tools/outfit_wear.py`.
+
+![Outfit wear: early, mid and late in the night](docs/outfits_wear.png)
 
 **Outfits (0.184.0)** go over the player's own skin, and wherever there is no cloth the skin shows: the face always, the hands
 or the hair or the shirt with most. The Little Werewolf swaps the legs for a wolf's, in the player's own trousers. Wide and

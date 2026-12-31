@@ -72,6 +72,11 @@ public final class Gloom {
         Soundtrack.init();
     }
 
+    /** What the server last said the hour is (see phase above); outfits answer it (OutfitLife). */
+    static int phase() {
+        return phase;
+    }
+
     static void setMood(int p, int n) {
         night = n;
         Minecraft mc = Minecraft.getInstance();
