@@ -775,6 +775,18 @@ the parts they share in `tools/outfit_kit.py`. Everyone needs 0.188.0 (network 6
 
 ![Horror heroes](docs/outfits_heroes.png)
 
+**More than paint.** Every outfit keeps doing one small thing of its own: the Butcher's cleaver drips, the Hazmat mask
+hisses and fogs, the Hanged's rope creaks when you stand still, flies find the Walking Dead, the Keeper's lantern smokes.
+Each one also reacts to a moment or two of the night: nightfall, a boss or a pack coming out, a kill close by, a long fall, or
+running low on health. Eyes catch in the dark, the Scarecrow's grin smoulders, the mall cop's flashlight comes on, the
+Bitten's veins light green, the riot visor cracks further, the werewolf howls. And sixteen outfits have a hat that
+finishes them (the menu says which): the Hazmat hood taped round the gas mask, a hose from the mask to the rifleman's
+bag, straw under the scarecrow's sack, blood run down from a crown of nails. None of it helps in a fight or tells you
+anything you couldn't see for yourself, and the sounds are quiet. It all happens on each player's own computer
+(`OutfitLife.java`); the pieces are in `tools/outfit_extras.py`.
+
+![Outfits answering nightfall, and outfits with their own hats](docs/outfits_life.png)
+
 **Outfits (0.184.0)** go over the player's own skin, and wherever there is no cloth the skin shows: the face always, the hands
 or the hair or the shirt with most. The Little Werewolf swaps the legs for a wolf's, in the player's own trousers. Wide and
 slim (3-pixel) arms each get sleeves that fit, by themselves: there is one jar for both. You see your own sleeves too, on an

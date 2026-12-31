@@ -61,6 +61,8 @@ public final class OutfitsClient {
         int rgb;
         /** What shines in it comes and goes: speed and phase (0.188.0, the Stargazer's stars twinkle). */
         float[] pulse;
+        /** Shown only for a moment of the night ("stir" in when), and its light fades with it. */
+        boolean stirs;
         /** Never on my own arms in first person: a big thing there would hide the gun. */
         boolean third;
         /** The piece this one hangs from, a tail's next joint; null: straight from the body. */
@@ -105,6 +107,7 @@ public final class OutfitsClient {
         JsonArray w = o.getAsJsonArray("when");
         p.when = new String[w.size()];
         for (int i = 0; i < p.when.length; i++) p.when[i] = w.get(i).getAsString();
+        p.stirs = java.util.Arrays.asList(p.when).contains("stir");
         p.third = o.has("third") && o.get("third").getAsBoolean();
         if (o.has("pulse")) p.pulse = floats(o.getAsJsonArray("pulse"));
         if (o.has("halo")) {
@@ -162,7 +165,13 @@ public final class OutfitsClient {
             // A hat that sits on the head; the moon floats.
             case "cap" -> LooksClient.worn(p, Slot.HAT) != null && LooksClient.worn(p, Slot.HAT) != Look.MOON;
             case "cape" -> LooksClient.worn(p, Slot.CAPE) != null || p.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA);
-            default -> false;
+            // The moments of the night (OutfitLife): stirred by one just now, low on health, night, a boss or a pack out.
+            case "stir" -> OutfitLife.stir(p, 1) > 0.02F;
+            case "hurt" -> OutfitLife.low(p);
+            case "night" -> Gloom.phase() >= 1;
+            case "horde" -> Gloom.phase() >= 2;
+            // With its own hat on, an outfit is finished off: "hat=gas_mask".
+            default -> what.startsWith("hat=") && LooksClient.worn(p, Slot.HAT) != null && LooksClient.worn(p, Slot.HAT).id().equals(what.substring(4));
         };
     }
 
@@ -203,7 +212,8 @@ public final class OutfitsClient {
             if (layer < 2) paint(l, piece, layer == 1, pose, buf, light, overlay, p, t);
             else {
                 piece.part.translateAndRotate(pose);
-                LooksClient.halo(pose, buf, piece.halo[0] / 16, piece.halo[1] / 16, piece.halo[2] / 16, piece.halo[3], piece.rgb, 0.5F + 0.08F * Mth.sin(t * 0.35F));
+                float stir = OutfitLife.stir(p, t - (int) t);
+                LooksClient.halo(pose, buf, piece.halo[0] / 16, piece.halo[1] / 16, piece.halo[2] / 16, piece.halo[3] * (1 + 0.6F * stir), piece.rgb, 0.5F + 0.08F * Mth.sin(t * 0.35F) + 0.35F * stir);
             }
             pose.popPose();
         }
@@ -215,10 +225,20 @@ public final class OutfitsClient {
             return;
         }
         ResourceLocation tex = new ResourceLocation(Nightblock.MODID, "textures/entity/outfit/" + l.id() + (glow ? "_glow.png" : ".png"));
+        float stir = OutfitLife.stir(p, Minecraft.getInstance().getFrameTime());
+        if (glow && piece.stirs) {
+            // Made for the moment: it lights with the stir and fades with it.
+            piece.part.render(pose, buf.getBuffer(RenderType.eyes(tex)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, stir, stir, stir, 1);
+            return;
+        }
+        if (glow && stir > 0.02F) {
+            // Stirred: what glows in it flares, the light drawn a second time over the first.
+            piece.part.render(pose, buf.getBuffer(RenderType.eyes(tex)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, stir, stir, stir, 1);
+        }
         if (glow && piece.pulse != null) {
             // Light that is added: dimmed, it fades away. Sharp at the top, so a star flares and is gone again.
             float k = Mth.sin(t * piece.pulse[0] + piece.pulse[1]);
-            k = 0.08F + 0.92F * k * k * k * k * (k > 0 ? 1 : 0.15F);
+            k = Math.max(stir, 0.08F + 0.92F * k * k * k * k * (k > 0 ? 1 : 0.15F));
             piece.part.render(pose, buf.getBuffer(RenderType.eyes(tex)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, k, k, k, 1);
             return;
         }

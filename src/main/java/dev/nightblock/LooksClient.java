@@ -60,6 +60,7 @@ public final class LooksClient {
     static void init() {
         MinecraftForge.EVENT_BUS.register(LooksClient.class);
         MinecraftForge.EVENT_BUS.register(OutfitsClient.class);
+        MinecraftForge.EVENT_BUS.register(OutfitLife.class);
     }
 
     static void all(Net.LooksAll m) {
@@ -239,14 +240,6 @@ public final class LooksClient {
         for (AbstractClientPlayer p : mc.level.players()) {
             Look l = worn(p, Slot.TRAIL);
             double dx = p.getX() - p.xo, dz = p.getZ() - p.zo, v = Math.sqrt(dx * dx + dz * dz);
-            // The Drowned drip, slowly, faster when they walk (0.188.0).
-            if (worn(p, Slot.OUTFIT) == Look.DROWNED && !p.isInvisible() && !p.isSpectator() && p.getRandom().nextInt(v > 0.05 ? 3 : 9) == 0) {
-                RandomSource r = p.getRandom();
-                float turn = p.yBodyRot * Mth.DEG_TO_RAD;
-                double side = (r.nextDouble() - 0.5) * 0.7, back = (r.nextDouble() - 0.5) * 0.3;
-                mc.level.addParticle(ParticleTypes.DRIPPING_WATER, p.getX() - Mth.cos(turn) * side - Mth.sin(turn) * back,
-                        p.getY() + (p.isCrouching() ? 0.3 : 0.45) + r.nextDouble() * (p.isCrouching() ? 0.8 : 1.1), p.getZ() - Mth.sin(turn) * side + Mth.cos(turn) * back, 0, 0, 0);
-            }
             if (l == null || v < 0.05 || p.isInvisible() || p.isSpectator() || p.isShiftKeyDown()) continue;
             RandomSource r = p.getRandom();
             double x = p.getX() - dx / v * 0.45 + (r.nextDouble() - 0.5) * 0.45, y = p.getY() + 0.08 + r.nextDouble() * 0.12, z = p.getZ() - dz / v * 0.45 + (r.nextDouble() - 0.5) * 0.45;

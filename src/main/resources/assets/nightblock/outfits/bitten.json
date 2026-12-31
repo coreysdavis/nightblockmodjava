@@ -14,5 +14,7 @@
 {"on": "right_arm", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": [], "move": "", "build": "wide", "skin": false, "cubes": [[32, 16, -3, 2, -2, 4, 3, 4, 0.34, 0.34, 0.34, 0]]},
 {"on": "left_arm", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": [], "move": "", "build": "wide", "skin": false, "cubes": [[32, 16, -1, 2, -2, 4, 3, 4, 0.34, 0.34, 0.34, 1]]},
 {"on": "right_arm", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": [], "move": "", "build": "slim", "skin": false, "cubes": [[48, 16, -2, 2, -2, 3, 3, 4, 0.34, 0.34, 0.34, 0]]},
-{"on": "left_arm", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": [], "move": "", "build": "slim", "skin": false, "cubes": [[48, 16, -1, 2, -2, 3, 3, 4, 0.34, 0.34, 0.34, 1]]}
+{"on": "left_arm", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": [], "move": "", "build": "slim", "skin": false, "cubes": [[48, 16, -1, 2, -2, 3, 3, 4, 0.34, 0.34, 0.34, 1]]},
+{"on": "head", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": ["stir", "!head"], "move": "", "build": "", "skin": false, "cubes": [[62, 16, -4, -8, -4, 8, 8, 8, 0.6, 0.6, 0.6, 0]]},
+{"on": "head", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": ["hat=bandages", "!head"], "move": "", "build": "", "skin": false, "cubes": [[94, 16, -2.5, -3, 5.2, 2, 7, 0, 0, 0, 0, 0], [98, 16, 0.5, -3, 5.2, 2, 7, 0, 0, 0, 0, 0]]}
 ]}

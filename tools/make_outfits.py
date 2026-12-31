@@ -102,6 +102,10 @@ class Outfit:
             self.pair("arm", lambda p: make(p, x, w), build=build, **kw)
 
     def save(self):
+        # What it adds for a moment of the night, or for its own hat (tools/outfit_extras.py).
+        import outfit_extras
+        if self.id in outfit_extras.ALL:
+            outfit_extras.ALL[self.id](self)
         for d in ("outfits", os.path.join("textures", "entity", "outfit")):
             os.makedirs(os.path.join(OUT, d), exist_ok=True)
         t = os.path.join(OUT, "textures", "entity", "outfit", self.id)

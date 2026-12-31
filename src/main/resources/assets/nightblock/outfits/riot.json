@@ -20,5 +20,7 @@
 {"on": "right_leg", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": ["!legs"], "move": "", "build": "", "skin": false, "cubes": [[88, 16, -2, 4, -2.5, 4, 5, 1, 0.4, 0, 0.3, 0]]},
 {"on": "left_leg", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": ["!legs"], "move": "", "build": "", "skin": false, "cubes": [[88, 16, -2, 4, -2.5, 4, 5, 1, 0.4, 0, 0.3, 1]]},
 {"on": "head", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": ["!cap", "!head"], "move": "", "build": "", "skin": false, "cubes": [[0, 28, -4, -8, -4, 8, 8, 8, 0.9, 0.9, 0.9, 0]]},
-{"on": "body", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": ["!chest"], "move": "", "build": "", "skin": false, "cubes": [[32, 28, -3, -0.5, 1.6, 6, 3, 1, 0.3, 0, 0.3, 0]]}
+{"on": "body", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": ["!chest"], "move": "", "build": "", "skin": false, "cubes": [[32, 28, -3, -0.5, 1.6, 6, 3, 1, 0.3, 0, 0.3, 0]]},
+{"on": "head", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": ["hurt", "!cap", "!head"], "move": "", "build": "", "skin": false, "cubes": [[46, 28, -4, -8, -4, 8, 8, 8, 0.95, 0.95, 0.95, 0]]},
+{"on": "head", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": ["hat=hockey", "!head"], "move": "", "build": "", "skin": false, "cubes": [[78, 28, -4, -8, -4, 8, 8, 8, 1.15, 1.15, 1.15, 0]]}
 ]}

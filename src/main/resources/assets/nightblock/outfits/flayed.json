@@ -12,5 +12,7 @@
 {"on": "left_leg", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": [], "move": "", "build": "", "skin": false, "cubes": [[84, 0, -2, 0, -2, 4, 12, 4, 0.3, 0.3, 0.3, 1]]},
 {"on": "right_leg", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": ["!feet"], "move": "", "build": "", "skin": false, "cubes": [[100, 0, -2, 11, -2, 4, 1, 4, 0.32, 0.32, 0.32, 0]]},
 {"on": "left_leg", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": ["!feet"], "move": "", "build": "", "skin": false, "cubes": [[100, 0, -2, 11, -2, 4, 1, 4, 0.32, 0.32, 0.32, 1]]},
-{"on": "head", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": ["!head"], "move": "", "build": "", "skin": false, "cubes": [[0, 16, -4, -8, -4, 8, 8, 8, 0.05, 0.05, 0.05, 0]]}
+{"on": "head", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": ["!head"], "move": "", "build": "", "skin": false, "cubes": [[0, 16, -4, -8, -4, 8, 8, 8, 0.05, 0.05, 0.05, 0]]},
+{"on": "head", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": ["stir", "!cap", "!head"], "move": "", "build": "", "skin": false, "cubes": [[32, 16, -4, -8, -4, 8, 8, 8, 0.95, 0.95, 0.95, 0]]},
+{"on": "head", "pivot": [0, 0, 0], "rot": [0, 0, 0], "when": ["hat=nail_crown", "!head"], "move": "", "build": "", "skin": false, "cubes": [[64, 16, -4, -8, -4, 8, 8, 8, 0.58, 0.58, 0.58, 0]]}
 ]}
