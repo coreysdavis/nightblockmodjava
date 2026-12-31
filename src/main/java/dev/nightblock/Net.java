@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "58";            // 0.185.0, the Livery (0.184.0 went out as 57)
+    private static final String VERSION = "58";            // 0.185.0, chest buttons and the Livery (0.184.0 went out as 57)
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -146,6 +146,10 @@ public final class Net {
     public record SortInventory() {}
     /** Client -> server on joining (0.184.0): the player's Nightblock version, so a mismatch can be told (VersionTag). */
     public record Hello(String version) {}
+    /** Server -> client (0.185.0): the storage screen just opened is a plain one, so it may have the chest buttons (ChestSort). */
+    public record ChestSortable(int containerId) {}
+    /** Client -> server (0.185.0): a chest button pressed: ChestSort.SORT, DEPOSIT, MATCHING, RESTOCK, TAKE or PACK. */
+    public record ChestAction(int containerId, byte what) {}
     /** Client -> server (0.173.0): the flashlight key. */
     public record FlashKey() {}
     /** Server -> client: the players whose gun flashlight is lit now (GunLight, FlashClient). */
@@ -288,6 +292,17 @@ public final class Net {
         CHANNEL.registerMessage(73, Hello.class, (m, b) -> b.writeUtf(m.version(), 64), b -> new Hello(b.readUtf(64)), (m, ctx) -> {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) ctx.get().enqueueWork(() -> VersionTag.hello(p, m.version()));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(74, ChestSortable.class, (m, b) -> b.writeVarInt(m.containerId()), b -> new ChestSortable(b.readVarInt()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(net.minecraftforge.api.distmarker.Dist.CLIENT,
+                    () -> () -> ChestSortClient.allow(m.containerId())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(75, ChestAction.class, (m, b) -> { b.writeVarInt(m.containerId()); b.writeByte(m.what()); },
+                b -> new ChestAction(b.readVarInt(), b.readByte()), (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> ChestSort.act(p, m.containerId(), m.what()));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(50, GearKey.class, (m, b) -> b.writeByte(m.what()), b -> new GearKey(b.readByte()), (m, ctx) -> {
