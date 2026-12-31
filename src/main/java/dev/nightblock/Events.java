@@ -289,6 +289,15 @@ public class Events {
         }
     }
 
+    /** 0.185.0: an arrow rings the bells that count, as a gun's bullet does (WonderShots hears those). */
+    @SubscribeEvent
+    public void onArrowBell(net.minecraftforge.event.entity.ProjectileImpactEvent e) {
+        if (!(e.getProjectile() instanceof net.minecraft.world.entity.projectile.AbstractArrow a) || !(a.getOwner() instanceof ServerPlayer p) || a.level() != p.level()
+                || !(e.getRayTraceResult() instanceof net.minecraft.world.phys.BlockHitResult r) || !a.level().getBlockState(r.getBlockPos()).is(net.minecraft.world.level.block.Blocks.BELL)) return;
+        Arena.shot(p, r.getBlockPos());
+        Structures.shot(p, r.getBlockPos());
+    }
+
     @SubscribeEvent
     public void onExplosion(ExplosionEvent.Detonate e) {
         if (!e.getLevel().isClientSide && !NbConfig.settings.explosionsBreakBlocks) e.getAffectedBlocks().clear();

@@ -1922,7 +1922,7 @@ seconds, 0.179.0): his name,
 his bar, a sting and his own music ("The Toll"). Anyone can come down later to help; nobody inside gets back out
 through the mist until it ends. He has three moves, each marked on the ground before it lands so it can be stepped
 out of: a **chain sweep** (an arc in front of him), a **pole slam** (a ring) and a **charge** down the bridge (a
-lane), after which he stands winded. The job for anyone: right-click a **toll bell** (one near each end) and he
+lane), after which he stands winded. The job for anyone: shoot or right-click a **toll bell** (one near each end) and he
 turns and stamps off towards it, and while he does, hits on his back count for half again as much. He picks someone
 else to go after every so often, so everyone gets a turn. At half health he roars: from then on he is quicker and
 sweeps twice, his music goes up a gear, his husks come out of the far gatehouse, and the bridge's edges crumble into
