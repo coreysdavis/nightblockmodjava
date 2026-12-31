@@ -491,7 +491,9 @@ public final class Destinations {
                 case "press" -> {                                                        // 0.183.0, with a "metal"
                     if (NbConfig.settings.press) {
                         Press.Metal metal = Press.Metal.of(k.prop("metal"));
+                        PressPlaces.build(level, at, f, k.prop("setting"));                 // 0.186.0: what stands round it
                         Press.build(level, gs, at, f, d.name, metal);
+                        PressPlaces.guard(level, at, f, k.prop("setting"), d.name);
                         Press.news(level, at, metal, "at " + d.name);
                     }
                 }

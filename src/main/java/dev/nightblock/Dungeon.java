@@ -864,6 +864,7 @@ final class Dungeon {
     private static void press(ServerLevel level, GameState gs, BlockPos c, int off, int deep, String zone) {
         Direction out = off % 2 == 1 ? deep > 0 ? Direction.NORTH : Direction.SOUTH : deep > 0 ? Direction.WEST : Direction.EAST;
         BlockPos mid = at(c, off, 8, 10 * deep, 1);
+        PressPlaces.boneShrine(level, mid, out, DIR[off] == out.getClockWise() ? 1 : -1, ZoneBanner.zoneName(zone));
         Press.build(level, gs, mid, out, ZoneBanner.zoneName(zone), Press.Metal.COPPER);
         // The room runs from 6 to 11 along the passage and the doorway from 7 to 9: two places are left beside it.
         for (int u : new int[]{6, 10}) light(level, at(c, off, u, 6 * deep, 1), "candle_cluster", out);

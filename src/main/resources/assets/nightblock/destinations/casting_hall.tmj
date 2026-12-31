@@ -4232,8 +4232,8 @@
      "id": 15,
      "name": "prop",
      "type": "prop",
-     "x": 360.0,
-     "y": 264.0,
+     "x": 344.0,
+     "y": 120.0,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -4641,8 +4641,8 @@
      "id": 40,
      "name": "press",
      "type": "press",
-     "x": 632.0,
-     "y": 232.0,
+     "x": 392.0,
+     "y": 248.0,
      "width": 0,
      "height": 0,
      "rotation": 0,
@@ -4652,12 +4652,17 @@
       {
        "name": "facing",
        "type": "string",
-       "value": "w"
+       "value": "n"
       },
       {
        "name": "metal",
        "type": "string",
        "value": "iron"
+      },
+      {
+       "name": "setting",
+       "type": "string",
+       "value": "casting_line"
       }
      ]
     }

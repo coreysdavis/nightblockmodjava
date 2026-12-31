@@ -421,7 +421,7 @@ def pump_house():
     m.rect("ground", 16, 12, 16, 18, WATER)
     m.rect("ground", 15, 13, 15, 17, RUBBLE)
     m.rect("ground", 17, 13, 17, 17, RUBBLE)
-    for x, z in [(15, 11), (16, 14), (16, 17)]:
+    for x, z in [(15, 11), (16, 18)]:
         m.mark("prop", x, z, name="minecraft:lily_pad")
     # The path: up from the south gate to the door, round the trough's west end; in from the east over a stone bridge.
     m.rect("ground", 6, 13, 8, 19, PATH)
@@ -432,13 +432,13 @@ def pump_house():
     # The old well the pump draws on, east of the house; buckets and cauldrons by the trough.
     m.mark("prop", 14, 3, name="old_well")
     m.mark("prop", 10, 13, name="minecraft:water_cauldron[level=3]")
-    m.mark("prop", 11, 13, name="minecraft:cauldron")
+    m.mark("prop", 9, 13, name="minecraft:cauldron")
     m.mark("prop", 4, 14, name="wilted_pot")
     m.mark("prop", 12, 17, name="drowned_basket")
     # Ferns and moss everywhere the water reaches.
-    for x, z in [(2, 15), (3, 17), (10, 15), (13, 14), (18, 9), (11, 2), (1, 5), (14, 16)]:
+    for x, z in [(2, 15), (3, 17), (18, 9), (11, 2), (1, 5)]:
         m.mark("prop", x, z, name="minecraft:fern")
-    for x, z in [(4, 16), (11, 16), (13, 9), (2, 7), (18, 12)]:
+    for x, z in [(4, 16), (13, 9), (2, 7), (18, 12)]:
         m.mark("prop", x, z, name="minecraft:moss_carpet")
     m.mark("chest", 2, 17, facing="e")
     for x, z in [(10, 9), (2, 9), (13, 18), (17, 5)]:
@@ -453,6 +453,8 @@ def pump_house():
     m.mark("ambush", 6, 0)
     m.mark("ambush", 18, 15)
     m.mark("ambush", 10, 4)
+    # The Cartridge Press, driven by a wheel in the overflow (PressPlaces.waterWheel).
+    m.mark("press", 13, 15, facing="w", metal="diamond", setting="water_wheel")
     m.save("pump_house", {"cell": 28, "gap": 8})
 
 
