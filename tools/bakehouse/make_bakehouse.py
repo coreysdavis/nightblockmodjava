@@ -94,6 +94,9 @@ def paint(px, glow, x0, y0, w, h, kind, f, rng):
                 r = math.hypot(x - cx, y - cy)
                 c = (84, 60, 36) if f != "north" or r > 1.2 else (176, 140, 90)
                 put(x, y, [v + n for v in c])
+            elif kind in spec.PAINTS:
+                edge = w > 3 and h > 3 and (x in (0, w - 1) or y == h - 1)
+                put(x, y, [v * k * (0.86 if edge else 1.0) + n for v in spec.PAINTS[kind]], kind in spec.GLOW)
             else:
                 put(x, y, (255, 0, 255))
 
@@ -171,27 +174,45 @@ def build(name, model, seed):
             entry["loop"] = True
         elif a.get("hold"):
             entry["loop"] = "hold_on_last_frame"
+        if a.get("sounds"):
+            entry["sound_effects"] = {"%.2f" % t: {"effect": s} for t, s in a["sounds"].items()}
         anims["animation.%s.%s" % (name, an)] = entry
     write(os.path.join(A, "animations", "block", name + ".animation.json"), {"format_version": "1.8.0", "animations": anims})
     write(os.path.join(A, "models", "block", name + ".json"), {"textures": {"particle": "nightblock:block/" + name}})
     print("%s: %d bones, %d boxes, texture %dx%d" % (name, len(bones), len(data["boxes"]), W, H))
 
 
+DOORS = {"cask_door": "Cask Lid", "vault_door": "Vault Door", "pie_door": "Slice of Pie", "stone_roller": "Stone Roller", "road_barrier": "Road Barrier",
+         "archery_butt": "Archery Butt", "wall_posters": "Posters", "blank_sheet": "Blank Sheet", "mantrap_jaws": "Mantrap", "wagon_side": "Wagon Side",
+         "coach_door": "Coach Door", "mushroom_door": "Flap of Cap", "wax_door": "Wax Seal", "glasshouse_door": "Glasshouse Door", "bed_leaves": "Hungry Leaves",
+         "well_lid": "Well Lid", "shell_door": "Shell Door", "pool_jaws": "Something in the Pool", "slag_door": "Slag Oven Door", "scrap_gate": "Scrap Gate",
+         "person_mould": "Mould for a Person", "boiler_hatch": "Boiler Hatch", "wall_shadows": "Shadows on the Wall", "steam_hammer": "Steam Hammer",
+         "still_coils": "Still", "office_door": "Pay Office Door", "toybox_lid": "Toy Box Lid",
+         "wake_table": "Wake Table", "plot_lilies": "Lilies", "tomb_slab": "Tomb Slab", "gibbet_arm": "Gibbet", "gallery_curtain": "Black Curtain",
+         "death_masks": "Death Masks", "coffin_ring": "Coffins", "embalm_sheets": "Sheets", "dig_boards": "Boards", "mourning_veil": "Mourning Veil",
+         "burial_ovens": "Burial Ovens", "root_arch": "Roots", "last_bricks": "The Last Bricks", "rib_room": "Ribs", "saint_shrine": "Shrine",
+         "five_jars": "Five Jars", "skull_wall": "Wall of Skulls"}
+
+
 def files():
     write(os.path.join(A, "blockstates", "bakehouse_oven.json"), {"variants": {"": {"model": "nightblock:block/bakehouse_oven"}}})
     write(os.path.join(A, "blockstates", "bakehouse_door.json"), {"variants": {"": {"model": "nightblock:block/bakehouse_door"}}})
     write(os.path.join(A, "blockstates", "bakehouse_part.json"), {"variants": {"": {"model": "nightblock:block/bakehouse_oven"}}})
+    for door in DOORS:
+        write(os.path.join(A, "blockstates", door + ".json"), {"variants": {"": {"model": "nightblock:block/" + door}}})
     lang = os.path.join(A, "lang", "en_us.json")
     names = json.load(open(lang, encoding="utf-8"))
     names["block.nightblock.bakehouse_oven"] = "Bread Oven"
     names["block.nightblock.bakehouse_door"] = "Bakehouse Door"
     names["block.nightblock.bakehouse_part"] = "Bread Oven"
+    for door, called in DOORS.items():
+        names["block.nightblock." + door] = called
     write(lang, names, 2)
-    # Knocking on the shut door with a gun in hand: TaCZ lets these blocks be used past its aiming.
+    # Knocking on a shut door, or trading over a counter (its barrier), with a gun in hand: TaCZ lets these be used past its aiming.
     tag = os.path.join(REPO, "src", "main", "resources", "data", "tacz", "tags", "blocks", "interact_key", "whitelist.json")
     text = open(tag, encoding="utf-8").read()
     t = json.loads(text)
-    vals = t["values"] + [v for v in ("nightblock:bakehouse_door",) if v not in t["values"]]
+    vals = t["values"] + [v for v in ["nightblock:bakehouse_door", "minecraft:barrier"] + ["nightblock:" + d for d in DOORS] if v not in t["values"]]
     if vals != t["values"]:
         t["values"] = vals
         with open(tag, "w", encoding="utf-8", newline="\n") as f:

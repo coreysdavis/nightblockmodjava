@@ -1,0 +1,45 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.well_lid.open": {
+   "animation_length": 0.8,
+   "bones": {
+    "lid": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "0.80": [
+       -100,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.well_lid.shut": {
+   "animation_length": 0.8,
+   "bones": {
+    "lid": {
+     "rotation": {
+      "0.00": [
+       -100,
+       0,
+       0
+      ],
+      "0.80": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

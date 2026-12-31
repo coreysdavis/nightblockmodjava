@@ -32,6 +32,7 @@ COLOURS = {"bricks": (0.36, 0.17, 0.13), "brick_dark": (0.24, 0.11, 0.09), "ston
            "iron": (0.22, 0.22, 0.25), "steel": (0.5, 0.52, 0.56), "brass": (0.66, 0.46, 0.18), "oak": (0.42, 0.3, 0.17),
            "wood": (0.55, 0.42, 0.26), "dark": (0.04, 0.03, 0.03), "soot": (0.08, 0.07, 0.07), "fire": (1.0, 0.6, 0.15),
            "ember": (1.0, 0.35, 0.08), "bread": (0.7, 0.45, 0.2), "log_end": (0.6, 0.48, 0.3)}
+COLOURS.update({k: tuple(c / 255.0 for c in v) for k, v in spec.PAINTS.items()})
 
 
 def to_b(x, y, z):

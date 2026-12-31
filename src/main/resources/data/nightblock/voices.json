@@ -22,8 +22,9 @@
 //    "closing" - said once as its shop starts to shut, to everybody within 16 blocks, with the shutter starting down.
 //                Day shops say it about 30 seconds before dark (settings shopWarnSeconds); the dead's shops say it at
 //                dawn. A keeper with no "closing" says "closing_default" instead.
-//    "evicted" - said to a player put out of a walk-in place as it shuts. Only the Bakehouse (the baker) does that
-//                today; the others are written ready for when their places become walk-ins. One with none says
+//    "evicted" - said to a player put out of a walk-in place as it shuts. The baker, the
+//                brewer and the collector have rooms with doors; the mason, fletcher, painter and smith say it to
+//                anybody standing where the bricks, boards, sheet or gate go. The others are ready for later. One with none says
 //                "evicted_default".
 //    "knocked" - (the moth only) its own answer when somebody tries its shut shop, in place of the shutter's answers.
 //  "knocked": what a shut shop answers when somebody right-clicks its keeper, one picked at random, by the kind of
@@ -70,7 +71,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE GARDENER - Orchard Isle, one of the eight home shops round the home block.
     // Looks: a scarecrow still on its post; the head turns right over in the shade of the hat. (His lines say a crow does the picking.)
-    // Place: no stall - the scarecrow on his post in a ring of dead fruit trees hung with carved-pumpkin lanterns.
+    // Place: no stall - the scarecrow on his post in a ring of dead fruit trees hung with carved-pumpkin lanterns, which go out when he shuts.
     // Sells: Oak Saplings x2 (3), Wheat Seeds x8 (2), Bone Meal x8 (3), Water Bucket (6), Sugar Cane x4 (4), Carrots x4 (3), Baked Potatoes x6 (3), Moon Amulet (6).
     // Special: no 'only here' ware. The Moon Amulet makes night fall at once when used.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -100,7 +101,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE MASON - Mason's Rock, one of the eight home shops round the home block.
     // Looks: a man who has walled himself in; one brick is loose, and there is somebody in there.
-    // Place: no stall - the tower he is bricking himself into, one gap left at the front, scaffolding and mortar round it.
+    // Place: no stall - the tower he is bricking himself into, one gap left at the front, scaffolding and mortar round it. Shut: the gap is bricked up but for a slot.
     // Sells: Stone Bricks x32 (4), Glass x16 (4), Lanterns x4 (4), Ladders x16 (3), Scaffolding x16 (5), Oak Stairs x16 (3), White Wool x16 (4).
     // Special: no 'only here' ware.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -130,7 +131,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE FLETCHER - Fletcher's Roost, one of the eight home shops round the home block.
     // Looks: somebody shot him long ago; he keeps the arrow in, aims with his other eye, and has a great deal of neck.
-    // Place: a roofed deck a step up, a rope basket at its rail, archery butts and a fletching table below.
+    // Place: a roofed deck a step up, a rope basket at its rail, archery butts and a fletching table below. Shut: the basket is drawn in and boards stand along the rail.
     // Sells: Bow (8), Arrows x16 (4), Crossbow (12), Spectral Arrows x8 (6), Spyglass (6), Fishing Rod (5), Leads x2 (4).
     // Special: no 'only here' ware. Spectral Arrows make what they hit glow through walls.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -160,7 +161,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE PAINTER - Painter's Isle, one of the eight home shops round the home block.
     // Looks: a portrait in a gilt frame where his head should be - a good likeness, until it sees you.
-    // Place: an open-air studio; the easels' canvases show the players; he stands in an empty gilt frame.
+    // Place: an open-air studio; the easels' canvases show the players; he stands in an empty gilt frame. Shut: a dust sheet hangs in the frame.
     // Sells: Red, Yellow, Blue, Pink and White Dye x8 (2 each), White Terracotta x16 (3), Paintings x4 (3), Flower Pots x4 (2), Candles x4 (3), Moon Amulet (6).
     // Special: no 'only here' ware. The Moon Amulet makes night fall at once when used.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -190,7 +191,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE SMITH - Smithy Crag, one of the eight home shops round the home block.
     // Looks: an anvil for a head, and nowhere else to do the hammering; small flames flicker over it while he works.
-    // Place: an open forge in a cave mouth, the hearth lighting him from below.
+    // Place: an open forge in a cave mouth, the hearth lighting him from below. Shut: the fire is out and an iron gate is across.
     // Sells: Iron Helmet (12), Iron Chestplate (20), Iron Leggings (16), Iron Boots (10), Shield (8), Iron Pickaxe (10), Iron Axe (8).
     // Special: the Gunsmith machine is always dealt onto Smithy Crag - it sells attachments for your guns.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -220,7 +221,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE BREWER - Brewer's Perch, one of the eight home shops round the home block.
     // Looks: an empty hood that holds nothing but sleep; what is awake lives in the glass bottle.
-    // Place: a giant cask on its side made into a room, open end towards you, bottles and candles inside.
+    // Place: a walk-in: a giant cask on its side made into a room, bottles and candles inside, its round lid the door.
     // Sells: Healing Splash (10), Regeneration 8 min (12), Strength 8 min (14), Swiftness 8 min (8), Fire Resistance 8 min (8), Moon Amulet (6).
     // Special: no 'only here' ware. The Moon Amulet makes night fall at once when used.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -250,7 +251,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE COLLECTOR - Gilded Isle, one of the eight home shops round the home block (the dearest of them).
     // Looks: a curator with six hands, so as not to lose count.
-    // Place: a cabinet of curiosities - a small dark vault of glass cases and gold behind a glass counter.
+    // Place: a cabinet of curiosities - a walk-in: a small dark vault of glass cases and gold behind a glass counter, with a round vault door.
     // Sells: Golden Apples x2 (20), Enchanted Golden Apple (60), Totem of Undying (80), Diamonds x3 (30), Bottles o' Enchanting x16 (15).
     // Special: the Eclipse Nexus machine is always dealt onto Gilded Isle - it turns the gun in your hand into an Eclipse weapon.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -280,7 +281,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE WAKE BAKER - The Wake Table, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: the baker's body, dead - bone skin, blue eyes, a candle on the hat, blue soul fire burning in the chest.
-    // Place: a booth; a little range with blue fire in it on the counter.
+    // Place: a long table laid out of doors for a funeral tea, a candle at every place, the coffin behind him and one chair pulled out. Shut: the candles go out.
     // Sells: Stale Bread x12 (2), Cookies x16 (2), Cake (3), Steak x4 (9), Honey Bottles x2 (8), Milk (8), Funeral Loaf (12).
     // Special: Funeral Loaf - for ten minutes, being hit does not stop you healing.
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -308,7 +309,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE WEEPING GARDENER - The Weeping Plot, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: buried to the chest in the bed she keeps; lilies have come up through the only two holes there were (her eyes).
-    // Place: a booth.
+    // Place: one railed bed as long as a person, her in it among the lilies. Shut: the lilies close and she lies back down.
     // Sells: Bone Meal x16 (2), Beetroot Seeds x8 (1), Dark Oak Saplings x4 (3), Carrots x4 (6), Wheat Seeds x8 (5), Water Bucket (12), Corpse Meal x2 (12).
     // Special: Corpse Meal - one handful, and everything planted within three blocks is ripe at once.
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -336,7 +337,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE TOMBCUTTER - The Tombcutter's, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: his head is a headstone, and he does the lettering himself; he leaves the name until he has seen whose it is.
-    // Place: a booth; stone dust drifts from his chisel while he works.
+    // Place: a stone yard, rows of blank headstones and a finished one on a rail. Shut: the finished one is run across in front of him.
     // Sells: Deepslate Bricks x48 (5), Stone Bricks x48 (4), Iron Bars x16 (5), Ladders x16 (7), Glass x16 (9), Scaffolding x16 (11), Burial Wall x2 (12).
     // Special: Burial Wall - use it on the ground and a deepslate-brick wall five wide and three high comes up across your way.
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -358,13 +359,15 @@
         "Yours came out beautifully. It's a pity you'll never get to read it."
       ],
       // closing - said at dawn: daylight blurs the letters on his face; he'll carve again after dark.
-      "closing": "Daylight blurs the letters on my face. I'll carve again once it's dark."
+      "closing": "Daylight blurs the letters on my face. I'll carve again once it's dark.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Mind the slab. It's finished, and I'd hate to have to put your name on it."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE GIBBETED FLETCHER - The Gibbet Stand, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: hanged in a cage at the crossroads; he has had a long time to work his arms out through the bars.
-    // Place: a booth beside the gibbet.
+    // Place: a crossroads; his cage hangs over it, his wares round him in smaller cages. Shut: the cage is winched up two blocks.
     // Sells: Arrows x32 (4), Hangman's Arrows x4 (8), Bow (5), Crossbow (18), Leads x2 (8), Spyglass (12), Gibbet Chain x2 (10).
     // Special: Gibbet Chain - use it at an edge: it hangs down up to 24 blocks and can be climbed. (Hangman's Arrows hoist what they hit by the neck for six seconds.)
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -392,7 +395,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE MASK PAINTER - The Last Likeness, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: she paints the dead as they were, from death masks; behind her own mask are only the eyes of all the others.
-    // Place: a booth.
+    // Place: a gallery with no roof, open at both ends, death masks down both sides. Shut: black curtains fall at both ends.
     // Sells: Black Dye x16 (2), White Dye x16 (2), Candles x8 (2), Red Dye x8 (5), Yellow Dye x8 (5), Paintings x4 (7), Death Mask (10).
     // Special: Death Mask - for twenty seconds monsters take you for one of them, until you hit or shoot. Guardians are not fooled.
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -414,13 +417,15 @@
         "I've worn so many faces that I can't remember which one was mine."
       ],
       // closing - said at dawn: begs them not to look at the dead in daylight.
-      "closing": "Please don't look at us in this light. None of us was painted for the sun."
+      "closing": "Please don't look at us in this light. None of us was painted for the sun.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Everybody out before the curtains come down. The ones who stay end up on the wall."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE COFFIN SMITH - The Coffin Forge, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: he makes the nails and the box they go in; he stands in an upright coffin he was asked to finish from the inside, lid hinged at his side.
-    // Place: a booth; soul fire shows inside the coffin when he looks up at somebody.
+    // Place: a half ring of coffins stood on end, him in the middle one; one is empty, and has a plate on it that says YOU. Shut: the lids close, his last.
     // Sells: Iron Shovel (3), Iron Axe (5), Shield (5), Iron Boots (7), Iron Helmet (18), Iron Chestplate (30), Coffin Nails (14).
     // Special: Coffin Nails - mends all the armour, shields and tools you carry, as good as new. Not guns.
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -448,7 +453,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE EMBALMER - The Embalmer's, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: a beaked figure that everybody takes for a plague doctor in a mask. It is not a mask.
-    // Place: a booth, with somebody laid out on the table.
+    // Place: a pale pavilion on columns, open all round, somebody under a sheet and things in jars. Shut: sheets are drawn between the columns.
     // Sells: Healing Splash (7), Night Vision 8 min (5), Slow Falling 4 min (6), Regeneration 8 min (18), Swiftness 8 min (14), Embalming Fluid (12).
     // Special: Embalming Fluid - drink it: poison, wither, slowness and the like leave you, and stay away for three minutes.
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -470,13 +475,15 @@
         "Breathe out for me, slowly. Good. Now try not to breathe back in."
       ],
       // closing - said at dawn: they'll both start to turn in the heat - go.
-      "closing": "You'll start to turn in this heat, and so will I. Off you go."
+      "closing": "You'll start to turn in this heat, and so will I. Off you go.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out from under the sheets, please. I would have to start work on you."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE GRAVE ROBBER - The Grave Robber's, one of the Cemetery's eight trade shops (three are dealt each run): the home trade gone wrong.
     // Looks: a silent grave robber with a sack over both shoulders, bigger than he is; the thing he dug up does the selling.
-    // Place: a booth, a spade leaning on it and somebody's crown on the counter.
+    // Place: an open dig, the finds laid out along its edge. Shut: he ducks, and boards go over his corner of it.
     // Sells: Bones x16 (1), Gold Ingots x8 (6), Bottles o' Enchanting x16 (12), Diamonds x3 (38), Golden Apples x2 (26), Totem of Undying (50), Grave Robber's Spade (25).
     // Special: Grave Robber's Spade - break graves, urns and old bones with it: there is always something under them. Sixty blocks and it is done.
     // Hours: the dead's hours - opens 2 minutes before dark, shuts about 30 seconds after dawn (so it is shut all day).
@@ -498,13 +505,15 @@
         "The last man who asked where we found all this is in the sack with the rest."
       ],
       // closing - said at dawn: the robber sleeps by day, so it lies in the sack and waits.
-      "closing": "He sleeps through the day now, so I just lie in the sack and wait."
+      "closing": "He sleeps through the day now, so I just lie in the sack and wait.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out of the hole, please. He's putting the boards over, and he doesn't check first."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE MUSHROOM BAKER - The Proving Mound, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: a drowned baker; what grew in his skull got so big it split the head open, and it does the baking now. Spores drift off it.
-    // Place: a booth.
+    // Place: a walk-in: the inside of a giant mushroom, pale stem walls under a red cap. Shut: a flap of the cap comes down over the door.
     // Sells: Mushroom Stew (1), Bread x8 (3), Cake (4), Baked Potatoes x8 (7), Cooked Chicken x4 (9), Golden Carrots x6 (14), Rising Bun x2 (10).
     // Special: Rising Bun - eat it, and for ninety seconds you jump three blocks high and come down slowly.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -526,13 +535,15 @@
         "There's room for us in your head too, and it's so warm in there."
       ],
       // closing - they close at dark, and close over whatever is still inside - leave now.
-      "closing": "We close at dark, and when we close, we close over everything inside."
+      "closing": "We close at dark, and when we close, we close over everything inside.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out you come, before the cap folds down. Anything left inside starts to rise."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE POTTED GARDENER - The Hungry Bed, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: the plant keeps the shop. It has potted the gardener.
-    // Place: a booth.
+    // Place: a flowerpot as big as a room with a piece out of its front, the last gardener's boots beside it. Shut: the leaves fold in over the rim.
     // Sells: Glow Berries x12 (2), Jungle Saplings x4 (2), Melon Seeds x6 (3), Cocoa Beans x6 (3), Potatoes x4 (6), Sweet Berries x6 (5), Snare Seed x2 (10).
     // Special: Snare Seed - plant it: roots come up five blocks across and hold whatever walks in for 45 seconds.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -554,13 +565,15 @@
         "Smell the bloom, go on. Everybody does, sooner or later."
       ],
       // closing - the flower is folding up for the night - mind their fingers.
-      "closing": "The flower is folding up for the night. Mind your fingers in the petals."
+      "closing": "The flower is folding up for the night. Mind your fingers in the petals.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Hop out of the pot, quickly. It's closing, and it isn't fussy."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE WELL MASON - The Wellhead, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: a bricklayer who went down to mend the well; her long arms do the work up top, the rest of her stays down there.
-    // Place: a booth over the well; water drips from her.
+    // Place: a stone well you can walk round, under a little roof, a bucket of wares beside it; water drips from her. Shut: she goes down and the lid goes on.
     // Sells: Mossy Stone Bricks x48 (4), Mud Bricks x48 (3), Prismarine Bricks x32 (5), Sea Lanterns x4 (6), Glass x16 (8), Iron Bars x16 (10), Bottomless Bucket (16).
     // Special: Bottomless Bucket - pour out as much water as you like. It stays full.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -588,7 +601,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE REED FLETCHER - The Reed Blind, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: a very patient thing among bulrushes that only wants to see the arrow in your hand - folded wings, arms folded as if praying, a bit of a person's coat for a quiver strap.
-    // Place: a booth.
+    // Place: boards through shallow water and tall reeds, turning before they get to her. Shut: the one lamp goes out and she keeps still.
     // Sells: Bamboo x16 (1), Arrows x32 (6), Poison Arrows x8 (6), Fishing Rod (3), Bow (10), Shears (7), Patient Reed (12).
     // Special: Patient Reed - for a minute nothing sees you while you stand still. Guardians are not fooled.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -616,7 +629,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE MOTH - The Moth Room, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: a small shy person in a big soft cloak; it is not a cloak, and the eyes on it are not painted. A moth.
-    // Place: a booth with lanterns it cannot leave alone.
+    // Place: a round pavilion hung with strips of gauze, open in front and at both sides, one lantern in a cage. Shut: the lantern goes out.
     // Sells: Green Dye x16 (2), Pink Dye x16 (2), Lanterns x6 (3), Glowstone x8 (6), White Wool x16 (3), Purple Dye x8 (6), Eyespot Fan (16).
     // Special: Eyespot Fan - snap it open, and monsters in front of you run from what looks back. Sixteen times.
     // Hours: the moth keeps the dead's hours - open from 2 minutes before dark until about 30 seconds after dawn.
@@ -646,7 +659,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE HERMIT SMITH - The Tidewrack Forge, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: a good suit of armour; somebody new has moved in and is proud of the place (by its lines, something that lives in shells).
-    // Place: a booth.
+    // Place: a giant spiral shell on its side in a rock pool, a forge in its mouth. Shut: the shell's own round door closes.
     // Sells: Chainmail Chestplate (8), Chainmail Leggings (6), Iron Leggings (13), Turtle Shell (12), Iron Sword (6), Iron Pickaxe (12), Barnacle Soles (8).
     // Special: Barnacle Soles - for five minutes no blow can push you, not even off an edge.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -674,7 +687,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE HIVE - The Quiet Hive, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: a beekeeper's suit with a comb for a head; nobody has kept these bees for years - they keep the suit going, for the look of the thing.
-    // Place: a booth; honey drips from the veil.
+    // Place: a walk-in: a six-sided room of honeycomb under a straw skep; honey drips from the veil. Shut: wax runs down over the doorway.
     // Sells: Honey Bottles x4 (4), Honey Blocks x4 (4), Regeneration (8), Healing Splash (9), Leaping 8 min (9), Fire Resistance 8 min (14), Royal Jelly (14).
     // Special: Royal Jelly - eat it, and you and everybody within twelve blocks are healed completely.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -696,13 +709,15 @@
         "You have a warm, dry head. We couldn't help noticing."
       ],
       // closing - the bees all go home at dusk, and home is the suit.
-      "closing": "We all go home at dusk, every one of us, and home is in here."
+      "closing": "We all go home at dusk, every one of us, and home is in here.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "We're sealing up now. Please buzz off home, as nicely as you can."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE ANGLER - The Lantern Pool, one of the Sunken Garden's eight trade shops (three are dealt each run): what lived there has moved in.
     // Looks: such a friendly little man who never seems to touch the ground - a puppet on the lure of something huge in the pool, whose jaw is under the counter.
-    // Place: a booth at the water's edge; water drips from him when he looks at you.
+    // Place: a railed jetty over a pool, him at the end of it; water drips from him when he looks at you. Shut: his light goes out and great teeth stand up round him.
     // Sells: Prismarine Crystals x8 (2), Name Tag (3), Ender Pearls x4 (9), Lapis Lazuli x16 (5), Diamonds x3 (28), Enchanted Golden Apple (72), Dredge Net (20).
     // Special: Dredge Net - everything lying about within 48 blocks comes to you. Twenty-four hauls.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -724,13 +739,15 @@
         "What lovely shoes you have! It would hate to waste a good pair of shoes!"
       ],
       // closing - good night, friend - 'it' will keep the light on for you (the lure).
-      "closing": "Good night, friend! It will keep the light on for you! It always does!"
+      "closing": "Good night, friend! It will keep the light on for you! It always does!",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Step back, friend! Off the end, off the end! It's closing its mouth!"
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE SLAG BAKER - The Slag Oven, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: the baker's body in grey work clothes and a welder's visor, a fan on a bent pipe off a pack on its back; smoke comes off it.
-    // Place: a booth; a slab of hot iron with buns on it.
+    // Place: an iron oven as big as a shed, him in its mouth; rails run out of it, with trucks of buns cooling. Shut: the oven door comes up.
     // Sells: Baked Potatoes x16 (4), Bread x16 (4), Dried Kelp x32 (3), Cooked Mutton x6 (7), Apples x6 (10), Milk (14), Lunch Tin (24).
     // Special: Lunch Tin - a meal once a day, a different one each day.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -752,13 +769,15 @@
         "It's cooler inside the ovens than it is out here, if you can believe it."
       ],
       // closing - the ovens are banked for the night; keep away from the door.
-      "closing": "The ovens are banked for the night. Don't stand anywhere near the door."
+      "closing": "The ovens are banked for the night. Don't stand anywhere near the door.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Mind your toes, the oven door's coming up. You don't want to be on this side of it."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE IRON GARDENER - The Rust Garden, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: something came up between the plates of a riveted iron body; it is all cutting edge.
-    // Place: a booth.
+    // Place: a formal garden of scrap: pipes trained like fruit trees, cogs for flowers, beds of slag. Shut: the steel gates close.
     // Sells: Weeping Vines x8 (2), Nether Wart x6 (3), Crimson Fungus x4 (3), Wheat Seeds x6 (8), Dirt x16 (8), Oak Saplings x2 (8), Slag Sapling (14).
     // Special: Slag Sapling - plant it: up comes a tree with iron, copper, coal and a little gold in its crown.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -780,13 +799,15 @@
         "Anything will grow in this soil, as long as you feed it enough men."
       ],
       // closing - it folds itself up at dark - keep clear of the edges.
-      "closing": "It folds itself up when it gets dark, so keep well clear of the edges."
+      "closing": "It folds itself up when it gets dark, so keep well clear of the edges.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out through the gate, and don't brush against anything. I'm shutting it now."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE CAST MASON - The Mould Shop, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: everything here is cast, and so is she - and she is not set yet. Lava drips from her when stared at; smoke otherwise.
-    // Place: a booth.
+    // Place: a person-shaped mould as tall as a house, standing open like a book behind her. Shut: the halves close on her.
     // Sells: Blackstone Bricks x48 (4), Iron Bars x32 (4), Bricks x32 (4), Cut Copper x32 (5), Oak Planks x32 (8), Obsidian x4 (10), Girder x2 (12).
     // Special: Girder - use it at an edge: a steel deck runs out ahead of you, two wide and up to 16 blocks long.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -808,13 +829,15 @@
         "I start to run a little when people stare at me, so please look somewhere else."
       ],
       // closing - she has to set overnight - don't jog the mould on the way past.
-      "closing": "I have to set overnight. Please don't jog the mould on your way past."
+      "closing": "I have to set overnight. Please don't jog the mould on your way past.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Step away from the mould, please. There's only room in it for one of us."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE RIVETER - The Rivet Stand, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: a smooth iron head with a great many small holes in it, each with a rivet waiting in it until it is wanted.
-    // Place: a booth.
+    // Place: a walk-in: the inside of a great boiler on its side, one plate still missing. Shut: a round hatch swings to.
     // Sells: Arrows x48 (6), Crossbow (8), Shears (3), Chains x8 (3), Chain Arrows x4 (10), Bow (14), Homing Rivet (14).
     // Special: Homing Rivet - use it once to mark where you stand, and again, from anywhere, to be pulled back. (Chain Arrows chain up to four monsters to the spot for eight seconds.)
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -836,13 +859,15 @@
         "I'd take my hat off to you, but somebody riveted it on years ago."
       ],
       // closing - he gets prickly at night and can't help where it goes - leave.
-      "closing": "I'm closing the doors. I get prickly at night, and I can't help where it goes."
+      "closing": "I'm closing the doors. I get prickly at night, and I can't help where it goes.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out of the boiler, quickly and quietly. I can feel them starting to come out."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE SHADOW - The Scorched Wall, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: there was a flash; this is the mark it left on the wall, and it is still working. Ash drifts off the wall.
-    // Place: a booth backed by the scorched wall.
+    // Place: a bare yard, one white wall and one floodlight; a bicycle, a chair and a ladder are only shadows on it, and so is he. Shut: the light goes out and they are gone.
     // Sells: Black Dye x16 (1), Orange Dye x16 (2), Gray Concrete x32 (3), Torches x32 (3), Blue Dye x8 (6), Paintings x4 (9), High-Visibility Paint (6).
     // Special: High-Visibility Paint - throw it at a monster: for ten seconds all the others go for that one.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -870,7 +895,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE HEADSTRONG SMITH - The Headstrong Smithy, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: the anvil was always free, and always the right height - his flattened head is it. Sparks and smoke rise off it.
-    // Place: a booth.
+    // Place: a steam hammer two storeys tall, his head under it; it thumps now and then. Shut: the hammer comes down and stays there.
     // Sells: Iron Ingots x8 (7), Iron Pickaxe (5), Iron Sword (5), Anvil (12), Iron Chestplate (17), Diamond Boots (34), Pocket Crucible (14).
     // Special: Pocket Crucible - smelts all the ore and cooks all the food you carry, at once. Eight times.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -898,7 +923,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE DISTILLED BREWER - The Still, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: it takes a good while to distil anybody; she is in the still, and nearly clear. Steam comes off the top.
-    // Place: a booth.
+    // Place: copper pipe wound round the glass she is in, all dripping into one bottle. Shut: the steam stops and the lamps go out.
     // Sells: Fire Resistance 8 min (5), Swiftness 8 min (8), Water Breathing 8 min (7), Healing Splash (10), Regeneration 8 min (14), Overtime Tonic (10).
     // Special: Overtime Tonic - the good potion effects you have now last five minutes longer. Not strength or resistance.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -926,7 +951,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE PAY OFFICE - The Pay Office, one of the Foundry's eight trade shops (three are dealt each run): the works has made parts of its people.
     // Looks: the pay office itself, with a glaring face where the numbers were. It opens when you are due, and you are overdue.
-    // Place: a booth.
+    // Place: a walk-in: an office with rails to queue between, a bench, a clock, and one window. Shut: the window's grille and the front door.
     // Sells: Gold Ingots x8 (7), Redstone x32 (4), Clock (2), Diamonds x3 (24), Netherite Scrap (48), Totem of Undying (60), Time Card (16).
     // Special: Time Card - punch it by day, and the night comes two minutes later. Once a day.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -948,7 +973,9 @@
         "Did you hear the clock tick just then? That was another hour of yours gone."
       ],
       // closing - the office is clocking off; the player, it says, is not.
-      "closing": "The office is clocking off for the night. You, I'm afraid, are not."
+      "closing": "The office is clocking off for the night. You, I'm afraid, are not.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "The office is closed. You will have to queue again from the beginning tomorrow."
     },
 
     // ------------------------------------------------------------------------------------------------------------
@@ -1038,7 +1065,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE INNKEEPER - The Last Inn, one of the Old Road's own islands (when the run starts elsewhere, it comes once the Old Road's gate is opened).
     // Looks: 'there is always a room; it is quite a small room' - everybody's keys on him, a door beside him that is being looked through, a candle and a bell to ring for service.
-    // Place: a booth.
+    // Place: a walk-in: an inn front three floors high, a desk, a wall of keys, doors up the walls that are far too small. Shut: the front door, and one window lights upstairs.
     // Sells: Torches x16 (2), Bread x6 (3), Cobblestone x64 (5), Iron Bars x16 (8), Healing Potion (12), Golden Apples x2 (20).
     // Special: no 'only here' ware.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1060,7 +1087,9 @@
         "Sign the guest book, just your first name. That's all they'll need for the stone."
       ],
       // closing - he is locking the front door, and the player's room as well.
-      "closing": "I'm locking the front door now, and the door to your room as well."
+      "closing": "I'm locking the front door now, and the door to your room as well.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "We're full tonight, I'm afraid. Out you go, and mind the step."
     },
 
     // ------------------------------------------------------------------------------------------------------------
@@ -1206,7 +1235,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE MOURNER - Mourner's Rest, the Cemetery's first stall (a candle-lit stall among the headstones).
     // Looks: she has cried her eyes out, all but one; a veil drawn over her, a wet handkerchief, and a wrist and hand on her that are not hers (her lines: his).
-    // Place: a booth.
+    // Place: an old lychgate with benches in it, a bank of candles, her veil hung across the back. Shut: the veil is drawn across the front.
     // Sells: Soul Lanterns x4 (4), Candles x8 (3), Deepslate Bricks x32 (6), Iron Bars x16 (8), Healing Potion (12), Golden Apples x2 (20), Bookshelves x4 (10), Totem of Undying (60), Moon Amulet (6).
     // Special: no 'only here' ware. The Moon Amulet makes night fall at once when used.
     // Hours: day hours (her island's hours: "day") - she is not dead, and her Moon Amulets are wanted by day. Her shutter is still the Cemetery's gate.
@@ -1228,7 +1257,9 @@
         "Buy something for the pain. I tried it myself, but it takes something back."
       ],
       // closing - said ~30 s before dark: she can't be out after dark - he'll want his hand back.
-      "closing": "I can't be out after dark. He'll want his hand back."
+      "closing": "I can't be out after dark. He'll want his hand back.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "I'm drawing the veil now. Please go home while you still can."
     },
 
     // ------------------------------------------------------------------------------------------------------------
@@ -1346,7 +1377,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE FLORIST - The Lily Stall, the Sunken Garden's first stall (a stall under a striped awning, knee-deep in flowers).
     // Looks: she does a lovely arrangement, and she is in it, with a ribbon round her neck.
-    // Place: a booth.
+    // Place: a walk-in: a small glasshouse full of lilies, half its panes gone green. Shut: the glass door shuts and the lamps go out.
     // Sells: Moss Blocks x32 (4), Scaffolding x16 (6), Glow Berries x12 (4), Bone Meal x16 (4), Oak Saplings x4 (5), Water Bucket (8), Regeneration Potion (12), Enchanted Golden Apple (80).
     // Special: no 'only here' ware.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1368,7 +1399,9 @@
         "I'd lend you a hand, but I've already used every one of them in the display."
       ],
       // closing - the petals come down at dusk - tuck in your fingers.
-      "closing": "We close at dusk, so tuck your fingers in as the petals come down."
+      "closing": "We close at dusk, so tuck your fingers in as the petals come down.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out you go, dear, and mind the lilies. I'm shutting the glass."
     },
 
     // ------------------------------------------------------------------------------------------------------------
@@ -1486,7 +1519,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE TINKER - The Tinker's Stall, the Foundry's first stall (iron, tools and things that keep monsters out).
     // Looks: 'go on, turn the handle' - a jack-in-the-box tinker (his spring runs up through his neck), a wound-up tin somebody on the counter.
-    // Place: a booth.
+    // Place: a toy box as big as a shed with its lid up, him in the middle of it. Shut: he goes down and the lid comes down.
     // Sells: Blackstone Bricks x32 (6), Iron Ingots x8 (10), Iron Door (6), Buttons x4 (2), Shield (12), Crossbow (15), Arrows x32 (8), Diamond Pickaxe (35).
     // Special: no 'only here' ware.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1508,13 +1541,15 @@
         "You jumped! You did, I saw you jump! Turn the handle again!"
       ],
       // closing - back into the box; nobody turn the handle while they sleep.
-      "closing": "Back into the box we go. Nobody turn the handle while we're sleeping."
+      "closing": "Back into the box we go. Nobody turn the handle while we're sleeping.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out of my box! Out, out! It's only big enough for me and him."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE SHROUD - The Funeral Oven, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
     // Looks: a shroud, still at its kneading. There is nobody under it.
-    // Place: a booth.
+    // Place: a place of its own: burial niches across the end of a chamber, used for ovens, a loaf in each; the shroud kneads on a tomb lid. Shut: the niches go dark.
     // Sells: Bread x8 (4), Mushroom Stew x2 (4), Baked Potatoes x8 (5), Cookies x16 (4), Honey x2 (8), Grave Bread (8).
     // Special: Grave Bread - eat it, and the next thing that hits you does nothing.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1542,7 +1577,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE ROOTS - The Root Cellar, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
     // Looks: the roots came down through the roof and found somebody to wear - a skeleton walking in roots.
-    // Place: a booth.
+    // Place: a place of its own: roots down through the chamber's roof, grown into an arch, mushrooms on every shelf. Shut: the roots close across the arch.
     // Sells: Bone Meal x24 (6), Brown Mushrooms x8 (3), Glow Berries x12 (4), Moss Blocks x16 (3), Rooted Dirt x32 (3), Corpse Candles x4 (7).
     // Special: Corpse Candles - they burn blue while a monster is within 16 blocks.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1564,13 +1599,14 @@
         "Mind where you step. Most of that floor is me."
       ],
       // closing - they go back down into the soil to grow at night.
-      "closing": "We're going back down into the soil. We do our growing at night."
+      "closing": "We're going back down into the soil. We do our growing at night.",
+      "evicted": "Out from under the arch, please. We close quickly, and we hold on."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE WALLED MASON - The Unfinished Wall, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
     // Looks: he was walling somebody up, and was on the wrong side of it when he had finished - bricked in to the chin, one hand got out.
-    // Place: a booth.
+    // Place: a place of his own: a wall from side to side of a chamber, one gap in it, and him built into that to the chin. Shut: he sets the last bricks and leaves a slot.
     // Sells: Stone Bricks x64 (6), Bricks x32 (5), Polished Andesite x48 (4), Stone Brick Walls x16 (3), Iron Bars x16 (7), Loose Bricks x8 (12).
     // Special: Loose Bricks - you can walk through them, and nothing else can. Monsters still claw them down.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1598,7 +1634,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE BONE BOWYER - The Bone Bow, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
     // Looks: a skeleton whose ribs made the best bow; it draws itself.
-    // Place: a booth.
+    // Place: a place of its own: a giant ribcage for a room, strung like a bow from end to end, a candle on every rib. Shut: the candles go out.
     // Sells: Arrows x32 (6), Bones x16 (2), Bow (6), Crossbow (12), Spectral Arrows x8 (8), Bone Whistle (16).
     // Special: Bone Whistle - blow it and get away: they all go to where it was blown. Eight times.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1626,7 +1662,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE GILDED SAINT - The Gilded Saint, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
     // Looks: a saint in her gold, a face in two leaves (a shrine); somebody has been living in there, and talks for her.
-    // Place: a booth like a shrine, with doors.
+    // Place: a place of her own: a side chapel with kneelers and banks of candles, and her shrine, all gold leaf, with its two doors. Shut: the doors close.
     // Sells: Paintings x6 (3), Candles x12 (4), Glow Item Frames x4 (4), Yellow Dye x16 (2), Golden Apples x2 (20), Saint's Eye (18).
     // Special: Saint's Eye - hang it on a wall: whatever it stares at can only crawl. It weeps while it looks.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1684,7 +1720,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE FIVE JARS - The Five Jars, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
     // Looks: they put her away as the custom was, each part in a jar of its own, and all of them came along: a calm face on one lid, a mouth in one, eyes in another, a helping hand.
-    // Place: a booth.
+    // Place: a place of her own: five plinths in a half ring, each jar lit its own colour. Shut: the lights go out one at a time.
     // Sells: Healing Potion (12), Regeneration Potion (12), Night Vision 8 min (4), Slow Falling (6), Milk (5), Last Breath (14).
     // Special: Last Breath - carry it: go down at night, and you have ten seconds more on your feet first.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1712,7 +1748,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE CHATTERING WALL - The Chattering Wall, one of the Crypt's eight trade shops (three are dealt each run), down in the halls under the dead.
     // Looks: a wall of skulls on long bones, every one of them with something to add - they all want to tell you the price.
-    // Place: a booth.
+    // Place: a place of its own: the whole end wall of a chamber is skulls, floor to roof, the shopkeeper among them. Shut: every eye goes out at once.
     // Sells: Gold Ingots x6 (8), Ender Pearls x2 (12), Spyglass (3), Diamonds x2 (20), Totem of Undying (60), Borrowed Skull (28).
     // Special: Borrowed Skull - carry it: it pays for the next perk you buy, whatever it costs. One perk a day.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1740,7 +1776,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE PIE BAKER - The Blackbird Pie, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: four and twenty of them, and nobody asked what else was in it - a pie full of blackbirds (one has found an eye, one got out feet up).
-    // Place: a booth.
+    // Place: a walk-in: a pie the size of a house, one slice out of it for the way in. Shut: the slice slides back.
     // Sells: Bread x12 (4), Cooked Chicken x8 (6), Apples x8 (5), Eggs x8 (2), Honey x2 (8), Shared Pie (10).
     // Special: Shared Pie - one pie, and everybody within 24 blocks heals faster until dawn.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1762,13 +1798,15 @@
         "Would you like a slice? They'll want something from you in return."
       ],
       // closing - the lid goes on the pie; the birds sleep while it's dark.
-      "closing": "The lid is going on the pie. The birds stay asleep as long as it's dark."
+      "closing": "The lid is going on the pie. The birds stay asleep as long as it's dark.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Out you come, before the slice goes back. You don't want to be baked in with them."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE WICKER MAN - The Harvest Row, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: they wove it in a day, for the harvest; it is nearly always full.
-    // Place: a booth.
+    // Place: a lane between sheaves of straw, and he stands on an unlit bonfire at the end of it. Shut: the bonfire is lit, fenced off.
     // Sells: Hay Bales x8 (4), Wheat Seeds x16 (2), Carrots x12 (4), Oak Saplings x4 (2), Dirt x32 (3), Bone Meal x16 (6), Seed Bed (12).
     // Special: Seed Bed - lay it on flat ground: a five by five vegetable plot, watered and half grown.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1790,13 +1828,15 @@
         "Pick out whatever you like, and then we'll pick out something too."
       ],
       // closing - bar your door: the wicker man walks after dark.
-      "closing": "Bar your door tonight. The wicker man walks about after dark."
+      "closing": "Bar your door tonight. The wicker man walks about after dark.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Stand well back from the straw, please. This is the part with the fire."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE FLAT MASON - The Flat Mason, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: he was mending the road when the roller came; it is a very good road, and he is part of it.
-    // Place: a booth.
+    // Place: a short stretch of perfect road with the great roller parked on it. Shut: the lamps go out and a barrier comes down.
     // Sells: Cobblestone x64 (3), Stone Bricks x48 (5), Mossy Stone Bricks x32 (4), Gravel x32 (2), Stone Brick Walls x16 (3), Obsidian x4 (14), Rolled-Up Road (9).
     // Special: Rolled-Up Road - for a minute the road lays itself under your feet wherever you walk, up to 60 stones.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1818,13 +1858,15 @@
         "I'm thin enough now to slip under any door, including yours."
       ],
       // closing - he slides under the boards for the night - run.
-      "closing": "I'll slide under the boards for the night. You had better run."
+      "closing": "I'll slide under the boards for the night. You had better run.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Off the road, if you please. The barrier is coming down, and it doesn't look first."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE TARGET - The Archery Green, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: they always practised here; it got so that it could see them coming - a target that watches, arrows stuck all round it (near misses, all of them).
-    // Place: a booth.
+    // Place: a shooting lane between butts stuck with arrows, he the last target. Shut: the lanterns go out, nearest first.
     // Sells: Arrows x32 (5), Bow (6), Targets x2 (3), Feathers x8 (2), Crossbow (12), Hook Arrows x6 (8), Goose Feather (18).
     // Special: Goose Feather - carry it: fall into the void, and it sets you back where you last stood. Once. (Hook Arrows drag what they hit to you.)
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1852,7 +1894,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE POSTER - The Wall of Faces, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: 'Have you seen this man? Have you seen this one?' - faces pasted on a board, and the paste brush.
-    // Place: a booth.
+    // Place: a tall hoarding papered with faces. Shut: a blank sheet comes down over him.
     // Sells: Paintings x6 (3), Oak Signs x8 (2), Item Frames x4 (3), White Dye x16 (2), Red Dye x16 (2), Lanterns x6 (5), Wanted Poster (12).
     // Special: Wanted Poster - the next 20 monsters you kill pay an emerald more each. Go down, and it is torn up.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1874,13 +1916,15 @@
         "There's a blank poster on the board with your name already written on it."
       ],
       // closing - he takes the faces in for the night; the damp ruins them.
-      "closing": "I'm taking the faces in for the night. The damp ruins them."
+      "closing": "I'm taking the faces in for the night. The damp ruins them.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Mind yourself, the sheet's coming down. I don't want you stuck behind it."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE MANTRAP - The Mantrap Forge, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: it was set for something else, and it works just as well on him - a smith in his own mantrap, its spring round his neck, teeth from the sides and above.
-    // Place: a booth with a plate in front of the counter.
+    // Place: a forge behind the jaws of a mantrap as big as a cart, with its plate in front of the counter. Shut: the jaws meet.
     // Sells: Iron Ingots x6 (7), Iron Axe (6), Iron Pickaxe (6), Shield (10), Iron Leggings (15), Rails x16 (3), Hobnails (7).
     // Special: Hobnails - for ten minutes your boots walk up whole blocks without a jump.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1902,13 +1946,15 @@
         "They tried to prise the trap off me once. They're round the back now."
       ],
       // closing - he sets the trap for the night - hands away.
-      "closing": "I'm setting the trap for the night. Don't put your hand anywhere near it."
+      "closing": "I'm setting the trap for the night. Don't put your hand anywhere near it.",
+      // evicted - put out in front as the place shuts.
+      "evicted": "Off the plate, quickly! I heard the click."
     },
 
     // ------------------------------------------------------------------------------------------------------------
     // THE LEECH DOCTOR - The Leech Wagon, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: a leech doctor - 'the first cure is free; they have been very good to him' - with his stock in coloured bottles.
-    // Place: a booth.
+    // Place: a covered wagon, its side let down for a counter, coloured jars lit from behind. Shut: the side folds up.
     // Sells: Healing Potion (11), Swiftness 8 min (7), Night Vision 8 min (4), Leaping 8 min (5), Milk (5), Cure-All (4).
     // Special: Cure-All - it does something good for five minutes. Nobody can say what.
     // Hours: shuts at nightfall, opens again once the night is won.
@@ -1936,7 +1982,7 @@
     // ------------------------------------------------------------------------------------------------------------
     // THE HIGHWAYMAN - Stand and Deliver, one of the Old Road's eight trade shops (three are dealt each run).
     // Looks: they took his head for highway robbery; he went and took it back, and carries it under his arm.
-    // Place: a booth.
+    // Place: a coach on its side across the road; he trades out of the door. Shut: the door slams.
     // Sells: Gold Ingots x6 (8), Spyglass (3), Ender Pearls x2 (12), Saddle (6), Diamonds x2 (20), Totem of Undying (60), Lost Parcel (13).
     // Special: Lost Parcel - never delivered; in it is one of the things only a shop in another zone sells.
     // Hours: shuts at nightfall, opens again once the night is won.

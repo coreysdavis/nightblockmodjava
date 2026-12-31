@@ -1,0 +1,45 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.road_barrier.open": {
+   "animation_length": 0.9,
+   "bones": {
+    "arm": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "0.90": [
+       0,
+       0,
+       82
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.road_barrier.shut": {
+   "animation_length": 0.9,
+   "bones": {
+    "arm": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       82
+      ],
+      "0.90": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

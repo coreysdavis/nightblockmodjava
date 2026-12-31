@@ -1,0 +1,73 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.person_mould.open": {
+   "animation_length": 1.8,
+   "bones": {
+    "left": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "1.80": [
+       0,
+       -88,
+       0
+      ]
+     }
+    },
+    "right": {
+     "rotation": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "1.80": [
+       0,
+       88,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.person_mould.shut": {
+   "animation_length": 1.8,
+   "bones": {
+    "left": {
+     "rotation": {
+      "0.00": [
+       0,
+       -88,
+       0
+      ],
+      "1.80": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "right": {
+     "rotation": {
+      "0.00": [
+       0,
+       88,
+       0
+      ],
+      "1.80": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

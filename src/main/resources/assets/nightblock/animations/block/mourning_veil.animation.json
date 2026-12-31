@@ -1,0 +1,73 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.mourning_veil.open": {
+   "animation_length": 1.2,
+   "bones": {
+    "left": {
+     "scale": {
+      "0.00": [
+       1,
+       1,
+       1
+      ],
+      "1.20": [
+       0.14,
+       1,
+       1.6
+      ]
+     }
+    },
+    "right": {
+     "scale": {
+      "0.00": [
+       1,
+       1,
+       1
+      ],
+      "1.20": [
+       0.14,
+       1,
+       1.6
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.mourning_veil.shut": {
+   "animation_length": 1.2,
+   "bones": {
+    "left": {
+     "scale": {
+      "0.00": [
+       0.14,
+       1,
+       1.6
+      ],
+      "1.20": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    "right": {
+     "scale": {
+      "0.00": [
+       0.14,
+       1,
+       1.6
+      ],
+      "1.20": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

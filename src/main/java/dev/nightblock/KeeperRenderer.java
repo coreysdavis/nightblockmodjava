@@ -44,10 +44,27 @@ public class KeeperRenderer extends EntityRenderer<Keepers.Keeper> {
 
     @Override
     public void render(Keepers.Keeper k, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        // 0.184.0: the leech doctor steps back from his counter, wares and all, as the wagon's side folds up in front of him.
+        boolean place = !portrait && k.ownShutter();              // in the menu (KeeperScreen) he stands as he is
+        float back = place && "brewer_road".equals(k.look()) ? k.shutter(partial) * 0.8F : 0;
+        pose.pushPose();
+        // The well mason goes back down, arms and all, before the lid goes on.
+        float sunk = place && "mason_garden".equals(k.look()) ? k.shutter(partial) * 1.6F : 0;
+        // The tinker goes back down in his box. The shadow is on his wall, which stands further back than a booth's, and goes out with the light.
+        if (place && ("tinker_foundry".equals(k.look()) || "collector_cemetery".equals(k.look()))) sunk = k.shutter(partial) * ("tinker_foundry".equals(k.look()) ? 1.7F : 2.0F);   // and the grave robber under his boards
+        if (place && "painter_foundry".equals(k.look())) {
+            if (k.shutter(partial) > 0.9F) {
+                pose.popPose();
+                return;
+            }
+            back = 0.57F;
+        }
+        pose.translate(-k.front().getStepX() * back, -sunk, -k.front().getStepZ() * back);
         if (k.plain()) plain.render(k, yaw, partial, pose, buffers, light);
         else if (own.containsKey(k.look())) own.get(k.look()).render(k, yaw, partial, pose, buffers, light);
         else peddler.render(k, yaw, partial, pose, buffers, light);
-        if (!portrait && !Bakehouse.ownShutter(k)) ShutterRenderer.render(k, partial, pose, buffers, light);   // 0.182.0: the bakehouse shuts its own door
+        pose.popPose();
+        if (!portrait && !place) ShutterRenderer.render(k, partial, pose, buffers, light);   // 0.184.0: a place of its own does its own shutting (Closings)
     }
 
     @Override

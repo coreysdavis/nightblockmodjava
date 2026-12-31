@@ -1,0 +1,75 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.steam_hammer.open": {
+   "animation_length": 9.0,
+   "bones": {
+    "ram": {
+     "position": {
+      "0.00": [
+       0,
+       0,
+       0
+      ],
+      "0.35": [
+       0,
+       0,
+       0
+      ],
+      "2.20": [
+       0,
+       26,
+       0
+      ],
+      "8.80": [
+       0,
+       26,
+       0
+      ],
+      "9.00": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": true,
+   "sound_effects": {
+    "0.05": {
+     "effect": "thump"
+    }
+   }
+  },
+  "animation.steam_hammer.shut": {
+   "animation_length": 0.5,
+   "bones": {
+    "ram": {
+     "position": {
+      "0.00": [
+       0,
+       26,
+       0
+      ],
+      "0.20": [
+       0,
+       0,
+       0
+      ],
+      "0.32": [
+       0,
+       2,
+       0
+      ],
+      "0.45": [
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

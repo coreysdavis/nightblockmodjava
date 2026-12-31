@@ -579,7 +579,13 @@ final class Islands {
             // Clear of the stall: a tree needs free space around its trunk. In an arena it stands on the rim to the
             // stall's right, out of the middle.
             BlockPos at = moved ? treeSpot(c, sh, front) : c.offset(-2, 1, -2);
-            if (id != null) {
+            // 0.184.0: a larger shop's place may stand where the tree would: then there is no tree.
+            boolean room = true;
+            if (booth) {
+                BlockPos[] b = Keepers.box(s, front, d);
+                room = !new net.minecraft.world.phys.AABB(b[0]).minmax(new net.minecraft.world.phys.AABB(b[1])).inflate(1, 0, 1).contains(at.getCenter());
+            }
+            if (id != null && room) {
                 level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE)
                         .getHolder(ResourceKey.create(Registries.CONFIGURED_FEATURE, id))
                         .ifPresent(h -> {

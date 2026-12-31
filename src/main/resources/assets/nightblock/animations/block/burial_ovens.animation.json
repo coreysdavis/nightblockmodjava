@@ -1,0 +1,45 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.burial_ovens.open": {
+   "animation_length": 1.6,
+   "bones": {
+    "glow": {
+     "scale": {
+      "0.00": [
+       0.001,
+       0.001,
+       0.001
+      ],
+      "1.60": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.burial_ovens.shut": {
+   "animation_length": 1.6,
+   "bones": {
+    "glow": {
+     "scale": {
+      "0.00": [
+       1,
+       1,
+       1
+      ],
+      "1.60": [
+       0.001,
+       0.001,
+       0.001
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}

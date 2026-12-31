@@ -1317,20 +1317,100 @@ Rest are no longer booths, but somewhere built round their keeper out of blocks 
 - **Fletcher's Roost:** a roofed deck a step up with a crow's-nest pole, a rope basket at its rail, archery butts
   either side.
 - **Painter's Isle:** an open-air studio on drop cloths. The painter stands in an empty gilt frame, and four easels
-  each show a face.
+  show the faces of whoever is playing (0.184.0): alone, all four are yours; with more than four players they take turns by day.
 - **Smithy Crag:** a forge in a cave mouth, lava either side of the hearth lighting the smith from below. An anvil,
   a quench tub and a grindstone stand round it.
-- **Brewer's Perch:** a giant cask on its side, made into a room, with brewing stands and candles inside.
-- **Gilded Isle:** a cabinet of curiosities, a small dark vault with curiosities in glass cases, shelved walls and
-  a glass counter.
+- **Brewer's Perch:** a giant cask on its side, made into a room you walk into (0.184.0), with brewing stands and candles
+  inside. Its round lid is the door.
+- **Gilded Isle:** a cabinet of curiosities, a small dark vault you walk into (0.184.0) through a round vault door, with
+  curiosities in glass cases, shelved walls and a glass counter.
 - **The Knight's Rest:** no stall. His tomb is all of it, on a dais with candles round it.
+
+![The Old Road's own shops and its inn](docs/shops_road.png)
+
+**The Old Road's own shops have places too (0.184.0)**, and each shuts in its own way:
+
+- **The Blackbird Pie:** a pie the size of a house, with one slice out of it for the way in. Shut: the slice slides back.
+- **The Harvest Row:** a lane between sheaves, the wicker man on an unlit bonfire at its end. Shut: it is lit, and fenced off.
+- **The Flat Mason:** a stretch of perfect road with the great roller parked on it. Shut: the lamps go out, a barrier comes down.
+- **The Archery Green:** a shooting lane of butts stuck with arrows, he the last target. Shut: the lanterns go out, nearest first.
+- **The Wall of Faces:** a tall hoarding papered with faces, the four newest those of everybody playing. Shut: a blank sheet comes down over him.
+- **The Mantrap Forge:** a forge behind the jaws of a mantrap as big as a cart. Shut: the fire dies and the jaws meet.
+- **The Leech Wagon:** a covered wagon, its side let down for a counter, coloured jars lit from behind. Shut: the side folds up.
+- **Stand and Deliver:** a coach on its side; he trades out of the door. Shut: the door slams.
+- **The Last Inn:** three floors of front, with a hall to walk into: a desk, a wall of keys, and doors up the walls that are far
+  too small. Shut: the front door, and one window lights upstairs.
+
+![The Sunken Garden's own shops and its Lily Stall](docs/shops_garden.png)
+
+**So have the Sunken Garden's (0.184.0):**
+
+- **The Proving Mound:** the inside of a giant mushroom, to walk into. Shut: a flap of the red cap folds down over the door.
+- **The Hungry Bed:** a flowerpot as big as a room, the last gardener's boots beside it. Shut: the leaves fold in across the front.
+- **The Wellhead:** a well under a little roof, a bucket of wares beside it. Shut: she goes down, and the lid goes on.
+- **The Reed Blind:** boards through shallow water and tall reeds. They turn a corner, so you find her late. Shut: the one lamp
+  goes out and she keeps still.
+- **The Moth Room:** a round pavilion hung with gauze, open on three sides, round a caged lantern. Shut: the lantern goes out.
+- **The Tidewrack Forge:** a giant shell in a rock pool, a forge in its mouth. Shut: the shell's own spiral door closes.
+- **The Quiet Hive:** a six-sided room of honeycomb under a straw roof, to walk into. Shut: wax seals the doorway.
+- **The Lantern Pool:** a railed jetty over dark water, him at the end. Shut: his light goes out and very large teeth come up.
+- **The Lily Stall:** a small glasshouse full of lilies, to walk into. Shut: the glass door shuts and the lamps go out.
+
+![The Foundry's own shops and its Tinker's Stall](docs/shops_foundry.png)
+
+**And the Foundry's (0.184.0):**
+
+- **The Slag Oven:** an iron oven as big as a shed with him in its mouth, trucks of buns cooling on the rails. Shut: the oven door comes up.
+- **The Rust Garden:** a formal garden of scrap: pipes trained like fruit trees, cogs for flowers, beds of slag. Shut: the steel gates close.
+- **The Mould Shop:** a mould for a person, tall as a house, open like a book behind her. Shut: the halves close on her.
+- **The Rivet Stand:** the inside of a great boiler on its side, one plate missing, to walk into. Shut: a round hatch swings to.
+- **The Scorched Wall:** one white wall and one floodlight; a ladder, a chair and a bicycle are only shadows on it, and so is he.
+  Shut: the light goes out and they are all gone.
+- **The Headstrong Smithy:** a steam hammer two storeys tall that thumps down over his head now and then. Shut: it comes down and rests there.
+- **The Still:** copper pipe wound round the glass she is in, all of it dripping into one bottle. Shut: the steam stops and the lamps go out.
+- **The Pay Office:** rails to queue between, a bench, a clock and one window, to walk into. Shut: the window's grille and the front door.
+- **The Tinker's Stall:** a toy box as big as a shed with its lid up. Shut: he goes down and the lid comes down.
+
+![The Cemetery's own shops and Mourner's Rest](docs/shops_cemetery.png)
+
+**And the Cemetery's (0.184.0)**, every one of them out in the open, since the dead keep shop at night:
+
+- **The Wake Table:** a long table laid for a funeral tea, a candle at every place and one chair pulled out. Shut: the candles go out.
+- **The Weeping Plot:** one railed bed as long as a person, her in it among the lilies. Shut: the lilies close and she lies back down.
+- **The Tombcutter's:** a stone yard, rows of blank headstones and a finished one on a rail. Shut: the finished one runs across in front of him.
+- **The Gibbet Stand:** a crossroads, his cage hung over it and his wares round him in smaller cages. Shut: the cage is winched up two blocks.
+- **The Last Likeness:** a gallery with no roof, death masks down both sides, all looking at the middle. Shut: black curtains fall at both ends.
+- **The Coffin Forge:** a half ring of coffins stood on end, him in the middle one. One is empty, and says YOU. Shut: the lids close, and his.
+- **The Embalmer's:** a pale pavilion on columns, somebody under a sheet and things in jars. Shut: sheets come down between the columns.
+- **The Grave Robber's:** an open dig, the finds laid out along its edge. Shut: he ducks, and boards go over his corner of it.
+- **Mourner's Rest:** an old lychgate with benches in it and a bank of candles. Shut (at dusk: she keeps day hours): the veil is drawn.
+
+![The Crypt's own shops; the last two pictures are shut](docs/shops_crypt.png)
+
+**And the Crypt's (0.184.0)**, each across the end of its chamber, out in the room with nothing to be shut in:
+
+- **The Funeral Oven:** burial niches used as ovens, a loaf in each, and the tomb it kneads on. Shut: the niches go dark.
+- **The Root Cellar:** roots down through the roof, grown into an arch, mushrooms on every shelf. Shut: the roots close across it.
+- **The Unfinished Wall:** a wall from side to side, and him built into the gap to the chin. Shut: he sets the last bricks and leaves a slot to look out of.
+- **The Bone Bow:** a ribcage as big as a room, strung from end to end, a candle on every rib. Shut: the bow lets go and the candles go out.
+- **The Gilded Saint:** kneelers, banks of candles, and her shrine, all gold leaf. Shut: its two painted doors close.
+- **The Five Jars:** five plinths in a half ring, each jar lit its own colour. Shut: they go out one at a time.
+- **The Chattering Wall:** skulls from floor to roof, twelve of them the shopkeeper. Shut: every eye goes out at once.
+
+The moving pieces are made in Blender (tools/bakehouse). A tree that would stand where one of the larger places does is left out.
+
+**The first nine each shut in their own way too (0.184.0)**, in place of the booth's shutter. The three you walk into shut their doors.
+The orchard's lanterns go out, the mason's gap is bricked up but for a slot, boards go up along the fletcher's rail, a dust
+sheet hangs in the painter's frame, the smith's fire dies behind an iron gate, and the knight lies down among burned-out
+candles. Anybody in the way is put out in front first. Click any part of a shut place to knock. In the cask and the vault
+the island's guns hang on the walls inside. Click anywhere over the counter to trade.
 
 Inside a shop's place only the island's chest and the keeper answer a right-click: its barrels, cauldrons, campfires
 and anvils are part of the building, so nobody can eat the furniture, scoop out the forge's lava or fill the barrels
 with rubbish. Whatever is in your hand (food, guns) still works.
 
 On a sky island the place lays rock under any part that hangs past the island's edge, and the island's chest
-stands at its front left corner. A place is protected for the run, like a booth, and machines are never set down
+stands at its front left corner, or by the door of one you walk into. A place is protected for the run, like a booth, and machines are never set down
 inside one. A destination's shops keep their booths. `shopPlaces: false` in settings.json gives every keeper a
 booth again. Shops already standing in a run stay as they are.
 

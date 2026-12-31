@@ -134,6 +134,72 @@ public final class ModContent {
     public static final RegistryObject<Block> BAKEHOUSE_DOOR = BLOCKS.register("bakehouse_door", () -> new Bakehouse.Door(BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.WOOD)
             .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false)));
+    /** The other walk-ins' doors (0.184.0): the Brewer's cask lid, the Collector's vault door. */
+    public static final RegistryObject<Block> CASK_DOOR = BLOCKS.register("cask_door", () -> new Bakehouse.Door(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WOOD).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.WOOD)
+            .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false)));
+    public static final RegistryObject<Block> VAULT_DOOR = BLOCKS.register("vault_door", () -> new Bakehouse.Door(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.NETHERITE_BLOCK)
+            .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false)));
+    /** What moves, or can't be built of blocks, in the Old Road's own shops (0.184.0, Shopfronts): doors that shut, and pieces that only stand there. */
+    public static final RegistryObject<Block> PIE_DOOR = shopPiece("pie_door", MapColor.COLOR_ORANGE, SoundType.WOOD, false);
+    public static final RegistryObject<Block> ROAD_BARRIER = shopPiece("road_barrier", MapColor.WOOD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> BLANK_SHEET = shopPiece("blank_sheet", MapColor.SAND, SoundType.WOOL, false);
+    public static final RegistryObject<Block> MANTRAP_JAWS = shopPiece("mantrap_jaws", MapColor.METAL, SoundType.METAL, false);
+    public static final RegistryObject<Block> WAGON_SIDE = shopPiece("wagon_side", MapColor.COLOR_PURPLE, SoundType.WOOD, false);
+    public static final RegistryObject<Block> COACH_DOOR = shopPiece("coach_door", MapColor.COLOR_RED, SoundType.WOOD, false);
+    public static final RegistryObject<Block> STONE_ROLLER = shopPiece("stone_roller", MapColor.STONE, SoundType.STONE, true);
+    public static final RegistryObject<Block> ARCHERY_BUTT = shopPiece("archery_butt", MapColor.COLOR_YELLOW, SoundType.GRASS, true);
+    public static final RegistryObject<Block> WALL_POSTERS = shopPiece("wall_posters", MapColor.SAND, SoundType.WOOL, true);
+
+    /** The same, in the Sunken Garden's shops. */
+    public static final RegistryObject<Block> MUSHROOM_DOOR = shopPiece("mushroom_door", MapColor.COLOR_RED, SoundType.FUNGUS, false);
+    public static final RegistryObject<Block> WAX_DOOR = shopPiece("wax_door", MapColor.COLOR_ORANGE, SoundType.CORAL_BLOCK, false);
+    public static final RegistryObject<Block> GLASSHOUSE_DOOR = shopPiece("glasshouse_door", MapColor.COLOR_GREEN, SoundType.GLASS, false);
+    public static final RegistryObject<Block> BED_LEAVES = shopPiece("bed_leaves", MapColor.PLANT, SoundType.AZALEA_LEAVES, false);
+    public static final RegistryObject<Block> WELL_LID = shopPiece("well_lid", MapColor.WOOD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> SHELL_DOOR = shopPiece("shell_door", MapColor.SAND, SoundType.BONE_BLOCK, false);
+    public static final RegistryObject<Block> POOL_JAWS = shopPiece("pool_jaws", MapColor.SAND, SoundType.BONE_BLOCK, false);
+
+    /** The same, in the Foundry's shops. */
+    public static final RegistryObject<Block> SLAG_DOOR = shopPiece("slag_door", MapColor.METAL, SoundType.METAL, false);
+    public static final RegistryObject<Block> SCRAP_GATE = shopPiece("scrap_gate", MapColor.METAL, SoundType.METAL, false);
+    public static final RegistryObject<Block> PERSON_MOULD = shopPiece("person_mould", MapColor.METAL, SoundType.METAL, false);
+    public static final RegistryObject<Block> BOILER_HATCH = shopPiece("boiler_hatch", MapColor.METAL, SoundType.METAL, false);
+    public static final RegistryObject<Block> WALL_SHADOWS = shopPiece("wall_shadows", MapColor.COLOR_BLACK, SoundType.STONE, false);
+    public static final RegistryObject<Block> STEAM_HAMMER = shopPiece("steam_hammer", MapColor.METAL, SoundType.METAL, false);
+    public static final RegistryObject<Block> STILL_COILS = shopPiece("still_coils", MapColor.COLOR_ORANGE, SoundType.COPPER, false);
+    public static final RegistryObject<Block> OFFICE_DOOR = shopPiece("office_door", MapColor.COLOR_GREEN, SoundType.METAL, false);
+    public static final RegistryObject<Block> TOYBOX_LID = shopPiece("toybox_lid", MapColor.COLOR_BLUE, SoundType.WOOD, false);
+
+    /** The same, in the Cemetery's shops. */
+    public static final RegistryObject<Block> WAKE_TABLE = shopPiece("wake_table", MapColor.WOOL, SoundType.WOOD, false);
+    public static final RegistryObject<Block> PLOT_LILIES = shopPiece("plot_lilies", MapColor.PLANT, SoundType.GRASS, false);
+    public static final RegistryObject<Block> TOMB_SLAB = shopPiece("tomb_slab", MapColor.STONE, SoundType.STONE, false);
+    public static final RegistryObject<Block> GIBBET_ARM = shopPiece("gibbet_arm", MapColor.WOOD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> GALLERY_CURTAIN = shopPiece("gallery_curtain", MapColor.COLOR_BLACK, SoundType.WOOL, false);
+    public static final RegistryObject<Block> DEATH_MASKS = shopPiece("death_masks", MapColor.QUARTZ, SoundType.BONE_BLOCK, true);
+    public static final RegistryObject<Block> COFFIN_RING = shopPiece("coffin_ring", MapColor.WOOD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> EMBALM_SHEETS = shopPiece("embalm_sheets", MapColor.WOOL, SoundType.WOOL, false);
+    public static final RegistryObject<Block> DIG_BOARDS = shopPiece("dig_boards", MapColor.WOOD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> MOURNING_VEIL = shopPiece("mourning_veil", MapColor.COLOR_BLACK, SoundType.WOOL, false);
+    /** And in the Crypt's. */
+    public static final RegistryObject<Block> BURIAL_OVENS = shopPiece("burial_ovens", MapColor.STONE, SoundType.STONE, false);
+    public static final RegistryObject<Block> ROOT_ARCH = shopPiece("root_arch", MapColor.WOOD, SoundType.ROOTS, false);
+    public static final RegistryObject<Block> LAST_BRICKS = shopPiece("last_bricks", MapColor.STONE, SoundType.STONE, false);
+    public static final RegistryObject<Block> RIB_ROOM = shopPiece("rib_room", MapColor.SAND, SoundType.BONE_BLOCK, false);
+    public static final RegistryObject<Block> SAINT_SHRINE = shopPiece("saint_shrine", MapColor.GOLD, SoundType.WOOD, false);
+    public static final RegistryObject<Block> FIVE_JARS = shopPiece("five_jars", MapColor.SAND, SoundType.STONE, false);
+    public static final RegistryObject<Block> SKULL_WALL = shopPiece("skull_wall", MapColor.SAND, SoundType.BONE_BLOCK, false);
+
+    private static RegistryObject<Block> shopPiece(String name, MapColor colour, SoundType sound, boolean still) {
+        return BLOCKS.register(name, () -> {
+            BlockBehaviour.Properties p = BlockBehaviour.Properties.of().mapColor(colour).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(sound)
+                    .isViewBlocking((s, l, q) -> false).isSuffocating((s, l, q) -> false).isValidSpawn((s, l, q, e) -> false);
+            return still ? new Bakehouse.Still(p, !name.equals("wall_posters") && !name.equals("death_masks")) : new Bakehouse.Door(p);
+        });
+    }
+
     public static final RegistryObject<Block> GRAVECRETE = BLOCKS.register("gravecrete", () -> new Block(BlockBehaviour.Properties.of()
             .mapColor(MapColor.DEEPSLATE).strength(3.0F, 12.0F).requiresCorrectToolForDrops().sound(net.minecraft.world.level.block.SoundType.DEEPSLATE_BRICKS)));
     public static final RegistryObject<Item> GRAVECRETE_ITEM = ITEMS.register("gravecrete", () -> new BlockItem(GRAVECRETE.get(), new Item.Properties()));

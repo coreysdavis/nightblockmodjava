@@ -1,0 +1,45 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "animation.wake_table.open": {
+   "animation_length": 0.4,
+   "bones": {
+    "flames": {
+     "scale": {
+      "0.00": [
+       0.02,
+       0.02,
+       0.02
+      ],
+      "0.40": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  },
+  "animation.wake_table.shut": {
+   "animation_length": 0.4,
+   "bones": {
+    "flames": {
+     "scale": {
+      "0.00": [
+       1,
+       1,
+       1
+      ],
+      "0.40": [
+       0.02,
+       0.02,
+       0.02
+      ]
+     }
+    }
+   },
+   "loop": "hold_on_last_frame"
+  }
+ }
+}
