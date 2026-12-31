@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
@@ -302,8 +303,19 @@ public final class ArsenalScreen extends Screen {
             g.fill(lx + lw + 1, by, lx + lw + 3, by + bar, EDGE);
         }
 
+        barTip = false;
         detail(g, mx, my);
+        if (barTip) g.renderComponentTooltip(font, List.of(
+                Component.literal("Toward your next prestige").withStyle(ChatFormatting.LIGHT_PURPLE),
+                Component.literal("Every star you earn fills this bar,"),
+                Component.literal("even the ones you spend."),
+                Component.literal("When it is full, pick one look to keep for good."),
+                Component.literal("Prestiging empties the bar."),
+                Component.literal("Your stars stay yours to spend.").withStyle(ChatFormatting.GRAY)), mx, my);
     }
+
+    /** The mouse is over a look's prestige bar: its tooltip goes on top of everything, last. */
+    private boolean barTip;
 
     private void pips(GuiGraphics g, Arsenal.Row r, int x, int y) {
         for (int k = 0; k < r.levels(); k++) g.fill(x + k * 7, y, x + k * 7 + 5, y + 5, k < r.level() ? GOLD : 0xFF454049);
@@ -364,11 +376,12 @@ public final class ArsenalScreen extends Screen {
             boolean ready = r.level() >= r.levels();
             if (r.up() == Relics.LOCKED) {
                 int bx = x + 5, bw = sw - 10, by = buttonY() - 12;
-                String s = r.level() + " / " + r.levels();
+                String s = r.level() + " / " + r.levels() + " to next prestige";
                 g.fill(bx, by, bx + bw, by + 9, 0xFF24212A);
                 g.fill(bx, by, bx + bw * Math.min(r.level(), r.levels()) / Math.max(1, r.levels()), by + 9, ready ? 0xFF7A5CC0 : EDGE);
                 g.drawString(font, s, bx + (bw - font.width(s)) / 2, by + 1, 0xFFFFFFFF, false);
-                button(g, mx, my, buttonY(), !ready ? r.levels() - r.level() + " more stars" : asking() ? "This one?" : "Prestige", -1, ready, asking() ? 0xFF6A4AB0 : 0xFF4A3580);
+                if (mx >= bx && mx < bx + bw && my >= by && my < by + 9) barTip = true;
+                button(g, mx, my, buttonY(), !ready ? "Earn " + (r.levels() - r.level()) + " more" : asking() ? "This one?" : "Prestige", -1, ready, asking() ? 0xFF6A4AB0 : 0xFF4A3580);
             } else if (Looks.WEAR.equals(r.id())) button(g, mx, my, buttonY(), r.up() == Relics.USED ? "Turn it off" : "Turn it on", -1, true, r.up() == Relics.USED ? 0xFF3A3345 : 0xFF2F4A35);
             else button(g, mx, my, buttonY(), r.up() == Relics.USED ? "Take it off" : "Wear it", -1, true, r.up() == Relics.USED ? 0xFF3A3345 : 0xFF2F4A35);
             return;

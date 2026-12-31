@@ -466,6 +466,7 @@ final class Commands {
                         pr.wearing.put(l.slot.name(), l.id());
                     }
                     Profiles.save(t.getUUID());
+                    Looks.tell(t.server);
                     return 1;
                 }))))
                 .then(literal("gnomes").executes(c -> {

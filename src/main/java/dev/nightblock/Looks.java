@@ -58,9 +58,9 @@ final class Looks {
         PETALS(Slot.TRAIL, "Petals", "Blossom falls behind you."),
         NOTES(Slot.TRAIL, "Little Tunes", "Every step a note. Nobody hears it."),
         SPARKS(Slot.TRAIL, "Sparks", "Your heels strike sparks. They burn nothing."),
-        GHOSTLIGHT(Slot.GLOW, "Ghostlight", "A green light around whatever you hold."),
-        EMBERLIGHT(Slot.GLOW, "Emberlight", "A warm light around whatever you hold."),
-        STARLIGHT(Slot.GLOW, "Starlight", "A violet light around whatever you hold."),
+        GHOSTLIGHT(Slot.GLOW, "Ghostlight", "Pale green wisps curl off whatever you hold."),
+        EMBERLIGHT(Slot.GLOW, "Emberlight", "Embers drift up from whatever you hold."),
+        STARLIGHT(Slot.GLOW, "Starlight", "Violet motes twinkle round whatever you hold."),
         GRAVEKEEPER(Slot.OUTFIT, "Gravekeeper's Coat", "A long coat, a wide hat, and a lantern that never goes out."),
         STARGAZER(Slot.OUTFIT, "Stargazer Robe", "The stars on it are real, or so they say. They twinkle."),
         PUMPKIN(Slot.OUTFIT, "Pumpkin Knight", "The biggest pumpkin of the patch, with you in it. The candle inside is lit."),
@@ -170,7 +170,7 @@ final class Looks {
         for (Look l : Look.values()) {
             boolean owned = pr.looks.contains(l.id()), worn = owned && l.id().equals(pr.wearing.get(l.slot.name()));
             List<String> notes = new ArrayList<>();
-            if (!owned) notes.add(ready(pr) ? "Prestige to have it for good. You keep all your stars." : "Spent stars still count.");
+            if (!owned) notes.add(ready(pr) ? "Prestige to have it for good. You keep all your stars." : "The bar counts stars earned since your last prestige. Spending does not lower it.");
             rows.add(new Arsenal.Row(Relics.LOOK, pr.prestiges, l.id(), "looks", new ItemStack(ModContent.LOOKS.get(l).get()), l.title, l.slot.title + ". " + l.about, 0, "",
                     Math.min(pr.earned, 9999), need(), worn ? Relics.USED : owned ? Relics.OWNED : Relics.LOCKED, notes));
         }
@@ -241,7 +241,7 @@ final class Looks {
         }
     }
 
-    private static void tell(MinecraftServer server) {
+    static void tell(MinecraftServer server) {
         List<ServerPlayer> all = server.getPlayerList().getPlayers();
         List<Net.LooksOf> now = new ArrayList<>();
         if (need() > 0) for (ServerPlayer p : all) {

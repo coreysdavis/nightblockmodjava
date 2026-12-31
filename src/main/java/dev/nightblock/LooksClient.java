@@ -227,13 +227,8 @@ public final class LooksClient {
     public static void onHand(RenderHandEvent e) {
         LocalPlayer p = Minecraft.getInstance().player;
         if (p == null || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || p.isScoping()) return;
-        Look glow = worn(p, Slot.GLOW);
-        if (glow == null || p.getMainHandItem().isEmpty() && !GearClient.inHand(p) || WonderActs.aims(p, 0.05F)) return;
-        float t = p.tickCount + e.getPartialTick(), k = 0.36F + 0.05F * Mth.sin(t * 0.13F);
-        int side = p.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
-        // Wide and soft, so it sits behind a pistol in the middle as well as a rifle at the side.
-        for (int i = 0; i < 3; i++) halo(e.getPoseStack(), e.getMultiBufferSource(), side * (0.16F + 0.13F * i), -0.4F - 0.02F * i, -1.05F, 0.56F, colour(glow), k);
-        if (e.getMultiBufferSource() instanceof MultiBufferSource.BufferSource b) b.endBatch(WonderParts.GLOW);
+        // 0.189.0: the glows are particles now (glow() below), which drift past the edge of the view instead of a
+        // light stuck in front of the camera. Nothing is drawn on the hand itself.
     }
 
     // ------------------------------------------------------------------ behind the heels
@@ -243,6 +238,7 @@ public final class LooksClient {
         Minecraft mc = Minecraft.getInstance();
         if (e.phase != TickEvent.Phase.END || mc.level == null || mc.isPaused()) return;
         if (mc.level.getGameTime() % 2 != 0) return;
+        for (AbstractClientPlayer p : mc.level.players()) glow(mc, p);
         for (AbstractClientPlayer p : mc.level.players()) {
             Look l = worn(p, Slot.TRAIL);
             double dx = p.getX() - p.xo, dz = p.getZ() - p.zo, v = Math.sqrt(dx * dx + dz * dz);
@@ -258,6 +254,59 @@ public final class LooksClient {
                     if (mc.level.getGameTime() % 6 == 0) mc.level.addParticle(ParticleTypes.NOTE, x, y + 0.15, z, r.nextInt(25) / 24.0, 0, 0);
                 }
                 default -> mc.level.addParticle(ParticleTypes.SMALL_FLAME, x, y, z, -dx * 0.15, 0.02 + r.nextDouble() * 0.03, -dz * 0.15);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ round what you hold
+
+    /**
+     * Emberlight, Ghostlight and Starlight (0.189.0): a few particles off whatever the player holds, every other tick.
+     * Embers drift up, green wisps curl off, violet motes twinkle. Other players see them at the hand; in my own first
+     * person they rise beside the held item at the edge of the view, and stop while I aim down the sights.
+     */
+    private static void glow(Minecraft mc, AbstractClientPlayer p) {
+        Look l = worn(p, Slot.GLOW);
+        if (l == null || p.isInvisible() || p.isSpectator() || p.getMainHandItem().isEmpty() && !GearClient.inHand(p)) return;
+        boolean mine = p == mc.player && mc.options.getCameraType().isFirstPerson();
+        if (mine && (p.isScoping() || WonderActs.aims(p, 0.05F))) return;
+        RandomSource r = p.getRandom();
+        int side = p.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
+        double x, y, z;
+        if (mine) {
+            net.minecraft.world.phys.Vec3 eye = p.getEyePosition(), look = p.getViewVector(1F);
+            double yaw = Math.toRadians(p.getYRot());
+            double rx = -Math.cos(yaw) * side, rz = -Math.sin(yaw) * side;
+            x = eye.x + look.x * 1.2 + rx * 0.82;
+            y = eye.y + look.y * 1.2 - 0.62;
+            z = eye.z + look.z * 1.2 + rz * 0.82;
+        } else {
+            double yaw = Math.toRadians(p.yBodyRot);
+            double fx = -Math.sin(yaw), fz = Math.cos(yaw), rx = -Math.cos(yaw) * side, rz = -Math.sin(yaw) * side;
+            x = p.getX() + fx * 0.45 + rx * 0.36;
+            y = p.getY() + (p.isCrouching() ? 0.75 : 1.0);
+            z = p.getZ() + fz * 0.45 + rz * 0.36;
+        }
+        double spread = mine ? 0.15 : 0.25;
+        x += (r.nextDouble() - 0.5) * spread;
+        y += (r.nextDouble() - 0.5) * spread;
+        z += (r.nextDouble() - 0.5) * spread;
+        // Mostly particles that carry their own light (flames, glow, sparks), so they still glow at night; a little
+        // coloured dust between them. Smaller in my own first person, where they are close to the eye.
+        float d = mine ? 0.35F : 0.6F;
+        switch (l) {
+            case EMBERLIGHT -> {
+                if (r.nextInt(2) == 0) mc.level.addParticle(ParticleTypes.SMALL_FLAME, x, y, z, (r.nextDouble() - 0.5) * 0.01, 0.02 + r.nextDouble() * 0.015, (r.nextDouble() - 0.5) * 0.01);
+                if (r.nextInt(3) == 0) mc.level.addParticle(new DustColorTransitionOptions(new Vector3f(1F, 0.75F, 0.3F), new Vector3f(1F, 0.35F, 0.05F), d), x, y, z, 0, 0.04, 0);
+            }
+            case GHOSTLIGHT -> {
+                if (r.nextInt(2) == 0) mc.level.addParticle(ParticleTypes.GLOW, x, y, z, (r.nextDouble() - 0.5) * 0.02, 0.012, (r.nextDouble() - 0.5) * 0.02);
+                if (r.nextInt(3) == 0) mc.level.addParticle(new DustColorTransitionOptions(new Vector3f(0.75F, 1F, 0.8F), new Vector3f(0.4F, 1F, 0.55F), d), x, y, z, 0, 0.02, 0);
+            }
+            default -> {
+                mc.level.addParticle(ParticleTypes.ELECTRIC_SPARK, x, y, z, 0, 0.005, 0);
+                if (r.nextInt(7) == 0) mc.level.addParticle(ParticleTypes.END_ROD, x, y, z, (r.nextDouble() - 0.5) * 0.01, 0.01, (r.nextDouble() - 0.5) * 0.01);
+                if (r.nextInt(3) == 0) mc.level.addParticle(new DustColorTransitionOptions(new Vector3f(0.85F, 0.7F, 1F), new Vector3f(1F, 1F, 1F), d * 0.8F), x, y, z, 0, 0.01, 0);
             }
         }
     }
