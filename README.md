@@ -2170,6 +2170,27 @@ Settings: `furnaceWeakMult` (2.5), `furnaceForgeDamage` (5), `furnaceChaseSecond
 `furnaceChaseSpeed` (1.75), `furnaceLadleShare` (0.08), `furnaceLadleStagger` (4), `furnaceLadleBackSeconds` (22),
 `furnaceStokerSeconds` (20), `furnaceStokeMax` (4), `furnaceSpitSeconds` (4).
 
+**The Bellringer, finished (0.188.0).** The fifth; his fight is about rhythm. *The beat:* he keeps time with a deep knock (and
+a small one between), and every blow of his lands on it; it quickens with each third. *The skipping rope:* he swings both ends of
+his bell rope round over the floor, and it passes under everyone once a beat, five times: jump it, or stand well back. *His
+guard:* his head rings and nothing gets through; **wrap all four bells** to break it. The second time the cloth slips off
+sooner. *His weak point:* before he tolls, the **clapper** swings out of his bell of a head: hits on it count double, and three
+stop the toll and leave him reeling. *Shoot it:* small bells hang from **rotten beams**; one shot sends a bell down, and on his
+head it takes 5% of his health. *His follower with a job:* a **Ringer** climbs in and pulls the cloth off the bells. *It tolls
+for you* (two players or more, from the middle third): a gold ring round someone; stand in it together and the hit is shared.
+*Warnings from the world:* dust jumping on the boards, dust sifting down where a bell will fall. *His last third:* the **great
+bell falls**, and he goes to it and rings it: three waves over the floor to jump.
+
+![The Bellringer's skipping rope, his clapper out before a toll, and ringing the fallen great bell](docs/guardian_bellringer.png)
+
+His beat is his own, at the pace of the fight's music; it is not locked to the song, which starts at its own moment for each
+player.
+
+Settings: `bellBeat` (26 ticks), `bellBeatFaster` (3), `bellWeakMult` (2), `bellClapperHits` (3), `bellRopeTurns` (5),
+`bellRopeDamage` (3), `bellWrapSecondsLater` (12), `bellWrapSecondsAlone` (18, for one player), `bellBeamShare` (0.05),
+`bellBeamStagger` (2), `bellBeamBackSeconds` (25), `bellRingerSeconds` (20), `bellKnellSeconds` (30), `bellKnellDamage` (5),
+`bellRingSeconds` (14).
+
 **Lava from the Foundry, water from the Sunken Garden (0.146.0).** Each zone has a new destination with a merchant who
 is always there. **The Tapping Floor** (the Foundry, from night 4): the last furnace still tapped, a tall brick stack
 with its runner of lava behind iron bars and a step up (nobody walks into it by accident), lava cauldrons beside it, and
@@ -2666,7 +2687,7 @@ the 32 nearest within 48 blocks of a player shine at once.
 you climb back up where you last stood, at half health (`fallClimbHealth`; 0: the old way). A Goose Feather still sets you back
 unhurt. At night a fall is a down, as before. In the last 90 seconds of the day, Gold and Diamond source blocks drop twice.
 
-**The other guardians, finished (0.188.0, not released yet).** The **Sexton**, the **Old Gardener** and the **Furnace Master** have the fight the Tollkeeper got in 0.181.0: a
+**The other guardians, finished (0.188.0, not released yet).** The **Sexton**, the **Old Gardener**, the **Furnace Master** and the **Bellringer** have the fight the Tollkeeper got in 0.181.0: a
 guard only his arena's job breaks, a weak point that opens, something overhead to shoot down on him, a follower with a job,
 and a last third that changes the room (see "The Sexton, finished" and the ones after it). The network version is 61: everybody needs 0.188.0 to
 join a 0.188.0 server.
@@ -3345,7 +3366,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb debug gotogate` | op | takes you to the front of a locked gate whose zone is known, facing its lock |
 | `/nb debug gotoshop` | op | takes you in front of the next island shop in turn, facing its keeper |
 | `/nb debug hours <-1..2>` | op | holds every shop open (0), about to shut (1) or shut (2) whatever the hour, for testing shutters and doors; -1 gives it back to the clock |
-| `/nb debug guardianmove <move>` | op | the nearest guardian does that move now, at you (the Tollkeeper: `sweep`, `slam`, `charge`, `due`, `leap`; the Sexton: `spade`, `beam`, `swing`, `tether`; the Old Gardener: `rake`, `spores`, `grab`, `sink`, `share`; the Furnace Master: `hammer`, `slag`, `kick`, `forge`, `chase`; any: `break`, his guard broken) |
+| `/nb debug guardianmove <move>` | op | the nearest guardian does that move now, at you (the Tollkeeper: `sweep`, `slam`, `charge`, `due`, `leap`; the Sexton: `spade`, `beam`, `swing`, `tether`; the Old Gardener: `rake`, `spores`, `grab`, `sink`, `share`; the Furnace Master: `hammer`, `slag`, `kick`, `forge`, `chase`; the Bellringer: `toll`, `lash`, `drop`, `rope`, `ring`, `share`; any: `break`, his guard broken) |
 | `/nb debug guardianorder <beaten>` | op | guardian fights count that many guardians beaten before them, so the later, harder fights can be tried (-1: the real count) |
 | `/nb debug ferry <keys>` | op | the Ferryman counts that many keys (-1: the guardians really beaten) |
 | `/nb debug coil [percent]` | op | everyone down to the Coil's fight; with a percent, sets the Coil's health |

@@ -1739,6 +1739,30 @@ public final class NbConfig {
         public int bellWrapSeconds = 25;
         public int bellStaggerSeconds = 5;
         /**
+         * 0.188.0, the Bellringer finished. His blows land on a beat of bellBeat ticks, quicker by bellBeatFaster with each
+         * third. His clapper swings out before he tolls: hits on it count bellWeakMult, and bellClapperHits of them stop the
+         * toll. The skipping rope: bellRopeTurns passes, bellRopeDamage each. In the last guard the wrappings slip after
+         * bellWrapSecondsLater (alone: bellWrapSecondsAlone). Small bells hang from rotten beams: one shot down on him takes
+         * bellBeamShare of his health and staggers him bellBeamStagger seconds; it is hung again after bellBeamBackSeconds.
+         * Ringers come every bellRingerSeconds. The knell (a gold ring, two players or more) every bellKnellSeconds.
+         * In the last third he rings the fallen great bell every bellRingSeconds.
+         */
+        public int bellBeat = 26;
+        public int bellBeatFaster = 3;
+        public double bellWeakMult = 2.0;
+        public int bellClapperHits = 3;
+        public int bellRopeTurns = 5;
+        public double bellRopeDamage = 3;
+        public int bellWrapSecondsLater = 12;
+        public int bellWrapSecondsAlone = 18;
+        public double bellBeamShare = 0.05;
+        public int bellBeamStagger = 2;
+        public int bellBeamBackSeconds = 25;
+        public int bellRingerSeconds = 20;
+        public int bellKnellSeconds = 30;
+        public double bellKnellDamage = 5;
+        public int bellRingSeconds = 14;
+        /**
          * The Grave Warden (the Grave Pit, 0.141.0): his hook sweep, shield bash and stamped headstones (they stay
          * wardenStoneSeconds). The cage holds him wardenCageSeconds (hits count for more), then needs
          * wardenCageRearmSeconds before it can drop again. In phase two a grave opens every wardenGraveSeconds

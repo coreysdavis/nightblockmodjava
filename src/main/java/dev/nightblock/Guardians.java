@@ -147,6 +147,9 @@ final class Guardians {
     static final byte SWING = 105, TETHER = 106;
     // Any guardian's: a gold ring on someone, its hit shared out among everyone in it.
     static final byte SHARE = 107;
+    /** The Bellringer, 0.188.0: the skipping rope, and ringing the fallen great bell. */
+    static final byte ROPE = 110, RING = 111;
+    private static final DustParticleOptions ROPE_DUST = new DustParticleOptions(new org.joml.Vector3f(0.78F, 0.62F, 0.38F), 1.3F);
     // 0.188.0, the Furnace Master: three blows on the beat, and coming for someone white-hot.
     static final byte FORGE = 108, CHASE = 109;
 
@@ -2751,6 +2754,151 @@ final class Guardians {
         private final List<Vec3> drops = new ArrayList<>();
         private Vec3 lashEnd = Vec3.ZERO;
         private int deafTicks;
+        /** Synced: how long a beat is, for the pose of the skipping rope. */
+        private static final EntityDataAccessor<Integer> BEAT = SynchedEntityData.defineId(Bellringer.class, EntityDataSerializers.INT);
+        private static final double ROPE_R = 9.0;
+        /** The move he will start as soon as its blow would fall on the beat (0: none picked). */
+        private byte next;
+        private int clapperHits, ropeCd = 200, knellCd = 200, ringCd = 100, walkTicks;
+        private double ropeAt;
+        @Nullable
+        private UUID knellOn;
+
+        @Override
+        protected void defineSynchedData() {
+            super.defineSynchedData();
+            entityData.define(BEAT, 26);
+        }
+
+        /** He keeps time: his beat quickens with each third (for him, instead of the shorter warnings). */
+        int beat() {
+            return guards() ? Math.max(12, entityData.get(BEAT)) : 26;
+        }
+
+        @Override
+        protected boolean quick() {
+            return false;
+        }
+
+        private double tollR() {
+            return guards() ? 6.0 : TOLL_R;
+        }
+
+        /** True on the tick a beat falls. */
+        private boolean onBeat(int ahead) {
+            return !guards() || Math.floorMod(level().getGameTime() + ahead, beat()) == 0;
+        }
+
+        /** The clapper swings out of his bell of a head before he tolls: a hit up there stops his tongue. */
+        @Override
+        protected double weakMult(DamageSource src) {
+            if (!open() || !fromFront(src, 110)) return 1.0;
+            double h = hitHeight(src);
+            if (h >= 0 && h < 0.62) return 1.0;
+            weakHit(position().add(0, 2.9, 0).add(dir.scale(0.6)));
+            clapperHits++;
+            return NbConfig.settings.bellWeakMult;
+        }
+
+        /** Hit often enough, the clapper falls still: the toll is off, and he reels. */
+        private boolean clapperStopped() {
+            if (!open() || clapperHits < NbConfig.settings.bellClapperHits + (move == RING ? 2 : 0)) return false;
+            open(false);
+            clapperHits = 0;
+            playSound(SoundEvents.ANVIL_LAND, 2.0F, 1.4F);
+            playSound(SoundEvents.BELL_RESONATE, 1.5F, 1.6F);
+            for (ServerPlayer p : Arena.fighters(this)) p.displayClientMessage(net.minecraft.network.chat.Component.literal("His clapper is stopped! No toll!")
+                    .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+            deafTicks = 50;
+            staggerTicks = Math.max(staggerTicks, 50);
+            startMove(DEAF);
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (!(level() instanceof ServerLevel level) || asleep || !guards()) return;
+            NbConfig.Settings s = NbConfig.settings;
+            int want = Math.max(12, s.bellBeat - s.bellBeatFaster * Math.min(2, stage + (tier >= 3 && stage >= 1 ? 1 : 0)));
+            if (entityData.get(BEAT) != want) entityData.set(BEAT, want);
+            if (ropeCd > 0) ropeCd--;
+            if (knellCd > 0) knellCd--;
+            if (ringCd > 0) ringCd--;
+            // His beat, for everyone to hear: a deep knock on it, a small one between.
+            if (move != DEAF && staggerTicks <= 0) {
+                if (onBeat(0)) {
+                    playSound(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 2.5F, 0.6F);
+                    playSound(SoundEvents.NOTE_BLOCK_BELL.value(), 1.0F, 0.5F);
+                    level.sendParticles(ParticleTypes.NOTE, getX(), getY() + 3.9, getZ(), 1, 0, 0, 0, 0);
+                } else if (Math.floorMod(level.getGameTime(), beat()) == beat() / 2) playSound(SoundEvents.NOTE_BLOCK_HAT.value(), 1.5F, 0.7F);
+            }
+            boolean was = open(), now = !guarded && (move == TOLL && moveTick >= 6 && moveTick < hitTick(TOLL) - 1
+                    || move == RING && moveTick >= 6 && moveTick < strikeAt(2) - 1);
+            open(now);
+            if (now && !was) {
+                clapperHits = 0;
+                playSound(SoundEvents.CHAIN_PLACE, 2.0F, 0.6F);
+            }
+            if (now && tickCount % 4 == 0) {
+                Vec3 c = position().add(0, 2.7, 0).add(dir.scale(0.7));
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, c.x, c.y - 0.3, c.z, 2, 0.2, 0.1, 0.2, 0.05);
+            }
+            if (now) clapperStopped();
+        }
+
+        /** For the model: how far round the skipping rope is (radians, from straight ahead), and how much of it is let out; -1: put away. */
+        float ropeTurn(float partial) {
+            return (animProgress(partial) * length(ROPE) - 30) * Mth.PI / beat();
+        }
+
+        float ropeOut(float partial) {
+            if (anim() != ROPE) return -1;
+            float t = animProgress(partial) * length(ROPE), end = length(ROPE) - 10;
+            return t > end ? -1 : Mth.clamp((t - 30 + beat()) / beat(), -1, 1);
+        }
+
+        /** The rope reaches far past him: he is drawn while it might be seen. */
+        @Override
+        public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+            return anim() == ROPE ? super.getBoundingBoxForCulling().inflate(ROPE_R, 0, ROPE_R) : super.getBoundingBoxForCulling();
+        }
+
+        /** When he strikes the fallen bell, three times, a beat and a half apart. */
+        private int strikeAt(int k) {
+            return 30 + k * (beat() * 3 / 2);
+        }
+
+        /** For the model: 0 to 1 through each swing at the fallen bell (struck at 1). */
+        float ringSwing(float partial) {
+            float at = animProgress(partial) * length(RING);
+            for (int k = 0; k < 3; k++) if (at < strikeAt(k)) return Mth.clamp(1 - (strikeAt(k) - at) / 24F, 0, 1);
+            return 0;
+        }
+
+        @Override
+        boolean force(String m, ServerPlayer at) {
+            if (asleep || move == ROAR || !(level() instanceof ServerLevel)) return false;
+            if (move != 0) endMove(0);
+            setTarget(at);
+            next = 0;
+            switch (m) {
+                case "toll" -> startMove(TOLL);
+                case "lash" -> startMove(LASH);
+                case "drop" -> startMove(DROP);
+                case "rope" -> startMove(ROPE);
+                case "ring" -> ringCd = 0;
+                case "share" -> {
+                    knellOn = at.getUUID();
+                    startMove(SHARE);
+                }
+                default -> {
+                    return false;
+                }
+            }
+            if (move != 0) aimAt(at);
+            return true;
+        }
 
         public Bellringer(EntityType<? extends Monster> type, Level level) {
             super(type, level);
@@ -2775,17 +2923,23 @@ final class Guardians {
         @Override
         protected void onSleep() {
             drops.clear();
+            next = 0;
+            ropeCd = knellCd = 200;
+            ringCd = 100;
+            open(false);
         }
 
         @Override
         protected boolean isPose(byte id) {
-            return id >= TOLL && id <= HEAR;
+            return id >= TOLL && id <= HEAR || id == ROPE || id == RING || id == SHARE;
         }
 
         @Override
         protected int hitTick(byte m) {
             return switch (m) {
-                case TOLL -> 22;
+                case TOLL -> guards() ? 40 : 22;
+                case ROPE -> 30;
+                case SHARE -> 50;
                 case LASH -> 20;
                 case DROP -> 30;
                 default -> 0;
@@ -2795,7 +2949,10 @@ final class Guardians {
         @Override
         protected int length(byte m) {
             return switch (m) {
-                case TOLL -> 34;
+                case TOLL -> guards() ? 52 : 34;
+                case ROPE -> 30 + beat() * NbConfig.settings.bellRopeTurns + 10;
+                case RING -> strikeAt(2) + 14;
+                case SHARE -> 62;
                 case LASH -> 30;
                 case DROP -> 40;
                 case DEAF -> deafTicks > 0 ? deafTicks : 100;
@@ -2818,6 +2975,10 @@ final class Guardians {
             }
             getLookControl().setLookAt(tgt, 30F, 30F);
             double d = distanceTo(tgt);
+            if (guards()) {
+                paced(level, tgt, d);
+                return;
+            }
             if (--cooldown <= 0) {
                 int r = random.nextInt(6);
                 if (d < 4.5) startMove(r < 4 ? TOLL : LASH);
@@ -2831,6 +2992,53 @@ final class Guardians {
                 cooldown = 10;
             }
             getNavigation().moveTo(tgt, 1.0);
+        }
+
+        /** 0.188.0: he picks a blow, then holds it until it would land on the beat. */
+        private void paced(ServerLevel level, LivingEntity tgt, double d) {
+            Vec3 bell = Belfry.fallenBell(this);
+            if (bell != null && !guarded && ringCd <= 0) {
+                // The last third: to the fallen bell, and he rings it.
+                next = 0;
+                Vec3 off = new Vec3(getX() - bell.x, 0, getZ() - bell.z);
+                if (off.length() > 6.3 && ++walkTicks < 160) {
+                    getNavigation().moveTo(bell.x + off.normalize().x * 5.4, bell.y, bell.z + off.normalize().z * 5.4, 1.35);
+                    return;
+                }
+                if (!onBeat(30)) {
+                    getNavigation().stop();
+                    return;
+                }
+                walkTicks = 0;
+                ringCd = NbConfig.settings.bellRingSeconds * 20 + length(RING);
+                getNavigation().stop();
+                face(off.scale(-1));
+                startMove(RING);
+                return;
+            }
+            if (next == 0 && --cooldown <= 0) {
+                int r = random.nextInt(6);
+                List<ServerPlayer> fs = Arena.fighters(this);
+                if (fs.size() >= 2 && stage >= 1 && knellCd <= 0 && r < 2) {
+                    knellCd = NbConfig.settings.bellKnellSeconds * 20;
+                    knellOn = fs.get(random.nextInt(fs.size())).getUUID();
+                    next = SHARE;
+                } else if (ropeCd <= 0 && d < ROPE_R && r < 3) {
+                    ropeCd = 260;
+                    next = ROPE;
+                } else if (d < 5) next = r < 4 ? TOLL : LASH;
+                else if (d < LASH_LEN) next = r < 3 ? LASH : r < 4 ? TOLL : DROP;
+                else next = DROP;
+            }
+            if (next != 0 && onBeat(hitTick(next))) {
+                getNavigation().stop();
+                startMove(next);
+                next = 0;
+                aimAt(tgt);
+                return;
+            }
+            if (guarded && d < 9) getNavigation().stop();
+            else getNavigation().moveTo(tgt, 1.0);
         }
 
         private void aimAt(LivingEntity tgt) {
@@ -2862,22 +3070,52 @@ final class Guardians {
             NbConfig.Settings s = NbConfig.settings;
             switch (move) {
                 case TOLL -> {
-                    if (t < 22 && t % 3 == 1) ring(level, position(), TOLL_R, t > 12);
+                    int at = hitTick(TOLL);
+                    double r = tollR();
+                    if (t < at && t % 3 == 1 && marks()) ring(level, position(), r, t > at - 10);
+                    // The dust jumps on the boards all round him.
+                    if (t < at && t % 2 == 0) level.sendParticles(ParticleTypes.WHITE_ASH, getX(), getY() + 0.1, getZ(), 8, r * 0.45, 0.05, r * 0.45, 0);
                     if (t == 6) playSound(SoundEvents.BELL_RESONATE, 1.5F, 0.5F);
-                    if (t == 22) {
+                    if (t == at) {
                         playSound(SoundEvents.BELL_BLOCK, 3.0F, 0.4F);
                         playSound(SoundEvents.ANVIL_LAND, 1.0F, 0.4F);
                         level.sendParticles(ParticleTypes.SONIC_BOOM, getX(), getY() + 1.0, getZ(), 1, 0, 0, 0, 0);
                         for (ServerPlayer p : Arena.fighters(this)) {
                             Vec3 off = new Vec3(p.getX() - getX(), 0, p.getZ() - getZ());
-                            if (off.length() > TOLL_R || p.getY() > getY() + 3) continue;
+                            if (off.length() > r || p.getY() > getY() + 3) continue;
                             Vec3 out = off.lengthSqr() < 0.01 ? dir : off.normalize();
                             hit(p, s.bellTollDamage, out.scale(0.8), 0.3);
                         }
                     }
                 }
+                case ROPE -> skip(level, t, s);
+                case SHARE -> {
+                    if (!share(level, t, knellOn, s.bellKnellDamage, 3.0, "The bell tolls for you! Friends!", "It tolls for %s! Stand close!")) {
+                        endMove(20);
+                        return;
+                    }
+                    if (t == 50) {
+                        playSound(SoundEvents.BELL_BLOCK, 4.0F, 0.3F);
+                        level.sendParticles(ParticleTypes.SONIC_BOOM, aim.x, aim.y + 1.5, aim.z, 1, 0, 0, 0, 0);
+                    }
+                }
+                case RING -> {
+                    Vec3 bell = Belfry.fallenBell(this);
+                    if (bell == null) {
+                        endMove(20);
+                        return;
+                    }
+                    if (t == 1) {
+                        playSound(SoundEvents.RAVAGER_ROAR, 1.5F, 0.7F);
+                        for (ServerPlayer p : Arena.fighters(this)) p.displayClientMessage(net.minecraft.network.chat.Component.literal("He rings the great bell! Jump the waves!")
+                                .withStyle(net.minecraft.ChatFormatting.RED), true);
+                    }
+                    if (t < strikeAt(0) && t % 3 == 1) ring(level, bell, 5.0, t > strikeAt(0) - 10);
+                    for (int k = 0; k < 3; k++) if (t == strikeAt(k)) Belfry.struck(this);
+                }
                 case LASH -> {
-                    if (t < 20 && t % 3 == 1) lane(level, aim, lashEnd, LASH_W, t > 12);
+                    if (t < 20 && t % 3 == 1 && marks()) lane(level, aim, lashEnd, LASH_W, t > 12);
+                    else if (t < 20 && t % 3 == 1) lane(level, aim, lashEnd, 0.15, ROPE_DUST);
                     if (t == 4) playSound(SoundEvents.LEASH_KNOT_PLACE, 2.0F, 0.5F);
                     if (t == 20) {
                         playSound(SoundEvents.FISHING_BOBBER_RETRIEVE, 2.0F, 0.4F);
@@ -2901,7 +3139,10 @@ final class Guardians {
                     }
                 }
                 case DROP -> {
-                    if (t < 30 && t % 3 == 1) for (Vec3 g : drops) ring(level, g, DROP_R, t > 20);
+                    if (t < 30 && t % 3 == 1) for (Vec3 g : drops) {
+                        if (marks()) ring(level, g, DROP_R, t > 20);
+                        else level.sendParticles(ParticleTypes.WHITE_ASH, g.x, g.y + 1.5, g.z, 14, 0.5, 1.2, 0.5, 0);
+                    }
                     if (t == 4) playSound(SoundEvents.BELL_RESONATE, 1.2F, 0.9F);
                     if (t >= 18 && t < 30) for (Vec3 g : drops) {
                         double h = (30 - t) * 0.9 + 0.5;
@@ -2932,7 +3173,50 @@ final class Guardians {
                 }
                 default -> {}
             }
+            if (move == ROPE && t >= length(ROPE)) ropeCd = Math.max(ropeCd, 260);
             if (move != DEAF && t >= length(move)) endMove(move == DROP ? 30 : 30 + random.nextInt(20));
+        }
+
+        /**
+         * The skipping rope: his bell rope, both ends of it, swept round and round over the floor. It passes under everyone
+         * once a beat, five beats long: jump it on the beat, or stand well back.
+         */
+        private void skip(ServerLevel level, int t, NbConfig.Settings s) {
+            if (t == 1) {
+                aim = position();
+                ServerPlayer on = getTarget() instanceof ServerPlayer p ? p : null;
+                ropeAt = on == null ? Math.atan2(dir.z, dir.x) : Math.atan2(on.getZ() - aim.z, on.getX() - aim.x);
+                playSound(SoundEvents.LEASH_KNOT_PLACE, 2.5F, 0.4F);
+                for (ServerPlayer p : Arena.fighters(this)) p.displayClientMessage(net.minecraft.network.chat.Component.literal("Jump his rope on the beat!")
+                        .withStyle(net.minecraft.ChatFormatting.RED), true);
+            }
+            int start = 30, end = start + beat() * s.bellRopeTurns;
+            if (t < start && t % 3 == 1) {
+                if (marks()) ring(level, aim, ROPE_R, t > start - 10);
+                level.sendParticles(ParticleTypes.WHITE_ASH, aim.x, aim.y + 0.2, aim.z, 12, ROPE_R * 0.4, 0.1, ROPE_R * 0.4, 0);
+            }
+            if (t < start - beat() || t > end) return;
+            // Half a turn each beat, so one arm or the other passes on every beat. It is over the mark at start, start + beat, ...
+            double turn = Math.PI / beat(), a = ropeAt + (t - start) * turn, slow = Math.min(1, (t - start + beat()) / (double) beat());
+            double reach = ROPE_R * slow;
+            if (t % 2 == 0) for (int arm = 0; arm < 2; arm++) for (double r = 1.5; r <= reach; r += 1.5) {
+                double x = aim.x + Math.cos(a + arm * Math.PI) * r, z = aim.z + Math.sin(a + arm * Math.PI) * r;
+                level.sendParticles(ParticleTypes.CRIT, x, aim.y + 0.2, z, 0, 0, 0, 0, 0);
+            }
+            if (t < start) return;
+            if ((t - start) % beat() == 0) {
+                struck.clear();
+                playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2.5F, 0.5F);
+                playSound(SoundEvents.BELL_BLOCK, 1.5F, 0.8F);
+            }
+            for (ServerPlayer p : Arena.fighters(this)) {
+                double dx = p.getX() - aim.x, dz = p.getZ() - aim.z, r = Math.hypot(dx, dz);
+                if (r > ROPE_R + 0.2 || p.getY() > aim.y + 0.35) continue;
+                // How far round from the rope they stand (either arm of it), as a distance along the floor.
+                double off = Math.IEEEremainder(Math.atan2(dz, dx) - a, Math.PI);
+                if (Math.abs(off) > turn * 0.5 + 0.15 / Math.max(1, r)) continue;
+                hit(p, s.bellRopeDamage, new Vec3(-dz / Math.max(0.5, r), 0, dx / Math.max(0.5, r)).scale(0.45), 0.3);
+            }
         }
 
         @Override

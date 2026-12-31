@@ -903,6 +903,13 @@ public final class GuardianModels {
         left.addOrReplaceChild("coil", CubeListBuilder.create().texOffs(14, 36).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 4.0F, 4.0F), PartPose.offset(0.0F, 7.0F, 0.0F));
         right.addOrReplaceChild("rope", CubeListBuilder.create().texOffs(32, 36).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 14.0F, 1.0F),
                 PartPose.offsetAndRotation(0.0F, 15.5F, 0.0F, 0.15F, 0.0F, 0.0F));
+        // 0.188.0: the skipping rope, both ends of it, out over the floor (seen only while he swings it).
+        PartDefinition skip = root.addOrReplaceChild("skip", CubeListBuilder.create(), PartPose.offset(0.0F, 22.3F, 0.0F));
+        for (int arm = 0; arm < 2; arm++) {
+            CubeListBuilder len = CubeListBuilder.create();
+            for (int i = 0; i < 7; i++) len.texOffs(32, 36).addBox(-0.5F, 2.0F + i * 14.0F, -0.5F, 1.0F, 14.0F, 1.0F);
+            skip.addOrReplaceChild("arm" + arm, len, PartPose.rotation(arm == 0 ? Mth.HALF_PI : -Mth.HALF_PI, 0.0F, 0.0F));
+        }
         root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(100, 36).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 12.0F, 3.0F),
                 PartPose.offset(-2.0F, 12.0F, 0.0F));
         root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(100, 36).mirror().addBox(-1.5F, 0.0F, -1.5F, 3.0F, 12.0F, 3.0F),
@@ -911,7 +918,7 @@ public final class GuardianModels {
     }
 
     private static final class BellringerModel extends HierarchicalModel<Guardians.Bellringer> {
-        private final ModelPart root, body, skirt, head, clapper, rightArm, leftArm, rope, rightLeg, leftLeg;
+        private final ModelPart root, body, skirt, head, clapper, rightArm, leftArm, rope, skip, rightLeg, leftLeg;
 
         BellringerModel(ModelPart root) {
             this.root = root;
@@ -922,6 +929,7 @@ public final class GuardianModels {
             this.rightArm = root.getChild("right_arm");
             this.leftArm = root.getChild("left_arm");
             this.rope = rightArm.getChild("rope");
+            this.skip = root.getChild("skip");
             this.rightLeg = root.getChild("right_leg");
             this.leftLeg = root.getChild("left_leg");
         }
@@ -951,12 +959,36 @@ public final class GuardianModels {
             leftArm.zRot = -0.06F;
             rope.xRot = 0.15F + walk * 0.4F;
 
+            float let = t.ropeOut(partial);
+            skip.visible = let > 0;
+            if (let > 0) {
+                skip.yRot = t.ropeTurn(partial);
+                skip.xScale = skip.zScale = let;
+                skip.yScale = 1.0F;
+                for (int i = 0; i < 2; i++) skip.getChild("arm" + i).xScale = skip.getChild("arm" + i).zScale = 2.6F;
+            }
+            if (t.guarding() && t.anim() == 0) {
+                // Guarding: his bell of a head never stops ringing, his long hands spread out from it.
+                head.zRot += Mth.sin(age * 1.3F) * 0.22F;
+                clapper.xRot = Mth.sin(age * 1.3F) * 0.9F;
+                rightArm.xRot = leftArm.xRot = -2.2F;
+                rightArm.zRot = 0.75F;
+                leftArm.zRot = -0.75F;
+            }
+            if (t.open()) {
+                // The clapper hangs right out of him, far too long, swinging.
+                clapper.xScale = clapper.zScale = 1.7F;
+                clapper.yScale = 2.0F;
+                clapper.z -= 4.5F;
+                clapper.xRot = -0.35F + Mth.sin(age * 0.5F) * 0.35F;
+            }
             float p = t.animProgress(partial);
             switch (t.anim()) {
                 case Guardians.TOLL -> {
                     // Both hands raised, then brought down on his own head: it rings and shakes.
-                    float up = span(p, 0.0F, 0.55F) * (1 - span(p, 0.6F, 0.66F));
-                    float hit = span(p, 0.6F, 0.66F) * (1 - span(p, 0.85F, 1.0F));
+                    float on = Guardians.Guardian.guards() ? 0.1F : 0;
+                    float up = span(p, 0.0F, 0.55F + on) * (1 - span(p, 0.6F + on, 0.66F + on));
+                    float hit = span(p, 0.6F + on, 0.66F + on) * (1 - span(p, 0.9F, 1.0F));
                     rightArm.xRot = -2.9F * up - 2.3F * hit;
                     leftArm.xRot = -2.9F * up - 2.3F * hit;
                     rightArm.zRot = 0.06F - 0.5F * up - 0.25F * hit;
@@ -964,6 +996,31 @@ public final class GuardianModels {
                     head.zRot += Mth.sin(age * 2.2F) * 0.15F * hit;
                     clapper.xRot = -0.25F + Mth.sin(age * 2.6F) * 0.6F * hit;
                     body.xRot = 0.08F - 0.15F * up + 0.2F * hit;
+                }
+                case Guardians.ROPE -> {
+                    // Bent low, arms wide, turning with the rope.
+                    float in = span(p, 0.0F, 0.12F) * (1 - span(p, 0.94F, 1.0F));
+                    rightArm.xRot = leftArm.xRot = -0.35F * in;
+                    rightArm.zRot = 0.06F + 1.35F * in;
+                    leftArm.zRot = -0.06F - 1.35F * in;
+                    rope.zRot = -1.2F * in;
+                    body.yRot = Mth.sin(age * Mth.PI * 2 / t.beat()) * 0.35F * in;
+                    head.xRot += 0.25F * in;
+                }
+                case Guardians.RING -> {
+                    // Both long arms swung back, and into the great bell in front of him.
+                    float k = t.ringSwing(partial), back = k < 0.75F ? k / 0.75F : 1 - (k - 0.75F) / 0.25F;
+                    rightArm.xRot = leftArm.xRot = -1.45F - 1.5F * back;
+                    rightArm.zRot = 0.3F * back;
+                    leftArm.zRot = -0.3F * back;
+                    body.xRot = 0.2F - 0.35F * back;
+                    head.zRot += Mth.sin(age * 2.0F) * 0.12F * (1 - back);
+                }
+                case Guardians.SHARE -> {
+                    // One long finger pointed at whoever it tolls for.
+                    float in = span(p, 0.0F, 0.15F) * (1 - span(p, 0.85F, 1.0F));
+                    rightArm.xRot = -1.55F * in;
+                    head.zRot += Mth.sin(age * 0.8F) * 0.2F * in;
                 }
                 case Guardians.LASH -> {
                     // The rope swung back over his shoulder, then whipped out in front.

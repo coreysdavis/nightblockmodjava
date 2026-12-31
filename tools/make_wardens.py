@@ -907,7 +907,9 @@ def bellringer():
     t.crack(bf, (50, 30, 14), 5)
     t.crack(shoulder.front(), (50, 30, 14), 3)
     t.fill(lip.bottom(), (14, 10, 8), 2)          # inside the bell: dark
-    t.box(clapper, (70, 66, 62), 6)
+    t.box(clapper, (206, 200, 186), 6)            # 0.188.0: pale worn iron, to be seen and shot at
+    for f in clapper.sides():
+        t.fill((f[0], f[1] + f[3] - 1, f[2], 1), (236, 96, 52), 4)
 
     # The robe: ragged grey, darker at the hem, torn.
     for b in (body, skirt):

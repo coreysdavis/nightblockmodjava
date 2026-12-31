@@ -60,6 +60,10 @@ final class Belfry extends Arena.Kind {
     private static final int L = 34, WALL = 15, IN = WALL - 1, BEAM = 22, ROOF = 24;
     /** The great bell, centred over (BELL_U, 0): its rim this high over the floor. */
     private static final int BELL_U = 17, RIM = 13, HOME_U = 21;
+    /** 0.188.0: small bells hanging from beams gone rotten, {u, v}: one shot sends the bell down. */
+    private static final int[][] HUNG = {{9, -4}, {12, 5}, {24, -6}, {22, 5}, {8, 7}, {27, 3}};
+    private static final int HUNG_Y = 9;
+    static final String RINGER = "nb_ringer";
     /** The corner bells, {u, v}. */
     private static final int[][] BELLS = {{6, -10}, {6, 10}, {27, -10}, {27, 10}};
     /** The arches in the side walls (u from, u to), and in the back wall (|v| up to). */
@@ -84,6 +88,16 @@ final class Belfry extends Arena.Kind {
         /** Phase two: the next toll; the wave rolling out (its start, -1 for none) and who it has caught. */
         long nextToll, waveFrom = -1;
         final Set<UUID> caught = new HashSet<>();
+        /** 0.188.0: the small bells up on their beams: 0 hanging, above 0 falling (how far down), below 0 gone (hung again at -n). */
+        final double[] hung = new double[HUNG.length];
+        long nextRinger, saidBeam;
+        boolean guarded;
+        /** The great bell coming down: when it began (0: it hangs), how far it has come, and whether it lies on the floor. */
+        long fellAt;
+        int fell;
+        boolean down;
+        /** The waves he sends out by striking it, each from its own moment, and whom each has caught. */
+        final Map<Long, Set<UUID>> waves = new HashMap<>();
     }
 
     @Override
@@ -138,7 +152,7 @@ final class Belfry extends Arena.Kind {
 
     @Override
     String guardHint() {
-        return "wrap all four bells";
+        return "wrap all 4 bells";
     }
 
     @Override
@@ -230,13 +244,11 @@ final class Belfry extends Arena.Kind {
         for (int u : new int[]{BELL_U - 6, BELL_U, BELL_U + 6}) for (int v = -IN; v <= IN; v++) {
             set(level, at(s, u, v, d + BEAM), Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Arena.sideways(1).getAxis()));
         }
-        greatBell(level, s, false);
+        greatBell(level, s, false, 0);
         // The corner bells on their posts.
         for (int i = 0; i < BELLS.length; i++) cornerBell(level, s, i, false);
         // Ropes (chains) hanging from the beams, lanterns on the walls, old benches and crates in the corners, bird bones.
-        for (int[] r : new int[][]{{9, -4}, {12, 5}, {24, -6}, {22, 4}}) {
-            for (int y = d + 8 + (r[0] % 3); y < d + BEAM; y++) set(level, at(s, r[0], r[1], y), Blocks.CHAIN);
-        }
+        for (int i = 0; i < HUNG.length; i++) hang(level, s, i, true);
         for (int u = 2; u < L - 1; u += 5) for (int side : new int[]{-1, 1}) {
             if (sideArch(u, d + 5, d)) continue;
             set(level, at(s, u, side * IN, d + 5), Blocks.LANTERN);
@@ -253,8 +265,8 @@ final class Belfry extends Arena.Kind {
     }
 
     /** The great bronze bell: a dome of copper, old and stained, its rim at RIM; glowing at the rim while it is about to toll. */
-    private static void greatBell(ServerLevel level, Structure s, boolean hot) {
-        int d = s.deck;
+    private static void greatBell(ServerLevel level, Structure s, boolean hot, int fell) {
+        int d = s.deck - fell;
         for (int du = -4; du <= 4; du++) for (int dv = -4; dv <= 4; dv++) {
             double r = Math.hypot(du, dv);
             for (int k = 0; k <= 7; k++) {
@@ -267,10 +279,25 @@ final class Belfry extends Arena.Kind {
                 set(level, at(s, BELL_U + du, dv, d + RIM + k), b);
             }
         }
+        if (fell > 0) {
+            // Torn loose: a stump of chain on its crown, no more, and its clapper lost under it.
+            set(level, at(s, BELL_U, 0, d + RIM + 8), Blocks.CHAIN);
+            return;
+        }
         for (int y = d + RIM + 8; y < d + BEAM; y++) set(level, at(s, BELL_U, 0, y), Blocks.CHAIN);
         for (int y = d + RIM; y <= d + RIM + 6; y++) set(level, at(s, BELL_U, 0, y), Blocks.CHAIN);
         set(level, at(s, BELL_U, 0, d + RIM - 1), Blocks.RAW_IRON_BLOCK);   // the clapper, hanging out under the rim
     }
+
+    /** One small bell on its long chain, under a yoke of rotten wood; off: only the frayed end of the chain is left. */
+    private static void hang(ServerLevel level, Structure s, int i, boolean on) {
+        int u = HUNG[i][0], v = HUNG[i][1], d = s.deck;
+        for (int y = d + HUNG_Y + 1; y < d + BEAM; y++) set(level, at(s, u, v, y), !on && y < d + BEAM - 4 ? Blocks.AIR.defaultBlockState()
+                : y == d + HUNG_Y + 1 ? Blocks.MANGROVE_ROOTS.defaultBlockState() : Blocks.CHAIN.defaultBlockState());
+        set(level, at(s, u, v, d + HUNG_Y), on ? HANGING : Blocks.AIR.defaultBlockState());
+    }
+
+    private static final BlockState HANGING = Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING);
 
     private static BlockPos bellAt(Structure s, int i) {
         return at(s, BELLS[i][0], BELLS[i][1], s.deck + 2);
@@ -316,6 +343,20 @@ final class Belfry extends Arena.Kind {
         int d = s.deck;
         NbConfig.Settings set = NbConfig.settings;
         // Wrappings slip off in their time.
+        // He guards: every wrapping is shaken off, and the second time they will not hold as long.
+        if (boss.guarded != st.guarded) {
+            st.guarded = boss.guarded;
+            if (boss.guarded) {
+                st.silenced = false;
+                for (int i = 0; i < BELLS.length; i++) {
+                    if (st.wrapped[i] > 0) cornerBell(level, s, i, false);
+                    st.wrapped[i] = 0;
+                    level.playSound(null, bellAt(s, i), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.5F, 0.6F + 0.1F * i);
+                }
+                for (ServerPlayer p : here) if (!p.isSpectator()) Game.title(p, Component.empty(), Component.literal(boss.guardBreaks >= 1
+                        ? "Wrap all four! The cloth slips faster!" : "Wrap all four bells!").withStyle(ChatFormatting.GOLD));
+            }
+        }
         for (int i = 0; i < BELLS.length; i++) if (st.wrapped[i] > 0 && gt >= st.wrapped[i]) {
             st.wrapped[i] = 0;
             st.silenced = false;
@@ -324,7 +365,8 @@ final class Belfry extends Arena.Kind {
             for (ServerPlayer p : here) p.displayClientMessage(Component.literal("A bell's cloth slips off, and it rings again. Wrap it!").withStyle(ChatFormatting.GRAY), true);
         }
         // The bare corner bells answer him, one after another.
-        if (gt >= st.nextChime) {
+        int beat = boss instanceof Bellringer b ? b.beat() : 26;
+        if (Guardian.guards() ? gt % beat == 0 && level.random.nextInt(3) > 0 : gt >= st.nextChime) {
             st.nextChime = gt + 30 + level.random.nextInt(30);
             int i = level.random.nextInt(BELLS.length);
             if (st.wrapped[i] == 0) {
@@ -358,7 +400,208 @@ final class Belfry extends Arena.Kind {
             }
             return true;
         });
-        if (f.phaseTwo) toll(level, s, st, gt, boss, here, set);
+        if (Guardian.guards()) {
+            hungBells(level, s, st, gt, boss, here);
+            ringers(level, s, st, gt, boss, here);
+            greatFall(level, s, st, gt, boss, here);
+            waves(level, s, st, gt, boss, here, set);
+        }
+        if (f.phaseTwo && st.fellAt == 0) toll(level, s, st, gt, boss, here, set);
+    }
+
+    // ---------------------------------------------------------------- 0.188.0: what the tower can do to him, and he to it
+
+    /** The small bells on their rotten beams: they creak when he is under one, fall when shot, and are hung again in time. */
+    private static void hungBells(ServerLevel level, Structure s, State st, long gt, Guardian boss, List<ServerPlayer> here) {
+        NbConfig.Settings set = NbConfig.settings;
+        int d = s.deck;
+        for (int i = 0; i < HUNG.length; i++) {
+            Vec3 c = centre(s, HUNG[i][0], HUNG[i][1], d + 1);
+            boolean over = Math.hypot(boss.getX() - c.x, boss.getZ() - c.z) <= 2.6;
+            if (st.hung[i] == 0) {
+                if (!over || boss.guarded) continue;
+                if (gt % 4 == 0) level.sendParticles(ParticleTypes.END_ROD, c.x, d + HUNG_Y + 0.5, c.z, 2, 0.35, 0.35, 0.35, 0.01);
+                if (gt % 10 == 0) level.playSound(null, at(s, HUNG[i][0], HUNG[i][1], d + HUNG_Y), SoundEvents.CHAIN_STEP, SoundSource.BLOCKS, 2.0F, 0.5F);
+                if (gt >= st.saidBeam) {
+                    st.saidBeam = gt + 600;
+                    for (ServerPlayer p : here) p.displayClientMessage(Component.literal("Shoot the bell over his head!").withStyle(ChatFormatting.GOLD), true);
+                }
+            } else if (st.hung[i] < 0) {
+                if (gt < -st.hung[i]) continue;
+                st.hung[i] = 0;
+                hang(level, s, i, true);
+                level.playSound(null, at(s, HUNG[i][0], HUNG[i][1], d + HUNG_Y), SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 2.0F, 0.7F);
+            } else {
+                int was = d + HUNG_Y - (int) st.hung[i];
+                st.hung[i] = st.hung[i] * 1.35 + 0.25;
+                int now = Math.max(d + 1, d + HUNG_Y - (int) st.hung[i]);
+                BlockPos old = at(s, HUNG[i][0], HUNG[i][1], was), to = at(s, HUNG[i][0], HUNG[i][1], now);
+                if (was != now && level.getBlockState(old).is(Blocks.BELL)) set(level, old, Blocks.AIR);
+                if (now > d + 1) {
+                    if (level.getBlockState(to).isAir()) set(level, to, HANGING);
+                    continue;
+                }
+                st.hung[i] = -(gt + set.bellBeamBackSeconds * 20L);
+                if (level.getBlockState(to).is(Blocks.BELL)) set(level, to, Blocks.AIR);
+                level.playSound(null, to, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 4.0F, 0.7F);
+                level.playSound(null, to, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 2.0F, 0.6F);
+                level.sendParticles(ParticleTypes.CRIT, c.x, c.y + 0.4, c.z, 30, 0.8, 0.4, 0.8, 0.3);
+                for (ServerPlayer p : Arena.fighters(s, here)) if (Math.hypot(p.getX() - c.x, p.getZ() - c.z) <= 1.3 && p.getY() < d + 3)
+                    p.hurt(boss.damageSources().mobAttack(boss), (float) set.bellDropDamage);
+                if (over && boss.propHit(set.bellBeamShare, set.bellBeamStagger * 20)) {
+                    for (ServerPlayer p : here) p.displayClientMessage(Component.literal("The bell came down on his head!").withStyle(ChatFormatting.GOLD), true);
+                } else if (!over) fallen(boss, c);
+            }
+        }
+    }
+
+    /** Ringers: they climb in and make for whichever bell is wrapped, and pull the cloth off. They fight nobody. */
+    private static void ringers(ServerLevel level, Structure s, State st, long gt, Guardian boss, List<ServerPlayer> here) {
+        NbConfig.Settings set = NbConfig.settings;
+        List<Mob> about = level.getEntitiesOfClass(Mob.class, Arena.box(s), m -> m.isAlive() && m.getTags().contains(RINGER));
+        for (Mob m : about) {
+            m.setTarget(null);
+            int best = -1;
+            double near = 1.0E9;
+            for (int i = 0; i < BELLS.length; i++) {
+                if (st.wrapped[i] == 0) continue;
+                double far = m.distanceToSqr(Vec3.atCenterOf(bellAt(s, i)));
+                if (far < near) {
+                    near = far;
+                    best = i;
+                }
+            }
+            // Nothing wrapped: it waits by the great bell's edge, head on one side, listening.
+            Vec3 to = best < 0 ? centre(s, BELL_U + (m.getId() % 2 == 0 ? 6 : -6), 0, s.deck + 1) : centre(s, BELLS[best][0] + (BELLS[best][0] < BELL_U ? 1 : -1), BELLS[best][1], s.deck + 1);
+            if (m.position().distanceTo(to) > 1.5) {
+                m.getPersistentData().putInt("NbUnwrap", 0);
+                if (gt % 10 == 0) m.getNavigation().moveTo(to.x, to.y, to.z, 1.05);
+                continue;
+            }
+            m.getNavigation().stop();
+            if (best < 0) continue;
+            BlockPos bell = bellAt(s, best);
+            m.getLookControl().setLookAt(Vec3.atCenterOf(bell));
+            int k = m.getPersistentData().getInt("NbUnwrap") + 1;
+            m.getPersistentData().putInt("NbUnwrap", k);
+            if (k % 8 == 0) {
+                m.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                level.playSound(null, bell, SoundEvents.WOOL_BREAK, SoundSource.HOSTILE, 1.5F, 0.6F);
+            }
+            if (k < 40) continue;
+            m.getPersistentData().putInt("NbUnwrap", 0);
+            st.wrapped[best] = 0;
+            st.silenced = false;
+            cornerBell(level, s, best, false);
+            level.playSound(null, bell, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 3.0F, 0.6F);
+            for (ServerPlayer p : here) p.displayClientMessage(Component.literal("A Ringer pulled the cloth off a bell!").withStyle(ChatFormatting.RED), true);
+        }
+        if (st.nextRinger == 0) st.nextRinger = gt + 200;
+        if (gt < st.nextRinger || about.size() >= (boss.tier >= 2 ? 2 : 1)) return;
+        st.nextRinger = gt + set.bellRingerSeconds * 20L;
+        int[] a = ARCHES[level.random.nextInt(ARCHES.length)];
+        Vec3 at = centre(s, (a[0] + a[1]) / 2, (level.random.nextBoolean() ? 1 : -1) * (IN - 1), s.deck + 1);
+        Mob m = Arena.worker(level, s, EntityType.HUSK, at, "Ringer", ChatFormatting.GOLD, RINGER, 24, new net.minecraft.world.item.ItemStack(Items.BELL), 0x4A4740);
+        if (m == null) return;
+        level.sendParticles(ParticleTypes.WHITE_ASH, at.x, at.y + 1, at.z, 40, 0.5, 0.9, 0.5, 0.02);
+        for (ServerPlayer p : here) {
+            p.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, 2.0F, 0.6F);
+            p.displayClientMessage(Component.literal("A Ringer! It will unwrap the bells!").withStyle(ChatFormatting.GOLD), true);
+        }
+    }
+
+    /** The last third: the great bell tears loose, and comes down. */
+    @Override
+    void phaseThree(ServerLevel level, Structure s, Fight f, Guardian boss, List<ServerPlayer> here) {
+        State st = (State) f.st;
+        st.fellAt = level.getGameTime();
+        st.waveFrom = -1;
+        greatBell(level, s, false, 0);
+        level.playSound(null, at(s, BELL_U, 0, s.deck + RIM), SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 4.0F, 0.4F);
+        for (ServerPlayer p : here) if (!p.isSpectator()) {
+            Game.title(p, Component.empty(), Component.literal("The great bell is falling! Get back!").withStyle(ChatFormatting.RED));
+        }
+    }
+
+    private static final int FALL_AFTER = 50;
+
+    private static void greatFall(ServerLevel level, Structure s, State st, long gt, Guardian boss, List<ServerPlayer> here) {
+        if (st.fellAt == 0) return;
+        int d = s.deck, t = (int) (gt - st.fellAt);
+        Vec3 c = centre(s, BELL_U, 0, d + 1);
+        if (!st.down) {
+            if (t < FALL_AFTER) {
+                if (t % 3 == 0) {
+                    Guardian.ring(level, c, 4.6, t > FALL_AFTER - 14);
+                    level.sendParticles(ParticleTypes.WHITE_ASH, c.x, d + 8, c.z, 30, 2.0, 4.0, 2.0, 0);
+                }
+                if (t % 12 == 0) level.playSound(null, at(s, BELL_U, 0, d + RIM), SoundEvents.CHAIN_HIT, SoundSource.BLOCKS, 4.0F, 0.4F);
+                return;
+            }
+            clearOut(s, c, boss, here, true);
+            if (t % 2 == 1) return;
+            int k = (t - FALL_AFTER) / 2, to = Math.min(RIM - 1, k * k / 2 + k + 1);
+            for (int y = d + RIM - st.fell - 1; y <= d + BEAM - 1; y++) for (int du = -4; du <= 4; du++) for (int dv = -4; dv <= 4; dv++) {
+                if (y < d + 1 || Math.hypot(du, dv) > 4.1) continue;
+                BlockPos p = at(s, BELL_U + du, dv, y);
+                if (!level.getBlockState(p).isAir()) set(level, p, Blocks.AIR);
+            }
+            st.fell = to;
+            greatBell(level, s, false, to);
+            if (to < RIM - 1) return;
+            st.down = true;
+            level.playSound(null, BlockPos.containing(c), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 8.0F, 0.25F);
+            level.playSound(null, BlockPos.containing(c), SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 4.0F, 0.5F);
+            level.playSound(null, BlockPos.containing(c), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.BLOCKS, 2.0F, 0.5F);
+            level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y + 0.5, c.z, 8, 3.5, 0.3, 3.5, 0);
+            level.sendParticles(ParticleTypes.CLOUD, c.x, c.y + 0.3, c.z, 80, 4.0, 0.3, 4.0, 0.08);
+            st.waves.put(gt, new HashSet<>());
+        }
+        clearOut(s, c, boss, here, false);
+    }
+
+    /** Nobody is ever left inside the bell: whoever is under it is thrown clear (and hurt, as it comes down). */
+    private static void clearOut(Structure s, Vec3 c, Guardian boss, List<ServerPlayer> here, boolean hurt) {
+        double r = 4.4;
+        List<net.minecraft.world.entity.LivingEntity> all = new java.util.ArrayList<>(boss.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                new net.minecraft.world.phys.AABB(c.x - 4, c.y - 0.5, c.z - 4, c.x + 4, c.y + 6.4, c.z + 4)));
+        for (net.minecraft.world.entity.LivingEntity e : all) {
+            Vec3 off = new Vec3(e.getX() - c.x, 0, e.getZ() - c.z);
+            if (off.length() > (hurt ? 4.2 : 3.0) || e instanceof ServerPlayer p && p.isSpectator()) continue;
+            Vec3 out = off.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : off.normalize();
+            e.teleportTo(c.x + out.x * (r + e.getBbWidth() * 0.5), c.y, c.z + out.z * (r + e.getBbWidth() * 0.5));
+            if (hurt && e instanceof ServerPlayer p) p.hurt(boss.damageSources().mobAttack(boss), (float) NbConfig.settings.bellTollDamage);
+        }
+    }
+
+    /** Where the fallen great bell lies, once it is down (the floor's height); null while it hangs. */
+    @javax.annotation.Nullable
+    static Vec3 fallenBell(Mob boss) {
+        Structure s = Arena.structureOf(boss);
+        Fight f = s == null || !(Arena.kind(s.arena) instanceof Belfry) ? null : Arena.fightIn(s);
+        return f != null && f.st instanceof State st && st.down ? centre(s, BELL_U, 0, s.deck + 1) : null;
+    }
+
+    /** He struck it: a wave rolls out from under it. */
+    static void struck(Mob boss) {
+        Structure s = Arena.structureOf(boss);
+        Fight f = s == null ? null : Arena.fightIn(s);
+        if (f == null || !(f.st instanceof State st) || !st.down || !(boss.level() instanceof ServerLevel level)) return;
+        BlockPos p = at(s, BELL_U, 0, s.deck + 3);
+        st.waves.put(level.getGameTime(), new HashSet<>());
+        level.playSound(null, p, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 6.0F, 0.3F);
+        level.playSound(null, p, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 2.0F, 0.4F);
+        level.playSound(null, p, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 1.2F, 0.7F);
+    }
+
+    private static void waves(ServerLevel level, Structure s, State st, long gt, Guardian boss, List<ServerPlayer> here, NbConfig.Settings set) {
+        Vec3 c = centre(s, BELL_U, 0, s.deck + 1);
+        st.waves.entrySet().removeIf(e -> {
+            double r = (gt - e.getKey()) * WAVE_SPEED + 3.6;
+            if (r > WAVE_MAX) return true;
+            roll(level, s, c, r, e.getValue(), gt, boss, here, set);
+            return false;
+        });
     }
 
     /** Phase two: the great bell tolls, and a wave of sound rolls out over the floor from under it. */
@@ -368,7 +611,7 @@ final class Belfry extends Arena.Kind {
         if (st.waveFrom < 0) {
             long left = st.nextToll - gt;
             if (left == 30) {
-                greatBell(level, s, true);
+                greatBell(level, s, true, 0);
                 level.playSound(null, at(s, BELL_U, 0, d + RIM), SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 3.0F, 0.6F);
                 for (ServerPlayer p : here) if (!p.isSpectator()) p.displayClientMessage(Component.literal("The great bell is going to toll! Get ready to jump!").withStyle(ChatFormatting.GOLD), true);
             }
@@ -379,7 +622,7 @@ final class Belfry extends Arena.Kind {
             if (left > 0) return;
             st.waveFrom = gt;
             st.caught.clear();
-            greatBell(level, s, false);
+            greatBell(level, s, false, 0);
             level.playSound(null, at(s, BELL_U, 0, d + RIM), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 5.0F, 0.3F);
             level.playSound(null, at(s, BELL_U, 0, d + RIM), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 1.5F, 0.6F);
         }
@@ -389,6 +632,12 @@ final class Belfry extends Arena.Kind {
             st.nextToll = gt + 20L * set.bellTollSeconds;
             return;
         }
+        roll(level, s, c, r, st.caught, gt, boss, here, set);
+    }
+
+    /** One tick of a wave of sound, r from the middle: seen on the floor, and whoever it passes under is knocked down. */
+    private static void roll(ServerLevel level, Structure s, Vec3 c, double r, Set<UUID> caught, long gt, Guardian boss, List<ServerPlayer> here, NbConfig.Settings set) {
+        int d = s.deck;
         if (gt % 2 == 0) {
             int n = (int) (r * 6);
             for (int i = 0; i < n; i++) {
@@ -401,8 +650,8 @@ final class Belfry extends Arena.Kind {
         }
         for (ServerPlayer p : Arena.fighters(s, here)) {
             double pr = Math.hypot(p.getX() - c.x, p.getZ() - c.z);
-            if (Math.abs(pr - r) > 0.7 || p.getY() > d + 1.4 || st.caught.contains(p.getUUID())) continue;
-            st.caught.add(p.getUUID());
+            if (Math.abs(pr - r) > 0.7 || p.getY() > d + 1.4 || caught.contains(p.getUUID())) continue;
+            caught.add(p.getUUID());
             if (boss != null && p.hurt(boss.damageSources().sonicBoom(boss), (float) set.bellWaveDamage)) {
                 Vec3 out = new Vec3(p.getX() - c.x, 0, p.getZ() - c.z);
                 out = out.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : out.normalize();
@@ -445,6 +694,17 @@ final class Belfry extends Arena.Kind {
     /** 0.186.0: elsewhere a shot rings a bell that matters. Here ringing them is his doing: say what to do instead. */
     @Override
     void shot(ServerLevel level, Structure s, Fight f, ServerPlayer p, BlockPos pos) {
+        // A small bell on a rotten beam (or its chain): down it comes.
+        if (f.st instanceof State st && Guardian.guards()) for (int i = 0; i < HUNG.length; i++) {
+            BlockPos h = at(s, HUNG[i][0], HUNG[i][1], s.deck + HUNG_Y);
+            if (st.hung[i] != 0 || Math.abs(pos.getX() - h.getX()) > 0 || Math.abs(pos.getZ() - h.getZ()) > 0 || pos.getY() < h.getY()) continue;
+            hang(level, s, i, false);
+            set(level, h, HANGING);
+            st.hung[i] = 0.5;
+            level.playSound(null, h, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 3.0F, 0.5F);
+            level.playSound(null, h, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 3.0F, 0.8F);
+            return;
+        }
         for (int k = 0; k < BELLS.length; k++) if (bellAt(s, k).equals(pos) && level.getBlockState(pos).is(Blocks.BELL))
             p.displayClientMessage(Component.literal("He likes them ringing! Go and wrap this one in cloth to hush it.").withStyle(ChatFormatting.GOLD), true);
     }
@@ -463,7 +723,9 @@ final class Belfry extends Arena.Kind {
         }
         long gt = level.getGameTime();
         NbConfig.Settings set = NbConfig.settings;
-        st.wrapped[i] = gt + set.bellWrapSeconds * 20L;
+        List<ServerPlayer> in = Arena.here(level, s);
+        boolean later = Guardian.guards() && Arena.bossOf(level, f) instanceof Bellringer b && b.guarded && b.guardBreaks >= 1;
+        st.wrapped[i] = gt + 20L * (!later ? set.bellWrapSeconds : Arena.fighters(s, in).size() > 1 ? set.bellWrapSecondsLater : set.bellWrapSecondsAlone);
         cornerBell(level, s, i, true);
         level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.5F, 0.8F);
         int n = 0;
