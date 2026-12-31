@@ -816,6 +816,7 @@ final class Structures {
     }
 
     static void tick(ServerLevel level, GameState gs) {
+        Sources.tick(level, gs);
         for (int i = 0; i < gs.sources.size(); i++) {
             BlockPos pos = BlockPos.of(gs.sources.get(i));
             if (level.isLoaded(pos) && level.getBlockState(pos).isAir()) {

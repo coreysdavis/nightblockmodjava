@@ -259,6 +259,7 @@ public class Events {
             return;
         }
         GameState.Tile t = Grid.gate(GameState.get(p.server), e.getPos());
+        if (t == null && p.level() == p.server.overworld() && !e.isCanceled()) Sources.broken(p, p.serverLevel(), GameState.get(p.server), e.getPos(), e.getState());
         if (t == null) return;
         e.setCanceled(true);
         Grid.rattle(p, t);

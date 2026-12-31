@@ -139,13 +139,48 @@ final class Sources {
 
     // ---------------------------------------------------------------- its name and what is left
 
+    /** 0.187.0: the day's last minute and a half, when the far sources pay double. Worked out every second (tick). */
+    private static boolean dusk;
+
+    private static boolean pays(GameState gs, BlockPos p) {
+        return dusk && gs.tieredSources && tierIndex(distance(gs, p)) >= NbConfig.settings.sourceDuskTier && left(gs, p) != 0;
+    }
+
+    /** Every tick (Structures.tick): the labels of the far sources say so while it lasts, and gold glints over them. */
+    static void tick(ServerLevel level, GameState gs) {
+        if (level.getGameTime() % 20 != 0) return;
+        NbConfig.Settings s = NbConfig.settings;
+        long left = s.nightStartTime - level.getDayTime() % 24000L;
+        boolean now = !gs.roundActive && !gs.over && s.sourceDuskMult > 1 && left > 0 && left <= s.sourceDuskSeconds * 20L, turned = now != dusk;
+        dusk = now;
+        if (!now && !turned || !gs.tieredSources) return;
+        for (long l : gs.sources) {
+            BlockPos p = BlockPos.of(l);
+            if (!level.isLoaded(p) || left(gs, p) == 0 || tierIndex(distance(gs, p)) < s.sourceDuskTier) continue;
+            if (turned) label(level, gs, p);
+            if (now) level.sendParticles(ParticleTypes.WAX_ON, p.getX() + 0.5, p.getY() + 0.7, p.getZ() + 0.5, 5, 0.45, 0.4, 0.45, 0.4);
+            if (now && turned) level.playSound(null, p, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 2.0F, 0.6F);
+        }
+    }
+
+    /** A source block is being broken (Events.onBreak): in the day's last minutes a far one drops as much again. Chests do not. */
+    static void broken(ServerPlayer p, ServerLevel level, GameState gs, BlockPos pos, BlockState st) {
+        if (p.isCreative() || st.hasBlockEntity() || !Structures.isSource(gs, pos) || !pays(gs, pos)) return;
+        net.minecraft.world.item.ItemStack tool = p.getMainHandItem();
+        if (st.requiresCorrectToolForDrops() && !tool.isCorrectToolForDrops(st)) return;
+        for (int k = 1; k < NbConfig.settings.sourceDuskMult; k++)
+            for (net.minecraft.world.item.ItemStack drop : Block.getDrops(st, level, pos, null, p, tool)) Block.popResource(level, pos, drop);
+        level.sendParticles(ParticleTypes.WAX_ON, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, 12, 0.4, 0.4, 0.4, 0.8);
+    }
+
     static Component name(GameState gs, BlockPos p) {
         if (!gs.tieredSources) return Component.literal("Source block").withStyle(ChatFormatting.GREEN);
         int i = tierIndex(distance(gs, p)), left = left(gs, p);
         if (left == 0) return Component.literal("Bedrock: nothing left").withStyle(ChatFormatting.WHITE);
         ChatFormatting[] c = {ChatFormatting.GREEN, ChatFormatting.WHITE, ChatFormatting.GOLD, ChatFormatting.AQUA};
         // 0.181.1: only the count, in the tier's colour (mining one and watching it go down says the rest); a tier with no end keeps its name.
-        return Component.literal(left < 0 ? NbConfig.settings.sourceTierList.get(i).name : String.valueOf(left)).withStyle(c[Math.min(i, c.length - 1)]);
+        return Component.literal(left < 0 ? NbConfig.settings.sourceTierList.get(i).name : String.valueOf(left)).append(pays(gs, p) ? "  x" + NbConfig.settings.sourceDuskMult : "")
+                .withStyle(c[Math.min(i, c.length - 1)]);
     }
 
     /** 0.181.1: a source's label loaded from disk says it as labels say it now (a world from before keeps no old wording). */

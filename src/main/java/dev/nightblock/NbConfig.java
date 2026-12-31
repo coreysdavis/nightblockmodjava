@@ -470,6 +470,11 @@ public final class NbConfig {
         /** How far below the island a player may fall before it counts as falling off. */
         public int voidDepth = 24;
         public boolean voidRescueForEveryone = false;
+        /**
+         * 0.187.0: falling off by day is no free trip home: the player climbs back up where they last stood, with this share
+         * of their health. 0: the old way (home, with full health). At night a fall is still a down.
+         */
+        public double fallClimbHealth = 0.5;
         public boolean explosionsBreakBlocks = false;
         public boolean blockNaturalMonsterSpawns = true;
         public boolean friendlyFire = false;
@@ -811,6 +816,11 @@ public final class NbConfig {
         public int sourceBlocksEach = 150;
         public double sourceIslandChance = 0.35;
         public boolean sourceGrounds = true;
+        /**
+         * 0.187.0: in the last sourceDuskSeconds of the day what is mined from a source block drops sourceDuskMult times over, but only
+         * from this tier of sourceTierList on (0 stone, 1 iron, 2 gold, 3 diamond). sourceDuskSeconds 0: never.
+         */
+        public int sourceDuskSeconds = 90, sourceDuskMult = 2, sourceDuskTier = 2;
         public List<Weighted> homeBlocks = Defaults.homeBlocks();
         public List<SourceTier> sourceTierList = Defaults.sourceTiers();
         /** Right-click the home block with an empty hand to pick any phase already reached to mine from (0.37.0). Not with source tiers. */
@@ -1788,6 +1798,8 @@ public final class NbConfig {
         public int assistRegenBaseTicks = 110;
         public int assistRegenTicksPerLevel = 12;
         public int assistVoidRescueLevel = 1;
+        /** 0.187.0: from this assist level a fall by day brings the player home, unhurt; below it they climb back up like anyone. */
+        public int assistFallHomeLevel = 4;
         public int assistFreeReviveLevel = 5;
         /** 0.172.0: from this assist level a faint light goes with the player in the dark, torch or not (HeldLight; 0: never). */
         public int assistGlowLevel = 4;

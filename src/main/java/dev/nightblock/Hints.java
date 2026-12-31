@@ -89,9 +89,12 @@ final class Hints {
                 "Every structure's vault has an Eclipse Nexus: it turns your gun into an Eclipse weapon.",
                 "Second Wind, from Star Isle, gets you back up on your own.",
                 "Stay close together at night. It is easier to pick each other up.",
-                "Emeralds are for this run. Stars are for always."));
+                "Emeralds are for this run. Stars are for always.",
+                DUSK));
         return b;
     }
+
+    private static final String DUSK = "In the last minute and a half of the day, gold and diamond source blocks drop twice.";
 
     /** Reads hints.json; hints this version knows and the file does not are added to it. */
     static void load() {
@@ -121,6 +124,11 @@ final class Hints {
                 "Every structure's vault has an Eclipse Nexus: it turns your gun into an Eclipse weapon.");
         for (int i = 0; i < b.tips.size(); i++) if (b.tips.get(i) != null && stale.containsKey(b.tips.get(i))) {
             b.tips.set(i, stale.get(b.tips.get(i)));
+            added = true;
+        }
+        // 0.187.0: a new one, for a list nobody has cut or added to.
+        if (b.tips.size() == def.tips.size() - 1 && !b.tips.contains(DUSK)) {
+            b.tips.add(DUSK);
             added = true;
         }
         int old = b.tips.indexOf("Stars are yours forever. Spend them at the star stands on Star Isle.");

@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -428,6 +429,24 @@ public final class Game {
         boolean emptyColumn = level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ()) <= level.getMinBuildHeight();
         if (!emptyColumn && p.getY() > level.getMinBuildHeight() - 4) return;
         int assist = Profiles.get(p).assist;
+        // 0.187.0: by day you climb back up where you fell, the worse for it; a player with a good deal of help is put back home.
+        if (!gs.roundActive && s.fallClimbHealth > 0 && !s.voidRescueForEveryone && (assist <= 0 || assist < s.assistFallHomeLevel)) {
+            if (Wares.feather(p, level, gs)) return;
+            BlockPos at = Wares.climb(p, level, gs);
+            if (at != null) {
+                p.stopRiding();
+                p.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, p.getYRot(), p.getXRot());
+                p.setDeltaMovement(Vec3.ZERO);
+                p.hurtMarked = true;
+                p.resetFallDistance();
+            } else toIsland(p, level, gs);
+            p.clearFire();
+            invuln(p, 40);
+            p.setHealth(Math.max(1F, (float) (p.getMaxHealth() * Math.min(1, s.fallClimbHealth))));
+            level.playSound(null, p.blockPosition(), SoundEvents.PLAYER_BIG_FALL, SoundSource.PLAYERS, 0.8F, 0.7F);
+            p.displayClientMessage(Component.literal("You haul yourself back up, the worse for it.").withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
         if (s.voidRescueForEveryone || (assist > 0 && assist >= s.assistVoidRescueLevel)) {
             toIsland(p, level, gs);
             tell(p, "You scramble back onto the island.", ChatFormatting.GRAY);

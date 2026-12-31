@@ -616,7 +616,8 @@ public final class Menus {
                     lvl > 0 && s.assistDynamic ? "less when healthy and during the day." : null,
                     nowLine,
                     lvl > 0 ? "Slowly heals on their own" : null,
-                    lvl > 0 && lvl >= s.assistVoidRescueLevel ? "Caught when they fall off the island" : null,
+                    lvl > 0 && lvl >= s.assistVoidRescueLevel ? "Caught when they fall off at night" : null,
+                    lvl > 0 && lvl >= s.assistFallHomeLevel ? "Put back home, unhurt, when they fall by day" : null,
                     lvl >= s.assistFreeReviveLevel ? "Gets back up once per night for free" : null,
                     lvl > 0 ? "Monsters pick on them less" : null,
                     "They are never told about any of this."), null);

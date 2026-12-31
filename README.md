@@ -1226,6 +1226,9 @@ its name instead, and one used up (bedrock now) shows nothing. What it gives dep
   end). **Then it is bedrock**, and stays bedrock until the Coil eats it; it grows back full.
 - **Where:** in the yard of every structure and on each piece of its grounds, on the first piece of every zone behind a
   gate, and on about a third of ordinary islands (the map says so).
+- **The last 90 seconds of the day pay double (0.187.0), but only at Gold and Diamond sources:** whatever you mine there drops twice
+  (chests do not). The number over it says `x2`, gold glints round it and it chimes as it starts. The best of the day is out
+  there, and so is the dark. Settings: `sourceDuskSeconds` (0: never), `sourceDuskMult`, `sourceDuskTier` (2: from Gold on).
 - About one block in twenty is a chest, of the kind the home block's later phases used to give. Mining a source counts
   towards the home block's phases. No animals, and monsters do not claw it.
 
@@ -1784,7 +1787,8 @@ in the player's files alone; somebody who has switched that on themselves keeps 
 | Per level | Effect |
 |---|---|
 | every level | about 8% less damage taken, 10% more damage dealt, faster self-healing, monsters pick on them less |
-| 1+ | caught and put back when they fall off the island |
+| 1+ | caught and put back, unhurt, when they fall off at night |
+| 4+ | put back home, unhurt, when they fall off by day; below that they climb back up at half health like anyone (0.187.0, `assistFallHomeLevel`) |
 | 5+ | gets back up once per night for free (twice at 8) |
 
 ## Every night a little worse (0.118.0)
@@ -2596,6 +2600,10 @@ OpenGameArt, CC0. Under a shader pack the spot may not be drawn; the light still
 Lamplighter while his lamp burns now light the blocks round them as they move, as a held torch does, so a burning
 zombie coming down a black passage lights the walls as it comes. Glowing eyes stay only eyes and light nothing. Only
 the 32 nearest within 48 blocks of a player shine at once.
+
+**Falling by day, and a golden hour (0.187.0, not released yet).** Falling off by day is no longer a free trip home with full health:
+you climb back up where you last stood, at half health (`fallClimbHealth`; 0: the old way). A Goose Feather still sets you back
+unhurt. At night a fall is a down, as before. In the last 90 seconds of the day, Gold and Diamond source blocks drop twice.
 
 **Sixteen shops out in the zones, Gnomlings and props that move (0.186.0).** Every shopkeeper at a destination now has a place of
 their own instead of a booth, each with its own idea and its own way of shutting at nightfall: the Drover's kneeling ox, the

@@ -1329,6 +1329,32 @@ final class Wares {
         }
     }
 
+    /**
+     * 0.187.0: where somebody who fell by day climbs back up (Game.voidCheck): where they last stood, or, when that is gone, the
+     * nearest ground to it. Never the ground nearest to the fall itself: a jump would carry them over a gap they have not bridged.
+     */
+    static BlockPos climb(ServerPlayer p, ServerLevel level, GameState gs) {
+        BlockPos was = STOOD.get(p.getUUID());
+        // Another run's ground (they lie thousands of blocks apart), or none since the server started: what is nearest to the fall.
+        if (was == null || Math.abs(was.getX() - p.getBlockX()) > 200 || Math.abs(was.getZ() - p.getBlockZ()) > 200)
+            was = new BlockPos(p.getBlockX(), gs.origin.getY() + 1, p.getBlockZ());
+        BlockPos best = null;
+        double least = Double.MAX_VALUE;
+        for (int r = 0; r <= 24 && (best == null || r * r < least); r++) for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
+            if (Math.max(Math.abs(x), Math.abs(z)) != r) continue;
+            for (int y = -8; y <= 8; y++) {
+                BlockPos q = was.offset(x, y, z);
+                double d = q.distSqr(was);
+                if (d < least && stands(level, q) && level.getFluidState(q).isEmpty() && level.getFluidState(q.above()).isEmpty()
+                        && !level.getBlockState(q).is(net.minecraft.tags.BlockTags.FIRE)) {
+                    least = d;
+                    best = q;
+                }
+            }
+        }
+        return best;
+    }
+
     /** Somebody has fallen into the void: with a feather on them, it carries them back (Game.voidCheck). */
     static boolean feather(ServerPlayer p, ServerLevel level, GameState gs) {
         GameState.RunPlayer rp = gs.players.get(p.getUUID());
