@@ -108,85 +108,92 @@ def paint_eyes():
     img.save(OUT + "gnomling_eyes.png")
 
 
-def paint_scare():
-    """The face that fills the screen, on one sheet (128x128):
-    head  0,0   64x44 - the hat's brim, brows, the eyes, the nose, the moustache and the top teeth
-    jaw   0,48  64x36 - the bottom teeth and the beard
-    hand  72,0  28x36 - a grabbing hand, fingers up
-    mouth 72,40 32x16 - the dark inside of the mouth (stretched)"""
-    rng = random.Random(1850)
+def paint_scare(n, scheme):
+    """The close-up Gnomling that leaps at your face (GnomeScareModel, 128x128): one skin per colour scheme."""
+    hat, coat, pants, beard, skin = scheme
+    rng = random.Random(1850 + n)
     img = Image.new("RGBA", (128, 128))
     px = img.load()
-    hat, beard, skin = (196, 40, 52), (232, 230, 224), (226, 164, 132)
 
-    def put(x, y, c, k=0.06):
-        px[x, y] = shade(c, 1 + rng.uniform(-k, k)) + (255,)
+    def box(u, v, w, h, d, paint, noise=.05):
+        for name, (x0, y0, fw, fh) in faces(u, v, w, h, d).items():
+            for y in range(fh):
+                for x in range(fw):
+                    c = paint(name, x, y, fw, fh)
+                    if c:
+                        k = {"top": 1.08, "bottom": 0.75}.get(name, 1) + rng.uniform(-noise, noise)
+                        px[x0 + x, y0 + y] = shade(c, k) + (255,)
 
-    # head: hat brim across the top, skin below, brows, deep eyes with red pinpoints, a big nose, moustache, top teeth
-    for y in range(44):
-        for x in range(64):
-            if y < 9:
-                put(x, y, shade(hat, 0.75 if y > 6 else 1.0))
-            elif y < 36:
-                put(x, y, skin)
-    for y in range(13, 17):                                      # brows, angry, slanting down to the middle
-        for x in range(6, 28):
-            if abs((y - 13) - (x - 6) // 6) <= 1: put(x, y, shade(beard, 0.8))
-        for x in range(36, 58):
-            if abs((y - 13) - (57 - x) // 6) <= 1: put(x, y, shade(beard, 0.8))
-    for cx in (17, 46):                                          # eyes: black pits, a hot red point in each
-        for y in range(18, 27):
-            for x in range(cx - 6, cx + 7):
-                if (x - cx) ** 2 / 40 + (y - 22) ** 2 / 18 <= 1:
-                    put(x, y, (14, 8, 10), 0.02)
-        for y in range(20, 24):
-            for x in range(cx - 1, cx + 2):
-                put(x, y, (255, 50, 30) if abs(x - cx) + abs(y - 21.5) < 2 else (170, 16, 10), 0.02)
-    for y in range(20, 34):                                      # nose
-        for x in range(27, 37):
-            w = 3 + (y - 20) // 3
-            if abs(x - 31.5) <= w: put(x, y, shade(skin, 0.9 if x < 31 else 0.98))
-    for y in range(31, 38):                                      # moustache
-        for x in range(4, 60):
-            if y - 31 <= 6 - abs(x - 32) // 5: put(x, y, beard)
-    for x in range(10, 54):                                      # top teeth: crooked, yellowed, pointed
-        tooth = (x - 10) % 5
-        for y in range(38, 44):
-            if y - 38 < 6 - abs(tooth - 2) * 2 + rng.randint(-1, 0):
-                put(x, y, (226, 214, 170) if tooth else (120, 100, 70))
+    MOUTH, GUM, TOOTH, NAIL = (52, 8, 12), (120, 30, 36), (222, 208, 160), (88, 72, 52)
+    grey = shade(skin, 0.82)
 
-    # jaw: bottom teeth along the top, then the beard, long and tufty
-    for x in range(12, 52):
-        tooth = (x - 12) % 5
-        for y in range(48, 54):
-            if 53 - y < 6 - abs(tooth - 2) * 2 + rng.randint(-1, 0):
-                put(x, y, (214, 200, 156) if tooth else (110, 92, 64))
-    for y in range(54, 84):
-        for x in range(64):
-            half = 32 - max(0, (y - 66)) * 1.4
-            if abs(x - 31.5) <= half:
-                put(x, y, shade(beard, 0.8 if (x + y * 2) % 7 == 0 else 1.0))
+    def head(f, x, y, w, h):
+        if f == "front":                         # 16 x 14: brow ridge, black pits for the eyes, wrinkles, a dark mouth line
+            for cx in (3.5, 11.5):
+                if ((x - cx) / 3.2) ** 2 + ((y - 6.2) / 2.4) ** 2 <= 1:
+                    return (12, 6, 8)
+            if y in (3, 4) and (2 <= x <= 5 or 10 <= x <= 13):
+                return shade(skin, 0.78)
+            if y >= 12:
+                return MOUTH
+            if y == 9 and x in (1, 14) or y == 10 and x in (2, 13):
+                return shade(skin, 0.75)         # deep lines down the cheeks
+            if y == 8 and x in (2, 13):
+                return (210, 110, 100)
+            return skin
+        if f == "bottom":
+            return GUM if (x + y) % 4 else shade(GUM, 0.8)   # the roof of the mouth
+        if f in ("left", "right"):
+            if 5 <= y <= 8 and 5 <= x <= 7:
+                return shade(skin, 0.85)          # an ear
+            return skin if y > 2 else shade(beard, 0.9)
+        if f == "back":
+            return shade(beard, 0.88)
+        return shade(beard, 0.9)
+    box(0, 0, 16, 14, 14, head)
 
-    # hand: a stubby palm and four fingers with dirty nails, reaching up
-    for y in range(36):
-        for x in range(28):
-            fx = x // 7
-            if y >= 18 or (y >= 3 + (fx in (0, 3)) * 4 and x % 7 < 6):
-                c = shade(skin, 0.9 if x % 7 == 5 or y > 32 else 1.0)
-                if y < 18 and y < 7 + (fx in (0, 3)) * 4:
-                    c = (92, 78, 60)                              # nails
-                put(72 + x, y, c)
-    # mouth inside
-    for y in range(16):
-        for x in range(32):
-            put(72 + x, 40 + y, (40 - y, 4, 8), 0.1)
-    img.save(OUT + "gnomling_scare.png")
+    def hat_p(f, x, y, w, h):
+        return shade(hat, 0.82 if (x * 5 + y * 3) % 7 == 0 else 1.0)
+    box(0, 28, 18, 3, 16, lambda f, x, y, w, h: shade(hat, 0.72 if y == h - 1 else 0.82))
+    box(60, 0, 14, 6, 14, hat_p)
+    box(68, 20, 10, 6, 10, hat_p)
+    box(68, 36, 6, 5, 6, hat_p)
+    box(92, 36, 3, 4, 3, lambda f, x, y, w, h: shade(hat, 1.12))
+    box(104, 36, 6, 2, 3, lambda f, x, y, w, h: shade(beard, 0.8 if (x + y) % 2 else 0.95))      # brows
+    box(110, 20, 4, 5, 4, lambda f, x, y, w, h: (60, 20, 20) if f == "bottom" and x in (0, 3) else
+        (shade(skin, 0.92) if y < 3 else (214, 128, 112)))                                     # nose, red at the end
+    box(0, 48, 18, 4, 4, lambda f, x, y, w, h: shade(beard, 0.78 if (x + y * 2) % 5 == 0 else 1.0))   # moustache
+    box(44, 48, 1, 3, 1, lambda f, x, y, w, h: shade(TOOTH, 0.7) if y == h - 1 and f != "bottom" else TOOTH)   # teeth
+
+    def eye(f, x, y, w, h):                       # drawn glowing: black is nothing
+        if f != "front":
+            return (40, 0, 0)
+        return (255, 230, 120) if (x, y) == (1, 1) else (255, 40, 24)
+    box(48, 48, 3, 3, 1, eye, 0)
+    box(56, 48, 13, 8, 2, lambda f, x, y, w, h: shade(MOUTH, 0.7))                             # throat
+    box(0, 64, 14, 4, 12, lambda f, x, y, w, h: GUM if f == "top" else skin)                   # jaw
+    box(72, 76, 6, 2, 7, lambda f, x, y, w, h: (150, 52, 60) if x % 3 else (128, 40, 50))       # tongue
+
+    def beard_p(f, x, y, w, h):
+        return shade(beard, 0.78 if (x + y * 3) % 6 == 0 else (0.9 if x % 3 == 0 else 1.0))
+    box(52, 64, 16, 7, 4, beard_p)
+    box(92, 64, 12, 6, 3, beard_p)
+    box(52, 76, 8, 5, 2, beard_p)
+    box(0, 80, 5, 5, 14, lambda f, x, y, w, h: shade(coat, 0.75) if f in ("left", "right", "top", "bottom") and x < 2 else coat)
+
+    def palm(f, x, y, w, h):
+        if f == "front" and (x + y) % 5 == 0:
+            return shade(skin, 0.82)              # creases
+        return grey if f == "back" else skin
+    box(40, 84, 7, 7, 3, palm)
+    box(60, 84, 2, 4, 2, lambda f, x, y, w, h: NAIL if y == 0 and f in ("front", "top") else (skin if y > 0 else NAIL))
+    img.save(OUT + "gnomling_scare_%d.png" % n)
 
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for i, s in enumerate(SCHEMES):
         paint_skin(i, s)
+        paint_scare(i, s)
     paint_eyes()
-    paint_scare()
     print("gnomling skins, eyes and scare written")

@@ -72,6 +72,7 @@ public final class ClientModels {
         e.registerLayerDefinition(CoffinwrightModel.LAYER, CoffinwrightModel::create);
         e.registerLayerDefinition(EyeBatModel.LAYER, EyeBatModel::create);
         e.registerLayerDefinition(GnomlingModel.LAYER, GnomlingModel::create);
+        e.registerLayerDefinition(GnomeScareModel.LAYER, GnomeScareModel::create);
         e.registerLayerDefinition(CarrierModel.LAYER, CarrierModel::create);
         e.registerLayerDefinition(LamplighterModel.LAYER, LamplighterModel::create);
         e.registerLayerDefinition(CrucifiedModel.LAYER, CrucifiedModel::create);
