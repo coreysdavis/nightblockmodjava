@@ -80,6 +80,7 @@ tasks.named('jar', Jar).configure {
     exclude 'dev/nightblock/devtest/**'
     exclude 'dev/nightblock/SimRun*'
     exclude 'dev/nightblock/BenchRun*'
+    exclude 'dev/nightblock/FitRuns*'
     finalizedBy 'reobfJar'
 }
 

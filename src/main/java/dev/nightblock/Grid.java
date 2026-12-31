@@ -436,71 +436,174 @@ final class Grid {
         }
         nearestFirst(gs, zone, ends, rng);
         Map<String, Integer> before = room(gs);
-        int cell = cell(), gap = gap(), noCells = 0, blocked = 0, starved = 0;      // why it did not fit, for the log
-        for (End e : ends) {
+        Fitting f = new Fitting(level, gs, zone, dd, m, before, rng);
+        List<Tile> way = new ArrayList<>();
+        Fit fit = null;
+        for (End e : ends) if ((fit = f.at(e)) != null) break;
+        // 0.186.0: no road end with room for it. It brings a stretch of road of its own, as short as will do, to the
+        // nearest place that has; and if no road gets there, it comes down in the nearest open space (see leap).
+        for (int n = 1; n <= ownRoad && fit == null; n++) for (End e : ends) if ((fit = f.lead(e, n, way)) != null) break;
+        if (fit == null && ownRoad != 0) fit = f.leap();
+        if (fit == null) {
+            Nightblock.LOG.warn("Nightblock: no room on the grid for destination {} ({} road ends; cells taken {}, something built there {}, would shut a zone in {})", dd.name, ends.size(), f.taken, f.blocked, f.starved);
+            return false;
+        }
+        for (Tile t : way) build(level, gs, t, rng);
+        if (!way.isEmpty()) announce(level, gs, way);
+        int r = fit.r, w = r % 2 == 0 ? m.w : m.h, h = r % 2 == 0 ? m.h : m.w;
+        Destinations.Built b = Destinations.build(level, gs, zone, dd, m, fit.corner, r, rng);
+        gs.setDirty();
+        BlockPos mid = fit.corner.offset(w / 2, 0, h / 2);
+        WorldMap.note(gs, dd.name, dd.desc, b.shop(), m.entrances.size() > 1 ? "It has " + m.entrances.size() + " ways in." : "");
+        Notices.all(level, Notices.card(b.shop().isEmpty() ? Items.FILLED_MAP : Items.EMERALD, ChatFormatting.GOLD, dd.name, b.shop().isEmpty() ? dd.desc : b.shop(),
+                dd.name + " has drifted in. " + dd.desc + (b.shop().isEmpty() ? "" : " " + b.shop())).map().at(mid));
+        Nightblock.LOG.info("Destination {} ({}x{} cells, turned {}) at {} {}, shop: {}", dd.name, m.cw, m.ch, r * 90, fit.corner.toShortString(),
+                fit.leapt ? "in open space" : way.isEmpty() ? "at a road's end" : "with " + way.size() + " of its own road", b.shop());
+        return true;
+    }
+
+    /** The longest stretch of road, in cells, a destination may bring with it. 0: it only goes where a road already leads; -1: there, or in open space (both for FitRuns). */
+    static int ownRoad = 4;
+
+    /** Where a destination goes: turned r quarters, its north-west block at corner. Its cells are on the map already. */
+    private record Fit(int r, BlockPos corner, boolean leapt) {}
+
+    /** Looks for a place for one destination. Whatever it finds, it leaves its tiles on the map; what does not fit, it takes off again. */
+    private static final class Fitting {
+        final ServerLevel level;
+        final GameState gs;
+        final String zone;
+        final NbConfig.DestinationDef dd;
+        final Destinations.TMap m;
+        final Map<String, Integer> before;
+        final Random rng;
+        /** Whether the space at a corner is empty, turned lengthways or not: looked at once each. */
+        final Map<String, Boolean> clear = new java.util.HashMap<>();
+        /** Why it did not fit, for the log. */
+        int taken, blocked, starved;
+
+        Fitting(ServerLevel level, GameState gs, String zone, NbConfig.DestinationDef dd, Destinations.TMap m, Map<String, Integer> before, Random rng) {
+            this.level = level;
+            this.gs = gs;
+            this.zone = zone;
+            this.dd = dd;
+            this.m = m;
+            this.before = before;
+            this.rng = rng;
+        }
+
+        /** With one of its entrances at that road's end. */
+        Fit at(End e) {
             List<Integer> turns = new ArrayList<>(List.of(0, 1, 2, 3));
             Collections.shuffle(turns, rng);
             List<Destinations.Entrance> ins = new ArrayList<>(m.entrances);
             Collections.shuffle(ins, rng);
-            for (int r : turns) {
-                int cw = r % 2 == 0 ? m.cw : m.ch, ch = r % 2 == 0 ? m.ch : m.cw;
-                int w = r % 2 == 0 ? m.w : m.h, h = r % 2 == 0 ? m.h : m.w;
-                for (Destinations.Entrance en : ins) {
-                    if (((en.side() + r) & 3) != opp(e.side)) continue;
-                    int[] ce = Destinations.turn(en.ci(), en.cj(), r, m.cw, m.ch);
-                    int bx = e.cx - ce[0], bz = e.cz - ce[1];
-                    boolean ok = true;
-                    for (int i = 0; i < cw && ok; i++) for (int j = 0; j < ch && ok; j++) ok = free(gs, bx + i, bz + j, e.level);
-                    if (!ok) {
-                        noCells++;
-                        continue;
-                    }
-                    BlockPos c0 = centre(gs, bx, bz, e.level);
-                    BlockPos corner = new BlockPos(c0.getX() - cell / 2 + (cw * cell - w) / 2, c0.getY(), c0.getZ() - cell / 2 + (ch * cell - h) / 2);
-                    if (!Destinations.clear(level, corner, w, h)) {
-                        blocked++;
-                        continue;
-                    }
-                    // Take the cells; each entrance opens its cell's side.
-                    List<Tile> mine = new ArrayList<>();
-                    for (int i = 0; i < cw; i++)
-                        for (int j = 0; j < ch; j++) {
-                            Tile t = new Tile();
-                            t.kind = "site";
-                            t.cx = bx + i;
-                            t.cz = bz + j;
-                            t.level = e.level;
-                            t.island = dd.name;
-                            t.in = zone;
-                            if (i > 0) t.joined |= 1 << 3;
-                            if (i < cw - 1) t.joined |= 1 << 1;
-                            if (j > 0) t.joined |= 1;
-                            if (j < ch - 1) t.joined |= 1 << 2;
-                            mine.add(t);
-                        }
-                    for (Destinations.Entrance x : m.entrances) {
-                        int[] cx = Destinations.turn(x.ci(), x.cj(), r, m.cw, m.ch);
-                        for (Tile t : mine) if (t.cx == bx + cx[0] && t.cz == bz + cx[1]) t.open |= 1 << ((x.side() + r) & 3);
-                    }
-                    gs.tiles.addAll(mine);
-                    if (starves(before, gs)) {
-                        gs.tiles.removeAll(mine);
-                        starved++;
-                        continue;
-                    }
-                    Destinations.Built b = Destinations.build(level, gs, zone, dd, m, corner, r, rng);
-                    gs.setDirty();
-                    BlockPos mid = corner.offset(w / 2, 0, h / 2);
-                    WorldMap.note(gs, dd.name, dd.desc, b.shop(), m.entrances.size() > 1 ? "It has " + m.entrances.size() + " ways in." : "");
-                    Notices.all(level, Notices.card(b.shop().isEmpty() ? Items.FILLED_MAP : Items.EMERALD, ChatFormatting.GOLD, dd.name, b.shop().isEmpty() ? dd.desc : b.shop(),
-                            dd.name + " has drifted in. " + dd.desc + (b.shop().isEmpty() ? "" : " " + b.shop())).map().at(mid));
-                    Nightblock.LOG.info("Destination {} ({}x{} cells, turned {}) at {} shop: {}", dd.name, cw, ch, r * 90, corner.toShortString(), b.shop());
-                    return true;
-                }
+            for (int r : turns) for (Destinations.Entrance en : ins) {
+                if (((en.side() + r) & 3) != opp(e.side)) continue;
+                int[] ce = Destinations.turn(en.ci(), en.cj(), r, m.cw, m.ch);
+                BlockPos corner = take(e.cx - ce[0], e.cz - ce[1], e.level, r);
+                if (corner != null) return new Fit(r, corner, false);
             }
+            return null;
         }
-        Nightblock.LOG.warn("Nightblock: no room on the grid for destination {} ({} road ends; cells taken {}, something built there {}, would shut a zone in {})", dd.name, ends.size(), noCells, blocked, starved);
-        return false;
+
+        /** At the end of a stretch of new road, n cells long and all in one, from that road's end. way: its cells. */
+        Fit lead(End e, int n, List<Tile> way) {
+            if (n == 0) return at(e);
+            List<Integer> sides = new ArrayList<>(List.of(0, 1, 2, 3));
+            sides.remove((Integer) opp(e.side));
+            Collections.shuffle(sides, rng);
+            for (int s : sides) {
+                int nx = e.cx + DX[s], nz = e.cz + DZ[s];
+                if (!free(gs, nx, nz, e.level)) continue;
+                Tile t = new Tile(), last = way.isEmpty() ? null : way.get(way.size() - 1);
+                t.kind = s == e.side ? "hall" : "elbow";
+                t.cx = e.cx;
+                t.cz = e.cz;
+                t.level = e.level;
+                t.open = 1 << opp(e.side) | 1 << s;
+                t.in = zone;
+                if (last != null) {
+                    last.joined |= 1 << e.side;
+                    t.joined |= 1 << opp(e.side);
+                }
+                gs.tiles.add(t);
+                way.add(t);
+                Fit fit = lead(new End(t, s, nx, nz, e.level), n - 1, way);
+                if (fit != null) return fit;
+                way.remove(way.size() - 1);
+                gs.tiles.remove(t);
+                if (last != null) last.joined &= ~(1 << e.side);
+            }
+            return null;
+        }
+
+        /** Next to nothing, as near as can be to the zone's own pieces, on the level the zone began on. A longer bridge. */
+        Fit leap() {
+            int[] heart = heart(gs, zone);
+            record Try(int bx, int bz, int r, double far) {}
+            List<Try> tries = new ArrayList<>();
+            for (int r = 0; r < 4; r++) for (int bx = heart[0] - 9; bx <= heart[0] + 9; bx++) for (int bz = heart[1] - 9; bz <= heart[1] + 9; bz++) {
+                double far = Double.MAX_VALUE;
+                for (Destinations.Entrance en : m.entrances) {
+                    int side = (en.side() + r) & 3;
+                    int[] ce = Destinations.turn(en.ci(), en.cj(), r, m.cw, m.ch);
+                    int x = bx + ce[0] + DX[side], z = bz + ce[1] + DZ[side];
+                    for (Tile t : gs.tiles) if (t.in.equals(zone) && !t.deep) far = Math.min(far, Math.abs(t.cx - x) + Math.abs(t.cz - z) + 2 * Math.abs(t.level - heart[2]));
+                }
+                tries.add(new Try(bx, bz, r, far + rng.nextDouble() * 0.5));
+            }
+            tries.sort(java.util.Comparator.comparingDouble(Try::far));
+            for (Try t : tries) {
+                BlockPos corner = take(t.bx, t.bz, heart[2], t.r);
+                if (corner != null) return new Fit(t.r, corner, true);
+            }
+            return null;
+        }
+
+        /** Takes the cells from bx, bz on, if they are free, empty, and nobody's last way out. The corner of the ground; null: no. */
+        private BlockPos take(int bx, int bz, int lv, int r) {
+            int cw = r % 2 == 0 ? m.cw : m.ch, ch = r % 2 == 0 ? m.ch : m.cw;
+            int w = r % 2 == 0 ? m.w : m.h, h = r % 2 == 0 ? m.h : m.w, cell = cell();
+            for (int i = 0; i < cw; i++) for (int j = 0; j < ch; j++) if (!free(gs, bx + i, bz + j, lv)) {
+                taken++;
+                return null;
+            }
+            BlockPos c0 = centre(gs, bx, bz, lv);
+            BlockPos corner = new BlockPos(c0.getX() - cell / 2 + (cw * cell - w) / 2, c0.getY(), c0.getZ() - cell / 2 + (ch * cell - h) / 2);
+            if (!clear.computeIfAbsent(bx + "," + bz + "," + lv + "," + r % 2, k -> Destinations.clear(level, corner, w, h))) {
+                blocked++;
+                return null;
+            }
+            // Take the cells; each entrance opens its cell's side.
+            List<Tile> mine = new ArrayList<>();
+            for (int i = 0; i < cw; i++)
+                for (int j = 0; j < ch; j++) {
+                    Tile t = new Tile();
+                    t.kind = "site";
+                    t.cx = bx + i;
+                    t.cz = bz + j;
+                    t.level = lv;
+                    t.island = dd.name;
+                    t.in = zone;
+                    if (i > 0) t.joined |= 1 << 3;
+                    if (i < cw - 1) t.joined |= 1 << 1;
+                    if (j > 0) t.joined |= 1;
+                    if (j < ch - 1) t.joined |= 1 << 2;
+                    mine.add(t);
+                }
+            for (Destinations.Entrance x : m.entrances) {
+                int[] cx = Destinations.turn(x.ci(), x.cj(), r, m.cw, m.ch);
+                for (Tile t : mine) if (t.cx == bx + cx[0] && t.cz == bz + cx[1]) t.open |= 1 << ((x.side() + r) & 3);
+            }
+            gs.tiles.addAll(mine);
+            if (starves(before, gs)) {
+                gs.tiles.removeAll(mine);
+                starved++;
+                return null;
+            }
+            return corner;
+        }
     }
 
     private static boolean structureDue(ServerLevel level, GameState gs, String zone, ZoneDef z, int nights) {

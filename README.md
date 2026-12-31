@@ -2356,6 +2356,12 @@ What it sells is rolled each time it arrives, at spots its map marks:
 * **up to two weapon walls**, gun boards hung on a wall the map marks;
 * or **nothing**: just loot and somewhere to fight.
 
+A destination comes to the end of a road with room for all of it. **Since 0.186.0**, if there is none, it brings one to four pieces
+of its own road, as few as will do, to the nearest gap big enough; and if no road can get there, it comes down in the nearest open
+space, with a longer bridge to build. Before, it waited, and tried again the next night (the Drowned Parterre, four cells big, the most).
+For developers: `/nb debug fitruns <from> <to> <nights> <reach>` plays out many maps in a world to throw away and logs when each came
+(reach 4 is the game's; 0 is the old way; -1 open space only).
+
 The first one is **The Waystation** on the Old Road (from night 3): a coaching inn gone to ruin, two cells long, three ways in.
 
 **The Old Road**

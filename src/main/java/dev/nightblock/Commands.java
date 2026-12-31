@@ -560,6 +560,19 @@ final class Commands {
                         return say(c, "The bench is only in development builds: " + ex.getCause());
                     }
                 }))))
+                .then(literal("fitruns").then(argument("from", IntegerArgumentType.integer(0)).then(argument("to", IntegerArgumentType.integer(1))
+                        .then(argument("nights", IntegerArgumentType.integer(1, 60)).then(argument("reach", IntegerArgumentType.integer(-1, 6)).executes(c -> {
+                    // Dev-only: many maps played out, to see where destinations find no room. Not in the release jar.
+                    try {
+                        Object r = Class.forName("dev.nightblock.FitRuns").getMethod("start", net.minecraft.server.MinecraftServer.class,
+                                int.class, int.class, int.class, int.class).invoke(null, c.getSource().getServer(),
+                                IntegerArgumentType.getInteger(c, "from"), IntegerArgumentType.getInteger(c, "to"),
+                                IntegerArgumentType.getInteger(c, "nights"), IntegerArgumentType.getInteger(c, "reach"));
+                        return say(c, String.valueOf(r));
+                    } catch (ReflectiveOperationException ex) {
+                        return say(c, "Only in development builds.");
+                    }
+                }))))))
                 .then(literal("sim").then(argument("nights", IntegerArgumentType.integer(1, 60))
                         .then(argument("blocksPerDay", IntegerArgumentType.integer(0, 2000))
                         .then(argument("dpsBase", IntegerArgumentType.integer(1, 1000))
