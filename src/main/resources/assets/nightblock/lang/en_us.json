@@ -851,5 +851,13 @@
   "item.nightblock.look_drowned": "The Drowned",
   "item.nightblock.look_flayed": "The Flayed",
   "item.nightblock.look_cultist": "The Cult Robe",
-  "item.nightblock.look_scarecrow": "The Sack Scarecrow"
+  "item.nightblock.look_scarecrow": "The Sack Scarecrow",
+  "item.nightblock.look_rifleman": "Trench Coat Rifleman",
+  "item.nightblock.look_raider": "Night Raider",
+  "item.nightblock.look_sapper": "Sapper",
+  "item.nightblock.look_medic": "Field Medic",
+  "item.nightblock.look_ranger": "Mountain Ranger",
+  "item.nightblock.look_paratrooper": "Paratrooper",
+  "item.nightblock.look_tanker": "Tank Crewman",
+  "item.nightblock.look_officer": "Officer in Black"
 }

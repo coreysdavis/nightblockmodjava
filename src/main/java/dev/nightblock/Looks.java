@@ -68,7 +68,15 @@ final class Looks {
         DROWNED(Slot.OUTFIT, "The Drowned", "Pale, waterlogged, wound with weed. It drips wherever it goes."),
         FLAYED(Slot.OUTFIT, "The Flayed", "Skin stitched back over the muscle, mostly. The staples hold."),
         CULTIST(Slot.OUTFIT, "The Cult Robe", "A deep hood, old wax, red thread. Nobody sees the face."),
-        SCARECROW(Slot.OUTFIT, "The Sack Scarecrow", "Patched burlap, straw at the cuffs, a grin sewn on the sack.");
+        SCARECROW(Slot.OUTFIT, "The Sack Scarecrow", "Patched burlap, straw at the cuffs, a grin sewn on the sack."),
+        RIFLEMAN(Slot.OUTFIT, "Trench Coat Rifleman", "A greatcoat caked to the knee, puttees, a dish of a helmet, a gas-mask bag."),
+        RAIDER(Slot.OUTFIT, "Night Raider", "Dark fatigues, a blackened face, a watch cap, a knife worn on the chest."),
+        SAPPER(Slot.OUTFIT, "Sapper", "A blast apron, a padded collar, wire and tools. Walk where they walk."),
+        MEDIC(Slot.OUTFIT, "Field Medic", "An armband, a smock over the fatigues, never clean, and pouches of bandages."),
+        RANGER(Slot.OUTFIT, "Mountain Ranger", "A fur-lined parka, goggles up on the brow, a coil of rope."),
+        PARATROOPER(Slot.OUTFIT, "Paratrooper", "Jump boots, a harness, a padded helmet with the chin strap swinging."),
+        TANKER(Slot.OUTFIT, "Tank Crewman", "Greasy coveralls, a padded leather crew helmet, goggles."),
+        OFFICER(Slot.OUTFIT, "Officer in Black", "A long black coat, black boots and gloves, a peaked cap. No badge.");
 
         final Slot slot;
         final String title, about;

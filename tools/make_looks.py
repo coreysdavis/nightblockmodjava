@@ -427,6 +427,43 @@ OUTFITS += [("butcher", "Butcher's Apron", doll((196, 190, 172), (62, 60, 64), (
             ("scarecrow", "The Sack Scarecrow", doll((156, 128, 84), (156, 128, 84), (156, 128, 84), (70, 52, 36), None, [(1, 1, (132, 74, 52)), (2, 1, (132, 74, 52))],
                                                      with_(hood_box((156, 128, 84), {(1, 2): BLK, (4, 2): BLK, (1, 4): (40, 26, 20), (2, 4): (40, 26, 20), (3, 4): (40, 26, 20), (4, 4): (40, 26, 20)}), straw)), 1.0)]
 
+def helmet(c, brim=0):
+    def make(m):
+        box(m, "helmet", 5, 15, 5, 6, 1, 6, c, 6)
+        box(m, "dome", 5.5, 16, 5.5, 5, 1, 5, c, 6)
+        if brim:
+            box(m, "brim", 5 - brim, 14.8, 5 - brim, 6 + 2 * brim, 1, 6 + 2 * brim, c, 6)
+    return make
+
+
+def cap(c, band):
+    def make(m):
+        box(m, "cap", 5, 15, 5, 6, 1, 6, band, 4)
+        box(m, "top", 4.5, 16, 4.5, 7, 1, 7, c, 4)
+        box(m, "visor", 5.5, 14.8, 3.5, 5, 1, 2, c, 4)
+    return make
+
+
+def gogs(m):
+    for x in (6, 8.5):
+        box(m, "gog%d" % int(x), x, 14, 4.8, 2, 1, 1, (120, 150, 150), 3)
+
+
+def armband(m):
+    a = box(m, "band", 10.8, 7, 6.3, 2, 1, 3, (232, 228, 216), 2)
+    m.put(a.rect("east"), 1, 0, (186, 30, 30))
+
+
+OUTFITS += [("rifleman", "Trench Coat Rifleman", doll((110, 104, 70), (104, 96, 66), (110, 104, 70), (64, 46, 30), None, [(2, 1, BRASS), (3, 1, BRASS), (2, 3, BRASS), (3, 3, BRASS)], helmet((92, 96, 68), 2)), 1.0),
+            ("raider", "Night Raider", doll((40, 42, 44), (40, 42, 44), (40, 42, 44), (26, 24, 24), None, [(1, 1, (110, 110, 110))], cap((36, 38, 40), (36, 38, 40))), 1.0),
+            ("sapper", "Sapper", doll((92, 96, 74), (112, 102, 70), (96, 98, 60), (60, 44, 30), None, [(x, y, (74, 78, 60)) for x in range(6) for y in (1, 3, 5)]), 1.0),
+            ("medic", "Field Medic", doll((214, 208, 190), (112, 102, 70), (96, 98, 60), (64, 46, 30), None, [(2, 2, (128, 18, 16)), (4, 4, (128, 18, 16))], armband), 1.0),
+            ("ranger", "Mountain Ranger", doll((196, 200, 196), (78, 82, 90), (196, 200, 196), (76, 56, 40), None, [(x, 3 - abs(x - 2), (186, 60, 40)) for x in range(5)],
+                                                 with_(hood_box((196, 200, 196), {(x, y): (206, 172, 128) for x in range(1, 5) for y in range(2, 6)}), gogs)), 1.0),
+            ("paratrooper", "Paratrooper", doll((126, 118, 84), (126, 118, 84), (126, 118, 84), (112, 72, 42), None, [(1, 1, (88, 82, 60)), (2, 2, (88, 82, 60)), (3, 3, (88, 82, 60)), (4, 2, (88, 82, 60))], helmet((86, 92, 66))), 1.0),
+            ("tanker", "Tank Crewman", doll((70, 78, 62), (70, 78, 62), (70, 78, 62), (40, 32, 26), None, [(2, 2, (30, 28, 24)), (4, 4, (30, 28, 24))], with_(helmet((70, 50, 34)), gogs)), 1.0),
+            ("officer", "Officer in Black", doll((28, 28, 32), (28, 28, 32), (28, 28, 32), (16, 16, 18), None, [(1, 1, (170, 170, 178)), (4, 1, (170, 170, 178)), (1, 3, (170, 170, 178)), (4, 3, (170, 170, 178))], cap((28, 28, 32), (98, 30, 36))), 1.0)]
+
 LOOKS = [("hen", "Broody Hen", hen, 0.95), ("candles", "Candle Crown", candles, 0.95), ("ears", "Bat Ears", ears, 0.95), ("moon", "Little Moon", moon, 0.9),
          ("sack_mask", "Sack Mask", sack_mask, 0.95), ("porcelain", "Porcelain Face", porcelain, 0.95), ("deer_skull", "Deer Skull", deer_skull, 0.8),
          ("gas_mask", "Rusted Gas Mask", gas_mask, 0.95), ("nail_crown", "Crown of Nails", nail_crown, 0.95), ("bandages", "Bandage Wrap", bandages, 0.95),
