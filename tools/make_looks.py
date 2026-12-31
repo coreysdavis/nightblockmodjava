@@ -172,6 +172,66 @@ def bandages(m, o=(0, 0, 0)):
     painted(m, "end", 11.8, 1.5, 6, 1, 4, 2, wrap(5))
 
 
+def steel_helmet(m, o=(0, 0, 0)):
+    STEEL = (88, 94, 80)
+    tin = lambda f, x, y, w, h: mul(mix(STEEL, (60, 62, 56), 0.5 if rnd2(x, y, 1) > 0.85 else 0), 0.92 + 0.12 * rnd2(x, y, 2))
+    painted(m, "shell", 3.4, 5.6, 3.4, 9, 3, 9, tin)
+    painted(m, "dome", 4.4, 8.6, 4.4, 7, 2, 7, tin)
+    painted(m, "rim", 3, 5.2, 3, 10, 1, 10, lambda *a: mul(STEEL, 0.75))
+    for x in (3.1, 12.1):
+        painted(m, "strap%d" % int(x), x, 0.5, 7, 1, 5, 1, lambda *a: (80, 60, 40))
+
+
+def beret(m, o=(0, 0, 0)):
+    WOOL = (70, 30, 34)
+    painted(m, "band", 3.6, 6.4, 3.6, 9, 1, 9, lambda *a: (30, 24, 22))
+    painted(m, "top", 4, 7.4, 3, 10, 2, 9, lambda f, x, y, w, h: mul(WOOL, 0.92 + 0.12 * rnd2(x, y, 3)), ([8, 8, 8], "z", -22.5))
+    painted(m, "nub", 9, 9.4, 7, 1, 1, 1, lambda *a: WOOL)
+
+
+def nvg(m, o=(0, 0, 0)):
+    steel_helmet(m)
+    painted(m, "mount", 6.5, 6, 2.4, 3, 2, 1, lambda *a: (40, 40, 40))
+    painted(m, "arm", 7, 4.2, 1.4, 2, 2, 1, lambda *a: (40, 40, 40))
+    for x in (5, 9):
+        painted(m, "tube%d" % x, x, 3.5, -1.0, 2, 2, 3, lambda f, i, j, w, h: (60, 140, 70) if f == "north" and (i, j) == (0, 0) else (30, 32, 30) if f == "north" else (52, 54, 52))
+
+
+def hockey(m, o=(0, 0, 0)):
+    PLASTIC = (214, 206, 186)
+    holes = {(1, 2), (2, 2), (5, 2), (6, 2), (2, 5), (4, 5), (3, 6), (5, 6), (1, 4), (6, 4), (3, 0), (4, 0)}
+    crack = {(5, 0), (6, 1), (6, 3), (7, 4)}
+    def face(f, x, y, w, h):
+        if f != "north":
+            return mul(PLASTIC, 0.8)
+        if (x, y) in holes:
+            return (20, 18, 16)
+        if (x, y) in crack:
+            return (110, 100, 90)
+        return mul(mix(PLASTIC, (96, 70, 50), 0.5 if rnd2(x, y, 7) > 0.85 else 0), 0.95 + 0.08 * rnd2(x, y, 8))
+    painted(m, "mask", 4, 0.2, 3.0, 8, 8, 1, face)
+    for y in (5.5, 2):
+        painted(m, "strap_l%d" % int(y), 3.4, y, 3.8, 1, 1, 8, lambda *a: (30, 30, 30))
+        painted(m, "strap_r%d" % int(y), 11.6, y, 3.8, 1, 1, 8, lambda *a: (30, 30, 30))
+
+
+def bandana(m, o=(0, 0, 0)):
+    CLOTH = (120, 34, 30)
+    patt = lambda f, x, y, w, h: (220, 210, 190) if (x + 2 * y) % 5 == 0 and rnd2(x, y) < 0.7 else mul(CLOTH, 0.92 + 0.12 * rnd2(x, y, 4))
+    painted(m, "front", 3.6, 0.4, 3.4, 9, 3, 9, patt)
+    painted(m, "point", 6, -1.2, 3.2, 4, 2, 1, patt)
+    painted(m, "knot", 7, 1.4, 12.4, 2, 2, 1, patt)
+    painted(m, "tail", 7.5, -1.4, 12.6, 1, 3, 1, patt)
+
+
+def ball_cap(m, o=(0, 0, 0)):
+    CAP, BLOOD = (40, 70, 120), (90, 16, 14)
+    cap = lambda f, x, y, w, h: mix(CAP, BLOOD, 0.8) if rnd2(x // 2, y, 5) > 0.82 else mul(CAP, 0.92 + 0.1 * rnd2(x, y, 6))
+    painted(m, "crown", 3.6, 5.6, 3.6, 9, 3, 9, cap)
+    painted(m, "top", 4.6, 8.6, 4.6, 7, 1, 7, cap)
+    painted(m, "peak", 4.6, 5.6, 0.4, 7, 1, 4, lambda f, x, y, w, h: mix(CAP, BLOOD, 0.85) if rnd2(x, y, 9) > 0.45 else mul(CAP, 0.85))
+
+
 CANDLES = ((8, 3.5, 4), (3.5, 6, 3), (12.5, 6, 3), (4.5, 12, 2), (11.5, 12, 2))
 
 
@@ -371,7 +431,7 @@ OUTFITS = [("gravekeeper", "Gravekeeper's Coat", doll((66, 76, 84), (66, 76, 84)
            ("knight", "Night Knight", doll((50, 54, 72), (50, 54, 72), (50, 54, 72), (34, 34, 44), "knight", [(3, 1, (96, 178, 255)), (2, 2, (96, 178, 255)), (2, 3, (96, 178, 255)), (3, 4, (96, 178, 255))]), 1.0)]
 
 
-HATS = {"hen", "candles", "ears", "moon", "sack_mask", "porcelain", "deer_skull", "gas_mask", "nail_crown", "bandages"}
+HATS = {"hen", "candles", "ears", "moon", "sack_mask", "porcelain", "deer_skull", "gas_mask", "nail_crown", "bandages", "steel_helmet", "beret", "nvg", "hockey", "bandana", "ball_cap"}
 
 def hood_box(c, face=None):
     """A doll's hood or mask over its whole head; face: pixels on its front, {(x, y): colour}."""
@@ -464,9 +524,42 @@ OUTFITS += [("rifleman", "Trench Coat Rifleman", doll((110, 104, 70), (104, 96, 
             ("tanker", "Tank Crewman", doll((70, 78, 62), (70, 78, 62), (70, 78, 62), (40, 32, 26), None, [(2, 2, (30, 28, 24)), (4, 4, (30, 28, 24))], with_(helmet((70, 50, 34)), gogs)), 1.0),
             ("officer", "Officer in Black", doll((28, 28, 32), (28, 28, 32), (28, 28, 32), (16, 16, 18), None, [(1, 1, (170, 170, 178)), (4, 1, (170, 170, 178)), (1, 3, (170, 170, 178)), (4, 3, (170, 170, 178))], cap((28, 28, 32), (98, 30, 36))), 1.0)]
 
+def visor(m):
+    h = box(m, "helm", 5.2, 9.8, 5.2, 6, 6, 6, (34, 36, 40), 4)
+    for x in range(1, 5):
+        for y in range(2, 5):
+            m.put(h.rect("north"), x, y, (40, 52, 60) if (x + y) % 3 else (200, 210, 214))
+
+
+def respirator(m):
+    box(m, "hood", 5.2, 10.4, 5.2, 6, 5, 6, (222, 190, 40), 6)
+    box(m, "mask", 6.5, 10.5, 4.6, 3, 1, 1, (44, 46, 48), 3)
+
+
+def lid(m):
+    box(m, "lid", 10, 10, 5, 4, 1, 6, (140, 144, 150), 6)
+    h = box(m, "hub", 6.5, 5.5, 5.4, 3, 3, 1, (196, 200, 206), 4)
+
+
+def pack(m):
+    box(m, "pack", 5.5, 3, 10, 5, 6, 3, (86, 96, 62), 6)
+    box(m, "roll", 5, 9, 10.5, 6, 2, 2, (122, 50, 40), 6)
+
+
+OUTFITS += [("riot", "Riot Scavenger", doll((34, 36, 40), (62, 80, 112), (90, 92, 96), (40, 36, 32), None, [(x, 4, (176, 178, 182)) for x in range(6)], visor), 1.0),
+            ("hazmat", "Hazmat Survivor", doll((222, 190, 40), (222, 190, 40), (222, 190, 40), (50, 56, 50), None, [(x, 5, (176, 178, 182)) for x in range(6)], respirator), 1.0),
+            ("bitten", "Bitten", doll((150, 40, 36), (62, 80, 112), (150, 40, 36), (110, 80, 52), None, [(1, 1, (60, 30, 30)), (4, 3, (60, 30, 30)), (2, 0, (70, 120, 52))]), 1.0),
+            ("garbage", "Garbage Plate", doll((70, 76, 62), (62, 80, 112), (70, 76, 62), (54, 42, 32), None, None, lid), 1.0),
+            ("paramedic", "The Last Paramedic", doll((200, 220, 40), (36, 44, 66), (200, 220, 40), (28, 28, 30), None, [(x, 3, (210, 214, 220)) for x in range(6)]), 1.0),
+            ("mallcop", "Mall Cop", doll((30, 32, 36), (34, 40, 60), (150, 170, 196), (20, 20, 22), None, [(4, 1, (196, 172, 90)), (1, 1, (210, 210, 210))]), 1.0),
+            ("prepper", "Prepper", doll((92, 98, 62), (66, 72, 46), (118, 106, 74), (80, 60, 40), None, [(1, 2, (48, 46, 36)), (3, 4, (48, 46, 36)), (4, 1, (66, 72, 46))], pack), 1.0),
+            ("walker", "Walking Dead", doll((140, 120, 96), (62, 80, 112), (120, 140, 96), (92, 104, 70), None, [(2, 2, (220, 210, 184)), (3, 3, (220, 210, 184)), (2, 4, (110, 30, 26))]), 1.0)]
+
 LOOKS = [("hen", "Broody Hen", hen, 0.95), ("candles", "Candle Crown", candles, 0.95), ("ears", "Bat Ears", ears, 0.95), ("moon", "Little Moon", moon, 0.9),
          ("sack_mask", "Sack Mask", sack_mask, 0.95), ("porcelain", "Porcelain Face", porcelain, 0.95), ("deer_skull", "Deer Skull", deer_skull, 0.8),
          ("gas_mask", "Rusted Gas Mask", gas_mask, 0.95), ("nail_crown", "Crown of Nails", nail_crown, 0.95), ("bandages", "Bandage Wrap", bandages, 0.95),
+         ("steel_helmet", "Steel Helmet", steel_helmet, 0.95), ("beret", "Beret", beret, 0.95), ("nvg", "Night-Vision Mount", nvg, 0.9),
+         ("hockey", "Hockey Mask", hockey, 0.95), ("bandana", "Face Bandana", bandana, 0.95), ("ball_cap", "Bloodied Ball Cap", ball_cap, 0.95),
          ("sky", "Night Sky Cape", sky, 0.85), ("ember", "Ember Cape", ember, 0.85), ("moth", "Moth Wings", moth, 0.72),
          ("stardust", "Stardust", flask((250, 206, 92)), 1.05), ("petals", "Petals", flask((250, 160, 196)), 1.05), ("notes", "Little Tunes", flask((96, 200, 120)), 1.05), ("sparks", "Sparks", flask((250, 120, 50)), 1.05),
          ("ghostlight", "Ghostlight", flask((124, 255, 176)), 1.05), ("emberlight", "Emberlight", flask((255, 138, 60)), 1.05), ("starlight", "Starlight", flask((180, 140, 255)), 1.05)] + OUTFITS

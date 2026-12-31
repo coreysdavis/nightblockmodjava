@@ -45,6 +45,12 @@ final class Looks {
         GAS_MASK(Slot.HAT, "Rusted Gas Mask", "The filter has not been changed in a long time."),
         NAIL_CROWN(Slot.HAT, "Crown of Nails", "Driven through a band of iron. Points out, mostly."),
         BANDAGES(Slot.HAT, "Bandage Wrap", "Wound round and round. One eye left to look out of."),
+        STEEL_HELMET(Slot.HAT, "Steel Helmet", "Dented, scratched, and the strap still holds."),
+        BERET(Slot.HAT, "Beret", "Worn at an angle. Nobody has asked why."),
+        NVG(Slot.HAT, "Night-Vision Mount", "A helmet and a pair of tubes. The batteries died long ago."),
+        HOCKEY(Slot.HAT, "Hockey Mask", "Scuffed and cracked, with holes to breathe through."),
+        BANDANA(Slot.HAT, "Face Bandana", "Pulled up over the nose against the smell."),
+        BALL_CAP(Slot.HAT, "Bloodied Ball Cap", "The peak is stiff with something dark."),
         SKY(Slot.CAPE, "Night Sky Cape", "A piece of a clear night, hemmed in gold."),
         EMBER(Slot.CAPE, "Ember Cape", "Its edge is still burning."),
         MOTH(Slot.CAPE, "Moth Wings", "They flutter, but they do not fly."),
@@ -76,7 +82,15 @@ final class Looks {
         RANGER(Slot.OUTFIT, "Mountain Ranger", "A fur-lined parka, goggles up on the brow, a coil of rope."),
         PARATROOPER(Slot.OUTFIT, "Paratrooper", "Jump boots, a harness, a padded helmet with the chin strap swinging."),
         TANKER(Slot.OUTFIT, "Tank Crewman", "Greasy coveralls, a padded leather crew helmet, goggles."),
-        OFFICER(Slot.OUTFIT, "Officer in Black", "A long black coat, black boots and gloves, a peaked cap. No badge.");
+        OFFICER(Slot.OUTFIT, "Officer in Black", "A long black coat, black boots and gloves, a peaked cap. No badge."),
+        RIOT(Slot.OUTFIT, "Riot Scavenger", "Riot plates over a hoodie, duct tape, a visor cracked across."),
+        HAZMAT(Slot.OUTFIT, "Hazmat Survivor", "A yellow suit, torn, taped at every seam, and a respirator."),
+        BITTEN(Slot.OUTFIT, "Bitten", "A bandaged arm, a flannel shirt, and veins going green up the neck."),
+        GARBAGE(Slot.OUTFIT, "Garbage Plate", "Road signs, a hubcap and a bin lid, strapped on with belts."),
+        PARAMEDIC(Slot.OUTFIT, "The Last Paramedic", "A torn hi-vis jacket, a stethoscope, a radio nobody answers."),
+        MALLCOP(Slot.OUTFIT, "Mall Cop", "A security shirt and vest, a dented flashlight, all the keys."),
+        PREPPER(Slot.OUTFIT, "Prepper", "Camo, a pack the size of a child, a bedroll, a canteen, a crank radio."),
+        WALKER(Slot.OUTFIT, "Walking Dead", "Rotting skin, torn clothes, and the ribs showing through.");
 
         final Slot slot;
         final String title, about;
@@ -99,7 +113,7 @@ final class Looks {
 
     /** A hat worn over the face rather than on top of the head: the name floats lower over it. */
     static boolean mask(Look l) {
-        return l == Look.SACK_MASK || l == Look.PORCELAIN || l == Look.GAS_MASK || l == Look.BANDAGES;
+        return l == Look.SACK_MASK || l == Look.PORCELAIN || l == Look.GAS_MASK || l == Look.BANDAGES || l == Look.HOCKEY || l == Look.BANDANA;
     }
 
     static int need() {

@@ -1,0 +1,23 @@
+{
+ "parent": "nightblock:block/look_nvg",
+ "display": {
+  "gui": {
+   "rotation": [
+    14,
+    156,
+    0
+   ],
+   "translation": [
+    0,
+    -3.5,
+    0
+   ],
+   "scale": [
+    0.9,
+    0.9,
+    0.9
+   ]
+  },
+  "none": {}
+ }
+}

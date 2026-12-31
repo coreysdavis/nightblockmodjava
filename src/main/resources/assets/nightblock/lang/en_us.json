@@ -859,5 +859,19 @@
   "item.nightblock.look_ranger": "Mountain Ranger",
   "item.nightblock.look_paratrooper": "Paratrooper",
   "item.nightblock.look_tanker": "Tank Crewman",
-  "item.nightblock.look_officer": "Officer in Black"
+  "item.nightblock.look_officer": "Officer in Black",
+  "item.nightblock.look_steel_helmet": "Steel Helmet",
+  "item.nightblock.look_beret": "Beret",
+  "item.nightblock.look_nvg": "Night-Vision Mount",
+  "item.nightblock.look_hockey": "Hockey Mask",
+  "item.nightblock.look_bandana": "Face Bandana",
+  "item.nightblock.look_ball_cap": "Bloodied Ball Cap",
+  "item.nightblock.look_riot": "Riot Scavenger",
+  "item.nightblock.look_hazmat": "Hazmat Survivor",
+  "item.nightblock.look_bitten": "Bitten",
+  "item.nightblock.look_garbage": "Garbage Plate",
+  "item.nightblock.look_paramedic": "The Last Paramedic",
+  "item.nightblock.look_mallcop": "Mall Cop",
+  "item.nightblock.look_prepper": "Prepper",
+  "item.nightblock.look_walker": "Walking Dead"
 }
