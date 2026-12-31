@@ -1418,6 +1418,8 @@ stands at its front left corner, or by the door of one you walk into. A place is
 inside one. The sixteen shops at destinations have places of their own too (0.186.0). `shopPlaces: false` in settings.json gives every keeper a
 booth again. Shops already standing in a run stay as they are.
 
+![The sixteen shops at destinations](docs/destination_shops.png)
+
 **Every trade has a keeper of its own (0.144.0).** They work at the counter until somebody comes within five blocks. Then the
 work stops dead, and what is wrong with them shows.
 
