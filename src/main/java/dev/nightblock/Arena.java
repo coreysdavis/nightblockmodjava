@@ -920,6 +920,41 @@ final class Arena {
         return level.getEntitiesOfClass(Mob.class, box(s), m -> m.isAlive() && m.getTags().contains(HELPER)).size();
     }
 
+    /**
+     * 0.188.0: a follower with a job (a Stoker, a Ringer, a Keyman): no mind of its own, it fights nobody, it glows, and the
+     * arena's kind walks it about. Told by its tag.
+     */
+    @javax.annotation.Nullable
+    static net.minecraft.world.entity.Mob worker(ServerLevel level, Structure s, EntityType<? extends net.minecraft.world.entity.Mob> type, Vec3 at, String name,
+                                                 ChatFormatting colour, String tag, double health, net.minecraft.world.item.ItemStack hand, int leather) {
+        net.minecraft.world.entity.Mob m = type.create(level);
+        if (m == null) return null;
+        m.moveTo(at.x, at.y, at.z, 0, 0);
+        m.goalSelector.removeAllGoals(q -> true);
+        m.targetSelector.removeAllGoals(q -> true);
+        net.minecraft.world.entity.ai.attributes.AttributeInstance hp = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (hp != null) hp.setBaseValue(health);
+        m.setHealth((float) health);
+        m.setCustomName(Component.literal(name).withStyle(colour));
+        m.setGlowingTag(true);
+        m.setPersistenceRequired();
+        if (leather >= 0) for (net.minecraft.world.item.Item i : new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.LEATHER_CHESTPLATE,
+                net.minecraft.world.item.Items.LEATHER_LEGGINGS, net.minecraft.world.item.Items.LEATHER_BOOTS}) {
+            net.minecraft.world.item.ItemStack st = new net.minecraft.world.item.ItemStack(i);
+            ((net.minecraft.world.item.DyeableLeatherItem) i).setColor(st, leather);
+            m.setItemSlot(net.minecraft.world.entity.Mob.getEquipmentSlotForItem(st), st);
+        }
+        m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, hand);
+        for (net.minecraft.world.entity.EquipmentSlot e : net.minecraft.world.entity.EquipmentSlot.values()) m.setDropChance(e, 0F);
+        m.addTag(HELPER);
+        m.addTag(tag);
+        m.getPersistentData().putString(Structures.OF, s.name);
+        m.getPersistentData().putBoolean(Game.WAVE, true);
+        m.getPersistentData().putInt(Game.EMERALDS, 3);
+        level.addFreshEntity(m);
+        return m;
+    }
+
     /** One helper, of the structure's first guard kind (a husk if it has none), at a point in the arena. */
     static void helper(ServerLevel level, Structure s, Vec3 at, List<ServerPlayer> here) {
         Settings set = NbConfig.settings;

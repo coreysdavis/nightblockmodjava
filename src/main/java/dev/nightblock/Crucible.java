@@ -106,6 +106,42 @@ final class Crucible extends Arena.Kind {
         /** Molten puddles: the block, what it was, and when it cools. */
         final Map<Long, BlockState> was = new HashMap<>();
         final Map<Long, Long> coolAt = new HashMap<>();
+        // 0.188.0: the crane's chain is giving (the last third); how far the overflow has run (-1: none), and whether steam has
+        // set it hard; the second valve out on the catwalk; whether he guarded; the pit's next spit; the Stokers.
+        boolean snap, crust, moved, guarded;
+        double over = -1;
+        long spitAt, nextStoker, stokeUntil;
+        int stoke;
+    }
+
+    private static final String STOKER = "nb_stoker";
+    /** Where the second valve stands when it is out on the catwalk. */
+    private static final int CAT_U = PIT_U, CAT_V = 6;
+    /** What stays above the overflow, round these {u, v}. */
+    private static final int[][] ISLANDS = {{3, 0}, {5, -7}, {5, 7}, {12, 0}, {13, -7}, {13, 7}, {20, -9}, {20, 8}, {27, -7}, {27, 7}, {30, 0}, {35, -7}, {35, 7}, {37, 0}};
+    private static final double ISLAND_R = 2.4;
+
+    private static boolean island(int u, int v) {
+        for (int[] i : ISLANDS) if (Math.hypot(u - i[0], v - i[1]) <= ISLAND_R) return true;
+        return false;
+    }
+
+    private static BlockPos lever(Structure s, State st, int i) {
+        return i == 1 && st.moved ? at(s, CAT_U, CAT_V, s.deck + 2) : lever(s, i);
+    }
+
+    private static void valve(ServerLevel level, Structure s, State st, int i, boolean shut) {
+        if (i != 1 || !st.moved) {
+            valve(level, s, i, shut);
+            return;
+        }
+        set(level, at(s, CAT_U, CAT_V, s.deck + 1), Blocks.WAXED_OXIDIZED_CUT_COPPER);
+        set(level, lever(s, st, i), Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR)
+                .setValue(LeverBlock.FACING, Arena.along()).setValue(LeverBlock.POWERED, shut));
+    }
+
+    private static boolean snapping(Fight f, State st) {
+        return Guardian.guards() ? st.snap : f.phaseTwo;
     }
 
     @Override
@@ -341,6 +377,8 @@ final class Crucible extends Arena.Kind {
                 name + " wakes in the Crucible. Keep off the channels in the floor when they glow: they fill with molten iron. "
                         + "Right-click the two valve levers on the side walls: when both are shut at once, the steam cools the channels, "
                         + "sends his ladle back over the pit and makes him stagger (hits count for more). "
+                        + (Guardian.guards() ? "When he is white-hot all through, only that breaks his guard. After his great slam his hammer sticks: shoot the chimney on his "
+                        + "back. Shoot the ladle down when he is under it, and stop the Stokers from feeding the fire. " : "")
                         + "If everyone inside goes down, the team falls back and he waits by his furnace, whole again.").logOnly().type(Notices.GUARDIAN));
         for (ServerPlayer p : here) if (!p.isSpectator()) Notices.to(p, Notices.card(Items.LEVER, ChatFormatting.GOLD, "Close both valves",
                 "Right-click the valve levers on both side walls!", "").type(Notices.GUARDIAN));
@@ -349,6 +387,12 @@ final class Crucible extends Arena.Kind {
     @Override
     void phaseTwo(ServerLevel level, Structure s, Fight f, Guardian boss, List<ServerPlayer> here) {
         State st = (State) f.st;
+        if (Guardian.guards()) {
+            for (ServerPlayer p : here) if (!p.isSpectator()) {
+                Game.title(p, Component.empty(), Component.literal("The iron runs faster!").withStyle(ChatFormatting.RED));
+            }
+            return;
+        }
         // The ladle runs home over the pit (dropping whatever it was pouring), then the chain gives.
         st.ladle = 3;
         st.tu = PIT_U;
@@ -357,6 +401,210 @@ final class Crucible extends Arena.Kind {
         level.playSound(null, at(s, PIT_U, 0, s.deck + BEAM_Y), SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 3.0F, 0.5F);
         for (ServerPlayer p : here) if (!p.isSpectator()) {
             Game.title(p, Component.empty(), Component.literal("The crane's chain is snapping! Keep back from the pit!").withStyle(ChatFormatting.RED));
+        }
+    }
+
+    /** The last third: the crane's chain gives, the ladle goes into the pit, and the pit comes over its edge. */
+    @Override
+    void phaseThree(ServerLevel level, Structure s, Fight f, Guardian boss, List<ServerPlayer> here) {
+        State st = (State) f.st;
+        st.snap = true;
+        for (int i = 0; i < CHANNELS.size(); i++) if (st.phase[i] != 0) {
+            fill(level, s, i, false);
+            st.phase[i] = 0;
+        }
+        if (st.ladle <= 3) {
+            st.ladle = 3;
+            st.tu = PIT_U;
+            st.tv = 0;
+            st.ladleAt = level.getGameTime();
+        }
+        level.playSound(null, at(s, PIT_U, 0, s.deck + BEAM_Y), SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 3.0F, 0.5F);
+        for (ServerPlayer p : here) if (!p.isSpectator()) {
+            Game.title(p, Component.empty(), Component.literal("The crane is giving way!").withStyle(ChatFormatting.RED));
+        }
+    }
+
+    private static void overflow(ServerLevel level, Structure s, State st, List<ServerPlayer> here) {
+        st.ladle = 6;
+        st.over = PIT_R;
+        level.playSound(null, at(s, PIT_U, 0, s.deck + 1), SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 4.0F, 0.4F);
+        for (ServerPlayer p : here) if (!p.isSpectator()) {
+            Game.title(p, Component.literal("The pit overflows").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD),
+                    Component.literal("Get onto the islands!").withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    /** 0.188.0, each tick: the overflow, the valve on the catwalk and the pit's spit, the Stokers, the ladle's drop. */
+    private static void later(ServerLevel level, Structure s, Fight f, State st, long gt, boolean cool, Guardian boss, List<ServerPlayer> here) {
+        int d = s.deck;
+        NbConfig.Settings set = NbConfig.settings;
+        if (boss.guarded != st.guarded) {
+            st.guarded = boss.guarded;
+            if (boss.guarded) {
+                // He shuts out the steam: both valves spring open, and the second time one is out on the catwalk.
+                for (int i = 0; i < 2; i++) {
+                    st.closed[i] = 0;
+                    valve(level, s, st, i, false);
+                }
+                st.coolUntil = Math.min(st.coolUntil, gt);
+                if (boss.guardBreaks >= 1 && !st.moved) {
+                    set(level, lever(s, 1), Blocks.AIR);
+                    level.sendParticles(ParticleTypes.CLOUD, lever(s, 1).getX() + 0.5, d + 2.5, lever(s, 1).getZ() + 0.5, 50, 0.8, 0.8, 0.8, 0.08);
+                    st.moved = true;
+                    valve(level, s, st, 1, false);
+                    st.spitAt = gt + 60;
+                    level.playSound(null, lever(s, st, 1), SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 2.5F, 0.7F);
+                    for (ServerPlayer p : here) if (!p.isSpectator()) {
+                        Game.title(p, Component.empty(), Component.literal("One valve is out by the pit!").withStyle(ChatFormatting.GOLD));
+                    }
+                }
+            }
+        }
+        // The pit spits at the valve beside it while he guards.
+        if (st.moved && boss.guarded) {
+            Vec3 c = centre(s, CAT_U, CAT_V + 1, d + 1);
+            long left = st.spitAt - gt;
+            if (left > 0 && left <= 26) {
+                if (gt % 3 == 0) Guardian.ring(level, c, 2.0, left < 9);
+                if (left == 26) level.playSound(null, BlockPos.containing(c), SoundEvents.LAVA_AMBIENT, SoundSource.BLOCKS, 3.0F, 0.6F);
+                if (left <= 12) {
+                    Vec3 at = centre(s, PIT_U, 0, d + 1).lerp(c, 1 - left / 12.0).add(0, Math.sin((1 - left / 12.0) * Math.PI) * 4, 0);
+                    level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 3, 0.15, 0.15, 0.15, 0);
+                }
+            } else if (left <= 0) {
+                st.spitAt = gt + set.furnaceSpitSeconds * 20L;
+                level.playSound(null, BlockPos.containing(c), SoundEvents.LAVA_POP, SoundSource.BLOCKS, 3.0F, 0.5F);
+                level.sendParticles(ParticleTypes.LAVA, c.x, c.y, c.z, 20, 0.9, 0.1, 0.9, 0);
+                for (ServerPlayer p : Arena.fighters(s, here)) if (Math.hypot(p.getX() - c.x, p.getZ() - c.z) <= 2.0 && p.getY() < d + 3) {
+                    if (p.hurt(boss.damageSources().mobAttack(boss), (float) set.furnaceSlagDamage)) p.setSecondsOnFire(2);
+                }
+                puddle(level, s, st, c, 1.0, gt + 35);
+            }
+        }
+        // The overflow runs out from the pit; steam sets it hard for as long as it holds.
+        if (st.over >= 0) {
+            if (cool && !st.crust) {
+                st.crust = true;
+                for (int u = 0; u < L; u++) for (int v = -IN; v <= IN; v++) if (level.getBlockState(at(s, u, v, d)).is(Blocks.MAGMA_BLOCK)) set(level, at(s, u, v, d), Blocks.SMOOTH_BASALT);
+            } else if (!cool && st.crust) {
+                st.crust = false;
+                st.over = PIT_R;
+                level.playSound(null, at(s, PIT_U, 0, d + 1), SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 4.0F, 0.4F);
+            }
+            if (!st.crust && st.over < 26) {
+                double was = st.over;
+                st.over += 0.35;
+                for (int u = 0; u < L; u++) for (int v = -IN; v <= IN; v++) {
+                    double r = Math.hypot(u - PIT_U, v);
+                    if (r < was || r >= st.over || pit(u, v) || railAt(u, v) || island(u, v)) continue;
+                    BlockPos p = at(s, u, v, d);
+                    if (level.getBlockState(p).is(Blocks.MAGMA_BLOCK)) {
+                        st.was.remove(p.asLong());   // a puddle there no longer cools back
+                        st.coolAt.remove(p.asLong());
+                        continue;
+                    }
+                    set(level, p, Blocks.MAGMA_BLOCK);
+                    if ((u + v) % 3 == 0) level.sendParticles(ParticleTypes.LAVA, p.getX() + 0.5, d + 1.1, p.getZ() + 0.5, 1, 0.3, 0, 0.3, 0);
+                }
+            } else if (!st.crust && gt % 6 == 0) for (int k = 0; k < 6; k++) {
+                int u = level.random.nextInt(L), v = level.random.nextInt(2 * IN + 1) - IN;
+                if (!level.getBlockState(at(s, u, v, d)).is(Blocks.MAGMA_BLOCK)) continue;
+                Vec3 p = centre(s, u, v, d + 1);
+                level.sendParticles(ParticleTypes.LAVA, p.x, p.y, p.z, 1, 0.2, 0, 0.2, 0);
+            }
+        }
+        // While the ladle is out over the floor, its chains glint: it can be shot down.
+        if ((st.ladle == 1 || st.ladle == 2) && gt % 5 == 0) for (int dv : new int[]{-2, 2}) {
+            Vec3 c = centre(s, st.lu, st.lv + dv, d + BOTTOM_Y + 5);
+            level.sendParticles(ParticleTypes.END_ROD, c.x, c.y, c.z, 1, 0.1, 0.6, 0.1, 0.0);
+        }
+        stokers(level, s, st, gt, cool, boss, here);
+    }
+
+    /** The ladle shot: while it is out over the floor its chain gives, and down it comes. */
+    @Override
+    void shot(ServerLevel level, Structure s, Fight f, ServerPlayer p, BlockPos pos) {
+        if (!(f.st instanceof State st) || !Guardian.guards() || st.snap) return;
+        double[] l = Arena.local(s, pos.getX() + 0.5, pos.getZ() + 0.5);
+        if (Math.abs(l[0] - st.lu) > 2.6 || Math.abs(l[1] - st.lv) > 2.6 || pos.getY() < s.deck + BOTTOM_Y) return;
+        if (st.ladle != 1 && st.ladle != 2) {
+            if (st.ladle == 0) {
+                level.playSound(null, pos, SoundEvents.CHAIN_HIT, SoundSource.BLOCKS, 2.5F, 0.6F);
+                p.displayClientMessage(Component.literal("Shoot it when it hangs over him!").withStyle(ChatFormatting.GRAY), true);
+            }
+            return;
+        }
+        int d = s.deck;
+        for (int y = d + BOTTOM_Y + 4; y < d + BEAM_Y - 1; y++) for (int dv : new int[]{-2, 2}) set(level, at(s, st.lu, st.lv + dv, y), Blocks.AIR);
+        level.playSound(null, at(s, st.lu, st.lv, d + BEAM_Y), SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 4.0F, 0.6F);
+        st.ladle = 7;
+        st.ladleY = d + BOTTOM_Y;
+    }
+
+    /** It lands where it hung: on him, on whoever else is there, and its iron runs out. */
+    private static void crash(ServerLevel level, Structure s, State st, long gt, Guardian boss, List<ServerPlayer> here) {
+        int d = s.deck;
+        NbConfig.Settings set = NbConfig.settings;
+        Vec3 c = centre(s, st.lu, st.lv, d + 1);
+        level.playSound(null, BlockPos.containing(c), SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 4.0F, 0.35F);
+        level.playSound(null, BlockPos.containing(c), SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 3.0F, 0.6F);
+        level.playSound(null, BlockPos.containing(c), SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 3.0F, 0.5F);
+        level.sendParticles(ParticleTypes.EXPLOSION, c.x, c.y + 0.5, c.z, 4, 1.5, 0.3, 1.5, 0);
+        level.sendParticles(ParticleTypes.LAVA, c.x, c.y + 0.5, c.z, 60, 1.8, 0.4, 1.8, 0);
+        for (ServerPlayer p : Arena.fighters(s, here)) if (Math.hypot(p.getX() - c.x, p.getZ() - c.z) <= 2.8 && p.getY() < d + 5) {
+            if (boss != null && p.hurt(boss.damageSources().mobAttack(boss), (float) set.furnacePourDamage)) p.setSecondsOnFire(3);
+        }
+        boolean under = boss != null && Math.hypot(boss.getX() - c.x, boss.getZ() - c.z) <= 3.7 && boss.propHit(set.furnaceLadleShare, set.furnaceLadleStagger * 20);
+        puddle(level, s, st, c, 2.6, gt + 160);
+        if (under) for (ServerPlayer p : here) p.displayClientMessage(Component.literal("The ladle came down on him!").withStyle(ChatFormatting.GOLD), true);
+        st.ladle = 8;
+        st.ladleAt = gt;
+    }
+
+    /**
+     * Stokers: burned black, an armful of coal, out of the great furnace door and to the pit's rail. Each coal they throw in
+     * brings the channels on sooner (in the last third, it eats the steam). They fight nobody.
+     */
+    private static void stokers(ServerLevel level, Structure s, State st, long gt, boolean cool, Guardian boss, List<ServerPlayer> here) {
+        NbConfig.Settings set = NbConfig.settings;
+        if (st.stoke > 0 && gt >= st.stokeUntil) st.stoke = 0;
+        List<Mob> about = level.getEntitiesOfClass(Mob.class, Arena.box(s), m -> m.isAlive() && m.getTags().contains(STOKER));
+        for (Mob m : about) {
+            m.setTarget(null);
+            Vec3 to = centre(s, PIT_U + 6, m.getId() % 2 == 0 ? -2 : 2, s.deck + 1);
+            if (m.position().distanceTo(to) > 1.6) {
+                m.getPersistentData().putInt("NbStoke", 0);
+                if (gt % 10 == 0) m.getNavigation().moveTo(to.x, to.y, to.z, 0.95);
+                continue;
+            }
+            m.getNavigation().stop();
+            Vec3 pit = centre(s, PIT_U, 0, s.deck + 1);
+            m.getLookControl().setLookAt(pit.x, pit.y, pit.z);
+            int k = m.getPersistentData().getInt("NbStoke") + 1;
+            m.getPersistentData().putInt("NbStoke", k);
+            if (k % 50 != 30) continue;
+            m.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            st.stoke = Math.min(set.furnaceStokeMax, st.stoke + 1);
+            st.stokeUntil = gt + 400;
+            if (cool) st.coolUntil -= 60;
+            else st.nextChannel = Math.min(st.nextChannel, gt + 30);
+            level.playSound(null, BlockPos.containing(pit), SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 2.0F, 0.5F);
+            level.sendParticles(ParticleTypes.FLAME, pit.x, pit.y + 1, pit.z, 50, 2.0, 1.2, 2.0, 0.05);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, pit.x, pit.y + 2, pit.z, 20, 1.5, 1.0, 1.5, 0.02);
+            for (ServerPlayer p : here) p.displayClientMessage(Component.literal("The Stoker feeds the fire: the iron runs faster!").withStyle(ChatFormatting.RED), true);
+        }
+        if (st.nextStoker == 0) st.nextStoker = gt + 160;
+        if (gt < st.nextStoker || about.size() >= (boss.tier >= 2 ? 2 : 1)) return;
+        st.nextStoker = gt + set.furnaceStokerSeconds * 20L;
+        Vec3 at = centre(s, L - 3, about.isEmpty() ? 0 : 1, s.deck + 1);
+        Mob m = Arena.worker(level, s, EntityType.WITHER_SKELETON, at, "Stoker", ChatFormatting.GOLD, STOKER, 26, new net.minecraft.world.item.ItemStack(Items.COAL_BLOCK), 0x2A1712);
+        if (m == null) return;
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 1, at.z, 30, 0.4, 0.8, 0.4, 0.02);
+        for (ServerPlayer p : here) {
+            p.playNotifySound(SoundEvents.BLASTFURNACE_FIRE_CRACKLE, SoundSource.HOSTILE, 3.0F, 0.6F);
+            p.playNotifySound(SoundEvents.IRON_DOOR_OPEN, SoundSource.HOSTILE, 1.2F, 0.5F);
+            p.displayClientMessage(Component.literal("A Stoker carries coal to the pit: stop it!").withStyle(ChatFormatting.GOLD), true);
         }
     }
 
@@ -370,14 +618,14 @@ final class Crucible extends Arena.Kind {
         // The valves spring open again in their time.
         for (int i = 0; i < 2; i++) if (st.closed[i] > 0 && gt >= st.closed[i]) {
             st.closed[i] = 0;
-            valve(level, s, i, false);
-            level.playSound(null, lever(s, i), SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1.5F, 0.6F);
+            valve(level, s, st, i, false);
+            level.playSound(null, lever(s, st, i), SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1.5F, 0.6F);
             for (ServerPlayer p : here) p.displayClientMessage(Component.literal("A valve springs open with a hiss. Shut it again!").withStyle(ChatFormatting.GRAY), true);
         }
         if (gt >= st.sparkleAt) {
             st.sparkleAt = gt + 30;
             for (int i = 0; i < 2; i++) if (st.closed[i] == 0) {
-                BlockPos p = lever(s, i);
+                BlockPos p = lever(s, st, i);
                 level.sendParticles(ParticleTypes.END_ROD, p.getX() + 0.5, p.getY() + 0.6, p.getZ() + 0.5, 2, 0.15, 0.15, 0.15, 0.01);
             }
         }
@@ -388,7 +636,8 @@ final class Crucible extends Arena.Kind {
                 level.sendParticles(ParticleTypes.CLOUD, c.x, c.y + 0.3, c.z, 1, 0.3, 0.1, 0.3, 0.01);
             }
         }
-        channels(level, s, f, st, gt, cool, here);
+        if (!st.snap) channels(level, s, f, st, gt, cool, here);
+        if (Guardian.guards() && boss != null) later(level, s, f, st, gt, cool, boss, here);
         ladle(level, s, f, st, gt, boss, here);
         // Molten puddles cool back to floor.
         st.coolAt.entrySet().removeIf(e -> {
@@ -446,7 +695,7 @@ final class Crucible extends Arena.Kind {
             }
         }
         if (cool || gt < st.nextChannel) return;
-        st.nextChannel = gt + 20L * (f.phaseTwo ? set.furnaceChannelSecondsPhaseTwo : set.furnaceChannelSeconds);
+        st.nextChannel = gt + 20L * Math.max(2, (f.phaseTwo ? set.furnaceChannelSecondsPhaseTwo : set.furnaceChannelSeconds) - st.stoke);
         List<Integer> free = new ArrayList<>();
         for (int i = 0; i < CHANNELS.size(); i++) if (st.phase[i] == 0) free.add(i);
         if (free.isEmpty()) return;
@@ -474,9 +723,10 @@ final class Crucible extends Arena.Kind {
             case 1, 3 -> {
                 if (st.ladle == 1) {
                     Vec3 c = centre(s, st.tu, st.tv, d + 1);
-                    if (gt % 3 == 0) Guardians.Guardian.ring(level, c, 2.6, st.lu == st.tu && st.lv == st.tv);
+                    if (gt % 3 == 0 && (boss == null || boss.marks())) Guardians.Guardian.ring(level, c, 2.6, st.lu == st.tu && st.lv == st.tv);
+                    if (gt % 4 == 0) level.sendParticles(ParticleTypes.FALLING_LAVA, c.x, d + BOTTOM_Y - 0.5, c.z, 3, 1.0, 0.1, 1.0, 0);
                 }
-                int every = st.ladle == 3 && f.phaseTwo ? 1 : 2;
+                int every = st.ladle == 3 && snapping(f, st) ? 1 : 2;
                 if (t % every == 0 && (st.lu != st.tu || st.lv != st.tv)) {
                     drawLadle(level, s, st.lu, st.lv, d + BOTTOM_Y, false);
                     st.lu += Integer.signum(st.tu - st.lu);
@@ -488,7 +738,7 @@ final class Crucible extends Arena.Kind {
                     if (st.ladle == 1) {
                         st.ladle = 2;
                         st.ladleAt = gt + 20;   // a second over the mark before it tips
-                    } else if (f.phaseTwo) {
+                    } else if (snapping(f, st)) {
                         st.ladle = 4;
                         st.ladleAt = gt;
                     } else st.ladle = 0;
@@ -555,9 +805,34 @@ final class Crucible extends Arena.Kind {
                     p.push(out.x * 1.0, 0.4, out.z * 1.0);
                     p.hurtMarked = true;
                 }
+                if (Guardian.guards()) {
+                    overflow(level, s, st, here);
+                    return;
+                }
                 for (ServerPlayer p : here) if (!p.isSpectator()) {
                     Game.title(p, Component.empty(), Component.literal("A wave of heat! The channels fill faster, and he glows white-hot!").withStyle(ChatFormatting.GOLD));
                 }
+            }
+            case 7 -> {
+                ladleBody(level, s, st.lu, st.lv, st.ladleY, false);
+                st.ladleY -= 2;
+                if (st.ladleY > d) ladleBody(level, s, st.lu, st.lv, st.ladleY, true);
+                else crash(level, s, st, gt, boss, here);
+            }
+            case 8 -> {
+                if (st.snap) {
+                    if (t < 40) return;
+                    drawLadle(level, s, st.lu, st.lv, d + BOTTOM_Y, false);
+                    overflow(level, s, st, here);
+                    return;
+                }
+                if (t < NbConfig.settings.furnaceLadleBackSeconds * 20L) return;
+                drawLadle(level, s, st.lu, st.lv, d + BOTTOM_Y, false);
+                st.lu = PIT_U;
+                st.lv = 0;
+                drawLadle(level, s, st.lu, st.lv, d + BOTTOM_Y, true);
+                st.ladle = 0;
+                level.playSound(null, at(s, PIT_U, 0, d + BEAM_Y), SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 3.0F, 0.5F);
             }
             default -> {}
         }
@@ -638,7 +913,7 @@ final class Crucible extends Arena.Kind {
         State st = (State) f.st;
         if (st == null) return false;
         int i = -1;
-        for (int k = 0; k < 2; k++) if (lever(s, k).equals(pos)) i = k;
+        for (int k = 0; k < 2; k++) if (lever(s, st, k).equals(pos)) i = k;
         if (i < 0) return level.getBlockState(pos).is(Blocks.LEVER);
         if (st.closed[i] > 0) {
             p.displayClientMessage(Component.literal("This one is shut. Shut the other one too!").withStyle(ChatFormatting.GRAY), true);
@@ -647,7 +922,7 @@ final class Crucible extends Arena.Kind {
         long gt = level.getGameTime();
         NbConfig.Settings set = NbConfig.settings;
         st.closed[i] = gt + set.furnaceValveSeconds * 20L;
-        valve(level, s, i, true);
+        valve(level, s, st, i, true);
         level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 1.0F, 0.6F);
         level.playSound(null, pos, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.5F, 0.5F);
         List<ServerPlayer> here = Arena.here(level, s);

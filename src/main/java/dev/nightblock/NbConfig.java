@@ -1692,6 +1692,26 @@ public final class NbConfig {
         public int furnaceCoolSeconds = 12;
         public int furnaceSteamSeconds = 5;
         /**
+         * 0.188.0, the Furnace Master finished. After his slam the hammer sticks: hits from behind on the chimney on his back
+         * count furnaceWeakMult. The forge beat: three blows, near, further, furthest, furnaceForgeDamage each. From the
+         * middle third he comes for someone white-hot (every furnaceChaseEverySeconds or so, for furnaceChaseSeconds, at
+         * furnaceChaseSpeed times his walk). A shot ladle comes down where it hangs: furnaceLadleShare of his health and
+         * furnaceLadleStagger seconds if he is under it; hung again after furnaceLadleBackSeconds. A Stoker every
+         * furnaceStokerSeconds: each coal brings the channels a second sooner (furnaceStokeMax at most) for a while. The
+         * second time he guards one valve is out on the catwalk, where the pit spits every furnaceSpitSeconds.
+         */
+        public double furnaceWeakMult = 2.5;
+        public double furnaceForgeDamage = 5;
+        public int furnaceChaseSeconds = 5;
+        public int furnaceChaseEverySeconds = 24;
+        public double furnaceChaseSpeed = 1.75;
+        public double furnaceLadleShare = 0.08;
+        public int furnaceLadleStagger = 4;
+        public int furnaceLadleBackSeconds = 22;
+        public int furnaceStokerSeconds = 20;
+        public int furnaceStokeMax = 4;
+        public int furnaceSpitSeconds = 4;
+        /**
          * Streams over the void (0.144.0, Streams): water or lava running over an island's edge falls at most
          * fluidFallLimit blocks and ends in spray, unless there is something to land on within fluidLandingRange
          * blocks below it there. 0 as the limit: falls for ever, as in vanilla.

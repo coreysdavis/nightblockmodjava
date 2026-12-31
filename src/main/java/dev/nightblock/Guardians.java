@@ -147,6 +147,8 @@ final class Guardians {
     static final byte SWING = 105, TETHER = 106;
     // Any guardian's: a gold ring on someone, its hit shared out among everyone in it.
     static final byte SHARE = 107;
+    // 0.188.0, the Furnace Master: three blows on the beat, and coming for someone white-hot.
+    static final byte FORGE = 108, CHASE = 109;
 
     // 0.181.0, one telegraph language for every guardian: red marks = get out; gold = get together (the hit is shared
     // out among everyone inside); violet over your head = he is coming for you.
@@ -2286,6 +2288,67 @@ final class Guardians {
         private int steamTicks;
         /** Phase two: white-hot until hotUntil; the next time at nextHot (ticks of his own life). */
         private int hotUntil, nextHot;
+        /** 0.188.0: who he is coming for, white-hot, and when he may again. */
+        @Nullable
+        private UUID chaseOn;
+        private int chaseCd = 160;
+        /** The three blows of the forge beat: each strikes a band of floor round him, {from, to}. */
+        private static final double[][] BANDS = {{0, 3.6}, {3.6, 7.6}, {7.6, 12}};
+
+        private int beat() {
+            return 20;
+        }
+
+        private int blow(int k) {
+            return 26 + k * beat();
+        }
+
+        /** After his great slam the hammer sticks, and the little chimney on his back roars: hits on him from behind count far more. */
+        @Override
+        protected double weakMult(DamageSource src) {
+            if (!open() || fromFront(src, 95)) return 1.0;
+            weakHit(position().add(0, 3.6, 0).subtract(dir.scale(0.9)));
+            return NbConfig.settings.furnaceWeakMult;
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (!(level() instanceof ServerLevel level)) return;
+            if (chaseCd > 0) chaseCd--;
+            boolean was = open();
+            open(guards() && !guarded && move == HAMMER && moveTick >= 25 && moveTick < 70);
+            if (!open()) return;
+            if (!was) {
+                playSound(SoundEvents.LAVA_EXTINGUISH, 2.5F, 0.5F);
+                playSound(SoundEvents.FIRECHARGE_USE, 2.0F, 0.5F);
+            }
+            Vec3 c = position().add(0, 4.3, 0).subtract(dir.scale(0.8));
+            level.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 4, 0.12, 0.3, 0.12, 0.03);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, c.x, c.y + 0.5, c.z, 2, 0.1, 0.3, 0.1, 0.02);
+        }
+
+        @Override
+        boolean force(String m, ServerPlayer at) {
+            if (asleep || move == ROAR || !(level() instanceof ServerLevel level)) return false;
+            if (move != 0) endMove(0);
+            setTarget(at);
+            switch (m) {
+                case "hammer" -> startMove(HAMMER);
+                case "slag" -> startMove(SLAG);
+                case "kick" -> startMove(KICK);
+                case "forge" -> startMove(FORGE);
+                case "chase" -> {
+                    chaseOn = at.getUUID();
+                    startMove(CHASE);
+                }
+                default -> {
+                    return false;
+                }
+            }
+            aimAt(level, at);
+            return true;
+        }
 
         public FurnaceMaster(EntityType<? extends Monster> type, Level level) {
             super(type, level);
@@ -2295,6 +2358,18 @@ final class Guardians {
         protected void defineSynchedData() {
             super.defineSynchedData();
             entityData.define(HOT, false);
+        }
+
+        /** For the model: how far through the beat of the forge blow under way (0 to 1, struck at 1). */
+        float forgeSwing(float partial) {
+            float at = animProgress(partial) * length(FORGE), k = (at - blow(0)) / beat() + 1;
+            return at >= blow(2) ? 0 : k < 0 ? 0 : k - (float) Math.floor(k);
+        }
+
+        /** For the model: the slam's old pose, held on the floor while the hammer sticks. */
+        float slamProgress(float p) {
+            float at = p * length(HAMMER);
+            return !guards() ? p : at <= 28 ? at / 38F : at < 68 ? 28 / 38F : Math.min(1, (at - 40) / 38F);
         }
 
         /** For the renderer: glowing white-hot. */
@@ -2324,6 +2399,8 @@ final class Guardians {
             entityData.set(HOT, false);
             hotUntil = 0;
             nextHot = 0;
+            chaseCd = 160;
+            open(false);
         }
 
         @Override
@@ -2333,7 +2410,7 @@ final class Guardians {
 
         @Override
         protected boolean isPose(byte id) {
-            return id >= HAMMER && id <= STEADY;
+            return id >= HAMMER && id <= STEADY || id == FORGE || id == CHASE;
         }
 
         @Override
@@ -2342,6 +2419,7 @@ final class Guardians {
                 case HAMMER -> 24;
                 case SLAG -> 28;
                 case KICK -> 12;
+                case FORGE -> blow(0);
                 default -> 0;
             };
         }
@@ -2349,9 +2427,11 @@ final class Guardians {
         @Override
         protected int length(byte m) {
             return switch (m) {
-                case HAMMER -> 38;
+                case HAMMER -> guards() ? 78 : 38;
                 case SLAG -> 36;
                 case KICK -> 26;
+                case FORGE -> blow(2) + 16;
+                case CHASE -> NbConfig.settings.furnaceChaseSeconds * 20;
                 case STEAM -> steamTicks > 0 ? steamTicks : 100;
                 case STEADY -> 1;
                 case ROAR -> 40;
@@ -2370,6 +2450,12 @@ final class Guardians {
             if (!(level() instanceof ServerLevel level) || asleep) return;
             NbConfig.Settings s = NbConfig.settings;
             // Phase two: now and then he glows white-hot, scorching whoever is close.
+            // Guarding, he is white-hot all through.
+            if (guarded && !hot() && move != STEAM) {
+                entityData.set(HOT, true);
+                playSound(SoundEvents.BLAZE_SHOOT, 2.5F, 0.4F);
+                hotUntil = tickCount;
+            }
             if (phaseTwo && !hot() && nextHot > 0 && tickCount >= nextHot && move != STEAM) {
                 entityData.set(HOT, true);
                 hotUntil = tickCount + s.furnaceHotSeconds * 20;
@@ -2389,7 +2475,7 @@ final class Guardians {
                     if (p.distanceTo(this) > 2.6 + getBbWidth() / 2) continue;
                     if (p.hurt(damageSources().onFire(), (float) s.furnaceHotBurn)) p.setSecondsOnFire(2);
                 }
-                if (tickCount >= hotUntil || move == STEAM) {
+                if (tickCount >= hotUntil && !guarded && move != CHASE || move == STEAM) {
                     entityData.set(HOT, false);
                     nextHot = tickCount + s.furnaceHotEverySeconds * 20;
                     playSound(SoundEvents.FIRE_EXTINGUISH, 1.5F, 0.6F);
@@ -2405,8 +2491,29 @@ final class Guardians {
             }
             getLookControl().setLookAt(tgt, 30F, 30F);
             double d = distanceTo(tgt);
+            if (guarded) {
+                // White-hot he stands at his work: the beat, his slag, the ladle.
+                getNavigation().stop();
+                if (--cooldown > 0) return;
+                int r = random.nextInt(5);
+                startMove(d < 12.5 && r < 2 ? FORGE : Crucible.canPour(this) && r == 2 ? KICK : SLAG);
+                aimAt(level, tgt);
+                return;
+            }
             if (--cooldown <= 0) {
                 boolean ladle = Crucible.canPour(this);
+                if (guards() && stage >= 1 && chaseCd <= 0 && d > 4 && random.nextInt(3) == 0) {
+                    chaseCd = NbConfig.settings.furnaceChaseEverySeconds * 20;
+                    chaseOn = tgt.getUUID();
+                    startMove(CHASE);
+                    return;
+                }
+                if (guards() && d < 11 && random.nextInt(4) == 0) {
+                    getNavigation().stop();
+                    startMove(FORGE);
+                    aimAt(level, tgt);
+                    return;
+                }
                 int r = random.nextInt(6);
                 if (d < 4.5) startMove(r < 4 ? HAMMER : SLAG);
                 else if (d < 14) startMove(ladle && r < 2 ? KICK : r < 5 ? SLAG : HAMMER);
@@ -2454,7 +2561,9 @@ final class Guardians {
             NbConfig.Settings s = NbConfig.settings;
             switch (move) {
                 case HAMMER -> {
-                    if (t < 24 && t % 3 == 1) ring(level, slam, SLAM_R, t > 14);
+                    if (t < 24 && t % 3 == 1 && marks()) ring(level, slam, SLAM_R, t > 14);
+                    // The floor under it begins to glow through its cracks.
+                    if (t < 24 && t % 2 == 0) level.sendParticles(ParticleTypes.SMALL_FLAME, slam.x, slam.y + 0.05, slam.z, 3, SLAM_R * 0.4, 0, SLAM_R * 0.4, 0);
                     if (t == 8) playSound(SoundEvents.ANVIL_PLACE, 1.2F, 0.5F);
                     if (t == 24) {
                         playSound(SoundEvents.ANVIL_LAND, 2.5F, 0.5F);
@@ -2472,7 +2581,10 @@ final class Guardians {
                     }
                 }
                 case SLAG -> {
-                    if (t < 28 && t % 3 == 1) for (Vec3 g : gobs) ring(level, g, SLAG_R, t > 18);
+                    if (t < 28 && t % 3 == 1) for (Vec3 g : gobs) {
+                        if (marks()) ring(level, g, SLAG_R, t > 18);
+                        else level.sendParticles(ParticleTypes.SMOKE, g.x, g.y + 0.1, g.z, 5, 0.5, 0, 0.5, 0);
+                    }
                     if (t == 6) playSound(SoundEvents.BUCKET_FILL_LAVA, 1.5F, 0.6F);
                     if (t == 16) playSound(SoundEvents.BLAZE_SHOOT, 1.5F, 0.5F);
                     if (t >= 16 && t < 28) {
@@ -2506,6 +2618,48 @@ final class Guardians {
                         Crucible.pour(this, aim);
                     }
                 }
+                case FORGE -> {
+                    if (t == 1) aim = position();
+                    for (int k = 0; k < 3; k++) {
+                        int left = blow(k) - t;
+                        if (left > 0 && left <= beat() && t % 3 == 1) band(level, BANDS[k][0], BANDS[k][1], left < 7);
+                        if (left == 0) strike(level, k, s);
+                    }
+                    // Tick, tock: the half beat, so ears can keep the time.
+                    int into = (t - blow(0) + 4 * beat()) % beat();
+                    if (t < blow(2) && into == beat() / 2) playSound(SoundEvents.CHAIN_HIT, 1.8F, 0.8F);
+                }
+                case CHASE -> {
+                    ServerPlayer on = chaseOn == null ? null : level.getServer().getPlayerList().getPlayer(chaseOn);
+                    if (on == null || !Arena.fighters(this).contains(on)) {
+                        endMove(20);
+                        return;
+                    }
+                    if (t == 1) {
+                        entityData.set(HOT, true);
+                        hotUntil = tickCount + length(CHASE);
+                        playSound(SoundEvents.RAVAGER_ROAR, 2.0F, 0.8F);
+                        playSound(SoundEvents.FIRECHARGE_USE, 2.5F, 0.4F);
+                        on.displayClientMessage(net.minecraft.network.chat.Component.literal("He is coming for you! Run!").withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), true);
+                    }
+                    if (t % 3 == 0) eye(level, on);
+                    if (t % 10 == 0) on.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 2.0F, 1.0F);
+                    if (t < 16) {
+                        face(on.position().subtract(position()));
+                        return;
+                    }
+                    if (t % 4 == 0) getNavigation().moveTo(on, NbConfig.settings.furnaceChaseSpeed);
+                    level.sendParticles(ParticleTypes.FLAME, getX(), getY() + 0.3, getZ(), 3, 0.5, 0.2, 0.5, 0.01);
+                    if (distanceTo(on) < 3.2) {
+                        // Caught up: the hammer.
+                        getNavigation().stop();
+                        endMove(0);
+                        hotUntil = tickCount;
+                        startMove(HAMMER);
+                        aimAt(level, on);
+                        return;
+                    }
+                }
                 case STEAM -> {
                     if (t % 4 == 0) level.sendParticles(ParticleTypes.CLOUD, getX(), getY() + 1.8, getZ(), 6, 0.6, 0.8, 0.6, 0.02);
                     if (t % 20 == 0) playSound(SoundEvents.LAVA_EXTINGUISH, 1.0F, 0.6F);
@@ -2518,7 +2672,39 @@ final class Guardians {
                 }
                 default -> {}
             }
-            if (move != STEAM && t >= length(move)) endMove(move == KICK ? 40 : move == SLAG ? 30 : 30 + random.nextInt(20));
+            if (move != STEAM && t >= length(move)) endMove(move == CHASE ? 30 : move == KICK ? 40 : move == SLAG ? 30 : 30 + random.nextInt(20));
+        }
+
+        /** The band of floor the next blow will strike: both its edges, and embers between them. */
+        private void band(ServerLevel level, double in, double out, boolean hot) {
+            if (marks()) {
+                if (in > 0) ring(level, aim, in + 0.15, hot);
+                ring(level, aim, out - 0.15, hot);
+            }
+            for (int i = 0; i < 10 + out * 2; i++) {
+                double a = random.nextDouble() * Math.PI * 2, r = Math.sqrt(in * in + random.nextDouble() * (out * out - in * in));
+                level.sendParticles(ParticleTypes.SMALL_FLAME, aim.x + Math.cos(a) * r, aim.y + 0.08, aim.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
+            }
+        }
+
+        private void strike(ServerLevel level, int k, NbConfig.Settings s) {
+            struck.clear();
+            playSound(SoundEvents.ANVIL_LAND, 3.0F, 0.55F + k * 0.12F);
+            playSound(SoundEvents.GENERIC_EXPLODE, 1.0F, 0.9F);
+            double in = BANDS[k][0], out = BANDS[k][1];
+            int n = (int) (out * 9);
+            for (int i = 0; i < n; i++) {
+                double a = Math.PI * 2 * i / n, r = in + random.nextDouble() * (out - in);
+                double x = aim.x + Math.cos(a) * r, z = aim.z + Math.sin(a) * r;
+                level.sendParticles(ParticleTypes.FLAME, x, aim.y + 0.2, z, 2, 0.1, 0.4, 0.1, 0.02);
+                if (i % 4 == 0) level.sendParticles(ParticleTypes.LAVA, x, aim.y + 0.1, z, 1, 0, 0, 0, 0);
+            }
+            for (ServerPlayer p : Arena.fighters(this)) {
+                double r = Math.hypot(p.getX() - aim.x, p.getZ() - aim.z);
+                if (r < in || r > out || p.getY() > aim.y + 2.5) continue;
+                hit(p, s.furnaceForgeDamage, Vec3.ZERO, 0.35);
+                p.setSecondsOnFire(2);
+            }
         }
 
         @Override

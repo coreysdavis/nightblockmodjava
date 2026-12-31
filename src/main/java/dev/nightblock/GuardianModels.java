@@ -714,7 +714,7 @@ public final class GuardianModels {
     }
 
     private static final class FurnaceModel extends HierarchicalModel<Guardians.FurnaceMaster> {
-        private final ModelPart root, body, head, rightArm, leftArm, hammer, rightLeg, leftLeg;
+        private final ModelPart root, body, head, rightArm, leftArm, hammer, rightLeg, leftLeg, pipe;
 
         FurnaceModel(ModelPart root) {
             this.root = root;
@@ -723,6 +723,7 @@ public final class GuardianModels {
             this.rightArm = root.getChild("right_arm");
             this.leftArm = root.getChild("left_arm");
             this.hammer = rightArm.getChild("hammer");
+            this.pipe = body.getChild("pipe");
             this.rightLeg = root.getChild("right_leg");
             this.leftLeg = root.getChild("left_leg");
         }
@@ -747,10 +748,38 @@ public final class GuardianModels {
             leftArm.xRot = walk * 0.35F + breathe;
             rightArm.zRot = 0.08F;
             leftArm.zRot = -0.1F;
+            if (t.open()) pipe.xScale = pipe.yScale = pipe.zScale = 2.0F + Mth.sin(age * 1.4F) * 0.2F;   // roaring (the weak point)
+            if (t.guarding() && t.anim() == 0) {
+                // Leaning on the hammer, heat rolling off him.
+                body.xRot = 0.35F + breathe * 2;
+                rightArm.xRot = -0.7F;
+                leftArm.xRot = -0.7F;
+                rightArm.zRot = -0.25F;
+                leftArm.zRot = 0.3F;
+            }
 
             float p = t.animProgress(partial);
             switch (t.anim()) {
+                case Guardians.FORGE -> {
+                    // Three blows on the beat, straight down in front of him.
+                    float k = t.forgeSwing(partial);
+                    float up = k < 0 ? 0 : span(k, 0.0F, 0.6F) * (1 - span(k, 0.8F, 1.0F)), down = k < 0 ? 0 : 1 - span(k, 0.05F, 0.5F) * (1 - span(k, 0.8F, 1.0F));
+                    rightArm.xRot = -2.6F * up - 1.1F * down;
+                    leftArm.xRot = -2.6F * up - 1.1F * down;
+                    rightArm.zRot = -0.25F;
+                    leftArm.zRot = 0.35F;
+                    hammer.xRot = (Mth.PI - 0.6F) + 1.2F * up + 1.4F * down;
+                    body.xRot = 0.12F - 0.2F * up + 0.4F * down;
+                }
+                case Guardians.CHASE -> {
+                    // Head down, hammer dragged behind him, coming.
+                    body.xRot = 0.45F;
+                    head.xRot -= 0.3F;
+                    rightArm.xRot = 0.8F;
+                    leftArm.xRot = -0.9F + Mth.cos(age * 0.6F) * 0.5F;
+                }
                 case Guardians.HAMMER -> {
+                    p = t.slamProgress(p);
                     // Both hands on the hammer, raised high overhead, then brought down hard in front of him.
                     float up = span(p, 0.0F, 0.55F) * (1 - span(p, 0.58F, 0.66F));
                     float down = span(p, 0.58F, 0.66F) * (1 - span(p, 0.85F, 1.0F));

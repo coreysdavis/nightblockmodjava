@@ -2150,6 +2150,26 @@ Settings: `gardenerWeakMult` (2.5), `gardenerBurstHits` (3), `gardenerBurstStagg
 `gardenerRubbleStagger` (3), `gardenerLightRadius` (4), `gardenerCrawlerSeconds` (16), `gardenerCoverHits` (4),
 `gardenerWaveDamage` (5).
 
+**The Furnace Master, finished (0.188.0).** The fourth; his fight is about timing. *The forge beat:* three hammer blows a
+second apart, near, further, furthest, each band of floor marked before it is struck: stand off, step in, stay in. *His
+guard:* **white-hot all through**, burning whoever is close; shutting **both valves** breaks it. The second time one valve is
+out **on the catwalk**, where the pit spits every few seconds. *His weak point:* after his great slam the hammer sticks for
+two seconds and the **chimney on his back** roars: hits from behind count two and a half times. *Shoot it:* when his **ladle**
+is out over the floor, a shot brings it down where it hangs: 8% of his health and a 4-second stagger if he is under it; it is
+hung again after 22 seconds. *His follower with a job:* a **Stoker** carries coal to the pit; each load brings the channels on
+a second sooner. *He is coming for you* (from the middle third): the eye over someone, then he charges them white-hot for
+five seconds: run, best of all under his own ladle. *Warnings from the world:* embers in the floor before a blow, iron dripping
+under the ladle. *His last third:* the crane gives way, the ladle goes into the pit and **the pit overflows**; only islands of
+floor stay safe. Both valves set the iron hard for a while.
+
+![The Furnace Master's ladle, his white heat with a Stoker behind him, the overflowing pit, and the hall mended](docs/guardian_furnace.png)
+
+In the guardians' arenas the flames of being on fire now stay low on the screen, so they never hide the fight.
+
+Settings: `furnaceWeakMult` (2.5), `furnaceForgeDamage` (5), `furnaceChaseSeconds` (5), `furnaceChaseEverySeconds` (24),
+`furnaceChaseSpeed` (1.75), `furnaceLadleShare` (0.08), `furnaceLadleStagger` (4), `furnaceLadleBackSeconds` (22),
+`furnaceStokerSeconds` (20), `furnaceStokeMax` (4), `furnaceSpitSeconds` (4).
+
 **Lava from the Foundry, water from the Sunken Garden (0.146.0).** Each zone has a new destination with a merchant who
 is always there. **The Tapping Floor** (the Foundry, from night 4): the last furnace still tapped, a tall brick stack
 with its runner of lava behind iron bars and a step up (nobody walks into it by accident), lava cauldrons beside it, and
@@ -2646,7 +2666,7 @@ the 32 nearest within 48 blocks of a player shine at once.
 you climb back up where you last stood, at half health (`fallClimbHealth`; 0: the old way). A Goose Feather still sets you back
 unhurt. At night a fall is a down, as before. In the last 90 seconds of the day, Gold and Diamond source blocks drop twice.
 
-**The other guardians, finished (0.188.0, not released yet).** The **Sexton** and the **Old Gardener** have the fight the Tollkeeper got in 0.181.0: a
+**The other guardians, finished (0.188.0, not released yet).** The **Sexton**, the **Old Gardener** and the **Furnace Master** have the fight the Tollkeeper got in 0.181.0: a
 guard only his arena's job breaks, a weak point that opens, something overhead to shoot down on him, a follower with a job,
 and a last third that changes the room (see "The Sexton, finished" and the ones after it). The network version is 61: everybody needs 0.188.0 to
 join a 0.188.0 server.
@@ -3325,7 +3345,7 @@ bosses are switched over to their own models, and monsters from installed mods a
 | `/nb debug gotogate` | op | takes you to the front of a locked gate whose zone is known, facing its lock |
 | `/nb debug gotoshop` | op | takes you in front of the next island shop in turn, facing its keeper |
 | `/nb debug hours <-1..2>` | op | holds every shop open (0), about to shut (1) or shut (2) whatever the hour, for testing shutters and doors; -1 gives it back to the clock |
-| `/nb debug guardianmove <move>` | op | the nearest guardian does that move now, at you (the Tollkeeper: `sweep`, `slam`, `charge`, `due`, `leap`; the Sexton: `spade`, `beam`, `swing`, `tether`; the Old Gardener: `rake`, `spores`, `grab`, `sink`, `share`; any: `break`, his guard broken) |
+| `/nb debug guardianmove <move>` | op | the nearest guardian does that move now, at you (the Tollkeeper: `sweep`, `slam`, `charge`, `due`, `leap`; the Sexton: `spade`, `beam`, `swing`, `tether`; the Old Gardener: `rake`, `spores`, `grab`, `sink`, `share`; the Furnace Master: `hammer`, `slag`, `kick`, `forge`, `chase`; any: `break`, his guard broken) |
 | `/nb debug guardianorder <beaten>` | op | guardian fights count that many guardians beaten before them, so the later, harder fights can be tried (-1: the real count) |
 | `/nb debug ferry <keys>` | op | the Ferryman counts that many keys (-1: the guardians really beaten) |
 | `/nb debug coil [percent]` | op | everyone down to the Coil's fight; with a percent, sets the Coil's health |
