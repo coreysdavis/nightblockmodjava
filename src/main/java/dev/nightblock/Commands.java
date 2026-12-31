@@ -468,6 +468,22 @@ final class Commands {
                     Profiles.save(t.getUUID());
                     return 1;
                 }))))
+                .then(literal("gnomes").executes(c -> {
+                    // A group of Gnomlings near you now, whatever the hour or the ground.
+                    ServerPlayer t = c.getSource().getPlayerOrException();
+                    int n = Gnomlings.spawnGroup(t.serverLevel(), t, 3);
+                    return say(c, n == 0 ? "No grassy ground 8 to 20 blocks away." : n + " Gnomlings.");
+                }))
+                .then(literal("gnomedusk").executes(c -> {
+                    // Every Gnomling about starts leaving now, as at dusk (the one beside you may leap).
+                    Gnomlings.forceDusk(c.getSource().getPlayerOrException().serverLevel());
+                    return say(c, "The Gnomlings are leaving.");
+                }))
+                .then(literal("gnomescare").executes(c -> {
+                    // The leap at your face, without a gnome.
+                    Gnomlings.scare(c.getSource().getPlayerOrException(), 0);
+                    return say(c, "Boo.");
+                }))
                 .then(literal("vend").executes(c -> {
                     // The animated machine looked at plays its vend, as if somebody had bought from it.
                     ServerPlayer t = c.getSource().getPlayerOrException();

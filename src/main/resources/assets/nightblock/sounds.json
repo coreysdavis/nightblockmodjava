@@ -1,4 +1,40 @@
 {
+ "gnome_giggle": {
+  "subtitle": "subtitles.nightblock.gnome_giggle",
+  "sounds": [
+   "nightblock:gnome_giggle"
+  ]
+ },
+ "gnome_squeal": {
+  "subtitle": "subtitles.nightblock.gnome_squeal",
+  "sounds": [
+   "nightblock:gnome_squeal"
+  ]
+ },
+ "gnome_poof": {
+  "subtitle": "subtitles.nightblock.gnome_poof",
+  "sounds": [
+   "nightblock:gnome_poof"
+  ]
+ },
+ "gnome_warn": {
+  "subtitle": "subtitles.nightblock.gnome_warn",
+  "sounds": [
+   "nightblock:gnome_warn"
+  ]
+ },
+ "gnome_leap": {
+  "subtitle": "subtitles.nightblock.gnome_leap",
+  "sounds": [
+   "nightblock:gnome_leap"
+  ]
+ },
+ "gnome_shriek": {
+  "subtitle": "subtitles.nightblock.gnome_shriek",
+  "sounds": [
+   "nightblock:gnome_shriek"
+  ]
+ },
  "choir_breath": {
   "subtitle": "subtitles.nightblock.choir_breath",
   "sounds": [

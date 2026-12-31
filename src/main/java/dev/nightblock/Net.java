@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "58";            // 0.185.0, chest buttons (0.184.0 went out as 57)
+    private static final String VERSION = "58";            // 0.185.0, chest buttons and Gnomlings (0.184.0 went out as 57)
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -150,6 +150,8 @@ public final class Net {
     public record ChestSortable(int containerId) {}
     /** Client -> server (0.185.0): a chest button pressed: ChestSort.SORT, DEPOSIT, MATCHING, RESTOCK, TAKE or PACK. */
     public record ChestAction(int containerId, byte what) {}
+    /** Server -> client (0.185.0): a Gnomling has leapt at this player's face (GnomeScareClient). */
+    public record GnomeScare(int variant) {}
     /** Client -> server (0.173.0): the flashlight key. */
     public record FlashKey() {}
     /** Server -> client: the players whose gun flashlight is lit now (GunLight, FlashClient). */
@@ -305,6 +307,10 @@ public final class Net {
             if (p != null) ctx.get().enqueueWork(() -> ChestSort.act(p, m.containerId(), m.what()));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(76, GnomeScare.class, (m, b) -> b.writeVarInt(m.variant()), b -> new GnomeScare(b.readVarInt()), (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> GnomeScareClient.start(m.variant())));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(50, GearKey.class, (m, b) -> b.writeByte(m.what()), b -> new GearKey(b.readByte()), (m, ctx) -> {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) ctx.get().enqueueWork(() -> {

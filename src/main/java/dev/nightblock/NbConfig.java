@@ -1085,6 +1085,22 @@ public final class NbConfig {
         /** Time of day the morning starts at after a night (vanilla dawn is 0). 4000 makes the day about 7.5 minutes. */
         public int dayStartTime = 4000;
         public boolean freezeNightUntilCleared = true;
+        /**
+         * Gnomlings (0.185.0): little gnomes that come out on grassy ground in the day and leave in puffs of smoke as night
+         * comes. gnomes: whether they come at all. gnomeMax: most about at once; gnomeGroupMax: most near one player;
+         * gnomeSpawnChance: the chance, every 5 seconds for each player, that a group turns up. gnomeGiftChance: the chance
+         * one leaves a gift (berries, rarely an emerald) when a player comes close. gnomeDuskSeconds: how long before
+         * nightfall they start leaving. gnomeScares: whether one beside a player leaps at their face as it goes (no harm,
+         * once a night at most); gnomeScareChance: how often it does; gnomeScareRange: how close counts as beside (blocks);
+         * gnomeWarnTicks: how long its eyes glow red first, the time there is to step away (20 = a second).
+         */
+        public boolean gnomes = true;
+        public int gnomeMax = 12, gnomeGroupMax = 4;
+        public double gnomeSpawnChance = 0.35, gnomeGiftChance = 0.6;
+        public int gnomeDuskSeconds = 25;
+        public boolean gnomeScares = true;
+        public double gnomeScareChance = 1.0, gnomeScareRange = 3.0;
+        public int gnomeWarnTicks = 40;
         public boolean skipToDawnOnClear = true;
         public int baseMobs = 6;
         /** 0.128.0: 3 (was 2.5), part of making the game about twice as hard once players are kitted out. */

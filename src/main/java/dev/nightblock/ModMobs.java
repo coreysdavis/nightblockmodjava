@@ -134,6 +134,7 @@ public final class ModMobs {
         Ferryman.init();
         Lamplighter.init();
         Choir.init();
+        Gnomlings.init();
         Tarot.init();
         Midwife.init();
         Crucified.init();
@@ -188,6 +189,7 @@ public final class ModMobs {
         e.put(PALLBEARER.get(), Carrier.attributes().build());
         e.put(Lamplighter.TYPE.get(), Lamplighter.attributes().build());
         e.put(Choir.TYPE.get(), Choir.attributes().build());
+        e.put(Gnomlings.TYPE.get(), Gnomlings.attributes().build());
         e.put(Midwife.TYPE.get(), Midwife.attributes().build());
         e.put(Crucified.TYPE.get(), Crucified.attributes().build());
         e.put(Stevedore.TYPE.get(), Stevedore.attributes().build());

@@ -71,6 +71,7 @@ public final class ClientModels {
         e.registerLayerDefinition(DiscoHenModel.LAYER, DiscoHenModel::create);
         e.registerLayerDefinition(CoffinwrightModel.LAYER, CoffinwrightModel::create);
         e.registerLayerDefinition(EyeBatModel.LAYER, EyeBatModel::create);
+        e.registerLayerDefinition(GnomlingModel.LAYER, GnomlingModel::create);
         e.registerLayerDefinition(CarrierModel.LAYER, CarrierModel::create);
         e.registerLayerDefinition(LamplighterModel.LAYER, LamplighterModel::create);
         e.registerLayerDefinition(CrucifiedModel.LAYER, CrucifiedModel::create);
@@ -131,6 +132,7 @@ public final class ClientModels {
         e.registerEntityRenderer(ModMobs.LEAPER.get(), LeaperRenderer::new);
         e.registerEntityRenderer(ModMobs.COFFINWRIGHT.get(), CoffinwrightModel.Renderer::new);
         e.registerEntityRenderer(ModMobs.EYE_BAT.get(), EyeBatModel.Renderer::new);
+        e.registerEntityRenderer(Gnomlings.TYPE.get(), GnomlingModel.Renderer::new);
         e.registerEntityRenderer(ModMobs.PALLBEARER.get(), CarrierModel.Renderer::new);
         e.registerEntityRenderer(Lamplighter.TYPE.get(), LamplighterModel.Renderer::new);
         e.registerEntityRenderer(Choir.TYPE.get(), ChoirModel.Renderer::new);

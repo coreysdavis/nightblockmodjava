@@ -197,6 +197,7 @@ public final class Game {
         Stevedore.tick(level);
         for (ServerPlayer p : all) Gunsmith.tick(p);
         Lamplighter.tick(level, gs);
+        Gnomlings.tick(level, gs);
         Tarot.tick(level, gs);
         Looks.tick(server, gs);
         Machines.hints(level, gs);
