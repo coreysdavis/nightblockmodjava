@@ -296,6 +296,7 @@ public class Events {
                 || !(e.getRayTraceResult() instanceof net.minecraft.world.phys.BlockHitResult r) || !a.level().getBlockState(r.getBlockPos()).is(net.minecraft.world.level.block.Blocks.BELL)) return;
         Arena.shot(p, r.getBlockPos());
         Structures.shot(p, r.getBlockPos());
+        Gullet.shot(p, r.getBlockPos());
     }
 
     @SubscribeEvent

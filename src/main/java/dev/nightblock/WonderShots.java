@@ -133,6 +133,7 @@ final class WonderShots {
                     BlockHitResult r = (BlockHitResult) hit.invoke(e);
                     Arena.shot(p, r.getBlockPos());
                     Structures.shot(p, r.getBlockPos());
+                    Gullet.shot(p, r.getBlockPos());
                     landed(p, b, r);
                 }
             } catch (ReflectiveOperationException ignored) { }

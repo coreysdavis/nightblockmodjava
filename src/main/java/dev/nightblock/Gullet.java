@@ -234,6 +234,8 @@ public final class Gullet {
         int hidden = 0, calm = 0, losing = -1;
         Vec3 seen;
         UUID stareAt;
+        /** When a bell last turned it away (game time). */
+        long rangAt = -100;
         int pay;
         /** 0.182.0, /nb coil adjust: held still at its eyes (1) or mouth (2), its jaw so far open; boxes not saved yet; no real fight. */
         int hold;
@@ -440,7 +442,26 @@ public final class Gullet {
             for (int z = (CZ - r) >> 4; z <= (CZ + r) >> 4; z++) realm.setChunkForced(x, z, on);
     }
 
-    /** The ring, whole again: islands, causeways, standing stones, bells. */
+    /**
+     * 0.186.0: a bell can be shot, so walls two high keep it out of sight from everywhere but its own island (worked out by
+     * tracing the lines of sight off the other islands and the causeways: only hairline cracks reach it). From the bell, {x, z}, for the
+     * island to the east, and for the one to the south-east; the others are these, turned. Low enough to shoot over at the Coil.
+     */
+    private static final int[][] SCREEN = {{-7, 0}, {-6, -1}, {-6, 1}, {-1, -4}, {-1, -1}, {-1, 1}, {-1, 4}},
+            SCREEN_DIAGONAL = {{-6, -4}, {-5, -5}, {-4, -6}, {-5, 1}, {-4, 2}, {1, -5}, {2, -4}, {-2, 0}, {0, -2}};
+
+    /** A step {x, z} turned a quarter round, n times. */
+    private static int[] turned(int[] v, int n) {
+        int x = v[0], z = v[1];
+        for (int k = 0; k < n; k++) {
+            int t = x;
+            x = -z;
+            z = t;
+        }
+        return new int[]{x, z};
+    }
+
+    /** The ring, whole again: islands, causeways, standing stones, bells and the walls that hide them. */
     static void build(ServerLevel realm, Fight f) {
         BlockState top = Blocks.DEEPSLATE_TILES.defaultBlockState(), under = Blocks.COBBLED_DEEPSLATE.defaultBlockState(),
                 edge = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), stone = Blocks.CHISELED_DEEPSLATE.defaultBlockState(),
@@ -473,9 +494,14 @@ public final class Gullet {
             }
             realm.setBlock(BlockPos.containing(c.x + ax * 2.4, DECK, c.z + az * 2.4), Blocks.SOUL_LANTERN.defaultBlockState(), 2);
             // a bell on the far side
-            BlockPos bell = BlockPos.containing(c.x - ax * 2.6, DECK, c.z - az * 2.6);
+            int[] o = turned(i % 2 == 0 ? new int[]{3, 0} : new int[]{2, 2}, i / 2);
+            BlockPos bell = new BlockPos(cx + o[0], DECK, cz + o[1]);
             realm.setBlock(bell, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.FLOOR)
                     .setValue(BellBlock.FACING, Direction.fromYRot(Math.toDegrees(Math.atan2(-ax, az)))), 2);
+            for (int[] w : i % 2 == 0 ? SCREEN : SCREEN_DIAGONAL) {
+                int[] q = turned(w, i / 2);
+                for (int y = 0; y < 2; y++) realm.setBlock(bell.offset(q[0], y, q[1]), y == 0 ? path : edge, 2);
+            }
             // the causeway to the next island
             Vec3 n = isle((i + 1) % ISLANDS);
             for (double u = 0; u <= 1; u += 0.02) {
@@ -694,7 +720,7 @@ public final class Gullet {
                     f.marked = left.size() > 2 ? pick(realm, f, left, up) : -1;
                     f.mark = 20 * Math.max(5, s.coilBiteSeconds);
                     if (f.marked >= 0) for (ServerPlayer p : team(realm))
-                        p.displayClientMessage(Component.literal("It marks an island! Get off the red one, or ring its bell!").withStyle(ChatFormatting.RED), true);
+                        p.displayClientMessage(Component.literal("It marks an island! Get off the red one, or ring its bell (a shot will do)!").withStyle(ChatFormatting.RED), true);
                 }
             }
             case 1 -> {                                                          // the countdown under the marked island
@@ -854,12 +880,22 @@ public final class Gullet {
 
     /** A bell rung on an island: if it is the marked one, the Coil flinches and misses. */
     static void onRightClick(PlayerInteractEvent.RightClickBlock e) {
-        if (fight == null || !(e.getEntity() instanceof ServerPlayer p) || !(e.getLevel() instanceof ServerLevel realm) || realm.dimension() != Arena.REALM) return;
-        if (!realm.getBlockState(e.getPos()).is(Blocks.BELL)) return;
+        if (e.getEntity() instanceof ServerPlayer p) ring(p, e.getPos(), false);
+    }
+
+    /** 0.186.0: a bullet or an arrow hit a block: a bell counts as rung, as everywhere else. */
+    static void shot(ServerPlayer p, BlockPos pos) {
+        ring(p, pos, true);
+    }
+
+    private static void ring(ServerPlayer p, BlockPos pos, boolean shot) {
+        if (fight == null || !(p.level() instanceof ServerLevel realm) || realm.dimension() != Arena.REALM) return;
+        if (!realm.getBlockState(pos).is(Blocks.BELL)) return;
         Fight f = fight;
-        Nightblock.LOG.info("Nightblock: a bell in the Gullet at {}: {}", e.getPos().toShortString(), status());
+        if (shot && realm.getGameTime() < f.rangAt + 30) return;                 // the rest of the burst that rang it
+        Nightblock.LOG.info("Nightblock: a bell in the Gullet at {}{}: {}", pos.toShortString(), shot ? " (shot)" : "", status());
         for (int i = 0; i < ISLANDS; i++) {
-            if (f.gone[i] || isle(i).distanceTo(Vec3.atCenterOf(e.getPos())) > ISLE + 1) continue;
+            if (f.gone[i] || isle(i).distanceTo(Vec3.atCenterOf(pos)) > ISLE + 1) continue;
             if (f.rung[i]) {
                 p.displayClientMessage(Component.literal("This bell is cracked. It won't ring again.").withStyle(ChatFormatting.GRAY), true);
                 return;
@@ -869,6 +905,7 @@ public final class Gullet {
                 return;
             }
             f.rung[i] = true;
+            f.rangAt = realm.getGameTime();
             f.marked = -1;
             f.t = f.mark;
             if (realm.getEntity(f.coil) instanceof Coil c) c.stunned = 20 * 4;
@@ -876,7 +913,7 @@ public final class Gullet {
                 Game.title(q, Component.literal("It flinches!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
                         Component.literal(p.getGameProfile().getName() + " rang the bell. Shoot its eyes!").withStyle(ChatFormatting.YELLOW));
             }
-            realm.playSound(null, e.getPos(), SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 3.0F, 0.7F);
+            realm.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 3.0F, 0.7F);
             return;
         }
     }

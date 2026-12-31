@@ -2872,13 +2872,13 @@ count), for testing.
 **The Coil (0.157.0).** Once the team has **five keys** (`coilKeys`; four before 0.172.0 brought the Crypt), a blade of the Coil's breaks off on every **even** night (the
 Ferryman has the odd ones) and falls beside the block, point down, taller than a house and humming. When everyone who is up
 has stood round it for 10 seconds, it drags the team down to **the Gullet**: a ring of eight small islands over the void,
-joined by causeways, each with two standing stones and a bell. The Coil rises out of the void in the middle. The blade goes
+joined by causeways, each with two standing stones and a bell, which low walls hide from the other islands. The Coil rises out of the void in the middle. The blade goes
 at dawn if nobody takes it. While the team is down there, the night above waits for them.
 
 1. **The stare** (the first third of its health). It looks about, then turns its eyes on someone: anyone it can see takes a
    little harm and goes dark at the edges. Hide behind a standing stone. Its eyes can only be hurt while it looks away.
 2. **The bites** (the second third). It dives and marks an island in red with a countdown, then comes up under it and eats
-   it, causeways and all, and stays up a while to be shot. Get off the red island, or **ring its bell** in time: the Coil
+   it, causeways and all, and stays up a while to be shot. Get off the red island, or **ring its bell** in time (shoot it or right-click it, from that island): the Coil
    flinches and misses, and stays up longer taking double harm. Each bell rings once. It never eats the last two islands.
    Now and then a monster falls off its spines onto the ring.
 3. **The mouth** (the last third). It lays its head beside an island with its jaws open: shoot the soft roof of its mouth
