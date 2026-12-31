@@ -2146,7 +2146,24 @@ Three more stand in the other zones: the same machine in that zone's colours, fo
 | Gold | the Cemetery's Chapel of Rest | 4 ingots | half | 8 |
 | Diamond | the Sunken Garden's Pump House | 1 diamond | all of it | 1 |
 
-They come with those places, so one that has already drifted in stays without. A press takes only its own metal, and raw
+![The four presses where they stand](docs/press_places.png)
+
+Each has a place built round it (0.186.0): in the **Crypt** a shrine of skull shelves, a worn copper aisle leading in from the
+passage; in the **Casting Hall** it ends the casting line, the tipped ladle's channel running into it, the crane over it and
+rails leading away; at the **Chapel of Rest** the breach in the nave is now the arch into a side chapel, a gold window over the
+press; at the **Pump House** a great water wheel, always turning in the overflow, drives it. None of it can be broken. (Code: `PressPlaces`; in a map the
+`press` marker's `setting` is `casting_line`, `side_chapel` or `water_wheel`, and without one the press stands bare.)
+
+They come with those places, so one that has already drifted in stays without.
+
+**Props that move (0.186.0).** 62 of the props have something on them that moves: signs, cages, lanterns, bells and the crane's hook
+swing; candle flames flicker; ravens and the scarecrow look about; the bellows breathe; valves turn; willow strands and vines sway;
+fingers twitch; lids rattle; eyes blink in the drains. Stone ones stay still. It is only looks: what they bump into does not move.
+
+![The water wheel and six of the props that move](docs/moving_props.gif)
+
+Which piece moves, and how, is the table at the top of `tools/make_moving_props.py`. Run it after any tool that draws props: they write
+each prop whole and this one takes the moving pieces out again. `PropMotionClient` draws them. A press takes only its own metal, and raw
 iron and gold have to be smelted too. In a destination's map it is a `press` marker with a `metal` (copper, iron, gold,
 diamond) and a `facing`. Settings: `press` (off: none is built), `pressCopper` and `pressShare`, and the same for the others:
 `pressIron`, `pressIronShare`, `pressGold`, `pressGoldShare`, `pressDiamond`, `pressDiamondShare`.
@@ -2872,13 +2889,13 @@ count), for testing.
 **The Coil (0.157.0).** Once the team has **five keys** (`coilKeys`; four before 0.172.0 brought the Crypt), a blade of the Coil's breaks off on every **even** night (the
 Ferryman has the odd ones) and falls beside the block, point down, taller than a house and humming. When everyone who is up
 has stood round it for 10 seconds, it drags the team down to **the Gullet**: a ring of eight small islands over the void,
-joined by causeways, each with two standing stones and a bell. The Coil rises out of the void in the middle. The blade goes
+joined by causeways, each with two standing stones and a bell, which low walls hide from the other islands. The Coil rises out of the void in the middle. The blade goes
 at dawn if nobody takes it. While the team is down there, the night above waits for them.
 
 1. **The stare** (the first third of its health). It looks about, then turns its eyes on someone: anyone it can see takes a
    little harm and goes dark at the edges. Hide behind a standing stone. Its eyes can only be hurt while it looks away.
 2. **The bites** (the second third). It dives and marks an island in red with a countdown, then comes up under it and eats
-   it, causeways and all, and stays up a while to be shot. Get off the red island, or **ring its bell** in time: the Coil
+   it, causeways and all, and stays up a while to be shot. Get off the red island, or **ring its bell** in time (shoot it or right-click it, from that island): the Coil
    flinches and misses, and stays up longer taking double harm. Each bell rings once. It never eats the last two islands.
    Now and then a monster falls off its spines onto the ring.
 3. **The mouth** (the last third). It lays its head beside an island with its jaws open: shoot the soft roof of its mouth

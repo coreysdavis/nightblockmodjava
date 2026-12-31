@@ -1,1 +1,1 @@
-{"variants": {"facing=north": {"model": "nightblock:block/urn"}, "facing=east": {"model": "nightblock:block/urn", "y": 90}, "facing=south": {"model": "nightblock:block/urn", "y": 180}, "facing=west": {"model": "nightblock:block/urn", "y": 270}}}
+{"variants": {"facing=north": {"model": "nightblock:block/moving/urn_still"}, "facing=east": {"model": "nightblock:block/moving/urn_still", "y": 90}, "facing=south": {"model": "nightblock:block/moving/urn_still", "y": 180}, "facing=west": {"model": "nightblock:block/moving/urn_still", "y": 270}}}

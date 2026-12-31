@@ -1,1 +1,1 @@
-{"variants": {"facing=north": {"model": "nightblock:block/coffin"}, "facing=east": {"model": "nightblock:block/coffin", "y": 90}, "facing=south": {"model": "nightblock:block/coffin", "y": 180}, "facing=west": {"model": "nightblock:block/coffin", "y": 270}}}
+{"variants": {"facing=north": {"model": "nightblock:block/moving/coffin_still"}, "facing=east": {"model": "nightblock:block/moving/coffin_still", "y": 90}, "facing=south": {"model": "nightblock:block/moving/coffin_still", "y": 180}, "facing=west": {"model": "nightblock:block/moving/coffin_still", "y": 270}}}

@@ -491,7 +491,9 @@ public final class Destinations {
                 case "press" -> {                                                        // 0.183.0, with a "metal"
                     if (NbConfig.settings.press) {
                         Press.Metal metal = Press.Metal.of(k.prop("metal"));
+                        PressPlaces.build(level, at, f, k.prop("setting"));                 // 0.186.0: what stands round it
                         Press.build(level, gs, at, f, d.name, metal);
+                        PressPlaces.guard(level, at, f, k.prop("setting"), d.name);
                         Press.news(level, at, metal, "at " + d.name);
                     }
                 }
@@ -784,6 +786,7 @@ public final class Destinations {
                 if (NbConfig.settings.shopkeepers) {
                     boolean own = Shopfronts.fits(level, s, f, Keepers.look(sd.keeper, sd.name));   // 0.185.0: its own place, where there is room for it
                     Keepers.build(level, s, sd, f, own);
+                    Nightblock.LOG.info("Nightblock: {}'s shop ({}) built at {}, {}, {}, facing {}: {}", d.name, Keepers.look(sd.keeper, sd.name), s.getX(), s.getY(), s.getZ(), f, own ? "its own place" : "a booth");
                     BlockPos[] b = own ? Keepers.box(s, f, sd) : Keepers.box(s, f);
                     Areas.addRun(level.getServer(), d.name + " shop", b[0], b[1]);
                 } else level.setBlock(s, ModContent.MARKET_STALL.get().defaultBlockState(), 3);

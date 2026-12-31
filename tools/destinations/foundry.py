@@ -154,7 +154,7 @@ def casting_hall():
         m.mark("prop", x, 7, name="mould_tray")
     m.mark("prop", 9, 7, name="struck_anvil")
     m.mark("prop", 34, 9, name="derailed_cart", facing="n")
-    m.mark("prop", 22, 16, name="spilled_crucible")
+    m.mark("prop", 21, 7, name="spilled_crucible")
     m.mark("prop", 27, 16, name="mould_tray")
     # The tool crib: an iron cage in the north-east corner, against the shed wall. The window is the gap the counter
     # fills; the merchant stands in it facing the shed floor.
@@ -190,6 +190,8 @@ def casting_hall():
     m.mark("ambush", 22, 18)
     m.mark("ambush", 46, 2)
     m.mark("ambush", 1, 17)
+    # The Cartridge Press ends the casting line: the ladle feeds it, the crane stands over it (PressPlaces.castingLine).
+    m.mark("press", 24, 15, facing="n", metal="iron", setting="casting_line")
     m.save("casting_hall", {"cell": 28, "gap": 8})
 
 

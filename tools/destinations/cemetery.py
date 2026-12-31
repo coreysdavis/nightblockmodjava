@@ -262,7 +262,8 @@ def chapel_of_rest(name="chapel_of_rest"):
     # Pews (low walls) either side of the aisle.
     for z in (8, 10):
         m.rect("walls", 6, z, 8, z, LOWWALL)
-        m.rect("walls", 12, z, 13, z, LOWWALL)
+        if z == 8 or name == "vigil_chapel":              # the stone chapel's south-east pew made way for the arch
+            m.rect("walls", 12, z, 13, z, LOWWALL)
     m.mark("shop", 10, 4, facing="s")  # the keeper at the altar end, facing the door
     m.mark("vending", 10, 4, facing="s")
     m.mark("prop", 6, 3, name="votive_candles")
@@ -270,7 +271,10 @@ def chapel_of_rest(name="chapel_of_rest"):
     m.mark("prop", 7, 6, name="coffin", big="true", facing="s")  # one still laid out on its trestle
     m.mark("lamp", 6, 11)
     m.mark("lamp", 13, 7)
-    m.mark("chest", 13, 11, facing="w")
+    if name == "vigil_chapel":
+        m.mark("chest", 13, 11, facing="w")
+    else:
+        m.mark("chest", 12, 11, facing="n")
     # Gun boards on the chapel's front, either side of the door.
     m.mark("weapon_wall", 7, 13, facing="s")
     m.mark("weapon_wall", 13, 13, facing="s")
@@ -293,9 +297,12 @@ def chapel_of_rest(name="chapel_of_rest"):
     m.mark("spawn", 2, 1)
     m.mark("spawn", 18, 17)
     m.mark("ambush", 11, 1)
-    m.mark("ambush", 18, 8)
+    m.mark("ambush", 18, 8 if name == "vigil_chapel" else 14)
     m.mark("ambush", 3, 7)
     m.mark("ambush", 17, 18)
+    if name == "chapel_of_rest":
+        # The breach is the arch into the Cartridge Press's own side chapel (PressPlaces.sideChapel).
+        m.mark("press", 17, 10, facing="w", metal="gold", setting="side_chapel")
     m.save(name, {"cell": 28, "gap": 8})
 
 

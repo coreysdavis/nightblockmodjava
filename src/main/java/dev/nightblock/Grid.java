@@ -436,7 +436,7 @@ final class Grid {
         }
         nearestFirst(gs, zone, ends, rng);
         Map<String, Integer> before = room(gs);
-        int cell = cell(), gap = gap();
+        int cell = cell(), gap = gap(), noCells = 0, blocked = 0, starved = 0;      // why it did not fit, for the log
         for (End e : ends) {
             List<Integer> turns = new ArrayList<>(List.of(0, 1, 2, 3));
             Collections.shuffle(turns, rng);
@@ -451,10 +451,16 @@ final class Grid {
                     int bx = e.cx - ce[0], bz = e.cz - ce[1];
                     boolean ok = true;
                     for (int i = 0; i < cw && ok; i++) for (int j = 0; j < ch && ok; j++) ok = free(gs, bx + i, bz + j, e.level);
-                    if (!ok) continue;
+                    if (!ok) {
+                        noCells++;
+                        continue;
+                    }
                     BlockPos c0 = centre(gs, bx, bz, e.level);
                     BlockPos corner = new BlockPos(c0.getX() - cell / 2 + (cw * cell - w) / 2, c0.getY(), c0.getZ() - cell / 2 + (ch * cell - h) / 2);
-                    if (!Destinations.clear(level, corner, w, h)) continue;
+                    if (!Destinations.clear(level, corner, w, h)) {
+                        blocked++;
+                        continue;
+                    }
                     // Take the cells; each entrance opens its cell's side.
                     List<Tile> mine = new ArrayList<>();
                     for (int i = 0; i < cw; i++)
@@ -479,6 +485,7 @@ final class Grid {
                     gs.tiles.addAll(mine);
                     if (starves(before, gs)) {
                         gs.tiles.removeAll(mine);
+                        starved++;
                         continue;
                     }
                     Destinations.Built b = Destinations.build(level, gs, zone, dd, m, corner, r, rng);
@@ -492,7 +499,7 @@ final class Grid {
                 }
             }
         }
-        Nightblock.LOG.warn("Nightblock: no room on the grid for destination {}", dd.name);
+        Nightblock.LOG.warn("Nightblock: no room on the grid for destination {} ({} road ends; cells taken {}, something built there {}, would shut a zone in {})", dd.name, ends.size(), noCells, blocked, starved);
         return false;
     }
 

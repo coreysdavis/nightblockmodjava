@@ -442,6 +442,13 @@ final class Belfry extends Arena.Kind {
         }
     }
 
+    /** 0.186.0: elsewhere a shot rings a bell that matters. Here ringing them is his doing: say what to do instead. */
+    @Override
+    void shot(ServerLevel level, Structure s, Fight f, ServerPlayer p, BlockPos pos) {
+        for (int k = 0; k < BELLS.length; k++) if (bellAt(s, k).equals(pos) && level.getBlockState(pos).is(Blocks.BELL))
+            p.displayClientMessage(Component.literal("He likes them ringing! Go and wrap this one in cloth to hush it.").withStyle(ChatFormatting.GOLD), true);
+    }
+
     /** A corner bell wrapped: all four wrapped at once, and the silence makes him stagger. */
     @Override
     boolean use(ServerLevel level, Structure s, Fight f, ServerPlayer p, BlockPos pos) {

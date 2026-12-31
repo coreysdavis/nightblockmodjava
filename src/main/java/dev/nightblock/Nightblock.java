@@ -20,6 +20,7 @@ public class Nightblock {
         CryptDoors.init();
         Grinder.init();
         Press.init();
+        PropMotion.init();
         Bakehouse.init();
         Vending.init();
         ModContent.BLOCKS.register(bus);
@@ -99,6 +100,8 @@ public class Nightblock {
             bus.addListener(ClientModels::colours);
             bus.addListener(ZoneGateRenderer::models);
             bus.addListener(CryptDoorsClient::models);
+            bus.addListener(PropMotionClient::models);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(PropMotionClient::onChunk);
             bus.addListener(WonderParts::models);
             WonderParts.init();
             ShotFx.init();
