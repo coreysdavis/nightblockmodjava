@@ -129,4 +129,10 @@ void main()
 
     gl_FragData[0] = vec4(lit * (1.0 - blindness), albedo.a);
     gl_FragData[1] = vec4(0.0);
+#if NB_QUALITY >= 2
+    //High: a machine's glowing parts light the glow buffer as lava does, for a halo round them (final.fsh). No heat
+    //haze over them (alpha 0); shaders.properties turns blending off for this buffer here, so the glow layer's own
+    //translucent blending cannot scale it away.
+    if (glows) gl_FragData[1] = vec4(lit * albedo.a * (1.0 - blindness) * BLOOM * 3.0, 0.0);   // small, so stronger than lava
+#endif
 }

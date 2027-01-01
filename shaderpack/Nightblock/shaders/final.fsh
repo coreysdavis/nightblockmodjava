@@ -62,7 +62,7 @@ void main()
 
     vec4 outcolor = texture2D(colortex0, txcoord);
 
-    //Lava's light spills into the air round it.
+    //Lava's light spills into the air round it, and (High) a machine's glowing parts.
     if (LAVA_GLOW > 0.0) {
         vec3 glow = textureLod(colortex1, txcoord, 2.0).rgb * 0.45 + textureLod(colortex1, txcoord, 4.0).rgb * 0.6
                   + textureLod(colortex1, txcoord, 6.0).rgb * 0.5;
