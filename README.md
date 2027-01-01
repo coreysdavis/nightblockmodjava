@@ -2283,7 +2283,8 @@ thumps, its lamp lights and its stacks smoke. At night its fire is out. While it
 as one **Gravecrete**, dark cement packed with chips of bone, twice as hard as stone to blow up or for monsters to claw
 through. Slabs, dirt, sand and gravel count half; what is left over toward the next one is kept for your next go. Wood it
 spits back out, and it takes none of the mod's own machines or props. Settings: `grinder` (off: no Grinder),
-`grinderCoal`, `grinderBlocks`.
+`grinderCoal`, `grinderBlocks`. Until it is fired, and all night, it looks
+cold too: dark slag in the trough instead of lava, dead coals, the panel and lamp off, and no light from it.
 
 **The Cartridge Press (0.183.0).** In one side room off the Crypt's passages stands a press of stone and terracotta: a ram
 on a great screw under an iron beam, a skull on the beam, a pot of molten copper behind, and an open coffin half full of

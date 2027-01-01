@@ -115,7 +115,7 @@ public final class ModContent {
     /** The Foundry's coal-fired Grinder and the block it makes (0.180.0, see Grinder). */
     public static final RegistryObject<Block> GRINDER = BLOCKS.register("grinder", () -> new Grinder.Machine(BlockBehaviour.Properties.of()
             .mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.NETHERITE_BLOCK)
-            .lightLevel(s -> s.getValue(Grinder.LIT) ? 12 : 6)));
+            .lightLevel(s -> s.getValue(Grinder.LIT) ? 12 : 0)));
     public static final RegistryObject<Block> GRINDER_PART = BLOCKS.register("grinder_part", () -> new Grinder.Part(BlockBehaviour.Properties.of()
             .mapColor(MapColor.METAL).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion().sound(net.minecraft.world.level.block.SoundType.NETHERITE_BLOCK)
             .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isValidSpawn((s, l, p, e) -> false)));

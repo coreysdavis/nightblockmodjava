@@ -24,8 +24,8 @@ import javax.annotation.Nullable;
 /**
  * The Grinder (0.180.0), in the yard of the Foundry's Tapping Floor: one animated model three blocks by three (made in
  * Blender, tools/grinder): a lava trough and a firebox behind a grate, a housing with a brass control panel, a hopper of
- * interlocking cutter discs on top, a ram on a frame, a flywheel, a chute and two copper smokestacks. Cold and still until
- * fired; then its shafts turn, the ram thumps and the lamp lights until nightfall. Cold until someone feeds its firebox coal (grinderCoal of it,
+ * interlocking cutter discs on top, a ram on a frame, a flywheel, a chute and two copper smokestacks. Cold, dark and still
+ * until fired, its trough crusted over; then the lava runs, its shafts turn, the ram thumps and the lamp lights until nightfall. Cold until someone feeds its firebox coal (grinderCoal of it,
  * coal or charcoal); then it runs until nightfall for everyone. Hold a stack of blocks at it and it eats the stack:
  * every grinderBlocks solid blocks come back as one Gravecrete, twice as hard to blast or claw through as stone. Slabs,
  * dirt, sand and gravel count half; what is left over is kept for that player's next go. Wood it spits back out.
@@ -73,7 +73,7 @@ final class Grinder {
 
     /** The rest of its three by three by three: invisible and solid, so the model has something to bump into. */
     public static class Part extends Block {
-        /** 0: nothing to draw; 1 to 3: a piece of the trough's lava along the front row, left to right. */
+        /** 0: nothing to draw (the front row too while the Grinder is cold); 1 to 3: a piece of the trough's lava along the front row, left to right. */
         static final net.minecraft.world.level.block.state.properties.IntegerProperty TROUGH =
                 net.minecraft.world.level.block.state.properties.IntegerProperty.create("trough", 0, 3);
 
@@ -168,7 +168,7 @@ final class Grinder {
             BlockPos q = at.offset(x, y, z);
             int out = x * f.getStepX() + z * f.getStepZ(), side = x * right.getStepX() + z * right.getStepZ();
             BlockState part = ModContent.GRINDER_PART.get().defaultBlockState().setValue(FACING, f)
-                    .setValue(Part.TROUGH, y == 0 && out == 1 ? side + 2 : 0);              // the front row holds the trough's lava
+                    .setValue(Part.TROUGH, y == 0 && out == 1 && lit(gs) ? side + 2 : 0);   // the front row holds the trough's lava while it runs
             level.setBlock(q, x == 0 && y == 0 && z == 0 ? ModContent.GRINDER.get().defaultBlockState().setValue(FACING, f).setValue(LIT, lit(gs)) : part, 3);
         }
         for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {                     // stacks and frame stand above: keep it clear
@@ -202,12 +202,19 @@ final class Grinder {
             if (!(st.getBlock() instanceof Machine)) continue;
             if (st.getValue(LIT) != on) level.setBlock(m, st.setValue(LIT, on), 3);
             net.minecraft.core.Direction f = st.getValue(FACING), right = f.getClockWise();
+            for (int side = -1; side <= 1; side++) {                                     // lava while it runs; cold, the model's own slag shows
+                BlockPos q = m.relative(f).relative(right, side);
+                BlockState part = level.getBlockState(q);
+                int lava = on ? side + 2 : 0;
+                if (part.getBlock() instanceof Part && part.getValue(Part.TROUGH) != lava) level.setBlock(q, part.setValue(Part.TROUGH, lava), 3);
+            }
+            if (!on) continue;
             net.minecraft.world.phys.Vec3 c = net.minecraft.world.phys.Vec3.atBottomCenterOf(m);
-            if (on) for (int side : new int[]{-1, 1}) {
+            for (int side : new int[]{-1, 1}) {
                 net.minecraft.world.phys.Vec3 top = c.add(right.getStepX() * side * 1.06 - f.getStepX() * 1.19, 3.85, right.getStepZ() * side * 1.06 - f.getStepZ() * 1.19);
                 level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, top.x, top.y, top.z, 1, 0.05, 0.05, 0.05, 0.01);
             }
-            if (level.random.nextInt(on ? 2 : 4) == 0) {
+            if (level.random.nextInt(2) == 0) {
                 net.minecraft.world.phys.Vec3 lava = c.add(f.getStepX() * 1.2 + right.getStepX() * (level.random.nextDouble() - 0.5) * 2, 0.5,
                         f.getStepZ() * 1.2 + right.getStepZ() * (level.random.nextDouble() - 0.5) * 2);
                 level.sendParticles(ParticleTypes.LAVA, lava.x, lava.y, lava.z, 1, 0.05, 0, 0.05, 0);
