@@ -3,7 +3,6 @@ package dev.nightblock;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.DefaultedBlockGeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
-import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /**
  * Draws an animated vending machine (0.183.0, Vending) with GeckoLib, turned with its block. Its texture is
@@ -28,6 +27,6 @@ public class VendingRenderer extends GeoBlockRenderer<Vending.Tile> {
                 return new ResourceLocation(Nightblock.MODID, "animations/block/" + t.model + ".animation.json");
             }
         });
-        addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        addRenderLayer(new GlowLayer<>(this));
     }
 }

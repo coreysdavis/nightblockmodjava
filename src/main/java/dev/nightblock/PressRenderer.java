@@ -4,7 +4,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 import software.bernie.geckolib.model.DefaultedBlockGeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
-import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -26,6 +25,6 @@ public class PressRenderer extends GeoBlockRenderer<Press.Tile> {
                 return TEXTURES.get(st.hasProperty(Press.METAL) ? st.getValue(Press.METAL) : Press.Metal.COPPER);
             }
         });
-        addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        addRenderLayer(new GlowLayer<>(this));
     }
 }

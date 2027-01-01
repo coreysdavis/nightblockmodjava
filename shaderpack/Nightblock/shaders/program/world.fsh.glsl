@@ -69,6 +69,14 @@ void main()
     if (albedo.a < 0.1) discard;
 #endif
 
+    //A machine's glowing parts (GeckoLib's glow layer, see GlowLayer.java): Oculus draws them here with no lightmap bound,
+    //so lighting them reads black. The mod hands them full light, sky and block; here that means their own light, as eyes.
+#ifdef NB_ENTITY
+    bool glows = coord1.x > 0.95 && coord1.y > 0.95;
+#else
+    bool glows = false;
+#endif
+
     //Lava (block id 2), and a prop's molten faces (id 3: the game's lava texture, at full brightness): crust drifting
     //over it, keeps its glow, shows through the haze, and lights the bloom buffer.
 #ifdef NB_TERRAIN
@@ -109,10 +117,13 @@ void main()
   #endif
 #endif
 
+    if (glows) lit = albedo.rgb;
+
     float fog = nb_fog(gl_FogFragCoord);
 #ifdef NB_EYES
     fog *= 0.6;                                              // a glow in the haze is seen from further off
 #endif
+    if (glows) fog *= 0.6;
     lit = mix(lit, gl_Fog.color.rgb, fog);
     if (dist_xz > 0.975) discard;
 

@@ -5,13 +5,12 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
 import software.bernie.geckolib.model.DefaultedBlockGeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
-import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 /** Draws the Bakehouse's oven and door (0.182.0) with GeckoLib, turned with their blocks; the oven's fire glows. */
 public class BakehouseRenderer<T extends BlockEntity & GeoBlockEntity> extends GeoBlockRenderer<T> {
     public BakehouseRenderer(String model, boolean glows) {
         super(new DefaultedBlockGeoModel<>(new ResourceLocation(Nightblock.MODID, model)));
-        if (glows) addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        if (glows) addRenderLayer(new GlowLayer<>(this));
     }
 
     /** The walk-ins' doors: each block its own model (0.184.0). */
@@ -34,7 +33,7 @@ public class BakehouseRenderer<T extends BlockEntity & GeoBlockEntity> extends G
                 }
             });
             // What burns or shines on them. GeckoLib refuses a texture that has no glow mask, so only those that have one.
-            addRenderLayer(new AutoGlowingGeoLayer<>(this) {
+            addRenderLayer(new GlowLayer<>(this) {
                 private final java.util.Map<String, Boolean> lit = new java.util.HashMap<>();
 
                 @Override
