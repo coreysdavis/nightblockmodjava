@@ -610,6 +610,18 @@ public final class ClientDriver {
                 String[] v = arg.split(" ");
                 mc.gameMode.handleInventoryMouseClick(p.containerMenu.containerId, Integer.parseInt(v[0]), v.length > 1 ? Integer.parseInt(v[1]) : 0, ClickType.PICKUP, p);
             }
+            // Shift-click a slot of the open menu: qclick <slot>
+            case "qclick" -> mc.gameMode.handleInventoryMouseClick(p.containerMenu.containerId, Integer.parseInt(arg), 0, ClickType.QUICK_MOVE, p);
+            // The gear slots (0.189.0) as the player's own game sees them, and the gear's state.
+            case "gear" -> {
+                StringBuilder b = new StringBuilder("  gear: " + dev.nightblock.GearClient.debugState() + " | slots");
+                var m = p.inventoryMenu;
+                for (int i = dev.nightblock.GearSlots.FIRST; i < m.slots.size(); i++) if (m.slots.get(i).hasItem() || i < dev.nightblock.GearSlots.FIRST + 2)
+                    b.append(" ").append(i).append("=").append(m.slots.get(i).getItem()).append(m.slots.get(i).isActive() ? "" : "(hidden)");
+                b.append(" | hand=").append(p.getMainHandItem()).append(" hotbar0-3=");
+                for (int i = 0; i < 4; i++) b.append(p.getInventory().getItem(i)).append(",");
+                log(b.toString());
+            }
             case "break" -> breakTicks = Integer.parseInt(arg);
             case "type" -> { for (char ch : arg.toCharArray()) if (mc.screen != null) mc.screen.charTyped(ch, 0); }
             // What is sounding at this moment (0.115.0).

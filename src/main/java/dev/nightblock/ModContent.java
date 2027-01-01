@@ -239,9 +239,9 @@ public final class ModContent {
     /** The Foam Gun's foam (0.181.1, Gear.Foam): it swells into a soft block; nothing drops from it. */
     public static final RegistryObject<Block> FOAM = BLOCKS.register("foam", () -> new Gear.Foam(
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).strength(0.3F, 0.3F).sound(SoundType.MOSS).noLootTable().noOcclusion()));
-    /** Only pictures, in Gear.Kind order: the tools themselves are worn, never carried. And the claw, and the wheel riders hang from. */
-    public static final java.util.List<RegistryObject<Item>> GEAR = java.util.List.of(picture("gear_zipline"), picture("gear_grapple"), picture("gear_pads"), picture("gear_flare"),
-            picture("gear_boots"), picture("gear_frame"), picture("gear_bell"), picture("gear_purse"));
+    /** The gear itself, in Gear.Kind order: real items since 0.189.0, carried like any other and put in the active or passive slot (GearSlots). */
+    public static final java.util.List<RegistryObject<Item>> GEAR = java.util.Arrays.stream(Gear.Kind.values())
+            .map(k -> ITEMS.register("gear_" + k.id, () -> (Item) new Gear.Tool(k))).toList();
     /** One of the Heavy Boots, for the feet. */
     public static final RegistryObject<Item> GEAR_BOOT = picture("gear_boot");
     public static final RegistryObject<Item> GEAR_CLAW = picture("gear_claw");

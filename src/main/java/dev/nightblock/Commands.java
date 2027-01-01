@@ -531,7 +531,11 @@ final class Commands {
                 .then(literal("gear").then(argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {
                     GameState gs = GameState.get(c.getSource().getServer());
                     String k = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "kind");
-                    gs.player(c.getSource().getPlayerOrException().getUUID()).gear = Gear.Kind.of(k) == null ? "" : k;
+                    Gear.Kind gk = Gear.Kind.of(k);
+                    GameState.RunPlayer grp = gs.player(c.getSource().getPlayerOrException().getUUID());
+                    if (gk == null) grp.gear = grp.passive = "";
+                    else if (gk.passive) grp.passive = k;
+                    else grp.gear = k;
                     gs.setDirty();
                     return say(c, Gear.describe(gs) + "; can be shoved " + c.getSource().getPlayerOrException().isPushable());
                 })))

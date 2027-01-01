@@ -34,7 +34,8 @@ import java.util.UUID;
 
 /**
  * Gear that is only worn (0.164.0): it takes the place of a tool and works by itself. Heavy Boots: nothing throws you.
- * Pack Frame: more room, for supplies and blocks, never for guns or ammo. Mourner's Bell: tolls for what comes up behind
+ * Pack Frame: more room, for supplies and blocks, never for guns or ammo; since 0.189.0 its slots are a panel beside the
+ * inventory while it is in the passive slot (GearSlots), with no key to open it. Mourner's Bell: tolls for what comes up behind
  * you (all of that is in GearClient: your own game knows best which way you look).
  */
 final class Worn {
@@ -53,7 +54,7 @@ final class Worn {
 
     static boolean has(ServerPlayer p, Gear.Kind k) {
         GameState.RunPlayer rp = GameState.get(p.server).players.get(p.getUUID());
-        return rp != null && !rp.downed && k.id.equals(rp.gear);
+        return rp != null && !rp.downed && k.id.equals(k.passive ? rp.passive : rp.gear);
     }
 
     // ------------------------------------------------------------------ Heavy Boots
@@ -139,59 +140,12 @@ final class Worn {
         gs.setDirty();
     }
 
-    /** X. */
-    static void unpack(ServerPlayer p) {
-        if (!ready(p)) return;
-        GameState gs = GameState.get(p.server);
-        GameState.RunPlayer rp = gs.players.get(p.getUUID());
-        p.openMenu(new SimpleMenuProvider((id, inv, who) -> new Menu(id, inv, open(gs, rp), rp), Component.literal("Pack Frame")));
-        Sfx.at(p.serverLevel(), p.getX(), p.getY() + 1, p.getZ(), "gear_frame_open", 0.7F, 0.95F + p.getRandom().nextFloat() * 0.1F);
-    }
-
-    /** A plain chest for the player's own game, with slots that refuse what does not belong. */
-    private static final class Menu extends ChestMenu {
-        private final GameState.RunPlayer rp;
-
-        Menu(int id, Inventory inv, Container c, GameState.RunPlayer rp) {
-            super(type(c.getContainerSize() / 9), id, inv, c, c.getContainerSize() / 9);
-            this.rp = rp;
-        }
-
-        private static MenuType<?> type(int rows) {
-            return switch (rows) {
-                case 1 -> MenuType.GENERIC_9x1;
-                case 2 -> MenuType.GENERIC_9x2;
-                case 3 -> MenuType.GENERIC_9x3;
-                case 4 -> MenuType.GENERIC_9x4;
-                case 5 -> MenuType.GENERIC_9x5;
-                default -> MenuType.GENERIC_9x6;
-            };
-        }
-
-        @Override
-        protected Slot addSlot(Slot s) {
-            if (s.container instanceof Inventory) return super.addSlot(s);
-            return super.addSlot(new Slot(s.container, s.getContainerSlot(), s.x, s.y) {
-                @Override
-                public boolean mayPlace(ItemStack st) {
-                    return fits(st);
-                }
-            });
-        }
-
-        @Override
-        public boolean stillValid(Player p) {
-            return p instanceof ServerPlayer sp && ready(sp) && GameState.get(sp.server).players.get(sp.getUUID()) == rp;
-        }
-    }
-
     /** With no room left in the pockets, what they walk over goes into the frame. */
     private static void pickup(EntityItemPickupEvent e) {
         if (e.isCanceled() || !(e.getEntity() instanceof ServerPlayer p)) return;
         ItemEntity it = e.getItem();
         ItemStack st = it.getItem();
         if (st.isEmpty() || p.getInventory().getFreeSlot() >= 0 || p.getInventory().getSlotWithRemainingSpace(st) >= 0 || !fits(st) || !ready(p)) return;
-        if (p.containerMenu instanceof Menu) return;            // open: it is being sorted by hand
         GameState gs = GameState.get(p.server);
         SimpleContainer c = open(gs, gs.players.get(p.getUUID()));
         int had = st.getCount();
@@ -205,9 +159,7 @@ final class Worn {
     }
 
     /** It comes off: all that was in it goes back to them, and to their feet what does not fit. */
-    static void empty(ServerPlayer p, GameState gs, GameState.RunPlayer rp) {
-        if (p.containerMenu instanceof Menu) p.closeContainer();
-        Purse.empty(p, rp);
+    static void spill(ServerPlayer p, GameState gs, GameState.RunPlayer rp) {
         List<ItemStack> out = new ArrayList<>(rp.pack);
         rp.pack.clear();
         gs.setDirty();

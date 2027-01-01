@@ -73,6 +73,7 @@ public class Nightblock {
             LimbsClient.init();
             bus.addListener(LimbsClient::layers);
             GearClient.init();
+            GearSlotsClient.init();
             FlashClient.init();
             GrenadeClient.init();
             InvSortClient.init();

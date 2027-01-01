@@ -21,8 +21,10 @@ public class GameState extends SavedData {
     public static class RunPlayer {
         public Set<String> perks = new LinkedHashSet<>();
         public int selfRevives;
-        /** The tool they wear (Gear.Kind.id), or "" (0.140.0). */
+        /** What is in their active slot, used with X (Gear.Kind.id), or "" (0.140.0; the active slot since 0.189.0). */
         public String gear = "";
+        /** What is in their passive slot, working by itself (Gear.Kind.id), or "" (0.189.0, GearSlots). */
+        public String passive = "";
         /** Emeralds in their Miser's Purse (0.178.0, Purse). */
         public int purse;
         /** What is in their Pack Frame (0.164.0, Worn), slot by slot. */
@@ -433,6 +435,12 @@ public class GameState extends SavedData {
             for (int j = 0; j < perks.size(); j++) rp.perks.add(perks.getString(j));
             rp.selfRevives = pt.getInt("selfRevives");
             rp.gear = pt.getString("gear");
+            rp.passive = pt.getString("passive");
+            Gear.Kind was = Gear.Kind.of(rp.gear);
+            if (was != null && was.passive && rp.passive.isEmpty()) {        // saved before 0.189.0: one slot for both
+                rp.passive = rp.gear;
+                rp.gear = "";
+            }
             rp.purse = pt.getInt("purse");
             Worn.load(rp.pack, pt.getList("pack", Tag.TAG_COMPOUND));
             rp.cacheNight = pt.getInt("cacheNight");
@@ -650,6 +658,7 @@ public class GameState extends SavedData {
             pt.put("perks", perks);
             pt.putInt("selfRevives", rp.selfRevives);
             pt.putString("gear", rp.gear);
+            if (!rp.passive.isEmpty()) pt.putString("passive", rp.passive);
             if (rp.purse > 0) pt.putInt("purse", rp.purse);
             if (!rp.pack.isEmpty()) pt.put("pack", Worn.save(rp.pack));
             pt.putInt("cacheNight", rp.cacheNight);

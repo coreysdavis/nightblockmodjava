@@ -44,6 +44,10 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
+ * Since 0.189.0 gear is a real item (Tool), carried like any other and worn in one of two slots of the inventory screen
+ * (GearSlots): the active slot holds a tool used with X, the passive slot gear that works by itself. What follows is the
+ * older story of the active slot.
+ *
  * Gear (0.140.0): one worn tool for getting about, in a slot of its own and used with a key of its own (X). It is bought
  * at a Gear Stand; another one takes its place, by day only. None of them hurts anything or grows stronger.
  *
@@ -63,12 +67,12 @@ final class Gear {
         PADS("pads", "Foam Gun", "Sprays foam that sets: aim low for a floor, higher for a wall. Soft blocks you carry feed it."),
         FLARE("flare", "Flare Gun", "Sticks a flare in the ground or a monster. Tonight's next monsters come to it."),
         BOOTS("boots", "Heavy Boots", "No blow, slam, blast or crowd moves you. You stay where you stand.", true),
-        FRAME("frame", "Pack Frame", "More room for supplies and blocks, not for guns or ammo. It fills when your pockets are full.", true),
+        FRAME("frame", "Pack Frame", "More room for supplies and blocks, not for guns or ammo: its slots show beside your inventory. It fills when your pockets are full.", true),
         BELL("bell", "Mourner's Bell", "It tolls when something comes up behind you, from the side it comes from.", true),
-        PURSE("purse", "Miser's Purse", "Swallows every emerald you pick up, and shops take from it. Your pockets stay clear.", true);
+        PURSE("purse", "Miser's Purse", "Swallows every emerald you pick up, and pays for everything from it: shops, Sentries, traps. Your pockets stay clear.", true);
 
         final String id, title, about;
-        /** Only worn, never held: it works by itself (Worn). */
+        /** For the passive slot: it works by itself (Worn). Else for the active slot, used with X. */
         final boolean passive;
 
         Kind(String id, String title, String about) {
@@ -127,6 +131,9 @@ final class Gear {
         long readyAt, chargeAt;
         int total = 1, charges;
         boolean changed = true;
+        /** What was last told of the passive slot. */
+        Kind passive;
+        int pUsed, pTotal;
     }
 
     /** Somebody on a line or a rope. */
@@ -216,11 +223,6 @@ return switch (k) {
         };
     }
 
-    /** By night what is worn stays on; empty-handed they may still take one. */
-    private static boolean shut(GameState gs, GameState.RunPlayer rp) {
-        return gs.roundActive && !rp.gear.isEmpty();
-    }
-
     /** The whole stock on a carousel, from the shelf that was looked at on; what is only worn comes after the tools. */
     static void stand(ServerPlayer player, BlockPos stand, Vec3 at) {
         if (!GameState.get(player.server).players.containsKey(player.getUUID())) {
@@ -229,13 +231,13 @@ return switch (k) {
         }
         List<Kind> order = new ArrayList<>(List.of(Kind.values()));
         java.util.Collections.rotate(order, -order.indexOf(shelf(stand, at)));
-        Vend.open(player, Vend.SHOP, "Gear Stand", "One at a time. What you wear now goes back on the shelf.", (stock, p) -> {
+        Vend.open(player, Vend.SHOP, "Gear Stand", "Tools for the X slot, and gear that works by itself for the other.", (stock, p) -> {
             GameState gs = GameState.get(p.server);
             GameState.RunPlayer rp = gs.players.get(p.getUUID());
             for (Kind k : order) {
-                boolean mine = rp != null && k.id.equals(rp.gear);
-                stock.add(new Vend.Row(new net.minecraft.world.item.ItemStack(ModContent.GEAR.get(k.ordinal()).get()), "", k.title, k.about, k == Kind.FRAME ? "Your gear key opens it" : k == Kind.PURSE ? "Your gear key takes " + Purse.HANDFUL + " out" : k.passive ? "Works by itself" : "",
-                        cost(k), 0, mine ? "You wear it" : rp == null || shut(gs, rp) ? "Not at night" : ""), pl -> buy(pl, k), null);
+                boolean mine = rp != null && k.id.equals(k.passive ? rp.passive : rp.gear);
+                stock.add(new Vend.Row(new net.minecraft.world.item.ItemStack(ModContent.GEAR.get(k.ordinal()).get()), "", k.title, k.about, k.passive ? "Passive slot: works by itself" : "Active slot: use it with X",
+                        cost(k), 0, mine ? "You wear it" : rp == null ? "Join the run first" : ""), pl -> buy(pl, k), null);
             }
         });
     }
@@ -243,27 +245,29 @@ return switch (k) {
     private static boolean buy(ServerPlayer p, Kind k) {
         GameState gs = GameState.get(p.server);
         GameState.RunPlayer rp = gs.players.get(p.getUUID());
-        if (rp == null || rp.downed || k.id.equals(rp.gear) || shut(gs, rp) || !Game.pay(p, cost(k))) {
+        if (rp == null || rp.downed || k.id.equals(k.passive ? rp.passive : rp.gear) || !Game.pay(p, cost(k))) {
             Gui.click(p, false);
             return false;
         }
-        if (drawn(p)) away(p);
-        Worn.empty(p, gs, rp);
-        rp.gear = k.id;
+        // Straight into its slot when that is empty; else into the pockets, to swap in the inventory whenever they like.
+        net.minecraft.world.item.ItemStack st = new net.minecraft.world.item.ItemStack(ModContent.GEAR.get(k.ordinal()).get());
+        net.minecraft.world.inventory.Slot slot = GearSlots.slot(p, k.passive ? GearSlots.PASSIVE : GearSlots.ACTIVE);
+        boolean on = slot != null && !slot.hasItem() && slot.mayPlace(st);
+        if (on) slot.set(st);
+        else net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(p, st);
         gs.setDirty();
-        clock(p, k);
         ServerLevel level = p.serverLevel();
         Sfx.at(level, p.getX(), p.getY() + 1, p.getZ(), "gear_buckle", 1F, 1F);
         level.sendParticles(ParticleTypes.WAX_ON, p.getX(), p.getY() + 1, p.getZ(), 12, 0.4, 0.5, 0.4, 0.3);
-        p.displayClientMessage((k.passive && k != Kind.FRAME && k != Kind.PURSE ? Component.literal(k.title + ": you have it on, and it works by itself") : Component.literal(k.title + ": press ")
-                .append(Component.keybind("key.nightblock.gear")).append(k == Kind.FRAME ? " to open it" : k == Kind.PURSE ? " to take some out" : " to hold it, click to use it")).withStyle(ChatFormatting.AQUA), true);
+        p.displayClientMessage((!on ? Component.literal(k.title + ": in your pockets. Put it in its slot in your inventory")
+                : k.passive ? Component.literal(k.title + ": you have it on, and it works by itself") : Component.literal(k.title + ": press ")
+                .append(Component.keybind("key.nightblock.gear")).append(" to hold it, click to use it")).withStyle(ChatFormatting.AQUA), true);
         return true;
     }
 
     static Component hint(GameState gs, ServerPlayer p, BlockPos stand, Vec3 at) {
         GameState.RunPlayer rp = gs.players.get(p.getUUID());
-        Kind had = rp == null ? null : Kind.of(rp.gear);
-        return Component.literal("Gear Stand: press F" + (had == null ? "" : "  (you wear: " + had.title + ")"));
+        return Component.literal("Gear Stand: press F");
     }
 
     // ------------------------------------------------------------------ the key
@@ -281,19 +285,18 @@ return switch (k) {
             else p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(p.getInventory().selected));
             return;
         }
-        if (Kind.of(rp.gear) == Kind.PURSE) {
-            Purse.handful(p, gs, rp);
-            return;
-        }
-        if (Kind.of(rp.gear) == Kind.FRAME) {
-            Worn.unpack(p);
-            return;
-        }
         if (drawn(p) || Kind.of(rp.gear).passive) return;
         p.stopUsingItem();
         HAD.put(p.getUUID(), p.getInventory().selected);
         p.getInventory().selected = SLOT;
         Sfx.at(p.serverLevel(), p.getX(), p.getY() + 1, p.getZ(), "gear_buckle", 0.5F, 1.25F);
+    }
+
+    /** Gear comes out of its slot (GearSlots): the tool in hand is put away; the frame and the purse give back what is in them. */
+    static void off(ServerPlayer p, GameState gs, GameState.RunPlayer rp, Kind was) {
+        if (!was.passive && drawn(p)) away(p);
+        if (was == Kind.FRAME) Worn.spill(p, gs, rp);
+        if (was == Kind.PURSE) Purse.empty(p, rp);
     }
 
     /** Back to what was in hand before, because the tool is gone or they are. */
@@ -694,26 +697,22 @@ return switch (k) {
                 c.chargeAt = now + recharge(k);
                 c.changed = true;
             }
-            if (k == Kind.FRAME && Worn.used(rp) != c.charges) {
-                c.charges = Worn.used(rp);          // how full it is
+            // The passive slot: which, and its one number - how full the frame is, of how many; the purse; the bell's reach.
+            Kind pk = rp == null ? null : Kind.of(rp.passive);
+            int pUsed = pk == Kind.FRAME ? Worn.used(rp) : 0;
+            int pTotal = pk == Kind.FRAME ? Worn.size() : pk == Kind.PURSE ? rp.purse : pk == Kind.BELL ? NbConfig.settings.bellRange : 0;
+            if (pk != c.passive || pUsed != c.pUsed || pTotal != c.pTotal) {
+                c.passive = pk;
+                c.pUsed = pUsed;
+                c.pTotal = pTotal;
                 c.changed = true;
             }
-            if (k == Kind.PURSE && rp.purse != c.total) {
-                c.total = rp.purse;
-                c.changed = true;
-            }
-            if (c.changed && k == Kind.PURSE) {
-                c.changed = false;
-                Net.gearTo(p, new Net.GearState((byte) (k.ordinal() + 1), (byte) -1, (byte) 0, 0, rp.purse));
-            } else if (c.changed && k != null && k.passive) {
-                c.changed = false;
-                Net.gearTo(p, new Net.GearState((byte) (k.ordinal() + 1), (byte) -1, (byte) (k == Kind.FRAME ? c.charges : 0), 0, k == Kind.FRAME ? Worn.size() : NbConfig.settings.bellRange));
-            } else if (c.changed) {
+            if (c.changed) {
                 c.changed = false;
                 boolean pads = most > 0;
                 long left = pads ? c.charges < most ? c.chargeAt - now : 0 : c.readyAt - now;
                 Net.gearTo(p, new Net.GearState((byte) (k == null ? 0 : k.ordinal() + 1), (byte) (pads ? c.charges : -1), (byte) most,
-                        (int) Math.max(0, left), pads ? recharge(k) : c.total));
+                        (int) Math.max(0, left), pads ? recharge(k) : c.total, (byte) (pk == null ? 0 : pk.ordinal() + 1), pUsed, pTotal));
             }
         }
         if (now % 10 == 0) gnaw(level, gs, now);
@@ -751,11 +750,15 @@ return switch (k) {
         }
     }
 
-    /** 0 nothing, else the kind + 1, and 64 more with the tool in hand, 32 more under a Death Mask. */
-    private static byte worn(String k) {
+    /**
+     * The active tool's kind + 1 (0 for none), 64 more with it in hand, 32 more under a Death Mask; and the passive slot's
+     * kind + 1 times 256.
+     */
+    private static int worn(String k) {
         boolean hand = k.contains("+"), mask = k.startsWith("!");
-        Kind kind = Kind.of(k.replace("+", "").replace("!", ""));
-        return (byte) (kind == null ? mask ? 32 : 0 : kind.ordinal() + 1 + (hand ? 64 : 0) + (mask ? 32 : 0));
+        String[] two = k.replace("+", "").replace("!", "").split("/", -1);
+        Kind kind = Kind.of(two[0]), passive = two.length > 1 ? Kind.of(two[1]) : null;
+        return (kind == null ? 0 : kind.ordinal() + 1 + (hand ? 64 : 0)) + (mask ? 32 : 0) + (passive == null ? 0 : (passive.ordinal() + 1) << 8);
     }
 
     /** Everyone knows every line, and who wears what. */
@@ -764,7 +767,8 @@ return switch (k) {
         for (ServerPlayer p : all) {
             GameState.RunPlayer rp = gs.players.get(p.getUUID());
             boolean mask = Wares.masked(p);
-            if (rp != null && !rp.gear.isEmpty() || mask) now.put(p.getUUID(), (mask ? "!" : "") + (drawn(p) ? "+" : "") + (rp == null ? "" : rp.gear));
+            if (rp != null && (!rp.gear.isEmpty() || !rp.passive.isEmpty()) || mask)
+                now.put(p.getUUID(), (mask ? "!" : "") + (drawn(p) ? "+" : "") + (rp == null ? "" : rp.gear + "/" + (rp.downed ? "" : rp.passive)));
         }
         if (!now.equals(worn)) {
             worn = now;
@@ -795,6 +799,36 @@ return switch (k) {
     /** A new run: the old lines stay behind with the old islands. */
     static void clear(ServerLevel level, GameState gs) {
         for (Line l : new ArrayList<>(gs.lines)) take(level, gs, l, false);
+    }
+
+    // ------------------------------------------------------------------ the item
+
+    /** The gear as carried (0.189.0): into its slot by clicking, shift-clicking or right-clicking it in hand. */
+    static final class Tool extends net.minecraft.world.item.Item {
+        final Kind kind;
+
+        Tool(Kind kind) {
+            super(new net.minecraft.world.item.Item.Properties().stacksTo(1));
+            this.kind = kind;
+        }
+
+        @Override
+        public Component getName(net.minecraft.world.item.ItemStack st) {
+            return Component.literal(kind.title);
+        }
+
+        @Override
+        public void appendHoverText(net.minecraft.world.item.ItemStack st, Level level, List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+            lines.add(Component.literal(kind.about).withStyle(ChatFormatting.GRAY));
+            lines.add((kind.passive ? Component.literal("Passive slot: works by itself") : Component.literal("Active slot: use it with ").append(Component.keybind("key.nightblock.gear")))
+                    .withStyle(ChatFormatting.AQUA));
+        }
+
+        @Override
+        public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(Level level, Player p, InteractionHand hand) {
+            if (p instanceof ServerPlayer sp && !GearSlots.equip(sp, hand)) return net.minecraft.world.InteractionResultHolder.fail(p.getItemInHand(hand));
+            return net.minecraft.world.InteractionResultHolder.sidedSuccess(p.getItemInHand(hand), level.isClientSide);
+        }
     }
 
     // ------------------------------------------------------------------ blocks

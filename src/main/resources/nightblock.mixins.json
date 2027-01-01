@@ -5,13 +5,15 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "FlowingFluidMixin",
-    "PushMixin"
+    "PushMixin",
+    "InventoryMenuMixin"
   ],
   "client": [
     "client.LimbsMixin",
     "client.LimbsLayerMixin",
     "client.DarkMixin",
-    "client.ArmorLookMixin"
+    "client.ArmorLookMixin",
+    "client.CreativeGearMixin"
   ],
   "injectors": {
     "defaultRequire": 0

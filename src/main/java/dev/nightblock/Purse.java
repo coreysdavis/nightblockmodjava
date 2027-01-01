@@ -23,12 +23,16 @@ final class Purse {
     }
 
     // ------------------------------------------------------------------ the Miser's Purse (0.178.0): gear that holds them all
+    // Since 0.189.0 it sits in the passive slot and nothing comes out of it by hand: all that costs emeralds takes them from it.
 
-    static final int HANDFUL = 10;
+    /** They wear one: what asks for emeralds in hand (a Sentry, a trap) takes them from the purse instead. */
+    static boolean worn(ServerPlayer p) {
+        return wearer(p) != null;
+    }
 
     private static GameState.RunPlayer wearer(ServerPlayer p) {
         GameState.RunPlayer rp = GameState.get(p.server).players.get(p.getUUID());
-        return rp != null && Gear.Kind.PURSE.id.equals(rp.gear) ? rp : null;
+        return rp != null && Gear.Kind.PURSE.id.equals(rp.passive) ? rp : null;
     }
 
     static int in(ServerPlayer p) {
@@ -47,7 +51,7 @@ final class Purse {
         return n;
     }
 
-    /** What lies in the pockets goes into the purse; not what is in hand (to give away, or to feed a Sentry). True: they wear one. */
+    /** What lies in the pockets goes into the purse, what is in hand as well. True: they wear one. */
     private static boolean sweep(ServerPlayer p) {
         GameState.RunPlayer rp = wearer(p);
         if (rp == null) return false;
@@ -56,7 +60,7 @@ final class Purse {
         int n = 0;
         for (int i = 0; i < items.size(); i++) {
             ItemStack st = items.get(i);
-            if (i == p.getInventory().selected || !plain(st, false) && !plain(st, true)) continue;
+            if (!plain(st, false) && !plain(st, true)) continue;
             n += st.getCount() * (plain(st, true) ? 9 : 1);
             items.set(i, ItemStack.EMPTY);
         }
@@ -65,19 +69,6 @@ final class Purse {
             GameState.get(p.server).setDirty();
         }
         return true;
-    }
-
-    /** The gear key: a handful comes out, into an empty hand, else thrown in front of them (for a friend). */
-    static void handful(ServerPlayer p, GameState gs, GameState.RunPlayer rp) {
-        int n = Math.min(HANDFUL, rp.purse);
-        if (n <= 0 || Trials.trying(p)) return;
-        rp.purse -= n;
-        gs.setDirty();
-        ItemStack out = new ItemStack(Items.EMERALD, n), hand = p.getMainHandItem();
-        if (hand.isEmpty() && !Gear.drawn(p)) p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, out);
-        else if (plain(hand, false) && hand.getCount() + n <= hand.getMaxStackSize()) hand.grow(n);
-        else p.drop(out, false, true);
-        p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.BONE_BLOCK_HIT, net.minecraft.sounds.SoundSource.PLAYERS, 0.7F, 0.7F);
     }
 
     /** It comes off: all of it goes back into the pockets, as blocks and what is left over. */

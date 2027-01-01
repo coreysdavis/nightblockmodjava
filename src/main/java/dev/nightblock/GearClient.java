@@ -83,11 +83,12 @@ public final class GearClient {
 
     private static final Map<Integer, Rope> ROPES = new HashMap<>();
     private static final Map<Integer, Ride> RIDES = new HashMap<>();
-    private static Map<UUID, Byte> worn = Map.of();
+    private static Map<UUID, Integer> worn = Map.of();
     private static List<Net.GearLine> lines = List.of();
 
-    // what I wear
+    // what I wear: the active slot's tool and its clock; the passive slot's gear and its one number (Gear.tick)
     private static int kind, charges = -1, most, total = 1;
+    private static int pkind, pUsed, pTotal;
     private static float left;
     private static int flash;
     /** Counts down from 14 after the tool was used: the kick. */
@@ -115,7 +116,7 @@ public final class GearClient {
     // ------------------------------------------------------------------ from the server
 
     static void all(Net.GearAll m) {
-        Map<UUID, Byte> w = new HashMap<>();
+        Map<UUID, Integer> w = new HashMap<>();
         for (Net.GearWorn x : m.worn()) w.put(x.who(), x.kind());
         worn = w;
         lines = m.lines();
@@ -129,6 +130,10 @@ public final class GearClient {
         most = m.most();
         left = m.left();
         total = Math.max(1, m.total());
+        pkind = m.passive();
+        pUsed = m.pUsed();
+        pTotal = m.pTotal();
+        if (pkind == Gear.Kind.FRAME.ordinal() + 1) GearSlots.clientFrame = pTotal;
         if (more || waiting && left <= 0) ready();
     }
 
@@ -249,11 +254,11 @@ public final class GearClient {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         if (p == null || mc.level == null) {
-            if (e.phase == TickEvent.Phase.END && (!ROPES.isEmpty() || !RIDES.isEmpty() || kind != 0 || !lines.isEmpty())) {
+            if (e.phase == TickEvent.Phase.END && (!ROPES.isEmpty() || !RIDES.isEmpty() || kind != 0 || pkind != 0 || !lines.isEmpty())) {
                 ROPES.clear();
                 RIDES.clear();
                 pullTo = null;
-                kind = 0;
+                kind = pkind = 0;
                 WornHook.mine = false;
                 worn = Map.of();
                 lines = List.of();
@@ -261,7 +266,7 @@ public final class GearClient {
             return;
         }
         if (mc.isPaused()) return;
-        WornHook.mine = kind == Gear.Kind.BOOTS.ordinal() + 1;
+        WornHook.mine = pkind == Gear.Kind.BOOTS.ordinal() + 1;
         if (e.phase == TickEvent.Phase.START) {
             // Before the player's own tick: this is how far the coming step goes.
             boolean jump = mc.screen == null && mc.options.keyJump.isDown(), off = jump && !jumpWas || mc.screen == null && mc.options.keyShift.isDown();
@@ -274,9 +279,8 @@ public final class GearClient {
         }
         while (KEY.consumeClick()) if (mc.screen == null && !p.isSpectator()) {
             if (Gear.drawn(p)) p.getInventory().selected = had;
-            else if (kind == Gear.Kind.FRAME.ordinal() + 1 || kind == Gear.Kind.PURSE.ordinal() + 1) Net.CHANNEL.sendToServer(new Net.GearKey((byte) 2));       // opens it
-            else if (passive()) p.displayClientMessage(net.minecraft.network.chat.Component.literal(Gear.Kind.values()[kind - 1].title + ": works by itself"), true);
             else if (kind != 0) draw(mc, p);
+            else p.displayClientMessage(net.minecraft.network.chat.Component.literal("Nothing in your active slot: put a tool there in your inventory"), true);
         }
         boolean down = mc.options.keyUse.isDown() || mc.options.keyAttack.isDown();
         if (Gear.drawn(p)) {
@@ -290,7 +294,7 @@ public final class GearClient {
             if (left <= 0 && charges < 0) ready();
         }
         if (flash > 0) flash--;
-        BellClient.tick(mc, p, kind == Gear.Kind.BELL.ordinal() + 1 ? total : 0);
+        BellClient.tick(mc, p, pkind == Gear.Kind.BELL.ordinal() + 1 ? pTotal : 0);
         if (shown > 0 && pullTo == null) shown--;
         ROPES.entrySet().removeIf(x -> {
             Rope o = x.getValue();
@@ -310,10 +314,6 @@ public final class GearClient {
             r.s = along(r, who.position().add(0, Gear.HANG, 0));
             return false;
         });
-    }
-
-    private static boolean passive() {
-        return kind > 0 && kind <= Gear.Kind.values().length && Gear.Kind.values()[kind - 1].passive;
     }
 
     // ------------------------------------------------------------------ taking it in hand
@@ -561,7 +561,7 @@ public final class GearClient {
 
     static boolean inHand(Player p) {
         if (p == Minecraft.getInstance().player) return Gear.drawn(p);
-        Byte k = worn.get(p.getUUID());
+        Integer k = worn.get(p.getUUID());
         return k != null && (k & 64) != 0;
     }
 
@@ -582,8 +582,14 @@ public final class GearClient {
 
         @Override
         public void render(PoseStack pose, MultiBufferSource buf, int light, AbstractClientPlayer p, float a, float b, float part, float c, float d, float f) {
-            Byte k = worn.get(p.getUUID());
+            Integer k = worn.get(p.getUUID());
             if (k == null || k == 0 || p.isInvisible() || p.isSpectator()) return;
+            int pk = (k >> 8) & 31;
+            if (pk > 0 && pk <= Gear.Kind.values().length) {              // the passive slot's gear, where it is worn
+                pose.pushPose();
+                worn(Gear.Kind.values()[pk - 1], pose, buf, light, p);
+                pose.popPose();
+            }
             if ((k & 32) != 0) {                                      // a Death Mask, over their own face
                 pose.pushPose();
                 getParentModel().head.translateAndRotate(pose);
@@ -606,14 +612,8 @@ public final class GearClient {
                 pose.popPose();
                 return;
             }
-            Gear.Kind what = Gear.Kind.values()[Math.min((k & 31) - 1, Gear.Kind.values().length - 1)];
-            if (what.passive) {
-                worn(what, pose, buf, light, p);
-                pose.popPose();
-                return;
-            }
             getParentModel().body.translateAndRotate(pose);
-            pose.translate(0, 0.52, 0.24);
+            pose.translate(0, 0.52, pk == Gear.Kind.FRAME.ordinal() + 1 ? 0.5 : 0.24);          // over the frame, if one is worn
             pose.mulPose(Axis.ZP.rotationDegrees(180 + 14));
             pose.mulPose(Axis.YP.rotationDegrees(90));
             pose.scale(0.62F, 0.62F, 0.62F);
@@ -694,10 +694,12 @@ public final class GearClient {
     @SubscribeEvent
     public static void onGui(RenderGuiEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
-        if (kind == 0 || mc.player == null || mc.options.hideGui || mc.player.isSpectator()) return;
+        if (kind == 0 && pkind == 0 || mc.player == null || mc.options.hideGui || mc.player.isSpectator()) return;
         GuiGraphics g = e.getGuiGraphics();
-        // Left of the hotbar, clear of the off-hand's slot.
+        // Left of the hotbar, clear of the off-hand's slot: the active tool, and left of it the passive gear.
         int x = g.guiWidth() / 2 - 91 - 26 - (mc.player.getOffhandItem().isEmpty() ? 0 : 29), y = g.guiHeight() - 25;
+        if (pkind != 0) passiveBox(g, mc, kind == 0 ? x : x - 25, y, e.getPartialTick());
+        if (kind == 0) return;
         int foam = kind == Gear.Kind.PADS.ordinal() + 1 ? Gear.softShots(mc.player) : 0;      // 0.181.1: shots of soft blocks carried
         boolean ready = foam > 0 || (charges < 0 ? left <= 0 : charges > 0);
         g.fill(x, y, x + 22, y + 22, 0x90101418);
@@ -707,8 +709,7 @@ public final class GearClient {
             g.renderOutline(x - 1, y - 1, 24, 24, 0xFFFFFFFF);
             g.renderOutline(x - 2, y - 2, 26, 26, 0xFF202428);
         }
-        if (kind == Gear.Kind.BELL.ordinal() + 1) BellClient.icon(g, stack(kind), x, y, e.getPartialTick());
-        else g.renderItem(stack(kind), x + 3, y + 3);
+        g.renderItem(stack(kind), x + 3, y + 3);
         g.pose().pushPose();
         g.pose().translate(0, 0, 200);
         if (left > 0) {
@@ -721,15 +722,6 @@ public final class GearClient {
             String n = foam > 99 ? "99+" : Integer.toString(foam);
             g.drawString(mc.font, n, x + 21 - mc.font.width(n), y + 13, 0xFFD8DC9C, true);
         } else if (charges >= 0) for (int i = 0; i < most; i++) g.fill(x + 3 + i * 6, y + 18, x + 7 + i * 6, y + 20, i < charges ? 0xFF7CFFB0 : 0xFF30383C);
-        if (kind == Gear.Kind.FRAME.ordinal() + 1) {                  // how full it is
-            int fill = Mth.clamp(Math.round(18F * most / total), most > 0 ? 1 : 0, 18);
-            g.fill(x + 2, y + 18, x + 20, y + 20, 0xFF30383C);
-            g.fill(x + 2, y + 18, x + 2 + fill, y + 20, most >= total ? 0xFFFF6A4A : 0xFF7CFFB0);
-        }
-        if (passive() && kind != Gear.Kind.FRAME.ordinal() + 1 && kind != Gear.Kind.PURSE.ordinal() + 1) {
-            g.pose().popPose();
-            return;
-        }
         String key = KEY.getTranslatedKeyMessage().getString().toUpperCase();
         g.pose().translate(x + 11, y - 9, 0);
         g.pose().scale(0.75F, 0.75F, 1);
@@ -737,13 +729,29 @@ public final class GearClient {
         g.pose().popPose();
     }
 
+    /** The passive slot's gear: a quieter box with no key over it, as it needs none. The frame shows how full it is. */
+    private static void passiveBox(GuiGraphics g, Minecraft mc, int x, int y, float part) {
+        g.fill(x, y, x + 22, y + 22, 0x70101418);
+        g.renderOutline(x, y, 22, 22, 0xFF3A4046);
+        if (pkind == Gear.Kind.BELL.ordinal() + 1) BellClient.icon(g, stack(pkind), x, y, part);
+        else g.renderItem(stack(pkind), x + 3, y + 3);
+        if (pkind == Gear.Kind.FRAME.ordinal() + 1) {
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 200);
+            int fill = Mth.clamp(Math.round(18F * pUsed / Math.max(1, pTotal)), pUsed > 0 ? 1 : 0, 18);
+            g.fill(x + 2, y + 18, x + 20, y + 20, 0xFF30383C);
+            g.fill(x + 2, y + 18, x + 2 + fill, y + 20, pUsed >= pTotal ? 0xFFFF6A4A : 0xFF7CFFB0);
+            g.pose().popPose();
+        }
+    }
+
     /** Emeralds in the purse this player wears, for the count in the corner. */
     static int purse() {
-        return kind == Gear.Kind.PURSE.ordinal() + 1 ? total : 0;
+        return pkind == Gear.Kind.PURSE.ordinal() + 1 ? pTotal : 0;
     }
 
     /** For the test driver. */
     public static String debugState() {
-        return "drawn=" + (Minecraft.getInstance().player != null && Gear.drawn(Minecraft.getInstance().player)) + " gear=" + kind + " left=" + (int) left + " charges=" + charges + " lines=" + lines.size() + " ropes=" + ROPES.size() + " rides=" + RIDES.size() + " pull=" + (pullTo != null) + " worn=" + worn.size() + " " + BellClient.state();
+        return "drawn=" + (Minecraft.getInstance().player != null && Gear.drawn(Minecraft.getInstance().player)) + " gear=" + kind + " passive=" + pkind + "/" + pUsed + "/" + pTotal + " left=" + (int) left + " charges=" + charges + " lines=" + lines.size() + " ropes=" + ROPES.size() + " rides=" + RIDES.size() + " pull=" + (pullTo != null) + " worn=" + worn.size() + " " + BellClient.state();
     }
 }

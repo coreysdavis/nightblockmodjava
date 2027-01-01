@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "63";            // 0.189.0: the shader draws your own flashlight (62: the outfit batch)
+    private static final String VERSION = "64";            // 0.189.0: the active and passive slots (63: the shader draws your own flashlight)
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -159,7 +159,7 @@ public final class Net {
     /** Client -> server (0.189.0): whether our shader draws this player's own beam, so no light blocks for it (GunLight). */
     public record FlashShader(boolean on) {}
     /** Server -> client: your own tool (0 none, else Gear.Kind + 1); charges -1 when it has none; ticks until ready or until the next charge. */
-    public record GearState(byte kind, byte charges, byte most, int left, int total) {}
+    public record GearState(byte kind, byte charges, byte most, int left, int total, byte passive, int pUsed, int pTotal) {}
     /** Server -> client (0.178.0): what holding F gets, and how far along it is (HoldRing). */
     public record HoldState(byte state, short held, short need, net.minecraft.world.item.ItemStack icon) {}
     /** Server -> client (0.179.0): the Coil's fight is lost, so watch it from behind yourself (true), or have your own view back. */
@@ -181,7 +181,7 @@ public final class Net {
     }
     /** Server -> client (0.180.0): whether an empty gun reloads by itself for you (AutoReload; the assist's switch). */
     public record AutoReloadOn(boolean on) {}
-    public record GearWorn(java.util.UUID who, byte kind) {}
+    public record GearWorn(java.util.UUID who, int kind) {}
     public record GearLine(org.joml.Vector3f a, org.joml.Vector3f b) {}
     /** Server -> client: who wears what, and every line there is. */
     public record GearAll(List<GearWorn> worn, List<GearLine> lines) {}
@@ -333,20 +333,23 @@ public final class Net {
             b.writeByte(m.most());
             b.writeVarInt(m.left());
             b.writeVarInt(m.total());
-        }, b -> new GearState(b.readByte(), b.readByte(), b.readByte(), b.readVarInt(), b.readVarInt()), (m, ctx) -> {
+            b.writeByte(m.passive());
+            b.writeVarInt(m.pUsed());
+            b.writeVarInt(m.pTotal());
+        }, b -> new GearState(b.readByte(), b.readByte(), b.readByte(), b.readVarInt(), b.readVarInt(), b.readByte(), b.readVarInt(), b.readVarInt()), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> GearClient.state(m)));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(52, GearAll.class, (m, b) -> {
             b.writeCollection(m.worn(), (x, w) -> {
                 x.writeUUID(w.who());
-                x.writeByte(w.kind());
+                x.writeVarInt(w.kind());
             });
             b.writeCollection(m.lines(), (x, l) -> {
                 x.writeVector3f(l.a());
                 x.writeVector3f(l.b());
             });
-        }, b -> new GearAll(b.readList(x -> new GearWorn(x.readUUID(), x.readByte())), b.readList(x -> new GearLine(x.readVector3f(), x.readVector3f()))), (m, ctx) -> {
+        }, b -> new GearAll(b.readList(x -> new GearWorn(x.readUUID(), x.readVarInt())), b.readList(x -> new GearLine(x.readVector3f(), x.readVector3f()))), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> GearClient.all(m)));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
