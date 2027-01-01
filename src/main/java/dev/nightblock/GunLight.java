@@ -31,6 +31,11 @@ import java.util.UUID;
  *
  * Its key (N, FlashClient) turns it off and on again. Every client is told whose flashlight is lit, so it can draw the
  * round spot of each beam where it lands (FlashClient), its own and its allies'.
+ *
+ * 0.189.0: a player whose client runs Nightblock Lite or High, in first person, has the shader draw their own beam as
+ * a smooth cone (FlashClient, program/world.fsh.glsl), and says so: no light blocks are placed for them then. The
+ * blocks came out in square patches, left dark spots on props and doors and jumped as the aim moved. Their allies
+ * still see the round spot where the beam lands.
  */
 final class GunLight {
     private GunLight() {}
@@ -47,6 +52,13 @@ final class GunLight {
     private static final java.util.Set<UUID> OFF = new java.util.HashSet<>();
     /** Whose beam was lit at the last tick, as the clients were last told. */
     private static java.util.Set<UUID> told = new java.util.HashSet<>();
+    /** Whose own client draws their beam with the shader (Net.FlashShader): no light blocks for them. */
+    private static final java.util.Set<UUID> SHADER = new java.util.HashSet<>();
+
+    static void shader(ServerPlayer p, boolean on) {
+        if (on) SHADER.add(p.getUUID());
+        else SHADER.remove(p.getUUID());
+    }
 
     /** The key: off if it was on, on if it was off. Only says so while a flashlight is fitted. */
     static void toggle(ServerPlayer p) {
@@ -70,7 +82,7 @@ final class GunLight {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             ServerLevel level = p.serverLevel();
             Lit old = LIT.get(p.getUUID());
-            List<BlockPos> want = on(p, gs) ? spots(level, gs, p, old) : List.of();
+            List<BlockPos> want = on(p, gs) && !SHADER.contains(p.getUUID()) ? spots(level, gs, p, old) : List.of();
             if (old != null && old.level == level && old.at.equals(want)) continue;
             if (old != null) clear(old);
             LIT.remove(p.getUUID());
@@ -143,6 +155,7 @@ final class GunLight {
     }
 
     static void forget(ServerPlayer p) {
+        SHADER.remove(p.getUUID());
         clear(LIT.remove(p.getUUID()));
     }
 

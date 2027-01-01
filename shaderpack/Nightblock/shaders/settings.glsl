@@ -10,6 +10,7 @@
 #define VOID_DEEPEN 0.7 // How bright the void stays below the horizon [0.5 0.6 0.7 0.8 1.0]
 #define FOG_SOFT 1 // A softer edge where the haze starts [0 1]
 #define COIL_CLEAR 1 // Nightblock's Coil is drawn without fog, as in the game without shaders [0 1]
+#define FLASHLIGHT 1.0 // How bright your own gun flashlight is [0.0 0.5 0.75 1.0 1.25 1.5 2.0]
 #define HAND_LIGHT 0.5 // The least light a held item (a gun) gets [0.0 0.3 0.4 0.5 0.6 0.7 0.85]
 #define LAVA_GLOW 1.0 // How much lava's light spills into the air round it [0.0 0.5 1.0 1.5 2.0]
 #define LAVA_HEAT 1.0 // How much the air shimmers over lava [0.0 0.5 1.0 1.5 2.0]

@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.nightblock.mixin.oculus",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "OculusHeldMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -46,6 +46,10 @@ import java.util.UUID;
  *
  * Every lit beam is drawn, ours and our allies' (the server says whose are lit). Each tick a fan of rays from the gun
  * finds the block faces the beam falls on; each frame they are drawn with the spot projected onto them.
+ *
+ * 0.189.0: under Nightblock Lite or High, in first person, our own beam is the shader's instead (shaderBeam): a smooth
+ * cone of light from the eye that lights props, doors and monsters. The shader hears of it through Oculus's
+ * heldItemId (OculusHeldMixin sets it to FLASH_ID); the server places no light blocks for us then (Net.FlashShader).
  */
 public final class FlashClient {
     private FlashClient() {}
@@ -65,7 +69,15 @@ public final class FlashClient {
 
     private record Face(BlockPos pos, Direction dir) {}
 
+    /** heldItemId while the shader draws our beam; program/world.fsh.glsl looks for it. */
+    public static final int FLASH_ID = 30001;
+
     private static Set<UUID> lit = new HashSet<>();
+    /** Whether the shader draws our beam, as the server was last told. */
+    private static boolean shaderTold;
+    private static java.lang.reflect.Method irisInUse;
+    private static Object irisApi;
+    private static boolean irisLooked;
     private static final Map<UUID, Set<Face>> FACES = new HashMap<>();
 
     static void init() {
@@ -90,13 +102,49 @@ public final class FlashClient {
             return;
         }
         while (KEY.consumeClick()) Net.CHANNEL.sendToServer(new Net.FlashKey());
+        boolean sh = shaderBeam();
+        if (sh != shaderTold) {
+            shaderTold = sh;
+            Net.CHANNEL.sendToServer(new Net.FlashShader(sh));
+        }
         for (UUID u : lit) {
+            if (sh && u.equals(mc.player.getUUID())) {
+                FACES.remove(u);
+                continue;
+            }
             Player p = mc.level.getPlayerByUUID(u);
             if (p == null || p.distanceTo(mc.player) > SEE) {
                 FACES.remove(u);
                 continue;
             }
             FACES.put(u, faces(mc.level, p));
+        }
+    }
+
+    /** Whether our own beam is lit and drawn by the shader: a shader pack in use, first person. */
+    public static boolean shaderBeam() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || !lit.contains(mc.player.getUUID()) || !mc.options.getCameraType().isFirstPerson()) return false;
+        return shaderPackInUse();
+    }
+
+    /** Oculus (Iris's API), by reflection: the mod does not need it to run. */
+    private static boolean shaderPackInUse() {
+        if (!irisLooked) {
+            irisLooked = true;
+            try {
+                Class<?> c = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+                irisApi = c.getMethod("getInstance").invoke(null);
+                irisInUse = c.getMethod("isShaderPackInUse");
+            } catch (Throwable t) {
+                irisApi = null;
+            }
+        }
+        if (irisApi == null) return false;
+        try {
+            return (Boolean) irisInUse.invoke(irisApi);
+        } catch (Throwable t) {
+            return false;
         }
     }
 

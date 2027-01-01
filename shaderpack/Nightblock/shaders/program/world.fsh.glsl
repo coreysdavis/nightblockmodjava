@@ -13,6 +13,7 @@ uniform float frameTimeCounter;
 uniform float blindness;
 uniform float sunAngle;
 uniform float rainStrength;
+uniform int heldItemId;     // FlashClient.FLASH_ID while our own flashlight is lit and ours to draw
 #ifdef NB_ENTITY
 uniform vec4 entityColor;   // a mob's red flash when hurt
 #endif
@@ -29,6 +30,8 @@ in vec3 world;
 flat in float nb_id;
 in float nb_up;
 in float nb_coil;
+in vec3 nb_view;
+in vec3 nb_viewN;
 #if SHADOWS == 1
 in vec3 shadowPos;
 in float sunFacing;
@@ -58,6 +61,24 @@ float nb_sunlight()
     return sum / 8.0;
 }
 #endif
+
+//Our own flashlight (mod 0.189.0): a smooth cone from the eye straight ahead, a hot middle, a softer ring and a faint
+//spill round it, fading over its reach. From the eye, so whatever the beam reaches is what we see: no shadows to work out.
+vec3 nb_flashlight()
+{
+    if (heldItemId != 30001 || FLASHLIGHT <= 0.0) return vec3(0.0);
+    vec3 v = nb_view - vec3(0.0, 0.08, 0.0);
+    float d = length(v);
+    vec3 dir = v / max(d, 1e-3);
+    float c = -dir.z;                                            // cos of the angle off the beam's middle
+    float beam = smoothstep(0.9781, 0.9945, c) * 0.55            // the hot middle, 12 degrees down to 6
+               + smoothstep(0.9563, 0.9781, c) * 0.45            // the ring, out to 17
+               + smoothstep(0.8660, 0.9563, c) * 0.12;           // the spill, out to 30
+    float fade = pow(clamp(1.0 - d / 28.0, 0.0, 1.0), 1.4);      // GunLight.REACH
+    float face = 1.0;
+    if (dot(nb_viewN, nb_viewN) > 0.01) face = 0.35 + 0.65 * max(dot(normalize(nb_viewN), -dir), 0.0);
+    return vec3(1.0, 0.93, 0.80) * beam * fade * face * 1.6 * FLASHLIGHT;
+}
 
 void main()
 {
@@ -117,6 +138,9 @@ void main()
   #endif
 #endif
 
+#ifndef NB_EYES
+    lit += albedo.rgb * nb_flashlight();
+#endif
     if (glows) lit = albedo.rgb;
 
     float fog = nb_fog(gl_FogFragCoord);

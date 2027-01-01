@@ -24,6 +24,8 @@ out vec3 world;        // where, in blocks
 flat out float nb_id;  // block.properties: 2 lava, 3 a prop's molten faces
 out float nb_up;       // 1 on a level face
 out float nb_coil;     // 1 on the sky sphere the Coil is painted on
+out vec3 nb_view;      // from the eye, as the camera looks (-z ahead): for our own flashlight
+out vec3 nb_viewN;     // the face's normal, the same way round
 #if SHADOWS == 1
 out vec3 shadowPos;    // in the shadow map, before it is stretched
 out float sunFacing;   // how squarely the face meets the sun or the moon
@@ -32,6 +34,8 @@ out float sunFacing;   // how squarely the face meets the sun or the moon
 void main()
 {
     vec3 view = (gl_ModelViewMatrix * gl_Vertex).xyz;
+    nb_view = view;
+    nb_viewN = gl_NormalMatrix * gl_Normal;
     vec3 player = (gbufferModelViewInverse * vec4(view, 1.0)).xyz;
     gl_Position = gl_ProjectionMatrix * gbufferModelView * vec4(player, 1.0);
     gl_FogFragCoord = length(player);

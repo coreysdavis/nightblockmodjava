@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "62";            // 0.188.0, the outfit batch: 30 outfits and 12 hats more (61: the guardians' new states)
+    private static final String VERSION = "63";            // 0.189.0: the shader draws your own flashlight (62: the outfit batch)
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -156,6 +156,8 @@ public final class Net {
     public record FlashKey() {}
     /** Server -> client: the players whose gun flashlight is lit now (GunLight, FlashClient). */
     public record FlashLit(List<java.util.UUID> who) {}
+    /** Client -> server (0.189.0): whether our shader draws this player's own beam, so no light blocks for it (GunLight). */
+    public record FlashShader(boolean on) {}
     /** Server -> client: your own tool (0 none, else Gear.Kind + 1); charges -1 when it has none; ticks until ready or until the next charge. */
     public record GearState(byte kind, byte charges, byte most, int left, int total) {}
     /** Server -> client (0.178.0): what holding F gets, and how far along it is (HoldRing). */
@@ -281,6 +283,11 @@ public final class Net {
                     () -> () -> FlashClient.lit(m.who())));
             ctx.get().setPacketHandled(true);
         }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(77, FlashShader.class, (m, b) -> b.writeBoolean(m.on()), b -> new FlashShader(b.readBoolean()), (m, ctx) -> {
+            ServerPlayer p = ctx.get().getSender();
+            if (p != null) ctx.get().enqueueWork(() -> GunLight.shader(p, m.on()));
+            ctx.get().setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(71, GrenadeThrow.class, (m, b) -> b.writeVarInt(m.slot()), b -> new GrenadeThrow(b.readVarInt()), (m, ctx) -> {
             ServerPlayer p = ctx.get().getSender();
             if (p != null) ctx.get().enqueueWork(() -> Grenades.lob(p, m.slot()));
