@@ -645,10 +645,12 @@ public final class NbConfig {
          * in the Cemetery and diamond's in the Sunken Garden. press false: none is built.
          */
         public boolean press = true;
+        /** 0.189.0: near the bottom of any source block (the last third), this share of what it gives is copper ore. */
+        public double sourceDeepCopper = 0.08;
         public int pressCopper = 4;
         public double pressShare = 0.25;
-        public int pressIron = 4, pressGold = 4, pressDiamond = 1;
-        public double pressIronShare = 0.34, pressGoldShare = 0.5, pressDiamondShare = 1;
+        public int pressIron = 4, pressGold = 4, pressDiamond = 4;              // 0.189.0: diamonds stamp like gold (late game has stacks; ammo is what is precious)
+        public double pressIronShare = 0.34, pressGoldShare = 0.5, pressDiamondShare = 0.5;
         /**
          * The Crypt's key machine (0.187.0): keyCopper copper ingots, or one block of copper, make a Skull Key, and its skull
          * doors take one each. The first key of a run is free. keyForge false: no machine, and the doors open at a touch.
@@ -3074,6 +3076,18 @@ public final class NbConfig {
                         if (sd.arenaHealthPerNight == 25) { sd.arenaHealthPerNight = 60; changed = true; }
                     }
                 }
+                if (changed) {
+                    write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+                    startAt(startZone);
+                }
+            }
+            if (settings.configVersion < 77) {                                                                   // 0.189.0: bought metal is never cheap ammo; diamonds stamp like gold
+                if (settings.pressDiamond == 1 && settings.pressDiamondShare == 1) {
+                    settings.pressDiamond = 4;
+                    settings.pressDiamondShare = 0.5;
+                }
+                boolean changed = false;
+                for (ZoneDef u : zonesInFile) if (u != null && u.rooms != null) for (IslandDef d : u.rooms) changed |= Defaults.dearMetal(d);
                 if (changed) {
                     write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
                     startAt(startZone);

@@ -121,6 +121,15 @@ final class Sources {
         List<Weighted> own = z == null || z.sourceBlocks == null ? List.of() : z.sourceBlocks;
         List<Weighted> from = new ArrayList<>();
         if (rng.nextDouble() < 0.4 + 0.35 * deep) {
+            // 0.189.0: near the bottom of any source, now and then copper, so it can always be had (the Crypt's keys and
+            // the copper press want it, and only the nearest ring has it otherwise). In the zone's own look if it has one.
+            if (deep > 0.65 && rng.nextDouble() < NbConfig.settings.sourceDeepCopper) {
+                for (Weighted o : own) if (plain(o.id).equals("copper_ore")) {
+                    Block mine = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(net.minecraft.resources.ResourceLocation.tryParse(o.id));
+                    if (mine != null && mine != Blocks.AIR) return mine;
+                }
+                return Blocks.COPPER_ORE;
+            }
             // Near the bottom, now and then a thing of the next tier out.
             if (deep > 0.65 && i + 1 < tiers.size() && rng.nextDouble() < 0.2) i++;
             for (Weighted w : tiers.get(i).blocks) {

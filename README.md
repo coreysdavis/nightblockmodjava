@@ -2302,7 +2302,13 @@ Three more stand in the other zones: the same machine in that zone's colours, fo
 | Copper | a side room of the Crypt | 4 ingots | a quarter of a full reserve | 16 |
 | Iron | the Foundry's Casting Hall | 4 ingots | a third | 12 |
 | Gold | the Cemetery's Chapel of Rest | 4 ingots | half | 8 |
-| Diamond | the Sunken Garden's Pump House | 1 diamond | all of it | 1 |
+| Diamond | the Sunken Garden's Pump House | 4 diamonds | half | 8 |
+
+Since 0.189.0 diamonds stamp like gold: by the late game players have stacks of diamonds, and it is ammo that is precious.
+Bought metal is bought bullets, so no shop sells it cheaper than a wall refill: copper ingots (8 for 8 emeralds) at the
+Foundry's Tinker's Stall and the Old Road's Stand and Deliver, never in the Crypt; gold at 6 for 12 and 8 for 16. And near
+the bottom of any source block, in every ring, now and then it gives copper ore (`sourceDeepCopper`, 0.08), so copper can
+always be had for the Crypt's keys.
 
 ![The four presses where they stand](docs/press_places.png)
 

@@ -1468,6 +1468,7 @@ final class Defaults {
         d.keeper = "nightblock:tinker_foundry";
         d.coreBlock = "minecraft:deepslate";
         d.shop.add(sale("Blackstone Bricks", "Thirty-two bricks, as hard to claw through as anything.", "minecraft:polished_blackstone_bricks", 32, 6, 1));
+        d.shop.add(sale("Copper Ingots", "Eight. Some say the doors under the Crypt still answer to copper.", "minecraft:copper_ingot", 8, 8, 1));
         d.shop.add(sale("Iron Ingots", "Eight ingots.", "minecraft:iron_ingot", 8, 10, 1));
         d.shop.add(sale("Iron Door", "A door monsters cannot open, and a button for it.", "minecraft:iron_door", 1, 6, 1));
         d.shop.add(sale("Buttons", "Four stone buttons.", "minecraft:stone_button", 4, 2, 1));
@@ -1615,7 +1616,7 @@ final class Defaults {
 
         d = grave(l, "The Grave Robber's", "collector", "All of it was somebody's. All of it is for sale.", "minecraft:yellow_wool", "long", "graves", "bones", "barrels");
         d.shop.add(sale("Bones", "Sixteen.", "minecraft:bone", 16, 1, 1));
-        d.shop.add(sale("Gold Ingots", "Eight. They were teeth.", "minecraft:gold_ingot", 8, 6, 1));
+        d.shop.add(sale("Gold Ingots", "Eight. They were teeth.", "minecraft:gold_ingot", 8, 16, 1));
         d.shop.add(sale("Bottles o' Enchanting", "Sixteen.", "minecraft:experience_bottle", 16, 12, 1));
         d.shop.add(sale("Diamonds", "Three, still in their rings.", "minecraft:diamond", 3, 38, 1));
         d.shop.add(sale("Golden Apples", "Two.", "minecraft:golden_apple", 2, 26, 1));
@@ -1782,7 +1783,8 @@ final class Defaults {
         d.shop.add(sale("Cure-All", "Only here. It does something good for five minutes. Nobody can say what.", "nightblock:cure_all", 1, 4, 1));
 
         d = roadside(l, "Stand and Deliver", "collector", "Honestly come by. Most of it.", "minecraft:black_wool", "long", "ruins", "lanterns");
-        d.shop.add(sale("Gold Ingots", "Six. Warm from somebody's pocket.", "minecraft:gold_ingot", 6, 8, 1));
+        d.shop.add(sale("Gold Ingots", "Six. Warm from somebody's pocket.", "minecraft:gold_ingot", 6, 12, 1));
+        d.shop.add(sale("Copper Ingots", "Eight. Some say the doors under the Crypt still answer to copper.", "minecraft:copper_ingot", 8, 8, 1));
         d.shop.add(sale("Spyglass", "See them coming.", "minecraft:spyglass", 1, 3, 1));
         d.shop.add(sale("Ender Pearls", "Two. For a quick way out.", "minecraft:ender_pearl", 2, 12, 1));
         d.shop.add(sale("Saddle", "The horse is extra. There is no horse.", "minecraft:saddle", 1, 6, 1));
@@ -2538,7 +2540,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 76;
+    static final int CONFIG_VERSION = 77;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(
@@ -2901,6 +2903,29 @@ final class Defaults {
     }
 
     /** 0.178.0: goods that did nothing but make monsters glow do something of their own; three fletchers sell an arrow of theirs. */
+    /**
+     * 0.189.0: bought metal is bought bullets, so it is never cheaper than a wall refill (a full reserve for at least 16
+     * emeralds). Copper ingots at the Tinker's Stall and Stand and Deliver (never in the Crypt); dearer gold at Stand and
+     * Deliver and the Grave Robber's. Only what still has its old default is changed.
+     */
+    static boolean dearMetal(NbConfig.IslandDef d) {
+        if (d == null || d.shop == null || d.name == null) return false;
+        boolean changed = false, copper = false;
+        for (NbConfig.ShopEntry e : d.shop) {
+            if (e == null || e.item == null) continue;
+            if (e.item.equals("minecraft:copper_ingot")) copper = true;
+            if (e.item.equals("minecraft:gold_ingot")) {
+                if (d.name.equals("Stand and Deliver") && e.count == 6 && e.cost == 8) { e.cost = 12; changed = true; }
+                if (d.name.equals("The Grave Robber's") && e.count == 8 && e.cost == 6) { e.cost = 16; changed = true; }
+            }
+        }
+        if (!copper && (d.name.equals("The Tinker's Stall") || d.name.equals("Stand and Deliver"))) {
+            d.shop.add(sale("Copper Ingots", "Eight. Some say the doors under the Crypt still answer to copper.", "minecraft:copper_ingot", 8, 8, 1));
+            changed = true;
+        }
+        return changed;
+    }
+
     static boolean unglow(NbConfig.IslandDef d) {
         if (d == null || d.shop == null) return false;
         boolean changed = false;
