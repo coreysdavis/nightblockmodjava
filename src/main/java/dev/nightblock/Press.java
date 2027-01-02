@@ -269,7 +269,7 @@ final class Press {
         return gs.presses.stream().anyMatch(l -> metalAt(level, BlockPos.of(l)) == metal);
     }
 
-    private static Metal metalAt(ServerLevel level, BlockPos m) {
+    static Metal metalAt(ServerLevel level, BlockPos m) {
         BlockState st = level.getBlockState(m);
         return st.getBlock() instanceof Machine ? st.getValue(METAL) : Metal.COPPER;
     }
