@@ -802,6 +802,14 @@ final class Commands {
                     Structures.giveKey(level, GameState.get(level));
                     return 1;
                 }))
+                .then(literal("dropup").then(argument("type", StringArgumentType.word()).executes(c -> {   // 0.190.0
+                    // Dev: a pickup on the ground three blocks in front of you, as a monster would leave it.
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    Powerups.Type t = Powerups.Type.byName(StringArgumentType.getString(c, "type"));
+                    if (t == null) return say(c, "No such pickup.");
+                    Powerups.drop(p.serverLevel(), p.position().add(p.getLookAngle().multiply(3, 0, 3)), t);
+                    return say(c, "Dropped " + t.label + ".");
+                })))
                 .then(literal("gotovault").executes(c -> {                                          // 0.190.0
                     // Dev: into the vault of a keep whose way down is not open yet, past its hatch (as if dug in round it).
                     ServerPlayer p = c.getSource().getPlayerOrException();
