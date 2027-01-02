@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "64";            // 0.189.0: the active and passive slots (63: the shader draws your own flashlight)
+    private static final String VERSION = "65";            // 0.190.0: Stars carries the reload speed (Quickhands) (64: the active and passive slots)
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -104,8 +104,11 @@ public final class Net {
     public record ReachPlace(BlockPos target, Direction dir) {}
 
     /** Server -> client: how many stars you have and how many keys the team holds (the tracker in the corner of the screen; keys -1: none to show). */
-    /** The tracker's stars, the team's keys, and (0.117.0) the player's perks: "id\tname\twhat it does" each. */
-    public record Stars(int stars, int keys, List<String> perks) {}
+    /**
+     * The tracker's stars, the team's keys, (0.117.0) the player's perks: "id\tname\twhat it does" each, and (0.190.0)
+     * how many times as fast they reload (Quickhands; 1 without it).
+     */
+    public record Stars(int stars, int keys, List<String> perks, float reload) {}
 
     /** Server -> client: a power-up went off there. kind is Powerups.Type's ordinal. */
     public record Fx(int kind, double x, double y, double z) {}
@@ -704,8 +707,10 @@ public final class Net {
             b.writeVarInt(m.stars());
             b.writeVarInt(m.keys() + 1);
             b.writeCollection(m.perks(), FriendlyByteBuf::writeUtf);
-        }, b -> new Stars(b.readVarInt(), b.readVarInt() - 1, b.readList(FriendlyByteBuf::readUtf)), (m, ctx) -> {
+            b.writeFloat(m.reload());
+        }, b -> new Stars(b.readVarInt(), b.readVarInt() - 1, b.readList(FriendlyByteBuf::readUtf), b.readFloat()), (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
+                Quickhands.clientSpeed = m.reload() > 0 ? m.reload() : 1F;
                 ClientFx.setStars(m.stars(), m.keys());
                 PerkHud.set(m.perks());
             }));
@@ -844,8 +849,8 @@ public final class Net {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Mood(phase, Math.min(night, Short.MAX_VALUE)));
     }
 
-    static void sendStars(ServerPlayer p, int stars, int keys, List<String> perks) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Stars(stars, keys, perks));
+    static void sendStars(ServerPlayer p, int stars, int keys, List<String> perks, float reload) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new Stars(stars, keys, perks, reload));
     }
 
     static void sendFx(ServerPlayer p, int kind, net.minecraft.world.phys.Vec3 at) {

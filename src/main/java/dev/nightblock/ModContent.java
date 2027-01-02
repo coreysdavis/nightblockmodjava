@@ -99,6 +99,8 @@ public final class ModContent {
     public static final RegistryObject<Block> PERK_SWIFT = machine("perk_swift", "swift", MapColor.COLOR_YELLOW, 7);
     public static final RegistryObject<Block> PERK_SCAVENGER = machine("perk_scavenger", "scavenger", MapColor.COLOR_GREEN, 7);
     public static final RegistryObject<Block> PERK_SECOND_WIND = machine("perk_second_wind", "second_wind", MapColor.COLOR_LIGHT_BLUE, 7);
+    /** 0.190.0: Quickhands, faster reloads (see mixin.tacz). */
+    public static final RegistryObject<Block> PERK_QUICKHANDS = machine("perk_quickhands", "quickhands", MapColor.COLOR_BROWN, 7);
     public static final RegistryObject<Block> AMPLIFIER = machine("amplifier", null, MapColor.COLOR_PURPLE, 10);
     /** Star stands, one per permanent upgrade (settings.json metaUpgrades), and the three gun workshops. */
     static {
@@ -375,7 +377,7 @@ public final class ModContent {
             e.accept(EclipseBows.CROSSBOW);
             e.accept(COLDFIRE_TORCH_ITEM);
             for (RegistryObject<Block> b : java.util.List.of(PERK_VIGOR, PERK_IRONSKIN, PERK_DEADEYE, PERK_SWIFT, PERK_SCAVENGER,
-                    PERK_SECOND_WIND, AMPLIFIER, HEN_HOUSE, GEAR_STAND, MYSTERY_BOX, AMMO_CACHE)) e.accept(b.get());
+                    PERK_SECOND_WIND, PERK_QUICKHANDS, AMPLIFIER, HEN_HOUSE, GEAR_STAND, MYSTERY_BOX, AMMO_CACHE)) e.accept(b.get());
             for (RegistryObject<Block> b : BOARDS) e.accept(b.get());
             for (RegistryObject<Block> b : Props.ALL.values()) e.accept(b.get());
             for (RegistryObject<Block> b : BLOCKS.getEntries()) {

@@ -2037,9 +2037,10 @@ public final class Game {
             if (rp.selfRevives > 0 && sw != null && !rp.perks.contains("second_wind"))
                 perks.add("second_wind\t" + sw.name + (rp.selfRevives > 1 ? " x" + rp.selfRevives : "") + "\t" + sw.desc);
         }
-        String both = stars + "/" + keys + "/" + String.join("|", perks);
+        float reload = Quickhands.speed(p);                             // 0.190.0: the client's hands keep pace
+        String both = stars + "/" + keys + "/" + String.join("|", perks) + "/" + reload;
         String shown = starsShown.put(p.getUUID(), both);
-        if (always || !both.equals(shown)) Net.sendStars(p, stars, keys, perks);
+        if (always || !both.equals(shown)) Net.sendStars(p, stars, keys, perks, reload);
     }
 
     static void onLogout(ServerPlayer p) {

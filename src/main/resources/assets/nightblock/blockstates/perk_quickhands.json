@@ -1,0 +1,1 @@
+{ "variants": { "facing=north": { "model": "nightblock:block/perk_quickhands" }, "facing=east": { "model": "nightblock:block/perk_quickhands", "y": 90 }, "facing=south": { "model": "nightblock:block/perk_quickhands", "y": 180 }, "facing=west": { "model": "nightblock:block/perk_quickhands", "y": 270 } } }

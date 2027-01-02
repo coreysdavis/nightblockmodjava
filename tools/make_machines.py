@@ -229,6 +229,7 @@ BOLT = ["....##.", "...##..", "..##...", ".#####.", "...##..", "..##...", ".##..
 GEM = ["..###..", ".#o###.", "#o#####", "#######", ".#####.", "..###..", "...#..."]
 WINGS = ["#..o..#", "##.#.##", "#######", ".#####.", "..###..", "...#...", "...#..."]
 CHEVRON = ["...#...", "..###..", ".##.##.", "##.#.##", "..###..", ".##.##.", "##...##"]
+HAND = [".#.#.#.", ".#.#.#.", ".#####.", "######.", ".#####.", "..####.", "..###.."]
 QUESTION = [".####.", "##..##", "....##", "...##.", "..##..", "......", "..##.."]
 
 DARK = (30, 30, 38)
@@ -458,6 +459,63 @@ def dome(name, title, seed, body, trim, glow, emblem):
             r = wing.rect(face)
             for y in range(1, 7, 2):
                 m.box(r, 0, y, 3, 1, mul(trim, SHADE[face]), 2)
+    return m.save()
+
+
+# ---------------------------------------------------------------- chassis: shell-loading press (Quickhands)
+def press(name, title, seed, body, trim, glow, emblem):
+    """A grimy loading press: racks of shells behind a cracked window, a crank on the side, a hand lit on top."""
+    m = Machine(name, title, seed)
+    plinth = m.part("plinth", 1, 0, 3, 14, 2, 11)
+    m.skin(plinth, DARK)
+    cab = m.part("body", 1, 2, 3, 14, 23, 11)
+    m.skin(cab, body, 7)
+    f = cab.rect("north")
+    # window (rows 2..13): three racks of shells, red hulls on brass heads
+    m.frame(f, 1, 2, 12, 12, mul(trim, 0.75))
+    m.glass(f, 2, 3, 10, 10, (34, 38, 40))
+    for row, y in enumerate((4, 8)):
+        for x in range(3, 11, 2):
+            hull = (150, 30, 28) if (x + row) % 3 else (118, 26, 24)
+            m.box(f, x, y, 1, 2, hull, 6)
+            m.put(f, x, y + 2, (196, 156, 70))
+        for i in range(2, 12):
+            m.put(f, i, y + 3, (22, 22, 26))
+    m.put(f, 9, 5, (190, 200, 196)); m.put(f, 10, 6, (190, 200, 196))   # a crack across the glass
+    # loading tray and the slot the shells come out of
+    m.box(f, 2, 16, 10, 3, (14, 14, 18), 2)
+    m.frame(f, 1, 15, 12, 5, trim)
+    m.put(f, 6, 17, glow); m.put(f, 7, 17, glow)
+    # grime: rust running down from the window and the slot
+    for x, y0, n in ((2, 14, 6), (5, 14, 3), (11, 14, 7), (4, 20, 3), (9, 20, 2)):
+        for j in range(n):
+            m.put(f, x, y0 + j, mix(mul(body, 0.7), (92, 46, 30), 0.55 - 0.06 * j))
+    for face in ("west", "south"):
+        r = cab.rect(face)
+        m.rivets(r, mul(body, 0.5), 1)
+        m.vents(r, 2, 4, r[2] - 4, 4, mul(body, 0.5))
+    er = cab.rect("east")
+    m.rivets(er, mul(body, 0.5), 1)
+    m.box(er, 3, 8, 5, 5, mul(trim, 0.7 * SHADE["east"]), 3)       # the crank's plate
+    axle = m.part("axle", 15, 12, 7, 1, 1, 2)
+    m.skin(axle, STEEL)
+    arm = m.part("arm", 16, 9, 7, 1, 7, 1)
+    m.skin(arm, mul(trim, 0.9), 6)
+    knob = m.part("knob", 16, 8, 6, 2, 2, 2)
+    m.skin(knob, (40, 30, 26))
+    tray = m.part("tray", 3, 3, 2, 10, 1, 1)
+    m.skin(tray, trim)
+    sign = m.part("sign", 1, 25, 2, 14, 7, 12)
+    m.skin(sign, mul(body, 0.8))
+    for face in ("north", "south"):
+        r = sign.rect(face)
+        m.box(r, 1, 1, 12, 5, mul(DARK, 1.1), 2)
+        m.stamp_mid(r, emblem, emblem_pal(glow))
+        for x in (1, 12):
+            m.box(r, x, 2, 1, 3, trim, 2)
+    for face in ("east", "west"):
+        r = sign.rect(face)
+        m.box(r, 1, 2, r[2] - 2, 3, mul(trim, SHADE[face]), 3)
     return m.save()
 
 
@@ -964,6 +1022,7 @@ def build():
               [(255, 240, 120), (250, 250, 255), (90, 220, 240), (255, 170, 60)]),
         grabber("perk_scavenger", "Scavenger", 15, (50, 142, 72), (222, 182, 62), (130, 255, 170), GEM),
         dome("perk_second_wind", "Second Wind", 16, (236, 228, 204), (220, 172, 52), (255, 250, 204), WINGS),
+        press("perk_quickhands", "Quickhands", 19, (72, 76, 66), (160, 124, 62), (255, 170, 70), HAND),
         amplifier("amplifier", "Amplifier (weapon upgrades)", 17, (74, 52, 114), (42, 38, 58), (255, 112, 240), (110, 236, 255)),
         mystery("mystery_box", "Mystery Box", 18, False),
         mystery("mystery_box_open", "Mystery Box (open)", 18, True),

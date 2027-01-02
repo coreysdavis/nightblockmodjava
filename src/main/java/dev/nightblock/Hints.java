@@ -88,6 +88,7 @@ final class Hints {
                 "The Amplifier makes the gun in your hand stronger.",
                 "Every structure's vault has an Eclipse Nexus: it turns your gun into an Eclipse weapon.",
                 "Second Wind, from Star Isle, gets you back up on your own.",
+                "Quickhands makes every reload faster, shotgun shells too.",
                 "Stay close together at night. It is easier to pick each other up.",
                 "Emeralds are for this run. Stars are for always.",
                 DUSK));

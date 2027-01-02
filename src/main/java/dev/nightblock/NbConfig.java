@@ -1954,6 +1954,14 @@ public final class NbConfig {
 
         public LinkedHashMap<String, UpgradeDef> metaUpgrades = Defaults.metaUpgrades();
         public LinkedHashMap<String, PerkDef> perks = Defaults.perks();
+        /**
+         * 0.190.0, the Quickhands perk: the share of a reload's usual time it takes with the perk, for every gun and every
+         * kind of reload (magazine, shell by shell). 0.6 = 40% faster. The hands' animation and the gun's own clock both
+         * run at 1 / this, so they keep the timing against each other they have without the perk. Kept between 0.2 and 1.
+         * A first guess, not tuned.
+         * Change the perk's "desc" in "perks" with it.
+         */
+        public double quickhandsReloadTime = 0.6;
     }
 
     /**
@@ -3089,6 +3097,15 @@ public final class NbConfig {
                 boolean changed = false;
                 for (ZoneDef u : zonesInFile) if (u != null && u.rooms != null) for (IslandDef d : u.rooms) changed |= Defaults.dearMetal(d);
                 if (changed) {
+                    write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+                    startAt(startZone);
+                }
+            }
+            if (settings.configVersion < 78) {                                                                   // 0.190.0: Quickhands, the reload perk
+                if (settings.perks != null) settings.perks.putIfAbsent("quickhands", Defaults.perks().get("quickhands"));
+                boolean a = Defaults.quickhands(islands, List.of()), b = Defaults.quickhands(List.of(), zonesInFile);
+                if (a) write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
+                if (b) {
                     write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
                     startAt(startZone);
                 }
