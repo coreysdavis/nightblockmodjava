@@ -477,6 +477,16 @@ public final class NbConfig {
         public double bowDrawCurve = 2.0;
         public double crossbowBoltDamage = 68;
         public int arrowPierce = 2;
+        /**
+         * 0.190.0: what each level of the Amplifier (for tools) multiplies a bow's or crossbow's arrows by, level 0 to 3.
+         * The bow also draws faster and the crossbow gets Quick Charge, as before; together a level is worth about what
+         * a gun's level is (tierDamageBonus: 1.5, 2 and 2.5 times a second). The crossbow's steps are small because
+         * Quick Charge loads it in 20, 15 and 10 ticks for 25. Starting guesses. Bench, from 44.5 a second: the bow at
+         * 69, 90 and 113 a second with these; the crossbow at 66, 90 and 132 with 1.2, 1.3, 1.35, so about 63, 83 and
+         * 116 with these (kept from going down a level, so the Amplifier never says "less harder").
+         */
+        public double[] bowAmpDamage = {1.0, 1.2, 1.25, 1.35};
+        public double[] crossbowAmpDamage = {1.0, 1.15, 1.2, 1.2};
         /** Nine loose emeralds in the pockets become an emerald block by themselves (0.98.0). */
         public boolean emeraldsToBlocks = true;
         public String sidearm = "glock";

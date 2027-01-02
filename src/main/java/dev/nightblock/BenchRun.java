@@ -83,6 +83,7 @@ public final class BenchRun {
         MinecraftForge.EVENT_BUS.register(b);
         b.write("== " + loadout + " | nights " + list + " | max health " + b.p.getMaxHealth() + " | perks " + b.run().perks
                 + " | sentries " + b.sentries.size() + " | gun " + Weapons.displayName(b.p.getMainHandItem()) + " level " + Weapons.tier(b.p.getMainHandItem()));
+        if (ToolAmp.kind(b.p.getMainHandItem()) != null) b.write("Amplifier says: " + ToolAmp.hint(b.p, b.p.getMainHandItem()));
         b.write("night | boss | monsters | seconds | peak alive | avg alive | damage taken | hits | downs | by gun | by sentries | by other");
         return "Bench started: " + loadout + ", nights " + list + ". Turn on autofire in the client.";
     }
@@ -110,10 +111,30 @@ public final class BenchRun {
             NbConfig.WonderDef w = Wonders.byId(loadout.substring(7));
             if (w == null) return "No such Eclipse weapon.";
             gun = Wonders.make(w);
-        } else if (loadout.equals("bare:bow") || loadout.equals("bare:crossbow")) {
-            gun = new ItemStack(loadout.endsWith("crossbow") ? Items.CROSSBOW : Items.BOW);
         } else if (loadout.startsWith("bare:")) {
-            gun = Weapons.create(Weapons.byId(loadout.substring(5)));
+            // bare:<what>@<level>: a bow or crossbow at that level of the Amplifier for tools, a gun at that weapon level.
+            String what = loadout.substring(5);
+            int lvl = 0;
+            if (what.contains("@")) {
+                lvl = Integer.parseInt(what.substring(what.indexOf('@') + 1));
+                what = what.substring(0, what.indexOf('@'));
+            }
+            gun = switch (what) {
+                case "bow" -> new ItemStack(Items.BOW);
+                case "crossbow" -> new ItemStack(Items.CROSSBOW);
+                case "eclipse_bow" -> new ItemStack(EclipseBows.BOW.get());
+                case "eclipse_crossbow" -> new ItemStack(EclipseBows.CROSSBOW.get());
+                default -> Weapons.create(Weapons.byId(what));
+            };
+            if (lvl > 0 && ToolAmp.kind(gun) != null && Weapons.of(gun) == null) {
+                java.util.Map<net.minecraft.world.item.enchantment.Enchantment, Integer> m = new java.util.LinkedHashMap<>();
+                for (int i = 1; i <= lvl; i++) m.putAll(ToolAmp.gives(ToolAmp.kind(gun), i, false));
+                net.minecraft.world.item.enchantment.EnchantmentHelper.setEnchantments(m, gun);
+                gun.getOrCreateTag().putInt(ToolAmp.TAG, lvl);
+            } else if (lvl > 0) {
+                gun.getOrCreateTag().putInt(Weapons.TAG_TIER, lvl);
+                Weapons.name(gun);
+            }
         } else {
             gun = Weapons.create(Weapons.byId(loadout.equals("starter") ? "m1911" : loadout.startsWith("max:") ? loadout.substring(4) : "hk416"));
         }
@@ -191,8 +212,14 @@ public final class BenchRun {
                 return;
             }
             if (next.startsWith("line")) {
-                String[] nh = next.substring(4).split("x");
-                lineStart(level, Integer.parseInt(nh[0]), nh.length > 1 ? Float.parseFloat(nh[1]) : 60F);
+                String spec = next.substring(4);
+                double far = 10;
+                if (spec.contains("d")) {
+                    far = Double.parseDouble(spec.substring(spec.indexOf('d') + 1));
+                    spec = spec.substring(0, spec.indexOf('d'));
+                }
+                String[] nh = spec.split("x");
+                lineStart(level, Integer.parseInt(nh[0]), nh.length > 1 ? Float.parseFloat(nh[1]) : 60F, far);
                 return;
             }
             int n = Integer.parseInt(next);
@@ -323,8 +350,8 @@ public final class BenchRun {
         (m.getPersistentData().getBoolean(Game.BOSS) || m instanceof Guardians.Guardian ? bossTtk : ttk).add(row);
     }
 
-    /** lineN (or lineNxH): N husks (zombies that do not burn by day) that do not move, one behind another, 10 blocks east of the player, each with 60 (or H) health. */
-    private void lineStart(ServerLevel level, int n, float health) {
+    /** lineN, lineNxH or lineNxHdD: N husks (zombies that do not burn by day) that do not move, one behind another, 10 (or D) blocks east of the player, each with 60 (or H) health. */
+    private void lineStart(ServerLevel level, int n, float health, double far) {
         ttk.clear();
         bossTtk.clear();
         firstHit.clear();
@@ -335,7 +362,7 @@ public final class BenchRun {
         for (int i = 0; i < n; i++) {
             net.minecraft.world.entity.monster.Zombie z = net.minecraft.world.entity.EntityType.HUSK.create(level);
             if (z == null) continue;
-            z.moveTo(stand.getX() + 10.5 + i * 0.9, stand.getY(), stand.getZ() + 0.5, 90, 0);
+            z.moveTo(stand.getX() + 0.5 + far + i * 0.9, stand.getY(), stand.getZ() + 0.5, 90, 0);
             z.setNoAi(true);
             z.setSilent(true);
             z.setPersistenceRequired();
@@ -347,7 +374,7 @@ public final class BenchRun {
         }
         line = n;
         lineStart = tick;
-        write("line of " + n + " husks (" + health + " health, no armour) 10 blocks east");
+        write("line of " + n + " husks (" + health + " health, no armour) " + far + " blocks east");
     }
 
     /** boss:Name:N: that boss alone, spawned as the game spawns one on night N, coming for the player (kept healed). */
