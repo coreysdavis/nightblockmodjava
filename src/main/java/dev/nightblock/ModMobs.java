@@ -145,6 +145,7 @@ public final class ModMobs {
         Gullet.init();
         EclipseTools.init();
         EclipseBows.init();
+        Archery.init();
         NightTrap.init();
         Grenades.init();
         EclipseGrenades.init();

@@ -79,7 +79,7 @@ final class ToolAmp {
                 if (level >= 2) m.put(Enchantments.KNOCKBACK, 1);
                 if (level >= 3) m.put(Enchantments.FIRE_ASPECT, 1);
             }
-            // 0.178.0: these only get faster (EclipseBows.onDraw for the bow), never harder.
+            // 0.178.0: these get faster (EclipseBows.onDraw for the bow); 0.190.0: and harder (Archery, bowAmpDamage, crossbowAmpDamage).
             case "bow" -> {}
             case "crossbow" -> m.put(Enchantments.QUICK_CHARGE, level);
             case "boots" -> {
@@ -109,8 +109,15 @@ final class ToolAmp {
     }
 
     private static String more(String kind, int level) {
-        if (kind.equals("bow")) return ", " + EclipseBows.words(level);
+        if (kind.equals("bow")) return ", " + EclipseBows.words(level) + harder(NbConfig.settings.bowAmpDamage, level);
+        if (kind.equals("crossbow")) return harder(NbConfig.settings.crossbowAmpDamage, level);
         return !kind.equals("shears") || level < 2 ? "" : level == 2 ? ", cuts the webs next to it too" : ", cuts every web within 2 blocks";
+    }
+
+    /** ", hits 20% harder" for a bow or crossbow at this level (Archery), or nothing. */
+    static String harder(double[] m, int level) {
+        int pct = (int) Math.round((Archery.ampMult(m, level) - 1.0) * 100);
+        return pct <= 0 ? "" : ", hits " + pct + "% harder";
     }
 
     /** From a tool to the Eclipse tool made of it: the level goes along (0.178.0). */
@@ -193,7 +200,7 @@ final class ToolAmp {
         int top = Math.min(TOP, NbConfig.settings.toolAmpCosts == null ? 0 : NbConfig.settings.toolAmpCosts.length);
         if (lvl >= top) return name + " is at the top level";
         // Short, to fit on the screen; the emeralds you have are in the corner of it anyway.
-        return name + " level " + lvl + " -> " + (lvl + 1) + " (" + (more(kind, lvl + 1).isEmpty() ? words(gives(kind, lvl + 1, held.isDamageableItem()))
-                : more(kind, lvl + 1).substring(2)) + "), " + cost(lvl) + " emeralds: hold F";
+        return name + " level " + lvl + " -> " + (lvl + 1) + " (" + (kind.equals("bow") || kind.equals("crossbow") ? said(gives(kind, lvl + 1, false), kind, lvl + 1)
+                : more(kind, lvl + 1).isEmpty() ? words(gives(kind, lvl + 1, held.isDamageableItem())) : more(kind, lvl + 1).substring(2)) + "), " + cost(lvl) + " emeralds: hold F";
     }
 }

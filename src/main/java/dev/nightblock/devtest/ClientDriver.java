@@ -138,6 +138,7 @@ public final class ClientDriver {
         p.setXRot(pitch);
         p.yRotO = yaw;
         p.xRotO = pitch;
+        if (archer(mc, p, Math.sqrt(to.x * to.x + to.z * to.z))) return;
         try {
             Class<?> op = Class.forName("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");
             Object o = op.getMethod("fromLocalPlayer", LocalPlayer.class).invoke(null, p);
@@ -152,6 +153,47 @@ public final class ClientDriver {
             log("  autofire failed: " + ex);
             autofire = false;
         }
+    }
+
+    /** Ticks of draw before a bow is let go (autofire): 20 is a full pull; less to try half-pulls. "bowdraw N". */
+    private static int bowDraw = 20;
+
+    /**
+     * Autofire with a bow or crossbow (0.189.0, Archery), as fast as a player's hand can: the use key is held until the
+     * bow is fully drawn (bowDraw) or the crossbow loaded, let go, and for a crossbow pressed again to shoot. The aim is
+     * raised a little for the arrow's drop. Returns false for anything else, which autofire fires through TaCZ.
+     */
+    private static boolean archer(Minecraft mc, LocalPlayer p, double dist) {
+        net.minecraft.world.item.ItemStack held = p.getMainHandItem();
+        net.minecraft.client.KeyMapping use = mc.options.keyUse;
+        if (!(held.getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem)) return false;
+        // An arrow falls about 0.05 of a block a tick and flies about 3 a tick fully drawn (3.15 from a crossbow, less
+        // from a bow let go early): aim above by about how far it will fall.
+        double speed = held.getItem() instanceof net.minecraft.world.item.BowItem ? 3.0 * net.minecraft.world.item.BowItem.getPowerForTime(bowDraw) : 3.15;
+        double t = dist / Math.max(0.3, speed);
+        p.setXRot(p.getXRot() - (float) Math.toDegrees(Math.atan2(0.025 * t * t, dist)));
+        p.xRotO = p.getXRot();
+        if (held.getItem() instanceof net.minecraft.world.item.BowItem) {
+            if (p.isUsingItem() && p.getTicksUsingItem() >= bowDraw) {
+                use.setDown(false);
+                shots++;
+            } else use.setDown(true);
+            return true;
+        }
+        if (held.getItem() instanceof net.minecraft.world.item.CrossbowItem) {
+            if (net.minecraft.world.item.CrossbowItem.isCharged(held)) {
+                if (use.isDown() && !p.isUsingItem()) use.setDown(false);     // let go of the loading press first
+                else if (!use.isDown()) {
+                    use.setDown(true);                                         // the press that shoots
+                    shots++;
+                }
+            } else if (p.isUsingItem() && p.getTicksUsingItem() >= net.minecraft.world.item.CrossbowItem.getChargeDuration(held)) {
+                use.setDown(false);                                            // loaded: let go
+                reloads++;
+            } else use.setDown(true);                                          // hold to load
+            return true;
+        }
+        return false;
     }
 
     private static void run(Minecraft mc, String line) throws Exception {
@@ -365,8 +407,10 @@ public final class ClientDriver {
                 log(String.format(Locale.ROOT, "  digging=%s progress=%.3f", mc.gameMode.isDestroying(), f.getFloat(mc.gameMode)));
             }
             case "focus" -> GLFW.glfwFocusWindow(mc.getWindow().getWindow());
+            case "bowdraw" -> bowDraw = Integer.parseInt(arg);
             case "autofire" -> {
                 autofire = arg.equals("on");
+                if (!autofire) mc.options.keyUse.setDown(false);
                 log("  autofire " + autofire + " shots=" + shots + " reloads=" + reloads);
             }
             // Turns to face the nearest monster (within 48 blocks), aiming at its middle.
