@@ -187,6 +187,8 @@ public class Events {
             else amount = Movement.capHit(e.getSource(), amount, GameState.get(p.server).round + 1);
             amount *= Game.damageTakenMult(p);
         }
+        // 0.189.0: a player's arrow does Archery's damage, and then the multipliers below, like a bullet.
+        amount = Archery.hit(e.getSource(), target, amount);
         if (e.getSource().getEntity() instanceof ServerPlayer attacker && attacker != target) {
             float m = Game.damageDealtMult(attacker, target);
             amount = m < 0 ? target.getMaxHealth() * 20F : amount * m;

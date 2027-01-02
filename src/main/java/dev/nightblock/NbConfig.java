@@ -292,6 +292,36 @@ public final class NbConfig {
         public int[] templateAnchor;
     }
 
+    /**
+     * 0.189.0: a crossbow's bolt goes through monsters, so the stalls' old "hits hard" line says so. Not tied to a config
+     * version: it only ever changes that one old line, so it can run on every load.
+     */
+    private static void crossbowWords() {
+        final String was = "Slow to load, hits hard.", now = Defaults.CROSSBOW_WORDS;
+        boolean changed = false;
+        for (IslandDef d : islands) changed |= reworded(d, was, now);
+        if (changed) write("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), islands);
+        changed = false;
+        for (ZoneDef u : zonesInFile) {
+            if (u == null) continue;
+            if (u.rooms != null) for (IslandDef d : u.rooms) changed |= reworded(d, was, now);
+            if (u.destinations != null) for (DestinationDef d : u.destinations) if (d != null) changed |= reworded(d.stall, was, now);
+        }
+        if (changed) {
+            write("zones.json", new TypeToken<List<ZoneDef>>() {}.getType(), zonesInFile);
+            startAt(startZone);
+        }
+    }
+
+    private static boolean reworded(IslandDef d, String was, String now) {
+        boolean changed = false;
+        if (d != null && d.shop != null) for (ShopEntry e : d.shop) if (e != null && was.equals(e.desc)) {
+            e.desc = now;
+            changed = true;
+        }
+        return changed;
+    }
+
     /** What an island from an older file still says about hunger and animals, in today's words (0.159.0). */
     private static boolean reword(IslandDef d) {
         if (d == null) return false;
@@ -431,6 +461,22 @@ public final class NbConfig {
         public double meleeReach = 3.2;
         public double meleeArc = 90;
         public double meleeKnockback = 0.35;
+        /**
+         * Bows and crossbows (Archery, 0.189.0), any bow, on any map, the gun fallbacks too: as strong a second as the
+         * M4A1 (6.5 a bullet at 810 a minute, 30 a magazine, a 2.2 s reload: about 44 a second over a fight). Starting
+         * guesses, to be tuned by playing. bowArrowDamage: a fully drawn arrow (about 21 ticks a shot held and let go,
+         * so about 44 a second); less drawn, it does bowArrowDamage times the draw to the power bowDrawCurve, so quick
+         * half-pulls stay weak (2: a half pull does about a sixth, a third as much a second). crossbowBoltDamage: a
+         * bolt (25 ticks to load, then a click to shoot and 4 ticks before it loads again: about 31 ticks a bolt).
+         * Both grow with a Power enchantment as a plain arrow would, then with the usual multipliers (assist, the
+         * weapon's level, Deadeye). arrowPierce: how many monsters past the first an arrow or bolt goes through
+         * (2: three in a line); a Piercing crossbow or the Rib Cage keeps its own if that is more. Bow damage to a
+         * player (friendly fire) stays vanilla. 0 damage leaves that one vanilla.
+         */
+        public double bowArrowDamage = 46;
+        public double bowDrawCurve = 2.0;
+        public double crossbowBoltDamage = 68;
+        public int arrowPierce = 2;
         /** Nine loose emeralds in the pockets become an emerald block by themselves (0.98.0). */
         public boolean emeraldsToBlocks = true;
         public String sidearm = "glock";
@@ -3096,6 +3142,7 @@ public final class NbConfig {
             settings.configVersion = Defaults.CONFIG_VERSION;
             write("settings.json", Settings.class, settings);
         }
+        crossbowWords();
         if (settings.devourSteps == null) settings.devourSteps = new ArrayList<>();
         settings.devourSteps.removeIf(java.util.Objects::isNull);
         settings.devourSteps.sort(java.util.Comparator.comparingInt(d -> d.night));

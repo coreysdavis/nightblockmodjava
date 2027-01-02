@@ -199,6 +199,15 @@ final class Defaults {
         };
     }
 
+    /** 0.189.0 (Archery): the crossbow's line at the stalls that sell it with words of their own. */
+    static final String CROSSBOW_WORDS = "Slow to load. A bolt goes through three.";
+
+    /** ", and goes through three." while arrows pierce (NbConfig arrowPierce), else "." */
+    private static String through() {
+        int n = NbConfig.settings == null ? 0 : NbConfig.settings.arrowPierce;
+        return n <= 0 ? "." : " and goes through " + (n == 1 ? "two" : n == 2 ? "three" : n == 3 ? "four" : (n + 1)) + ".";
+    }
+
     /** What a shop's plain Minecraft wares are for, when its entry says nothing (0.176.0). */
     static String itemDesc(String item) {
         String id = item == null ? "" : item.replace("minecraft:", "");
@@ -208,8 +217,8 @@ final class Defaults {
         if (id.endsWith("_shovel")) return "Digs dirt, sand and gravel quickly.";
         if (id.endsWith("_sword")) return "A sword: hits much harder than a fist.";
         return switch (id) {
-            case "bow" -> "Shoots arrows: hold to pull, let go to shoot. Needs arrows.";
-            case "crossbow" -> "Loads an arrow, then shoots it hard and far. Needs arrows.";
+            case "bow" -> "Hold to pull, let go to shoot. Pulled all the way, an arrow hits hard" + through() + " Needs arrows.";
+            case "crossbow" -> "Slow to load. Its bolt hits hard" + through() + " Needs arrows.";
             case "arrow" -> "For a bow or a crossbow.";
             case "shield" -> "Hold right-click to block hits from the front.";
             case "fishing_rod" -> "Cast it into water and pull up fish to eat.";
@@ -1069,7 +1078,7 @@ final class Defaults {
         s.shop.add(sale("Minecart", "Put it on the rails and ride.", "minecraft:minecart", 1, 6, 1));
         s.shop.add(sale("Scaffolding", "Thirty-two. Climb up, build out.", "minecraft:scaffolding", 32, 8, 1));
         s.shop.add(sale("Ladders", "Sixteen ladders.", "minecraft:ladder", 16, 4, 1));
-        s.shop.add(sale("Crossbow", "Slow to load, hits hard.", "minecraft:crossbow", 1, 15, 1));
+        s.shop.add(sale("Crossbow", CROSSBOW_WORDS, "minecraft:crossbow", 1, 15, 1));
         s.shop.add(sale("Arrows", "Thirty-two arrows.", "minecraft:arrow", 32, 8, 1));
         s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
         s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
@@ -1473,7 +1482,7 @@ final class Defaults {
         d.shop.add(sale("Iron Door", "A door monsters cannot open, and a button for it.", "minecraft:iron_door", 1, 6, 1));
         d.shop.add(sale("Buttons", "Four stone buttons.", "minecraft:stone_button", 4, 2, 1));
         d.shop.add(sale("Shield", "Hold it up and most things bounce off.", "minecraft:shield", 1, 12, 1));
-        d.shop.add(sale("Crossbow", "Slow to load, hits hard.", "minecraft:crossbow", 1, 15, 1));
+        d.shop.add(sale("Crossbow", CROSSBOW_WORDS, "minecraft:crossbow", 1, 15, 1));
         d.shop.add(sale("Arrows", "Thirty-two arrows.", "minecraft:arrow", 32, 8, 1));
         d.shop.add(sale("Diamond Pickaxe", "Mines anything, fast.", "minecraft:diamond_pickaxe", 1, 35, 1));
         d.chestLoot.add(loot("minecraft:emerald", 14, 20, 1));
