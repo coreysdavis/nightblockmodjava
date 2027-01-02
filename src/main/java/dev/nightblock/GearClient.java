@@ -260,6 +260,7 @@ public final class GearClient {
                 pullTo = null;
                 kind = pkind = 0;
                 WornHook.mine = false;
+                RopeHook.clientOn = false;
                 worn = Map.of();
                 lines = List.of();
             }
@@ -275,6 +276,7 @@ public final class GearClient {
             if (r != null) slide(p, r, off, jump);
             else if (pullTo != null) reel(p, off, jump);
             else if (climb > 0) climb(p);
+            RopeHook.clientOn = RIDES.containsKey(p.getId()) || pullTo != null;
             return;
         }
         while (KEY.consumeClick()) if (mc.screen == null && !p.isSpectator()) {

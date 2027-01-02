@@ -6,7 +6,8 @@
   "mixins": [
     "FlowingFluidMixin",
     "PushMixin",
-    "InventoryMenuMixin"
+    "InventoryMenuMixin",
+    "WebMixin"
   ],
   "client": [
     "client.LimbsMixin",
