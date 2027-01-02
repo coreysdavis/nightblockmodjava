@@ -29,9 +29,9 @@ final class WorldMap {
 
     static final int ROAD = 0, HOME = 1, ROOM = 2, ANNEX = 3, SITE = 4, STRUCTURE = 5;
     /** What a place has, as little pictures on the map. */
-    static final int SHOP = 1, GUNS = 2, MACHINES = 4, STARS = 8, NEST = 16, VAULT = 32, BOX = 64, CACHE = 128;
+    static final int SHOP = 1, GUNS = 2, MACHINES = 4, STARS = 8, NEST = 16, VAULT = 32, BOX = 64, CACHE = 128, PRESS = 256, SOURCE = 512;
     /** What sort of thing a Thing is. */
-    static final int GUN = 0, MACHINE = 1, STOCK = 2, WANDERER = 3;
+    static final int GUN = 0, MACHINE = 1, STOCK = 2, WANDERER = 3, SOURCE_BLOCK = 4, PRESS_MACHINE = 5;
 
     /** One thing a player can use or buy there (0.107.0). cost in emeralds (-1: none), or in stars for a star stand. */
     record Thing(int sort, String item, int count, CompoundTag tag, String name, int cost, boolean stars, String about) {
@@ -73,9 +73,12 @@ final class WorldMap {
     record Cell(int cx, int cz, int level, int kind, int open, int joined, int up, int zone, int place, int gate, String gateZone,
                 boolean fresh, boolean marked) {}
 
-    /** open false: there is no map (no run, or a world from before the grid). biteAt: the game time the Coil strikes, -1 when nothing is marked. */
-    record Data(boolean open, BlockPos origin, int cell, int arm, int levelHeight, int keys, long biteAt, List<Zone> zones, List<Place> places, List<Cell> cells) {
-        static final Data NONE = new Data(false, BlockPos.ZERO, 32, 14, 16, 0, -1, List.of(), List.of(), List.of());
+    /**
+     * open false: there is no map (no run, or a world from before the grid). biteAt: the game time the Coil strikes, -1 when
+     * nothing is marked. run: which run of the world it is (0.190.0), so what a player marked as seen is kept for this run only.
+     */
+    record Data(boolean open, BlockPos origin, int cell, int arm, int levelHeight, int keys, long biteAt, int run, List<Zone> zones, List<Place> places, List<Cell> cells) {
+        static final Data NONE = new Data(false, BlockPos.ZERO, 32, 14, 16, 0, -1, 0, List.of(), List.of(), List.of());
 
         void write(FriendlyByteBuf b) {
             b.writeBoolean(open);
@@ -85,6 +88,7 @@ final class WorldMap {
             b.writeVarInt(levelHeight);
             b.writeVarInt(keys);
             b.writeLong(biteAt);
+            b.writeVarInt(run);
             b.writeCollection(zones, (o, z) -> {
                 o.writeUtf(z.name());
                 o.writeInt(z.rgb());
@@ -114,7 +118,7 @@ final class WorldMap {
         }
 
         static Data read(FriendlyByteBuf b) {
-            return new Data(b.readBoolean(), b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readLong(),
+            return new Data(b.readBoolean(), b.readBlockPos(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readLong(), b.readVarInt(),
                     b.readList(o -> new Zone(o.readUtf(), o.readInt(), o.readInt())),
                     b.readList(o -> new Place(o.readUtf(), o.readVarInt(), o.readList(FriendlyByteBuf::readUtf), o.readList(Thing::read))),
                     b.readList(o -> new Cell(o.readVarInt(), o.readVarInt(), o.readByte(), o.readByte(), o.readByte(), o.readByte(), o.readByte(),
@@ -152,6 +156,7 @@ final class WorldMap {
 
     static void clear() {
         SENT.clear();
+        SEEN_THERE.clear();
     }
 
     /** What is said of a place on the map, kept with the run from the moment it drifts in. */
@@ -237,7 +242,7 @@ final class WorldMap {
         }
         List<Place> places = new ArrayList<>();
         for (String n : placeAt.keySet()) places.add(place(level, gs, n));
-        return new Data(true, gs.origin, Grid.cell(), Grid.arm(), Grid.levelHeight(), gs.keys, hunting ? coil.biteAt : -1, zones, places, cells);
+        return new Data(true, gs.origin, Grid.cell(), Grid.arm(), Grid.levelHeight(), gs.keys, hunting ? coil.biteAt : -1, gs.run, zones, places, cells);
     }
 
     /** What the machines and the two wanderers there are. */
@@ -282,6 +287,7 @@ final class WorldMap {
         if (name.equals("Home")) {
             lines.add("The one block.");
             int icons = standing(gs, name, null, null, lines, things);
+            icons |= found(level, gs, name, lines, things);
             return new Place(name, icons, lines, things);
         }
         int icons = 0;
@@ -320,6 +326,7 @@ final class WorldMap {
             if (!st.isEmpty()) things.add(thing(GUN, st, w.name, w.buyCost, "On the wall. Ammo for it is sold there too."));
         }
         icons |= standing(gs, name, isl, isl == null ? null : Islands.dressed(level, gs, name), lines, things);
+        icons |= found(level, gs, name, lines, things);
         if (isl != null && d != null && d.stall && d.shop != null) for (NbConfig.ShopEntry e : d.shop) {
             if (e == null || Game.votes() && "nightblock:moon_amulet".equals(e.item)) continue;
             ItemStack st = Menus.shopIcon(e);
@@ -331,6 +338,45 @@ final class WorldMap {
             lines.add(st.state == 0 ? "Its vault has not been opened." : st.state == 1 ? "Its guardian is out!" : "Cleared.");
         }
         return new Place(name, icons, lines, things);
+    }
+
+    /** What the block at a spot was when its chunk was last loaded: the map never loads a chunk to look. */
+    private static final Map<Long, Object> SEEN_THERE = new HashMap<>();
+
+    /**
+     * 0.190.0: the Cartridge Presses and the source blocks there, so the map can find them. A source block shows as the
+     * block it is now; one dug away and growing back, as the last block it was.
+     */
+    private static int found(ServerLevel level, GameState gs, String name, List<String> lines, List<Thing> things) {
+        int icons = 0;
+        for (long l : gs.presses) {
+            BlockPos at = BlockPos.of(l);
+            if (!under(gs, at, name)) continue;
+            Object was = SEEN_THERE.get(l);
+            if (level.isLoaded(at) && level.getBlockState(at).getBlock() instanceof Press.Machine) SEEN_THERE.put(l, was = Press.metalAt(level, at));
+            Press.Metal m = was instanceof Press.Metal k ? k : Press.Metal.COPPER;
+            String metal = Character.toUpperCase(m.id.charAt(0)) + m.id.substring(1);
+            things.add(new Thing(PRESS_MACHINE, String.valueOf(ForgeRegistries.ITEMS.getKey(m.item)), 1, new CompoundTag(), metal + " Cartridge Press", -1, false,
+                    "Hold F at it with a gun in your hands: each stamp takes " + m.one + "s and gives ammo."));
+            lines.add("A " + metal.toLowerCase(Locale.ROOT) + " Cartridge Press stands here.");
+            icons |= PRESS;
+        }
+        int sources = 0;
+        for (long l : gs.sources) {
+            BlockPos at = BlockPos.of(l);
+            if (!under(gs, at, name)) continue;
+            Object was = SEEN_THERE.get(l);
+            if (level.isLoaded(at)) {
+                net.minecraft.world.item.Item it = level.getBlockState(at).getBlock().asItem();
+                if (it != net.minecraft.world.item.Items.AIR) SEEN_THERE.put(l, was = it);
+            }
+            ItemStack st = new ItemStack(was instanceof net.minecraft.world.item.Item it ? it : net.minecraft.world.item.Items.COBBLESTONE);
+            things.add(thing(SOURCE_BLOCK, st, was == null ? "Source block" : st.getHoverName().getString(), -1, "A source block: dig it, and it grows back."));
+            sources++;
+            icons |= SOURCE;
+        }
+        if (sources > 0) lines.add(sources == 1 ? "A source block." : sources + " source blocks.");
+        return icons;
     }
 
     /** Whether that spot is in one of the cells of the place of that name. */

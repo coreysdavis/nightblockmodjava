@@ -129,6 +129,92 @@ public final class MapClient {
         toggleMark((p.getX() - 0.5 - data.origin().getX()) / data.cell() + dx, (p.getZ() - 0.5 - data.origin().getZ()) / data.cell() + dz, 0, 0.05);
     }
 
+    // ---------------------------------------------------------------- what you chose on the map (0.190.0)
+
+    /**
+     * Kept on this computer, so they outlast leaving the world: the legend's lines you hid, its groups you folded and
+     * opened, and the new ground you marked as seen (for each world, this run's only). nightblock/map.txt in the game folder.
+     */
+    static final java.util.Set<String> hidden = new java.util.LinkedHashSet<>(), folded = new java.util.LinkedHashSet<>(), opened = new java.util.LinkedHashSet<>();
+    private static final java.util.Map<String, java.util.Set<String>> seen = new java.util.LinkedHashMap<>();
+    private static boolean loaded;
+
+    private static java.nio.file.Path file() {
+        return Minecraft.getInstance().gameDirectory.toPath().resolve("nightblock").resolve("map.txt");
+    }
+
+    static void load() {
+        if (loaded) return;
+        loaded = true;
+        folded.add("Machines");
+        try {
+            java.nio.file.Path f = file();
+            if (!java.nio.file.Files.exists(f)) return;
+            folded.clear();
+            for (String line : java.nio.file.Files.readAllLines(f, java.nio.charset.StandardCharsets.UTF_8)) {
+                String[] v = line.split("\t");
+                switch (v[0]) {
+                    case "hide" -> { if (v.length > 1) hidden.add(v[1]); }
+                    case "fold" -> { if (v.length > 1) folded.add(v[1]); }
+                    case "open" -> { if (v.length > 1) opened.add(v[1]); }
+                    case "seen" -> { if (v.length > 2) seen.computeIfAbsent(v[1], k -> new java.util.HashSet<>()).add(v[2]); }
+                    default -> {}
+                }
+            }
+        } catch (Exception ex) {
+            Nightblock.LOG.warn("Nightblock: could not read the map's choices: {}", ex.toString());
+        }
+    }
+
+    static void save() {
+        try {
+            List<String> out = new java.util.ArrayList<>();
+            for (String k : hidden) out.add("hide\t" + k);
+            for (String k : folded) out.add("fold\t" + k);
+            for (String k : opened) out.add("open\t" + k);
+            for (var e : seen.entrySet()) for (String k : e.getValue()) out.add("seen\t" + e.getKey() + "\t" + k);
+            java.nio.file.Path f = file();
+            java.nio.file.Files.createDirectories(f.getParent());
+            java.nio.file.Files.write(f, out, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception ex) {
+            Nightblock.LOG.warn("Nightblock: could not keep the map's choices: {}", ex.toString());
+        }
+    }
+
+    /** This world, and which run of it: a world's own folder, or the server's address. */
+    private static String world() {
+        Minecraft mc = Minecraft.getInstance();
+        String w;
+        if (mc.getSingleplayerServer() != null) {
+            java.nio.file.Path root = mc.getSingleplayerServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toAbsolutePath().normalize();
+            w = "world:" + root.getFileName();
+        } else w = mc.getCurrentServer() != null ? "server:" + mc.getCurrentServer().ip : "server";
+        return w.replace('\t', ' ') + "#" + data.run();
+    }
+
+    /** Where a cell is, and what place it is part of: a new piece drifting into the same spot is new again. */
+    private static String cellKey(WorldMap.Cell c) {
+        return c.cx() + "," + c.cz() + "," + c.level() + "," + (c.place() < 0 ? "" : data.places().get(c.place()).name());
+    }
+
+    /** New ground: nobody has stood on it, and you have not marked it as seen. */
+    static boolean fresh(WorldMap.Cell c) {
+        if (!c.fresh()) return false;
+        load();
+        java.util.Set<String> s = seen.get(world());
+        return s == null || !s.contains(cellKey(c));
+    }
+
+    /** Marks these cells as seen: not new to you any more. An earlier run of the same world is forgotten. */
+    static void markSeen(java.util.Collection<WorldMap.Cell> cells) {
+        load();
+        String w = world(), base = w.substring(0, w.lastIndexOf('#') + 1);
+        seen.keySet().removeIf(k -> k.startsWith(base) && !k.equals(w));
+        java.util.Set<String> s = seen.computeIfAbsent(w, k -> new java.util.HashSet<>());
+        for (WorldMap.Cell c : cells) if (c.fresh()) s.add(cellKey(c));
+        save();
+    }
+
     static void toggleMark(double gx, double gz, int level, double near) {
         for (Mark k : marks) {
             if (k.level() == level && Math.abs(k.gx() - gx) < near && Math.abs(k.gz() - gz) < near) {
