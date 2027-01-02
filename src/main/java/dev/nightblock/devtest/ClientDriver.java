@@ -90,6 +90,7 @@ public final class ClientDriver {
             }
         }
         if (autofire && mc.player != null && mc.level != null && mc.screen == null) autofire(mc);
+        if (rtimeUntil > 0 && mc.player != null) rtime(mc);
         if (wait > 0) {
             wait--;
             return;
@@ -113,6 +114,55 @@ public final class ClientDriver {
     }
 
     private static boolean autofire;
+    private static long rtimeStart, rtimeUntil;
+    private static String rtimeLast = "";
+
+    /**
+     * "rtime N" (Quickhands, 0.190.0): starts a reload and for N seconds logs, each time any of it changes, the ms since:
+     * the synced reload state, the server's ammo in the gun, and the first-person animation each track is playing
+     * ("name@progress", "/hold" once it has ended and holds its last frame).
+     */
+    private static void rtime(Minecraft mc) {
+        long now = System.currentTimeMillis();
+        if (now > rtimeUntil) {
+            rtimeUntil = 0;
+            log("  rtime end");
+            return;
+        }
+        LocalPlayer p = mc.player;
+        StringBuilder b = new StringBuilder();
+        try {
+            Object op = Class.forName("com.tacz.guns.api.entity.IGunOperator").getMethod("fromLivingEntity", LivingEntity.class).invoke(null, p);
+            Object st = op.getClass().getMethod("getSynReloadState").invoke(op);
+            b.append("sync=").append(st.getClass().getMethod("getStateType").invoke(st));
+            IntegratedServer srv = mc.getSingleplayerServer();
+            var sp = srv == null ? null : srv.getPlayerList().getPlayer(p.getUUID());
+            net.minecraft.nbt.CompoundTag t = sp == null ? null : sp.getMainHandItem().getTag();
+            if (t != null) b.append(" ammo=").append(t.getInt("GunCurrentAmmoCount")).append(t.getBoolean("HasBulletInBarrel") ? "+1" : "");
+            Object disp = ((java.util.Optional<?>) Class.forName("com.tacz.guns.api.TimelessAPI").getMethod("getGunDisplay", ItemStack.class).invoke(null, p.getMainHandItem())).orElse(null);
+            Object sm = disp == null ? null : disp.getClass().getMethod("getAnimationStateMachine").invoke(disp);
+            Object ac = sm == null ? null : sm.getClass().getMethod("getAnimationController").invoke(sm);
+            for (int track = 0; ac != null && track < 12; track++) {
+                Object run;
+                try {
+                    run = ac.getClass().getMethod("getAnimation", int.class).invoke(ac, track);
+                } catch (java.lang.reflect.InvocationTargetException ex) {
+                    break;
+                }
+                if (run == null) continue;
+                Object anim = run.getClass().getMethod("getAnimation").invoke(run);
+                String name = (String) anim.getClass().getField("name").get(anim);
+                boolean hold = (Boolean) run.getClass().getMethod("isHolding").invoke(run), stop = (Boolean) run.getClass().getMethod("isStopped").invoke(run);
+                b.append(" t").append(track).append('=').append(name);
+                if (name.startsWith("reload")) b.append(hold ? "/hold" : stop ? "/stop" : "");
+            }
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            b.append(" ! ").append(ex);
+        }
+        String line = b.toString();
+        if (!line.equals(rtimeLast)) log("  rt " + (now - rtimeStart) + "ms " + line);
+        rtimeLast = line;
+    }
     private static long shots, reloads;
 
     /**
@@ -623,6 +673,15 @@ public final class ClientDriver {
                         log("  smith failed: " + ex);
                     }
                 });
+            }
+            case "rtime" -> {
+                Class<?> op = Class.forName("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");
+                Object o = op.getMethod("fromLocalPlayer", LocalPlayer.class).invoke(null, p);
+                rtimeLast = "";
+                rtimeStart = System.currentTimeMillis();
+                rtimeUntil = rtimeStart + (long) (Double.parseDouble(arg.isBlank() ? "6" : arg) * 1000);
+                log("  rtime start, Quickhands speed for this gun=" + dev.nightblock.Quickhands.clientSpeed(p.getMainHandItem()));
+                op.getMethod("reload").invoke(o);
             }
             case "tacz" -> {
                 Class<?> op = Class.forName("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");

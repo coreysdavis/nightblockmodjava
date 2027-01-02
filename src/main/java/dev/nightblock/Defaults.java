@@ -51,6 +51,8 @@ final class Defaults {
         m.put("swift", perk("Swift", "minecraft:feather", "Move 15% faster", 25));
         m.put("scavenger", perk("Scavenger", "minecraft:bundle", "+50% emeralds from kills", 40));
         m.put("second_wind", perk("Second Wind", "minecraft:totem_of_undying", "Get back up by yourself once. Can be bought again.", 50));
+        // Reloads take settings "quickhandsReloadTime" of their usual time, shell by shell "quickhandsShellReloadTime".
+        m.put("quickhands", perk("Quickhands", "minecraft:clock", "Reload 40% faster, shell by shell 55% faster", 35));
         return m;
     }
 
@@ -392,7 +394,7 @@ final class Defaults {
         s.shop.add(potion("Strength Potion", "The landlord's own brew. Hit harder for a while.", "minecraft:potion", "minecraft:strength", 14));
         s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
         d.stall = s;
-        d.vending.addAll(List.of("nightblock:perk_vigor", "nightblock:perk_ironskin", "nightblock:perk_deadeye"));
+        d.vending.addAll(List.of("nightblock:perk_vigor", "nightblock:perk_ironskin", "nightblock:perk_deadeye", QUICKHANDS));
         d.guns.addAll(List.of("m870", "mp5", "sks"));
         d.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
         d.chestLoot.add(loot("minecraft:bread", 3, 5, 1));
@@ -450,7 +452,7 @@ final class Defaults {
         s.shop.add(potion("Regeneration Potion", "Heals you slowly for a while.", "minecraft:potion", "minecraft:regeneration", 12));
         s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
         d.stall = s;
-        d.vending.addAll(List.of("nightblock:perk_swift", "nightblock:perk_deadeye", "nightblock:perk_scavenger"));
+        d.vending.addAll(List.of("nightblock:perk_swift", "nightblock:perk_deadeye", "nightblock:perk_scavenger", QUICKHANDS));
         d.guns.addAll(List.of("uzi", "m870"));
         d.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
         d.chestLoot.add(loot("minecraft:bone", 4, 8, 1));
@@ -476,7 +478,7 @@ final class Defaults {
         s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
         s.shop.add(bookshelves());
         d.stall = s;
-        d.vending.addAll(List.of("nightblock:perk_vigor", "nightblock:perk_deadeye", "nightblock:perk_swift"));
+        d.vending.addAll(List.of("nightblock:perk_vigor", "nightblock:perk_deadeye", "nightblock:perk_swift", QUICKHANDS));
         d.guns.addAll(List.of("mp5", "sks"));
         d.chestLoot.add(loot("minecraft:emerald", 10, 16, 1));
         d.chestLoot.add(loot("minecraft:candle", 4, 6, 1));
@@ -536,7 +538,7 @@ final class Defaults {
         s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
         s.shop.add(sale("Totem of Undying", "Hold it in your other hand: it saves you once.", "minecraft:totem_of_undying", 1, 60, 1));
         d.stall = s;
-        d.vending.addAll(List.of("nightblock:perk_ironskin", "nightblock:perk_deadeye", "nightblock:perk_scavenger"));
+        d.vending.addAll(List.of("nightblock:perk_ironskin", "nightblock:perk_deadeye", "nightblock:perk_scavenger", QUICKHANDS));
         d.guns.addAll(List.of("vector", "ak47"));
         d.chestLoot.add(loot("minecraft:emerald", 16, 24, 1));
         d.chestLoot.add(loot("minecraft:diamond", 1, 2, 1));
@@ -589,7 +591,7 @@ final class Defaults {
         s.shop.add(potion("Water Breathing", "For a long look under the water.", "minecraft:potion", "minecraft:long_water_breathing", 8));
         s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
         d.stall = s;
-        d.vending.addAll(List.of("nightblock:perk_swift", "nightblock:perk_deadeye", "nightblock:perk_vigor"));
+        d.vending.addAll(List.of("nightblock:perk_swift", "nightblock:perk_deadeye", "nightblock:perk_vigor", QUICKHANDS));
         d.guns.addAll(List.of("m870", "sks"));
         d.chestLoot.add(loot("minecraft:emerald", 12, 18, 1));
         d.chestLoot.add(loot("minecraft:nautilus_shell", 1, 1, 1));
@@ -616,7 +618,7 @@ final class Defaults {
         s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
         s.shop.add(sale("Enchanted Golden Apple", "The best thing there is to eat.", "minecraft:enchanted_golden_apple", 1, 80, 1));
         d.stall = s;
-        d.vending.addAll(List.of("nightblock:perk_ironskin", "nightblock:perk_second_wind", "nightblock:perk_deadeye"));
+        d.vending.addAll(List.of("nightblock:perk_ironskin", "nightblock:perk_second_wind", "nightblock:perk_deadeye", QUICKHANDS));
         d.guns.addAll(List.of("mp5", "m16a1"));
         d.chestLoot.add(loot("minecraft:emerald", 18, 26, 1));
         d.chestLoot.add(loot("minecraft:diamond", 1, 2, 1));
@@ -797,6 +799,35 @@ final class Defaults {
                 }
             }
         }
+    }
+
+    /** The Quickhands machine (0.190.0). */
+    static final String QUICKHANDS = "nightblock:perk_quickhands";
+
+    /**
+     * 0.190.0: Quickhands joins Fletcher's Roost's machines (and so a run's deal), and every destination whose vending
+     * spot can be Deadeye can be Quickhands too. Used by the defaults and by the config migration alike.
+     */
+    static boolean quickhands(List<NbConfig.IslandDef> islands, List<NbConfig.ZoneDef> zones) {
+        boolean changed = false;
+        for (NbConfig.IslandDef d : islands) {
+            if (d == null || !"Fletcher's Roost".equalsIgnoreCase(d.name)) continue;
+            if (d.machines == null) d.machines = new ArrayList<>();
+            if (!d.machines.contains(QUICKHANDS)) {
+                d.machines.add(QUICKHANDS);
+                changed = true;
+            }
+        }
+        for (NbConfig.ZoneDef z : zones) {
+            if (z == null || z.destinations == null) continue;
+            for (NbConfig.DestinationDef d : z.destinations) {
+                if (d == null || d.vending == null || !d.vending.contains("nightblock:perk_deadeye") || d.vending.contains(QUICKHANDS)) continue;
+                d.vending = new ArrayList<>(d.vending);
+                d.vending.add(QUICKHANDS);
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     /** 0.40.0: an Eclipse Nexus on Gilded Isle, so every run with shuffled islands deals one onto an island too. */
@@ -1109,7 +1140,7 @@ final class Defaults {
         s.shop.add(potion("Healing Potion", "Drink to heal at once.", "minecraft:potion", "minecraft:strong_healing", 12));
         s.shop.add(sale("Golden Apples", "Two, for when it goes wrong.", "minecraft:golden_apple", 2, 20, 1));
         d.stall = s;
-        d.vending.addAll(List.of("nightblock:perk_deadeye", "nightblock:perk_ironskin", "nightblock:perk_swift"));
+        d.vending.addAll(List.of("nightblock:perk_deadeye", "nightblock:perk_ironskin", "nightblock:perk_swift", QUICKHANDS));
         d.guns.addAll(List.of("ak47", "m4a1"));
         d.chestLoot.add(loot("minecraft:emerald", 18, 26, 1));
         d.chestLoot.add(loot("minecraft:iron_block", 1, 2, 1));
@@ -2125,6 +2156,7 @@ final class Defaults {
         d.guns.add("sks");
         d.machines.add("nightblock:perk_deadeye");
         d.machines.add("nightblock:perk_swift");
+        d.machines.add(QUICKHANDS);
         l.add(d);
 
         d = look(island("Painter's Isle", "Dyes, colours and pictures for the house.", 3, 22, 1, 4,
@@ -2575,7 +2607,7 @@ final class Defaults {
     }
 
     /** Bump when phases() or shop() change, so older config files are brought up to date (see NbConfig.load). */
-    static final int CONFIG_VERSION = 77;
+    static final int CONFIG_VERSION = 78;
 
     /** Star prices of the starting guns before 0.110.0, when bigger guns could be bought to start with. */
     static final java.util.Map<String, Integer> OLD_START_GUNS = java.util.Map.of(

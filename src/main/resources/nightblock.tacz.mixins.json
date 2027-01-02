@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.nightblock.mixin.tacz",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "ReloadClockMixin"
+  ],
+  "client": [
+    "ReloadAnimMixin",
+    "ReloadSoundMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

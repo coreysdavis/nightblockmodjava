@@ -457,7 +457,9 @@ you would get and the key itself on it. It fills while you hold and turns green 
 you cannot pay. It replaces the row of green bars.
 
 The machines: **Vigor** (+4 hearts), **Swift** (move faster), **Ironskin** (take less damage), **Second Wind** (get
-back up by yourself, hold up to two), **Deadeye** (more damage), **Scavenger** (more emeralds from kills), the
+back up by yourself, hold up to two), **Deadeye** (more damage), **Scavenger** (more emeralds from kills), **Quickhands** (0.190.0: a
+reload takes settings `quickhandsReloadTime` of its time, 0.6 at first, and a shell-by-shell one
+`quickhandsShellReloadTime`, 0.45), the
 **Amplifier** (weapon upgrades: 3 levels, +50% damage each, full refill) and the three
 [gun workshops](#gun-workshops) (**Stockpile**, **Ember Forge**, **Tempest Coil**), and the **Dream Engine**
 ([wonder weapons](#wonder-weapons-the-dream-engine-0400), 0.40.0).
