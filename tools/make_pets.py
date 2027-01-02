@@ -236,6 +236,83 @@ def hen():
         "leg_l|foot_l": lambda f, x, y, w, h: SHANK}, 4)
 
 
+# ------------------------------------------------------------------ the good dogs: twice as fine, for their eyes
+
+TAN, TAN2, CREAM, SADDLE, SADDLE2 = (196, 140, 82), (164, 108, 60), (226, 188, 138), (44, 36, 34), (62, 50, 44)
+BLACK, BLACK2, WHITE, WHITE2, PINK, TONGUE = (38, 38, 44), (54, 54, 62), (244, 242, 238), (222, 218, 214), (226, 160, 156), (236, 124, 136)
+IRIS, DARK, GLINT = (122, 74, 34), (18, 12, 12), (255, 255, 255)
+
+
+def fine(img, cls, left, top, iris, rim):
+    """Twice the size, and two round brown eyes with a light in them on the front of the head (in fine pixels from its corner)."""
+    img = img.resize((img.width * 2, img.height * 2), 0)
+    (u, v), (w, h, d) = parts(cls)["head"][3], parts(cls)["head"][5]
+    x0, y0 = (u + d) * 2, (v + d) * 2
+    eye = ["rrrr", "rgdr", "ridr", "rddr", "rrrr"]
+    for side in (0, 1):
+        for y, row in enumerate(eye):
+            for x, c in enumerate(row):
+                corner = x in (0, 3) and y in (0, 4)
+                px = x0 + (left + x if side == 0 else w * 2 - 1 - left - x)
+                if side == 1 and c == "g":
+                    c = "d"                                             # the light falls from one side on both
+                elif side == 1 and (x, y) == (2, 1):
+                    c = "g"
+                if not corner:
+                    img.putpixel((px, y0 + top + y), {"r": rim, "g": GLINT, "d": DARK, "i": iris}[c] + (255,))
+    return img
+
+
+def shepherd():
+    def side(x, y, w, h, deep):
+        return SADDLE if y < deep else SADDLE2 if y == deep and x % 2 else TAN if y < h - 1 else CREAM
+
+    def trunk(f, x, y, w, h):
+        if f == "top":
+            return SADDLE
+        if f == "bottom":
+            return CREAM
+        return side(x, y, w, h, 4) if f in ("left", "right") else CREAM if f == "front" and 2 <= x <= 4 else TAN
+
+    def head(f, x, y, w, h):
+        if f == "front":
+            return SADDLE2 if y == 0 else TAN if y < 4 else CREAM
+        if f == "top":
+            return SADDLE2
+        return TAN2 if f == "back" or y < 2 else TAN if y < 5 else CREAM
+
+    def ear(f, x, y, w, h):
+        return PINK if f == "front" and y > 0 and x == 1 else SADDLE if f != "front" else TAN2
+    img = paint("Shepherd", (128, 64), {"body|loin": trunk, "neck": lambda f, x, y, w, h: SADDLE if f == "top" else CREAM if f in ("bottom", "front") else TAN2 if y < 2 else TAN,
+        "collar": lambda f, x, y, w, h: (196, 44, 48), "tag": lambda f, x, y, w, h: GOLD, "head": head,
+        "snout": lambda f, x, y, w, h: SADDLE if f in ("top", "front") or y == 0 else SADDLE2, "nose": lambda f, x, y, w, h: (16, 14, 16), "jaw": lambda f, x, y, w, h: (150, 74, 74) if f == "top" else SADDLE2,
+        "tongue": lambda f, x, y, w, h: TONGUE, "ear_l": ear, "tail": lambda f, x, y, w, h: SADDLE if f == "top" or f == "back" else TAN2 if f != "bottom" else CREAM,
+        "leg_fl|shin_bl": lambda f, x, y, w, h: TAN if y < h // 2 else mix(TAN, CREAM, .5), "leg_bl": lambda f, x, y, w, h: SADDLE2 if y == 0 else TAN, "paw_fl|paw_bl": lambda f, x, y, w, h: CREAM}, 5)
+    return fine(img, "Shepherd", 1, 2, IRIS, SADDLE)
+
+
+def pit():
+    def trunk(f, x, y, w, h):
+        if f == "front":
+            return WHITE if 2 <= x <= w - 3 or y >= h - 2 else BLACK     # the shirt front
+        if f == "bottom":
+            return WHITE2
+        return WHITE if f in ("left", "right") and y == h - 1 else BLACK2 if f == "top" and x in (w // 2 - 1, w // 2) else BLACK
+
+    def head(f, x, y, w, h):
+        if f == "front":
+            return WHITE if x in (3, 4) or y == h - 1 and 1 < x < 6 else BLACK
+        if f == "top":
+            return WHITE if x in (3, 4) and y >= h - 3 else BLACK
+        return WHITE if f == "bottom" else BLACK
+    img = paint("PitBull", (128, 64), {"body|loin": trunk, "neck": lambda f, x, y, w, h: WHITE if f in ("bottom", "front") else BLACK,
+        "collar": lambda f, x, y, w, h: (40, 126, 206), "tag": lambda f, x, y, w, h: GOLD, "head": head, "snout": lambda f, x, y, w, h: WHITE2 if f in ("left", "right") and y == h - 1 else WHITE,
+        "nose": lambda f, x, y, w, h: (22, 20, 24), "jaw": lambda f, x, y, w, h: (176, 92, 96) if f == "top" else WHITE2, "tongue": lambda f, x, y, w, h: TONGUE,
+        "ear_l": lambda f, x, y, w, h: PINK if f == "bottom" else BLACK2, "ear_r": lambda f, x, y, w, h: PINK if f == "bottom" else BLACK2, "tail": lambda f, x, y, w, h: WHITE if f in ("top", "bottom") and y < 2 or f == "back" else BLACK,
+        "leg_fl": lambda f, x, y, w, h: WHITE if y >= h - 3 else BLACK, "leg_bl": lambda f, x, y, w, h: BLACK, "shin_bl": lambda f, x, y, w, h: WHITE if y > 1 else BLACK, "paw_fl|paw_bl": lambda f, x, y, w, h: WHITE}, 6)
+    return fine(img, "PitBull", 1, 1, IRIS, BLACK2)
+
+
 # ------------------------------------------------------------------ pictures for the list: a face, a ring, a moth, an egg
 
 def picture(rows, colours):
@@ -258,9 +335,16 @@ def pictures():
              ".wWWWwffffwWWWw.", "..wWWw.LL.wWWw..", "..wWw.LhhL.wWw..", "...w..LhhL..w...", "......LhhL......", ".......LL.......", "................"]
     egg = ["................", "......oooo......", ".....oeeeeo.....", "....oeseeeeo....", "....oeseeeeo....", "...oeseeeeeeo...", "...oeeekeeeeo...", "...oeekkkeeeo...", "..oeeeekekeeeo..",
            "..oeekkkkkkeeo..", "..oeeeekekeeeo..", "...oeekkkeeeo...", "...oeeekeeeeo...", "....oeeeeeeo....", ".....oooooo.....", "................"]
+    shep = ["................", "..s..........s..", "..ss........ss..", "..sps......sps..", "..spps.ss.spps..", "..ssssssssssss..", "...tttttttttt...", "...tgettttget...",
+            "...teettttee.t..".replace(" ", "")[:16], "...tttssssttt...", "...ccssnnsscc...", "....cssnnssc....", ".....ssssss.....", "......crrc......", ".......rr.......", "................"]
+    shep[8] = "...teetttteet..."
+    pitp = ["................", "................", "....kkkwwkkk....", ".llkkkkwwkkkkll.", "llpkkkkwwkkkkpll", "lp.kgekwwkgek.pl", "...keekwwkeek...", "...kkkwwwwkkk...",
+            "...kkwwnnwwkk...", "...kwwwnnwwwk...", "...wwwwwwwwww...", "....wkkwwkkw....", ".....wwrrww.....", ".......rr.......", "................", "................"]
     return (dogp, picture(ring, {"o": (96, 62, 16), "g": GOLD2, "G": GOLD, "s": SHINE}),
             picture(mothp, {"a": RIM, "w": RIM, "W": WING, "f": FACE, "l": LID, "m": LIP, "L": LAMP, "h": HOT}),
-            picture(egg, {"o": (120, 92, 86), "e": PALE, "s": (246, 232, 226), "k": STITCH}))
+            picture(egg, {"o": (120, 92, 86), "e": PALE, "s": (246, 232, 226), "k": STITCH}),
+            picture(shep, {"s": SADDLE, "p": PINK, "t": TAN, "c": CREAM, "e": DARK, "g": GLINT, "n": (16, 14, 16), "r": TONGUE}),
+            picture(pitp, {"k": BLACK, "p": PINK, "w": WHITE, "e": DARK, "i": IRIS, "g": GLINT, "n": (16, 14, 16), "r": TONGUE, "l": BLACK2}))
 
 
 # ------------------------------------------------------------------ a preview: the boxes, flat shaded
@@ -275,6 +359,7 @@ def turn(r):
 
 def draw(cls, img, yaw, pitch, size=420, zoom=13.0, pose=None):
     tex = np.asarray(img).astype(float)
+    fineness = 2 if img.width == 256 else 1
     colour, depth = np.full((size, size, 3), (58, 56, 64), float), np.full((size, size), 1e9)
     view = turn(np.array([pitch, 0, 0])) @ turn(np.array([0, yaw, 0]))
     frames = {"root": (np.eye(3), np.zeros(3))}
@@ -296,7 +381,7 @@ def draw(cls, img, yaw, pitch, size=420, zoom=13.0, pose=None):
             if N[2] > 0:
                 continue
             light = 0.62 + 0.38 * max(0, float((R @ np.array(m, float)) @ np.array([-.35, -.85, -.4])))
-            col = tex[(y0 + b.astype(int)).ravel(), (x0 + a.astype(int)).ravel(), :3] * light
+            col = tex[((y0 + b) * fineness).astype(int).ravel(), ((x0 + a) * fineness).astype(int).ravel(), :3] * light
             X, Y = (size / 2 + P[:, 0] * zoom).astype(int), (size / 2 + P[:, 1] * zoom).astype(int)
             ok = (X >= 0) & (X < size) & (Y >= 0) & (Y < size)
             i = np.where(ok)[0]
@@ -308,6 +393,18 @@ def draw(cls, img, yaw, pitch, size=420, zoom=13.0, pose=None):
             near = best < depth
             depth[near], colour[near] = best[near], face_colour[near]
     return Image.fromarray(colour.clip(0, 255).astype("uint8"))
+
+
+def preview3(path, s, p):
+    """The good dogs."""
+    shots = [draw("Shepherd", s, .7, .25), draw("Shepherd", s, 0, .1), draw("Shepherd", s, 1.5, .1), draw("PitBull", p, .7, .25), draw("PitBull", p, 0, .1), draw("PitBull", p, 1.5, .1)]
+    sheet = Image.new("RGB", (420 * 3, 840))
+    for i, q in enumerate(shots):
+        sheet.paste(q, (i % 3 * 420, i // 3 * 420))
+    for i, q in enumerate(pictures()[4:]):
+        q = q.resize((80, 80), 0)
+        sheet.paste(q, (10 + i * 90, 750), q)
+    sheet.save(path)
 
 
 def preview2(path, m, h):
@@ -431,11 +528,15 @@ if __name__ == "__main__":
             preview(sys.argv[2], d, h)
         elif what == "preview2":
             preview2(sys.argv[2], m, n)
+        elif what == "preview3":
+            preview3(sys.argv[2], shepherd(), pit())
         else:
             d.save(A + "textures/entity/blind_dog.png")
             h.save(A + "textures/entity/crawling_hand.png")
             m.save(A + "textures/entity/lantern_moth.png")
             moth(True).save(A + "textures/entity/lantern_moth_eyes.png")
             n.save(A + "textures/entity/pallid_hen.png")
-            for name, img in zip(("blind_dog", "hand", "lantern_moth", "pallid_hen"), pictures()):
+            shepherd().save(A + "textures/entity/german_shepherd.png")
+            pit().save(A + "textures/entity/pit_bull.png")
+            for name, img in zip(("blind_dog", "hand", "lantern_moth", "pallid_hen", "german_shepherd", "pit_bull"), pictures()):
                 img.save(A + "textures/item/pet_%s.png" % name)

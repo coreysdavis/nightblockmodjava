@@ -903,5 +903,9 @@
   "subtitles.nightblock.pet_hen_cluck": "The Hen clucks, slowly",
   "subtitles.nightblock.pet_hen_inside": "Something breathes in the Hen",
   "subtitles.nightblock.pet_hen_egg": "The Hen lays an egg",
-  "subtitles.nightblock.pet_hen_dies": "The Hen screams"
+  "subtitles.nightblock.pet_hen_dies": "The Hen screams",
+  "entity.nightblock.german_shepherd": "German Shepherd",
+  "item.nightblock.pet_german_shepherd": "German Shepherd",
+  "entity.nightblock.pit_bull": "Tuxedo Pit Bull",
+  "item.nightblock.pet_pit_bull": "Tuxedo Pit Bull"
 }

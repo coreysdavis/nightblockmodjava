@@ -43,6 +43,8 @@ final class PetModels {
 
     static final ModelLayerLocation MOTH = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "lantern_moth"), "main");
     static final ModelLayerLocation HEN = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "pallid_hen"), "main");
+    static final ModelLayerLocation SHEPHERD = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "german_shepherd"), "main");
+    static final ModelLayerLocation PIT_BULL = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "pit_bull"), "main");
 
     /** One box: the pivot (x y z) and turn (rx ry rz) from its parent, where it is on the skin (u v), its corner (bx by bz) and size (w h d). */
     private static PartDefinition part(PartDefinition in, String name, double x, double y, double z, double rx, double ry, double rz,
@@ -429,6 +431,177 @@ final class PetModels {
         }
     }
 
+    // ---------------------------------------------------------------- the good dogs
+
+    /** How both of them move; only their shapes differ. Both are made of the same named parts. */
+    abstract static class GoodDogModel extends HierarchicalModel<Pets.GoodDog> {
+        private final ModelPart root, body, neck, head, jaw, tongue, earL, earR, tail, legFL, legFR, legBL, legBR, shinBL, shinBR, pawBL, pawBR;
+        private float partial;
+
+        GoodDogModel(ModelPart root) {
+            this.root = root;
+            body = root.getChild("body");
+            neck = body.getChild("neck");
+            head = neck.getChild("head");
+            jaw = head.getChild("jaw");
+            tongue = jaw.getChild("tongue");
+            earL = head.getChild("ear_l");
+            earR = head.getChild("ear_r");
+            tail = body.getChild("tail");
+            legFL = root.getChild("leg_fl");
+            legFR = root.getChild("leg_fr");
+            legBL = root.getChild("leg_bl");
+            legBR = root.getChild("leg_br");
+            shinBL = legBL.getChild("shin_bl");
+            shinBR = legBR.getChild("shin_br");
+            pawBL = shinBL.getChild("paw_bl");
+            pawBR = shinBR.getChild("paw_br");
+        }
+
+        @Override
+        public ModelPart root() {
+            return root;
+        }
+
+        @Override
+        public void prepareMobModel(Pets.GoodDog e, float limb, float amount, float partial) {
+            this.partial = partial;
+        }
+
+        @Override
+        public void setupAnim(Pets.GoodDog e, float limb, float amount, float age, float yaw, float pitch) {
+            root.getAllParts().forEach(ModelPart::resetPose);
+            float step = limb * 0.75F, swing = Math.min(1, amount * 1.3F);
+            legFL.xRot += Mth.cos(step) * 0.8F * swing;
+            legFR.xRot -= Mth.cos(step) * 0.8F * swing;
+            legBL.xRot -= Mth.cos(step) * 0.7F * swing;
+            legBR.xRot += Mth.cos(step) * 0.7F * swing;
+            float s = Mth.lerp(partial, e.sitO, e.sit);
+            s = s * s * (3 - 2 * s);
+            boolean happy = e.tickCount < e.happyUntil;
+            if (s > 0) {
+                body.xRot -= 0.5F * s;
+                body.y += 3.2F * s;
+                body.z += 1.0F * s;
+                neck.xRot += 0.35F * s;
+                head.xRot += 0.15F * s;
+                legFL.z += 1.0F * s;
+                legFR.z += 1.0F * s;
+                fold(legBL, shinBL, pawBL, s);
+                fold(legBR, shinBR, pawBR, s);
+                tail.xRot += 0.55F * s;
+            }
+            // The tail says it all; when it is petted the whole dog wags.
+            float wag = Mth.sin(age * (happy ? 1.5F : 0.55F)) * (happy ? 0.85F : 0.4F);
+            tail.yRot = wag;
+            if (happy) body.yRot += wag * 0.09F;
+            neck.yRot = Mth.clamp(yaw, -60, 60) * Mth.DEG_TO_RAD * 0.5F;
+            head.yRot = neck.yRot;
+            head.xRot += pitch * Mth.DEG_TO_RAD * 0.6F;
+            // Now and then it puts its head on one side.
+            float tilt = Mth.clamp((Mth.sin(age * 0.031F) - 0.82F) * 9, 0, 1);
+            head.zRot += 0.3F * tilt;
+            boolean pant = happy || Mth.sin(age * 0.017F + e.getId()) > 0;
+            jaw.xRot += pant ? 0.28F + Mth.sin(age * 0.9F) * 0.06F : 0.02F;
+            tongue.visible = pant;
+            earL.zRot += Mth.sin(age * 0.05F) * 0.05F;
+            earR.zRot -= Mth.sin(age * 0.05F + 1) * 0.05F;
+        }
+
+        /** A back leg tucked under it: the haunch forward, the foot flat. */
+        private static void fold(ModelPart leg, ModelPart shin, ModelPart paw, float s) {
+            leg.y += 4.2F * s;
+            leg.z -= 0.6F * s;
+            leg.xRot = Mth.lerp(s, leg.xRot, -1.15F);
+            shin.xRot = Mth.lerp(s, shin.xRot, 2.5F);
+            paw.xRot = Mth.lerp(s, paw.xRot, -1.35F);
+        }
+    }
+
+    static final class Shepherd extends GoodDogModel {
+        Shepherd(ModelPart root) {
+            super(root);
+        }
+
+        static LayerDefinition create() {
+            MeshDefinition mesh = new MeshDefinition();
+            PartDefinition root = mesh.getRoot();
+            PartDefinition body = part(root, "body", 0, 12.5, 0, 0, 0, 0, 0, 0, -3.5, -4, -8, 7, 8, 9);
+            PartDefinition loin = part(body, "loin", 0, -0.4, 0.5, -0.08, 0, 0, 34, 0, -3, -3.2, 0, 6, 7, 8);
+            PartDefinition neck = part(body, "neck", 0, -1.5, -6.5, -0.75, 0, 0, 64, 0, -2.5, -3, -5, 5, 6, 7);
+            PartDefinition collar = part(neck, "collar", 0, 0, -3, 0, 0, 0, 0, 44, -3, -3.5, -1, 6, 7, 1);
+            PartDefinition tag = part(collar, "tag", 0, 3.5, -0.5, 0.75, 0, 0, 16, 44, -0.5, 0, -0.5, 1, 2, 1);
+            PartDefinition head = part(neck, "head", 0, -0.8, -4.6, 0.75, 0, 0, 90, 0, -3, -4, -4.5, 6, 6, 6);
+            PartDefinition snout = part(head, "snout", 0, 0, -4.5, 0.06, 0, 0, 0, 18, -1.5, -1, -4.5, 3, 2, 5);
+            PartDefinition nose = part(snout, "nose", 0, -1, -4.5, 0, 0, 0, 18, 18, -1, -0.3, -0.5, 2, 1, 1);
+            PartDefinition jaw = part(head, "jaw", 0, 1, -4, 0, 0, 0, 32, 18, -1, 0, -4, 2, 1, 4);
+            PartDefinition tongue = part(jaw, "tongue", 0, -0.2, -2.8, 0.25, 0, 0, 46, 18, -0.5, 0, -2.6, 1, 1, 3);
+            PartDefinition ear_l = part(head, "ear_l", 1.9, -3.6, 0, -0.05, 0, 0.14, 56, 18, -1.5, -3, -0.5, 3, 3, 1);
+            PartDefinition ear_r = part(head, "ear_r", -1.9, -3.6, 0, -0.05, 0, -0.14, 56, 18, -1.5, -3, -0.5, 3, 3, 1);
+            PartDefinition tail = part(body, "tail", 0, -2, 8, -0.95, 0, 0, 0, 27, -1.5, -1.5, 0, 3, 3, 9);
+            PartDefinition leg_fl = part(root, "leg_fl", 2.2, 14.5, -5.8, 0, 0, 0, 64, 18, -1.2, -1, -1.5, 2, 10, 3);
+            PartDefinition paw_fl = part(leg_fl, "paw_fl", 0, 8.5, 0, 0, 0, 0, 76, 18, -1.7, -1, -2.3, 3, 2, 4);
+            PartDefinition leg_fr = part(root, "leg_fr", -2.2, 14.5, -5.8, 0, 0, 0, 64, 18, -0.8, -1, -1.5, 2, 10, 3);
+            PartDefinition paw_fr = part(leg_fr, "paw_fr", 0, 8.5, 0, 0, 0, 0, 76, 18, -1.3, -1, -2.3, 3, 2, 4);
+            PartDefinition leg_bl = part(root, "leg_bl", 2.2, 13.5, 6, -0.25, 0, 0, 92, 18, -1, -1.5, -2, 2, 7, 4);
+            PartDefinition shin_bl = part(leg_bl, "shin_bl", 0, 5, 0.6, 0.55, 0, 0, 106, 18, -0.9, 0, -1, 2, 5, 2);
+            PartDefinition paw_bl = part(shin_bl, "paw_bl", 0, 4.6, 0, -0.3, 0, 0, 76, 18, -1.4, -0.8, -2.3, 3, 2, 4);
+            PartDefinition leg_br = part(root, "leg_br", -2.2, 13.5, 6, -0.25, 0, 0, 92, 18, -1, -1.5, -2, 2, 7, 4);
+            PartDefinition shin_br = part(leg_br, "shin_br", 0, 5, 0.6, 0.55, 0, 0, 106, 18, -1.1, 0, -1, 2, 5, 2);
+            PartDefinition paw_br = part(shin_br, "paw_br", 0, 4.6, 0, -0.3, 0, 0, 76, 18, -1.6, -0.8, -2.3, 3, 2, 4);
+            return LayerDefinition.create(mesh, 128, 64);
+        }
+    }
+
+    static final class PitBull extends GoodDogModel {
+        PitBull(ModelPart root) {
+            super(root);
+        }
+
+        static LayerDefinition create() {
+            MeshDefinition mesh = new MeshDefinition();
+            PartDefinition root = mesh.getRoot();
+            PartDefinition body = part(root, "body", 0, 14, 0, 0, 0, 0, 0, 0, -4, -4, -7, 8, 8, 8);
+            PartDefinition loin = part(body, "loin", 0, -0.6, 0.5, 0, 0, 0, 34, 0, -3, -3, 0, 6, 6, 7);
+            PartDefinition neck = part(body, "neck", 0, -1.2, -5.8, -0.6, 0, 0, 64, 0, -3, -3, -4, 6, 6, 6);
+            PartDefinition collar = part(neck, "collar", 0, 0, -2.2, 0, 0, 0, 0, 44, -3.5, -3.5, -1, 7, 7, 1);
+            PartDefinition tag = part(collar, "tag", 0, 3.5, -0.5, 0.6, 0, 0, 18, 44, -0.5, 0, -0.5, 1, 2, 1);
+            PartDefinition head = part(neck, "head", 0, -0.8, -3.6, 0.6, 0, 0, 90, 0, -4, -4, -5, 8, 6, 6);
+            PartDefinition snout = part(head, "snout", 0, 0, -5, 0, 0, 0, 0, 18, -2.5, -1.2, -3, 5, 3, 3);
+            PartDefinition nose = part(snout, "nose", 0, -1.2, -3, 0, 0, 0, 18, 18, -1, -0.2, -0.5, 2, 1, 1);
+            PartDefinition jaw = part(head, "jaw", 0, 1.6, -4.6, 0, 0, 0, 32, 18, -2, 0, -3, 4, 1, 4);
+            PartDefinition tongue = part(jaw, "tongue", 0, -0.2, -1.8, 0.25, 0, 0, 50, 18, -1, 0, -2.4, 2, 1, 3);
+            PartDefinition ear_l = part(head, "ear_l", 3.4, -3.6, -1, 0.15, 0, 0.55, 62, 18, 0, -0.5, -1.5, 3, 1, 3);
+            PartDefinition ear_r = part(head, "ear_r", -3.4, -3.6, -1, 0.15, 0, -0.55, 62, 18, -3, -0.5, -1.5, 3, 1, 3);
+            PartDefinition tail = part(body, "tail", 0, -2.6, 7.3, -0.35, 0, 0, 0, 27, -0.5, -0.5, 0, 1, 1, 8);
+            PartDefinition leg_fl = part(root, "leg_fl", 2.8, 16, -4.8, 0, 0, 0, 76, 18, -1.5, -1, -1.5, 3, 8, 3);
+            PartDefinition paw_fl = part(leg_fl, "paw_fl", 0, 7, 0, 0, 0, 0, 90, 18, -2, -1, -2.3, 4, 2, 4);
+            PartDefinition leg_fr = part(root, "leg_fr", -2.8, 16, -4.8, 0, 0, 0, 76, 18, -1.5, -1, -1.5, 3, 8, 3);
+            PartDefinition paw_fr = part(leg_fr, "paw_fr", 0, 7, 0, 0, 0, 0, 90, 18, -2, -1, -2.3, 4, 2, 4);
+            PartDefinition leg_bl = part(root, "leg_bl", 2.2, 14.5, 5.4, -0.25, 0, 0, 24, 27, -1, -1.5, -2, 3, 6, 4);
+            PartDefinition shin_bl = part(leg_bl, "shin_bl", 0.5, 4.2, 0.5, 0.55, 0, 0, 40, 27, -1, 0, -1, 2, 5, 2);
+            PartDefinition paw_bl = part(shin_bl, "paw_bl", 0, 4.6, 0, -0.3, 0, 0, 50, 27, -1.5, -0.8, -2.3, 3, 2, 4);
+            PartDefinition leg_br = part(root, "leg_br", -2.2, 14.5, 5.4, -0.25, 0, 0, 24, 27, -2, -1.5, -2, 3, 6, 4);
+            PartDefinition shin_br = part(leg_br, "shin_br", -0.5, 4.2, 0.5, 0.55, 0, 0, 40, 27, -1, 0, -1, 2, 5, 2);
+            PartDefinition paw_br = part(shin_br, "paw_br", 0, 4.6, 0, -0.3, 0, 0, 50, 27, -1.5, -0.8, -2.3, 3, 2, 4);
+            return LayerDefinition.create(mesh, 128, 64);
+        }
+    }
+
+    static final class GoodDogRenderer extends MobRenderer<Pets.GoodDog, GoodDogModel> {
+        private final ResourceLocation skin;
+
+        GoodDogRenderer(EntityRendererProvider.Context ctx, GoodDogModel model, String name) {
+            super(ctx, model, 0.45F);
+            skin = new ResourceLocation(Nightblock.MODID, "textures/entity/" + name + ".png");
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Pets.GoodDog e) {
+            return skin;
+        }
+    }
+
     // ---------------------------------------------------------------- on the shrine's page
 
     private static final Map<Pets.Kind, Pets.Pet> SHOWN = new EnumMap<>(Pets.Kind.class);
@@ -448,6 +621,6 @@ final class PetModels {
         pet.yBodyRot = pet.yBodyRotO = pet.yHeadRot = pet.yHeadRotO = turn;
         pet.setYRot(turn);
         pet.tickCount = (int) (net.minecraft.Util.getMillis() / 50 % 72000);
-        InventoryScreen.renderEntityInInventory(g, x, y, k == Pets.Kind.DOG ? 27 : k == Pets.Kind.HEN ? 36 : 44, new Quaternionf().rotateZ(Mth.PI).rotateX(-0.35F), null, pet);
+        InventoryScreen.renderEntityInInventory(g, x, y, k == Pets.Kind.DOG ? 27 : k == Pets.Kind.SHEPHERD ? 28 : k == Pets.Kind.PIT_BULL ? 32 : k == Pets.Kind.HEN ? 36 : 44, new Quaternionf().rotateZ(Mth.PI).rotateX(-0.35F), null, pet);
     }
 }

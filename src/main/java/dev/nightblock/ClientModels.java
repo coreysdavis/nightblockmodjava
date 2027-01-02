@@ -76,6 +76,8 @@ public final class ClientModels {
         e.registerLayerDefinition(PetModels.HAND, PetModels.Hand::create);
         e.registerLayerDefinition(PetModels.MOTH, PetModels.Moth::create);
         e.registerLayerDefinition(PetModels.HEN, PetModels.Hen::create);
+        e.registerLayerDefinition(PetModels.SHEPHERD, PetModels.Shepherd::create);
+        e.registerLayerDefinition(PetModels.PIT_BULL, PetModels.PitBull::create);
         e.registerLayerDefinition(GnomeScareModel.LAYER, GnomeScareModel::create);
         e.registerLayerDefinition(CarrierModel.LAYER, CarrierModel::create);
         e.registerLayerDefinition(LamplighterModel.LAYER, LamplighterModel::create);
@@ -144,6 +146,8 @@ public final class ClientModels {
         e.registerEntityRenderer(Pets.HAND.get(), PetModels.HandRenderer::new);
         e.registerEntityRenderer(Pets.MOTH.get(), PetModels.MothRenderer::new);
         e.registerEntityRenderer(Pets.HEN.get(), PetModels.HenRenderer::new);
+        e.registerEntityRenderer(Pets.SHEPHERD.get(), ctx -> new PetModels.GoodDogRenderer(ctx, new PetModels.Shepherd(ctx.bakeLayer(PetModels.SHEPHERD)), "german_shepherd"));
+        e.registerEntityRenderer(Pets.PIT_BULL.get(), ctx -> new PetModels.GoodDogRenderer(ctx, new PetModels.PitBull(ctx.bakeLayer(PetModels.PIT_BULL)), "pit_bull"));
         e.registerEntityRenderer(ModMobs.PALLBEARER.get(), CarrierModel.Renderer::new);
         e.registerEntityRenderer(Lamplighter.TYPE.get(), LamplighterModel.Renderer::new);
         e.registerEntityRenderer(Choir.TYPE.get(), ChoirModel.Renderer::new);

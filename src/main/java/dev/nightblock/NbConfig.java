@@ -1126,7 +1126,7 @@ public final class NbConfig {
         public int gnomeWarnTicks = 40;
         /**
          * Relic pets (0.190.0), on the Relic Shrine's Pets page. relicPets: whether there are any. petDogStars, petHandStars, petMothStars,
-         * petHenStars:
+         * petHenStars, petShepherdStars, petPitBullStars:
          * what each costs, once, for good. petCallCost: emeralds to call one, each run. petHealth: how much it can take; one
          * that dies can be called again the next morning. petDogRange: how far from its owner the Blind Dog smells a special
          * monster or boss; petHandRange: how far from its owner the Hand goes for what lies about (blocks).
@@ -1134,7 +1134,7 @@ public final class NbConfig {
          * the Pallid Hen lays an egg after this long, or up to twice this long.
          */
         public boolean relicPets = true;
-        public int petDogStars = 30, petHandStars = 30, petMothStars = 30, petHenStars = 30, petCallCost = 25, petHealth = 30, petHenEggSeconds = 300;
+        public int petDogStars = 30, petHandStars = 30, petMothStars = 30, petHenStars = 30, petShepherdStars = 30, petPitBullStars = 30, petCallCost = 25, petHealth = 30, petHenEggSeconds = 300;
         public double petDogRange = 48, petHandRange = 24, petMothRange = 40;
         public boolean skipToDawnOnClear = true;
         public int baseMobs = 6;

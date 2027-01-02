@@ -50,7 +50,8 @@ import java.util.UUID;
  * emeralds, each run anew, at a shrine that stands in the world (not from /nb menu). One at a time each. Each has one job
  * and none of them fights (that is the Night Hound, NightBone): the Blind Dog smells out the next special monster or boss
  * before anyone sees it, the Hand fetches what lies about, the Lantern Moth hangs over a friend who is down or a powerup,
- * and the Pallid Hen lays eggs. They are company first: nothing here decides a night.
+ * and the Pallid Hen lays eggs. The German Shepherd and the Tuxedo Pit Bull are only good dogs, and meant to be sweet
+ * (user 2027-01-02, for their child): the one place here where nothing is wrong. They are company first: nothing here decides a night.
  *
  * What is called is kept with the player (their persistent data), not in the world: the creature itself is never saved,
  * and is made anew beside its owner whenever it is missing (they logged in, or went somewhere else).
@@ -62,7 +63,9 @@ final class Pets {
         DOG("blind_dog", "The Blind Dog", "It has no eyes, and does not need them. It growls toward the nearest special monster or boss until you have seen it."),
         HAND("hand", "The Hand", "Somebody's left hand, wedding ring and all. It fetches emeralds and whatever lies about, but leaves powerups to you."),
         MOTH("lantern_moth", "The Lantern Moth", "It has a face, and the face is asleep. It hangs its light over a friend who is down, or a powerup that lies about."),
-        HEN("pallid_hen", "The Pallid Hen", "Somebody opened it, put something in, and sewed it shut. It still lays eggs.");
+        HEN("pallid_hen", "The Pallid Hen", "Somebody opened it, put something in, and sewed it shut. It still lays eggs."),
+        SHEPHERD("german_shepherd", "German Shepherd", "A good dog, with nothing wrong with it at all. It comes along, sits when told, and loves to be petted."),
+        PIT_BULL("pit_bull", "Tuxedo Pit Bull", "A good dog in its best black and white. It comes along, sits when told, and loves to be petted.");
 
         final String id, title, about;
 
@@ -79,6 +82,8 @@ final class Pets {
                 case HAND -> s.petHandStars;
                 case MOTH -> s.petMothStars;
                 case HEN -> s.petHenStars;
+                case SHEPHERD -> s.petShepherdStars;
+                case PIT_BULL -> s.petPitBullStars;
             };
         }
 
@@ -96,6 +101,10 @@ final class Pets {
             () -> EntityType.Builder.<LanternMoth>of(LanternMoth::new, MobCategory.MISC).sized(0.6F, 0.6F).clientTrackingRange(8).noSave().build("nightblock:lantern_moth"));
     static final RegistryObject<EntityType<PallidHen>> HEN = ModMobs.ENTITIES.register("pallid_hen",
             () -> EntityType.Builder.<PallidHen>of(PallidHen::new, MobCategory.MISC).sized(0.6F, 0.9F).clientTrackingRange(8).noSave().build("nightblock:pallid_hen"));
+    static final RegistryObject<EntityType<GoodDog>> SHEPHERD = ModMobs.ENTITIES.register("german_shepherd",
+            () -> EntityType.Builder.<GoodDog>of(GoodDog::new, MobCategory.MISC).sized(0.7F, 1.0F).clientTrackingRange(8).noSave().build("nightblock:german_shepherd"));
+    static final RegistryObject<EntityType<GoodDog>> PIT_BULL = ModMobs.ENTITIES.register("pit_bull",
+            () -> EntityType.Builder.<GoodDog>of(GoodDog::new, MobCategory.MISC).sized(0.7F, 0.85F).clientTrackingRange(8).noSave().build("nightblock:pit_bull"));
     /** Their pictures for the shrine's list. */
     static final Map<Kind, RegistryObject<Item>> ICONS = new java.util.EnumMap<>(Kind.class);
 
@@ -114,6 +123,8 @@ final class Pets {
             case HAND -> HAND.get();
             case MOTH -> MOTH.get();
             case HEN -> HEN.get();
+            case SHEPHERD -> SHEPHERD.get();
+            case PIT_BULL -> PIT_BULL.get();
         };
     }
 
@@ -966,6 +977,110 @@ final class Pets {
         @Override
         protected SoundEvent getDeathSound() {
             return Sfx.event("pet_hen_dies");
+        }
+    }
+
+    // ---------------------------------------------------------------- the good dogs
+
+    /** The German Shepherd and the Tuxedo Pit Bull: nothing but company. */
+    static final class GoodDog extends Pet {
+        private static final EntityDataAccessor<Boolean> SIT = SynchedEntityData.defineId(GoodDog.class, EntityDataSerializers.BOOLEAN);
+        private static final byte PETTED = 101;
+
+        /** On the player's side: how far down it sits, and until when it is beside itself with joy. */
+        float sit, sitO;
+        int happyUntil;
+        private int still;
+
+        GoodDog(EntityType<? extends GoodDog> type, Level level) {
+            super(type, level);
+        }
+
+        @Override
+        Kind kind() {
+            return getType() == PIT_BULL.get() ? Kind.PIT_BULL : Kind.SHEPHERD;
+        }
+
+        private float voice() {
+            return (kind() == Kind.PIT_BULL ? 0.82F : 0.95F) + random.nextFloat() * 0.08F;
+        }
+
+        @Override
+        void hello() {
+            playSound(net.minecraft.sounds.SoundEvents.WOLF_AMBIENT, 0.8F, voice());
+        }
+
+        @Override
+        void puff() {
+            if (level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.3, getZ(), 8, 0.25, 0.15, 0.25, 0.01);
+        }
+
+        @Override
+        protected void defineSynchedData() {
+            super.defineSynchedData();
+            entityData.define(SIT, false);
+        }
+
+        @Override
+        protected void registerGoals() {
+            super.registerGoals();
+            goalSelector.addGoal(8, new net.minecraft.world.entity.ai.goal.LookAtPlayerGoal(this, Player.class, 8, 0.1F));
+        }
+
+        /** Anybody may pet it; its owner's hand also tells it to sit or to come. */
+        @Override
+        protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+            if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+            if (level().isClientSide) return InteractionResult.SUCCESS;
+            level().broadcastEntityEvent(this, PETTED);
+            playSound(net.minecraft.sounds.SoundEvents.WOLF_PANT, 0.8F, voice());
+            still = 0;
+            super.mobInteract(player, hand);
+            return InteractionResult.CONSUME;
+        }
+
+        @Override
+        public void handleEntityEvent(byte id) {
+            if (id != PETTED) {
+                super.handleEntityEvent(id);
+                return;
+            }
+            happyUntil = tickCount + 80;
+            for (int i = 0; i < 6; i++)
+                level().addParticle(ParticleTypes.HEART, getRandomX(0.9), getY() + 0.7 + random.nextDouble() * 0.5, getRandomZ(0.9), 0, 0.03, 0);
+        }
+
+        @Override
+        public void customServerAiStep() {
+            super.customServerAiStep();
+            // It sits when told to, and by itself when nobody has gone anywhere for a while.
+            still = getNavigation().isInProgress() ? 0 : still + 1;
+            boolean down = staying() ? onGround() : still > 160;
+            if (down != entityData.get(SIT)) entityData.set(SIT, down);
+            if (random.nextInt(700) == 0) playSound(random.nextInt(3) == 0 ? net.minecraft.sounds.SoundEvents.WOLF_AMBIENT : net.minecraft.sounds.SoundEvents.WOLF_PANT, 0.4F, voice());
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (!level().isClientSide) return;
+            sitO = sit;
+            sit = Mth.approach(sit, entityData.get(SIT) ? 1 : 0, 0.12F);
+        }
+
+        @Override
+        protected SoundEvent getHurtSound(DamageSource source) {
+            return net.minecraft.sounds.SoundEvents.WOLF_HURT;
+        }
+
+        @Override
+        protected SoundEvent getDeathSound() {
+            return net.minecraft.sounds.SoundEvents.WOLF_WHINE;
+        }
+
+        @Override
+        public float getVoicePitch() {
+            return voice();
         }
     }
 }
