@@ -3327,7 +3327,8 @@ sends the first away. None of them fights, and they are never stronger from one 
 - Right-click your pet to make it wait, and again to bring it along. If you get far away, or go to another place, it turns up
   beside you.
 - Players, Sentry Guns and Wardens cannot hurt it, falls do not either, and no shot stops in it. Explosions, fire and lava can.
-  If it dies it is gone until the next morning, and then it costs the emeralds again.
+  If it dies it is gone until the next morning, and then it costs the emeralds again. The **German Shepherd** and the
+  **Tuxedo Pit Bull** cannot be hurt by anything.
 - It is separate from the Night Hounds below: you can have both.
 
 Settings: `relicPets` (true), `petDogStars` (30), `petHandStars` (30), `petMothStars` (30), `petHenStars` (30), `petShepherdStars` (30), `petPitBullStars` (30), `petCallCost` (25), `petHealth` (30), `petDogRange` (48),

@@ -107,9 +107,9 @@ final class Pets {
     static final RegistryObject<EntityType<PallidHen>> HEN = ModMobs.ENTITIES.register("pallid_hen",
             () -> EntityType.Builder.<PallidHen>of(PallidHen::new, MobCategory.MISC).sized(0.6F, 0.9F).clientTrackingRange(8).noSave().build("nightblock:pallid_hen"));
     static final RegistryObject<EntityType<GoodDog>> SHEPHERD = ModMobs.ENTITIES.register("german_shepherd",
-            () -> EntityType.Builder.<GoodDog>of(GoodDog::new, MobCategory.MISC).sized(0.7F, 1.0F).clientTrackingRange(8).noSave().build("nightblock:german_shepherd"));
+            () -> EntityType.Builder.<GoodDog>of(GoodDog::new, MobCategory.MISC).fireImmune().sized(0.7F, 1.0F).clientTrackingRange(8).noSave().build("nightblock:german_shepherd"));
     static final RegistryObject<EntityType<GoodDog>> PIT_BULL = ModMobs.ENTITIES.register("pit_bull",
-            () -> EntityType.Builder.<GoodDog>of(GoodDog::new, MobCategory.MISC).sized(0.7F, 0.85F).clientTrackingRange(8).noSave().build("nightblock:pit_bull"));
+            () -> EntityType.Builder.<GoodDog>of(GoodDog::new, MobCategory.MISC).fireImmune().sized(0.7F, 0.85F).clientTrackingRange(8).noSave().build("nightblock:pit_bull"));
     /** Their pictures for the shrine's list. */
     static final Map<Kind, RegistryObject<Item>> ICONS = new java.util.EnumMap<>(Kind.class);
 
@@ -1004,6 +1004,17 @@ final class Pets {
         @Override
         Kind kind() {
             return getType() == PIT_BULL.get() ? Kind.PIT_BULL : Kind.SHEPHERD;
+        }
+
+        /** Nothing hurts a good dog (user 2027-01-02); only /kill is let through. */
+        @Override
+        public boolean hurt(DamageSource source, float amount) {
+            return source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && super.hurt(source, amount);
+        }
+
+        @Override
+        public boolean canDrownInFluidType(net.minecraftforge.fluids.FluidType type) {
+            return false;
         }
 
         private float voice() {
