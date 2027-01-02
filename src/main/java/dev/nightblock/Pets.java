@@ -87,6 +87,11 @@ final class Pets {
             };
         }
 
+        /** In a sentence. */
+        String called() {
+            return title.startsWith("The ") ? title : "Your " + title;
+        }
+
         static Kind of(String id) {
             for (Kind k : values()) if (k.id.equals(id)) return k;
             return null;
@@ -345,7 +350,7 @@ final class Pets {
             if (!player.getUUID().equals(owner)) return InteractionResult.PASS;
             stay(!staying());
             getNavigation().stop();
-            player.displayClientMessage(Component.literal(kind().title + (staying() ? " waits here." : " comes with you.")).withStyle(ChatFormatting.GRAY), true);
+            player.displayClientMessage(Component.literal(kind().called() + (staying() ? " waits here." : " comes with you.")).withStyle(ChatFormatting.GRAY), true);
             return InteractionResult.CONSUME;
         }
 
@@ -393,7 +398,7 @@ final class Pets {
             t.remove("hp");
             keep(p, t);
             OUT.remove(p.getUUID());
-            p.displayClientMessage(Component.literal(kind().title + " is gone until morning.").withStyle(ChatFormatting.DARK_RED), true);
+            p.displayClientMessage(Component.literal(kind().called() + " is gone until morning.").withStyle(ChatFormatting.DARK_RED), true);
         }
 
         @Override
@@ -804,8 +809,8 @@ final class Pets {
         static final byte ASLEEP = 0, MARKS = 1, AWAKE = 2;
         private static final EntityDataAccessor<Byte> MOOD = SynchedEntityData.defineId(LanternMoth.class, EntityDataSerializers.BYTE);
 
-        /** What it hangs over: somebody who is down, or a powerup. */
-        @Nullable private Entity over;
+        /** Where it hangs: over the marker of somebody who is down, or a powerup. */
+        @Nullable private Vec3 over;
         private long callAt;
 
         LanternMoth(EntityType<? extends LanternMoth> type, Level level) {
@@ -842,17 +847,18 @@ final class Pets {
             return entityData.get(MOOD);
         }
 
-        /** Somebody who is down (its owner too, so that the others find them), else the nearest powerup. */
+        /** The nearest marker of somebody who is down (they themselves only watch, and fly about), else the nearest powerup. */
         private void look(ServerPlayer p) {
             over = null;
             GameState gs = GameState.get(p.server);
             double r = NbConfig.settings.petMothRange, best = r * r;
-            for (Player o : level().players()) {
-                GameState.RunPlayer rp = gs.players.get(o.getUUID());
-                double d = o.distanceToSqr(p);
-                if (rp == null || !rp.downed || !o.isAlive() || d >= best) continue;
+            for (GameState.RunPlayer rp : gs.players.values()) {
+                if (!rp.downed || rp.downPos == null || Game.downLevel(p.server, rp) != level()) continue;
+                Vec3 at = Vec3.atBottomCenterOf(rp.downPos);
+                double d = at.distanceToSqr(p.position());
+                if (d >= best) continue;
                 best = d;
-                over = o;
+                over = at.add(0, 2.3, 0);
             }
             byte mood = AWAKE;
             if (over == null) {
@@ -861,7 +867,7 @@ final class Pets {
                     double d = it.distanceToSqr(p);
                     if (d >= best) continue;
                     best = d;
-                    over = it;
+                    over = it.position().add(0, 1.3, 0);
                 }
             }
             entityData.set(MOOD, over == null ? ASLEEP : mood);
@@ -873,9 +879,8 @@ final class Pets {
             ServerPlayer p = owner();
             if (p == null || p.level() != level()) return;
             if (tickCount % 10 == 0) look(p);
-            if (over != null && !over.isAlive()) over = null;
             Vec3 to;
-            if (over != null) to = over.position().add(0, over instanceof Player ? 1.9 : 1.3, 0);
+            if (over != null) to = over;
             else if (staying()) to = position();
             else {
                 // Behind a shoulder, where it hides nothing from them.
@@ -1012,7 +1017,7 @@ final class Pets {
 
         @Override
         void puff() {
-            if (level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.3, getZ(), 8, 0.25, 0.15, 0.25, 0.01);
+            if (level() instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.1, getZ(), 4, 0.25, 0.05, 0.25, 0.005);
         }
 
         @Override

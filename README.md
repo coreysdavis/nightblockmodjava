@@ -3319,7 +3319,7 @@ sends the first away. None of them fights, and they are never stronger from one 
 |---|---|---|
 | **The Blind Dog** | Goes a few steps ahead, to one side of you, and points, growling, toward the nearest special monster or boss within 48 blocks, through walls too. Within 16 blocks it bares its teeth. Once you have looked at the monster yourself it lets it go | Skin has grown over where its eyes should be |
 | **The Hand** | Fetches what lies about within 24 blocks, emeralds first, and lays it at your feet. It leaves powerups, things somebody threw down, and things lying nearer to a friend | It is somebody's left hand, with the wedding ring still on |
-| **The Lantern Moth** | Flies to a friend who is down within 40 blocks and hangs its light over them, calling, until they are up or gone. With nobody down it hangs over the nearest powerup. Otherwise it drifts behind your shoulder | It has a person's face, asleep. When somebody goes down, the eyes open |
+| **The Lantern Moth** | Flies to the marker of a friend who is down within 40 blocks and hangs its light over it, calling, until they are up. With nobody down it hangs over the nearest powerup. Otherwise it drifts behind your shoulder | It has a person's face, asleep. When somebody goes down, the eyes open |
 | **The Pallid Hen** | Lays an ordinary egg every 5 to 10 minutes | It was cut open and sewn shut, and something in it breathes out of time with it |
 | **German Shepherd** | Comes along, wags, and loves to be petted (anybody may). Sits when told, or by itself when you stand about | Nothing. It is a good dog |
 | **Tuxedo Pit Bull** | The same | Nothing. It is a good dog |
