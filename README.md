@@ -3306,6 +3306,29 @@ These are the first Nightblock models made with GeckoLib. In 0.60.0 the Gnasher 
 (ice needles from eight collars round a snowflake lamp) were redrawn, taking ideas from the reference art. The models, animations and textures come from
 `tools/make_traps.py`.
 
+### Relic pets (0.190.0)
+
+![The Blind Dog, the Hand and the Pets page](docs/relic_pets.png)
+
+The Relic Shrine has a **Pets** page. A pet is bought **once, with stars** (30 each), and is yours for good, in every run and
+every world. It does not come along by itself: each run you **call it with 25 emeralds**, and only at a Relic Shrine that stands
+in the world. `/nb menu` shows the page and sells the pet, but cannot call it. One pet each at a time; calling the other one
+sends the first away. Neither of them fights, and they are never stronger from one run to the next.
+
+| Pet | What it does | What is wrong with it |
+|---|---|---|
+| **The Blind Dog** | Goes a few steps ahead of you and points, growling, toward the nearest special monster or boss within 48 blocks, through walls too. Within 16 blocks it bares its teeth. Once you have looked at the monster yourself it lets it go | Skin has grown over where its eyes should be |
+| **The Hand** | Fetches what lies about within 24 blocks, emeralds first, and lays it at your feet. It leaves powerups, things somebody threw down, and things lying nearer to a friend | It is somebody's left hand, with the wedding ring still on |
+
+- Right-click your pet to make it wait, and again to bring it along. If you get far away, or go to another place, it turns up
+  beside you.
+- Players, Sentry Guns and Wardens cannot hurt it, falls do not either, and no shot stops in it. Explosions, fire and lava can.
+  If it dies it is gone until the next morning, and then it costs the emeralds again.
+- It is separate from the Night Hounds below: you can have both.
+
+Settings: `relicPets` (true), `petDogStars` (30), `petHandStars` (30), `petCallCost` (25), `petHealth` (30), `petDogRange` (48),
+`petHandRange` (24). Skins, pictures and sounds: `tools/make_pets.py`. Everybody needs the same version (network 65).
+
 ### Night Bones: a hound of your own (0.39.0)
 
 A **Night Bone** (a pale bone with a little blue moon worn into it) tames a Night Hound, sometimes. Hounds a player kills

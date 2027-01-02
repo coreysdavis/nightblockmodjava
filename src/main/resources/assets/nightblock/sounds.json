@@ -1,4 +1,46 @@
 {
+ "pet_dog_growl": {
+  "subtitle": "subtitles.nightblock.pet_dog_growl",
+  "sounds": [
+   {"name": "nightblock:pet_dog_growl", "attenuation_distance": 24}
+  ]
+ },
+ "pet_dog_snarl": {
+  "subtitle": "subtitles.nightblock.pet_dog_snarl",
+  "sounds": [
+   {"name": "nightblock:pet_dog_snarl", "attenuation_distance": 24}
+  ]
+ },
+ "pet_dog_sniff": {
+  "subtitle": "subtitles.nightblock.pet_dog_sniff",
+  "sounds": [
+   "nightblock:pet_dog_sniff"
+  ]
+ },
+ "pet_dog_dies": {
+  "subtitle": "subtitles.nightblock.pet_dog_dies",
+  "sounds": [
+   "nightblock:pet_dog_dies"
+  ]
+ },
+ "pet_hand_tap": {
+  "subtitle": "subtitles.nightblock.pet_hand_tap",
+  "sounds": [
+   "nightblock:pet_hand_tap"
+  ]
+ },
+ "pet_hand_grab": {
+  "subtitle": "subtitles.nightblock.pet_hand_grab",
+  "sounds": [
+   "nightblock:pet_hand_grab"
+  ]
+ },
+ "pet_hand_dies": {
+  "subtitle": "subtitles.nightblock.pet_hand_dies",
+  "sounds": [
+   "nightblock:pet_hand_dies"
+  ]
+ },
  "gnome_giggle": {
   "subtitle": "subtitles.nightblock.gnome_giggle",
   "sounds": [

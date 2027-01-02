@@ -24,12 +24,21 @@ import java.util.Map;
 final class Relics {
     private Relics() {}
 
-    static final int FOREVER = 3, START = 4, SPARE = 5, SIDEARM = 6, RECORD = 7, LOOK = 8;
+    static final int FOREVER = 3, START = 4, SPARE = 5, SIDEARM = 6, RECORD = 7, LOOK = 8, PET = 12;
     /** Row.up of a starting gun: not unlocked yet, unlocked, the one in use. */
     static final int LOCKED = 0, OWNED = 1, USED = 2;
 
+    /** Who has it open at a shrine that stands there, not from /nb menu: a pet is only called at one (0.190.0). */
+    private static final java.util.Set<java.util.UUID> AT_SHRINE = new java.util.HashSet<>();
+
     static void open(ServerPlayer p) {
+        open(p, false);
+    }
+
+    static void open(ServerPlayer p, boolean shrine) {
         p.closeContainer();
+        if (shrine) AT_SHRINE.add(p.getUUID());
+        else AT_SHRINE.remove(p.getUUID());
         Arsenal.OPEN.put(p.getUUID(), p.position());
         Net.sendArsenal(p, view(p, true));
     }
@@ -80,12 +89,24 @@ final class Relics {
             ItemStack st = Weapons.create(side);
             if (!st.isEmpty()) rows.add(new Row(SIDEARM, 0, side.id, "spares", st, side.name, "No gun left? Start again with this one.", s.sidearmCost, "", 0, 0, 0, List.of()));
         }
+        if (s.relicPets) for (Pets.Kind k : Pets.Kind.values()) {
+            boolean owned = pr.pets.contains(k.id), here = owned && Pets.out(p, gs) == k;
+            rows.add(new Row(PET, 0, k.id, "pets", new ItemStack(Pets.ICONS.get(k).get()), k.title, k.about, owned ? s.petCallCost : k.stars(),
+                    !owned || here ? "" : notNow(p, gs), 0, 0, here ? USED : owned ? OWNED : LOCKED,
+                    List.of(here ? "It is with you. Use it to make it wait, and again to bring it along." : owned ? "Yours for good. Call it at a shrine, once each run."
+                            : "Yours for good, once bought. Each run you call it again with " + s.petCallCost + " emeralds.")));
+        }
         Looks.rows(pr, rows);
         rows.add(record(Items.CLOCK, "Best run", pr.bestNight + (pr.bestNight == 1 ? " night" : " nights"), "The most nights you have lived through in one run."));
         rows.add(record(Items.ZOMBIE_HEAD, "Monsters killed", String.valueOf(pr.totalKills), "In all your runs together."));
         rows.add(record(Items.GRASS_BLOCK, "Runs finished", String.valueOf(pr.runs), "Every one of them left you stars."));
         if (Looks.need() > 0) rows.add(record(ModContent.LOOKS.get(Looks.Look.HEN).get(), "Prestiges", String.valueOf(pr.prestiges), "Each one gave you something to wear."));
         return new Arsenal.View(open, Arsenal.RELIC, Game.emeralds(p), pr.shards, rows);
+    }
+
+    /** Why a pet cannot be called now; empty: it can. */
+    private static String notNow(ServerPlayer p, GameState gs) {
+        return !AT_SHRINE.contains(p.getUUID()) ? "Only at a shrine" : Pets.mourning(p, gs) ? "In the morning" : "";
     }
 
     /** A click; the bench has made sure that they stand at it. */
@@ -108,6 +129,20 @@ final class Relics {
                 } else break;
                 Profiles.save(p.getUUID());
                 ok = true;
+            }
+            case PET -> {
+                Pets.Kind k = Pets.Kind.of(a.id());
+                if (k == null || !s.relicPets) break;
+                if (!pr.pets.contains(k.id)) {
+                    if (pr.shards < k.stars()) break;
+                    pr.shards -= k.stars();
+                    pr.pets.add(k.id);
+                    Profiles.save(p.getUUID());
+                    ok = true;
+                } else if (Pets.out(p, gs) != k && notNow(p, gs).isEmpty() && Game.pay(p, s.petCallCost)) {
+                    Pets.call(p, gs, k);
+                    ok = true;
+                }
             }
             case LOOK -> ok = Looks.act(p, a.id());
             case SPARE -> {

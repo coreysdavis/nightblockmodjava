@@ -96,6 +96,7 @@ public final class ArsenalScreen extends Screen {
             List<Arsenal.Row> guns = rows("start");
             l.add(new Page("forever", "Upgrades", new ItemStack(Items.NETHER_STAR)));
             l.add(new Page("start", "First gun", guns.isEmpty() ? Gui.gunPicture() : guns.get(0).icon()));
+            l.add(new Page("pets", "Pets", new ItemStack(Pets.ICONS.get(Pets.Kind.DOG).get())));
             l.add(new Page("looks", "Prestige", new ItemStack(ModContent.LOOKS.get(Looks.Look.HEN).get())));
             l.add(new Page("spares", "Spares", new ItemStack(ModContent.ARSENAL_BENCH.get())));
             l.add(new Page("record", "Record", new ItemStack(Items.WRITTEN_BOOK)));
@@ -174,7 +175,7 @@ public final class ArsenalScreen extends Screen {
 
     /** Waits for a later night. */
     private static boolean locked(Arsenal.Row r) {
-        return r.kind() != Arsenal.GUN && (r.kind() < Relics.FOREVER || r.kind() == Gunsmith.PART) && !r.no().isEmpty();
+        return r.kind() != Arsenal.GUN && (r.kind() < Relics.FOREVER || r.kind() == Gunsmith.PART || r.kind() == Relics.PET) && !r.no().isEmpty();
     }
 
     /** Asks twice before it goes. */
@@ -184,7 +185,7 @@ public final class ArsenalScreen extends Screen {
 
     /** Is it paid for in stars? */
     private static boolean stars(Arsenal.Row r) {
-        return r.kind() == Relics.FOREVER || r.kind() == Relics.START;
+        return r.kind() == Relics.FOREVER || r.kind() == Relics.START || r.kind() == Relics.PET && r.up() == Relics.LOCKED;
     }
 
     private boolean canPay(Arsenal.Row r) {
@@ -281,6 +282,10 @@ public final class ArsenalScreen extends Screen {
                 right -= font.width(s);
                 g.drawString(font, s, right, ry + 7, r.up() == Relics.USED ? GOLD : DIM, false);
                 right -= 4;
+            } else if (r.kind() == Relics.PET && r.up() == Relics.USED) {
+                right -= font.width("With you");
+                g.drawString(font, "With you", right, ry + 7, GOLD, false);
+                right -= 4;
             } else if (r.kind() == Gunsmith.PART && r.up() == Gunsmith.ON) {
                 right -= font.width("Fitted");
                 g.drawString(font, "Fitted", right, ry + 7, GOLD, false);
@@ -343,6 +348,10 @@ public final class ArsenalScreen extends Screen {
             g.flush();
             LooksClient.figure(g, x + sw / 2, y + 78, 28, r.id());
             y += 84;
+        } else if (r.kind() == Relics.PET && !small) {
+            g.flush();
+            PetModels.figure(g, x + sw / 2, y + 48, r.id());
+            y += 58;
         } else {
             icon(g, r.icon(), x + sw / 2F, y + (small ? 18 : 25), small ? 28 : 42, locked && !forever && !record);
             y += small ? 36 : 50;
@@ -386,7 +395,10 @@ public final class ArsenalScreen extends Screen {
             else button(g, mx, my, buttonY(), r.up() == Relics.USED ? "Take it off" : "Wear it", -1, true, r.up() == Relics.USED ? 0xFF3A3345 : 0xFF2F4A35);
             return;
         }
-        if (part && r.up() == Gunsmith.ON) {
+        if (r.kind() == Relics.PET && r.up() > 0 && (r.up() == Relics.USED || r.no().isEmpty())) {
+            boolean here = r.up() == Relics.USED;
+            button(g, mx, my, buttonY(), here ? "With you" : canPay(r) ? "Call it" : "Too dear", here ? -1 : r.cost(), !here && canPay(r), 0xFF2F4A35);
+        } else if (part && r.up() == Gunsmith.ON) {
             button(g, mx, my, buttonY(), "Take it off", -1, true, 0xFF2E3F4A);
         } else if (loose) {
             button(g, mx, my, buttonY(), asking() ? "Really sell?" : "Sell for", asking() ? -1 : r.cost(), true, asking() ? 0xFF6A2A22 : 0xFF4A3524);
@@ -444,7 +456,7 @@ public final class ArsenalScreen extends Screen {
     /** The big button: buys, or sells (which asks first). */
     private void main() {
         Arsenal.Row r = row();
-        if (r == null || !r.no().isEmpty()) return;
+        if (r == null || !r.no().isEmpty() || r.kind() == Relics.PET && r.up() == Relics.USED) return;
         if (r.kind() == Relics.LOOK) {
             if (r.up() != Relics.LOCKED || asking()) {
                 sure = 0;

@@ -1,0 +1,280 @@
+package dev.nightblock;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import org.joml.Quaternionf;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * The relic pets (0.190.0, Pets). The Blind Dog: lean and dark, and from the ears forward bare pale skin where its eyes
+ * should be. The Hand: a left hand that walks on its fingers, with a wedding ring on. Every part is one box with its own
+ * pivot, in lines that tools/make_pets.py reads too, to paint the skins and to draw a preview.
+ */
+final class PetModels {
+    private PetModels() {}
+
+    static final ModelLayerLocation DOG = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "blind_dog"), "main");
+    static final ModelLayerLocation HAND = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "crawling_hand"), "main");
+
+    /** One box: the pivot (x y z) and turn (rx ry rz) from its parent, where it is on the skin (u v), its corner (bx by bz) and size (w h d). */
+    private static PartDefinition part(PartDefinition in, String name, double x, double y, double z, double rx, double ry, double rz,
+                                       int u, int v, double bx, double by, double bz, int w, int h, int d) {
+        return in.addOrReplaceChild(name, CubeListBuilder.create().texOffs(u, v).addBox((float) bx, (float) by, (float) bz, w, h, d),
+                PartPose.offsetAndRotation((float) x, (float) y, (float) z, (float) rx, (float) ry, (float) rz));
+    }
+
+    // ---------------------------------------------------------------- the Blind Dog
+
+    static final class Dog extends HierarchicalModel<Pets.BlindDog> {
+        private final ModelPart root, body, neck, head, jaw, earL, earR, tail, legFL, legFR, shinFL, shinFR, legBL, legBR;
+
+        Dog(ModelPart root) {
+            this.root = root;
+            body = root.getChild("body");
+            neck = body.getChild("neck");
+            head = neck.getChild("head");
+            jaw = head.getChild("jaw");
+            earL = head.getChild("ear_l");
+            earR = head.getChild("ear_r");
+            tail = body.getChild("tail");
+            legFL = root.getChild("leg_fl");
+            legFR = root.getChild("leg_fr");
+            shinFL = legFL.getChild("shin_fl");
+            shinFR = legFR.getChild("shin_fr");
+            legBL = root.getChild("leg_bl");
+            legBR = root.getChild("leg_br");
+        }
+
+        static LayerDefinition create() {
+            MeshDefinition mesh = new MeshDefinition();
+            PartDefinition root = mesh.getRoot();
+            PartDefinition body = part(root, "body", 0, 13, 0, 0, 0, 0, 0, 0, -3.5, -4, -9, 7, 8, 9);
+            PartDefinition loin = part(body, "loin", 0, -1, -0.5, -0.05, 0, 0, 34, 0, -2.5, -2.5, 0, 5, 5, 9);
+            PartDefinition neck = part(body, "neck", 0, -1.5, -7.5, -0.6, 0, 0, 64, 0, -2, -2.5, -6, 4, 5, 7);
+            PartDefinition head = part(neck, "head", 0, -0.5, -5, 0.6, 0, 0, 88, 0, -3, -4, -5, 6, 6, 6);
+            PartDefinition snout = part(head, "snout", 0, 0, -5, 0, 0, 0, 0, 18, -1.5, -1, -5, 3, 3, 5);
+            PartDefinition nose = part(snout, "nose", 0, -0.5, -4.5, 0, 0, 0, 18, 18, -2, -1, -1.5, 4, 3, 2);
+            PartDefinition jaw = part(head, "jaw", 0, 2, -4.5, 0, 0, 0, 32, 18, -1.5, 0, -4.5, 3, 1, 5);
+            PartDefinition ear_l = part(head, "ear_l", 2.4, -3.3, 0, -0.35, 0, 0.8, 50, 18, -1, -4.5, -0.5, 2, 5, 1);
+            PartDefinition ear_r = part(head, "ear_r", -2.4, -3.3, 0, -0.35, 0, -0.8, 50, 18, -1, -4.5, -0.5, 2, 5, 1);
+            PartDefinition tail = part(body, "tail", 0, -2.5, 8, -0.7, 0, 0, 0, 28, -0.5, -0.5, 0, 1, 1, 9);
+            PartDefinition leg_fl = part(root, "leg_fl", 2.6, 14.5, -6.5, 0, 0, 0, 58, 18, -1, -1, -1.5, 2, 6, 3);
+            PartDefinition shin_fl = part(leg_fl, "shin_fl", 0, 4.5, 0.3, 0, 0, 0, 70, 18, -0.9, 0, -1, 2, 5, 2);
+            PartDefinition paw_fl = part(shin_fl, "paw_fl", 0, 4, 0, 0, 0, 0, 80, 18, -1.5, 0, -2, 3, 1, 3);
+            PartDefinition leg_fr = part(root, "leg_fr", -2.6, 14.5, -6.5, 0, 0, 0, 58, 18, -1, -1, -1.5, 2, 6, 3);
+            PartDefinition shin_fr = part(leg_fr, "shin_fr", 0, 4.5, 0.3, 0, 0, 0, 70, 18, -1.1, 0, -1, 2, 5, 2);
+            PartDefinition paw_fr = part(shin_fr, "paw_fr", 0, 4, 0, 0, 0, 0, 80, 18, -1.5, 0, -2, 3, 1, 3);
+            PartDefinition leg_bl = part(root, "leg_bl", 2.2, 13, 7, -0.35, 0, 0, 94, 18, -1, -1, -2, 2, 7, 4);
+            PartDefinition shin_bl = part(leg_bl, "shin_bl", 0, 5.5, 0.5, 0.8, 0, 0, 70, 18, -0.9, 0, -1, 2, 5, 2);
+            PartDefinition paw_bl = part(shin_bl, "paw_bl", 0, 4.4, 0, -0.45, 0, 0, 80, 18, -1.5, 0, -2, 3, 1, 3);
+            PartDefinition leg_br = part(root, "leg_br", -2.2, 13, 7, -0.35, 0, 0, 94, 18, -1, -1, -2, 2, 7, 4);
+            PartDefinition shin_br = part(leg_br, "shin_br", 0, 5.5, 0.5, 0.8, 0, 0, 70, 18, -1.1, 0, -1, 2, 5, 2);
+            PartDefinition paw_br = part(shin_br, "paw_br", 0, 4.4, 0, -0.45, 0, 0, 80, 18, -1.5, 0, -2, 3, 1, 3);
+            return LayerDefinition.create(mesh, 128, 64);
+        }
+
+        @Override
+        public ModelPart root() {
+            return root;
+        }
+
+        @Override
+        public void setupAnim(Pets.BlindDog e, float limb, float amount, float age, float yaw, float pitch) {
+            root.getAllParts().forEach(ModelPart::resetPose);
+            float step = limb * 0.75F, swing = Math.min(1, amount * 1.3F);
+            legFL.xRot += Mth.cos(step) * 0.8F * swing;
+            legFR.xRot -= Mth.cos(step) * 0.8F * swing;
+            legBL.xRot -= Mth.cos(step) * 0.7F * swing;
+            legBR.xRot += Mth.cos(step) * 0.7F * swing;
+            neck.yRot = Mth.clamp(yaw, -60, 60) * Mth.DEG_TO_RAD * 0.5F;
+            head.yRot = neck.yRot;
+            byte st = e.scent();
+            if (st == Pets.BlindDog.CALM) {
+                // Nose down when it goes, and sniffing in little bursts when it stands.
+                float sniff = Mth.sin(age * 1.3F) * Math.max(0, Mth.sin(age * 0.06F)) * 0.05F;
+                neck.xRot += 0.35F * swing + sniff;
+                head.xRot += pitch * Mth.DEG_TO_RAD * 0.4F + sniff;
+                tail.yRot = Mth.sin(age * 0.12F) * 0.15F + Mth.sin(step) * 0.25F * swing;
+                earL.zRot += Mth.sin(age * 0.05F) * 0.06F;
+                earR.zRot -= Mth.sin(age * 0.05F + 1) * 0.06F;
+                return;
+            }
+            // Stiff as a gun dog: neck out, tail straight, one foot up. Closer, it bares its teeth and shakes.
+            boolean near = st == Pets.BlindDog.SNARL;
+            neck.xRot = 0.05F;
+            head.xRot = -0.05F;
+            tail.xRot = 0.12F;
+            earL.zRot = 0.35F;
+            earR.zRot = -0.35F;
+            earL.xRot = earR.xRot = near ? -1.1F : 0.15F;
+            if (amount < 0.1F) {
+                legFR.xRot = -0.9F;
+                shinFR.xRot = 1.7F;
+            }
+            jaw.xRot = near ? 0.42F + Mth.sin(age * 2.2F) * 0.05F : 0.1F;
+            float shake = Mth.sin(age * 2.7F) * (near ? 0.16F : 0.05F);
+            body.x += shake;
+            head.zRot = shake * 0.15F;
+        }
+    }
+
+    static final class DogRenderer extends MobRenderer<Pets.BlindDog, Dog> {
+        private static final ResourceLocation SKIN = new ResourceLocation(Nightblock.MODID, "textures/entity/blind_dog.png");
+
+        DogRenderer(EntityRendererProvider.Context ctx) {
+            super(ctx, new Dog(ctx.bakeLayer(DOG)), 0.5F);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Pets.BlindDog e) {
+            return SKIN;
+        }
+    }
+
+    // ---------------------------------------------------------------- the Hand
+
+    static final class Hand extends HierarchicalModel<Pets.CrawlingHand> {
+        private static final String[] FINGERS = {"index", "middle", "ring", "small"};
+        private final ModelPart root, palm, thumb;
+        private final ModelPart[] one = new ModelPart[4], two = new ModelPart[4];
+
+        Hand(ModelPart root) {
+            this.root = root;
+            palm = root.getChild("palm");
+            thumb = palm.getChild("thumb");
+            for (int i = 0; i < 4; i++) {
+                one[i] = palm.getChild(FINGERS[i]);
+                two[i] = one[i].getChild(FINGERS[i] + "2");
+            }
+        }
+
+        static LayerDefinition create() {
+            MeshDefinition mesh = new MeshDefinition();
+            PartDefinition root = mesh.getRoot();
+            PartDefinition palm = part(root, "palm", 0, 15, 2, 0.15, 0, 0, 0, 0, -4, -2, -5, 8, 4, 9);
+            PartDefinition wrist = part(palm, "wrist", 0, -0.2, 3.5, 0.2, 0, 0, 34, 0, -3, -1.8, 0, 6, 4, 6);
+            PartDefinition bone = part(wrist, "bone", 0, 0, 5.5, 0, 0, 0, 0, 14, -2, -1, 0, 2, 2, 2);
+            PartDefinition bone2 = part(wrist, "bone2", 0, 0, 5.5, 0, 0, 0, 0, 14, 0.7, -0.6, -0.6, 2, 2, 2);
+            PartDefinition index = part(palm, "index", -3, -0.5, -4.5, -0.3, 0.32, 0, 0, 20, -1, -1, -6, 2, 2, 6);
+            PartDefinition index2 = part(index, "index2", 0, 0, -5.5, 1.2, 0, 0, 16, 20, -1, -1, -5, 2, 2, 5);
+            PartDefinition index3 = part(index2, "index3", 0, 0, -4.5, 0.4, 0, 0, 30, 20, -1, -1, -4, 2, 2, 4);
+            PartDefinition middle = part(palm, "middle", -1, -0.7, -4.5, -0.35, 0.08, 0, 0, 20, -1, -1, -7, 2, 2, 6);
+            PartDefinition middle2 = part(middle, "middle2", 0, 0, -6.5, 1.2, 0, 0, 16, 20, -1, -1, -5, 2, 2, 5);
+            PartDefinition middle3 = part(middle2, "middle3", 0, 0, -4.5, 0.4, 0, 0, 30, 20, -1, -1, -4, 2, 2, 4);
+            PartDefinition ring = part(palm, "ring", 1, -0.6, -4.5, -0.33, -0.14, 0, 0, 20, -1, -1, -6, 2, 2, 6);
+            PartDefinition band = part(ring, "band", 0, 0, -2.5, 0, 0, 0, 44, 20, -1.5, -1.5, -0.5, 3, 3, 1);
+            PartDefinition ring2 = part(ring, "ring2", 0, 0, -5.5, 1.2, 0, 0, 16, 20, -1, -1, -5, 2, 2, 5);
+            PartDefinition ring3 = part(ring2, "ring3", 0, 0, -4.5, 0.4, 0, 0, 30, 20, -1, -1, -4, 2, 2, 4);
+            PartDefinition small = part(palm, "small", 3, -0.3, -4, -0.2, -0.42, 0, 0, 20, -1, -1, -5, 2, 2, 6);
+            PartDefinition small2 = part(small, "small2", 0, 0, -4.5, 1.1, 0, 0, 16, 20, -1, -1, -5, 2, 2, 5);
+            PartDefinition small3 = part(small2, "small3", 0, 0, -4.5, 0.4, 0, 0, 30, 20, -1, -1, -4, 2, 2, 4);
+            PartDefinition thumb = part(palm, "thumb", -3, 0.5, 1, 0.45, 1.05, 0, 0, 34, -1.5, -1, -6, 3, 2, 6);
+            PartDefinition thumb2 = part(thumb, "thumb2", 0, 0, -5.5, 0.55, -0.5, 0, 18, 34, -1, -1, -6, 2, 2, 6);
+            return LayerDefinition.create(mesh, 64, 64);
+        }
+
+        @Override
+        public ModelPart root() {
+            return root;
+        }
+
+        @Override
+        public void setupAnim(Pets.CrawlingHand e, float limb, float amount, float age, float yaw, float pitch) {
+            root.getAllParts().forEach(ModelPart::resetPose);
+            float step = limb * 1.5F, swing = Math.min(1, amount * 1.6F);
+            for (int i = 0; i < 4; i++) {
+                float at = step + i * 1.7F;
+                one[i].xRot -= Math.max(0, Mth.sin(at)) * 0.55F * swing;     // lifted
+                one[i].yRot += Mth.cos(at) * 0.12F * swing;
+                two[i].xRot += Mth.cos(at) * 0.35F * swing;                  // reaches, then pulls
+            }
+            thumb.yRot += Mth.sin(step) * 0.3F * swing;
+            palm.y += Mth.sin(step * 2) * 0.35F * swing;
+            palm.zRot = Mth.sin(step) * 0.07F * swing;
+            if (swing > 0.1F) return;
+            // Waiting, it drums its fingers, one after another.
+            float beat = age % 90;
+            for (int i = 0; i < 4; i++) {
+                float t = beat - (3 - i) * 3;
+                if (t > 0 && t < 7) one[i].xRot -= Mth.sin(t / 7 * Mth.PI) * 0.4F;
+            }
+        }
+    }
+
+    static final class HandRenderer extends MobRenderer<Pets.CrawlingHand, Hand> {
+        private static final ResourceLocation SKIN = new ResourceLocation(Nightblock.MODID, "textures/entity/crawling_hand.png");
+
+        HandRenderer(EntityRendererProvider.Context ctx) {
+            super(ctx, new Hand(ctx.bakeLayer(HAND)), 0.35F);
+            addLayer(new RenderLayer<>(this) {
+                /** What it carries lies on its back. */
+                @Override
+                public void render(PoseStack pose, MultiBufferSource buffers, int light, Pets.CrawlingHand e, float limb, float amount, float partial, float age, float yaw, float pitch) {
+                    ItemStack st = e.held();
+                    if (st.isEmpty()) return;
+                    pose.pushPose();
+                    getParentModel().palm.translateAndRotate(pose);
+                    pose.translate(0, -0.17, -0.02);
+                    pose.mulPose(Axis.XP.rotationDegrees(90));
+                    pose.scale(0.75F, 0.75F, 0.75F);
+                    Minecraft.getInstance().getItemRenderer().renderStatic(st, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, pose, buffers, e.level(), e.getId());
+                    pose.popPose();
+                }
+            });
+        }
+
+        @Override
+        protected void scale(Pets.CrawlingHand e, PoseStack pose, float partial) {
+            pose.scale(0.75F, 0.75F, 0.75F);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Pets.CrawlingHand e) {
+            return SKIN;
+        }
+    }
+
+    // ---------------------------------------------------------------- on the shrine's page
+
+    private static final Map<Pets.Kind, Pets.Pet> SHOWN = new EnumMap<>(Pets.Kind.class);
+
+    /** It, turning slowly, standing at (x, y). */
+    static void figure(GuiGraphics g, int x, int y, String id) {
+        Minecraft mc = Minecraft.getInstance();
+        Pets.Kind k = Pets.Kind.of(id);
+        if (k == null || mc.level == null) return;
+        Pets.Pet pet = SHOWN.get(k);
+        if (pet == null || pet.level() != mc.level) {
+            pet = Pets.type(k).create(mc.level);
+            if (pet == null) return;
+            SHOWN.put(k, pet);
+        }
+        float turn = net.minecraft.Util.getMillis() / 25F % 360;
+        pet.yBodyRot = pet.yBodyRotO = pet.yHeadRot = pet.yHeadRotO = turn;
+        pet.setYRot(turn);
+        pet.tickCount = (int) (net.minecraft.Util.getMillis() / 50 % 72000);
+        InventoryScreen.renderEntityInInventory(g, x, y, k == Pets.Kind.DOG ? 34 : 46, new Quaternionf().rotateZ(Mth.PI).rotateX(-0.35F), null, pet);
+    }
+}

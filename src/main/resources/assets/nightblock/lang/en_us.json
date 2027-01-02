@@ -881,5 +881,16 @@
   "item.nightblock.look_hunter": "The Monster Hunter",
   "item.nightblock.look_sheriff": "The Small-Town Sheriff",
   "item.nightblock.look_priest": "The Priest",
-  "item.nightblock.look_keeper": "The Lighthouse Keeper"
+  "item.nightblock.look_keeper": "The Lighthouse Keeper",
+  "subtitles.nightblock.pet_dog_growl": "Blind Dog growls at something",
+  "subtitles.nightblock.pet_dog_snarl": "Blind Dog snarls: it is close",
+  "subtitles.nightblock.pet_dog_sniff": "Blind Dog sniffs",
+  "subtitles.nightblock.pet_dog_dies": "Blind Dog whines",
+  "subtitles.nightblock.pet_hand_tap": "Fingers patter",
+  "subtitles.nightblock.pet_hand_grab": "The Hand grabs something",
+  "subtitles.nightblock.pet_hand_dies": "Knuckles break",
+  "entity.nightblock.blind_dog": "The Blind Dog",
+  "entity.nightblock.crawling_hand": "The Hand",
+  "item.nightblock.pet_blind_dog": "The Blind Dog",
+  "item.nightblock.pet_hand": "The Hand"
 }

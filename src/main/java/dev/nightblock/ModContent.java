@@ -412,7 +412,7 @@ public final class ModContent {
                     case MYSTERY_CRATE -> Menus.mysteryCrate(sp, pos);
                     case ARSENAL_BENCH -> Menus.arsenal(sp);
                     case PERK_SHRINE -> Menus.perks(sp);
-                    case RELIC_SHRINE -> Relics.open(sp);
+                    case RELIC_SHRINE -> Relics.open(sp, true);
                     case MARKET_STALL -> Islands.openStall(sp, pos);
                 }
             }

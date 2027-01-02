@@ -1124,6 +1124,15 @@ public final class NbConfig {
         public boolean gnomeScares = true;
         public double gnomeScareChance = 1.0, gnomeScareRange = 3.0;
         public int gnomeWarnTicks = 40;
+        /**
+         * Relic pets (0.190.0), on the Relic Shrine's Pets page. relicPets: whether there are any. petDogStars, petHandStars:
+         * what each costs, once, for good. petCallCost: emeralds to call one, each run. petHealth: how much it can take; one
+         * that dies can be called again the next morning. petDogRange: how far from its owner the Blind Dog smells a special
+         * monster or boss; petHandRange: how far from its owner the Hand goes for what lies about (blocks).
+         */
+        public boolean relicPets = true;
+        public int petDogStars = 30, petHandStars = 30, petCallCost = 25, petHealth = 30;
+        public double petDogRange = 48, petHandRange = 24;
         public boolean skipToDawnOnClear = true;
         public int baseMobs = 6;
         /** 0.128.0: 3 (was 2.5), part of making the game about twice as hard once players are kitted out. */

@@ -44,6 +44,8 @@ public final class Profiles {
         public String loadout = "";
         public LinkedHashMap<String, Integer> upgrades = new LinkedHashMap<>();
         public LinkedHashSet<String> unlockedWeapons = new LinkedHashSet<>();
+        /** 0.190.0: relic pets that are theirs for good (Pets.Kind ids). */
+        public LinkedHashSet<String> pets = new LinkedHashSet<>();
         /** Hints this player has been shown, and how often (99: they have done the thing). */
         public LinkedHashMap<String, Integer> hints = new LinkedHashMap<>();
 
@@ -102,6 +104,7 @@ public final class Profiles {
                 if (p != null) {
                     if (p.upgrades == null) p.upgrades = new LinkedHashMap<>();
                     if (p.unlockedWeapons == null) p.unlockedWeapons = new LinkedHashSet<>();
+                    if (p.pets == null) p.pets = new LinkedHashSet<>();
                     if (p.loadout == null) p.loadout = "";
                     if (p.looks == null) p.looks = new LinkedHashSet<>();
                     if (p.wearing == null) p.wearing = new LinkedHashMap<>();

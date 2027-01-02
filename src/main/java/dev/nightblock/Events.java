@@ -42,6 +42,7 @@ public class Events {
         NbConfig.load();
         Game.reset();
         Gear.reset();
+        Pets.reset();
         Lamplighter.reset();
         Stevedore.reset();
         Tarot.forget();
@@ -62,6 +63,7 @@ public class Events {
 
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent e) {
+        Pets.stopping(e.getServer());
         TestMap.forget();
         HeldLight.clearAll();
         GunLight.clearAll();
@@ -106,6 +108,7 @@ public class Events {
             Game.onLogout(p);
             Trials.onLogout(p);
             Arena.onLogout(p);
+            Pets.forget(p);
             Hold.forget(p);
             HeldLight.forget(p);
             GunLight.forget(p);

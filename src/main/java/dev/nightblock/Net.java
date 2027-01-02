@@ -20,7 +20,7 @@ public final class Net {
     private Net() {}
 
     // Bumped when packets change: client and server must run the same Nightblock.
-    private static final String VERSION = "64";            // 0.189.0: the active and passive slots (63: the shader draws your own flashlight)
+    private static final String VERSION = "65";            // 0.190.0: relic pets (64: the active and passive slots; 63: the shader draws your own flashlight)
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(Nightblock.MODID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 

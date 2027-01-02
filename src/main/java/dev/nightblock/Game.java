@@ -199,6 +199,7 @@ public final class Game {
         for (ServerPlayer p : all) Gunsmith.tick(p);
         Lamplighter.tick(level, gs);
         Gnomlings.tick(level, gs);
+        Pets.tick(server, gs);
         Tarot.tick(level, gs);
         Looks.tick(server, gs);
         Machines.hints(level, gs);
@@ -1129,7 +1130,7 @@ public final class Game {
     private static void clearRun(ServerLevel level) {
         for (Mob m : waveMobs(level)) m.discard();
         for (Mob m : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Mob.class),
-                x -> x.getType() == ModMobs.SENTRY.get() || x.getType() == ModMobs.TAMED_HOUND.get() || x.getTags().contains(GUARD_TAG)
+                x -> x.getType() == ModMobs.SENTRY.get() || x.getType() == ModMobs.TAMED_HOUND.get() || x instanceof Pets.Pet || x.getTags().contains(GUARD_TAG)
                         || x.getTags().contains(Islands.NEST_TAG))) m.discard();
         for (NightTrap t : level.getEntities(NightTrap.TYPE.get(), x -> true)) t.discard();
         removeMarkers(level, null);

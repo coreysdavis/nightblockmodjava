@@ -480,6 +480,25 @@ final class Commands {
                     Gnomlings.forceDusk(c.getSource().getPlayerOrException().serverLevel());
                     return say(c, "The Gnomlings are leaving.");
                 }))
+                .then(literal("pet").then(argument("kind", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> {
+                    // blind_dog or hand: beside you now, without a shrine or paying; off: it goes.
+                    ServerPlayer t = c.getSource().getPlayerOrException();
+                    Pets.Kind k = Pets.Kind.of(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "kind"));
+                    if (k == null) Pets.send(t);
+                    else Pets.call(t, GameState.get(t.server), k);
+                    return say(c, k == null ? "No pet." : k.title + ".");
+                })))
+                .then(literal("petdeal").then(argument("kind", StringArgumentType.word()).then(argument("shrine", IntegerArgumentType.integer(0, 1)).executes(c -> {
+                    // The big button for this pet, at a shrine (1) or from /nb menu (0), and what the page says after it.
+                    ServerPlayer t = c.getSource().getPlayerOrException();
+                    String kind = StringArgumentType.getString(c, "kind");
+                    Relics.open(t, IntegerArgumentType.getInteger(c, "shrine") == 1);
+                    Arsenal.act(t, new Arsenal.Act(Arsenal.BUY, Relics.PET, 0, kind));
+                    Arsenal.View v = Relics.view(t, false);
+                    for (Arsenal.Row r : v.rows()) if (r.kind() == Relics.PET && r.id().equals(kind))
+                        return say(c, "petdeal " + kind + " up=" + r.up() + " cost=" + r.cost() + " no='" + r.no() + "' stars=" + v.stars() + " emeralds=" + v.emeralds());
+                    return 0;
+                }))))
                 .then(literal("gnomescare").executes(c -> {
                     // The leap at your face, without a gnome.
                     Gnomlings.scare(c.getSource().getPlayerOrException(), 0);

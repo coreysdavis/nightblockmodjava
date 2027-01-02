@@ -27,7 +27,8 @@ final class Sfx {
             "lamplighter_breath", "lamplighter_step", "lamplighter_reach", "lamplighter_snuff", "lamplighter_dull", "lamplighter_lit", "lamplighter_swing",
             "lamplighter_hurt", "lamplighter_dies", "lamp_relight", "gear_flare_fire", "gear_boots_hold", "gear_frame_open", "gear_bell_toll", "flare_stick", "flare_burn",
             "choir_song", "choir_breath", "choir_shriek", "choir_silence", "choir_snap", "choir_rise", "choir_hurt", "choir_clap", "choir_dies",
-            "gnome_giggle", "gnome_squeal", "gnome_poof", "gnome_warn", "gnome_leap", "gnome_shriek"};
+            "gnome_giggle", "gnome_squeal", "gnome_poof", "gnome_warn", "gnome_leap", "gnome_shriek",
+            "pet_dog_growl", "pet_dog_snarl", "pet_dog_sniff", "pet_dog_dies", "pet_hand_tap", "pet_hand_grab", "pet_hand_dies"};
 
     /**
      * What happens at the far end of a shot must carry to the one who fired: a sound is sent no further than 16 blocks
