@@ -93,8 +93,8 @@ final class Relics {
             boolean owned = pr.pets.contains(k.id), here = owned && Pets.out(p, gs) == k;
             rows.add(new Row(PET, 0, k.id, "pets", new ItemStack(Pets.ICONS.get(k).get()), k.title, k.about, owned ? s.petCallCost : k.stars(),
                     !owned || here ? "" : notNow(p, gs), 0, 0, here ? USED : owned ? OWNED : LOCKED,
-                    List.of(here ? "It is with you. Use it to make it wait, and again to bring it along." : owned ? "Yours for good. Call it at a shrine, once each run."
-                            : "Yours for good, once bought. Each run you call it again with " + s.petCallCost + " emeralds.")));
+                    List.of(here ? "Right-click it: it waits, or comes along." : owned ? "Yours for good. Call it at a shrine, each run."
+                            : "Yours for good. Calling it costs " + s.petCallCost + " emeralds, each run.")));
         }
         Looks.rows(pr, rows);
         rows.add(record(Items.CLOCK, "Best run", pr.bestNight + (pr.bestNight == 1 ? " night" : " nights"), "The most nights you have lived through in one run."));
@@ -106,7 +106,7 @@ final class Relics {
 
     /** Why a pet cannot be called now; empty: it can. */
     private static String notNow(ServerPlayer p, GameState gs) {
-        return !AT_SHRINE.contains(p.getUUID()) ? "Only at a shrine" : Pets.mourning(p, gs) ? "In the morning" : "";
+        return !AT_SHRINE.contains(p.getUUID()) ? "At a shrine" : Pets.mourning(p, gs) ? "In the morning" : "";
     }
 
     /** A click; the bench has made sure that they stand at it. */

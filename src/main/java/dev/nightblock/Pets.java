@@ -58,8 +58,8 @@ final class Pets {
     private Pets() {}
 
     enum Kind {
-        DOG("blind_dog", "The Blind Dog", "It has no eyes, and it does not need them. It goes ahead of you and growls toward the nearest special monster or boss, until you have seen it yourself."),
-        HAND("hand", "The Hand", "Somebody's left hand, and somebody's wedding ring. It fetches emeralds and whatever else lies about, and leaves powerups for you to take.");
+        DOG("blind_dog", "The Blind Dog", "It has no eyes, and does not need them. It growls toward the nearest special monster or boss until you have seen it."),
+        HAND("hand", "The Hand", "Somebody's left hand, wedding ring and all. It fetches emeralds and whatever lies about, but leaves powerups to you.");
 
         final String id, title, about;
 
@@ -539,9 +539,12 @@ final class Pets {
                 if (p == null || prey == null) return;
                 long now = level().getGameTime();
                 Vec3 way = prey.position().subtract(p.position()).multiply(1, 0, 1).normalize();
-                Vec3 spot = p.position().add(way.scale(3.5));
+                // To one side of the line, the side it is on already: never between their gun and what comes.
+                Vec3 side = new Vec3(-way.z, 0, way.x);
+                if (side.dot(position().subtract(p.position())) < 0) side = side.scale(-1);
+                Vec3 spot = p.position().add(way.scale(3)).add(side.scale(2));
                 double off = Math.hypot(spot.x - getX(), spot.z - getZ());
-                if (!staying() && off > 1.7 && now % 10 == 0) getNavigation().moveTo(spot.x, spot.y, spot.z, 1.35);
+                if (!staying() && off > 1.5 && now % 10 == 0) getNavigation().moveTo(spot.x, spot.y, spot.z, 1.35);
                 else if (off < 1.0) getNavigation().stop();
                 if (getNavigation().isInProgress()) return;
                 face(prey.getX(), prey.getZ());

@@ -3317,7 +3317,7 @@ sends the first away. Neither of them fights, and they are never stronger from o
 
 | Pet | What it does | What is wrong with it |
 |---|---|---|
-| **The Blind Dog** | Goes a few steps ahead of you and points, growling, toward the nearest special monster or boss within 48 blocks, through walls too. Within 16 blocks it bares its teeth. Once you have looked at the monster yourself it lets it go | Skin has grown over where its eyes should be |
+| **The Blind Dog** | Goes a few steps ahead, to one side of you, and points, growling, toward the nearest special monster or boss within 48 blocks, through walls too. Within 16 blocks it bares its teeth. Once you have looked at the monster yourself it lets it go | Skin has grown over where its eyes should be |
 | **The Hand** | Fetches what lies about within 24 blocks, emeralds first, and lays it at your feet. It leaves powerups, things somebody threw down, and things lying nearer to a friend | It is somebody's left hand, with the wedding ring still on |
 
 - Right-click your pet to make it wait, and again to bring it along. If you get far away, or go to another place, it turns up

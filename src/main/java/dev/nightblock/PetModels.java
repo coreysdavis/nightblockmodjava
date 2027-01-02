@@ -275,6 +275,6 @@ final class PetModels {
         pet.yBodyRot = pet.yBodyRotO = pet.yHeadRot = pet.yHeadRotO = turn;
         pet.setYRot(turn);
         pet.tickCount = (int) (net.minecraft.Util.getMillis() / 50 % 72000);
-        InventoryScreen.renderEntityInInventory(g, x, y, k == Pets.Kind.DOG ? 34 : 46, new Quaternionf().rotateZ(Mth.PI).rotateX(-0.35F), null, pet);
+        InventoryScreen.renderEntityInInventory(g, x, y, k == Pets.Kind.DOG ? 27 : 46, new Quaternionf().rotateZ(Mth.PI).rotateX(-0.35F), null, pet);
     }
 }
