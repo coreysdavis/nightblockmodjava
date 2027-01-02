@@ -536,6 +536,11 @@ public final class Gullet {
             release(overworld);
             return;
         }
+        if (c == null && f.dying >= 0) {                                         // gone while sinking: it was beaten all the same
+            Nightblock.LOG.info("Nightblock: the Coil's fight is won: it went while sinking");
+            end(overworld, realm, gs, true);
+            return;
+        }
         if (c == null || team.isEmpty()) {
             Nightblock.LOG.info("Nightblock: the Coil's fight ends: {}", c == null ? "the Coil is gone" : "nobody of the team is online");
             end(overworld, realm, gs, false);
@@ -1093,6 +1098,20 @@ public final class Gullet {
             setPersistenceRequired();
             spots = new Spot[]{new Spot(this, 0), new Spot(this, 1), new Spot(this, 2), new Spot(this, 3)};
             setId(ENTITY_COUNTER.getAndAdd(spots.length + 1) + 1);
+        }
+
+        /**
+         * 0.190.0: whatever the blow, it never dies of one in a real fight: at 1 it sinks (Fight.dying) and the run is won.
+         * hurtAt stops a blow at 1, but the damage bonuses (gun tier, assist, Deadeye) are put on after, in LivingHurtEvent,
+         * so a hit on the roof of its mouth could take it past 0: it died, the fight found it gone and called it lost.
+         */
+        @Override
+        public void setHealth(float h) {
+            if (!level().isClientSide && fight != null && fight.hold == 0 && !fight.practice && h < 1 && getHealth() > 0) {
+                h = 1;
+                if (fight.dying < 0) fight.dying = 0;
+            }
+            super.setHealth(h);
         }
 
         /** The parts' numbers follow its own, the same on both sides. */
