@@ -9,7 +9,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 /**
  * Quickhands (0.190.0): the hands. TaCZ plays a gun's first-person animations through ObjectAnimationRunner, moving
  * each on by the real time since its last frame; a reload animation ("reload_empty", "reload_tactical", a shotgun's
- * "reload_intro" / "reload_loop" / "reload_end", a pack's own "reload...") moves Quickhands.clientSpeed times as fast.
+ * "reload_intro" / "reload_loop" / "reload_end", a pack's own "reload...") moves as fast as the held gun's reload
+ * (Quickhands.clientSpeed(stack): the shell speed for a gun that loads shell by shell).
  * Sounds keyed to the animation come on its faster timeline too. The blend into and out of it is left as it is.
  * TaCZ is not compiled against, so the animation's name is read once per runner by reflection.
  */
@@ -22,10 +23,12 @@ public abstract class ReloadAnimMixin {
 
     @ModifyVariable(method = "updateProgress", at = @At("HEAD"), argsOnly = true, remap = false)
     private long nightblock$quickhands(long alpha) {
-        float k = Quickhands.clientSpeed;
-        if (k == 1F || alpha <= 0) return alpha;
+        if ((Quickhands.clientSpeed == 1F && Quickhands.clientShellSpeed == 1F) || alpha <= 0) return alpha;
         if (nightblock$reload == 0) nightblock$reload = nightblock$isReload() ? (byte) 1 : (byte) 2;
-        return nightblock$reload == 1 ? (long) (alpha * (double) k) : alpha;
+        if (nightblock$reload != 1) return alpha;
+        net.minecraft.client.player.LocalPlayer p = net.minecraft.client.Minecraft.getInstance().player;
+        float k = p == null ? 1F : Quickhands.clientSpeed(p.getMainHandItem());
+        return k != 1F ? (long) (alpha * (double) k) : alpha;
     }
 
     @Unique

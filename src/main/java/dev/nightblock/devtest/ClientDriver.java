@@ -636,7 +636,7 @@ public final class ClientDriver {
                 rtimeLast = "";
                 rtimeStart = System.currentTimeMillis();
                 rtimeUntil = rtimeStart + (long) (Double.parseDouble(arg.isBlank() ? "6" : arg) * 1000);
-                log("  rtime start, Quickhands.clientSpeed=" + dev.nightblock.Quickhands.clientSpeed);
+                log("  rtime start, Quickhands speed for this gun=" + dev.nightblock.Quickhands.clientSpeed(p.getMainHandItem()));
                 op.getMethod("reload").invoke(o);
             }
             case "tacz" -> {

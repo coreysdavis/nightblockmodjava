@@ -51,8 +51,8 @@ final class Defaults {
         m.put("swift", perk("Swift", "minecraft:feather", "Move 15% faster", 25));
         m.put("scavenger", perk("Scavenger", "minecraft:bundle", "+50% emeralds from kills", 40));
         m.put("second_wind", perk("Second Wind", "minecraft:totem_of_undying", "Get back up by yourself once. Can be bought again.", 50));
-        // Every gun's reload, shell by shell too, takes settings "quickhandsReloadTime" of its usual time (Quickhands).
-        m.put("quickhands", perk("Quickhands", "minecraft:clock", "Reload 40% faster", 35));
+        // Reloads take settings "quickhandsReloadTime" of their usual time, shell by shell "quickhandsShellReloadTime".
+        m.put("quickhands", perk("Quickhands", "minecraft:clock", "Reload 40% faster, shell by shell 55% faster", 35));
         return m;
     }
 

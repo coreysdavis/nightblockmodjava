@@ -1962,6 +1962,11 @@ public final class NbConfig {
          * Change the perk's "desc" in "perks" with it.
          */
         public double quickhandsReloadTime = 0.6;
+        /**
+         * The same for a gun that reloads shell by shell (its reload script loads a round per loop, like the M870's):
+         * 0.45 = 55% faster (user 2027-01-02: the shotgun wanted more than magazines). Also a first guess.
+         */
+        public double quickhandsShellReloadTime = 0.45;
     }
 
     /**
