@@ -158,6 +158,22 @@ def build():
     print("grinder: %d bones, %d boxes, texture %dx%d" % (len(bones), len(data["boxes"]), W, H))
 
 
+def cold():
+    """The Grinder with its fire out: whatever glows goes to slag and dead coals, and it has no glow mask."""
+    tex = os.path.join(A, "textures", "block", "grinder%s.png")
+    img, glow = Image.open(tex % "").convert("RGBA"), Image.open(tex % "_glowmask").convert("RGBA")
+    px, gp = img.load(), glow.load()
+    rng = random.Random(66)
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = gp[x, y]
+            if a:
+                heat = (r + 2 * g + b) / 1020                    # the brightest places were the last to crust over
+                c = mix((34, 30, 32), (74, 64, 62), heat * 0.7 + rng.random() * 0.3)
+                px[x, y] = (c if rng.random() > 0.06 else (78, 36, 26)) + (255,)
+    img.save(tex % "_cold")
+
+
 def gravecrete():
     rng = random.Random(62)
     img = Image.new("RGBA", (16, 16))
@@ -246,5 +262,6 @@ def files():
 
 if __name__ == "__main__":
     build()
+    cold()
     gravecrete()
     files()
