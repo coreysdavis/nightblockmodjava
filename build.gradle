@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'dev.nightblock'
-version = '0.189.0'
+version = '0.190.0'
 
 base {
     archivesName = 'nightblock'
