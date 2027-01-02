@@ -18,15 +18,20 @@ import org.joml.Matrix4f;
  * middle of it ("One-   0:24").
  */
 @Mod.EventBusSubscriber(modid = "nightblock", value = Dist.CLIENT)
-final class PickupLabels {
+public final class PickupLabels {
     private PickupLabels() {}
 
     /** How far over the item's own box the name goes, in blocks. */
     private static final float ABOVE = 0.6F;
 
+    /** One of Nightblock's pickups (PickupGlowMixin draws them fully lit). */
+    public static boolean pickup(ItemEntity item) {
+        return item.getItem().hasTag() && item.getItem().getTag().contains(Powerups.TAG);
+    }
+
     @SubscribeEvent
     public static void onNameTag(RenderNameTagEvent e) {
-        if (!(e.getEntity() instanceof ItemEntity item) || !item.getItem().hasTag() || !item.getItem().getTag().contains(Powerups.TAG)) return;
+        if (!(e.getEntity() instanceof ItemEntity item) || !pickup(item)) return;
         e.setResult(Event.Result.DENY);
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.player.distanceToSqr(item) > 64 * 64) return;

@@ -80,7 +80,7 @@ final class Powerups {
         ItemEntity e = new ItemEntity(level, pos.x, pos.y + 0.3, pos.z, st);
         e.setDeltaMovement(Vec3.ZERO);
         e.setGlowingTag(true);
-        e.setCustomName(st.getHoverName());
+        e.setCustomName(Component.literal("0:" + e.lifespan / 20).withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD));
         e.setCustomNameVisible(true);
         e.setPickUpDelay(10);
         e.lifespan = 600;
@@ -150,7 +150,7 @@ final class Powerups {
     /** 0.190.0: pickups lying about, whose names count down the time they have left. */
     private static final List<ItemEntity> DROPS = new ArrayList<>();
 
-    /** "One-Shot 0:24" over it, red for the last five seconds (user 2027-01-02). */
+    /** "0:24" over it, red for the last five seconds (user 2027-01-02: only the time; what it is, they find out). */
     private static void countDown(long gt) {
         if (DROPS.isEmpty() || gt % 10 != 0) return;
         for (Iterator<ItemEntity> it = DROPS.iterator(); it.hasNext(); ) {
@@ -162,8 +162,7 @@ final class Powerups {
             Type type = Type.byName(e.getItem().hasTag() ? e.getItem().getTag().getString(TAG) : "");
             if (type == null) continue;
             int secs = Math.max(0, (e.lifespan - e.getAge() + 19) / 20);
-            e.setCustomName(Component.literal(type.label).withStyle(type.color, ChatFormatting.BOLD)
-                    .append(Component.literal(" " + secs / 60 + ":" + String.format("%02d", secs % 60)).withStyle(secs <= 5 ? ChatFormatting.RED : ChatFormatting.WHITE)));
+            e.setCustomName(Component.literal(secs / 60 + ":" + String.format("%02d", secs % 60)).withStyle(secs <= 5 ? ChatFormatting.RED : ChatFormatting.WHITE, ChatFormatting.BOLD));
         }
     }
 

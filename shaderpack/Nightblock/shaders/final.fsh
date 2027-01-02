@@ -117,6 +117,7 @@ void main()
         float lum = dot(outcolor.rgb, vec3(0.299, 0.587, 0.114));
         float k = night * (1. - smoothstep(0.35, 0.8, lum));
         k *= 1.0 - clamp(textureLod(colortex1, txcoord, 1.0).a * 2.0, 0.0, 1.0);   // lava keeps its fire
+        k *= 1.0 - clamp(dot(texture2D(colortex1, txcoord).rgb, vec3(2.0)), 0.0, 1.0);   // and a glowing pickup its colour (mod 0.190.0)
         vec3 cold = lum * vec3(0.80, 0.90, 1.18);
         outcolor.rgb = mix(outcolor.rgb, cold, 0.5 * k);
         outcolor.rgb *= mix(1.0, NIGHT_DARKEN, k);

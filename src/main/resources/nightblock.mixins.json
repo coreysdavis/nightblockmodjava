@@ -14,7 +14,8 @@
     "client.LimbsLayerMixin",
     "client.DarkMixin",
     "client.ArmorLookMixin",
-    "client.CreativeGearMixin"
+    "client.CreativeGearMixin",
+    "client.PickupGlowMixin"
   ],
   "injectors": {
     "defaultRequire": 0

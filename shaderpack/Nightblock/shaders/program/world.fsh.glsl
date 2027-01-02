@@ -17,6 +17,9 @@ uniform int heldItemId;     // FlashClient.FLASH_ID while our own flashlight is 
 #ifdef NB_ENTITY
 uniform vec4 entityColor;   // a mob's red flash when hurt
 #endif
+#ifdef NB_MOB
+uniform int currentRenderedItemId;   // 30002: a pickup lying on the ground (item.properties)
+#endif
 #if SHADOWS == 1
 uniform sampler2D shadowtex1;      // compared by hand: Oculus 1.8 gave no hardware compare
 #endif
@@ -97,6 +100,12 @@ void main()
 #else
     bool glows = false;
 #endif
+    //Mod 0.190.0: a pickup glows from within, a little brighter than its own colours, with a halo (below).
+    bool pickup = false;
+#ifdef NB_MOB
+    pickup = currentRenderedItemId == 30002;
+    if (pickup) glows = true;
+#endif
 
     //Lava (block id 2), and a prop's molten faces (id 3: the game's lava texture, at full brightness): crust drifting
     //over it, keeps its glow, shows through the haze, and lights the bloom buffer.
@@ -141,7 +150,7 @@ void main()
 #ifndef NB_EYES
     lit += albedo.rgb * nb_flashlight();
 #endif
-    if (glows) lit = albedo.rgb;
+    if (glows) lit = albedo.rgb * (pickup ? 1.35 : 1.0);
 
     float fog = nb_fog(gl_FogFragCoord);
 #ifdef NB_EYES
@@ -157,6 +166,14 @@ void main()
     //High: a machine's glowing parts light the glow buffer as lava does, for a halo round them (final.fsh). No heat
     //haze over them (alpha 0); shaders.properties turns blending off for this buffer here, so the glow layer's own
     //translucent blending cannot scale it away.
+  #ifdef NB_MOB
+    //A mob by a torch under the open sky also has full light: only a pickup's glow spills (blending off here too).
+    if (pickup) gl_FragData[1] = vec4(lit * albedo.a * (1.0 - blindness) * BLOOM * 0.7, 0.0);
+  #else
     if (glows) gl_FragData[1] = vec4(lit * albedo.a * (1.0 - blindness) * BLOOM * 3.0, 0.0);   // small, so stronger than lava
+  #endif
+#else
+    //Lite: a pickup's halo too, a soft one; final.fsh's lava glow pass draws it.
+    if (pickup) gl_FragData[1] = vec4(lit * albedo.a * (1.0 - blindness) * 0.5, 0.0);
 #endif
 }
