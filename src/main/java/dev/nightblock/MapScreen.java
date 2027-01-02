@@ -65,7 +65,10 @@ public final class MapScreen extends Screen {
     private String lastKey = "";
     private int lastOf;
     private net.minecraft.client.gui.components.EditBox search;
-    private Button find, newsButton, turnButton;
+    private Button find, newsButton, turnButton, allSeen;
+    /** 0.190.0: how far down the legend is scrolled, in lines, when it is longer than the screen; where "Mark as seen" was drawn. */
+    private int legendScroll;
+    private int[] seenAt;
     /**
      * The map turned so that the way you face is up (0.176.0), to the nearest of north, east, south and west: the map
      * is drawn in whole cells, so it turns in quarters, and names and pictures stay upright. Kept while the game runs.
@@ -74,7 +77,7 @@ public final class MapScreen extends Screen {
     /** The button went down on the map itself, and has gone this far since. */
     private boolean held, turning;
     private double dragged;
-    private static final int LEGEND = 104;
+    private static final int LEGEND = 124;
 
     public MapScreen() {
         super(Component.literal("Map"));
@@ -84,8 +87,9 @@ public final class MapScreen extends Screen {
     protected void init() {
         toMe();
         String was = search == null ? "" : search.getValue();
-        search = addRenderableWidget(new net.minecraft.client.gui.components.EditBox(font, 5, 5, LEGEND - 10, 14, Component.literal("Find a weapon")));
-        search.setHint(Component.literal("Find a weapon...").withStyle(ChatFormatting.DARK_GRAY));
+        MapClient.load();
+        search = addRenderableWidget(new net.minecraft.client.gui.components.EditBox(font, 5, 5, LEGEND - 10, 14, Component.literal("Find anything")));
+        search.setHint(Component.literal("Find anything...").withStyle(ChatFormatting.DARK_GRAY));
         search.setMaxLength(32);
         search.setValue(was);
         find = addRenderableWidget(Button.builder(Component.literal("Find me"), b -> {
@@ -101,6 +105,11 @@ public final class MapScreen extends Screen {
             facing = !facing;
             b.setMessage(Component.literal(facing ? "North up" : "My way up"));
         }).bounds(width - 62, 46, 56, 18).build());
+        // 0.190.0: everything new on the map, marked as seen at once (only for you).
+        allSeen = addRenderableWidget(Button.builder(Component.literal("All seen"), b -> {
+            MapClient.markSeen(data().cells());
+            click(1.3F);
+        }).bounds(width - 62, 68, 56, 18).build());
         up = addRenderableWidget(Button.builder(Component.literal("▲"), b -> storey++).bounds(width - 24, height - 66, 18, 18).build());
         down = addRenderableWidget(Button.builder(Component.literal("▼"), b -> storey--).bounds(width - 24, height - 46, 18, 18).build());
     }
@@ -220,7 +229,7 @@ public final class MapScreen extends Screen {
             return true;
         }
         if (x < LEGEND && y < legendEnd) {
-            legendClick(y);
+            legendClick(x, y);
             return true;
         }
         held = true;
@@ -300,25 +309,54 @@ public final class MapScreen extends Screen {
         blinkUntil = net.minecraft.Util.getMillis() + 3500;
     }
 
-    /** A line of the legend. places: where there is one, the nearest first. */
-    private record Key(String name, ItemStack icon, List<double[]> places) {}
+    /**
+     * A line of the legend. places: where there is one, the nearest first. id: what it is called for good (the name of
+     * Gates changes with the keys); a line under another (0.190.0) is "its id/the item". kids: the lines under it.
+     */
+    private record Key(String id, String name, ItemStack icon, List<double[]> places, List<Key> kids) {
+        Key(String name, ItemStack icon, List<double[]> places) {
+            this(name, name, icon, places, List.of());
+        }
+    }
 
     /**
      * The legend in folding groups (0.175.0): a heading line is a group's name, its count and an arrow; clicking it
-     * folds or opens the group. What is folded is kept while the game runs.
+     * folds or opens the group. 0.190.0: a line can have lines under it (each perk machine found, each press, each
+     * sort of source block), opened with its arrow; the eye at the end of a line hides it on the map, or shows it again.
+     * What is folded, opened and hidden is kept on this computer (MapClient).
      */
     private static final String[][] GROUPS = {
-            {"Places", "Home", "New", "Gates", "Vaults", "Nests"},
+            {"Places", "Home", "New", "Gates", "Vaults", "Nests", "Source blocks"},
             {"Shopping", "Shops", "Guns", "Ammo Cache", "Mystery Box", "Star stands"},
-            {"Machines", "Machines", "Amplifier", "Eclipse Nexus", "Hen House", "Gear Stand"}};
-    private static final java.util.Set<String> folded = new java.util.HashSet<>(java.util.Set.of("Machines"));
+            {"Machines", "Perk machines", "Presses", "Amplifier", "Eclipse Nexus", "Hen House", "Gear Stand"}};
 
-    /** A legend line: a group's heading (key null) or one of its keys. */
-    private record Line(String group, Key key, int count) {}
+    /** A legend line: a group's heading (key null) or one of its keys; depth 0 heading, 1 key, 2 a key's own line. */
+    private record Line(String group, Key key, int count, int depth) {}
 
-    private static String groupOf(Key k) {
-        for (String[] g : GROUPS) for (int i = 1; i < g.length; i++) if (k.name().startsWith(g[i])) return g[0];
+    private static String groupOf(String id) {
+        int slash = id.indexOf('/');
+        String top = slash < 0 ? id : id.substring(0, slash);
+        for (String[] g : GROUPS) for (int i = 1; i < g.length; i++) if (top.equals(g[i])) return g[0];
         return GROUPS[0][0];
+    }
+
+    /** Hidden on the map: itself, the line it is under, or its whole group. */
+    private static boolean hidden(String id) {
+        if (MapClient.hidden.contains(id)) return true;
+        int slash = id.indexOf('/');
+        if (slash >= 0 && MapClient.hidden.contains(id.substring(0, slash))) return true;
+        String g = groupOf(id);
+        return !g.equals(id) && MapClient.hidden.contains(g);
+    }
+
+    private static void toggleHidden(String id) {
+        if (hidden(id)) {
+            MapClient.hidden.remove(id);
+            int slash = id.indexOf('/');
+            if (slash >= 0) MapClient.hidden.remove(id.substring(0, slash));
+            if (!groupOf(id).equals(id)) MapClient.hidden.remove(groupOf(id));
+        } else MapClient.hidden.add(id);
+        MapClient.save();
     }
 
     private List<Line> lines() {
@@ -326,10 +364,14 @@ public final class MapScreen extends Screen {
         List<Line> l = new ArrayList<>();
         for (String[] g : GROUPS) {
             List<Key> in = new ArrayList<>();
-            for (Key k : keys) if (groupOf(k).equals(g[0])) in.add(k);
+            for (Key k : keys) if (groupOf(k.id()).equals(g[0])) in.add(k);
             if (in.isEmpty()) continue;
-            l.add(new Line(g[0], null, in.size()));
-            if (!folded.contains(g[0])) for (Key k : in) l.add(new Line(g[0], k, 0));
+            l.add(new Line(g[0], null, in.size(), 0));
+            if (MapClient.folded.contains(g[0])) continue;
+            for (Key k : in) {
+                l.add(new Line(g[0], k, 0, 1));
+                if (MapClient.opened.contains(k.id())) for (Key kid : k.kids()) l.add(new Line(g[0], kid, 0, 2));
+            }
         }
         return l;
     }
@@ -341,7 +383,7 @@ public final class MapScreen extends Screen {
         java.util.Set<Integer> seen = new java.util.HashSet<>();
         for (Cell c : d.cells()) {
             if (c.gate() >= 0) gates.add(new double[]{c.cx() + Grid.DX[c.gate()] * 0.45, c.cz() + Grid.DZ[c.gate()] * 0.45, c.level(), 0.25, 0.25});
-            if (c.fresh() && c.kind() != WorldMap.ANNEX && (c.place() < 0 || seen.add(c.place())))
+            if (MapClient.fresh(c) && c.kind() != WorldMap.ANNEX && (c.place() < 0 || seen.add(c.place())))
                 fresh.add(c.place() >= 0 && middle(c.place()) != null ? middle(c.place()) : new double[]{c.cx(), c.cz(), c.level(), 0.44, 0.44});
         }
         l.add(new Key("Home", new ItemStack(Items.GRASS_BLOCK), where(p -> p.name().equals("Home"))));
@@ -350,18 +392,85 @@ public final class MapScreen extends Screen {
         l.add(new Key("Guns", Gui.gunPicture(), icon(WorldMap.GUNS)));
         l.add(new Key("Ammo Cache", new ItemStack(ModContent.AMMO_CACHE.get()), icon(WorldMap.CACHE)));
         l.add(new Key("Mystery Box", new ItemStack(ModContent.MYSTERY_BOX.get()), icon(WorldMap.BOX)));
-        l.add(new Key("Machines", new ItemStack(ModContent.PERK_VIGOR.get()), icon(WorldMap.MACHINES)));
+        l.add(parent("Perk machines", "Perk machines", new ItemStack(ModContent.PERK_VIGOR.get()), null, MapScreen::perk));
+        l.add(parent("Presses", "Cartridge Presses", new ItemStack(Items.ANVIL), null, t -> t.sort() == WorldMap.PRESS_MACHINE));
         l.add(new Key("Amplifier", new ItemStack(ModContent.AMPLIFIER.get()), has("nightblock:amplifier")));
         l.add(new Key("Eclipse Nexus", new ItemStack(ModContent.WONDER_ENGINE.get()), has("nightblock:wonder_engine")));
         l.add(new Key("Hen House", new ItemStack(ModContent.HEN_HOUSE.get()), has(Grenades.HEN_HOUSE)));
         l.add(new Key("Gear Stand", new ItemStack(ModContent.GEAR_STAND.get()), has(Gear.STAND)));
-        l.add(new Key("Star stands", new ItemStack(Items.NETHER_STAR), icon(WorldMap.STARS)));
+        l.add(parent("Star stands", "Star stands", new ItemStack(Items.NETHER_STAR), icon(WorldMap.STARS), MapScreen::relic));
         l.add(new Key("Nests", new ItemStack(Items.ZOMBIE_HEAD), icon(WorldMap.NEST)));
         l.add(new Key("Vaults", new ItemStack(ModContent.OLD_KEY.get()), icon(WorldMap.VAULT)));
-        l.add(new Key(d.keys() == 0 ? "Gates" : d.keys() == 1 ? "Gates: 1 key" : "Gates: " + d.keys() + " keys", new ItemStack(Items.IRON_DOOR), gates));
+        l.add(parent("Source blocks", "Source blocks", new ItemStack(Items.STONE_PICKAXE), null, t -> t.sort() == WorldMap.SOURCE_BLOCK));
+        l.add(new Key("Gates", d.keys() == 0 ? "Gates" : d.keys() == 1 ? "Gates: 1 key" : "Gates: " + d.keys() + " keys", new ItemStack(Items.IRON_DOOR), gates, List.of()));
         l.removeIf(k -> k.places().isEmpty());
-        for (Key k : l) k.places().sort(java.util.Comparator.comparingDouble(this::far));
+        for (Key k : l) {
+            k.places().sort(java.util.Comparator.comparingDouble(this::far));
+            for (Key kid : k.kids()) kid.places().sort(java.util.Comparator.comparingDouble(this::far));
+        }
         return l;
+    }
+
+    private static String path(WorldMap.Thing t) {
+        int c = t.item().indexOf(':');
+        return c < 0 ? t.item() : t.item().substring(c + 1);
+    }
+
+    private static boolean perk(WorldMap.Thing t) {
+        return t.sort() == WorldMap.MACHINE && path(t).startsWith("perk_");
+    }
+
+    private static boolean relic(WorldMap.Thing t) {
+        return t.sort() == WorldMap.MACHINE && path(t).startsWith("relic_");
+    }
+
+    /**
+     * A line with a line under it for each sort of thing found (0.190.0): each perk machine, each press, each source
+     * block's block, with its own picture. places: where the line itself goes (null: wherever one of its things is).
+     */
+    private Key parent(String id, String name, ItemStack icon, List<double[]> places, java.util.function.Predicate<WorldMap.Thing> is) {
+        java.util.Map<String, Key> by = new java.util.LinkedHashMap<>();
+        List<double[]> all = new ArrayList<>();
+        for (int i = 0; i < data().places().size(); i++) {
+            double[] at = middle(i);
+            if (at == null) continue;
+            java.util.Set<String> here = new java.util.HashSet<>();
+            for (WorldMap.Thing t : data().places().get(i).things()) {
+                if (!is.test(t) || !here.add(t.item())) continue;
+                if (here.size() == 1) all.add(at);
+                by.computeIfAbsent(t.item(), k -> new Key(id + "/" + k, t.name().endsWith(" Machine") ? t.name().substring(0, t.name().length() - 8) : t.name(), t.stack(), new ArrayList<>(), List.of())).places().add(at);
+            }
+        }
+        List<Key> kids = new ArrayList<>(by.values());
+        kids.sort(java.util.Comparator.comparing(Key::name));
+        return new Key(id, name, icon, places != null ? places : all, kids);
+    }
+
+    /** The line of the legend a thing is under (null: none), for hiding it on the map. */
+    private static String keyOf(WorldMap.Thing t) {
+        if (t.sort() == WorldMap.SOURCE_BLOCK) return "Source blocks/" + t.item();
+        if (t.sort() == WorldMap.PRESS_MACHINE) return "Presses/" + t.item();
+        if (perk(t)) return "Perk machines/" + t.item();
+        if (relic(t)) return "Star stands/" + t.item();
+        if (t.sort() != WorldMap.MACHINE) return null;
+        if (t.item().equals("nightblock:amplifier")) return "Amplifier";
+        if (t.item().equals("nightblock:wonder_engine")) return "Eclipse Nexus";
+        if (t.item().equals(Grenades.HEN_HOUSE)) return "Hen House";
+        if (t.item().equals(Gear.STAND)) return "Gear Stand";
+        return null;
+    }
+
+    /** Whether a picture of a place stays on the map: what it stands for is not all hidden. */
+    private static boolean shows(Place p, String top, java.util.function.Predicate<WorldMap.Thing> is) {
+        boolean any = false;
+        for (WorldMap.Thing t : p.things()) {
+            if (!is.test(t)) continue;
+            String k = keyOf(t);
+            if (k == null) continue;
+            any = true;
+            if (!hidden(k)) return true;
+        }
+        return !any && !hidden(top);
     }
 
     private List<double[]> icon(int bit) {
@@ -384,14 +493,37 @@ public final class MapScreen extends Screen {
     /** Something found by its name. */
     private record Hit(int place, int thing, WorldMap.Thing what, double[] at) {}
 
+    /** Other words a thing is found by (0.190.0): "source", "stamp", "bullet", "perk", "vending"... */
+    private static String also(WorldMap.Thing t) {
+        if (t.sort() == WorldMap.SOURCE_BLOCK) return "source block";
+        if (t.sort() == WorldMap.PRESS_MACHINE) return "cartridge press bullet stamp ammo machine";
+        if (perk(t)) return "perk machine vending";
+        if (relic(t)) return "star stand";
+        if (t.sort() == WorldMap.GUN) return "gun weapon";
+        if (t.sort() == WorldMap.MACHINE) return "machine";
+        if (t.sort() == WorldMap.STOCK) return "shop";
+        return "";
+    }
+
+    /** Every word asked for is in its name or its other words; "stamps" finds "stamp". */
+    private static boolean matches(WorldMap.Thing t, String[] words) {
+        String hay = (t.name() + " " + also(t)).toLowerCase(java.util.Locale.ROOT);
+        for (String w : words) {
+            String one = w.length() > 3 && w.endsWith("s") ? w.substring(0, w.length() - 1) : w;
+            if (!hay.contains(one)) return false;
+        }
+        return true;
+    }
+
     private List<Hit> hits() {
         List<Hit> l = new ArrayList<>();
         String q = search.getValue().trim().toLowerCase(java.util.Locale.ROOT);
         if (q.isEmpty()) return l;
+        String[] words = q.split("\\s+");
         for (int i = 0; i < data().places().size(); i++) {
             List<WorldMap.Thing> things = data().places().get(i).things();
             double[] at = middle(i);
-            for (int k = 0; at != null && k < things.size(); k++) if (things.get(k).name().toLowerCase(java.util.Locale.ROOT).contains(q)) l.add(new Hit(i, k, things.get(k), at));
+            for (int k = 0; at != null && k < things.size(); k++) if (matches(things.get(k), words)) l.add(new Hit(i, k, things.get(k), at));
         }
         // Guns first, then those that begin with it, then the nearest.
         l.sort(java.util.Comparator.<Hit>comparingInt(h -> h.what().sort() == WorldMap.GUN ? 0 : 1)
@@ -407,7 +539,10 @@ public final class MapScreen extends Screen {
 
     private int legendEnd, rowH = 13;
 
-    private void legendClick(double y) {
+    /** The first legend line shown, and how many fit. */
+    private int legendFrom, legendRows;
+
+    private void legendClick(double x, double y) {
         int i = (int) Math.floor((y - 23) / rowH);
         if (y < 23) return;
         if (!search.getValue().isBlank()) {
@@ -416,18 +551,48 @@ public final class MapScreen extends Screen {
             return;
         }
         List<Line> ls = lines();
+        i += legendFrom;
         if (i >= ls.size()) return;
         Line line = ls.get(i);
+        String id = line.key() == null ? line.group() : line.key().id();
+        if (x >= LEGEND - 13) {
+            toggleHidden(id);
+            click(hidden(id) ? 0.8F : 1.0F);
+            return;
+        }
         if (line.key() == null) {
-            if (!folded.remove(line.group())) folded.add(line.group());
-            click(folded.contains(line.group()) ? 0.8F : 1.0F);
+            if (!MapClient.folded.remove(line.group())) MapClient.folded.add(line.group());
+            MapClient.save();
+            click(MapClient.folded.contains(line.group()) ? 0.8F : 1.0F);
             return;
         }
         Key k = line.key();
-        lastOf = k.name().equals(lastKey) ? (lastOf + 1) % k.places().size() : 0;
-        lastKey = k.name();
+        if (!k.kids().isEmpty() && (x < 22 || k.places().isEmpty())) {
+            if (!MapClient.opened.remove(k.id())) MapClient.opened.add(k.id());
+            MapClient.save();
+            click(MapClient.opened.contains(k.id()) ? 1.0F : 0.8F);
+            return;
+        }
+        if (k.places().isEmpty()) return;
+        lastOf = k.id().equals(lastKey) ? (lastOf + 1) % k.places().size() : 0;
+        lastKey = k.id();
         glide(k.places().get(Math.min(lastOf, k.places().size() - 1)));
         click(1.1F);
+    }
+
+    /** The eye at the end of a line: open, or shut with a stroke through it. */
+    private void eye(GuiGraphics g, int x, int y, boolean open, boolean hover) {
+        int c = open ? hover ? 0xFFFFFFFF : 0xFFB9B4C8 : hover ? 0xFFB9B4C8 : 0xFF55535C;
+        g.fill(x + 2, y, x + 7, y + 1, c);
+        g.fill(x + 1, y + 1, x + 2, y + 2, c);
+        g.fill(x + 7, y + 1, x + 8, y + 2, c);
+        g.fill(x, y + 2, x + 1, y + 3, c);
+        g.fill(x + 8, y + 2, x + 9, y + 3, c);
+        g.fill(x + 1, y + 3, x + 2, y + 4, c);
+        g.fill(x + 7, y + 3, x + 8, y + 4, c);
+        g.fill(x + 2, y + 4, x + 7, y + 5, c);
+        if (open) g.fill(x + 3, y + 1, x + 6, y + 4, c);
+        else for (int i = 0; i < 7; i++) g.fill(x + 1 + i, y + 5 - i, x + 2 + i, y + 6 - i, 0xFFE06050);
     }
 
     private void legend(GuiGraphics g, int mx, int my) {
@@ -435,8 +600,11 @@ public final class MapScreen extends Screen {
         List<Line> keys = lines();
         List<Hit> hits = hits();
         int zones = data().zones().size() * 11 + 8, room = height - 23 - zones - 4;
-        rowH = asked ? 21 : Mth.clamp(room / Math.max(1, keys.size()), 9, 14);
-        int n = asked ? Math.min(hits.size(), Math.max(1, room / rowH)) : keys.size();
+        rowH = asked ? 21 : Mth.clamp(room / Math.max(1, keys.size()), 10, 14);
+        legendRows = Math.max(1, room / rowH);
+        legendScroll = Mth.clamp(legendScroll, 0, Math.max(0, keys.size() - legendRows));
+        legendFrom = asked ? 0 : legendScroll;
+        int n = asked ? Math.min(hits.size(), legendRows) : Math.min(keys.size() - legendFrom, legendRows);
         legendEnd = 23 + Math.max(1, n) * rowH + 3;
         g.fill(0, 0, LEGEND, legendEnd, 0xE6101118);
         float k = small();
@@ -455,25 +623,43 @@ public final class MapScreen extends Screen {
                 g.pose().popPose();
                 continue;
             }
-            Line line = keys.get(i);
+            Line line = keys.get(legendFrom + i);
+            boolean eyeOver = i == over && mx >= LEGEND - 13;
+            String id = line.key() == null ? line.group() : line.key().id();
+            boolean off = hidden(id);
+            eye(g, LEGEND - 12, y + (rowH - 5) / 2, !off, eyeOver);
             if (line.key() == null) {
                 g.fill(2, y + rowH - 1, LEGEND - 2, y + rowH, 0xFF33323C);
-                String arrow = folded.contains(line.group()) ? "+ " : "- ";
-                g.drawString(font, arrow + line.group(), 5, y + (rowH - 8) / 2, i == over ? 0xFFFFFFFF : 0xFFE8C77A);
+                String arrow = MapClient.folded.contains(line.group()) ? "+ " : "- ";
+                g.drawString(font, arrow + line.group(), 5, y + (rowH - 8) / 2, off ? 0xFF6A6870 : i == over ? 0xFFFFFFFF : 0xFFE8C77A);
                 String many = String.valueOf(line.count());
-                g.drawString(font, many, LEGEND - 5 - font.width(many), y + (rowH - 8) / 2, 0xFF77757A);
+                g.drawString(font, many, LEGEND - 16 - font.width(many), y + (rowH - 8) / 2, 0xFF77757A);
                 continue;
             }
             Key e = line.key();
+            int in = line.depth() == 2 ? 9 : 0;
+            if (line.depth() == 2) g.fill(5, y, 6, y + rowH, 0xFF33323C);
+            if (!e.kids().isEmpty()) g.drawString(font, MapClient.opened.contains(e.id()) ? "▾" : "▸", 1, y + (rowH - 8) / 2, i == over && mx < 22 ? 0xFFFFFFFF : 0xFFE8C77A);
             if (e.icon().isEmpty()) {
-                g.fill(8, y + rowH / 2 - 4, 16, y + rowH / 2 + 4, 0xFFFFD84A);
-                g.fill(10, y + rowH / 2 - 2, 14, y + rowH / 2 + 2, 0xFF0B0C12);
-            } else item(g, e.icon(), 12, y + rowH / 2F, Math.min(12, rowH - 1));
-            g.drawString(font, e.name(), 22, y + (rowH - 8) / 2, i == over ? 0xFFFFFFFF : 0xFFD8D2C4);
-            if (e.places().size() > 1) {
-                String many = String.valueOf(e.places().size());
-                g.drawString(font, many, LEGEND - 5 - font.width(many), y + (rowH - 8) / 2, 0xFF77757A);
+                g.fill(8 + in, y + rowH / 2 - 4, 16 + in, y + rowH / 2 + 4, 0xFFFFD84A);
+                g.fill(10 + in, y + rowH / 2 - 2, 14 + in, y + rowH / 2 + 2, 0xFF0B0C12);
+            } else item(g, e.icon(), 12 + in, y + rowH / 2F, Math.min(12, rowH - 1));
+            if (off) {
+                g.pose().pushPose();
+                g.pose().translate(0, 0, 160);
+                g.fill(5 + in, y, 19 + in, y + rowH, 0xB0101118);
+                g.pose().popPose();
             }
+            String many = e.places().size() > 1 ? String.valueOf(e.places().size()) : "";
+            int room2 = LEGEND - 22 - in - 16 - (many.isEmpty() ? 0 : font.width(many) + 3);
+            g.drawString(font, cut(e.name(), room2), 22 + in, y + (rowH - 8) / 2, off ? 0xFF6A6870 : i == over ? 0xFFFFFFFF : 0xFFD8D2C4);
+            if (!many.isEmpty()) g.drawString(font, many, LEGEND - 16 - font.width(many), y + (rowH - 8) / 2, 0xFF77757A);
+        }
+        if (!asked && keys.size() > legendRows) {
+            // More than fits: a bar shows how far down it is; the wheel scrolls it.
+            int top = 23, h = n * rowH, bar = Math.max(8, h * legendRows / keys.size()), at = top + (h - bar) * legendFrom / Math.max(1, keys.size() - legendRows);
+            g.fill(LEGEND - 2, top, LEGEND - 1, top + h, 0xFF2A2B38);
+            g.fill(LEGEND - 2, at, LEGEND - 1, at + bar, 0xFF8A8890);
         }
         if (asked && hits.isEmpty()) g.drawString(font, "Not out here yet", 6, 28, 0xFF8A8890);
     }
@@ -511,6 +697,13 @@ public final class MapScreen extends Screen {
             shut();
             return;
         }
+        if (seenAt != null && x >= seenAt[0] && x < seenAt[2] && y >= seenAt[1] && y < seenAt[3]) {
+            List<Cell> mine = new ArrayList<>();
+            for (Cell c : data().cells()) if (c.place() >= 0 && data().places().get(c.place()).name().equals(p.name())) mine.add(c);
+            MapClient.markSeen(mine);
+            click(1.3F);
+            return;
+        }
         int i = thingAt(p, x, y);
         if (i >= 0) {
             shown = i;
@@ -528,7 +721,7 @@ public final class MapScreen extends Screen {
         for (Cell c : data().cells()) if (c.place() >= 0 && data().places().get(c.place()).name().equals(p.name())) {
             if (cell == null || c.kind() != WorldMap.ANNEX) cell = c;
             marked |= c.marked();
-            fresh |= c.fresh();
+            fresh |= MapClient.fresh(c);
         }
         g.fill(x, 0, width, height, 0xF6100F14);
         g.fill(x - 1, 0, x, height, 0xFF6B5636);
@@ -544,7 +737,19 @@ public final class MapScreen extends Screen {
             y = small(g, z.name(), x + 7, y, w - 14, 0xFF000000 | mix(z.rgb(), 0xFFFFFF, 0.25F), 1) + 1;
         }
         if (marked) y = small(g, "The Coil will swallow this in " + MapClient.clock(left) + "!", x + 7, y, w - 14, 0xFFFF6A5A, 2) + 1;
-        if (fresh) y = small(g, "New: nobody has been there yet.", x + 7, y, w - 14, 0xFFFFD84A, 1) + 1;
+        seenAt = null;
+        if (fresh) {
+            y = small(g, "New: nobody has been there yet.", x + 7, y, w - 14, 0xFFFFD84A, 1) + 1;
+            // 0.190.0: not new to you any more.
+            String s = "Mark as seen";
+            int bw = font.width(s) + 8;
+            seenAt = new int[]{x + 7, y, x + 7 + bw, y + 13};
+            boolean on = mx >= seenAt[0] && mx < seenAt[2] && my >= seenAt[1] && my < seenAt[3];
+            g.fill(seenAt[0], seenAt[1], seenAt[2], seenAt[3], on ? 0xFF5A4A1A : 0xFF3A3020);
+            g.renderOutline(seenAt[0], seenAt[1], bw, 13, 0xFFE2B65A);
+            g.drawString(font, s, x + 11, y + 3, 0xFFFFE9B0);
+            y += 16;
+        }
         for (String l : p.lines()) if (!l.startsWith("Guns:") && !l.startsWith("Machines:") && !l.endsWith(" stands there.")) y = small(g, l, x + 7, y, w - 14, 0xFFC8C4BC, 4) + 1;
 
         shown = Mth.clamp(shown, 0, Math.max(0, p.things().size() - 1));
@@ -625,7 +830,11 @@ public final class MapScreen extends Screen {
             scroll = Mth.clamp(scroll - (int) Math.signum(amount) * 3, 0, Math.max(0, newsRows - 4));
             return true;
         }
-        if (x >= right() || x < LEGEND && y < legendEnd) return true;
+        if (x < LEGEND && y < legendEnd) {
+            if (search.getValue().isBlank()) legendScroll -= (int) Math.signum(amount) * 2;
+            return true;
+        }
+        if (x >= right()) return true;
         gliding = false;
         double gx = hx(x, y), gz = hz(x, y);
         zoom = Mth.clamp(zoom * (float) Math.pow(1.18, amount), 14, 130);
@@ -706,6 +915,8 @@ public final class MapScreen extends Screen {
         newsButton.setX(right() - 62);
         turnButton.setX(right() - 62);
         turnButton.visible = !news;                                 // the news list hangs there
+        allSeen.setX(right() - 62);
+        allSeen.visible = !news && d.cells().stream().anyMatch(MapClient::fresh);
         up.setX(right() - 24);
         down.setX(right() - 24);
         if (gliding) {
@@ -728,7 +939,7 @@ public final class MapScreen extends Screen {
                 float a = away == 0 ? 1 : 0.3F;
                 // Three bands, outside in (0.126.0): the rim (gold round new ground, red where the Coil will strike),
                 // the zone's own border colour, then its fill - two tones per zone, so many zones stay apart.
-                for (Cell c : d.cells()) if (c.level() == lv) shape(g, d, c, 3.4F, c.marked() ? argb(1, 0xFF3020) : argb(1, mix(SKY, c.fresh() ? mix(0x8A6A18, 0xFFD84A, pulse) : 0x24232B, a)));
+                for (Cell c : d.cells()) if (c.level() == lv) shape(g, d, c, 3.4F, c.marked() ? argb(1, 0xFF3020) : argb(1, mix(SKY, MapClient.fresh(c) && !hidden("New") ? mix(0x8A6A18, 0xFFD84A, pulse) : 0x24232B, a)));
                 for (Cell c : d.cells()) if (c.level() == lv) {
                     int edge = d.zones().get(c.zone()).edge();
                     if (c.kind() == WorldMap.ROAD) edge = mix(edge, 0x101014, 0.25F);
@@ -748,6 +959,7 @@ public final class MapScreen extends Screen {
         Cell over = moved && onMap ? under(mx, my) : null;
         gates(g, d);
         places(g, d, over, left);
+        found(g, pulse);
         marks(g, ms);
         players(g, d);
         pings(g, ms);
@@ -778,6 +990,23 @@ public final class MapScreen extends Screen {
         }
         if (news) news(g);
         if (over != null && !overButton(mx, my) && !overNews(mx, my) && (chosen == null || over.place() < 0 || !d.places().get(over.place()).name().equals(chosen))) tooltip(g, d, over, left, mx, my);
+    }
+
+    /** 0.190.0: while something is asked for, every place that has it glows. */
+    private void found(GuiGraphics g, float pulse) {
+        if (search.getValue().isBlank()) return;
+        java.util.Set<Integer> done = new java.util.HashSet<>();
+        for (Hit h : hits()) {
+            if (!done.add(h.place()) || (int) h.at()[2] != storey) continue;
+            double[] at = h.at();
+            float m = 2 + 2 * pulse;
+            float ax = sx(at[0] - at[3], at[1] - at[4]), ay = sy(at[0] - at[3], at[1] - at[4]), bx = sx(at[0] + at[3], at[1] + at[4]), by = sy(at[0] + at[3], at[1] + at[4]);
+            int x0 = Math.round(Math.min(ax, bx) - m), y0 = Math.round(Math.min(ay, by) - m), x1 = Math.round(Math.max(ax, bx) + m), y1 = Math.round(Math.max(ay, by) + m);
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 230);
+            for (int i = 0; i < 2; i++) g.renderOutline(x0 + i, y0 + i, x1 - x0 - 2 * i, y1 - y0 - 2 * i, argb(0.55F + 0.45F * pulse, 0x5FE8F0));
+            g.pose().popPose();
+        }
     }
 
     private boolean overButton(int mx, int my) {
@@ -1019,7 +1248,7 @@ public final class MapScreen extends Screen {
 
     private void gates(GuiGraphics g, Data d) {
         taken.clear();
-        if (zoom < 24) return;
+        if (zoom < 24 || hidden("Gates")) return;
         for (Cell c : d.cells()) {
             if (c.gate() < 0 || !on(c, storey)) continue;
             double gx = c.cx() + Grid.DX[c.gate()] * 0.45, gz = c.cz() + Grid.DZ[c.gate()] * 0.45;
@@ -1040,6 +1269,26 @@ public final class MapScreen extends Screen {
         if ((i & WorldMap.MACHINES) != 0) l.add(new ItemStack(ModContent.PERK_VIGOR.get()));
         if ((i & WorldMap.CACHE) != 0) l.add(new ItemStack(ModContent.AMMO_CACHE.get()));
         if ((i & WorldMap.BOX) != 0) l.add(new ItemStack(ModContent.MYSTERY_BOX.get()));
+        if ((i & WorldMap.PRESS) != 0) l.add(new ItemStack(Items.ANVIL));
+        if ((i & WorldMap.SOURCE) != 0) l.add(new ItemStack(Items.STONE_PICKAXE));
+        return l;
+    }
+
+    /** The pictures of a place on the map: those the legend has not hidden (0.190.0). */
+    private List<ItemStack> shown(Place p) {
+        List<ItemStack> l = new ArrayList<>();
+        int i = p.icons();
+        if (p.name().equals("Home") && !hidden("Home")) l.add(new ItemStack(Items.GRASS_BLOCK));
+        if ((i & WorldMap.NEST) != 0 && !hidden("Nests")) l.add(new ItemStack(Items.ZOMBIE_HEAD));
+        if ((i & WorldMap.VAULT) != 0 && !hidden("Vaults")) l.add(new ItemStack(ModContent.OLD_KEY.get()));
+        if ((i & WorldMap.STARS) != 0 && shows(p, "Star stands", MapScreen::relic)) l.add(new ItemStack(Items.NETHER_STAR));
+        if ((i & WorldMap.SHOP) != 0 && !hidden("Shops")) l.add(new ItemStack(Items.EMERALD));
+        if ((i & WorldMap.GUNS) != 0 && !hidden("Guns")) l.add(Gui.gunPicture());
+        if ((i & WorldMap.MACHINES) != 0 && shows(p, "Perk machines", t -> t.sort() == WorldMap.MACHINE && !relic(t))) l.add(new ItemStack(ModContent.PERK_VIGOR.get()));
+        if ((i & WorldMap.PRESS) != 0 && shows(p, "Presses", t -> t.sort() == WorldMap.PRESS_MACHINE)) l.add(new ItemStack(Items.ANVIL));
+        if ((i & WorldMap.CACHE) != 0 && !hidden("Ammo Cache")) l.add(new ItemStack(ModContent.AMMO_CACHE.get()));
+        if ((i & WorldMap.BOX) != 0 && !hidden("Mystery Box")) l.add(new ItemStack(ModContent.MYSTERY_BOX.get()));
+        if ((i & WorldMap.SOURCE) != 0 && shows(p, "Source blocks", t -> t.sort() == WorldMap.SOURCE_BLOCK)) l.add(new ItemStack(Items.STONE_PICKAXE));
         return l;
     }
 
@@ -1059,7 +1308,7 @@ public final class MapScreen extends Screen {
                 z0 = Math.min(z0, c.cz());
                 z1 = Math.max(z1, c.cz());
                 here |= on(c, storey);
-                fresh |= c.fresh();
+                fresh |= MapClient.fresh(c) && !hidden("New");
             }
             if (x0 > x1) continue;
             float ya = sy(x0, z0), yb = sy(x1, z1);
@@ -1069,7 +1318,7 @@ public final class MapScreen extends Screen {
         spots.sort(java.util.Comparator.comparingInt(s -> s.marked() ? 0 : over != null && over.place() == s.place() ? 1 : !s.here() ? 5 : s.fresh() ? 2 : 3));
         for (Spot s : spots) {
             if (!s.here() || s.x() < -80 || s.x() > width + 80) continue;
-            List<ItemStack> l = icons(d.places().get(s.place()));
+            List<ItemStack> l = shown(d.places().get(s.place()));
             float size = Mth.clamp(zoom * 0.3F, 7, 20);
             if (l.size() == 1) item(g, l.get(0), s.x(), s.y(), size * 1.3F);
             else for (int i = 0; i < l.size(); i++) {
@@ -1088,7 +1337,7 @@ public final class MapScreen extends Screen {
         }
         for (Spot s : spots) if (s.fresh() && !s.marked()) label(g, List.of("NEW"), s.x(), s.top(), 0xFFFFE07A, false);
         for (Cell c : d.cells()) {
-            if (c.gate() < 0 || !on(c, storey) || zoom < 34) continue;
+            if (c.gate() < 0 || !on(c, storey) || zoom < 34 || hidden("Gates")) continue;
             label(g, wrap(ZoneBanner.zoneName(c.gateZone()), 60), sx(c.cx() + Grid.DX[c.gate()] * 0.75, c.cz() + Grid.DZ[c.gate()] * 0.75), sy(c.cx() + Grid.DX[c.gate()] * 0.75, c.cz() + Grid.DZ[c.gate()] * 0.75) - 4, 0xFFB9B4C8, false);
         }
         // A marked piece of road has no name to carry the clock.
@@ -1229,7 +1478,7 @@ public final class MapScreen extends Screen {
     private void frame(GuiGraphics g, Data d, long left, float pulse) {
         g.pose().pushPose();
         g.pose().translate(0, 0, 300);
-        if (!news) compass(g, right() - 34, 90);
+        if (!news) compass(g, right() - 34, 112);
         boolean onIt = left >= 0 && MapClient.onMarked();
         if (left >= 0) {
             String s = onIt ? "The Coil is coming for the ground you stand on: " + MapClient.clock(left) : "The Coil strikes the red ground in " + MapClient.clock(left);
@@ -1271,7 +1520,7 @@ public final class MapScreen extends Screen {
         add(out, p == null ? c.up() >= 0 ? "A stairway" : "Road" : p.name(), 0xFFE9B0);
         add(out, z.name(), z.rgb());
         if (c.marked()) add(out, "The Coil will swallow this in " + MapClient.clock(left) + "!", 0xFF6A5A);
-        if (c.fresh()) add(out, "New: nobody has been there yet.", 0xFFD84A);
+        if (MapClient.fresh(c)) add(out, "New: nobody has been there yet.", 0xFFD84A);
         if (p != null) for (String s : p.lines()) add(out, s, 0xC8C4BC);
         if (c.gate() >= 0) add(out, "A locked gate to " + c.gateZone() + ". A key opens it.", 0xB9B4C8);
         g.pose().pushPose();

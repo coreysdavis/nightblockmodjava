@@ -13,6 +13,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  * The compass bar (0.176.0): a strip over the experience bar that turns as you do, with N, E, S and W on it, a tall
  * mark halfway between them and a short one at the quarters; on it, where the team's pings are (gold, the pinger's
  * initial over it) and your own map marks (teal). One off the edge of the strip sits at its end, pointing the way.
+ * 0.190.0: your own face over the middle of it, where you are, and your team's faces on it, the way each of them is.
  */
 public final class CompassHud {
     private CompassHud() {}
@@ -51,8 +52,11 @@ public final class CompassHud {
             } else if (i % 2 == 0) g.fill(x, top + 2, x + 1, top + 10, fade << 24 | 0xB9B4C8);
             else g.fill(x, top + 4, x + 1, top + 8, (fade * 3 / 4) << 24 | 0x8A8890);
         }
-        // Straight ahead.
-        g.fill(cx, top - 2, cx + 1, top, 0xFFFFFFFF);
+        // Straight ahead: you, your face over the middle.
+        g.fill(cx - 5, top - 12, cx + 6, top - 1, 0xFF0B0C12);
+        g.fill(cx - 4, top - 11, cx + 5, top - 2, 0xFFFFFFFF);
+        net.minecraft.client.gui.components.PlayerFaceRenderer.draw(g, p.getSkinTextureLocation(), cx - 4, top - 11, 8);
+        g.fill(cx, top - 1, cx + 1, top, 0xFFFFFFFF);
         g.fill(cx, top + 12, cx + 1, top + 14, 0xFFFFFFFF);
 
         WorldMap.Data d = MapClient.data;
@@ -65,6 +69,28 @@ public final class CompassHud {
             float a = Math.min(1F, (MapClient.PING_MS - age) / 3000F);
             pin(g, cx, mid, heading, p, d, q.gx(), q.gz(), 0xFFD84A, q.name().isEmpty() ? null : q.name().substring(0, 1), Math.max(0.35F, a));
         }
+        for (WorldMap.Mate m : MapClient.mates) if (!m.id().equals(p.getUUID())) mate(g, cx, mid, heading, p, m);
+    }
+
+    /** A teammate: their face on the strip the way they are (red round it when they are down), or an arrow at its end. */
+    private static void mate(GuiGraphics g, int cx, int mid, float heading, LocalPlayer p, WorldMap.Mate m) {
+        double dx = m.x() - p.getX(), dz = m.z() - p.getZ();
+        if (dx * dx + dz * dz < 4) return;
+        float at = offset((float) Math.toDegrees(Math.atan2(dx, -dz)), heading);
+        int rim = m.down() ? 0xFFFF3020 : 0xFFE8E2D4;
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 60);
+        if (Math.abs(at) > HALF - 6) {
+            int x = cx + (at > 0 ? HALF - 3 : -HALF + 3), s = at > 0 ? 1 : -1;
+            for (int k = 0; k < 4; k++) g.fill(x - s * k, mid - 3 + k, x - s * k + 1, mid + 4 - k, rim);
+        } else {
+            var info = Minecraft.getInstance().getConnection() == null ? null : Minecraft.getInstance().getConnection().getPlayerInfo(m.id());
+            int x = cx + Math.round(at) - 3, y = mid - 3;
+            g.fill(x - 1, y - 1, x + 7, y + 7, rim);
+            if (info != null) net.minecraft.client.gui.components.PlayerFaceRenderer.draw(g, info.getSkinLocation(), x, y, 6);
+            else g.fill(x, y, x + 6, y + 6, 0xFF3A3A48);
+        }
+        g.pose().popPose();
     }
 
     /** One thing on the strip: a diamond where it lies, or a small arrow at the end when it is behind. */
