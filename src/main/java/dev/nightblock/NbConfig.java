@@ -2249,6 +2249,7 @@ public final class NbConfig {
         phases = read("phases.json", new TypeToken<List<Phase>>() {}.getType(), Defaults.phases());
         mobs = read("mobs.json", new TypeToken<List<MobEntry>>() {}.getType(), Defaults.mobs());
         weapons = read("weapons.json", new TypeToken<List<WeaponDef>>() {}.getType(), Defaults.weapons());
+        for (WeaponDef w : weapons) if (w != null && w.desc != null && Defaults.OLD_GUN_WORDS.contains(w.desc)) w.desc = Defaults.weaponDesc(w.id);
         shop = read("shop.json", new TypeToken<List<ShopEntry>>() {}.getType(), Defaults.shop());
         boolean islandsExisted = Files.exists(dir().resolve("islands.json"));
         islands = read("islands.json", new TypeToken<List<IslandDef>>() {}.getType(), Defaults.islands());

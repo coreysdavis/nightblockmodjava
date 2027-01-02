@@ -153,7 +153,28 @@ final class Defaults {
         return l;
     }
 
-    /** What each gun is, in plain words (0.176.0): short enough for the line under its wall board. */
+    /** What the guns' lines said until 0.190.0 ("a rifle that fires while held"); a weapons.json that has one gets today's. */
+    static final java.util.Set<String> OLD_GUN_WORDS = java.util.Set.of(
+            "A pistol that keeps firing while you hold it.",
+            "A small gun that fires fast while you hold it.",
+            "A tiny gun that sprays bullets while held.",
+            "Fires very fast while held, and empties fast.",
+            "Fires fast while held, with a big magazine.",
+            "Fires while held: slower, harder hits.",
+            "A rifle that fires while held. Hits hard.",
+            "A rifle that fires while held. Steady.",
+            "A rifle that fires while you hold it.",
+            "A rifle that fires while held. Accurate.",
+            "A heavy rifle: hard hits while you hold it.",
+            "A rifle: one careful shot each pull.",
+            "A machine gun: a long belt, fires while held.",
+            "A heavy rifle with a big magazine, held fire.",
+            "Spins up, then pours out bullets while held.");
+
+    /**
+     * What sets each gun apart from the others, in plain words (0.176.0, 0.190.0): short enough for the line under its wall
+     * board. From TaCZ's own numbers (damage, rate, kick, magazine, reload), so look there before changing one.
+     */
     static String weaponDesc(String id) {
         return switch (id == null ? "" : id) {
             case "glock" -> "A light pistol: steady, with plenty of shots.";
@@ -161,26 +182,31 @@ final class Defaults {
             case "deagle" -> "A huge pistol: slow, and every shot hits hard.";
             case "deagle_golden" -> "A golden huge pistol: slow, hard-hitting shots.";
             case "p320" -> "A light pistol, quick to shoot.";
-            case "cz75" -> "A pistol that keeps firing while you hold it.";
+            case "cz75" -> "A full-auto pistol: empty in about a second.";
             case "b93r" -> "A pistol that fires three shots each pull.";
             case "timeless50" -> "A big pistol: slow, heavy shots.";
-            case "mp5" -> "A small gun that fires fast while you hold it.";
-            case "uzi" -> "A tiny gun that sprays bullets while held.";
-            case "vector" -> "Fires very fast while held, and empties fast.";
-            case "p90" -> "Fires fast while held, with a big magazine.";
-            case "ump45" -> "Fires while held: slower, harder hits.";
+            case "mp5" -> "Fires fast, 30 rounds at a time. Light hits.";
+            case "uzi" -> "Hardly kicks. Light hits, and only 20 rounds.";
+            case "vector" -> "All 20 rounds in one second. Barely kicks.";
+            case "p90" -> "50 rounds before you reload. Light hits.";
+            case "ump45" -> "Hits the hardest of the small guns.";
             case "m870" -> "A pump shotgun: a spray of pellets, best up close.";
             case "aa12" -> "A shotgun that fires as fast as you pull.";
             case "db_short" -> "A cut-down shotgun: two big blasts, close up.";
             case "db_long" -> "A two-barrel shotgun: two blasts, then reload.";
             case "sks" -> "A rifle: one strong shot each pull, reaches far.";
-            case "ak47" -> "A rifle that fires while held. Hits hard.";
-            case "m4a1", "hk416" -> "A rifle that fires while held. Steady.";
-            case "m16a1", "g36k", "qbz95", "type81" -> "A rifle that fires while you hold it.";
+            case "ak47" -> "Hits harder than most rifles. Kicks harder too.";
+            case "m4a1" -> "Quick to fire, quick to reload. Lighter hits.";
+            case "hk416" -> "Fires faster than any other rifle. Strong kick.";
+            case "m16a1" -> "Little kick, but only 20 rounds.";
+            case "g36k" -> "A good all-rounder: fast, with decent hits.";
+            case "qbz95" -> "Barely kicks, so it stays on target.";
+            case "type81" -> "Hits as hard as an AK-47, with less kick.";
             case "m16a4" -> "A rifle that fires three shots each pull.";
-            case "aug", "scar_l" -> "A rifle that fires while held. Accurate.";
-            case "scar_h" -> "A heavy rifle: hard hits while you hold it.";
-            case "spr15hb" -> "A rifle: one careful shot each pull.";
+            case "aug" -> "Little kick, but you walk slowly while aiming.";
+            case "scar_l" -> "Steady fire. Headshots count for more.";
+            case "scar_h" -> "Hits like a truck and kicks like one. 20 rounds.";
+            case "spr15hb" -> "One shot a pull, as fast as you can click.";
             case "g3" -> "A big rifle: one strong shot each pull.";
             case "mk14" -> "A big rifle: strong shots that reach far.";
             case "springfield1873" -> "An old rifle: one shot, then reload.";
@@ -188,9 +214,9 @@ final class Defaults {
             case "m700" -> "A sniper rifle: one big shot, then the bolt.";
             case "m107" -> "A huge sniper rifle: shots go through crowds.";
             case "m95" -> "The biggest sniper rifle: one enormous shot.";
-            case "m249" -> "A machine gun: a long belt, fires while held.";
-            case "rpk" -> "A heavy rifle with a big magazine, held fire.";
-            case "minigun" -> "Spins up, then pours out bullets while held.";
+            case "m249" -> "75 rounds on a belt. A very slow reload.";
+            case "rpk" -> "Hits harder than an AK-47, with 40 rounds.";
+            case "minigun" -> "Spins up, then pours out a storm of bullets.";
             case "rpg7" -> "Fires a rocket that bursts where it hits.";
             case "m320" -> "Lobs a grenade that bursts where it lands.";
             case "sparkcaster" -> "A wand: a zap that goes through three monsters.";
