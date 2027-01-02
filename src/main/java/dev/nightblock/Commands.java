@@ -488,6 +488,16 @@ final class Commands {
                     else Pets.call(t, GameState.get(t.server), k);
                     return say(c, k == null ? "No pet." : k.title + ".");
                 })))
+                .then(literal("gunboard").then(argument("weapon", StringArgumentType.word()).executes(c -> {
+                    // That gun's wall board on a wall two blocks south of you, and what it says of the gun.
+                    ServerPlayer t = c.getSource().getPlayerOrException();
+                    WeaponDef def = GunBoards.weapon(StringArgumentType.getString(c, "weapon"));
+                    if (def == null) return say(c, "No such gun.");
+                    net.minecraft.core.BlockPos at = t.blockPosition().offset(0, 0, 2);
+                    for (net.minecraft.core.BlockPos q : net.minecraft.core.BlockPos.betweenClosed(at.offset(-1, 0, 1), at.offset(1, 2, 1))) t.serverLevel().setBlockAndUpdate(q, net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+                    boolean up = GunBoards.hang(t.serverLevel(), GameState.get(t.server), at, net.minecraft.core.Direction.NORTH, def);
+                    return say(c, (up ? "" : "(not hung) ") + def.name + ": " + Weapons.describe(def));
+                })))
                 .then(literal("petegg").executes(c -> {
                     // Your Pallid Hen lays in a second.
                     ServerPlayer t = c.getSource().getPlayerOrException();
