@@ -892,5 +892,16 @@
   "entity.nightblock.blind_dog": "The Blind Dog",
   "entity.nightblock.crawling_hand": "The Hand",
   "item.nightblock.pet_blind_dog": "The Blind Dog",
-  "item.nightblock.pet_hand": "The Hand"
+  "item.nightblock.pet_hand": "The Hand",
+  "entity.nightblock.lantern_moth": "The Lantern Moth",
+  "item.nightblock.pet_lantern_moth": "The Lantern Moth",
+  "entity.nightblock.pallid_hen": "The Pallid Hen",
+  "item.nightblock.pet_pallid_hen": "The Pallid Hen",
+  "subtitles.nightblock.pet_moth_flutter": "Wings flutter",
+  "subtitles.nightblock.pet_moth_call": "The Moth wakes: somebody is down",
+  "subtitles.nightblock.pet_moth_dies": "The Moth goes out",
+  "subtitles.nightblock.pet_hen_cluck": "The Hen clucks, slowly",
+  "subtitles.nightblock.pet_hen_inside": "Something breathes in the Hen",
+  "subtitles.nightblock.pet_hen_egg": "The Hen lays an egg",
+  "subtitles.nightblock.pet_hen_dies": "The Hen screams"
 }

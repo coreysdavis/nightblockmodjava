@@ -14,8 +14,10 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -29,7 +31,8 @@ import java.util.Map;
 
 /**
  * The relic pets (0.190.0, Pets). The Blind Dog: lean and dark, and from the ears forward bare pale skin where its eyes
- * should be. The Hand: a left hand that walks on its fingers, with a wedding ring on. Every part is one box with its own
+ * should be. The Hand: a left hand that walks on its fingers, with a wedding ring on. The Lantern Moth: a sleeping human
+ * face, and a light in its tail. The Pallid Hen: plucked, sewn up the breast, and something in it that moves. Every part is one box with its own
  * pivot, in lines that tools/make_pets.py reads too, to paint the skins and to draw a preview.
  */
 final class PetModels {
@@ -37,6 +40,9 @@ final class PetModels {
 
     static final ModelLayerLocation DOG = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "blind_dog"), "main");
     static final ModelLayerLocation HAND = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "crawling_hand"), "main");
+
+    static final ModelLayerLocation MOTH = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "lantern_moth"), "main");
+    static final ModelLayerLocation HEN = new ModelLayerLocation(new ResourceLocation(Nightblock.MODID, "pallid_hen"), "main");
 
     /** One box: the pivot (x y z) and turn (rx ry rz) from its parent, where it is on the skin (u v), its corner (bx by bz) and size (w h d). */
     private static PartDefinition part(PartDefinition in, String name, double x, double y, double z, double rx, double ry, double rz,
@@ -256,6 +262,173 @@ final class PetModels {
         }
     }
 
+    // ---------------------------------------------------------------- the Lantern Moth
+
+    static final class Moth extends HierarchicalModel<Pets.LanternMoth> {
+        private final ModelPart root, body, head, eyes, tail, antL, antR, wingL, wingR, lowL, lowR;
+
+        Moth(ModelPart root) {
+            this.root = root;
+            body = root.getChild("body");
+            head = body.getChild("head");
+            eyes = head.getChild("eyes");
+            antL = head.getChild("ant_l");
+            antR = head.getChild("ant_r");
+            tail = body.getChild("tail");
+            wingL = body.getChild("wing_l");
+            wingR = body.getChild("wing_r");
+            lowL = body.getChild("low_l");
+            lowR = body.getChild("low_r");
+        }
+
+        static LayerDefinition create() {
+            MeshDefinition mesh = new MeshDefinition();
+            PartDefinition root = mesh.getRoot();
+            PartDefinition body = part(root, "body", 0, 16, 0, -0.35, 0, 0, 0, 0, -2, -2, -3, 4, 4, 6);
+            PartDefinition head = part(body, "head", 0, -0.5, -2.5, 0.35, 0, 0, 20, 0, -2.5, -3.5, -3, 5, 6, 3);
+            PartDefinition eyes = part(head, "eyes", 0, -1, -3, 0, 0, 0, 36, 0, -2.5, -0.5, -0.1, 5, 1, 1);
+            PartDefinition ant_l = part(head, "ant_l", 1.3, -3.2, -1.5, -0.3, 0, 0.55, 48, 0, -0.5, -6, -0.5, 1, 6, 1);
+            PartDefinition ant_r = part(head, "ant_r", -1.3, -3.2, -1.5, -0.3, 0, -0.55, 48, 0, -0.5, -6, -0.5, 1, 6, 1);
+            PartDefinition tail = part(body, "tail", 0, 0, 2.5, -0.55, 0, 0, 0, 10, -2, -2, 0, 4, 4, 7);
+            PartDefinition wing_l = part(body, "wing_l", 1.6, -1.6, -1, 0, 0.15, -0.25, 0, 24, 0, -0.5, -4, 11, 1, 8);
+            PartDefinition wing_r = part(body, "wing_r", -1.6, -1.6, -1, 0, -0.15, 0.25, 0, 43, -11, -0.5, -4, 11, 1, 8);
+            PartDefinition low_l = part(body, "low_l", 1.5, -1.1, 2, 0, -0.35, 0.05, 0, 34, 0, -0.5, -1, 8, 1, 7);
+            PartDefinition low_r = part(body, "low_r", -1.5, -1.1, 2, 0, 0.35, -0.05, 0, 53, -8, -0.5, -1, 8, 1, 7);
+            return LayerDefinition.create(mesh, 64, 64);
+        }
+
+        @Override
+        public ModelPart root() {
+            return root;
+        }
+
+        @Override
+        public void setupAnim(Pets.LanternMoth e, float limb, float amount, float age, float yaw, float pitch) {
+            root.getAllParts().forEach(ModelPart::resetPose);
+            boolean awake = e.mood() == Pets.LanternMoth.AWAKE;
+            float beat = Mth.sin(age * (awake ? 1.5F : 0.85F));
+            wingL.zRot -= beat * 0.75F;
+            wingR.zRot += beat * 0.75F;
+            lowL.zRot -= Mth.sin(age * (awake ? 1.5F : 0.85F) - 0.6F) * 0.5F;
+            lowR.zRot += Mth.sin(age * (awake ? 1.5F : 0.85F) - 0.6F) * 0.5F;
+            body.y -= beat * 0.4F;
+            antL.zRot += Mth.sin(age * 0.13F) * 0.1F;
+            antR.zRot -= Mth.sin(age * 0.13F + 1) * 0.1F;
+            tail.xRot += Mth.sin(age * 0.07F) * 0.08F;
+            eyes.visible = awake;
+            // Asleep, the head hangs and rolls a little, as a sleeper's does.
+            if (awake) head.xRot += 0.25F;
+            else {
+                head.xRot += 0.3F + Mth.sin(age * 0.05F) * 0.08F;
+                head.zRot = Mth.sin(age * 0.031F) * 0.2F;
+            }
+        }
+    }
+
+    static final class MothRenderer extends MobRenderer<Pets.LanternMoth, Moth> {
+        private static final ResourceLocation SKIN = new ResourceLocation(Nightblock.MODID, "textures/entity/lantern_moth.png");
+        private static final RenderType GLOW = RenderType.eyes(new ResourceLocation(Nightblock.MODID, "textures/entity/lantern_moth_eyes.png"));
+
+        MothRenderer(EntityRendererProvider.Context ctx) {
+            super(ctx, new Moth(ctx.bakeLayer(MOTH)), 0.25F);
+            addLayer(new EyesLayer<>(this) {
+                @Override
+                public RenderType renderType() {
+                    return GLOW;
+                }
+            });
+        }
+
+        @Override
+        protected void scale(Pets.LanternMoth e, PoseStack pose, float partial) {
+            pose.scale(0.7F, 0.7F, 0.7F);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Pets.LanternMoth e) {
+            return SKIN;
+        }
+    }
+
+    // ---------------------------------------------------------------- the Pallid Hen
+
+    static final class Hen extends HierarchicalModel<Pets.PallidHen> {
+        private final ModelPart root, body, neck, head, bulge, wingL, wingR, legL, legR;
+
+        Hen(ModelPart root) {
+            this.root = root;
+            body = root.getChild("body");
+            neck = body.getChild("neck");
+            head = neck.getChild("head");
+            bulge = body.getChild("bulge");
+            wingL = body.getChild("wing_l");
+            wingR = body.getChild("wing_r");
+            legL = root.getChild("leg_l");
+            legR = root.getChild("leg_r");
+        }
+
+        static LayerDefinition create() {
+            MeshDefinition mesh = new MeshDefinition();
+            PartDefinition root = mesh.getRoot();
+            PartDefinition body = part(root, "body", 0, 14.5, 0, 0, 0, 0, 0, 6, -3.5, -4, -4.5, 7, 8, 9);
+            PartDefinition bulge = part(body, "bulge", 1.9, 1, -0.5, 0, 0, 0, 32, 6, -1, -2.5, -2.5, 2, 5, 5);
+            PartDefinition wing_l = part(body, "wing_l", 3.5, -3, -1, 0, 0, -0.15, 46, 6, 0, 0, -2, 1, 3, 5);
+            PartDefinition wing_r = part(body, "wing_r", -3.5, -3, -1, 0, 0, 0.15, 46, 6, -1, 0, -2, 1, 3, 5);
+            PartDefinition tail = part(body, "tail", 0, -2.6, 4, 0.5, 0, 0, 0, 24, -2, -1, 0, 4, 2, 4);
+            PartDefinition neck = part(body, "neck", 0, -2.6, -3.4, 0.25, 0, 0, 16, 24, -1, -7, -1, 2, 8, 2);
+            PartDefinition head = part(neck, "head", 0, -6.4, 0, -0.25, 0, 0, 24, 24, -1.5, -3, -2.5, 3, 3, 4);
+            PartDefinition beak = part(head, "beak", 0, -1.2, -2.5, 0, 0, 0, 38, 24, -1, -0.5, -2, 2, 1, 2);
+            PartDefinition comb = part(head, "comb", 0, -3, 0, 0, 0, 0, 46, 24, -0.5, -2, -2, 1, 2, 3);
+            PartDefinition wattle = part(head, "wattle", 0, 0, -2, 0.1, 0, 0, 54, 24, -0.5, -0.3, -0.5, 1, 2, 1);
+            PartDefinition leg_l = part(root, "leg_l", 1.8, 18, 0.5, 0, 0, 0, 0, 0, -0.5, 0, -0.5, 1, 5, 1);
+            PartDefinition foot_l = part(leg_l, "foot_l", 0, 5, 0, 0, 0, 0, 4, 0, -1.5, 0, -2, 3, 1, 3);
+            PartDefinition leg_r = part(root, "leg_r", -1.8, 18, 0.5, 0, 0, 0, 0, 0, -0.5, 0, -0.5, 1, 5, 1);
+            PartDefinition foot_r = part(leg_r, "foot_r", 0, 5, 0, 0, 0, 0, 4, 0, -1.5, 0, -2, 3, 1, 3);
+            return LayerDefinition.create(mesh, 64, 64);
+        }
+
+        @Override
+        public ModelPart root() {
+            return root;
+        }
+
+        @Override
+        public void setupAnim(Pets.PallidHen e, float limb, float amount, float age, float yaw, float pitch) {
+            root.getAllParts().forEach(ModelPart::resetPose);
+            float step = limb * 0.9F, swing = Math.min(1, amount * 1.4F);
+            legL.xRot = Mth.cos(step) * 1.1F * swing;
+            legR.xRot = -Mth.cos(step) * 1.1F * swing;
+            // The neck pecks forward with each step, a beat late.
+            neck.xRot += Mth.sin(step * 2) * 0.22F * swing + Mth.sin(age * 0.09F) * 0.04F;
+            neck.yRot = Mth.clamp(yaw, -50, 50) * Mth.DEG_TO_RAD;
+            head.xRot += pitch * Mth.DEG_TO_RAD * 0.6F;
+            head.zRot = Mth.sin(age * 0.023F) > 0.93F ? 0.5F : 0;
+            // Its own breath is quick and small...
+            float own = Mth.sin(age * 0.33F) * 0.012F;
+            body.xScale = 1 + own;
+            body.yScale = 1 + own;
+            // ...and the other's slow: now and then that pushes out at its side, slides along and sinks back.
+            float other = Math.max(0, Mth.sin(age * 0.052F));
+            bulge.x += 2.1F * other * other;
+            bulge.z += Mth.sin(age * 0.021F) * 1.6F;
+            bulge.y += Mth.sin(age * 0.034F) * 0.9F;
+            wingL.zRot -= other * other * 0.35F;
+        }
+    }
+
+    static final class HenRenderer extends MobRenderer<Pets.PallidHen, Hen> {
+        private static final ResourceLocation SKIN = new ResourceLocation(Nightblock.MODID, "textures/entity/pallid_hen.png");
+
+        HenRenderer(EntityRendererProvider.Context ctx) {
+            super(ctx, new Hen(ctx.bakeLayer(HEN)), 0.35F);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(Pets.PallidHen e) {
+            return SKIN;
+        }
+    }
+
     // ---------------------------------------------------------------- on the shrine's page
 
     private static final Map<Pets.Kind, Pets.Pet> SHOWN = new EnumMap<>(Pets.Kind.class);
@@ -275,6 +448,6 @@ final class PetModels {
         pet.yBodyRot = pet.yBodyRotO = pet.yHeadRot = pet.yHeadRotO = turn;
         pet.setYRot(turn);
         pet.tickCount = (int) (net.minecraft.Util.getMillis() / 50 % 72000);
-        InventoryScreen.renderEntityInInventory(g, x, y, k == Pets.Kind.DOG ? 27 : 46, new Quaternionf().rotateZ(Mth.PI).rotateX(-0.35F), null, pet);
+        InventoryScreen.renderEntityInInventory(g, x, y, k == Pets.Kind.DOG ? 27 : k == Pets.Kind.HEN ? 36 : 44, new Quaternionf().rotateZ(Mth.PI).rotateX(-0.35F), null, pet);
     }
 }

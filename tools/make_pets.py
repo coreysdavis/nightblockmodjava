@@ -142,7 +142,101 @@ def hand():
     return img
 
 
-# ------------------------------------------------------------------ pictures for the list: a worn collar, a ring
+# ------------------------------------------------------------------ the Lantern Moth
+
+FUR, FUR2, WING, WING2, RIM = (196, 182, 156), (150, 134, 110), (206, 196, 172), (168, 150, 122), (84, 66, 52)
+FACE, FACE2, LID, LIP, EYE, PUPIL = (214, 190, 174), (182, 152, 140), (104, 72, 72), (150, 92, 90), (246, 240, 224), (14, 10, 12)
+LAMP, LAMP2, HOT = (232, 140, 40), (150, 76, 24), (255, 214, 120)
+
+
+def moth(glow=False):
+    def head(f, x, y, w, h):
+        if f == "front":
+            if y == 0:
+                return FUR2
+            if y == 2 and x in (0, 1, 3, 4):
+                return LID                                              # closed: one dark line each
+            if y == 3 and x == 2:
+                return FACE2                                            # the nose
+            if y == 4 and 1 <= x <= 3:
+                return LIP
+            return FACE2 if y == 5 else FACE
+        return FUR2 if (x + y) % 2 else FUR
+
+    def eyes(f, x, y, w, h):
+        return EYE if x in (0, 4) else PUPIL if x in (1, 3) else FACE
+
+    def lamp(f, x, y, w, h):
+        if f == "front":
+            return RIM
+        along = y if f in ("top", "bottom") else 0
+        ring = (h - 1 - y if f == "top" else y) if f in ("top", "bottom") else (x if f == "left" else w - 1 - x)
+        return RIM if f != "back" and ring % 3 == 0 else HOT if f == "back" else LAMP
+
+    def wing(right, low):
+        def how(f, x, y, w, h):
+            if f not in ("top", "bottom"):
+                return RIM
+            out = (w - 1 - x if right else x) / (w - 1)                 # 0 at the body
+            fore = y / (h - 1) if f == "bottom" else 1 - y / (h - 1)    # 0 at the front edge
+            if out > 0.92 or (fore > 0.93 if not low else fore > 0.9):
+                return RIM
+            if abs(out - 0.62) < 0.07:
+                return WING2
+            return mix(FUR, WING, out) if out < 0.5 else WING
+        return how
+    img = paint("Moth", (64, 64), {"body": lambda f, x, y, w, h: FUR2 if (x + y) % 3 == 0 else FUR, "head": head, "eyes": eyes, "ant_l": lambda f, x, y, w, h: FUR2 if y % 2 else RIM,
+        "tail": lamp, "wing_l": wing(False, False), "wing_r": wing(True, False), "low_l": wing(False, True), "low_r": wing(True, True)}, 3)
+    if not glow:
+        return img
+    # What shines: the lamp between its rings, and the whites of its eyes.
+    out = Image.new("RGBA", img.size)
+    ps = parts("Moth")
+    for name in ("tail", "eyes"):
+        (u, v), (w, h, d) = ps[name][3], ps[name][5]
+        for f, (x0, y0, fw, fh) in faces(u, v, w, h, d).items():
+            for y in range(y0, y0 + fh):
+                for x in range(x0, x0 + fw):
+                    c = img.getpixel((x, y))
+                    if c[0] > 170 and (name == "tail" or f == "front"):
+                        out.putpixel((x, y), c if name == "tail" else tuple(int(q * 0.8) for q in c[:3]) + (255,))
+    return out
+
+
+# ------------------------------------------------------------------ the Pallid Hen
+
+PALE, PALE2, PIMPLE, QUILL, STITCH = (222, 196, 186), (196, 162, 154), (204, 172, 164), (232, 228, 218), (34, 26, 28)
+SHANK, BEAK, COMB, DEAD = (150, 132, 96), (126, 104, 74), (128, 96, 104), (206, 206, 196)
+
+
+def hen():
+    def body(f, x, y, w, h):
+        if f == "front":
+            # Sewn up the middle, with big black stitches.
+            if x == 3:
+                return (150, 78, 78)
+            return STITCH if y % 2 == 1 and x in (2, 4) else PALE
+        if f == "bottom":
+            return STITCH if y % 2 == 1 and x in (2, 4) else (150, 78, 78) if x == 3 else PALE2
+        if f == "top":
+            return QUILL if y < 4 else PALE2 if x == 3 else PALE        # a few feathers left at the back
+        back = x if f == "left" else w - 1 - x
+        if f in ("left", "right") and back >= 6 and y < 4 or f == "back" and y < 5:
+            return QUILL
+        return PIMPLE if x % 3 == 1 and y % 3 == 1 else PALE
+
+    def head(f, x, y, w, h):
+        front = x if f == "left" else w - 1 - x
+        if f in ("left", "right") and y == 1 and front == 1:
+            return DEAD                                                 # a clouded eye
+        return PALE2 if f == "top" else PALE
+    return paint("Hen", (64, 64), {"body": body, "bulge": lambda f, x, y, w, h: mix(PALE, (226, 150, 146), 0.5) if f in ("left", "right") and 0 < x < w - 1 and 0 < y < h - 1 else PALE,
+        "wing_l": lambda f, x, y, w, h: QUILL if y == h - 1 else PALE2, "tail": lambda f, x, y, w, h: QUILL if x % 2 == 0 else (190, 186, 176),
+        "neck": lambda f, x, y, w, h: PALE2 if y % 3 == 2 else PALE, "head": head, "beak": lambda f, x, y, w, h: BEAK, "comb|wattle": lambda f, x, y, w, h: COMB,
+        "leg_l|foot_l": lambda f, x, y, w, h: SHANK}, 4)
+
+
+# ------------------------------------------------------------------ pictures for the list: a face, a ring, a moth, an egg
 
 def picture(rows, colours):
     img = Image.new("RGBA", (16, 16))
@@ -160,7 +254,13 @@ def pictures():
     dogp = picture([(r + "." * 16)[:16] for r in face], {"d": (30, 26, 27), "D": COAT, "p": BARE, "P": BARE, "s": HOLLOW, "n": NOSE, "t": TOOTH, "g": GUM})
     ring = ["................", "................", "......oooo......", "....oogGGgoo....", "...ogGsGGGGgo...", "..ogGo....oGgo..", "..oGo......oGo..", ".ogG........Ggo.",
             ".ogG........Ggo.", "..oGo......oGo..", "..ogGo....oGgo..", "...ogGGGGGGgo...", "....oogGGgoo....", "......oooo......", "................", "................"]
-    return dogp, picture(ring, {"o": (96, 62, 16), "g": GOLD2, "G": GOLD, "s": SHINE})
+    mothp = ["................", "................", ".....a....a.....", "......a..a......", ".www..ffff..www.", "wWWWw.ffff.wWWWw", "wWWWWwllllwWWWWw", "wWWwWwffffwWwWWw", ".wWwWwfmmfwWwWw.",
+             ".wWWWwffffwWWWw.", "..wWWw.LL.wWWw..", "..wWw.LhhL.wWw..", "...w..LhhL..w...", "......LhhL......", ".......LL.......", "................"]
+    egg = ["................", "......oooo......", ".....oeeeeo.....", "....oeseeeeo....", "....oeseeeeo....", "...oeseeeeeeo...", "...oeeekeeeeo...", "...oeekkkeeeo...", "..oeeeekekeeeo..",
+           "..oeekkkkkkeeo..", "..oeeeekekeeeo..", "...oeekkkeeeo...", "...oeeekeeeeo...", "....oeeeeeeo....", ".....oooooo.....", "................"]
+    return (dogp, picture(ring, {"o": (96, 62, 16), "g": GOLD2, "G": GOLD, "s": SHINE}),
+            picture(mothp, {"a": RIM, "w": RIM, "W": WING, "f": FACE, "l": LID, "m": LIP, "L": LAMP, "h": HOT}),
+            picture(egg, {"o": (120, 92, 86), "e": PALE, "s": (246, 232, 226), "k": STITCH}))
 
 
 # ------------------------------------------------------------------ a preview: the boxes, flat shaded
@@ -208,6 +308,20 @@ def draw(cls, img, yaw, pitch, size=420, zoom=13.0, pose=None):
             near = best < depth
             depth[near], colour[near] = best[near], face_colour[near]
     return Image.fromarray(colour.clip(0, 255).astype("uint8"))
+
+
+def preview2(path, m, h):
+    """The Moth and the Hen."""
+    awake = {"head": (-.1, 0, 0)}
+    shots = [draw("Moth", m, .5, .35, zoom=17, pose={"head": (.3, 0, .15)}), draw("Moth", m, 0, .05, zoom=17, pose=awake), draw("Moth", m, 2.5, .5, zoom=17),
+             draw("Hen", h, .6, .25, zoom=20), draw("Hen", h, 0, .1, zoom=20), draw("Hen", h, -1.3, .15, zoom=20)]
+    sheet = Image.new("RGB", (420 * 3, 840))
+    for i, s in enumerate(shots):
+        sheet.paste(s, (i % 3 * 420, i // 3 * 420))
+    for i, p in enumerate(pictures()[2:]):
+        p = p.resize((80, 80), 0)
+        sheet.paste(p, (10 + i * 90, 750), p)
+    sheet.save(path)
 
 
 def preview(path, d, h):
@@ -265,6 +379,41 @@ def sounds():
     def snaps(r):
         c = s.low(s.clip("crack", -3, 0.12), 5200)
         return s.stack(0.9, (c, 0, 0), (c, 0.06, -3), (c, 0.15, -1), (s.low(s.clip("rubber", -6, 0.3), 1300), 0.02, -3), (s.low(s.clip("ring", 5, 0.5), 9000), 0.3, -9))
+
+    def flutter(r):
+        n = 1.3
+        beat = np.clip(np.sin(2 * np.pi * 15 * np.arange(s.ns(n)) / s.SR), 0, 1) ** 1.5
+        return g.rush(r, n, 140, 1500, s.curve(n, (0, 0), (0.3, 1), (0.9, 0.7), (n, 0)))[:len(beat)] * beat
+
+    def call(r):
+        # a sleeper waking: a breath drawn in, then a small cold bell
+        n = 0.7
+        gasp = g.rush(r, n, 350, s.curve(n, (0, 900), (0.5, 3000), (n, 1400), log=True), s.curve(n, (0, 0), (0.5, 1), (n, 0)))
+        return s.stack(2.0, (gasp, 0, -2), (s.low(s.clip("ring", -5, 0.6), 5000), 0.55, -3), (s.low(s.clip("bell", 14, 1.3), 4200), 0.55, -7), (flutter(r), 0.3, -9))
+
+    def moth_dies(r):
+        return s.stack(1.4, (s.low(s.clip("glass_b", -5, 0.5), 5000), 0, 0), (flutter(r), 0.05, -3), (g.rush(r, 0.8, 200, s.curve(0.8, (0, 1800), (0.8, 400), log=True), s.curve(0.8, (0, 0), (0.1, 1), (0.8, 0))), 0.3, -6))
+
+    def bawk(r, n, f0, f1, wet=0.5):
+        return throat(r, n, f0, f1, s.curve(n, (0, 0), (0.02, 1), (n * 0.5, 0.7), (n, 0)), 0.35, wet)
+
+    def cluck(r):
+        # a hen's three notes, too low and too slow
+        return s.stack(1.4, (bawk(r, 0.16, 250, 190), 0, -3), (bawk(r, 0.14, 240, 200), 0.34, -4), (bawk(r, 0.42, 300, 170, 0.8), 0.68, 0))
+
+    def inside(r):
+        # a big slow breath through a thin wall, and something wet that turns over
+        out = [g.rush(r, n, 90, hz, s.curve(n, (0, 0), (n * 0.45, 1), (n, 0))) for n, hz in ((1.1, 700), (1.3, 480))]
+        return s.stack(3.0, (out[0], 0, 0), (out[1], 1.25, 1), (s.low(s.clip("rubber", -12, 0.4), 700), 1.1, -2), (s.low(s.clip("drip", -14, 0.4), 800), 2.3, -5))
+
+    def lay(r):
+        return s.stack(1.0, (bawk(r, 0.3, 230, 340, 0.6), 0, 0), (s.low(s.clip("drip", -6, 0.3), 2200), 0.34, 0), (s.low(s.clip("knock", 4, 0.15), 1800), 0.42, -5))
+
+    def hen_dies(r):
+        return s.stack(1.9, (bawk(r, 0.7, 420, 150, 1.0), 0, 0), (s.low(s.clip("rubber", -8, 0.4), 1500), 0.45, -3), (inside(r), 0.6, -4))
+    g.save({"pet_moth_flutter": (flutter, -27, "Wings flutter", 0), "pet_moth_call": (call, -18, "The Moth wakes: somebody is down", 32), "pet_moth_dies": (moth_dies, -19, "The Moth goes out", 0),
+            "pet_hen_cluck": (cluck, -23, "The Hen clucks, slowly", 0), "pet_hen_inside": (inside, -25, "Something breathes in the Hen", 0),
+            "pet_hen_egg": (lay, -21, "The Hen lays an egg", 0), "pet_hen_dies": (hen_dies, -18, "The Hen screams", 0)})
     g.save({"pet_dog_growl": (growl, -18, "Blind Dog growls at something", 24), "pet_dog_snarl": (snarl, -15, "Blind Dog snarls: it is close", 24),
             "pet_dog_sniff": (sniff, -24, "Blind Dog sniffs", 0), "pet_dog_dies": (whine, -19, "Blind Dog whines", 0),
             "pet_hand_tap": (tap, -24, "Fingers patter", 0), "pet_hand_grab": (grab, -21, "The Hand grabs something", 0), "pet_hand_dies": (snaps, -18, "Knuckles break", 0)})
@@ -277,11 +426,16 @@ if __name__ == "__main__":
         sounds()
     else:
         d, h = dog(), hand()
+        m, n = moth(), hen()
         if what == "preview":
             preview(sys.argv[2], d, h)
+        elif what == "preview2":
+            preview2(sys.argv[2], m, n)
         else:
             d.save(A + "textures/entity/blind_dog.png")
             h.save(A + "textures/entity/crawling_hand.png")
-            a, b = pictures()
-            a.save(A + "textures/item/pet_blind_dog.png")
-            b.save(A + "textures/item/pet_hand.png")
+            m.save(A + "textures/entity/lantern_moth.png")
+            moth(True).save(A + "textures/entity/lantern_moth_eyes.png")
+            n.save(A + "textures/entity/pallid_hen.png")
+            for name, img in zip(("blind_dog", "hand", "lantern_moth", "pallid_hen"), pictures()):
+                img.save(A + "textures/item/pet_%s.png" % name)

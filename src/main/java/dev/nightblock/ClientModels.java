@@ -74,6 +74,8 @@ public final class ClientModels {
         e.registerLayerDefinition(GnomlingModel.LAYER, GnomlingModel::create);
         e.registerLayerDefinition(PetModels.DOG, PetModels.Dog::create);
         e.registerLayerDefinition(PetModels.HAND, PetModels.Hand::create);
+        e.registerLayerDefinition(PetModels.MOTH, PetModels.Moth::create);
+        e.registerLayerDefinition(PetModels.HEN, PetModels.Hen::create);
         e.registerLayerDefinition(GnomeScareModel.LAYER, GnomeScareModel::create);
         e.registerLayerDefinition(CarrierModel.LAYER, CarrierModel::create);
         e.registerLayerDefinition(LamplighterModel.LAYER, LamplighterModel::create);
@@ -140,6 +142,8 @@ public final class ClientModels {
         e.registerEntityRenderer(Gnomlings.TYPE.get(), GnomlingModel.Renderer::new);
         e.registerEntityRenderer(Pets.DOG.get(), PetModels.DogRenderer::new);
         e.registerEntityRenderer(Pets.HAND.get(), PetModels.HandRenderer::new);
+        e.registerEntityRenderer(Pets.MOTH.get(), PetModels.MothRenderer::new);
+        e.registerEntityRenderer(Pets.HEN.get(), PetModels.HenRenderer::new);
         e.registerEntityRenderer(ModMobs.PALLBEARER.get(), CarrierModel.Renderer::new);
         e.registerEntityRenderer(Lamplighter.TYPE.get(), LamplighterModel.Renderer::new);
         e.registerEntityRenderer(Choir.TYPE.get(), ChoirModel.Renderer::new);

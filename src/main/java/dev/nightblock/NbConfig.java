@@ -1125,14 +1125,17 @@ public final class NbConfig {
         public double gnomeScareChance = 1.0, gnomeScareRange = 3.0;
         public int gnomeWarnTicks = 40;
         /**
-         * Relic pets (0.190.0), on the Relic Shrine's Pets page. relicPets: whether there are any. petDogStars, petHandStars:
+         * Relic pets (0.190.0), on the Relic Shrine's Pets page. relicPets: whether there are any. petDogStars, petHandStars, petMothStars,
+         * petHenStars:
          * what each costs, once, for good. petCallCost: emeralds to call one, each run. petHealth: how much it can take; one
          * that dies can be called again the next morning. petDogRange: how far from its owner the Blind Dog smells a special
          * monster or boss; petHandRange: how far from its owner the Hand goes for what lies about (blocks).
+         * petMothRange: how far from its owner the Lantern Moth flies to somebody who is down, or a powerup. petHenEggSeconds:
+         * the Pallid Hen lays an egg after this long, or up to twice this long.
          */
         public boolean relicPets = true;
-        public int petDogStars = 30, petHandStars = 30, petCallCost = 25, petHealth = 30;
-        public double petDogRange = 48, petHandRange = 24;
+        public int petDogStars = 30, petHandStars = 30, petMothStars = 30, petHenStars = 30, petCallCost = 25, petHealth = 30, petHenEggSeconds = 300;
+        public double petDogRange = 48, petHandRange = 24, petMothRange = 40;
         public boolean skipToDawnOnClear = true;
         public int baseMobs = 6;
         /** 0.128.0: 3 (was 2.5), part of making the game about twice as hard once players are kitted out. */

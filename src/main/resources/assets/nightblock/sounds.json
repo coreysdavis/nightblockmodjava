@@ -1,4 +1,46 @@
 {
+ "pet_moth_flutter": {
+  "subtitle": "subtitles.nightblock.pet_moth_flutter",
+  "sounds": [
+   "nightblock:pet_moth_flutter"
+  ]
+ },
+ "pet_moth_call": {
+  "subtitle": "subtitles.nightblock.pet_moth_call",
+  "sounds": [
+   {"name": "nightblock:pet_moth_call", "attenuation_distance": 32}
+  ]
+ },
+ "pet_moth_dies": {
+  "subtitle": "subtitles.nightblock.pet_moth_dies",
+  "sounds": [
+   "nightblock:pet_moth_dies"
+  ]
+ },
+ "pet_hen_cluck": {
+  "subtitle": "subtitles.nightblock.pet_hen_cluck",
+  "sounds": [
+   "nightblock:pet_hen_cluck"
+  ]
+ },
+ "pet_hen_inside": {
+  "subtitle": "subtitles.nightblock.pet_hen_inside",
+  "sounds": [
+   "nightblock:pet_hen_inside"
+  ]
+ },
+ "pet_hen_egg": {
+  "subtitle": "subtitles.nightblock.pet_hen_egg",
+  "sounds": [
+   "nightblock:pet_hen_egg"
+  ]
+ },
+ "pet_hen_dies": {
+  "subtitle": "subtitles.nightblock.pet_hen_dies",
+  "sounds": [
+   "nightblock:pet_hen_dies"
+  ]
+ },
  "pet_dog_growl": {
   "subtitle": "subtitles.nightblock.pet_dog_growl",
   "sounds": [

@@ -49,7 +49,8 @@ import java.util.UUID;
  * Relic pets (0.190.0). Bought once, with stars, on the Relic Shrine's Pets page, and then theirs for good; called with
  * emeralds, each run anew, at a shrine that stands in the world (not from /nb menu). One at a time each. Each has one job
  * and none of them fights (that is the Night Hound, NightBone): the Blind Dog smells out the next special monster or boss
- * before anyone sees it, and the Hand fetches what lies about.
+ * before anyone sees it, the Hand fetches what lies about, the Lantern Moth hangs over a friend who is down or a powerup,
+ * and the Pallid Hen lays eggs. They are company first: nothing here decides a night.
  *
  * What is called is kept with the player (their persistent data), not in the world: the creature itself is never saved,
  * and is made anew beside its owner whenever it is missing (they logged in, or went somewhere else).
@@ -59,7 +60,9 @@ final class Pets {
 
     enum Kind {
         DOG("blind_dog", "The Blind Dog", "It has no eyes, and does not need them. It growls toward the nearest special monster or boss until you have seen it."),
-        HAND("hand", "The Hand", "Somebody's left hand, wedding ring and all. It fetches emeralds and whatever lies about, but leaves powerups to you.");
+        HAND("hand", "The Hand", "Somebody's left hand, wedding ring and all. It fetches emeralds and whatever lies about, but leaves powerups to you."),
+        MOTH("lantern_moth", "The Lantern Moth", "It has a face, and the face is asleep. It hangs its light over a friend who is down, or a powerup that lies about."),
+        HEN("pallid_hen", "The Pallid Hen", "Somebody opened it, put something in, and sewed it shut. It still lays eggs.");
 
         final String id, title, about;
 
@@ -70,7 +73,13 @@ final class Pets {
         }
 
         int stars() {
-            return this == DOG ? NbConfig.settings.petDogStars : NbConfig.settings.petHandStars;
+            NbConfig.Settings s = NbConfig.settings;
+            return switch (this) {
+                case DOG -> s.petDogStars;
+                case HAND -> s.petHandStars;
+                case MOTH -> s.petMothStars;
+                case HEN -> s.petHenStars;
+            };
         }
 
         static Kind of(String id) {
@@ -83,6 +92,10 @@ final class Pets {
             () -> EntityType.Builder.<BlindDog>of(BlindDog::new, MobCategory.MISC).sized(0.7F, 0.95F).clientTrackingRange(8).noSave().build("nightblock:blind_dog"));
     static final RegistryObject<EntityType<CrawlingHand>> HAND = ModMobs.ENTITIES.register("crawling_hand",
             () -> EntityType.Builder.<CrawlingHand>of(CrawlingHand::new, MobCategory.MISC).sized(0.6F, 0.6F).clientTrackingRange(8).noSave().build("nightblock:crawling_hand"));
+    static final RegistryObject<EntityType<LanternMoth>> MOTH = ModMobs.ENTITIES.register("lantern_moth",
+            () -> EntityType.Builder.<LanternMoth>of(LanternMoth::new, MobCategory.MISC).sized(0.6F, 0.6F).clientTrackingRange(8).noSave().build("nightblock:lantern_moth"));
+    static final RegistryObject<EntityType<PallidHen>> HEN = ModMobs.ENTITIES.register("pallid_hen",
+            () -> EntityType.Builder.<PallidHen>of(PallidHen::new, MobCategory.MISC).sized(0.6F, 0.9F).clientTrackingRange(8).noSave().build("nightblock:pallid_hen"));
     /** Their pictures for the shrine's list. */
     static final Map<Kind, RegistryObject<Item>> ICONS = new java.util.EnumMap<>(Kind.class);
 
@@ -96,7 +109,12 @@ final class Pets {
     }
 
     static EntityType<? extends Pet> type(Kind k) {
-        return k == Kind.DOG ? DOG.get() : HAND.get();
+        return switch (k) {
+            case DOG -> DOG.get();
+            case HAND -> HAND.get();
+            case MOTH -> MOTH.get();
+            case HEN -> HEN.get();
+        };
     }
 
     // ---------------------------------------------------------------- whose is out
@@ -765,6 +783,189 @@ final class Pets {
         @Override
         protected SoundEvent getDeathSound() {
             return Sfx.event("pet_hand_dies");
+        }
+    }
+
+    // ---------------------------------------------------------------- the Lantern Moth
+
+    /** It flies, and nothing is in its way. */
+    static final class LanternMoth extends Pet {
+        static final byte ASLEEP = 0, MARKS = 1, AWAKE = 2;
+        private static final EntityDataAccessor<Byte> MOOD = SynchedEntityData.defineId(LanternMoth.class, EntityDataSerializers.BYTE);
+
+        /** What it hangs over: somebody who is down, or a powerup. */
+        @Nullable private Entity over;
+        private long callAt;
+
+        LanternMoth(EntityType<? extends LanternMoth> type, Level level) {
+            super(type, level);
+            setNoGravity(true);
+            noPhysics = true;
+        }
+
+        @Override
+        Kind kind() {
+            return Kind.MOTH;
+        }
+
+        @Override
+        double reach() {
+            return NbConfig.settings.petMothRange + 12;
+        }
+
+        @Override
+        void hello() {
+            playSound(Sfx.event("pet_moth_flutter"), 1.0F, 1.0F);
+        }
+
+        @Override
+        protected void registerGoals() {}
+
+        @Override
+        protected void defineSynchedData() {
+            super.defineSynchedData();
+            entityData.define(MOOD, ASLEEP);
+        }
+
+        byte mood() {
+            return entityData.get(MOOD);
+        }
+
+        /** Somebody who is down (its owner too, so that the others find them), else the nearest powerup. */
+        private void look(ServerPlayer p) {
+            over = null;
+            GameState gs = GameState.get(p.server);
+            double r = NbConfig.settings.petMothRange, best = r * r;
+            for (Player o : level().players()) {
+                GameState.RunPlayer rp = gs.players.get(o.getUUID());
+                double d = o.distanceToSqr(p);
+                if (rp == null || !rp.downed || !o.isAlive() || d >= best) continue;
+                best = d;
+                over = o;
+            }
+            byte mood = AWAKE;
+            if (over == null) {
+                mood = MARKS;
+                for (ItemEntity it : level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(r), x -> x.isAlive() && x.getItem().hasTag() && x.getItem().getTag().contains(Powerups.TAG))) {
+                    double d = it.distanceToSqr(p);
+                    if (d >= best) continue;
+                    best = d;
+                    over = it;
+                }
+            }
+            entityData.set(MOOD, over == null ? ASLEEP : mood);
+        }
+
+        @Override
+        public void customServerAiStep() {
+            super.customServerAiStep();
+            ServerPlayer p = owner();
+            if (p == null || p.level() != level()) return;
+            if (tickCount % 10 == 0) look(p);
+            if (over != null && !over.isAlive()) over = null;
+            Vec3 to;
+            if (over != null) to = over.position().add(0, over instanceof Player ? 1.9 : 1.3, 0);
+            else if (staying()) to = position();
+            else {
+                // Behind a shoulder, where it hides nothing from them.
+                Vec3 ahead = Vec3.directionFromRotation(0, p.getYRot()), side = new Vec3(-ahead.z, 0, ahead.x);
+                double sway = Math.sin(tickCount * 0.03);
+                to = p.position().add(ahead.scale(-1.1)).add(side.scale(1.1 * sway)).add(0, 1.9, 0);
+            }
+            to = to.add(0, Math.sin(tickCount * 0.11) * 0.12, 0);
+            Vec3 way = to.subtract(position());
+            double far = way.length(), pace = Math.min(far * 0.14, over != null ? 0.6 : 0.45);
+            Vec3 go = far < 0.02 ? Vec3.ZERO : way.normalize().scale(pace);
+            setDeltaMovement(getDeltaMovement().scale(0.6).add(go.scale(0.4)));
+            if (far > 2) face(to.x, to.z);
+            else face(p.getX(), p.getZ());                       // it is turned to them, asleep or not
+            long now = level().getGameTime();
+            if (now < callAt) return;
+            if (mood() == AWAKE) {
+                playSound(Sfx.event("pet_moth_call"), 1.3F, 0.97F + random.nextFloat() * 0.06F);
+                callAt = now + 70;
+            } else {
+                playSound(Sfx.event("pet_moth_flutter"), 0.35F, 0.9F + random.nextFloat() * 0.2F);
+                callAt = now + 120 + random.nextInt(160);
+            }
+        }
+
+        @Override
+        public void travel(Vec3 input) {
+            move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
+        }
+
+        @Override
+        protected SoundEvent getHurtSound(DamageSource source) {
+            return Sfx.event("pet_moth_dies");
+        }
+
+        @Override
+        protected SoundEvent getDeathSound() {
+            return Sfx.event("pet_moth_dies");
+        }
+    }
+
+    // ---------------------------------------------------------------- the Pallid Hen
+
+    static final class PallidHen extends Pet {
+        private int eggIn = gap();
+
+        PallidHen(EntityType<? extends PallidHen> type, Level level) {
+            super(type, level);
+        }
+
+        @Override
+        Kind kind() {
+            return Kind.HEN;
+        }
+
+        @Override
+        void hello() {
+            playSound(Sfx.event("pet_hen_cluck"), 1.0F, 1.0F);
+        }
+
+        @Override
+        protected void registerGoals() {
+            super.registerGoals();
+            goalSelector.addGoal(7, new net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal(this, 0.7) {
+                @Override
+                public boolean canUse() {
+                    return !staying() && super.canUse();
+                }
+            });
+            goalSelector.addGoal(8, new net.minecraft.world.entity.ai.goal.LookAtPlayerGoal(this, Player.class, 6));
+        }
+
+        /** As often as any hen: between one time and twice that. */
+        private int gap() {
+            int n = Math.max(1, NbConfig.settings.petHenEggSeconds) * 20;
+            return n + random.nextInt(n);
+        }
+
+        /** /nb debug petegg. */
+        void soon() {
+            eggIn = 20;
+        }
+
+        @Override
+        public void customServerAiStep() {
+            super.customServerAiStep();
+            if (random.nextInt(260) == 0) playSound(Sfx.event(random.nextInt(3) == 0 ? "pet_hen_inside" : "pet_hen_cluck"), 0.5F, 0.95F + random.nextFloat() * 0.1F);
+            if (--eggIn > 0) return;
+            eggIn = gap();
+            playSound(Sfx.event("pet_hen_egg"), 0.9F, 0.95F + random.nextFloat() * 0.1F);
+            spawnAtLocation(net.minecraft.world.item.Items.EGG);
+        }
+
+        @Override
+        protected SoundEvent getHurtSound(DamageSource source) {
+            return Sfx.event("pet_hen_dies");
+        }
+
+        @Override
+        protected SoundEvent getDeathSound() {
+            return Sfx.event("pet_hen_dies");
         }
     }
 }

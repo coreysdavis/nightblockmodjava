@@ -193,6 +193,8 @@ public final class ModMobs {
         e.put(Gnomlings.TYPE.get(), Gnomlings.attributes().build());
         e.put(Pets.DOG.get(), Pets.attributes(0.3).build());
         e.put(Pets.HAND.get(), Pets.attributes(0.34).build());
+        e.put(Pets.MOTH.get(), Pets.attributes(0.3).build());
+        e.put(Pets.HEN.get(), Pets.attributes(0.28).build());
         e.put(Midwife.TYPE.get(), Midwife.attributes().build());
         e.put(Crucified.TYPE.get(), Crucified.attributes().build());
         e.put(Stevedore.TYPE.get(), Stevedore.attributes().build());

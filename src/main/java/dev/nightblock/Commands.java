@@ -488,6 +488,12 @@ final class Commands {
                     else Pets.call(t, GameState.get(t.server), k);
                     return say(c, k == null ? "No pet." : k.title + ".");
                 })))
+                .then(literal("petegg").executes(c -> {
+                    // Your Pallid Hen lays in a second.
+                    ServerPlayer t = c.getSource().getPlayerOrException();
+                    for (Pets.PallidHen h : t.serverLevel().getEntitiesOfClass(Pets.PallidHen.class, t.getBoundingBox().inflate(24))) h.soon();
+                    return 1;
+                }))
                 .then(literal("petdeal").then(argument("kind", StringArgumentType.word()).then(argument("shrine", IntegerArgumentType.integer(0, 1)).executes(c -> {
                     // The big button for this pet, at a shrine (1) or from /nb menu (0), and what the page says after it.
                     ServerPlayer t = c.getSource().getPlayerOrException();
