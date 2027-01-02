@@ -827,6 +827,25 @@ final class Commands {
                     Structures.giveKey(level, GameState.get(level));
                     return 1;
                 }))
+                .then(literal("dropup").then(argument("type", StringArgumentType.word()).executes(c -> {   // 0.190.0
+                    // Dev: a pickup on the ground three blocks in front of you, as a monster would leave it.
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    Powerups.Type t = Powerups.Type.byName(StringArgumentType.getString(c, "type"));
+                    if (t == null) return say(c, "No such pickup.");
+                    Powerups.drop(p.serverLevel(), p.position().add(p.getLookAngle().multiply(3, 0, 3)), t);
+                    return say(c, "Dropped " + t.label + ".");
+                })))
+                .then(literal("gotovault").executes(c -> {                                          // 0.190.0
+                    // Dev: into the vault of a keep whose way down is not open yet, past its hatch (as if dug in round it).
+                    ServerPlayer p = c.getSource().getPlayerOrException();
+                    GameState gs = GameState.get(p.server.overworld());
+                    for (GameState.Structure s : gs.structures) {
+                        if (s.opened || s.arena.isEmpty() || !Structures.kind(s).equals("keep")) continue;
+                        p.teleportTo(p.server.overworld(), s.center.getX() + 0.5, s.center.getY() - 3, s.center.getZ() + 0.5, p.getYRot(), 0F);
+                        return say(c, "In the vault of " + s.name + ".");
+                    }
+                    return say(c, "No keep with its way down still shut.");
+                }))
                 .then(literal("gotogate").executes(c -> say(c, Grid.goToGate(c.getSource().getPlayerOrException()) ? "At a locked gate." : "No locked gate.")))
                 .then(literal("gotoshop").executes(c -> {
                     // 0.182.0: in front of the next island's shop in turn, facing its keeper.

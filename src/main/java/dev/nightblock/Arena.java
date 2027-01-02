@@ -562,6 +562,11 @@ final class Arena {
             if (Math.abs(dx) > 24 || Math.abs(dz) > 24) continue;
             anyone = true;
             if (p.isSpectator() || Math.abs(dx) > 1.7 || Math.abs(dz) > 1.7 || p.getY() < foot - 0.5 || p.getY() > foot + 0.5) continue;
+            if (!s.opened && s.state == 0 && Structures.kind(s).equals("keep")) {
+                // 0.190.0: the keep's way down is only a brick to dig; whoever gets down here some other way has opened it.
+                Structures.openHatch(overworld, s);
+                Structures.opened(overworld, gs, s);
+            }
             if (gs.roundActive || !s.opened) {
                 Long t = TOLD.get(p.getUUID());
                 if (t == null || gt - t > 60) {

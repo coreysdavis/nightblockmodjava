@@ -138,30 +138,38 @@ public final class VitalsHud {
         shownHp = hp > shownHp ? Math.min(hp, shownHp + max * dt * 0.8F) : hp;
         if (lostHold > 0) lostHold -= dt;
         else lostHp = Math.max(shownHp, lostHp - max * dt * 0.6F);
-        int bh = 6, all = cw - 2;
+        // 0.190.0: the numbers too (user 2027-01-02), at the plate's left end with the bars shortened to make room:
+        // "17/20" by the health, and by the armour its number (after the "+4" of any absorption, in gold's place).
+        String hpText = (int) Math.ceil(hp) + "/" + (int) Math.ceil(max), goldText = gold > 0 ? "+" + (int) Math.ceil(gold) + " " : "";
+        int nw = (int) Math.ceil(Math.max(font.width(hpText), font.width(goldText + armour)) * SMALL) + 4;
+        int bl = left + nw, bw = cw - nw;
+        int bh = 6, all = bw - 2;
         lean(g, hpTop + bh, BAR_LEAN);
-        bar(g, left, hpTop, cw, bh, 0xFF2A0E10);
+        bar(g, bl, hpTop, bw, bh, 0xFF2A0E10);
         int lost = (int) (all * Math.min(1F, lostHp / max)), now2 = (int) (all * shownHp / max);
-        if (lost > now2) g.fill(left + 1 + now2, hpTop + 1, left + 1 + lost, hpTop + bh - 1, 0xFFE8A0A0);
+        if (lost > now2) g.fill(bl + 1 + now2, hpTop + 1, bl + 1 + lost, hpTop + bh - 1, 0xFFE8A0A0);
         boolean low = hp <= max * 0.3F;
         int red = low && (now / 250_000_000L) % 2 == 0 ? 0xFFFF4A4A : 0xFFD8302E;
-        g.fill(left + 1, hpTop + 1, left + 1 + now2, hpTop + bh - 1, red);
-        g.fill(left + 1, hpTop + 1, left + 1 + now2, hpTop + 2, 0x55FFFFFF);
-        g.fill(left + 1, hpTop + bh - 2, left + 1 + now2, hpTop + bh - 1, 0x33000000);
+        g.fill(bl + 1, hpTop + 1, bl + 1 + now2, hpTop + bh - 1, red);
+        g.fill(bl + 1, hpTop + 1, bl + 1 + now2, hpTop + 2, 0x55FFFFFF);
+        g.fill(bl + 1, hpTop + bh - 2, bl + 1 + now2, hpTop + bh - 1, 0x33000000);
         if (gold > 0) {
             int gw = Math.min(all, (int) (all * gold / max));
-            g.fill(left + 1 + all - gw, hpTop + 1, left + 1 + all, hpTop + bh - 1, 0xFFF2C640);
+            g.fill(bl + 1 + all - gw, hpTop + 1, bl + 1 + all, hpTop + bh - 1, 0xFFF2C640);
         }
+        small(g, font, hpText, bl - 3, hpTop, bh, low ? red : 0xFFF0D8D0);
         g.pose().popPose();
 
         // Armour.
         if (armour > 0) {
             int ah = 4;
             lean(g, arTop + ah, BAR_LEAN);
-            bar(g, left, arTop, cw, ah, 0xFF0E1A2A);
+            bar(g, bl, arTop, bw, ah, 0xFF0E1A2A);
             int aw = (int) (all * Math.min(1F, armour / 20F));
-            g.fill(left + 1, arTop + 1, left + 1 + aw, arTop + ah - 1, 0xFF3F8FE8);
-            g.fill(left + 1, arTop + 1, left + 1 + aw, arTop + 2, 0x44FFFFFF);
+            g.fill(bl + 1, arTop + 1, bl + 1 + aw, arTop + ah - 1, 0xFF3F8FE8);
+            g.fill(bl + 1, arTop + 1, bl + 1 + aw, arTop + 2, 0x44FFFFFF);
+            small(g, font, String.valueOf(armour), bl - 3, arTop, ah, 0xFF9CC8F4);
+            if (!goldText.isEmpty()) small(g, font, goldText, bl - 3 - (int) Math.ceil(font.width(String.valueOf(armour)) * SMALL), arTop, ah, 0xFFF2C640);
             g.pose().popPose();
         }
 
@@ -188,6 +196,18 @@ public final class VitalsHud {
             }
             g.pose().popPose();
         }
+    }
+
+    /** How big the numbers beside the bars are. */
+    private static final float SMALL = 0.75F;
+
+    /** A small number ending at x, centred on a bar that starts at y and is h tall. */
+    private static void small(GuiGraphics g, Font font, String text, int x, int y, int h, int colour) {
+        g.pose().pushPose();
+        g.pose().translate(x - font.width(text) * SMALL, y + (h - 7 * SMALL) / 2F, 0);
+        g.pose().scale(SMALL, SMALL, 1F);
+        g.drawString(font, text, 0, 0, colour, true);
+        g.pose().popPose();
     }
 
     /**

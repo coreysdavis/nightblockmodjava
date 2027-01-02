@@ -503,6 +503,12 @@ return switch (k) {
         }
     }
 
+    /** 0.190.0: on a rope or a line now (RopeHook: webs do not hold them). */
+    static boolean onRope(ServerPlayer p) {
+        Trip t = TRIPS.get(p.getUUID());
+        return t != null && p.level().getGameTime() <= t.until;
+    }
+
     /** The player's game says they have let go (or arrived). */
     static void letGo(ServerPlayer p) {
         if (TRIPS.remove(p.getUUID()) == null) return;

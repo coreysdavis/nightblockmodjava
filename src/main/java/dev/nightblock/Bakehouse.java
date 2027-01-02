@@ -230,6 +230,8 @@ final class Bakehouse {
     public static class DoorTile extends BlockEntity implements GeoBlockEntity {
         /** Which door it is: its block's name, and its model's. */
         final String model;
+        /** The steam hammer and the still: their "open" goes round and round while the shop is open. */
+        private final boolean works;
         private final RawAnimation open, shut;
         private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -237,7 +239,7 @@ final class Bakehouse {
             super(DOOR_TILE.get(), pos, st);
             model = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(st.getBlock()).getPath();
             // The steam hammer thumps and the still steams for as long as the shop is open.
-            boolean works = model.equals("steam_hammer") || model.equals("still_coils");
+            works = model.equals("steam_hammer") || model.equals("still_coils");
             open = works ? RawAnimation.begin().thenLoop("animation." + model + ".open") : RawAnimation.begin().thenPlayAndHold("animation." + model + ".open");
             shut = RawAnimation.begin().thenPlayAndHold("animation." + model + ".shut");
         }
@@ -249,7 +251,9 @@ final class Bakehouse {
                 seenOpen |= now;
                 if (found == null) found = now;
                 moved |= now != found;
-                s.getController().setAnimationSpeed(moved ? 1 : 1000);             // come upon already shut (or open), it is so: it does not do it again for you
+                // Come upon already shut (or open), it is so: it does not do it again for you. 0.190.0: but a loop (the
+                // hammer, the still, open) is never hurried: at 1000 times the speed the hammer thumped every frame.
+                s.getController().setAnimationSpeed(moved || (works && now) ? 1 : 1000);
                 return s.setAndContinue(now ? open : shut);
             }).setSoundKeyframeHandler(e -> {
                 if (model.equals("steam_hammer")) thump();
@@ -309,10 +313,14 @@ final class Bakehouse {
                 level.playLocalSound(worldPosition.getX() + 0.5, worldPosition.getY() + 1.5, worldPosition.getZ() + 0.5, sound, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, pitch + level.random.nextFloat() * 0.1F, false);
         }
 
-        /** The hammer comes down on him. */
+        /** Client: when the hammer last came down. */
+        private long thumped = -100;
+
+        /** The hammer comes down on him (0.190.0: twice a second at the most, whatever the animation does). */
         private void thump() {
-            if (level != null && level.isClientSide)
-                level.playLocalSound(worldPosition.getX() + 0.5, worldPosition.getY() + 2, worldPosition.getZ() + 0.5, net.minecraft.sounds.SoundEvents.ANVIL_LAND, net.minecraft.sounds.SoundSource.BLOCKS, 0.3F, 0.5F, false);
+            if (level == null || !level.isClientSide || level.getGameTime() - thumped < 10) return;
+            thumped = level.getGameTime();
+            level.playLocalSound(worldPosition.getX() + 0.5, worldPosition.getY() + 2, worldPosition.getZ() + 0.5, net.minecraft.sounds.SoundEvents.ANVIL_LAND, net.minecraft.sounds.SoundSource.BLOCKS, 0.3F, 0.5F, false);
         }
 
         @Override

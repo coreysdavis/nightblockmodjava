@@ -98,7 +98,7 @@ final class Structures {
         return k.equals("chapel") || k.equals("glasshouse") || k.equals("foundry") || k.equals("crypt") ? k : "keep";
     }
 
-    private static String kind(Structure s) {
+    static String kind(Structure s) {
         return kind(def(s.name));
     }
 
@@ -667,7 +667,7 @@ final class Structures {
     }
 
     /** A structure with an arena: its way down is open, and the mist at the stair's foot wakes. */
-    private static void opened(ServerLevel level, GameState gs, Structure s) {
+    static void opened(ServerLevel level, GameState gs, Structure s) {
         s.opened = true;
         gs.setDirty();
         for (ServerPlayer p : level.players()) {
@@ -691,7 +691,7 @@ final class Structures {
     }
 
     /** The hatch over the vault's ladder gives way. */
-    private static void openHatch(ServerLevel level, Structure s) {
+    static void openHatch(ServerLevel level, Structure s) {
         BlockPos hatch = at(s, -3, 2, 0);
         level.setBlock(hatch, Blocks.AIR.defaultBlockState(), 3);
         level.playSound(null, hatch, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 2.0F, 0.5F);
@@ -892,7 +892,9 @@ final class Structures {
                     }
                 }
                 // With an arena: the way down counts as opened once the hatch is gone (the keep's brick dug, the bell
-                // rung, the levers down; the glasshouse's is open from the start). Digging round it opens nothing.
+                // rung, the levers down; the glasshouse's is open from the start). 0.190.0: the keep's hatch is only a
+                // brick to dig, so digging down any other way into its vault counts too (user 2027-01-02).
+                if (!s.arena.isEmpty() && !s.opened && inside && kind.equals("keep")) openHatch(level, s);
                 if (!s.arena.isEmpty() && !s.opened && level.getBlockState(at(s, -3, 2, 0)).isAir()) opened(level, gs, s);
                 if (inside && s.arena.isEmpty()) wake(level, gs, s);
                 else if (inside && gt >= s.hintAt) {
